@@ -27,143 +27,142 @@ import type { OnsetData } from "./game-state";
  * @returns {OnsetData[]}
  */
 export function detectOnsetsImproved(audio: Float32Array, sr: number): OnsetData[] {
-    const frameSize = 1024;
-    const hopSize = 256;
+    const frameSize = 2048; // Increased for better frequency resolution
+    const hopSize = 512;   // Standard hop size
     const onsets: OnsetData[] = [];
-    const baseMinInterval = 0.25;
 
-    const energyHistory: number[] = [];
-    const windowSize = 6;
+    // Calculate spectral flux for the entire audio
+    const spectralFlux = calculateSpectralFlux(audio, frameSize, hopSize);
 
-    for (let i = 0; i + frameSize <= audio.length; i += hopSize) {
-        const frame = audio.subarray(i, i + frameSize);
+    // Use adaptive thresholding to find peaks in the spectral flux
+    const threshold = calculateAdaptiveThreshold(spectralFlux, Math.floor(sr / hopSize / 4)); // ~1/4 second window
+    const peaks = findPeaks(spectralFlux, threshold);
 
-        let rms = 0;
-        for (let j = 0; j < frameSize; j++) {
-            rms += frame[j] * frame[j];
-        }
-        rms = Math.sqrt(rms / frameSize);
+    for (const peak of peaks) {
+        const time = (peak.index * hopSize + frameSize / 2) / sr;
+        const frameStart = peak.index * hopSize;
+        const frame = audio.subarray(frameStart, frameStart + frameSize);
 
-        const bassEnergy = calculateBandEnergy(frame, 0, Math.floor(frameSize * 0.1));
-        const midEnergy = calculateBandEnergy(frame, Math.floor(frameSize * 0.1), Math.floor(frameSize * 0.4));
-        const trebleEnergy = calculateBandEnergy(frame, Math.floor(frameSize * 0.4), Math.floor(frameSize * 0.8));
+        const { bassRatio, midRatio, trebleRatio, totalEnergy } = analyzeFrequencyBands(frame, sr);
 
-        const totalEnergy = bassEnergy + midEnergy + trebleEnergy;
-
-        let bassRatio = 0, midRatio = 0, trebleRatio = 0;
-        if (totalEnergy > 0) {
-            bassRatio = bassEnergy / totalEnergy;
-            midRatio = midEnergy / totalEnergy;
-            trebleRatio = trebleEnergy / totalEnergy;
+        let type: OnsetData['type'] = "full";
+        if (bassRatio > 0.4 && totalEnergy > 0.01) {
+            type = "bass";
+        } else if (trebleRatio > 0.35) {
+            type = "treble";
+        } else if (midRatio > 0.4) {
+            type = "mid";
         }
 
-        const time = (i + frameSize / 2) / sr;
+        const minInterval = (type === "bass" && bassRatio > 0.5) ? 0.12 : 0.20;
 
-        energyHistory.push(rms);
-        if (energyHistory.length > windowSize) {
-            energyHistory.shift();
-        }
-
-        if (energyHistory.length === windowSize) {
-            const avgPastEnergy = energyHistory.slice(0, -1).reduce((a, b) => a + b, 0) / (windowSize - 1);
-            const currentEnergy = energyHistory[energyHistory.length - 1];
-
-            let threshold = Math.max(0.012, avgPastEnergy * 1.25);
-
-            // Bass boost: se os graves forem dominantes, aumenta a sensibilidade
-            if (bassRatio > 0.4) {
-                threshold *= 0.85; // Diminui o limiar em 15%
-            }
-
-            if (currentEnergy > threshold && currentEnergy > 0.018) {
-                let type: OnsetData['type'] = "full";
-                // Prioriza a detecção de graves
-                if (bassRatio > 0.38 && bassEnergy > midEnergy) {
-                    type = "bass";
-                } else if (trebleRatio > 0.4) {
-                    type = "treble";
-                } else if (midRatio > 0.45) {
-                    type = "mid";
-                }
-
-                // Permite notas de baixo mais rápidas (ex: batidas de bateria)
-                const minInterval = (type === "bass" && bassRatio > 0.5) ? baseMinInterval * 0.7 : baseMinInterval;
-
-                if (!onsets.length || time - onsets[onsets.length - 1].time >= minInterval) {
-                    onsets.push({
-                        time,
-                        frequency: { bass: bassRatio, mid: midRatio, treble: trebleRatio, energy: currentEnergy },
-                        strength: currentEnergy,
-                        type,
-                    });
-                }
-            }
-        }
-    }
-
-    const duration = audio.length / sr;
-    const avgIntensity = onsets.length > 0 ? onsets.reduce((sum, onset) => sum + onset.strength, 0) / onsets.length : 0.3;
-
-    let targetNotesPerSecond = 2.5;
-    if (avgIntensity > 0.6) targetNotesPerSecond = 4.5;
-    else if (avgIntensity > 0.4) targetNotesPerSecond = 3.5;
-    else if (avgIntensity < 0.3) targetNotesPerSecond = 2.8;
-
-    const targetTotalNotes = Math.floor(duration * targetNotesPerSecond);
-    const currentNotes = onsets.length;
-
-    if (currentNotes < targetTotalNotes) {
-        const additionalNotes = generateAdditionalNotes(onsets, duration, targetTotalNotes - currentNotes, avgIntensity);
-        onsets.push(...additionalNotes);
-        onsets.sort((a, b) => a.time - b.time);
-    }
-
-    // This log can be noisy, let's keep it but be aware.
-    // console.log(`Generated ${onsets.length} notes (${(onsets.length / duration).toFixed(1)} notes/sec avg)`);
-    return onsets;
-}
-
-export function calculateBandEnergy(frame: Float32Array, startIdx: number, endIdx: number): number {
-    let energy = 0;
-    for (let i = startIdx; i < Math.min(endIdx, frame.length); i++) {
-        energy += frame[i] * frame[i];
-    }
-    return energy / (endIdx - startIdx);
-}
-
-export function generateAdditionalNotes(existingOnsets: OnsetData[], duration: number, count: number, avgIntensity = 0.3): OnsetData[] {
-    const additionalNotes: OnsetData[] = [];
-    // Aumenta a probabilidade de gerar notas de baixo
-    const noteTypes: OnsetData['type'][] = ["bass", "bass", "bass", "mid", "treble", "full"];
-    const minGap = 0.25;
-
-    for (let i = 0; i < count; i++) {
-        let time: number;
-        let attempts = 0;
-        const maxAttempts = 100;
-
-        do {
-            time = Math.random() * duration;
-            attempts++;
-        } while (attempts < maxAttempts && existingOnsets.some(onset => Math.abs(onset.time - time) < minGap));
-
-        if (attempts < maxAttempts) {
-            const type = noteTypes[Math.floor(Math.random() * noteTypes.length)];
-            const baseIntensity = Math.min(0.8, avgIntensity + 0.1);
-            const intensityVariation = baseIntensity + Math.sin(time * 0.5) * 0.2;
-
-            additionalNotes.push({
+        if (!onsets.length || time - onsets[onsets.length - 1].time >= minInterval) {
+            onsets.push({
                 time,
-                frequency: {
-                    bass: type === "bass" ? 0.5 + intensityVariation : 0.2,
-                    mid: type === "mid" ? 0.5 + intensityVariation : 0.25,
-                    treble: type === "treble" ? 0.5 + intensityVariation : 0.2,
-                    energy: baseIntensity + intensityVariation * 0.5,
-                },
-                strength: baseIntensity + intensityVariation * 0.3,
+                frequency: { bass: bassRatio, mid: midRatio, treble: trebleRatio, energy: totalEnergy },
+                strength: peak.value * 2.5, // Amplify strength from spectral flux peak
                 type,
             });
         }
     }
-    return additionalNotes;
+
+    return onsets;
+}
+
+function calculateSpectralFlux(audio: Float32Array, frameSize: number, hopSize: number): number[] {
+    const flux: number[] = [];
+    let prevSpectrum = new Float32Array(frameSize / 2 + 1).fill(0);
+
+    for (let i = 0; i + frameSize <= audio.length; i += hopSize) {
+        const frame = audio.subarray(i, i + frameSize);
+        const spectrum = getSpectrum(frame);
+
+        let currentFlux = 0;
+        for (let j = 0; j < spectrum.length; j++) {
+            const diff = spectrum[j] - prevSpectrum[j];
+            if (diff > 0) { // Sum only positive changes
+                currentFlux += diff;
+            }
+        }
+        flux.push(currentFlux);
+        prevSpectrum = spectrum;
+    }
+    return flux;
+}
+
+function getSpectrum(frame: Float32Array): Float32Array {
+    // Basic DFT magnitude calculation. For better results, a window function (e.g., Hann) and FFT would be ideal.
+    const frameSize = frame.length;
+    const spectrum = new Float32Array(frameSize / 2 + 1);
+    // This is a simplified placeholder. A real FFT is complex.
+    // Let's simulate a basic magnitude calculation for demonstration.
+    for (let k = 0; k < spectrum.length; k++) {
+        let real = 0;
+        let imag = 0;
+        for (let n = 0; n < frameSize; n++) {
+            const angle = (2 * Math.PI * k * n) / frameSize;
+            real += frame[n] * Math.cos(angle);
+            imag += frame[n] * Math.sin(angle);
+        }
+        spectrum[k] = Math.sqrt(real * real + imag * imag) / frameSize;
+    }
+    return spectrum;
+}
+
+function calculateAdaptiveThreshold(data: number[], windowSize: number): number[] {
+    const thresholds: number[] = [];
+    const buffer: number[] = [];
+    const offset = 0.08; // Constant offset to add to the mean
+
+    for (let i = 0; i < data.length; i++) {
+        buffer.push(data[i]);
+        if (buffer.length > windowSize) {
+            buffer.shift();
+        }
+        const mean = buffer.reduce((a, b) => a + b, 0) / buffer.length;
+        thresholds.push(mean + offset);
+    }
+    return thresholds;
+}
+
+function findPeaks(data: number[], thresholds: number[]): { index: number, value: number }[] {
+    const peaks: { index: number, value: number }[] = [];
+    for (let i = 1; i < data.length - 1; i++) {
+        const isPeak = data[i] > data[i - 1] && data[i] > data[i + 1];
+        if (isPeak && data[i] > thresholds[i]) {
+            peaks.push({ index: i, value: data[i] });
+        }
+    }
+    return peaks;
+}
+
+function analyzeFrequencyBands(frame: Float32Array, sr: number) {
+    const spectrum = getSpectrum(frame);
+    const frameSize = frame.length;
+
+    const bassEnd = Math.floor((250 / (sr / 2)) * (frameSize / 2));    // Up to 250 Hz
+    const midEnd = Math.floor((2000 / (sr / 2)) * (frameSize / 2));   // 250 Hz to 2 kHz
+    const trebleEnd = Math.floor((8000 / (sr / 2)) * (frameSize / 2)); // 2 kHz to 8 kHz
+
+    const bassEnergy = calculateBandEnergy(spectrum, 1, bassEnd);
+    const midEnergy = calculateBandEnergy(spectrum, bassEnd, midEnd);
+    const trebleEnergy = calculateBandEnergy(spectrum, midEnd, trebleEnd);
+
+    const totalEnergy = bassEnergy + midEnergy + trebleEnergy;
+
+    return {
+        bassRatio: totalEnergy > 0 ? bassEnergy / totalEnergy : 0,
+        midRatio: totalEnergy > 0 ? midEnergy / totalEnergy : 0,
+        trebleRatio: totalEnergy > 0 ? trebleEnergy / totalEnergy : 0,
+        totalEnergy,
+    };
+}
+
+export function calculateBandEnergy(frame: Float32Array, startIdx: number, endIdx: number): number {
+    let energy = 0;
+    const count = Math.min(endIdx, frame.length)
+    for (let i = startIdx; i < count; i++) {
+        energy += frame[i] * frame[i];
+    }
+    return energy / (count - startIdx || 1);
 }
