@@ -377,24 +377,28 @@ export default function RhythmGame() {
         </div>
 
         {/* Desktop Layout */}
-        <div className="hidden lg:flex h-[calc(100vh-6rem)] items-center justify-center p-4">
-          <div className="flex h-full w-full max-w-6xl gap-4">
+        <div className="hidden lg:flex h-[calc(100vh-6rem)] p-4">
+          <div className="flex h-full w-full gap-4">
             {/* Main Content - Canvas Area */}
-            <div className="h-full flex-1 overflow-hidden rounded-lg border border-gray-700/50 bg-gray-900/20 shadow-xl aspect-square max-h-[80vh] max-w-[80vh] mx-auto">
-              <GameCanvas
-                gameState={game.current}
-                musicPlayer={player.current}
-                isPlaying={state === "playing"}
-                isMobile={isMobile}
-                combo={combo}
-                performanceMode={performanceMode}
-              />
+            <div className="flex-1 flex items-center justify-center min-w-0">
+              <div className="relative w-full h-full">
+                <div className="w-full h-full overflow-hidden rounded-lg border border-gray-700/50 bg-gray-900/20 shadow-xl">
+                  <GameCanvas
+                    gameState={game.current}
+                    musicPlayer={player.current}
+                    isPlaying={state === "playing"}
+                    isMobile={isMobile}
+                    combo={combo}
+                    performanceMode={performanceMode}
+                  />
+                </div>
+              </div>
             </div>
 
             {/* Right Sidebar - Stats & Controls */}
-            <div className="flex w-72 flex-col gap-6">
+            <div className="flex w-80 flex-col gap-4 min-h-0 flex-shrink-0">
               {/* Stats */}
-              <div className="rounded-xl border border-gray-700/50 bg-black/40 p-4 backdrop-blur-md">
+              <div className="rounded-xl border border-gray-700/50 bg-black/40 p-4 backdrop-blur-md flex-shrink-0">
                 <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-white">
                   <Trophy className="h-5 w-5 text-yellow-400" />
                   Estatísticas
@@ -424,7 +428,7 @@ export default function RhythmGame() {
               </div>
 
               {combo > 10 && (
-                <div className="rounded-xl border border-yellow-500/50 bg-gradient-to-r from-yellow-600/60 to-orange-600/60 p-3 text-center backdrop-blur-md">
+                <div className="rounded-xl border border-yellow-500/50 bg-gradient-to-r from-yellow-600/60 to-orange-600/60 p-3 text-center backdrop-blur-md flex-shrink-0">
                   <div className="flex items-center justify-center gap-2">
                     <Flame className="h-4 w-4 text-yellow-400" />
                     <span className="text-sm font-bold text-yellow-100">
@@ -436,7 +440,7 @@ export default function RhythmGame() {
               )}
 
               {/* Controls */}
-              <div className="rounded-xl border border-gray-700/50 bg-black/40 p-4 backdrop-blur-md">
+              <div className="rounded-xl border border-gray-700/50 bg-black/40 p-4 backdrop-blur-md flex-1 min-h-0">
                 <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-white">
                   <Play className="h-5 w-5 text-blue-400" />
                   Controles
@@ -480,8 +484,9 @@ export default function RhythmGame() {
                   </Button>
                 </div>
               </div>
+
               {/* Performance Toggle */}
-              <div className="rounded-xl border border-gray-700/50 bg-black/40 p-4 backdrop-blur-md">
+              <div className="rounded-xl border border-gray-700/50 bg-black/40 p-4 backdrop-blur-md flex-shrink-0">
                 <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-white">
                   <Settings className="h-5 w-5 text-gray-400" />
                   Opções
