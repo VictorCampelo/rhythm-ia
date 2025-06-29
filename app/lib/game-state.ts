@@ -74,7 +74,6 @@ export interface ClickablePoint {
   time: number;
   x: number;
   y: number;
-  isActive: boolean;
   wasClicked: boolean;
   number: number;
   groupNumber: number;
@@ -207,7 +206,6 @@ export class GameState {
           time: onset.time * 1000,
           x: position.x,
           y: position.y,
-          isActive: false,
           wasClicked: false,
           number: localIndex + 1,
           groupNumber: groupIndex + 1,
@@ -374,18 +372,13 @@ export class GameState {
   update(currentTime: number) {
     if (this.isPaused) return;
 
-    this.points.forEach((point) => {
-      const timeDiff = point.time - currentTime;
-      point.isActive =
-        timeDiff <= this.APPEAR_WINDOW &&
-        timeDiff >= -this.OK_WINDOW &&
-        !point.wasClicked;
-    });
-
     const nextInSequence = this.getNextInSequence();
     this.points.forEach((point) => {
-      point.isNextInSequence = point === nextInSequence && point.isActive;
-      point.isClickable = point.isActive;
+      const timeDiff = point.time - currentTime;
+      // A bolha é considerada 'clicável' se está na janela de tempo e ainda não foi clicada.
+      const isPotentiallyActive = timeDiff <= this.APPEAR_WINDOW && timeDiff >= -this.OK_WINDOW;
+      point.isClickable = isPotentiallyActive && !point.wasClicked;
+      point.isNextInSequence = point === nextInSequence && point.isClickable;
     });
 
     this.groups.forEach((group) => {
@@ -425,7 +418,8 @@ export class GameState {
     const normX = x / canvasWidth;
     const normY = y / canvasHeight;
 
-    const clickablePoints = this.points.filter((point) => point.isClickable);
+    // Filtra apenas por pontos que são logicamente clicáveis (na janela de tempo)
+    const clickablePoints = this.points.filter((p) => p.isClickable);
 
     if (clickablePoints.length === 0) {
       this.combo = 0;
@@ -484,7 +478,6 @@ export class GameState {
 
     closestPoint.wasClicked = true;
     closestPoint.clickTime = currentTime;
-    closestPoint.isActive = false;
     closestPoint.isClickable = false;
 
     const group = this.groups.find((g) =>
@@ -609,7 +602,6 @@ export class GameState {
     this.currentGroupIndex = 0;
 
     this.points.forEach((point) => {
-      point.isActive = false;
       point.wasClicked = false;
       point.isGroupComplete = false;
       point.clickTime = undefined;
