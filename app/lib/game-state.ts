@@ -278,25 +278,32 @@ export class GameState {
     return groups;
   }
 
-  private isAngleOpen(p1: {x:number, y:number}, p2: {x:number, y:number}, p3: {x:number, y:number}): boolean {
-    const v1 = { x: p2.x - p1.x, y: p2.y - p1.y };
+  private getAngleCosine(p1: {x:number, y:number}, p2: {x:number, y:number}, p3: {x:number, y:number}): number {
+    // Calculates cosine of the angle at p2
+    const v1 = { x: p1.x - p2.x, y: p1.y - p2.y };
     const v2 = { x: p3.x - p2.x, y: p3.y - p2.y };
 
     const dotProduct = v1.x * v2.x + v1.y * v2.y;
-
-    // Para normalizar, precisamos das magnitudes
     const mag1 = Math.sqrt(v1.x * v1.x + v1.y * v1.y);
     const mag2 = Math.sqrt(v2.x * v2.x + v2.y * v2.y);
 
     if (mag1 === 0 || mag2 === 0) {
-      return true; // Não é possível calcular, permite a posição
+      return 1; // Cosine of 0 degrees, angle is invalid
     }
+    const cosAngle = dotProduct / (mag1 * mag2);
+    // Clamp the value to avoid floating point inaccuracies leading to values outside [-1, 1]
+    return Math.max(-1, Math.min(1, cosAngle));
+  }
 
-    const normalizedDotProduct = dotProduct / (mag1 * mag2);
+  private hasValidTriangleAngles(p1: {x:number, y:number}, p2: {x:number, y:number}, p3: {x:number, y:number}, minAngleDeg: number): boolean {
+    const cosMinAngle = Math.cos(minAngleDeg * Math.PI / 180);
 
-    // Permite angulos maiores que 120 graus (dot product < -0.5)
-    // -1 = 180 graus (reto), 0 = 90 graus, 1 = 0 graus (retorno)
-    return normalizedDotProduct < -0.5;
+    // Check angle at p1, p2, and p3
+    if (this.getAngleCosine(p2, p1, p3) > cosMinAngle) return false; // Angle at p1 is too small
+    if (this.getAngleCosine(p1, p2, p3) > cosMinAngle) return false; // Angle at p2 is too small
+    if (this.getAngleCosine(p1, p3, p2) > cosMinAngle) return false; // Angle at p3 is too small
+
+    return true;
   }
 
   private generateMusicResponsivePositions(
@@ -308,89 +315,60 @@ export class GameState {
     const groupSize = groupOnsets.length;
     if (groupSize === 0) return [];
 
-    const minDistance = this.isMobile ? 0.25 : 0.2;
+    const minDistance = this.isMobile ? 0.25 : 0.2; // Distância mínima entre pontos
 
     for (let i = 0; i < groupSize; i++) {
       const time = groupOnsets[i].time * 1000;
-      let foundPosition = false;
-      let candidatePosition: { x: number; y: number } = { x: 0.5, y: 0.5 }; // Init with a fallback
+      let candidatePosition: { x: number; y: number } | null = null;
+      let positionIsValid = false;
+      let attempts = 0;
+      const maxAttempts = 200;
 
-      for (let attempt = 0; attempt < 100; attempt++) {
-        if (i === 0) {
-          // For the first point, find a random valid position
-          candidatePosition = globalPositionManager.findValidPosition(
-            time,
-            minDistance,
-            200
-          );
-        } else {
-          // For subsequent points, generate a smoother path
+      while (!positionIsValid && attempts < maxAttempts) {
+        attempts++;
+
+        if (i > 0) {
+          // A partir da segunda bolha, tenta gerar perto da anterior
           const prevPos = positions[i - 1];
-          // Use a smaller search radius to keep groups tighter
-          const searchRadius = this.isMobile ? 0.35 : 0.28;
+          const searchRadius = this.isMobile ? 0.45 : 0.4; // Raio de busca ponderada
+          const angle = this.rng() * Math.PI * 2;
+          const radius = this.rng() * searchRadius;
 
-          let baseAngle = this.rng() * Math.PI * 2; // Default for the second point
+          const candidateX = prevPos.x + Math.cos(angle) * radius;
+          const candidateY = prevPos.y + Math.sin(angle) * radius;
 
-          if (i > 1) {
-            // For point 3+, base the angle on the previous segment's direction
-            const prevPrevPos = positions[i - 2];
-            const dx = prevPos.x - prevPrevPos.x;
-            const dy = prevPos.y - prevPrevPos.y;
-            baseAngle = Math.atan2(dy, dx);
-          }
+          candidatePosition = { x: candidateX, y: candidateY };
 
-          // Introduce a controlled random deviation to make paths less rigid
-          const angleDeviation = (this.rng() - 0.5) * Math.PI * 0.9; // +/- 80 degrees
-          const finalAngle = baseAngle + angleDeviation;
-
-          // Vary the distance slightly to make it feel more organic
-          const radius = searchRadius * (0.8 + this.rng() * 0.2);
-
-          candidatePosition = {
-            x: prevPos.x + Math.cos(finalAngle) * radius,
-            y: prevPos.y + Math.sin(finalAngle) * radius,
-          };
+        } else {
+          // Para a primeira bolha, usa a busca global
+          candidatePosition = globalPositionManager.findValidPosition(time, minDistance);
         }
 
-        // Check if the generated position is valid
-        let positionIsValid = globalPositionManager.isPositionValid(
-          candidatePosition.x,
-          candidatePosition.y,
-          time,
-          minDistance
-        );
-        if (positionIsValid && i > 1) {
-          // Also check for sharp angles from the third point onwards
-          positionIsValid = this.isAngleOpen(
-            positions[i - 2],
-            positions[i - 1],
-            candidatePosition
-          );
+        // A verificação de ângulo só se aplica a partir do terceiro ponto
+        if (i < 2) {
+          positionIsValid = globalPositionManager.isPositionValid(candidatePosition.x, candidatePosition.y, time, minDistance);
+        } else {
+          positionIsValid = globalPositionManager.isPositionValid(candidatePosition.x, candidatePosition.y, time, minDistance) &&
+                            this.hasValidTriangleAngles(positions[i - 2], positions[i - 1], candidatePosition, 20);
         }
 
-        if (positionIsValid) {
-          foundPosition = true;
-          break; // Exit the attempt loop
+        // Fallback: se a busca ponderada falhar muitas vezes, tenta a busca global
+        if (attempts > maxAttempts / 2 && !positionIsValid) {
+          candidatePosition = globalPositionManager.findValidPosition(time, minDistance);
+          // Revalida a posição encontrada pelo método global
+           if (i < 2) {
+             positionIsValid = true; // findValidPosition já valida
+           } else {
+             positionIsValid = this.hasValidTriangleAngles(positions[i - 2], positions[i - 1], candidatePosition, 20);
+           }
         }
       }
 
-      // If no valid position was found after many attempts, get a fallback
-      if (!foundPosition) {
-        candidatePosition = globalPositionManager.findValidPosition(
-          time,
-          minDistance,
-          50
-        );
-      }
-
-      positions.push(candidatePosition);
-      globalPositionManager.registerPosition(
-        candidatePosition.x,
-        candidatePosition.y,
-        time
-      );
+      // Adiciona a posição encontrada (ou o fallback do findValidPosition)
+      const finalPosition = candidatePosition || globalPositionManager.findValidPosition(time, minDistance);
+      positions.push(finalPosition);
+      globalPositionManager.registerPosition(finalPosition.x, finalPosition.y, time);
     }
-
     return positions;
   }
 

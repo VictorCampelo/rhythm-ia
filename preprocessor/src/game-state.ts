@@ -288,26 +288,33 @@ export class GameState {
     return groups
   }
 
-  private isAngleOpen(p1: {x:number, y:number}, p2: {x:number, y:number}, p3: {x:number, y:number}): boolean {
-    const v1 = { x: p2.x - p1.x, y: p2.y - p1.y };
+  private getAngleCosine(p1: {x:number, y:number}, p2: {x:number, y:number}, p3: {x:number, y:number}): number {
+    // Calculates cosine of the angle at p2
+    const v1 = { x: p1.x - p2.x, y: p1.y - p2.y };
     const v2 = { x: p3.x - p2.x, y: p3.y - p2.y };
 
     const dotProduct = v1.x * v2.x + v1.y * v2.y;
-
-    // Para normalizar, precisamos das magnitudes
     const mag1 = Math.sqrt(v1.x * v1.x + v1.y * v1.y);
     const mag2 = Math.sqrt(v2.x * v2.x + v2.y * v2.y);
 
     if (mag1 === 0 || mag2 === 0) {
-      return true; // Não é possível calcular, permite a posição
+      return 1; // Cosine of 0 degrees, angle is invalid
     }
+    const cosAngle = dotProduct / (mag1 * mag2);
+    // Clamp the value to avoid floating point inaccuracies leading to values outside [-1, 1]
+    return Math.max(-1, Math.min(1, cosAngle));
+}
 
-    const normalizedDotProduct = dotProduct / (mag1 * mag2);
+private hasValidTriangleAngles(p1: {x:number, y:number}, p2: {x:number, y:number}, p3: {x:number, y:number}, minAngleDeg: number): boolean {
+    const cosMinAngle = Math.cos(minAngleDeg * Math.PI / 180);
 
-    // Permite angulos maiores que 120 graus (dot product < -0.5)
-    // -1 = 180 graus (reto), 0 = 90 graus, 1 = 0 graus (retorno)
-    return normalizedDotProduct < -0.5;
-  }
+    // Check angle at p1, p2, and p3
+    if (this.getAngleCosine(p2, p1, p3) > cosMinAngle) return false; // Angle at p1 is too small
+    if (this.getAngleCosine(p1, p2, p3) > cosMinAngle) return false; // Angle at p2 is too small
+    if (this.getAngleCosine(p1, p3, p2) > cosMinAngle) return false; // Angle at p3 is too small
+
+    return true;
+}
 
   private generateMusicResponsivePositions(
     groupOnsets: OnsetData[],
@@ -353,7 +360,7 @@ export class GameState {
           positionIsValid = globalPositionManager.isPositionValid(candidatePosition.x, candidatePosition.y, time, minDistance)
         } else {
           positionIsValid = globalPositionManager.isPositionValid(candidatePosition.x, candidatePosition.y, time, minDistance) &&
-                            this.isAngleOpen(positions[i - 2], positions[i - 1], candidatePosition)
+                            this.hasValidTriangleAngles(positions[i - 2], positions[i - 1], candidatePosition, 20)
         }
 
         // Fallback: se a busca ponderada falhar muitas vezes, tenta a busca global
@@ -363,7 +370,7 @@ export class GameState {
            if (i < 2) {
              positionIsValid = true // findValidPosition já valida
            } else {
-             positionIsValid = this.isAngleOpen(positions[i - 2], positions[i - 1], candidatePosition)
+             positionIsValid = this.hasValidTriangleAngles(positions[i - 2], positions[i - 1], candidatePosition, 20)
            }
         }
       }

@@ -249,11 +249,13 @@ export default function RhythmGame() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-gray-900 to-purple-950 text-white">
       <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
         <div className="text-center mb-4 sm:mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2 text-white">Rhythm Game Pro</h1>
-          <div className="flex items-center justify-center gap-4 text-sm text-gray-400 flex-wrap">
+          <h1 className="text-4xl sm:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-500">
+            Rhythm Game Pro
+          </h1>
+          <div className="flex items-center justify-center gap-4 text-sm text-purple-300/80 flex-wrap">
             <div className="flex items-center gap-1">
               <Music className="w-4 h-4" />
               Cores Únicas por Grupo
@@ -280,22 +282,24 @@ export default function RhythmGame() {
         </div>
 
         {gameState === "menu" && (
-          <div className="max-w-md mx-auto">
-            <Card className="p-4 sm:p-6 bg-slate-800/50 backdrop-blur-sm border-slate-600">
+          <div className="max-w-lg mx-auto">
+            <Card className="p-4 sm:p-6 bg-black/40 backdrop-blur-xl border border-purple-500/30 rounded-2xl shadow-lg shadow-purple-500/10">
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2">Escolha uma música</label>
+                  <label className="block text-sm font-medium mb-2 text-purple-200">
+                    Escolha uma música
+                  </label>
                   <div className="grid grid-cols-1 gap-3">
                     {PRELOADED_SONGS.map((song) => (
                       <Button
                         key={song.name}
                         onClick={() => startPreloadedGame(song.name)}
                         variant="outline"
-                        className="w-full border-slate-500 hover:bg-slate-700 text-sm sm:text-base py-3 sm:py-2 flex justify-between items-center"
+                        className="w-full border-purple-500/50 hover:bg-purple-900/60 text-white rounded-lg text-sm sm:text-base py-3 sm:py-2 flex justify-between items-center"
                       >
                         <span>
                           {song.title}
-                          <span className="text-xs text-gray-400 ml-2">{song.artist}</span>
+                          <span className="text-xs text-purple-300/90 ml-2">{song.artist}</span>
                         </span>
                         <Play className="w-4 h-4" />
                       </Button>
@@ -305,10 +309,10 @@ export default function RhythmGame() {
 
                 <div className="relative my-4">
                   <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t border-slate-600" />
+                    <span className="w-full border-t border-purple-800/50" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-slate-800/80 px-2 text-slate-400">Ou</span>
+                    <span className="bg-gray-900 px-2 text-purple-300">Ou</span>
                   </div>
                 </div>
 
@@ -323,7 +327,7 @@ export default function RhythmGame() {
                   <Button
                     onClick={() => fileInputRef.current?.click()}
                     variant="outline"
-                    className="w-full border-slate-500 hover:bg-slate-700 text-sm sm:text-base py-3 sm:py-2"
+                    className="w-full border-purple-500/50 hover:bg-purple-900/60 text-white rounded-lg text-sm sm:text-base py-3 sm:py-2"
                   >
                     <Upload className="w-4 h-4 mr-2" />
                     Upload de Música
@@ -332,19 +336,19 @@ export default function RhythmGame() {
 
                 {audioFile && (
                   <div className="text-center space-y-2 pt-2">
-                    <p className="text-xs sm:text-sm text-gray-400 break-all">{audioFile.name}</p>
+                    <p className="text-xs sm:text-sm text-purple-300/80 break-all">{audioFile.name}</p>
                     <Button
                       onClick={startUploadedGame}
                       size={isMobile ? "default" : "sm"}
-                      className="w-full bg-green-600 hover:bg-green-700"
+                      className="w-full bg-pink-600 hover:bg-pink-700 shadow-md shadow-pink-500/30"
                     >
                       Analisar e Jogar
                     </Button>
                   </div>
                 )}
 
-                <div className="text-xs text-gray-500 space-y-1 bg-slate-700/30 rounded p-3 mt-4">
-                  <p className="font-semibold text-gray-300 mb-2">🎮 Como Jogar:</p>
+                <div className="text-xs text-purple-200/90 space-y-1 bg-black/20 rounded-lg p-4 mt-4 border border-purple-500/10">
+                  <p className="font-semibold text-purple-200 mb-2">🎮 Como Jogar:</p>
                   <p>
                     🎯 <strong>Sequência ideal:</strong> Clique na ordem (dourado = próximo)
                   </p>
@@ -371,8 +375,13 @@ export default function RhythmGame() {
 
         {gameState === "loading" && (
           <div className="text-center">
-            <p className="mb-2 text-lg animate-pulse">{analysisInfo || "Carregando música..."}</p>
-            <Progress value={loadingProgress} className="w-1/2 mx-auto" />
+            <p className="mb-4 text-xl font-semibold animate-pulse text-purple-300">
+              {analysisInfo || "Carregando música..."}
+            </p>
+            <Progress
+              value={loadingProgress}
+              className="w-1/2 mx-auto bg-black/20 [&>*]:bg-pink-500"
+            />
           </div>
         )}
 
@@ -385,7 +394,7 @@ export default function RhythmGame() {
               {/* Game Canvas Column */}
               <div className="md:w-3/4 w-full relative">
                 {gameState === "countdown" && (
-                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-20 rounded-2xl">
+                  <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-20 rounded-2xl">
                     <div className="text-6xl font-bold text-white animate-ping-once">
                       {countdown > 0 ? countdown : "GO!"}
                     </div>
@@ -396,35 +405,36 @@ export default function RhythmGame() {
                   musicPlayer={musicPlayerRef.current}
                   isPlaying={gameState === "playing"}
                   isMobile={isMobile}
+                  combo={combo}
                 />
               </div>
 
               {/* Score and Desktop Controls Column */}
               <div className="md:w-1/4 w-full space-y-3">
-                <Card className="p-3 sm:p-4 bg-slate-800/50 backdrop-blur-sm border-slate-600">
-                  <h3 className="font-bold text-lg mb-2">Placar</h3>
-                  <div className="text-2xl sm:text-3xl font-bold text-green-400 mb-2">{score.toLocaleString()}</div>
-                  <div className="flex justify-between text-sm">
+                <Card className="p-3 sm:p-4 bg-black/40 backdrop-blur-xl border border-purple-500/30 rounded-2xl">
+                  <h3 className="font-bold text-lg mb-2 text-purple-200">Placar</h3>
+                  <div className="text-2xl sm:text-3xl font-bold text-cyan-400 mb-2">{score.toLocaleString()}</div>
+                  <div className="flex justify-between text-sm text-purple-200/90">
                     <span>Combo</span>
                     <span className="font-semibold">{combo}x</span>
                   </div>
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-sm text-purple-200/90">
                     <span>Max Combo</span>
                     <span className="font-semibold">{maxCombo}x</span>
                   </div>
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-sm text-purple-200/90">
                     <span>Precisão</span>
                     <span className="font-semibold">{accuracy.toFixed(2)}%</span>
                   </div>
                 </Card>
 
                 {/* Desktop Controls */}
-                <Card className="p-3 sm:p-4 bg-slate-800/50 backdrop-blur-sm border-slate-600 hidden md:block">
-                  <h3 className="font-bold text-lg mb-2">Controles</h3>
+                <Card className="p-3 sm:p-4 bg-black/40 backdrop-blur-xl border border-purple-500/30 rounded-2xl hidden md:block">
+                  <h3 className="font-bold text-lg mb-2 text-purple-200">Controles</h3>
                   <div className="flex flex-col gap-2">
                     <Button
                       onClick={togglePause}
-                      className="w-full bg-blue-600 hover:bg-blue-700"
+                      className="w-full bg-purple-600 hover:bg-purple-700"
                       disabled={gameState !== "playing" && gameState !== "paused"}
                     >
                       {gameState === "playing" ? (
@@ -436,7 +446,7 @@ export default function RhythmGame() {
                     </Button>
                     <Button
                       onClick={handleRestart}
-                      className="w-full bg-green-600 hover:bg-green-700"
+                      className="w-full bg-cyan-600 hover:bg-cyan-700"
                       disabled={gameState === "countdown"}
                     >
                       <RotateCcw className="w-4 h-4 mr-2" />
@@ -444,8 +454,8 @@ export default function RhythmGame() {
                     </Button>
                     <Button
                       onClick={resetGame}
-                      variant="destructive"
-                      className="w-full"
+                      variant="outline"
+                      className="w-full border-pink-500/80 text-pink-400 hover:bg-pink-900/50 hover:text-pink-300"
                       disabled={gameState === "countdown"}
                     >
                       <Upload className="w-4 h-4 mr-2" />
@@ -457,11 +467,11 @@ export default function RhythmGame() {
             </div>
 
             {/* Mobile Controls */}
-            <div className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/90 backdrop-blur-sm p-3 border-t border-slate-700 shadow-lg">
+            <div className="md:hidden fixed bottom-0 left-0 right-0 bg-gray-950/80 backdrop-blur-lg p-3 border-t border-purple-500/20 shadow-lg">
               <div className="flex justify-around items-center gap-2">
                 <Button
                   onClick={togglePause}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  className="flex-1 bg-purple-600 hover:bg-purple-700"
                   disabled={gameState !== "playing" && gameState !== "paused"}
                   size="lg"
                 >
@@ -473,13 +483,17 @@ export default function RhythmGame() {
                 </Button>
                 <Button
                   onClick={handleRestart}
-                  className="flex-1 bg-green-600 hover:bg-green-700"
+                  className="flex-1 bg-cyan-600 hover:bg-cyan-700"
                   disabled={gameState === "countdown"}
                   size="lg"
                 >
                   <RotateCcw className="w-5 h-5" />
                 </Button>
-                <Button onClick={resetGame} variant="destructive" className="flex-1" size="lg">
+                <Button
+                  onClick={resetGame}
+                  className="flex-1 bg-pink-800 hover:bg-pink-700"
+                  size="lg"
+                >
                   <Upload className="w-5 h-5" />
                 </Button>
               </div>
