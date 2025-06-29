@@ -4,8 +4,9 @@ import path from "path"
 import { spawnSync } from 'child_process';
 import wav from 'node-wav';
 import { glob } from 'glob';
-import { GameState, ClickablePoint } from './game-state';
-import { detectOnsetsImproved } from './audio-helpers';
+import { GameState } from "./lib/game-state";
+import type { ClickablePoint } from "./lib/shared/types";
+import { detectOnsets } from "./lib/audio/onset-detector";
 import ffmpeg from 'ffmpeg-static';
 
 // Paths relative to the main project root, from within the 'preprocessor' folder
@@ -62,15 +63,15 @@ async function processMusicFile(filePath: string, isMobile: boolean): Promise<Cl
         }
 
         console.log("Detecting onsets...")
-        const onsets = detectOnsetsImproved(channelData, sampleRate)
+        const onsets = detectOnsets(channelData, sampleRate)
 
         console.log("Generating game states...")
-        const gameStateDesktop = new GameState(onsets, isMobile)
+        const gameState = new GameState(onsets, isMobile)
 
-        const pointsDesktop = (gameStateDesktop as any).points;
+        const points = gameState.getPoints()
 
         console.log(`Successfully processed ${fileName}`);
-        return pointsDesktop;
+        return points;
     } catch (error) {
         console.error(`Failed to process ${fileName}:`, error);
         return [];

@@ -268,7 +268,7 @@ export default function GameCanvas({
       // Pulsação especial para próximo na sequência
       if (isNextInSequence) {
         pulse = (Math.sin(currentTime * 0.015) + 1) * 0.5;
-        scale *= 1 + pulse * 0.15;
+        scale *= 1 + pulse * 0.25;
       }
 
       // Raio base maior para mobile para facilitar o clique.
@@ -334,35 +334,35 @@ export default function GameCanvas({
       // Destaque especial para próximo na sequência (AURA REFORÇADA)
       if (isNextInSequence && opacity > 0.6) {
         // Aura interna, mais sólida
-        ctx.globalAlpha = (0.5 + pulse * 0.2) * opacity;
+        ctx.globalAlpha = (0.6 + pulse * 0.2) * opacity;
         ctx.beginPath();
-        ctx.arc(x, y, hitRadius * 1.5, 0, Math.PI * 2);
+        ctx.arc(x, y, hitRadius * 1.7, 0, Math.PI * 2);
         const innerGradient = ctx.createRadialGradient(
           x,
           y,
           hitRadius,
           x,
           y,
-          hitRadius * 1.5
+          hitRadius * 1.7
         );
-        innerGradient.addColorStop(0, "rgba(255, 215, 0, 0.4)");
+        innerGradient.addColorStop(0, "rgba(255, 215, 0, 0.6)");
         innerGradient.addColorStop(1, "rgba(255, 215, 0, 0)");
         ctx.fillStyle = innerGradient;
         ctx.fill();
 
         // Aura externa, mais suave e ampla
-        ctx.globalAlpha = (0.2 + pulse * 0.2) * opacity;
+        ctx.globalAlpha = (0.3 + pulse * 0.2) * opacity;
         ctx.beginPath();
-        ctx.arc(x, y, hitRadius * 2.5, 0, Math.PI * 2);
+        ctx.arc(x, y, hitRadius * 3, 0, Math.PI * 2);
         const outerGradient = ctx.createRadialGradient(
           x,
           y,
           hitRadius,
           x,
           y,
-          hitRadius * 2.5
+          hitRadius * 3
         );
-        outerGradient.addColorStop(0.5, "rgba(255, 215, 0, 0.2)");
+        outerGradient.addColorStop(0.5, "rgba(255, 215, 0, 0.3)");
         outerGradient.addColorStop(1, "rgba(255, 215, 0, 0)");
         ctx.fillStyle = outerGradient;
         ctx.fill();
@@ -402,10 +402,10 @@ export default function GameCanvas({
         y,
         hitRadius * 1.2
       );
-      mainGradient.addColorStop(0, adjustColorBrightness(color, 150));
-      mainGradient.addColorStop(0.3, adjustColorBrightness(color, 80));
+      mainGradient.addColorStop(0, adjustColor(color, { brightness: 150 }));
+      mainGradient.addColorStop(0.3, adjustColor(color, { brightness: 80 }));
       mainGradient.addColorStop(0.7, color);
-      mainGradient.addColorStop(1, adjustColorBrightness(color, -80));
+      mainGradient.addColorStop(1, adjustColor(color, { brightness: -80 }));
 
       ctx.globalAlpha = opacity;
       ctx.beginPath();
@@ -446,21 +446,21 @@ export default function GameCanvas({
       ctx.arc(x, y, hitRadius, 0, Math.PI * 2);
 
       if (isNextInSequence && opacity > 0.6) {
-        ctx.strokeStyle = "#ffd700";
-        ctx.lineWidth = 6;
-        ctx.shadowColor = "#ffd700";
-        ctx.shadowBlur = 25;
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 8;
+        ctx.shadowColor = "#FFFFFF";
+        ctx.shadowBlur = 35;
         ctx.stroke();
 
         // Borda externa dourada pulsante
-        ctx.globalAlpha = opacity * (0.6 + pulse * 0.4);
+        ctx.globalAlpha = opacity * (0.7 + pulse * 0.3);
         ctx.beginPath();
-        ctx.arc(x, y, hitRadius * 1.1, 0, Math.PI * 2);
-        ctx.strokeStyle = "#ffd700";
-        ctx.lineWidth = 2;
+        ctx.arc(x, y, hitRadius * 1.15, 0, Math.PI * 2);
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 3;
         ctx.stroke();
       } else {
-        ctx.strokeStyle = adjustColorBrightness(color, 120);
+        ctx.strokeStyle = adjustColor(color, { brightness: 120 });
         ctx.lineWidth = 3;
         ctx.shadowColor = color;
         ctx.shadowBlur = 8;
@@ -478,9 +478,9 @@ export default function GameCanvas({
         y,
         innerRadius
       );
-      innerGradient.addColorStop(0, adjustColorBrightness(color, 200));
-      innerGradient.addColorStop(0.5, adjustColorBrightness(color, 100));
-      innerGradient.addColorStop(1, adjustColorBrightness(color, 30));
+      innerGradient.addColorStop(0, adjustColor(color, { brightness: 200 }));
+      innerGradient.addColorStop(0.5, adjustColor(color, { brightness: 100 }));
+      innerGradient.addColorStop(1, adjustColor(color, { brightness: 30 }));
 
       ctx.globalAlpha = opacity * 0.9;
       ctx.beginPath();
@@ -626,9 +626,9 @@ export default function GameCanvas({
               nextPx.x,
               nextPx.y
             );
-            gradient.addColorStop(0, adjustColorBrightness(groupColor, 150));
+            gradient.addColorStop(0, adjustColor(groupColor, { brightness: 150 }));
             gradient.addColorStop(0.5, groupColor);
-            gradient.addColorStop(1, adjustColorBrightness(groupColor, 150));
+            gradient.addColorStop(1, adjustColor(groupColor, { brightness: 150 }));
             ctx.strokeStyle = gradient;
             ctx.lineWidth = isMobile ? 4 : 5;
             ctx.globalAlpha = 0.7 + pulse * 0.3;
@@ -660,7 +660,7 @@ export default function GameCanvas({
 
       ctx.restore();
     },
-    [isMobile, adjustColorBrightness]
+    [isMobile, adjustColor]
   );
 
   const createParticleEffect = useCallback(

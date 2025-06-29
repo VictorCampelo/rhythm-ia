@@ -1,0 +1,49 @@
+export interface FrequencyAnalysis { bass:number; mid:number; treble:number; energy:number }
+
+export type NoteType = 'bass' | 'mid' | 'treble' | 'full'
+
+export interface OnsetData {
+  time:number
+  frequency:FrequencyAnalysis
+  strength:number
+  type:NoteType
+  patternId?:string
+  flux:number
+  noteStyle?: 'single' | 'stream'
+  subOnsets?: OnsetData[]
+}
+
+export interface ClickablePoint {
+  id: string;
+  time: number;
+  x: number;
+  y: number;
+  isActive: boolean;
+  wasClicked: boolean;
+  number: number;
+  groupNumber: number;
+  groupId: string;
+  type: "circle";
+  noteType: "bass" | "mid" | "treble" | "full";
+  noteStyle: "single" | "stream";
+  requiredHits?: number;
+  hits?: number;
+  color: string;
+  intensity: number;
+  spawnTime: number;
+  isGroupComplete: boolean;
+  clickTime?: number;
+  isClickable: boolean;
+  isNextInSequence: boolean;
+}
+
+export interface ClickResult {
+  accuracy: "perfect" | "good" | "ok" | "early" | "miss";
+  points: number;
+  combo: boolean;
+  noteType: string;
+  position: { x: number; y: number };
+  isGroupComplete?: boolean;
+  wasOutOfSequence?: boolean;
+  skippedNotes?: number;
+}

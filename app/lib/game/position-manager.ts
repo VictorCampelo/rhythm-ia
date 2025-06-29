@@ -1,11 +1,11 @@
 export class GlobalPositionManager {
   private positions: { x: number; y: number; time: number }[] = [];
-  private readonly TIME_WINDOW = 4000;
+  private readonly TIME_WINDOW = 5000;
   private readonly DEFAULT_POSITION = { x: 0.5, y: 0.5 };
   private readonly DISTANCE_DECAY = 1.8;
-  private readonly MIN_SPACING = 0.15;
-  private readonly GROUP_SPACING = 0.3;
-  private readonly MAX_POSITIONS_CACHE = 50;
+  private readonly MIN_SPACING = 0.12;
+  private readonly GROUP_SPACING = 0.25;
+  private readonly MAX_POSITIONS_CACHE = 20;
   private readonly MARGIN_MULTIPLIER = 1.1;
   private readonly QUADRANT_BASE_OFFSET = 0.25;
   private readonly QUADRANT_HIGH_OFFSET = 0.75;
@@ -47,13 +47,18 @@ export class GlobalPositionManager {
     );
   }
 
-  private hasCollision(x: number, y: number, time: number, minDist: number): boolean {
+  private hasCollision(
+    x: number,
+    y: number,
+    time: number,
+    minDist: number
+  ): boolean {
     const isNewGroup = Math.abs(time - this.lastGroupTime) > this.TIME_WINDOW;
     if (isNewGroup) {
       this.lastGroupTime = time;
     }
 
-    return this.positions.some(p => {
+    return this.positions.some((p) => {
       const timeDiff = Math.abs(time - p.time);
       if (timeDiff >= this.TIME_WINDOW) return false;
 
@@ -70,31 +75,52 @@ export class GlobalPositionManager {
     });
   }
 
-  find(time: number, minDist: number, maxTries = this.DEFAULT_MAX_TRIES): { x: number; y: number } {
+  find(
+    time: number,
+    minDist: number,
+    maxTries = this.DEFAULT_MAX_TRIES
+  ): { x: number; y: number } {
     const width = 1 - this.MARGIN_DOUBLE * this.margin;
     const height = 1 - this.MARGIN_DOUBLE * this.margin;
     let bestPosition = this.DEFAULT_POSITION;
     let maxSpacing = 0;
 
-    const lastPosition = this.positions.length > 0 ? this.positions[this.positions.length - 1] : null;
+    const lastPosition =
+      this.positions.length > 0
+        ? this.positions[this.positions.length - 1]
+        : null;
 
     for (let attempt = 0; attempt < maxTries; attempt++) {
-      const position = (lastPosition && attempt < maxTries * 0.75)
-        ? {
-            x: lastPosition.x + (this.rng() - 0.5) * this.GROUP_SPACING * 2,
-            y: lastPosition.y + (this.rng() - 0.5) * this.GROUP_SPACING * 2,
-          }
-        : {
-            x: this.margin + this.rng() * width,
-            y: this.margin + this.rng() * height,
-          };
-
-      const minSpacing = this.calculateMinSpacing(position.x, position.y, time);
-
-      if (minSpacing > maxSpacing && this.valid(position.x, position.y, time, minDist)) {
-        maxSpacing = minSpacing;
-        bestPosition = position;
+      let position;
+      if (lastPosition && attempt < maxTries * 0.6) {
+        const angle = this.rng() * Math.PI * 2;
+        const radius = this.GROUP_SPACING * (0.4 + this.rng() * 0.4);
+        position = {
+          x: lastPosition.x + Math.cos(angle) * radius,
+          y: lastPosition.y + Math.sin(angle) * radius,
+        };
+      } else {
+        position = {
+          x: this.margin + this.rng() * width,
+          y: this.margin + this.rng() * height,
+        };
       }
+
+      if (this.valid(position.x, position.y, time, minDist)) {
+        const minSpacing = this.calculateMinSpacing(
+          position.x,
+          position.y,
+          time
+        );
+        if (minSpacing > maxSpacing) {
+          maxSpacing = minSpacing;
+          bestPosition = position;
+        }
+      }
+    }
+
+    if (maxSpacing === 0 && lastPosition) {
+      return { x: 1 - lastPosition.x, y: 1 - lastPosition.y };
     }
 
     return bestPosition;
@@ -103,10 +129,12 @@ export class GlobalPositionManager {
   private calculateMinSpacing(x: number, y: number, time: number): number {
     if (this.positions.length === 0) return Infinity;
 
-    return Math.min(...this.positions.map(p => {
-      const timeDiff = Math.abs(time - p.time);
-      if (timeDiff >= this.TIME_WINDOW) return Infinity;
-      return Math.hypot(x - p.x, y - p.y);
-    }));
+    return Math.min(
+      ...this.positions.map((p) => {
+        const timeDiff = Math.abs(time - p.time);
+        if (timeDiff >= this.TIME_WINDOW) return Infinity;
+        return Math.hypot(x - p.x, y - p.y);
+      })
+    );
   }
 }

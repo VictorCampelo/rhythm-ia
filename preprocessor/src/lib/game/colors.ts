@@ -1,0 +1,23 @@
+const colors = [
+  "#ff0000",
+  "#00ff00",
+  "#0000ff",
+  "#ff00ff",
+  "#ffff00",
+  "#00ffff",
+  "#ff4500",
+  "#8b00ff",
+  "#dc143c",
+  "#32cd32",
+  "#1e90ff",
+  "#ff1493",
+  "#ffd700",
+  "#00ced1",
+  "#ff6347",
+  "#9932cc",
+  "#228b22",
+  "#ff69b4",
+  "#ff8c00",
+  "#00ff7f",
+];
+export const groupColor = (i: number) => colors[i % colors.length];
