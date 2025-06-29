@@ -22,11 +22,30 @@ interface FeedbackText {
   color: string
 }
 
+interface Particle {
+  id: number
+  x: number
+  y: number
+  vx: number
+  vy: number
+  life: number
+  opacity: number
+  color: string
+  size: number
+}
+
 export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile = false }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const animationFrameRef = useRef<number | undefined>(undefined)
   const [feedbackTexts, setFeedbackTexts] = useState<FeedbackText[]>([])
   const nextFeedbackId = useRef(0)
+
+  // Usar useRef para gerenciar efeitos visuais e evitar re-renderizações
+  const visualEffectsRef = useRef<{
+    texts: FeedbackText[]
+    particles: Particle[]
+  }>({ texts: [], particles: [] })
+  const nextEffectId = useRef(0)
 
   const drawCircle = useCallback(
     (ctx: CanvasRenderingContext2D, point: ClickablePoint, currentTime: number, nextPoint: ClickablePoint | null) => {
@@ -53,20 +72,9 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       const timeDiff = time - currentTime
       const responsiveScale = Math.min(Math.max(canvas.width / (isMobile ? 400 : 800), 0.7), 1.5)
 
-      const baseAppearTime = isMobile ? 1200 : 1800
-      const hitWindow = isMobile ? 450 : 350
-
-      // Sistema inteligente de aparição visual
-      let appearTime = baseAppearTime
-
-      // Ajusta aparição baseado na proximidade do hit
-      if (Math.abs(timeDiff) < 1000) {
-        // Muito próximo do hit - aparece mais cedo para dar tempo de reagir
-        appearTime = baseAppearTime * 1.2
-      } else if (timeDiff > 3000) {
-        // Muito longe - aparece mais tarde para não poluir
-        appearTime = baseAppearTime * 0.8
-      }
+      // Tempo de aparição consistente para todas as bolhas, para uma sensação mais previsível.
+      const appearTime = isMobile ? 1100 : 1600
+      const hitWindow = isMobile ? 450 : 350 // Mobile: janela de acerto um pouco maior
 
       if (timeDiff > appearTime || timeDiff < -hitWindow) return
 
@@ -415,19 +423,40 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       }
       const color = colors[accuracy]
 
-      const newFeedback: FeedbackText = {
-        id: nextFeedbackId.current++,
-        text: `${accuracy.toUpperCase()}! ${points > 0 ? `+${points}` : ""}`.trim(),
+      // Adiciona o texto de feedback
+      const newFeedbackText: FeedbackText = {
+        id: nextEffectId.current++,
+        text: `${accuracy.toUpperCase()}`,
         x,
-        y: y - 20, // Start slightly above the hit
-        life: 60, // Lasts for 60 frames (1 second)
+        y: y - 20,
+        life: 60, // 1 segundo
         opacity: 1,
         color,
       }
+      visualEffectsRef.current.texts.push(newFeedbackText)
 
-      setFeedbackTexts((prev) => [...prev, newFeedback])
+      // Adiciona partículas para acertos bons
+      if (accuracy === "perfect" || accuracy === "good") {
+        const particleCount = accuracy === "perfect" ? (isMobile ? 15 : 25) : isMobile ? 8 : 15
+        for (let i = 0; i < particleCount; i++) {
+          const angle = Math.random() * Math.PI * 2
+          const speed = 2 + Math.random() * (isMobile ? 3 : 5)
+          const newParticle: Particle = {
+            id: nextEffectId.current++,
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 40 + Math.random() * 30, // 0.6 a 1.2 segundos
+            opacity: 1,
+            color,
+            size: 2 + Math.random() * 2,
+          }
+          visualEffectsRef.current.particles.push(newParticle)
+        }
+      }
     },
-    [],
+    [isMobile],
   )
 
   const handleCanvasClick = useCallback(
@@ -447,7 +476,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       if (result) {
         showHitEffect({
           ...result,
-          position: { x, y }, // Pass the click position in pixels
+          position: { x, y }, // Passa a posição do clique em pixels
         })
       }
     },
@@ -481,80 +510,87 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
     const currentTime = musicPlayer.getCurrentTime() * 1000
 
-    // Fundo animado mais bonito
+    // 1. Limpa e desenha o fundo
     const gradient = ctx.createRadialGradient(
       canvas.width / 2, canvas.height / 2, 0,
       canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) / 2
     )
-
     const pulseIntensity = Math.sin(currentTime * 0.003) * 0.1 + 0.9
     gradient.addColorStop(0, `rgba(26, 26, 46, ${pulseIntensity})`)
     gradient.addColorStop(0.4, `rgba(22, 33, 62, ${pulseIntensity * 0.9})`)
     gradient.addColorStop(0.7, `rgba(15, 52, 96, ${pulseIntensity * 0.8})`)
     gradient.addColorStop(1, `rgba(10, 25, 47, ${pulseIntensity * 0.7})`)
-
     ctx.fillStyle = gradient
     ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-    // Partículas de fundo sutis
-    for (let i = 0; i < 20; i++) {
+    // 2. Partículas de fundo (otimizado)
+    const particleCount = isMobile ? 8 : 15
+    for (let i = 0; i < particleCount; i++) {
       const x = (currentTime * 0.05 + i * 40) % (canvas.width + 100) - 50
       const y = (Math.sin(currentTime * 0.001 + i) * 20) + (i * canvas.height / 20)
       const opacity = (Math.sin(currentTime * 0.002 + i * 0.5) + 1) * 0.05
-
       ctx.globalAlpha = opacity
       ctx.fillStyle = "#ffffff"
       ctx.beginPath()
       ctx.arc(x, y % canvas.height, 2, 0, Math.PI * 2)
       ctx.fill()
     }
-
-    // Atualiza e desenha feedback
-    setFeedbackTexts((prev) => {
-      const updated = prev
-        .map((fb) => ({
-          ...fb,
-          y: fb.y - 0.8, // Move up
-          opacity: Math.max(0, fb.opacity - 0.02),
-          life: fb.life - 1,
-        }))
-        .filter((fb) => fb.life > 0)
-
-      updated.forEach((fb) => {
-        ctx.save()
-        ctx.globalAlpha = fb.opacity
-        const fontSize = isMobile ? 18 : 22
-        ctx.font = `bold ${fontSize}px Arial`
-        ctx.fillStyle = fb.color
-        ctx.shadowColor = "#000"
-        ctx.shadowBlur = 4
-        ctx.textAlign = "center"
-        ctx.fillText(fb.text, fb.x, fb.y)
-        ctx.restore()
-      })
-
-      return updated
-    })
-
     ctx.globalAlpha = 1
 
+    // 3. Atualiza estado do jogo
     gameState.update(currentTime)
 
+    // 4. Desenha elementos do jogo
     const activePoints = gameState.getActivePoints(currentTime)
     const nextPoint = gameState.getNextPoint()
-
-    // Desenha conexões
     drawGroupConnections(ctx, activePoints, currentTime)
-
-    // Desenha pontos
     activePoints.forEach((point) => {
       drawCircle(ctx, point, currentTime, nextPoint)
     })
 
+    // 5. Atualiza e desenha efeitos visuais (textos e partículas)
+    const { texts, particles } = visualEffectsRef.current
+
+    // Textos
+    visualEffectsRef.current.texts = texts.filter(t => t.life > 0)
+    for (const text of visualEffectsRef.current.texts) {
+      text.y -= 0.8
+      text.opacity -= 0.015
+      text.life--
+      ctx.save()
+      ctx.globalAlpha = Math.max(0, text.opacity)
+      const fontSize = isMobile ? 18 : 22
+      ctx.font = `bold ${fontSize}px Arial`
+      ctx.fillStyle = text.color
+      ctx.shadowColor = "#000"
+      ctx.shadowBlur = 4
+      ctx.textAlign = "center"
+      ctx.fillText(text.text, text.x, text.y)
+      ctx.restore()
+    }
+
+    // Partículas
+    visualEffectsRef.current.particles = particles.filter(p => p.life > 0)
+    for (const p of visualEffectsRef.current.particles) {
+      p.x += p.vx
+      p.y += p.vy
+      p.vy += 0.05 // Gravidade leve
+      p.opacity -= 0.02
+      p.life--
+      ctx.save()
+      ctx.globalAlpha = Math.max(0, p.opacity)
+      ctx.fillStyle = p.color
+      ctx.beginPath()
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
+    }
+
+    // 6. Agenda o próximo frame
     if (isPlaying) {
       animationFrameRef.current = requestAnimationFrame(gameLoop)
     }
-  }, [gameState, musicPlayer, isPlaying, drawGroupConnections, drawCircle])
+  }, [gameState, musicPlayer, isPlaying, isMobile, drawGroupConnections, drawCircle])
 
   useEffect(() => {
     const canvas = canvasRef.current

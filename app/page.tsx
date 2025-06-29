@@ -13,8 +13,22 @@ import { GameState } from "./lib/game-state"
 import { MusicPlayer } from "./lib/music-player"
 
 const PRELOADED_SONGS = [
-  { name: "Fury", artist: "Polyphia" },
-  { name: "holy-war", artist: "Megadeth" },
+  {
+    name: "Funky Giraffe - Are You Ready for Me Baby",
+    artist: "Funky Giraffe",
+    title: "Are You Ready for Me Baby",
+  },
+  { name: "Gil Felix - Abraços e Beijo", artist: "Gil Felix", title: "Abraços e Beijo" },
+  { name: "Ikoliks - Break It Down", artist: "Ikoliks", title: "Break It Down" },
+  {
+    name: "Itamar Haluts - Black Hole Blues",
+    artist: "Itamar Haluts",
+    title: "Black Hole Blues",
+  },
+  { name: "MooveKa - Time to Move", artist: "MooveKa", title: "Time to Move" },
+  { name: "Noa Mazar - Sweatshirts", artist: "Noa Mazar", title: "Sweatshirts" },
+  { name: "Skygaze - Kissing the Moon", artist: "Skygaze", title: "Kissing the Moon" },
+  { name: "WEARETHEGOOD - Bad Girls", artist: "WEARETHEGOOD", title: "Bad Girls" },
 ]
 
 export default function RhythmGame() {
@@ -280,7 +294,7 @@ export default function RhythmGame() {
                         className="w-full border-slate-500 hover:bg-slate-700 text-sm sm:text-base py-3 sm:py-2 flex justify-between items-center"
                       >
                         <span>
-                          {song.name.replace(/-/g, " ")}
+                          {song.title}
                           <span className="text-xs text-gray-400 ml-2">{song.artist}</span>
                         </span>
                         <Play className="w-4 h-4" />
@@ -366,7 +380,7 @@ export default function RhythmGame() {
           gameState === "paused" ||
           gameState === "finished" ||
           gameState === "countdown") && (
-          <div>
+          <div className="pb-24 md:pb-0">
             <div className="flex flex-col md:flex-row gap-4 sm:gap-6">
               {/* Game Canvas Column */}
               <div className="md:w-3/4 w-full relative">
@@ -385,7 +399,7 @@ export default function RhythmGame() {
                 />
               </div>
 
-              {/* Score and Controls Column */}
+              {/* Score and Desktop Controls Column */}
               <div className="md:w-1/4 w-full space-y-3">
                 <Card className="p-3 sm:p-4 bg-slate-800/50 backdrop-blur-sm border-slate-600">
                   <h3 className="font-bold text-lg mb-2">Placar</h3>
@@ -404,7 +418,8 @@ export default function RhythmGame() {
                   </div>
                 </Card>
 
-                <Card className="p-3 sm:p-4 bg-slate-800/50 backdrop-blur-sm border-slate-600">
+                {/* Desktop Controls */}
+                <Card className="p-3 sm:p-4 bg-slate-800/50 backdrop-blur-sm border-slate-600 hidden md:block">
                   <h3 className="font-bold text-lg mb-2">Controles</h3>
                   <div className="flex flex-col gap-2">
                     <Button
@@ -438,6 +453,35 @@ export default function RhythmGame() {
                     </Button>
                   </div>
                 </Card>
+              </div>
+            </div>
+
+            {/* Mobile Controls */}
+            <div className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/90 backdrop-blur-sm p-3 border-t border-slate-700 shadow-lg">
+              <div className="flex justify-around items-center gap-2">
+                <Button
+                  onClick={togglePause}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  disabled={gameState !== "playing" && gameState !== "paused"}
+                  size="lg"
+                >
+                  {gameState === "playing" ? (
+                    <Pause className="w-5 h-5" />
+                  ) : (
+                    <Play className="w-5 h-5" />
+                  )}
+                </Button>
+                <Button
+                  onClick={handleRestart}
+                  className="flex-1 bg-green-600 hover:bg-green-700"
+                  disabled={gameState === "countdown"}
+                  size="lg"
+                >
+                  <RotateCcw className="w-5 h-5" />
+                </Button>
+                <Button onClick={resetGame} variant="destructive" className="flex-1" size="lg">
+                  <Upload className="w-5 h-5" />
+                </Button>
               </div>
             </div>
           </div>
