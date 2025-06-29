@@ -68,84 +68,89 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
         isClickable,
         isNextInSequence,
       } = point
+      const { clickTime } = point
 
       const canvas = ctx.canvas
-      // Converte coordenadas normalizadas para pixels
       const x = point.x * canvas.width
       const y = point.y * canvas.height
 
-      // Lógica de desaparecimento suave para bolhas CLICADAS COM SUCESSO
-      if (wasClicked && point.clickTime) {
-        const timeSinceClick = currentTime - point.clickTime
-        const fadeDuration = 500 // 0.5 segundos para desaparecer
-
-        if (timeSinceClick > fadeDuration) {
-          return // Animação concluída
-        }
-
-        const fadeProgress = timeSinceClick / fadeDuration
-        const opacity = 1 - fadeProgress
-        const scale = 1 + fadeProgress * 0.5 // Efeito de expansão ao sumir
-
-        ctx.save()
-        ctx.globalAlpha = opacity
-
-        // Desenha uma versão simplificada da bolha durante o fade-out
-        const baseRadius = Math.max(28, Math.min(55, (isMobile ? 38 : 45))) * scale
-        const gradient = ctx.createRadialGradient(x, y, 0, x, y, baseRadius)
-        gradient.addColorStop(0, adjustColorBrightness(color, 80))
-        gradient.addColorStop(1, color)
-        ctx.fillStyle = gradient
-        ctx.beginPath()
-        ctx.arc(x, y, baseRadius, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.restore()
-
-        return // Finaliza o desenho para esta bolha
-      }
-
       const timeDiff = time - currentTime
       const responsiveScale = Math.min(Math.max(canvas.width / (isMobile ? 400 : 800), 0.7), 1.5)
-      const fadeOutDuration = 800 // ms para sumir depois de errar
+      const fadeOutMissDuration = 800
+      const fadeOutHitDuration = 500
 
-      if (timeDiff > appearTime || timeDiff < -(hitWindow + fadeOutDuration)) return
+      // Fora da tela, exceto para a animação de "hit" que pode se estender um pouco
+      if (timeDiff > appearTime || timeDiff < -(hitWindow + fadeOutMissDuration)) {
+        if (!(wasClicked && clickTime && currentTime >= time && currentTime < time + fadeOutHitDuration)) {
+          return
+        }
+      }
 
       let opacity = 1
       let scale = 1
       let approachScale = 1
       let pulse = 0
 
-      // Animação de aparição mais suave e inteligente
+      // Fase 1: Animação de aproximação (sempre acontece, mesmo com clique antecipado)
       if (timeDiff > 0) {
         const progress = 1 - timeDiff / appearTime
-
         if (isMobile) {
-          // Animação mobile: mais rápida e direta
           opacity = Math.max(0.4, progress)
           scale = 0.5 + progress * 0.5
         } else {
-          // Aparição gradual mais suave para desktop
           if (timeDiff > appearTime * 0.7) {
-            // Fase inicial - muito sutil
             opacity = Math.max(0.2, progress * 0.5)
             scale = 0.3 + progress * 0.4
           } else if (timeDiff > appearTime * 0.4) {
-            // Fase intermediária - mais visível
             opacity = Math.max(0.5, progress * 0.8)
             scale = 0.6 + progress * 0.3
           } else {
-            // Fase final - totalmente visível
             opacity = Math.max(0.8, progress)
             scale = 0.8 + progress * 0.2
           }
         }
-
         approachScale = 2.5 - progress * 1.5
-      } else {
+      }
+
+      // Fase 2: Lógica PÓS-HIT (após o tempo da batida t=0)
+      // Esta seção sobrepõe a opacidade/escala da Fase 1 quando necessário.
+      if (wasClicked) {
+        if (clickTime) {
+          // HIT - A animação de "sumiço" só começa DEPOIS do tempo da batida.
+          if (currentTime >= time) {
+            const timeSinceBeat = currentTime - time
+            if (timeSinceBeat < fadeOutHitDuration) {
+              const fadeProgress = timeSinceBeat / fadeOutHitDuration
+              opacity = 1 - fadeProgress
+              scale = 1 + fadeProgress * 0.5 // Efeito de expansão
+              approachScale = 1
+            } else {
+              opacity = 0
+            }
+          }
+          // Se currentTime < time, a animação da Fase 1 continua, que é o correto.
+        } else {
+          // MISS - A animação de "sumiço" começa após a janela de acerto.
+          const timeAfterHitWindow = Math.abs(timeDiff) - hitWindow
+          if (timeAfterHitWindow > 0) {
+            const fadeProgress = timeAfterHitWindow / fadeOutMissDuration
+            opacity = 0.5 * (1 - fadeProgress)
+            scale = 1.1
+            approachScale = 1
+          } else {
+            const fadeProgress = Math.abs(timeDiff) / hitWindow
+            opacity = 1 - fadeProgress * 0.5
+            scale = 1 + fadeProgress * 0.1
+          }
+        }
+      } else if (timeDiff <= 0) {
+        // Ainda na janela de acerto, mas não foi clicada
         const fadeProgress = Math.abs(timeDiff) / hitWindow
         opacity = Math.max(0, 1 - fadeProgress * 0.5)
         scale = 1 + fadeProgress * 0.1
       }
+
+      if (opacity <= 0.01) return
 
       // Pulsação especial para próximo na sequência
       if (isNextInSequence) {
@@ -374,7 +379,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
         // Só desenha conexões para bolhas que estão suficientemente visíveis.
         const visiblePoints = sortedGroup.filter((point) => {
           const timeDiff = point.time - currentTime
-          return timeDiff <= appearTime && timeDiff >= -hitWindow && !point.wasClicked
+          return timeDiff <= appearTime && timeDiff >= -hitWindow
         })
 
         if (visiblePoints.length < 2) return
@@ -547,10 +552,9 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
     const currentTime = musicPlayer.getCurrentTime() * 1000
 
-    // Constantes de tempo para garantir consistência visual.
-    const appearTime = isMobile ? 1200 : 1600
-    // Sincroniza a janela visual com a janela de clique 'ok' do GameState.
-    const hitWindow = isMobile ? 360 : 350
+    // Constantes de tempo agora vêm do GameState para garantir consistência.
+    const appearTime = gameState.APPEAR_WINDOW
+    const hitWindow = gameState.OK_WINDOW
 
     // 1. Limpa e desenha o fundo
     const gradient = ctx.createRadialGradient(

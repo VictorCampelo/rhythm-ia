@@ -30,7 +30,7 @@ export function detectOnsetsImproved(audio: Float32Array, sr: number): OnsetData
     const frameSize = 1024;
     const hopSize = 256;
     const onsets: OnsetData[] = [];
-    const minInterval = 0.25;
+    const baseMinInterval = 0.25;
 
     const energyHistory: number[] = [];
     const windowSize = 6;
@@ -68,15 +68,28 @@ export function detectOnsetsImproved(audio: Float32Array, sr: number): OnsetData
             const avgPastEnergy = energyHistory.slice(0, -1).reduce((a, b) => a + b, 0) / (windowSize - 1);
             const currentEnergy = energyHistory[energyHistory.length - 1];
 
-            const threshold = Math.max(0.012, avgPastEnergy * 1.25);
+            let threshold = Math.max(0.012, avgPastEnergy * 1.25);
+
+            // Bass boost: se os graves forem dominantes, aumenta a sensibilidade
+            if (bassRatio > 0.4) {
+                threshold *= 0.85; // Diminui o limiar em 15%
+            }
 
             if (currentEnergy > threshold && currentEnergy > 0.018) {
-                if (!onsets.length || time - onsets[onsets.length - 1].time >= minInterval) {
-                    let type: OnsetData['type'] = "full";
-                    if (bassRatio > 0.45) type = "bass";
-                    else if (trebleRatio > 0.4) type = "treble";
-                    else if (midRatio > 0.45) type = "mid";
+                let type: OnsetData['type'] = "full";
+                // Prioriza a detecção de graves
+                if (bassRatio > 0.38 && bassEnergy > midEnergy) {
+                    type = "bass";
+                } else if (trebleRatio > 0.4) {
+                    type = "treble";
+                } else if (midRatio > 0.45) {
+                    type = "mid";
+                }
 
+                // Permite notas de baixo mais rápidas (ex: batidas de bateria)
+                const minInterval = (type === "bass" && bassRatio > 0.5) ? baseMinInterval * 0.7 : baseMinInterval;
+
+                if (!onsets.length || time - onsets[onsets.length - 1].time >= minInterval) {
                     onsets.push({
                         time,
                         frequency: { bass: bassRatio, mid: midRatio, treble: trebleRatio, energy: currentEnergy },
@@ -120,7 +133,8 @@ export function calculateBandEnergy(frame: Float32Array, startIdx: number, endId
 
 export function generateAdditionalNotes(existingOnsets: OnsetData[], duration: number, count: number, avgIntensity = 0.3): OnsetData[] {
     const additionalNotes: OnsetData[] = [];
-    const noteTypes: OnsetData['type'][] = ["bass", "mid", "treble", "full"];
+    // Aumenta a probabilidade de gerar notas de baixo
+    const noteTypes: OnsetData['type'][] = ["bass", "bass", "bass", "mid", "treble", "full"];
     const minGap = 0.25;
 
     for (let i = 0; i < count; i++) {

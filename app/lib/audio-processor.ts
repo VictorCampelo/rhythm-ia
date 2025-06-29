@@ -1,101 +1,146 @@
 export interface FrequencyAnalysis {
-  bass: number
-  mid: number
-  treble: number
-  energy: number
+  bass: number;
+  mid: number;
+  treble: number;
+  energy: number;
 }
 
 export interface OnsetData {
-  time: number
-  frequency: FrequencyAnalysis
-  strength: number
-  type: "bass" | "mid" | "treble" | "full"
+  time: number;
+  frequency: FrequencyAnalysis;
+  strength: number;
+  type: "bass" | "mid" | "treble" | "full";
 }
 
 export class AudioProcessor {
-  private audioContext: AudioContext | null = null
+  private audioContext: AudioContext | null = null;
 
-  async processAudio(file: File, onProgress?: (progress: number) => void): Promise<OnsetData[]> {
+  async processAudio(
+    file: File,
+    onProgress?: (progress: number) => void
+  ): Promise<OnsetData[]> {
     try {
-      onProgress?.(10)
+      onProgress?.(10);
 
-      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
-      onProgress?.(20)
+      this.audioContext = new (window.AudioContext ||
+        (window as any).webkitAudioContext)();
+      onProgress?.(20);
 
-      const arrayBuffer = await file.arrayBuffer()
-      onProgress?.(40)
+      const arrayBuffer = await file.arrayBuffer();
+      onProgress?.(40);
 
-      const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer)
-      onProgress?.(60)
+      const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
+      onProgress?.(60);
 
-      const audioData = audioBuffer.getChannelData(0)
-      const sampleRate = audioBuffer.sampleRate
+      const audioData = audioBuffer.getChannelData(0);
+      const sampleRate = audioBuffer.sampleRate;
 
-      onProgress?.(70)
-      const onsets = this.detectOnsetsImproved(audioData, sampleRate, onProgress)
+      onProgress?.(70);
+      const onsets = this.detectOnsetsImproved(
+        audioData,
+        sampleRate,
+        onProgress
+      );
 
-      onProgress?.(100)
-      return onsets
+      onProgress?.(100);
+      return onsets;
     } catch (err) {
-      console.error("Error processing audio:", err)
-      throw err
+      console.error("Error processing audio:", err);
+      throw err;
     }
   }
 
-  private detectOnsetsImproved(audio: Float32Array, sr: number, onProgress?: (p: number) => void): OnsetData[] {
-    const frameSize = 1024
-    const hopSize = 256
-    const onsets: OnsetData[] = []
-    const minInterval = 0.25
+  private detectOnsetsImproved(
+    audio: Float32Array,
+    sr: number,
+    onProgress?: (p: number) => void
+  ): OnsetData[] {
+    const frameSize = 1024;
+    const hopSize = 256;
+    const onsets: OnsetData[] = [];
+    const minInterval = 0.25;
 
-    const energyHistory: number[] = []
-    const windowSize = 6
+    const energyHistory: number[] = [];
+    const windowSize = 6;
 
     for (let i = 0; i + frameSize <= audio.length; i += hopSize) {
-      const frame = audio.subarray(i, i + frameSize)
+      const frame = audio.subarray(i, i + frameSize);
 
-      let rms = 0
+      let rms = 0;
       for (let j = 0; j < frameSize; j++) {
-        rms += frame[j] * frame[j]
+        rms += frame[j] * frame[j];
       }
-      rms = Math.sqrt(rms / frameSize)
+      rms = Math.sqrt(rms / frameSize);
 
-      const bassEnergy = this.calculateBandEnergy(frame, 0, Math.floor(frameSize * 0.1))
-      const midEnergy = this.calculateBandEnergy(frame, Math.floor(frameSize * 0.1), Math.floor(frameSize * 0.4))
-      const trebleEnergy = this.calculateBandEnergy(frame, Math.floor(frameSize * 0.4), Math.floor(frameSize * 0.8))
+      const bassEnergy = this.calculateBandEnergy(
+        frame,
+        0,
+        Math.floor(frameSize * 0.1)
+      );
+      const midEnergy = this.calculateBandEnergy(
+        frame,
+        Math.floor(frameSize * 0.1),
+        Math.floor(frameSize * 0.4)
+      );
+      const trebleEnergy = this.calculateBandEnergy(
+        frame,
+        Math.floor(frameSize * 0.4),
+        Math.floor(frameSize * 0.8)
+      );
 
-      const totalEnergy = bassEnergy + midEnergy + trebleEnergy
+      const totalEnergy = bassEnergy + midEnergy + trebleEnergy;
 
       let bassRatio = 0,
         midRatio = 0,
-        trebleRatio = 0
+        trebleRatio = 0;
       if (totalEnergy > 0) {
-        bassRatio = bassEnergy / totalEnergy
-        midRatio = midEnergy / totalEnergy
-        trebleRatio = trebleEnergy / totalEnergy
+        bassRatio = bassEnergy / totalEnergy;
+        midRatio = midEnergy / totalEnergy;
+        trebleRatio = trebleEnergy / totalEnergy;
       }
 
-      const time = (i + frameSize / 2) / sr
+      const time = (i + frameSize / 2) / sr;
 
-      energyHistory.push(rms)
+      energyHistory.push(rms);
       if (energyHistory.length > windowSize) {
-        energyHistory.shift()
+        energyHistory.shift();
       }
 
       if (energyHistory.length === windowSize) {
-        const avgPastEnergy = energyHistory.slice(0, -1).reduce((a, b) => a + b, 0) / (windowSize - 1)
-        const currentEnergy = energyHistory[energyHistory.length - 1]
+        const avgPastEnergy =
+          energyHistory.slice(0, -1).reduce((a, b) => a + b, 0) /
+          (windowSize - 1);
+        const currentEnergy = energyHistory[energyHistory.length - 1];
 
-        const threshold = Math.max(0.012, avgPastEnergy * 1.25)
+        let threshold = Math.max(0.012, avgPastEnergy * 1.25);
+
+        // Bass boost: se os graves forem dominantes, aumenta a sensibilidade
+        if (bassRatio > 0.4) {
+          threshold *= 0.85; // Diminui o limiar em 15%
+        }
 
         if (currentEnergy > threshold && currentEnergy > 0.018) {
-          if (!onsets.length || time - onsets[onsets.length - 1].time >= minInterval) {
-            let type: "bass" | "mid" | "treble" | "full" = "full"
+          let type: OnsetData["type"] = "full";
+          // Prioriza a detecção de graves
+          if (bassRatio > 0.38 && bassEnergy > midEnergy) {
+            type = "bass";
+          } else if (trebleRatio > 0.4) {
+            type = "treble";
+          } else if (midRatio > 0.45) {
+            type = "mid";
+          }
 
-            if (bassRatio > 0.45) type = "bass"
-            else if (trebleRatio > 0.4) type = "treble"
-            else if (midRatio > 0.45) type = "mid"
+          // Permite notas de baixo mais rápidas (ex: batidas de bateria)
+          const baseMinInterval = 0.25;
+          const minInterval =
+            type === "bass" && bassRatio > 0.5
+              ? baseMinInterval * 0.7
+              : baseMinInterval;
 
+          if (
+            !onsets.length ||
+            time - onsets[onsets.length - 1].time >= minInterval
+          ) {
             onsets.push({
               time,
               frequency: {
@@ -106,70 +151,99 @@ export class AudioProcessor {
               },
               strength: currentEnergy,
               type,
-            })
+            });
           }
         }
       }
 
       if (onProgress && i % (hopSize * 50) === 0) {
-        onProgress(70 + (i / audio.length) * 25)
+        onProgress(70 + (i / audio.length) * 25);
       }
     }
 
-    const duration = audio.length / sr
-    const avgIntensity = onsets.length > 0 ? onsets.reduce((sum, onset) => sum + onset.strength, 0) / onsets.length : 0.3
+    const duration = audio.length / sr;
+    const avgIntensity =
+      onsets.length > 0
+        ? onsets.reduce((sum, onset) => sum + onset.strength, 0) / onsets.length
+        : 0.3;
 
-    let targetNotesPerSecond = 2.5
+    let targetNotesPerSecond = 2.5;
     if (avgIntensity > 0.6) {
-      targetNotesPerSecond = 4.5
+      targetNotesPerSecond = 4.5;
     } else if (avgIntensity > 0.4) {
-      targetNotesPerSecond = 3.5
+      targetNotesPerSecond = 3.5;
     } else if (avgIntensity < 0.3) {
-      targetNotesPerSecond = 2.8
+      targetNotesPerSecond = 2.8;
     }
 
-    const targetTotalNotes = Math.floor(duration * targetNotesPerSecond)
-    const currentNotes = onsets.length
+    const targetTotalNotes = Math.floor(duration * targetNotesPerSecond);
+    const currentNotes = onsets.length;
 
     if (currentNotes < targetTotalNotes) {
-      const additionalNotes = this.generateAdditionalNotes(onsets, duration, targetTotalNotes - currentNotes, avgIntensity)
-      onsets.push(...additionalNotes)
-      onsets.sort((a, b) => a.time - b.time)
+      const additionalNotes = this.generateAdditionalNotes(
+        onsets,
+        duration,
+        targetTotalNotes - currentNotes,
+        avgIntensity
+      );
+      onsets.push(...additionalNotes);
+      onsets.sort((a, b) => a.time - b.time);
     }
 
-    console.log(`Generated ${onsets.length} notes (${(onsets.length / duration).toFixed(1)} notes/sec avg)`)
+    console.log(
+      `Generated ${onsets.length} notes (${(onsets.length / duration).toFixed(
+        1
+      )} notes/sec avg)`
+    );
 
-    return onsets
+    return onsets;
   }
 
-  private calculateBandEnergy(frame: Float32Array, startIdx: number, endIdx: number): number {
-    let energy = 0
+  private calculateBandEnergy(
+    frame: Float32Array,
+    startIdx: number,
+    endIdx: number
+  ): number {
+    let energy = 0;
     for (let i = startIdx; i < Math.min(endIdx, frame.length); i++) {
-      energy += frame[i] * frame[i]
+      energy += frame[i] * frame[i];
     }
-    return energy / (endIdx - startIdx)
+    return energy / (endIdx - startIdx);
   }
 
-  private generateAdditionalNotes(existingOnsets: OnsetData[], duration: number, count: number, avgIntensity: number = 0.3): OnsetData[] {
-    const additionalNotes: OnsetData[] = []
-    const noteTypes: ("bass" | "mid" | "treble" | "full")[] = ["bass", "mid", "treble", "full"]
-    const minGap = 0.25
+  private generateAdditionalNotes(
+    existingOnsets: OnsetData[],
+    duration: number,
+    count: number,
+    avgIntensity: number = 0.3
+  ): OnsetData[] {
+    const additionalNotes: OnsetData[] = [];
+    const noteTypes: ("bass" | "mid" | "treble" | "full")[] = [
+      "bass",
+      "mid",
+      "treble",
+      "full",
+    ];
+    const minGap = 0.25;
 
     for (let i = 0; i < count; i++) {
-      let time: number
-      let attempts = 0
-      const maxAttempts = 100
+      let time: number;
+      let attempts = 0;
+      const maxAttempts = 100;
 
       do {
-        time = Math.random() * duration
-        attempts++
-      } while (attempts < maxAttempts && existingOnsets.some((onset) => Math.abs(onset.time - time) < minGap))
+        time = Math.random() * duration;
+        attempts++;
+      } while (
+        attempts < maxAttempts &&
+        existingOnsets.some((onset) => Math.abs(onset.time - time) < minGap)
+      );
 
       if (attempts < maxAttempts) {
-        const type = noteTypes[Math.floor(Math.random() * noteTypes.length)]
+        const type = noteTypes[Math.floor(Math.random() * noteTypes.length)];
 
-        const baseIntensity = Math.min(0.8, avgIntensity + 0.1)
-        const intensityVariation = baseIntensity + Math.sin(time * 0.5) * 0.2
+        const baseIntensity = Math.min(0.8, avgIntensity + 0.1);
+        const intensityVariation = baseIntensity + Math.sin(time * 0.5) * 0.2;
 
         additionalNotes.push({
           time,
@@ -181,15 +255,15 @@ export class AudioProcessor {
           },
           strength: baseIntensity + intensityVariation * 0.3,
           type,
-        })
+        });
       }
     }
 
-    return additionalNotes
+    return additionalNotes;
   }
 
   dispose() {
-    this.audioContext?.close()
-    this.audioContext = null
+    this.audioContext?.close();
+    this.audioContext = null;
   }
 }

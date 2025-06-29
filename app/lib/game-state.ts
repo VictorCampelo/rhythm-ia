@@ -114,9 +114,10 @@ export class GameState {
   private isMobile: boolean;
   private musicIntensity: number = 0.5;
   private lastGroupTime: number = 0;
-  private PERFECT_WINDOW: number;
-  private GOOD_WINDOW: number;
-  private OK_WINDOW: number;
+  public readonly PERFECT_WINDOW: number;
+  public readonly GOOD_WINDOW: number;
+  public readonly OK_WINDOW: number;
+  public readonly APPEAR_WINDOW: number;
 
   public onScoreUpdate?: (
     score: number,
@@ -133,10 +134,12 @@ export class GameState {
       this.PERFECT_WINDOW = 80;  // ±80ms
       this.GOOD_WINDOW = 180; // ±180ms
       this.OK_WINDOW = 360;   // ±360ms
+      this.APPEAR_WINDOW = 1400; // ms de tempo de aparição
     } else {
       this.PERFECT_WINDOW = 50;  // ±50ms
       this.GOOD_WINDOW = 120; // ±120ms
       this.OK_WINDOW = 350;   // ±350ms
+      this.APPEAR_WINDOW = 1800; // ms de tempo de aparição
     }
 
     // Type guard to check if data is pre-processed points or raw onsets
@@ -371,58 +374,11 @@ export class GameState {
   update(currentTime: number) {
     if (this.isPaused) return;
 
-    // Calcula intensidade musical atual baseado nos pontos próximos
-    const upcomingPoints = this.points.filter((point) => {
-      const timeDiff = point.time - currentTime;
-      return timeDiff > 0 && timeDiff <= 3000 && !point.wasClicked;
-    });
-
-    const currentMusicIntensity =
-      upcomingPoints.length > 0
-        ? upcomingPoints.reduce((sum, point) => sum + point.intensity, 0) /
-          upcomingPoints.length
-        : 0.3;
-
-    // Sistema responsivo à música
-    const baseAppearTime = this.isMobile ? 1600 : 2000;
-    const hitWindow = this.isMobile ? 450 : 400;
-
-    // Ajusta tempo baseado na intensidade musical
-    let musicAdjustment = 1.0;
-    if (currentMusicIntensity > 0.7) {
-      musicAdjustment = 0.8; // Música intensa = aparece mais tarde
-    } else if (currentMusicIntensity > 0.5) {
-      musicAdjustment = 0.9; // Música moderada = aparece um pouco mais tarde
-    } else if (currentMusicIntensity < 0.3) {
-      musicAdjustment = 1.2; // Música calma = aparece mais cedo
-    }
-
-    // Calcula quantas bolhas estão ativas atualmente
-    const currentActiveCount = this.points.filter((point) => {
-      const timeDiff = point.time - currentTime;
-      return (
-        timeDiff <= baseAppearTime &&
-        timeDiff >= -hitWindow &&
-        !point.wasClicked
-      );
-    }).length;
-
-    // Ajusta o tempo de aparição baseado na densidade atual E intensidade musical
-    let dynamicAppearTime = baseAppearTime * musicAdjustment;
-
-    if (currentActiveCount > 8) {
-      dynamicAppearTime = dynamicAppearTime * 0.7;
-    } else if (currentActiveCount > 5) {
-      dynamicAppearTime = dynamicAppearTime * 0.85;
-    } else if (currentActiveCount < 2) {
-      dynamicAppearTime = dynamicAppearTime * 1.1;
-    }
-
     this.points.forEach((point) => {
       const timeDiff = point.time - currentTime;
       point.isActive =
-        timeDiff <= dynamicAppearTime &&
-        timeDiff >= -hitWindow &&
+        timeDiff <= this.APPEAR_WINDOW &&
+        timeDiff >= -this.OK_WINDOW &&
         !point.wasClicked;
     });
 
@@ -622,28 +578,13 @@ export class GameState {
   }
 
   getActivePoints(currentTime: number): ClickablePoint[] {
-    const baseViewWindow = this.isMobile ? 1600 : 2000;
-    const missFadeDuration = 800; // Deve corresponder à duração do fade no canvas
-
-    // Conta bolhas que deveriam estar visíveis, sem filtrar por 'wasClicked'
-    const potentiallyVisibleCount = this.points.filter(point => {
-        const timeDiff = point.time - currentTime;
-        return timeDiff <= baseViewWindow && timeDiff >= -this.OK_WINDOW;
-    }).length;
-
-    // Ajuste simples baseado na densidade
-    let dynamicViewWindow = baseViewWindow;
-    if (potentiallyVisibleCount > 8) {
-      dynamicViewWindow = baseViewWindow * 0.8;
-    } else if (potentiallyVisibleCount < 3) {
-      dynamicViewWindow = baseViewWindow * 1.2;
-    }
+    const missFadeDuration = 800; // Duração do fade de erro no canvas
 
     return this.points.filter(point => {
       const timeDiff = point.time - currentTime;
-      // O canvas agora decide como renderizar.
       // A janela de tempo negativa inclui a janela de acerto e a animação de fade-out da falha.
-      return timeDiff <= dynamicViewWindow && timeDiff >= -(this.OK_WINDOW + missFadeDuration);
+      // O canvas se encarrega de como renderizar cada estado (aparecendo, clicado, perdido).
+      return timeDiff <= this.APPEAR_WINDOW && timeDiff >= -(this.OK_WINDOW + missFadeDuration);
     });
   }
 
