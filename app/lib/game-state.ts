@@ -290,10 +290,9 @@ export class GameState {
 
     const normalizedDotProduct = dotProduct / (mag1 * mag2);
 
-    // Permite angulos maiores que 90 graus (dot product < 0)
+    // Permite angulos maiores que 120 graus (dot product < -0.5)
     // -1 = 180 graus (reto), 0 = 90 graus, 1 = 0 graus (retorno)
-    // Um limiar de 0.3 significa ~72.5 graus. Ajustar para -0.2 força angulos > 101 graus.
-    return normalizedDotProduct < -0.2;
+    return normalizedDotProduct < -0.5;
   }
 
   private generateMusicResponsivePositions(
@@ -443,8 +442,9 @@ export class GameState {
     });
 
     this.points.forEach((point) => {
-      if (!point.wasClicked && currentTime > point.time + hitWindow) {
-        point.wasClicked = true;
+      // Uma bolha é considerada 'perdida' se o tempo atual passou da janela 'OK'
+      if (!point.wasClicked && currentTime > point.time + this.OK_WINDOW) {
+        point.wasClicked = true; // Marca como 'clicada' para acionar o estado de 'perdida'
         this.combo = 0;
         this.totalAttempts++;
         this.updateScore();
@@ -622,40 +622,33 @@ export class GameState {
   }
 
   getActivePoints(currentTime: number): ClickablePoint[] {
-    // Sistema simplificado e mais estável
     const baseViewWindow = this.isMobile ? 1600 : 2000;
-    const hitWindow = 500;
+    const missFadeDuration = 800; // Deve corresponder à duração do fade no canvas
 
-    // Conta bolhas ativas
-    const activeCount = this.points.filter((point) => {
-      const timeDiff = point.time - currentTime;
-      return (
-        timeDiff <= baseViewWindow &&
-        timeDiff >= -hitWindow &&
-        !point.wasClicked
-      );
+    // Conta bolhas que deveriam estar visíveis, sem filtrar por 'wasClicked'
+    const potentiallyVisibleCount = this.points.filter(point => {
+        const timeDiff = point.time - currentTime;
+        return timeDiff <= baseViewWindow && timeDiff >= -this.OK_WINDOW;
     }).length;
 
     // Ajuste simples baseado na densidade
     let dynamicViewWindow = baseViewWindow;
-    if (activeCount > 8) {
+    if (potentiallyVisibleCount > 8) {
       dynamicViewWindow = baseViewWindow * 0.8;
-    } else if (activeCount < 3) {
+    } else if (potentiallyVisibleCount < 3) {
       dynamicViewWindow = baseViewWindow * 1.2;
     }
 
-    return this.points.filter((point) => {
+    return this.points.filter(point => {
       const timeDiff = point.time - currentTime;
-      return (
-        timeDiff <= dynamicViewWindow &&
-        timeDiff >= -hitWindow &&
-        !point.wasClicked
-      );
+      // O canvas agora decide como renderizar.
+      // A janela de tempo negativa inclui a janela de acerto e a animação de fade-out da falha.
+      return timeDiff <= dynamicViewWindow && timeDiff >= -(this.OK_WINDOW + missFadeDuration);
     });
   }
 
   getNextPoint(): ClickablePoint | null {
-    return this.points.find((point) => !point.wasClicked) || null;
+    return this.points.find(point => !point.wasClicked) || null;
   }
 
   pause() {

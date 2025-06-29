@@ -74,12 +74,41 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       const x = point.x * canvas.width
       const y = point.y * canvas.height
 
-      if (wasClicked) return
+      // Lógica de desaparecimento suave para bolhas CLICADAS COM SUCESSO
+      if (wasClicked && point.clickTime) {
+        const timeSinceClick = currentTime - point.clickTime
+        const fadeDuration = 500 // 0.5 segundos para desaparecer
+
+        if (timeSinceClick > fadeDuration) {
+          return // Animação concluída
+        }
+
+        const fadeProgress = timeSinceClick / fadeDuration
+        const opacity = 1 - fadeProgress
+        const scale = 1 + fadeProgress * 0.5 // Efeito de expansão ao sumir
+
+        ctx.save()
+        ctx.globalAlpha = opacity
+
+        // Desenha uma versão simplificada da bolha durante o fade-out
+        const baseRadius = Math.max(28, Math.min(55, (isMobile ? 38 : 45))) * scale
+        const gradient = ctx.createRadialGradient(x, y, 0, x, y, baseRadius)
+        gradient.addColorStop(0, adjustColorBrightness(color, 80))
+        gradient.addColorStop(1, color)
+        ctx.fillStyle = gradient
+        ctx.beginPath()
+        ctx.arc(x, y, baseRadius, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
+
+        return // Finaliza o desenho para esta bolha
+      }
 
       const timeDiff = time - currentTime
       const responsiveScale = Math.min(Math.max(canvas.width / (isMobile ? 400 : 800), 0.7), 1.5)
+      const fadeOutDuration = 800 // ms para sumir depois de errar
 
-      if (timeDiff > appearTime || timeDiff < -hitWindow) return
+      if (timeDiff > appearTime || timeDiff < -(hitWindow + fadeOutDuration)) return
 
       let opacity = 1
       let scale = 1
@@ -641,6 +670,10 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
     }
   }, [isPlaying, gameLoop])
 
+  const eventHandlers = isMobile
+    ? { onTouchStart: handleTouch }
+    : { onClick: handleClick };
+
   return (
     <div
       className={`relative w-full ${isMobile ? "h-[70vh] min-h-[450px]" : "h-[70vh] min-h-[500px]"} bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 rounded-2xl overflow-hidden border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm`}
@@ -651,8 +684,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none"></div>
       <canvas
         ref={canvasRef}
-        onClick={handleClick}
-        onTouchStart={handleTouch}
+        {...eventHandlers}
         className="w-full h-full cursor-pointer touch-none relative z-10"
         style={{ display: "block" }}
       />
