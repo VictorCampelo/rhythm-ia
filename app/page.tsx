@@ -267,134 +267,75 @@ export default function RhythmGame() {
           </div>
         )}
 
-        {gameState === "loading" && (
-          <div className="max-w-md mx-auto">
-            <Card className="p-4 sm:p-6 bg-slate-800/50 backdrop-blur-sm border-slate-600">
-              <div className="text-center space-y-4">
-                <h2 className="text-lg sm:text-xl font-semibold">Analisando Música...</h2>
-                <Progress value={loadingProgress} className="w-full" />
-                <div className="text-xs sm:text-sm text-gray-400 space-y-1">
-                  <p>🔍 Detectando padrões rítmicos</p>
-                  <p>🎯 Analisando frequências</p>
-                  <p>🌈 Gerando cores únicas por grupo</p>
-                  <p>👁️ Configurando aparição inteligente</p>
-                </div>
-              </div>
-            </Card>
-          </div>
-        )}
-
-        {(gameState === "playing" || gameState === "paused") && (
-          <div className="space-y-2 sm:space-y-4">
-            {analysisInfo && (
-              <div className="text-center text-xs sm:text-sm text-gray-400 bg-slate-800/30 rounded p-2">
-                {analysisInfo}
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 sm:gap-0">
-              <div className="flex space-x-4 sm:space-x-6 text-center">
-                <div>
-                  <div className="text-lg sm:text-2xl font-bold text-yellow-400">{score.toLocaleString()}</div>
-                  <div className="text-xs text-gray-400">SCORE</div>
-                </div>
-                <div>
-                  <div className="text-lg sm:text-2xl font-bold text-pink-400">{combo}</div>
-                  <div className="text-xs text-gray-400">COMBO</div>
-                </div>
-                <div>
-                  <div className="text-lg sm:text-2xl font-bold text-blue-400">{accuracy.toFixed(1)}%</div>
-                  <div className="text-xs text-gray-400">ACCURACY</div>
-                </div>
+        {(gameState === 'loading' || gameState === 'playing' || gameState === 'paused' || gameState === 'finished') && (
+          <div className="max-w-4xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-6">
+              {/* Game Canvas Column */}
+              <div className="md:col-span-3">
+                {gameState === 'loading' ? (
+                  <div className="w-full h-[50vh] min-h-[320px] bg-slate-800/50 backdrop-blur-sm border-slate-600 rounded-2xl flex items-center justify-center">
+                    <div className="text-center space-y-4">
+                      <h2 className="text-lg sm:text-xl font-semibold">Analisando Música...</h2>
+                      <Progress value={loadingProgress} className="w-full" />
+                    </div>
+                  </div>
+                ) : (
+                  <GameCanvas
+                    gameState={gameStateRef.current}
+                    musicPlayer={musicPlayerRef.current}
+                    isPlaying={gameState === "playing"}
+                    isMobile={isMobile}
+                    onFeedback={handleFeedback}
+                  />
+                )}
               </div>
 
-              <div className="flex space-x-2">
-                <Button
-                  onClick={togglePause}
-                  variant="outline"
-                  size={isMobile ? "default" : "sm"}
-                  className="border-slate-500 hover:bg-slate-700 bg-transparent"
-                >
-                  {gameState === "playing" ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                </Button>
-                <Button
-                  onClick={handleRestart}
-                  variant="outline"
-                  size={isMobile ? "default" : "sm"}
-                  className="border-slate-500 hover:bg-slate-700 bg-transparent"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
+              {/* Score and Controls Column */}
+              <div className="space-y-3">
+                <Card className="p-3 sm:p-4 bg-slate-800/50 backdrop-blur-sm border-slate-600">
+                  <h3 className="font-bold text-lg mb-2">Placar</h3>
+                  <div className="text-2xl sm:text-3xl font-bold text-green-400 mb-2">{score.toLocaleString()}</div>
+                  <div className="flex justify-between text-sm">
+                    <span>Combo</span>
+                    <span className="font-semibold">{combo}x</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Max Combo</span>
+                    <span className="font-semibold">{maxCombo}x</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Precisão</span>
+                    <span className="font-semibold">{accuracy.toFixed(2)}%</span>
+                  </div>
+                </Card>
 
-            <div className="relative">
-              <GameCanvas
-                gameState={gameStateRef.current}
-                musicPlayer={musicPlayerRef.current}
-                isPlaying={gameState === "playing"}
-                isMobile={isMobile}
-                onFeedback={handleFeedback}
-              />
-
-              {gameState === "paused" && (
-                <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
-                  <div className="text-center">
-                    <h2 className="text-2xl sm:text-3xl font-bold mb-4">PAUSADO</h2>
-                    <Button onClick={togglePause} className="bg-blue-600 hover:bg-blue-700">
-                      <Play className="w-4 h-4 mr-2" />
-                      Continuar
+                <Card className="p-3 sm:p-4 bg-slate-800/50 backdrop-blur-sm border-slate-600">
+                  <h3 className="font-bold text-lg mb-2">Controles</h3>
+                  <div className="flex flex-col gap-2">
+                    <Button onClick={togglePause} className="w-full bg-blue-600 hover:bg-blue-700" disabled={gameState === 'finished' || gameState === 'loading'}>
+                      {gameState === 'playing' ? <Pause className="w-4 h-4 mr-2" /> : <Play className="w-4 h-4 mr-2" />}
+                      {gameState === 'playing' ? 'Pausar' : 'Continuar'}
+                    </Button>
+                    <Button onClick={handleRestart} className="w-full bg-green-600 hover:bg-green-700" disabled={gameState === 'loading'}>
+                      <RotateCcw className="w-4 h-4 mr-2" />
+                      Reiniciar
+                    </Button>
+                    <Button onClick={resetGame} variant="destructive" className="w-full" disabled={gameState === 'loading'}>
+                      <Upload className="w-4 h-4 mr-2" />
+                      Nova Música
                     </Button>
                   </div>
-                </div>
-              )}
-            </div>
-
-            {(gameState === 'playing' || gameState === 'paused' || gameState === 'finished') && (
-              <div className="flex flex-col sm:flex-row gap-2 mt-4">
-                <Button onClick={togglePause} className="w-full bg-blue-600 hover:bg-blue-700" disabled={gameState === 'finished'}>
-                  {gameState === 'playing' ? <Pause className="w-4 h-4 mr-2" /> : <Play className="w-4 h-4 mr-2" />}
-                  {gameState === 'playing' ? 'Pausar' : 'Continuar'}
-                </Button>
-                <Button onClick={handleRestart} className="w-full bg-green-600 hover:bg-green-700">
-                  <RotateCcw className="w-4 h-4 mr-2" />
-                  Reiniciar
-                </Button>
-                <Button onClick={resetGame} variant="destructive" className="w-full">
-                  <Upload className="w-4 h-4 mr-2" />
-                  Nova Música
-                </Button>
+                </Card>
               </div>
+            </div>
+            {analysisInfo && (
+              <p className="text-center text-xs text-gray-500 mt-3">{analysisInfo}</p>
             )}
           </div>
         )}
 
-        {gameState === "finished" && (
-          <div className="max-w-md mx-auto">
-            <Card className="p-4 sm:p-6 bg-slate-800/50 backdrop-blur-sm border-slate-600">
-              <div className="text-center space-y-4">
-                <h2 className="text-xl sm:text-2xl font-bold">Jogo Finalizado!</h2>
-                <div className="space-y-2">
-                  <div className="text-base sm:text-lg">
-                    Score Final: <span className="text-yellow-400 font-bold">{score.toLocaleString()}</span>
-                  </div>
-                  <div className="text-base sm:text-lg">
-                    Max Combo: <span className="text-pink-400 font-bold">{maxCombo}</span>
-                  </div>
-                  <div className="text-base sm:text-lg">
-                    Precisão: <span className="text-blue-400 font-bold">{accuracy.toFixed(1)}%</span>
-                  </div>
-                </div>
-                <Button onClick={resetGame} className="w-full bg-blue-600 hover:bg-blue-700">
-                  Jogar Novamente
-                </Button>
-              </div>
-            </Card>
-          </div>
-        )}
+        <FeedbackOverlay feedback={currentFeedback} onComplete={clearFeedback} isMobile={isMobile} />
       </div>
-
-      <FeedbackOverlay feedback={currentFeedback} onComplete={clearFeedback} />
     </div>
   )
 }

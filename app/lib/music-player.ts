@@ -1,5 +1,5 @@
 export class MusicPlayer {
-  private audio: HTMLAudioElement
+  public audio: HTMLAudioElement
   private startTime = 0
   private pausedAt = 0
   private isCurrentlyPlaying = false

@@ -619,7 +619,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
   return (
     <div
-      className={`relative w-full ${isMobile ? "h-[50vh] min-h-[320px] max-h-[420px]" : "h-[60vh] min-h-[400px]"} bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 rounded-2xl overflow-hidden border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm`}
+      className={`relative w-full ${isMobile ? "h-[60vh] min-h-[400px] max-h-[500px]" : "h-[70vh] min-h-[500px]"} bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 rounded-2xl overflow-hidden border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm`}
       style={{
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
       }}
