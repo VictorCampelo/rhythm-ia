@@ -152,7 +152,7 @@ const optimizePosition = (
       const dy = optimizedPosition.y - p.y;
       const distance = Math.hypot(dx, dy);
 
-      if (distance < minDistance) {
+      if (distance > 0 && distance < minDistance) {
         gradientX += dx / distance;
         gradientY += dy / distance;
       }
@@ -178,7 +178,7 @@ export const generatePositions = (
 
   for (let i = 0; i < group.length; i++) {
     const time = group[i].time * TIME_MULTIPLIER;
-    let position = null;
+    let position: { x: number; y: number } | null = null;
     let isValid = false;
     let attempts = 0;
 
@@ -186,12 +186,11 @@ export const generatePositions = (
       attempts++;
 
       if (i > 0) {
-        position = generateNextPosition(
-          positions,
-          radius,
-          rng
-        );
+        position = generateNextPosition(positions, radius, rng);
         position = optimizePosition(position, positions, minDistance);
+        if (!isFinite(position.x) || !isFinite(position.y)) {
+          position = global.find(time, minDistance);
+        }
       } else {
         position = global.find(time, minDistance);
       }
@@ -229,14 +228,28 @@ export const generatePositions = (
       if (attempts > MAX_ATTEMPTS_HALF && !isValid) {
         position = global.find(time, minDistance);
         position = optimizePosition(position, positions, minDistance);
-        isValid = i < VECTOR_COUNT || isValidAngle(positions[i - 2], positions[i - 1], position);
+        isValid =
+          i < VECTOR_COUNT ||
+          isValidAngle(positions[i - 2], positions[i - 1], position);
       }
     }
 
-    const finalPosition = position || global.find(time, minDistance);
+    let finalPosition = position;
+    if (!finalPosition || !isValid) {
+      finalPosition = global.find(time, minDistance);
+    }
+
+    if (!finalPosition || !isFinite(finalPosition.x) || !isFinite(finalPosition.y)) {
+      console.error(
+        "Could not determine a valid finite position. Defaulting to center."
+      );
+      finalPosition = { x: 0.5, y: 0.5 };
+    }
+
     positions.push(finalPosition);
     global.register(finalPosition.x, finalPosition.y, time);
   }
 
   return positions;
 };
+

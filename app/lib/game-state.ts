@@ -1,13 +1,11 @@
 import seedrandom from "seedrandom";
-import {
-  ClickablePoint,
-  ClickResult,
-  OnsetData,
-} from "./shared/types";
+import { ClickablePoint, ClickResult, OnsetData } from "./shared/types";
 import { createGroups } from "./game/create-groups";
 import { GlobalPositionManager } from "./game/position-manager";
 import { generatePositions } from "./game/positions";
 import { groupColor } from "./game/colors";
+
+const AUDIO_SYNC_OFFSET_MS = 40;
 
 export class GameState {
   private points: ClickablePoint[] = [];
@@ -24,7 +22,7 @@ export class GameState {
     ok: 0,
     early: 0,
     miss: 0,
-  }
+  };
   private rng: () => number;
   private isMobile: boolean;
   private musicIntensity: number = 0.5;
@@ -45,16 +43,16 @@ export class GameState {
     this.rng = seedrandom("rhythm-game-seed");
     this.isMobile = isMobile;
 
-            if (isMobile) {
+    if (isMobile) {
       this.PERFECT_WINDOW = 100;
       this.GOOD_WINDOW = 200;
       this.OK_WINDOW = 400;
-      this.APPEAR_WINDOW = 1600;
+      this.APPEAR_WINDOW = 1200;
     } else {
       this.PERFECT_WINDOW = 70;
       this.GOOD_WINDOW = 160;
       this.OK_WINDOW = 380;
-      this.APPEAR_WINDOW = 2000;
+      this.APPEAR_WINDOW = 1500;
     }
 
     if (data.length > 0 && "noteType" in data[0]) {
@@ -102,11 +100,11 @@ export class GameState {
 
       const groupPoints = groupOnsets.map((onset, localIndex) => {
         const position = groupPositions[localIndex];
-        const isStream = onset.noteStyle === 'stream';
+        const isStream = onset.noteStyle === "stream";
 
         return {
           id: `point-${globalIndex++}`,
-          time: onset.time * 1000,
+          time: onset.time * 1000 - AUDIO_SYNC_OFFSET_MS,
           x: position.x,
           y: position.y,
           isActive: false,
@@ -116,7 +114,7 @@ export class GameState {
           groupId: `group-${groupIndex}`,
           type: "circle" as const,
           noteType: onset.type,
-          noteStyle: onset.noteStyle || 'single',
+          noteStyle: onset.noteStyle || "single",
           requiredHits: isStream ? onset.subOnsets?.length : undefined,
           hits: isStream ? 0 : undefined,
           color: groupCurrentColor,
@@ -143,7 +141,8 @@ export class GameState {
     this.points.forEach((point) => {
       const timeDiff = point.time - currentTime;
       // A bolha é considerada 'clicável' se está na janela de tempo e ainda não foi clicada.
-      const isPotentiallyActive = timeDiff <= this.APPEAR_WINDOW && timeDiff >= -this.OK_WINDOW;
+      const isPotentiallyActive =
+        timeDiff <= this.APPEAR_WINDOW && timeDiff >= -this.OK_WINDOW;
       point.isClickable = isPotentiallyActive && !point.wasClicked;
       point.isNextInSequence = point === nextInSequence && point.isClickable;
     });
@@ -203,7 +202,8 @@ export class GameState {
     }
 
     // O raio de clique também precisa ser normalizado
-    const baseRadius = (this.isMobile ? 45 : 50) / Math.min(canvasWidth, canvasHeight);
+    const baseRadius =
+      (this.isMobile ? 45 : 50) / Math.min(canvasWidth, canvasHeight);
     const hitRadius = baseRadius * 2.0;
 
     if (!closestPoint || closestDistance > hitRadius) {
@@ -221,7 +221,7 @@ export class GameState {
     }
 
     // Stream note logic
-    if (closestPoint.noteStyle === 'stream') {
+    if (closestPoint.noteStyle === "stream") {
       closestPoint.hits = (closestPoint.hits ?? 0) + 1;
 
       // TODO: Add scoring for each hit on the stream
@@ -237,7 +237,10 @@ export class GameState {
         points: 100, // Placeholder
         combo: true,
         noteType: "stream_hit",
-        position: { x: closestPoint.x * canvasWidth, y: closestPoint.y * canvasHeight },
+        position: {
+          x: closestPoint.x * canvasWidth,
+          y: closestPoint.y * canvasHeight,
+        },
       };
     }
 
@@ -246,7 +249,7 @@ export class GameState {
     const isOutOfSequence = closestPoint !== nextInSequence;
 
     if (isOutOfSequence) {
-        this.hitStats.early++;
+      this.hitStats.early++;
     }
 
     closestPoint.wasClicked = true;
@@ -315,7 +318,7 @@ export class GameState {
       this.combo = 0;
     }
 
-    if (accuracy !== 'early') {
+    if (accuracy !== "early") {
       this.hitStats[accuracy]++;
     }
 
@@ -350,15 +353,18 @@ export class GameState {
   getActivePoints(currentTime: number): ClickablePoint[] {
     const missFadeDuration = 1000; // Duração do fade de erro no canvas
 
-    return this.points.filter(point => {
+    return this.points.filter((point) => {
       const timeDiff = point.time - currentTime;
       // A janela de tempo negativa inclui a janela de acerto e a animação de fade-out da falha.
-      return timeDiff <= this.APPEAR_WINDOW && timeDiff >= -(this.OK_WINDOW + missFadeDuration);
+      return (
+        timeDiff <= this.APPEAR_WINDOW &&
+        timeDiff >= -(this.OK_WINDOW + missFadeDuration)
+      );
     });
   }
 
   getNextPoint(): ClickablePoint | null {
-    return this.points.find(point => !point.wasClicked) || null;
+    return this.points.find((point) => !point.wasClicked) || null;
   }
 
   pause() {
@@ -382,7 +388,7 @@ export class GameState {
       ok: 0,
       early: 0,
       miss: 0,
-    }
+    };
 
     this.points.forEach((point) => {
       point.wasClicked = false;
@@ -410,6 +416,6 @@ export class GameState {
   }
 
   getHitStats() {
-    return this.hitStats
+    return this.hitStats;
   }
 }

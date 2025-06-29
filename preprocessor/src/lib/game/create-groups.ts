@@ -1,64 +1,160 @@
 import { OnsetData } from "../shared/types";
 
-const MIN_MOBILE_GROUP_SIZE = 3;
-const MAX_MOBILE_GROUP_SIZE = 5;
-const MIN_DESKTOP_GROUP_SIZE = 3;
-const MAX_DESKTOP_GROUP_SIZE = 5;
-const MAX_TIME_GAP_MS = 350;
-const STREAM_TIME_GAP_MS = 110;
+const MIN_MOBILE_GROUP_SIZE = 2;
+const MAX_MOBILE_GROUP_SIZE = 6;
+const MIN_DESKTOP_GROUP_SIZE = 2;
+const MAX_DESKTOP_GROUP_SIZE = 8;
+const TIME_WEIGHT = 0.7;
+const STRENGTH_WEIGHT = 0.2;
+const PATTERN_WEIGHT = 0.1;
+const TIME_SCALE_FACTOR = 1000;
+const TIME_NORMALIZATION_FACTOR = 600;
+const MAX_CLUSTERING_ITERATIONS = 50;
+const CENTROID_CHANGE_THRESHOLD = 0.0005;
+const MAX_TIME_GAP_MS = 400;
+const STREAM_TIME_GAP_MS = 120;
+const MIN_STREAM_SIZE = 3;
+const STRENGTH_THRESHOLD = 0.3;
+const DENSITY_FACTOR = 0.8;
+const ADAPTIVE_GAP_MULTIPLIER = 1.2;
 
-export const createGroups = (onsets: OnsetData[], isMobile: boolean): OnsetData[][] => {
-  if (onsets.length === 0) return [];
+const getMinMax = (isMobile: boolean) => ({
+  min: isMobile ? MIN_MOBILE_GROUP_SIZE : MIN_DESKTOP_GROUP_SIZE,
+  max: isMobile ? MAX_MOBILE_GROUP_SIZE : MAX_DESKTOP_GROUP_SIZE,
+});
 
-  const MAX_GROUP_SIZE = isMobile ? MAX_MOBILE_GROUP_SIZE : MAX_DESKTOP_GROUP_SIZE;
-  const sortedOnsets = [...onsets].sort((a, b) => a.time - b.time);
+const calculateDistance = (a: OnsetData, b: OnsetData): number => {
+  const timeDiff = Math.abs(a.time - b.time) * TIME_SCALE_FACTOR;
+  const strengthDiff = Math.abs(a.strength - b.strength);
+  const patternDiff = a.patternId === b.patternId ? 0 : 1;
 
-  const condensedOnsets: OnsetData[] = [];
+  return (
+    TIME_WEIGHT * (timeDiff / TIME_NORMALIZATION_FACTOR) +
+    STRENGTH_WEIGHT * strengthDiff +
+    PATTERN_WEIGHT * patternDiff
+  );
+};
+
+const calculateAdaptiveGap = (onsets: OnsetData[]): number => {
+  if (onsets.length < 2) return MAX_TIME_GAP_MS;
+
+  const intervals = [];
+  for (let i = 1; i < onsets.length; i++) {
+    intervals.push((onsets[i].time - onsets[i - 1].time) * 1000);
+  }
+
+  intervals.sort((a, b) => a - b);
+  const median = intervals[Math.floor(intervals.length / 2)];
+  return Math.min(MAX_TIME_GAP_MS, median * ADAPTIVE_GAP_MULTIPLIER);
+};
+
+const detectStreams = (onsets: OnsetData[]): OnsetData[] => {
+  const result: OnsetData[] = [];
   let i = 0;
-  while (i < sortedOnsets.length) {
-    const streamCandidateGroup = [sortedOnsets[i]];
+
+  while (i < onsets.length) {
+    const streamGroup = [onsets[i]];
     let j = i + 1;
-    while (j < sortedOnsets.length && (sortedOnsets[j].time - sortedOnsets[j - 1].time) * 1000 <= STREAM_TIME_GAP_MS) {
-      streamCandidateGroup.push(sortedOnsets[j]);
+
+    while (
+      j < onsets.length &&
+      (onsets[j].time - onsets[j - 1].time) * 1000 <= STREAM_TIME_GAP_MS
+    ) {
+      streamGroup.push(onsets[j]);
       j++;
     }
 
-    if (streamCandidateGroup.length > 1) {
-      const firstOnset = streamCandidateGroup[0];
-      condensedOnsets.push({
-        ...firstOnset,
-        noteStyle: 'stream',
-        subOnsets: streamCandidateGroup,
+    if (streamGroup.length >= MIN_STREAM_SIZE) {
+      const avgStrength = streamGroup.reduce((sum, o) => sum + o.strength, 0) / streamGroup.length;
+      result.push({
+        ...streamGroup[0],
+        noteStyle: "stream",
+        strength: Math.max(avgStrength, STRENGTH_THRESHOLD),
+        subOnsets: streamGroup,
       });
-      i = j;
     } else {
-      condensedOnsets.push(sortedOnsets[i]);
-      i++;
+      result.push(...streamGroup);
+    }
+
+    i = j;
+  }
+
+  return result;
+};
+
+const balanceGroups = (groups: OnsetData[][], minSize: number, maxSize: number): OnsetData[][] => {
+  const balanced: OnsetData[][] = [];
+
+  for (const group of groups) {
+    if (group.length < minSize) {
+      const lastGroup = balanced[balanced.length - 1];
+      if (lastGroup && lastGroup.length + group.length <= maxSize) {
+        lastGroup.push(...group);
+      } else if (group.length > 0) {
+        balanced.push(group);
+      }
+    } else if (group.length > maxSize) {
+      for (let i = 0; i < group.length; i += maxSize) {
+        const chunk = group.slice(i, i + maxSize);
+        if (chunk.length >= minSize || i === 0) {
+          balanced.push(chunk);
+        } else {
+          const lastGroup = balanced[balanced.length - 1];
+          if (lastGroup && lastGroup.length + chunk.length <= maxSize) {
+            lastGroup.push(...chunk);
+          }
+        }
+      }
+    } else {
+      balanced.push(group);
     }
   }
 
-  const groups: OnsetData[][] = [];
+  return balanced.filter(group => group.length >= minSize);
+};
+
+export const createGroups = (
+  onsets: OnsetData[],
+  isMobile: boolean
+): OnsetData[][] => {
+  if (onsets.length === 0) return [];
+
+  const { min: MIN_GROUP_SIZE, max: MAX_GROUP_SIZE } = getMinMax(isMobile);
+  const sortedOnsets = [...onsets].sort((a, b) => a.time - b.time);
+
+  if (sortedOnsets.length < MIN_GROUP_SIZE) {
+    return [sortedOnsets];
+  }
+
+  const processedOnsets = detectStreams(sortedOnsets);
+  const adaptiveGap = calculateAdaptiveGap(processedOnsets);
+
+  const initialGroups: OnsetData[][] = [];
   let currentGroup: OnsetData[] = [];
 
-  for (const onset of condensedOnsets) {
+  for (const onset of processedOnsets) {
     if (currentGroup.length === 0) {
       currentGroup.push(onset);
     } else {
       const lastOnset = currentGroup[currentGroup.length - 1];
       const timeDiff = (onset.time - lastOnset.time) * 1000;
+      const strengthFactor = Math.min(onset.strength, lastOnset.strength) > STRENGTH_THRESHOLD ? 1.1 : 1.0;
+      const effectiveGap = adaptiveGap * strengthFactor;
 
-      if (timeDiff <= MAX_TIME_GAP_MS && currentGroup.length < MAX_GROUP_SIZE) {
+      if (timeDiff <= effectiveGap && currentGroup.length < MAX_GROUP_SIZE) {
         currentGroup.push(onset);
       } else {
-        groups.push(currentGroup);
+        if (currentGroup.length > 0) {
+          initialGroups.push(currentGroup);
+        }
         currentGroup = [onset];
       }
     }
   }
 
   if (currentGroup.length > 0) {
-    groups.push(currentGroup);
+    initialGroups.push(currentGroup);
   }
 
-  return groups;
+  return balanceGroups(initialGroups, MIN_GROUP_SIZE, MAX_GROUP_SIZE);
 };

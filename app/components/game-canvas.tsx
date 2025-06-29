@@ -620,16 +620,30 @@ export default function GameCanvas({
           ctx.lineTo(nextPx.x, nextPx.y);
 
           if (isNextGroup) {
-            const gradient = ctx.createLinearGradient(
-              currentPx.x,
-              currentPx.y,
-              nextPx.x,
-              nextPx.y
-            );
-            gradient.addColorStop(0, adjustColor(groupColor, { brightness: 150 }));
-            gradient.addColorStop(0.5, groupColor);
-            gradient.addColorStop(1, adjustColor(groupColor, { brightness: 150 }));
-            ctx.strokeStyle = gradient;
+            const dx = nextPx.x - currentPx.x;
+            const dy = nextPx.y - currentPx.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance > 0) {
+              const gradient = ctx.createLinearGradient(
+                currentPx.x,
+                currentPx.y,
+                nextPx.x,
+                nextPx.y
+              );
+              gradient.addColorStop(
+                0,
+                adjustColor(groupColor, { brightness: 150 })
+              );
+              gradient.addColorStop(0.5, groupColor);
+              gradient.addColorStop(
+                1,
+                adjustColor(groupColor, { brightness: 150 })
+              );
+              ctx.strokeStyle = gradient;
+            } else {
+              ctx.strokeStyle = groupColor;
+            }
             ctx.lineWidth = isMobile ? 4 : 5;
             ctx.globalAlpha = 0.7 + pulse * 0.3;
           } else {

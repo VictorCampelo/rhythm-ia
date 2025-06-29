@@ -4,9 +4,15 @@ export class GlobalPositionManager {
   private readonly DEFAULT_POSITION = { x: 0.5, y: 0.5 };
   private readonly DISTANCE_DECAY = 1.8;
   private readonly MIN_SPACING = 0.15;
-  private readonly GROUP_SPACING = 0.3;
+  private readonly GROUP_SPACING = 0.35;
   private readonly MAX_POSITIONS_CACHE = 50;
   private readonly MARGIN_MULTIPLIER = 1.1;
+  private readonly QUADRANT_BASE_OFFSET = 0.25;
+  private readonly QUADRANT_HIGH_OFFSET = 0.75;
+  private readonly QUADRANT_VARIATION = 0.4;
+  private readonly QUADRANT_VARIATION_HALF = 0.15;
+  private readonly QUADRANT_COUNT = 4;
+  private readonly QUADRANT_SPLIT = 2;
   private readonly DEFAULT_MAX_TRIES = 200;
   private readonly MARGIN_DOUBLE = 2;
   private lastGroupTime = 0;
@@ -61,9 +67,9 @@ export class GlobalPositionManager {
       const requiredDistance = isNewGroup
         ? this.GROUP_SPACING
         : Math.max(
-            minDist * Math.pow(timeRatio, this.DISTANCE_DECAY),
-            this.MIN_SPACING
-          );
+        minDist * Math.pow(timeRatio, this.DISTANCE_DECAY),
+        this.MIN_SPACING
+      );
 
       return distance < requiredDistance;
     });
@@ -86,18 +92,18 @@ export class GlobalPositionManager {
 
     for (let attempt = 0; attempt < maxTries; attempt++) {
       let position;
-      if (lastPosition && attempt < maxTries * 0.6) {
+      if (lastPosition && attempt < maxTries * 0.8) {
         const angle = this.rng() * Math.PI * 2;
-        const radius = this.GROUP_SPACING * (0.4 + this.rng() * 0.4);
+        const radius = this.GROUP_SPACING * (0.5 + this.rng() * 0.5);
         position = {
           x: lastPosition.x + Math.cos(angle) * radius,
           y: lastPosition.y + Math.sin(angle) * radius,
         };
       } else {
         position = {
-          x: this.margin + this.rng() * width,
+        x: this.margin + this.rng() * width,
           y: this.margin + this.rng() * height,
-        };
+      };
       }
 
       if (this.valid(position.x, position.y, time, minDist)) {
@@ -107,14 +113,14 @@ export class GlobalPositionManager {
           time
         );
         if (minSpacing > maxSpacing) {
-          maxSpacing = minSpacing;
-          bestPosition = position;
-        }
+        maxSpacing = minSpacing;
+        bestPosition = position;
+      }
       }
     }
 
     if (maxSpacing === 0 && lastPosition) {
-       return { x: 1 - lastPosition.x, y: 1 - lastPosition.y };
+      return { x: 1 - lastPosition.x, y: 1 - lastPosition.y };
     }
 
     return bestPosition;
@@ -125,9 +131,9 @@ export class GlobalPositionManager {
 
     return Math.min(
       ...this.positions.map((p) => {
-        const timeDiff = Math.abs(time - p.time);
-        if (timeDiff >= this.TIME_WINDOW) return Infinity;
-        return Math.hypot(x - p.x, y - p.y);
+      const timeDiff = Math.abs(time - p.time);
+      if (timeDiff >= this.TIME_WINDOW) return Infinity;
+      return Math.hypot(x - p.x, y - p.y);
       })
     );
   }
