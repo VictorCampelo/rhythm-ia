@@ -234,45 +234,40 @@ export class GameState {
 
   private createSoundGroups(onsets: OnsetData[]): OnsetData[][] {
     const groups: OnsetData[][] = [];
-
-    // Intervalo dinâmico baseado na intensidade da música
-    const baseInterval = 1200;
-    const minGroupSize = 2;
-    const maxGroupSize = this.isMobile ? 3 : 4; // Menor no mobile
-
-    let currentGroup: OnsetData[] = [];
-    let lastTime = 0;
-    let avgIntensity = 0.3;
-
-    for (let i = 0; i < onsets.length; i++) {
-      const onset = onsets[i];
-      const currentTime = onset.time * 1000;
-
-      // Atualiza intensidade média
-      avgIntensity = avgIntensity * 0.9 + onset.strength * 0.1;
-
-      // Intervalo adaptativo baseado na intensidade
-      const dynamicInterval = baseInterval * (1.5 - avgIntensity);
-      const timeDiff = currentTime - lastTime;
-
-      const shouldStartNewGroup =
-        currentGroup.length === 0 ||
-        timeDiff > dynamicInterval ||
-        currentGroup.length >= maxGroupSize ||
-        (currentGroup.length >= minGroupSize &&
-          timeDiff > dynamicInterval * 0.7);
-
-      if (shouldStartNewGroup && currentGroup.length > 0) {
-        groups.push([...currentGroup]);
-        currentGroup = [];
-      }
-
-      currentGroup.push(onset);
-      lastTime = currentTime;
+    if (onsets.length < 3) {
+        // If not enough onsets to form a group, return empty
+        return [];
     }
 
-    if (currentGroup.length > 0) {
-      groups.push(currentGroup);
+    let currentGroup: OnsetData[] = [];
+    const timeThreshold = 1.2; // Max time gap in seconds between notes in a group
+    const minGroupSize = 3;
+    const maxGroupSize = 5;
+
+    for (const onset of onsets) {
+        if (currentGroup.length > 0) {
+            const lastOnset = currentGroup[currentGroup.length - 1];
+            // Both times are in seconds
+            const timeDiff = onset.time - lastOnset.time;
+
+            // Start a new group if the time gap is too big or the group is full
+            if (timeDiff > timeThreshold || currentGroup.length >= maxGroupSize) {
+                if (currentGroup.length >= minGroupSize) {
+                    groups.push(currentGroup);
+                }
+                // Start a new group with the current onset
+                currentGroup = [onset];
+            } else {
+                currentGroup.push(onset);
+            }
+        } else {
+            currentGroup.push(onset);
+        }
+    }
+
+    // Add the last remaining group if it's valid
+    if (currentGroup.length >= minGroupSize) {
+        groups.push(currentGroup);
     }
 
     return groups;
