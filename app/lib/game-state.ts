@@ -147,12 +147,12 @@ export class GameState {
       this.PERFECT_WINDOW = 80;  // ±80ms
       this.GOOD_WINDOW = 180; // ±180ms
       this.OK_WINDOW = 360;   // ±360ms
-      this.APPEAR_WINDOW = 1400; // ms de tempo de aparição
+      this.APPEAR_WINDOW = 1600; // ms de tempo de aparição
     } else {
       this.PERFECT_WINDOW = 50;  // ±50ms
       this.GOOD_WINDOW = 120; // ±120ms
       this.OK_WINDOW = 350;   // ±350ms
-      this.APPEAR_WINDOW = 1800; // ms de tempo de aparição
+      this.APPEAR_WINDOW = 2000; // ms de tempo de aparição
     }
 
     // Type guard to check if data is pre-processed points or raw onsets
@@ -635,12 +635,11 @@ export class GameState {
   }
 
   getActivePoints(currentTime: number): ClickablePoint[] {
-    const missFadeDuration = 800; // Duração do fade de erro no canvas
+    const missFadeDuration = 1000; // Duração do fade de erro no canvas
 
     return this.points.filter(point => {
       const timeDiff = point.time - currentTime;
       // A janela de tempo negativa inclui a janela de acerto e a animação de fade-out da falha.
-      // O canvas se encarrega de como renderizar cada estado (aparecendo, clicado, perdido).
       return timeDiff <= this.APPEAR_WINDOW && timeDiff >= -(this.OK_WINDOW + missFadeDuration);
     });
   }

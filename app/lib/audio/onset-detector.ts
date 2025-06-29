@@ -4,122 +4,134 @@ import { generateAdditionalNotes } from "./additional-notes";
 
 const FRAME_SIZE = 1024;
 const HOP_SIZE = 256;
-const ENERGY_WINDOW = 6;
+const FLUX_WINDOW = 8;
+const MIN_ONSET_INTERVAL_SEC = 0.11;
+const FLUX_THRESHOLD_OFFSET = 0.05;
 
-// Calculate RMS (Root Mean Square) of a frame
 function getRMS(frame: Float32Array): number {
   let sum = 0;
   for (let i = 0; i < frame.length; i++) sum += frame[i] * frame[i];
   return Math.sqrt(sum / frame.length);
 }
 
-// Calculate normalized band energies for bass, mid, treble
-function getBandRatios(frame: Float32Array): {
-  bass: number;
-  mid: number;
-  treble: number;
-} {
-  const bass = calculateBandEnergy(frame, 0, Math.floor(FRAME_SIZE * 0.1));
-  const mid = calculateBandEnergy(
-    frame,
-    Math.floor(FRAME_SIZE * 0.1),
-    Math.floor(FRAME_SIZE * 0.4)
-  );
-  const treble = calculateBandEnergy(
-    frame,
-    Math.floor(FRAME_SIZE * 0.4),
-    Math.floor(FRAME_SIZE * 0.8)
-  );
+function getSpectralFlux(current: Float32Array, previous: Float32Array): number {
+  let flux = 0;
+  const length = Math.min(current.length, previous.length);
+  for (let i = 0; i < length; i++) {
+    const diff = current[i] - previous[i];
+    flux += diff > 0 ? diff : 0;
+  }
+  return flux / length;
+}
+
+function getSpectralCentroid(frame: Float32Array): number {
+  let weightedSum = 0;
+  let magnitudeSum = 0;
+  for (let i = 1; i < frame.length; i++) {
+    const magnitude = Math.abs(frame[i]);
+    weightedSum += i * magnitude;
+    magnitudeSum += magnitude;
+  }
+  return magnitudeSum > 0 ? weightedSum / magnitudeSum : 0;
+}
+
+function getBandRatios(frame: Float32Array): { bass: number; mid: number; treble: number } {
+  const bassEnd = Math.floor(FRAME_SIZE * 0.15);
+  const midEnd = Math.floor(FRAME_SIZE * 0.5);
+  const trebleEnd = Math.floor(FRAME_SIZE * 0.8);
+  const bass = calculateBandEnergy(frame, 0, bassEnd);
+  const mid = calculateBandEnergy(frame, bassEnd, midEnd);
+  const treble = calculateBandEnergy(frame, midEnd, trebleEnd);
   const total = bass + mid + treble;
   if (total === 0) return { bass: 0, mid: 0, treble: 0 };
   return { bass: bass / total, mid: mid / total, treble: treble / total };
 }
 
-// Decide note type based on band ratios and energies
-function decideNoteType(
-  br: number,
-  mr: number,
-  tr: number,
-  bass: number,
-  mid: number
-): NoteType {
-  if (br > 0.38 && bass > mid) return "bass";
-  if (tr > 0.4) return "treble";
-  if (mr > 0.45) return "mid";
+function calculateFluxThreshold(fluxHist: number[]): number {
+  if (fluxHist.length < 3) return 0.1;
+  const sorted = [...fluxHist].sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)];
+  return median + FLUX_THRESHOLD_OFFSET;
+}
+
+function decideNoteType(br: number, mr: number, tr: number, centroid: number, flux: number): NoteType {
+  const fluxFactor = Math.min(1.3, 1 + flux * 0.2);
+  const centroidNorm = Math.min(1, centroid / (FRAME_SIZE * 0.5));
+  if (br > 0.5 * fluxFactor && centroidNorm < 0.25) return "bass";
+  if (tr > 0.45 * fluxFactor && centroidNorm > 0.65) return "treble";
+  if (mr > 0.5 * fluxFactor && centroidNorm > 0.3 && centroidNorm < 0.6) return "mid";
+  if (br > mr && br > tr) return "bass";
+  if (tr > mr && tr > br) return "treble";
+  if (mr > br && mr > tr) return "mid";
   return "full";
 }
 
-// Main onset detection function
 export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
+  if (!audio || audio.length < FRAME_SIZE || sr <= 0) return [];
+
   const onsets: OnsetData[] = [];
-  const energyHist: number[] = [];
+  const frameHistory: {
+    flux: number; time: number; rms: number; br: number; mr: number; tr: number; centroid: number;
+  }[] = [];
+  let prevFrame = new Float32Array(FRAME_SIZE);
+  let lastOnsetTime = -1;
 
   for (let i = 0; i + FRAME_SIZE <= audio.length; i += HOP_SIZE) {
     const frame = audio.subarray(i, i + FRAME_SIZE);
     const rms = getRMS(frame);
+    const flux = getSpectralFlux(frame, prevFrame);
+    const centroid = getSpectralCentroid(frame);
     const { bass: br, mid: mr, treble: tr } = getBandRatios(frame);
-
-    const bass = calculateBandEnergy(frame, 0, Math.floor(FRAME_SIZE * 0.1));
-    const mid = calculateBandEnergy(
-      frame,
-      Math.floor(FRAME_SIZE * 0.1),
-      Math.floor(FRAME_SIZE * 0.4)
-    );
-
     const time = (i + FRAME_SIZE / 2) / sr;
-    energyHist.push(rms);
-    if (energyHist.length > ENERGY_WINDOW) energyHist.shift();
 
-    if (energyHist.length === ENERGY_WINDOW) {
-      // Calculate average of previous energies (excluding current)
-      const avgPast =
-        energyHist.slice(0, -1).reduce((a, b) => a + b, 0) /
-        (ENERGY_WINDOW - 1);
-      const current = energyHist[energyHist.length - 1];
-      let threshold = Math.max(0.012, avgPast * 1.25);
-      if (br > 0.4) threshold *= 0.85;
+    prevFrame = new Float32Array(frame);
+    frameHistory.push({ flux, time, rms, br, mr, tr, centroid });
+    if (frameHistory.length > FLUX_WINDOW) frameHistory.shift();
 
-      // Onset condition
-      if (current > threshold && current > 0.018) {
-        const type = decideNoteType(br, mr, tr, bass, mid);
-        const baseMin = 0.25;
-        const minInt = type === "bass" && br > 0.5 ? baseMin * 0.7 : baseMin;
-        if (!onsets.length || time - onsets[onsets.length - 1].time >= minInt) {
+    if (frameHistory.length >= 3) {
+      const p1 = frameHistory[frameHistory.length - 2];
+      const p0 = frameHistory[frameHistory.length - 3];
+      const isPeak = p1.flux > p0.flux && p1.flux > frameHistory[frameHistory.length - 1].flux;
+
+      if (isPeak) {
+        const historyValues = frameHistory.slice(0, -2).map(p => p.flux);
+        const threshold = calculateFluxThreshold(historyValues);
+
+        if (p1.flux > threshold && p1.time - lastOnsetTime > MIN_ONSET_INTERVAL_SEC) {
+          const type = decideNoteType(p1.br, p1.mr, p1.tr, p1.centroid, p1.flux);
+          const strength = Math.min(1, p1.rms * (1 + p1.flux * 0.2));
           onsets.push({
-            time,
-            frequency: { bass: br, mid: mr, treble: tr, energy: current },
-            strength: current,
-            type,
+            time: p1.time,
+            frequency: { bass: p1.br, mid: p1.mr, treble: p1.tr, energy: Math.min(1, p1.rms) },
+            strength, type, flux: Math.min(1, p1.flux)
           });
+          lastOnsetTime = p1.time;
         }
       }
     }
   }
 
-  // Adaptive note density
   const duration = audio.length / sr;
-  const avgStrength = onsets.length
-    ? onsets.reduce((sum, o) => sum + o.strength, 0) / onsets.length
-    : 0.3;
+  if (duration <= 0) return onsets;
 
-  let targetDensity = 2.5;
-  if (avgStrength > 0.6) targetDensity = 4.5;
-  else if (avgStrength > 0.4) targetDensity = 3.5;
-  else if (avgStrength < 0.3) targetDensity = 2.8;
+  const avgStrength = onsets.length > 0 ? onsets.reduce((s, o) => s + o.strength, 0) / onsets.length : 0.35;
+  const avgFlux = onsets.length > 0 ? onsets.reduce((s, o) => s + (o.flux || 0), 0) / onsets.length : 0.5;
+  const baseDensity = 1.0 + avgFlux * 0.5;
+  let targetDensity = Math.max(1.2, Math.min(3.0, baseDensity));
+  if (avgStrength > 0.65) targetDensity *= 1.05;
+  else if (avgStrength < 0.35) targetDensity *= 0.95;
 
   const targetTotal = Math.floor(duration * targetDensity);
+  const currentCount = onsets.length;
 
-  // Add extra notes if needed for minimum density
-  if (onsets.length < targetTotal) {
-    const additional = generateAdditionalNotes(
-      onsets,
-      duration,
-      targetTotal - onsets.length,
-      avgStrength
-    );
-    onsets.push(...additional);
-    onsets.sort((a, b) => a.time - b.time);
+  if (currentCount < targetTotal) {
+    const needed = targetTotal - currentCount;
+    const additional = generateAdditionalNotes(onsets, duration, needed, avgStrength, avgFlux);
+    if (additional.length > 0) {
+      onsets.push(...additional);
+      onsets.sort((a, b) => a.time - b.time);
+    }
   }
 
-  return onsets;
+  return onsets.filter(o => o.time >= 0 && o.time <= duration && o.strength > 0.01);
 };

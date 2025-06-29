@@ -175,20 +175,19 @@ export default function GameCanvas({
         Math.max(canvas.width / (isMobile ? 400 : 800), 0.7),
         1.5
       );
-      const fadeOutMissDuration = 800;
-      const fadeOutHitDuration = 500;
+      const FADE_OUT_DURATION = 1000;
 
       // Fora da tela, exceto para a animação de "hit" que pode se estender um pouco
       if (
         timeDiff > appearTime ||
-        timeDiff < -(hitWindow + fadeOutMissDuration)
+        timeDiff < -(hitWindow + FADE_OUT_DURATION)
       ) {
         if (
           !(
             wasClicked &&
             clickTime &&
             currentTime >= time &&
-            currentTime < time + fadeOutHitDuration
+            currentTime < time + FADE_OUT_DURATION
           )
         ) {
           return;
@@ -221,8 +220,8 @@ export default function GameCanvas({
           // HIT - A animação de "sumiço" só começa DEPOIS do tempo da batida.
           if (currentTime >= time) {
             const timeSinceBeat = currentTime - time;
-            if (timeSinceBeat < fadeOutHitDuration) {
-              const fadeProgress = timeSinceBeat / fadeOutHitDuration;
+            if (timeSinceBeat < FADE_OUT_DURATION) {
+              const fadeProgress = timeSinceBeat / FADE_OUT_DURATION;
               opacity = 1 - fadeProgress;
               scale = 1 + fadeProgress * 0.5; // Efeito de expansão
               approachScale = 1;
@@ -235,7 +234,7 @@ export default function GameCanvas({
           // MISS - A animação de "sumiço" começa após a janela de acerto.
           const timeAfterHitWindow = Math.abs(timeDiff) - hitWindow;
           if (timeAfterHitWindow > 0) {
-            const fadeProgress = timeAfterHitWindow / fadeOutMissDuration;
+            const fadeProgress = timeAfterHitWindow / FADE_OUT_DURATION;
             opacity = 0.5 * (1 - fadeProgress);
             scale = 1.1;
             approachScale = 1;
@@ -820,6 +819,27 @@ export default function GameCanvas({
     [gameState, musicPlayer, isPlaying, showHitEffect]
   );
 
+  const triggerSpaceClick = useCallback(() => {
+    if (!gameState || !musicPlayer || !isPlaying) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const next = gameState.getNextPoint();
+    if (!next) return;
+    const x = next.x * canvas.width;
+    const y = next.y * canvas.height;
+    const currentTime = musicPlayer.getCurrentTime() * 1000;
+    const result = gameState.handleClick(
+      x,
+      y,
+      currentTime,
+      canvas.width,
+      canvas.height
+    );
+    if (result) {
+      showHitEffect({ ...result, position: { x, y } });
+    }
+  }, [gameState, musicPlayer, isPlaying, showHitEffect]);
+
   const handleClick = useCallback(
     (event: React.MouseEvent<HTMLCanvasElement>) => {
       handleCanvasClick(event.clientX, event.clientY);
@@ -1124,6 +1144,20 @@ export default function GameCanvas({
       }
     };
   }, [isPlaying, gameLoop]);
+
+  useEffect(() => {
+    if (isMobile) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        triggerSpaceClick();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMobile, triggerSpaceClick]);
 
   const eventHandlers = isMobile
     ? { onTouchStart: handleTouch }

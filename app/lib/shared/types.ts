@@ -8,4 +8,5 @@ export interface OnsetData {
   strength:number
   type:NoteType
   patternId?:string
+  flux:number
 }
