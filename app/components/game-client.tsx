@@ -33,6 +33,7 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
   const [hasMounted, setHasMounted] = useState(false)
   const [analysisInfo, setAnalysisInfo] = useState<string>("")
   const [countdown, setCountdown] = useState(3)
+  const [comboBroke, setComboBroke] = useState(false)
 
   const audioProcessorRef = useRef<AudioProcessor | null>(null)
   const gameStateRef = useRef<GameState | null>(null)
@@ -77,6 +78,10 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
 
       gameStateRef.current = new GameState(onsetData, isMobile)
       gameStateRef.current.onScoreUpdate = (newScore, newCombo, newAccuracy) => {
+        if (combo > 0 && newCombo === 0) {
+          setComboBroke(true)
+          setTimeout(() => setComboBroke(false), 400)
+        }
         setScore(newScore)
         setCombo(newCombo)
         setMaxCombo((prevMax) => Math.max(prevMax, newCombo))
@@ -129,6 +134,10 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
       const noteData = isMobile ? data.mobile : data.desktop
       gameStateRef.current = new GameState(noteData, isMobile)
       gameStateRef.current.onScoreUpdate = (newScore, newCombo, newAccuracy) => {
+        if (combo > 0 && newCombo === 0) {
+          setComboBroke(true)
+          setTimeout(() => setComboBroke(false), 400)
+        }
         setScore(newScore)
         setCombo(newCombo)
         setMaxCombo((prevMax) => Math.max(prevMax, newCombo))
@@ -238,255 +247,183 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
     }
   }, [])
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
-      <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
-        <div className="text-center mb-4 sm:mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2 text-white">Rhythm Game Pro</h1>
-          <div className="flex items-center justify-center gap-4 text-sm text-gray-400 flex-wrap">
-            <div className="flex items-center gap-1">
-              <Music className="w-4 h-4" />
-              Cores Únicas por Grupo
-            </div>
-            <div className="flex items-center gap-1">
-              <Eye className="w-4 h-4" />
-              Aparição Inteligente
-            </div>
-            <div className="flex items-center gap-1">
-              <Target className="w-4 h-4" />
-              Clique Individual
-            </div>
-            <div className="flex items-center gap-1">
-              <Zap className="w-4 h-4" />
-              Penalidade Suave
-            </div>
-            {hasMounted && isMobile && (
-              <div className="flex items-center gap-1 text-green-400">
-                <Smartphone className="w-4 h-4" />
-                Otimizado para Mobile
-              </div>
-            )}
+  const renderInGameUI = () => {
+    const isGameActive = gameState === "playing" || gameState === "paused"
+
+    if (!isGameActive) return null
+
+    const comboBreakClass = comboBroke ? "animate-shake text-red-500" : ""
+
+    return (
+      <>
+        {/* Placar Superior */}
+        <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-start text-white z-20 pointer-events-none">
+          <Card className="bg-black/40 border-white/20 p-3 pointer-events-auto">
+            <h3 className="text-lg font-bold text-blue-300">SCORE</h3>
+            <p className="text-2xl font-mono tracking-wider">{score.toLocaleString()}</p>
+          </Card>
+          <div className="text-right">
+            <Card className={`bg-black/40 border-white/20 p-3 mb-2 pointer-events-auto transition-all duration-200 ${comboBroke ? 'border-red-500 scale-110' : ''}`}>
+              <h3 className={`text-lg font-bold text-yellow-300 ${comboBreakClass}`}>COMBO</h3>
+              <p className={`text-2xl font-mono tracking-wider ${comboBreakClass}`}>{combo}</p>
+            </Card>
+            <Card className="bg-black/40 border-white/20 p-2 text-sm pointer-events-auto">
+              <h3 className="font-bold text-purple-300">Precisão</h3>
+              <p className="font-mono tracking-wider">{accuracy.toFixed(2)}%</p>
+            </Card>
           </div>
         </div>
 
+        {/* Controles do Jogo */}
+        <div className="absolute bottom-4 right-4 z-20 space-x-2 hidden md:block">
+          <Button onClick={togglePause} variant="outline" size="lg" className="bg-black/50 border-white/30">
+            {gameState === "playing" ? <Pause /> : <Play />}
+          </Button>
+          <Button onClick={handleRestart} variant="outline" size="lg" className="bg-black/50 border-white/30">
+            <RotateCcw />
+          </Button>
+        </div>
+
+        {/* Barra de Controle Inferior para Mobile */}
+        <div className="md:hidden fixed bottom-0 left-0 right-0 bg-black/50 backdrop-blur-sm p-2 z-30 flex justify-around items-center border-t border-white/20">
+          <Button onClick={togglePause} variant="ghost" size="lg" className="text-white w-1/2">
+            {gameState === "playing" ? <Pause size={32} /> : <Play size={32} />}
+          </Button>
+          <div className="w-px h-10 bg-white/20"></div>
+          <Button onClick={handleRestart} variant="ghost" size="lg" className="text-white w-1/2">
+            <RotateCcw size={32} />
+          </Button>
+        </div>
+      </>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white flex flex-col">
+      {/* Header Fixo */}
+      <header className="text-center py-4 px-4 shrink-0">
+        <h1 className="text-3xl sm:text-4xl font-bold text-white cursor-pointer" onClick={resetGame}>Rhythm Game Pro</h1>
         {gameState === "menu" && (
-          <div className="max-w-md mx-auto">
-            <Card className="p-4 sm:p-6 bg-slate-800/50 backdrop-blur-sm border-slate-600">
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Escolha uma música</label>
-                  <div className="grid grid-cols-1 gap-3">
-                    {preloadedSongs.map((song) => (
-                      <Button
-                        key={song.name}
-                        onClick={() => startPreloadedGame(song.name)}
-                        variant="outline"
-                        className="w-full border-slate-500 hover:bg-slate-700 text-sm sm:text-base py-3 sm:py-2 flex justify-between items-center"
-                      >
-                        <span>
-                          {song.name.replace(/-/g, " ")}
-                          <span className="text-xs text-gray-400 ml-2">{song.artist}</span>
-                        </span>
-                        <Play className="w-4 h-4" />
-                      </Button>
-                    ))}
-                  </div>
-                </div>
+            <div className="flex items-center justify-center gap-4 text-sm text-gray-400 flex-wrap mt-2">
+              <div className="flex items-center gap-1"><Music className="w-4 h-4" />Cores Únicas</div>
+              <div className="flex items-center gap-1"><Eye className="w-4 h-4" />Feedback Visual</div>
+              <div className="flex items-center gap-1"><Target className="w-4 h-4" />Ondas de Choque</div>
+              {hasMounted && isMobile && (
+                <div className="flex items-center gap-1 text-green-400"><Smartphone className="w-4 h-4" />Otimizado para Mobile</div>
+              )}
+            </div>
+        )}
+      </header>
 
-                <div className="relative my-4">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t border-slate-600" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-slate-800/80 px-2 text-slate-400">Ou</span>
-                  </div>
-                </div>
-
-                <div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="audio/mp3,audio/mpeg"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
+      {/* Área Principal Dinâmica */}
+      <main className="flex-grow flex flex-col items-center justify-center relative">
+        <div className="w-full h-full flex items-center justify-center p-0 md:p-4 relative">
+          {/* Menu Principal - Só mostra se o estado for 'menu' */}
+          {gameState === 'menu' && (
+            <div className="w-full max-w-2xl text-center">
+              <h2 className="text-2xl font-semibold mb-4 text-blue-200">Selecione uma Música</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                {preloadedSongs.map((song) => (
                   <Button
-                    onClick={() => fileInputRef.current?.click()}
+                    key={song.name}
+                    onClick={() => startPreloadedGame(song.name)}
                     variant="outline"
-                    className="w-full border-slate-500 hover:bg-slate-700 text-sm sm:text-base py-3 sm:py-2"
+                    className="h-16 text-lg bg-black/20 border-white/20 hover:bg-blue-800/40 transition-all duration-300"
                   >
-                    <Upload className="w-4 h-4 mr-2" />
-                    Upload de Música
+                    <div>
+                      <p className="font-bold">{song.name}</p>
+                      <p className="text-sm text-gray-400">{song.artist}</p>
+                    </div>
+                  </Button>
+                ))}
+              </div>
+              <div className="flex items-center justify-center gap-4">
+                <div className="flex-grow border-t border-gray-600"></div>
+                <span className="text-gray-400">OU</span>
+                <div className="flex-grow border-t border-gray-600"></div>
+              </div>
+              <Button
+                onClick={() => fileInputRef.current?.click()}
+                variant="default"
+                className="mt-6 w-full max-w-md h-16 text-lg bg-green-600 hover:bg-green-700"
+              >
+                <Upload className="mr-2" /> Envie seu próprio MP3
+              </Button>
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileUpload}
+                accept="audio/mpeg"
+                className="hidden"
+              />
+              {audioFile && (
+                <div className="mt-4">
+                  <p>Selecionado: {audioFile.name}</p>
+                  <Button onClick={startUploadedGame} className="mt-2">
+                    <Play className="mr-2" />
+                    Começar
                   </Button>
                 </div>
-
-                {audioFile && (
-                  <div className="text-center space-y-2 pt-2">
-                    <p className="text-xs sm:text-sm text-gray-400 break-all">{audioFile.name}</p>
-                    <Button
-                      onClick={startUploadedGame}
-                      size={isMobile ? "default" : "sm"}
-                      className="w-full bg-green-600 hover:bg-green-700"
-                    >
-                      Analisar e Jogar
-                    </Button>
-                  </div>
-                )}
-
-                <div className="text-xs text-gray-500 space-y-1 bg-slate-700/30 rounded p-3 mt-4">
-                  <p className="font-semibold text-gray-300 mb-2">🎮 Como Jogar:</p>
-                  <p>
-                    🎯 <strong>Sequência ideal:</strong> Clique na ordem (dourado = próximo)
-                  </p>
-                  <p>
-                    👁️ <strong>Aparição inteligente:</strong> Bolhas aparecem no momento certo
-                  </p>
-                  <p>
-                    ⚡ <strong>Clique individual:</strong> Apenas a bolha clicada desaparece
-                  </p>
-                  <p>
-                    🌈 <strong>Cores únicas:</strong> Cada grupo tem sua cor
-                  </p>
-                  <p>
-                    🎵 <strong>Densidade adaptativa:</strong> Menos poluição visual
-                  </p>
-                  <p>
-                    <strong>Fones de ouvido</strong> recomendados para a melhor experiência!
-                  </p>
-                </div>
-              </div>
-            </Card>
-          </div>
-        )}
-
-        {gameState === "loading" && (
-          <div className="text-center">
-            <p className="mb-2 text-lg animate-pulse">{analysisInfo || "Carregando música..."}</p>
-            <Progress value={loadingProgress} className="w-1/2 mx-auto" />
-          </div>
-        )}
-
-        {(gameState === "playing" ||
-          gameState === "paused" ||
-          gameState === "finished" ||
-          gameState === "countdown") && (
-          <div className="pb-24 md:pb-0">
-            <div className="flex flex-col md:flex-row gap-4 sm:gap-6">
-              {/* Game Canvas Column */}
-              <div className="md:w-3/4 w-full relative">
-                {gameState === "countdown" && (
-                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-20 rounded-2xl">
-                    <div className="text-6xl font-bold text-white animate-ping-once">
-                      {countdown > 0 ? countdown : "GO!"}
-                    </div>
-                  </div>
-                )}
-                <div className="relative w-full flex-grow flex items-center justify-center">
-                  <GameCanvas
-                    gameState={gameStateRef.current}
-                    musicPlayer={musicPlayerRef.current}
-                    isPlaying={gameState === "playing"}
-                    isMobile={isMobile}
-                    combo={combo}
-                  />
-
-                  {gameState === "countdown" && (
-                    <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center z-50">
-                      <p className="mb-2 text-lg animate-pulse">{analysisInfo || "Carregando música..."}</p>
-                      <Progress value={loadingProgress} className="w-1/2 mx-auto" />
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Score and Desktop Controls Column */}
-              <div className="md:w-1/4 w-full space-y-3">
-                <Card className="p-3 sm:p-4 bg-slate-800/50 backdrop-blur-sm border-slate-600">
-                  <h3 className="font-bold text-lg mb-2">Placar</h3>
-                  <div className="text-2xl sm:text-3xl font-bold text-green-400 mb-2">{score.toLocaleString()}</div>
-                  <div className="flex justify-between text-sm">
-                    <span>Combo</span>
-                    <span className="font-semibold">{combo}x</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span>Max Combo</span>
-                    <span className="font-semibold">{maxCombo}x</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span>Precisão</span>
-                    <span className="font-semibold">{accuracy.toFixed(2)}%</span>
-                  </div>
-                </Card>
-
-                {/* Desktop Controls */}
-                <Card className="p-3 sm:p-4 bg-slate-800/50 backdrop-blur-sm border-slate-600 hidden md:block">
-                  <h3 className="font-bold text-lg mb-2">Controles</h3>
-                  <div className="flex flex-col gap-2">
-                    <Button
-                      onClick={togglePause}
-                      className="w-full bg-blue-600 hover:bg-blue-700"
-                      disabled={gameState !== "playing" && gameState !== "paused"}
-                    >
-                      {gameState === "playing" ? (
-                        <Pause className="w-4 h-4 mr-2" />
-                      ) : (
-                        <Play className="w-4 h-4 mr-2" />
-                      )}
-                      {gameState === "playing" ? "Pausar" : "Continuar"}
-                    </Button>
-                    <Button
-                      onClick={handleRestart}
-                      className="w-full bg-green-600 hover:bg-green-700"
-                      disabled={gameState === "countdown"}
-                    >
-                      <RotateCcw className="w-4 h-4 mr-2" />
-                      Reiniciar
-                    </Button>
-                    <Button
-                      onClick={resetGame}
-                      variant="destructive"
-                      className="w-full"
-                      disabled={gameState === "countdown"}
-                    >
-                      <Upload className="w-4 h-4 mr-2" />
-                      Nova Música
-                    </Button>
-                  </div>
-                </Card>
-              </div>
+              )}
             </div>
+          )}
 
-            {/* Mobile Controls */}
-            <div className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/90 backdrop-blur-sm p-3 border-t border-slate-700 shadow-lg">
-              <div className="flex justify-around items-center gap-2">
-                <Button
-                  onClick={togglePause}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700"
-                  disabled={gameState !== "playing" && gameState !== "paused"}
-                  size="lg"
-                >
-                  {gameState === "playing" ? (
-                    <Pause className="w-5 h-5" />
-                  ) : (
-                    <Play className="w-5 h-5" />
-                  )}
-                </Button>
-                <Button
-                  onClick={handleRestart}
-                  className="flex-1 bg-green-600 hover:bg-green-700"
-                  disabled={gameState === "countdown"}
-                  size="lg"
-                >
-                  <RotateCcw className="w-5 h-5" />
-                </Button>
-                <Button onClick={resetGame} variant="destructive" className="flex-1" size="lg">
-                  <Upload className="w-5 h-5" />
-                </Button>
-              </div>
+          {/* Canvas e Overlays do Jogo - Mostra em qualquer estado que não seja 'menu' */}
+          {gameState !== 'menu' && (
+            <div className="relative w-full h-full">
+              <GameCanvas
+                gameState={gameStateRef.current}
+                musicPlayer={musicPlayerRef.current}
+                isPlaying={gameState === "playing"}
+                isMobile={isMobile}
+                combo={combo}
+              />
+
+              {gameState === "loading" && (
+                <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center z-50">
+                  <p className="mb-2 text-lg animate-pulse">{analysisInfo || "Carregando música..."}</p>
+                  <Progress value={loadingProgress} className="w-1/2 mx-auto" />
+                </div>
+              )}
+
+              {gameState === "countdown" && (
+                <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-50">
+                  <p className="text-9xl font-bold animate-out-slow" style={{ animationName: 'scale-down-fade-out' }}>{countdown}</p>
+                </div>
+              )}
+
+              {/* Tela de Fim de Jogo */}
+              {gameState === "finished" && (
+                <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center z-50 transition-opacity duration-500">
+                    <Card className="bg-slate-800/70 border-white/20 p-8 text-center">
+                        <h2 className="text-4xl font-bold text-yellow-400 mb-4">Música Finalizada!</h2>
+                        <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-left mb-6">
+                            <div className="border-r border-white/10 pr-8">
+                                <p className="text-xl text-blue-300">Pontuação Final</p>
+                                <p className="text-3xl font-mono">{score.toLocaleString()}</p>
+                            </div>
+                            <div>
+                                <p className="text-xl text-yellow-300">Combo Máximo</p>
+                                <p className="text-3xl font-mono">{maxCombo}</p>
+                            </div>
+                            <div className="col-span-2 border-t border-white/10 pt-4 text-center">
+                                <p className="text-xl text-purple-300">Precisão Final</p>
+                                <p className="text-3xl font-mono">{accuracy.toFixed(2)}%</p>
+                            </div>
+                        </div>
+                        <Button onClick={resetGame} size="lg" className="w-full">
+                            <RotateCcw className="mr-2"/> Voltar ao Menu
+                        </Button>
+                    </Card>
+                </div>
+              )}
+
+              {/* Renderiza placar e controles se o jogo estiver ativo */}
+              {renderInGameUI()}
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </main>
     </div>
   )
 }

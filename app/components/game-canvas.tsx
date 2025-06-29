@@ -46,6 +46,17 @@ interface Shockwave {
   color: string
 }
 
+interface TravelingParticle {
+  id: number;
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+  progress: number;
+  speed: number;
+  color: string;
+}
+
 interface FlashEffect {
   life: number
   maxLife: number
@@ -64,8 +75,9 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
     texts: FeedbackText[]
     particles: Particle[]
     shockwaves: Shockwave[]
+    travelingParticles: TravelingParticle[]
     flash: FlashEffect | null
-  }>({ texts: [], particles: [], shockwaves: [], flash: null })
+  }>({ texts: [], particles: [], shockwaves: [], travelingParticles: [], flash: null })
   const nextEffectId = useRef(0)
 
   const drawCircle = useCallback(
@@ -76,6 +88,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       nextPoint: ClickablePoint | null,
       appearTime: number,
       hitWindow: number,
+      nextGroupId: string | undefined
     ) => {
       const {
         time,
@@ -88,8 +101,10 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
         isGroupComplete,
         isClickable,
         isNextInSequence,
+        groupId,
       } = point
       const { clickTime } = point
+      const belongsToNextGroup = groupId === nextGroupId
 
       const canvas = ctx.canvas
       const x = point.x * canvas.width
@@ -116,8 +131,9 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       if (timeDiff > 0) {
         const progress = 1 - timeDiff / appearTime
         if (isMobile) {
-          opacity = Math.max(0.4, progress)
-          scale = 0.5 + progress * 0.5
+          // Animação mobile: mais rápida, direta e com bolha maior
+          opacity = Math.max(0.3, progress)
+          scale = 0.6 + progress * 0.4
         } else {
           if (timeDiff > appearTime * 0.7) {
             opacity = Math.max(0.2, progress * 0.5)
@@ -173,6 +189,10 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
       if (opacity <= 0.01) return
 
+      // Reduz a opacidade e o brilho de grupos que não são o próximo
+      const groupFocusMultiplier = belongsToNextGroup || isNextInSequence ? 1.0 : 0.6
+      opacity *= groupFocusMultiplier
+
       // Pulsação especial para próximo na sequência
       if (isNextInSequence) {
         pulse = (Math.sin(currentTime * 0.015) + 1) * 0.5
@@ -180,27 +200,35 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       }
 
       // Raio base maior para mobile para facilitar o clique.
-      const baseRadius = Math.max(28, Math.min(55, (isMobile ? 38 : 45) * responsiveScale))
+      const baseRadius = Math.max(28, Math.min(55, (isMobile ? 42 : 45) * responsiveScale))
       const hitRadius = baseRadius * scale
       const approachRadius = hitRadius * approachScale
 
       ctx.save()
 
-      // Destaque especial para próximo na sequência
+      // Destaque especial para próximo na sequência (AURA REFORÇADA)
       if (isNextInSequence && opacity > 0.6) {
-        // Só mostra destaque quando a bolha está bem visível
-        ctx.globalAlpha = (0.3 + pulse * 0.3) * opacity
+        // Aura interna, mais sólida
+        ctx.globalAlpha = (0.5 + pulse * 0.2) * opacity
         ctx.beginPath()
-        ctx.arc(x, y, hitRadius * (2.2 + pulse * 0.5), 0, Math.PI * 2)
-        const pulseColor = `rgba(255, 215, 0, ${0.1 + pulse * 0.2})`
-        const gradient = ctx.createRadialGradient(x, y, hitRadius, x, y, hitRadius * (2.2 + pulse * 0.5))
-        gradient.addColorStop(0, "transparent")
-        gradient.addColorStop(0.7, pulseColor)
-        gradient.addColorStop(1, "transparent")
-        ctx.fillStyle = gradient
+        ctx.arc(x, y, hitRadius * 1.5, 0, Math.PI * 2)
+        const innerGradient = ctx.createRadialGradient(x, y, hitRadius, x, y, hitRadius * 1.5)
+        innerGradient.addColorStop(0, "rgba(255, 215, 0, 0.4)")
+        innerGradient.addColorStop(1, "rgba(255, 215, 0, 0)")
+        ctx.fillStyle = innerGradient
         ctx.fill()
-      } else if (isClickable && opacity > 0.4) {
-        // Indicação sutil para outros pontos clicáveis
+
+        // Aura externa, mais suave e ampla
+        ctx.globalAlpha = (0.2 + pulse * 0.2) * opacity
+        ctx.beginPath()
+        ctx.arc(x, y, hitRadius * 2.5, 0, Math.PI * 2)
+        const outerGradient = ctx.createRadialGradient(x, y, hitRadius, x, y, hitRadius * 2.5)
+        outerGradient.addColorStop(0.5, "rgba(255, 215, 0, 0.2)")
+        outerGradient.addColorStop(1, "rgba(255, 215, 0, 0)")
+        ctx.fillStyle = outerGradient
+        ctx.fill()
+      } else if (isClickable && opacity > 0.4 && belongsToNextGroup) {
+        // Indicação sutil para outros pontos clicáveis DO MESMO GRUPO
         ctx.globalAlpha = 0.3 * opacity
         ctx.beginPath()
         ctx.arc(x, y, hitRadius * 1.6, 0, Math.PI * 2)
@@ -211,12 +239,19 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
       // Approach circle - só aparece quando necessário
       if (timeDiff > 0 && timeDiff < appearTime * 0.6 && approachScale > 1.1) {
-        ctx.globalAlpha = opacity * 0.6
+        ctx.globalAlpha = opacity * (isNextInSequence ? 0.9 : 0.6)
         ctx.beginPath()
         ctx.arc(x, y, approachRadius, 0, Math.PI * 2)
         ctx.strokeStyle = isNextInSequence ? "#ffd700" : color
-        ctx.lineWidth = isMobile ? 2 : 3
+        if (isNextInSequence) {
+            ctx.lineWidth = isMobile ? 4 : 5
+            ctx.shadowColor = '#ffd700'
+            ctx.shadowBlur = 15
+        } else {
+            ctx.lineWidth = isMobile ? 2 : 3
+        }
         ctx.stroke()
+        ctx.shadowBlur = 0
       }
 
       // Círculo principal com gradiente 3D mais bonito
@@ -232,20 +267,22 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       ctx.fillStyle = mainGradient
       ctx.fill()
 
-      // Reflexo brilhante no topo
-      const highlightGradient = ctx.createRadialGradient(
-        x - hitRadius * 0.3, y - hitRadius * 0.3, 0,
-        x - hitRadius * 0.3, y - hitRadius * 0.3, hitRadius * 0.6
-      )
-      highlightGradient.addColorStop(0, "rgba(255, 255, 255, 0.8)")
-      highlightGradient.addColorStop(0.5, "rgba(255, 255, 255, 0.3)")
-      highlightGradient.addColorStop(1, "rgba(255, 255, 255, 0)")
+      // Reflexo brilhante no topo (só para o grupo focado)
+      if (belongsToNextGroup) {
+        const highlightGradient = ctx.createRadialGradient(
+          x - hitRadius * 0.3, y - hitRadius * 0.3, 0,
+          x - hitRadius * 0.3, y - hitRadius * 0.3, hitRadius * 0.6
+        )
+        highlightGradient.addColorStop(0, "rgba(255, 255, 255, 0.8)")
+        highlightGradient.addColorStop(0.5, "rgba(255, 255, 255, 0.3)")
+        highlightGradient.addColorStop(1, "rgba(255, 255, 255, 0)")
 
-      ctx.globalAlpha = opacity * 0.7
-      ctx.beginPath()
-      ctx.arc(x - hitRadius * 0.2, y - hitRadius * 0.2, hitRadius * 0.4, 0, Math.PI * 2)
-      ctx.fillStyle = highlightGradient
-      ctx.fill()
+        ctx.globalAlpha = opacity * 0.7
+        ctx.beginPath()
+        ctx.arc(x - hitRadius * 0.2, y - hitRadius * 0.2, hitRadius * 0.4, 0, Math.PI * 2)
+        ctx.fillStyle = highlightGradient
+        ctx.fill()
+      }
 
       // Borda com efeito de brilho
       ctx.globalAlpha = opacity
@@ -254,9 +291,9 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
       if (isNextInSequence && opacity > 0.6) {
         ctx.strokeStyle = "#ffd700"
-        ctx.lineWidth = 5
+        ctx.lineWidth = 6
         ctx.shadowColor = "#ffd700"
-        ctx.shadowBlur = 15
+        ctx.shadowBlur = 25
         ctx.stroke()
 
         // Borda externa dourada pulsante
@@ -288,17 +325,19 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       ctx.fillStyle = innerGradient
       ctx.fill()
 
-      // Pequenos detalhes brilhantes
-      for (let i = 0; i < 3; i++) {
-        const angle = (currentTime * 0.01 + i * Math.PI * 0.66) % (Math.PI * 2)
-        const sparkleX = x + Math.cos(angle) * hitRadius * 0.7
-        const sparkleY = y + Math.sin(angle) * hitRadius * 0.7
+      // Pequenos detalhes brilhantes (apenas para o grupo focado)
+      if (belongsToNextGroup) {
+        for (let i = 0; i < 3; i++) {
+          const angle = (currentTime * 0.01 + i * Math.PI * 0.66) % (Math.PI * 2)
+          const sparkleX = x + Math.cos(angle) * hitRadius * 0.7
+          const sparkleY = y + Math.sin(angle) * hitRadius * 0.7
 
-        ctx.globalAlpha = opacity * (0.3 + Math.sin(currentTime * 0.02 + i) * 0.2)
-        ctx.fillStyle = "#ffffff"
-        ctx.beginPath()
-        ctx.arc(sparkleX, sparkleY, 2, 0, Math.PI * 2)
-        ctx.fill()
+          ctx.globalAlpha = opacity * (0.3 + Math.sin(currentTime * 0.02 + i) * 0.2)
+          ctx.fillStyle = "#ffffff"
+          ctx.beginPath()
+          ctx.arc(sparkleX, sparkleY, 2, 0, Math.PI * 2)
+          ctx.fill()
+        }
       }
 
       // Números - só aparecem quando a bolha está suficientemente visível
@@ -394,8 +433,8 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
         const sortedGroup = [...group].sort((a, b) => a.number - b.number)
         const groupColor = sortedGroup[0].color
+        const isNextGroup = sortedGroup.some(p => p.isNextInSequence);
 
-        // Só desenha conexões para bolhas que estão suficientemente visíveis.
         const visiblePoints = sortedGroup.filter((point) => {
           const timeDiff = point.time - currentTime
           return timeDiff <= appearTime && timeDiff >= -hitWindow
@@ -403,31 +442,62 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
         if (visiblePoints.length < 2) return
 
-        ctx.strokeStyle = `${groupColor}40` // Mais sutil
-        ctx.lineWidth = isMobile ? 2 : 3
-        ctx.lineCap = "round"
-        ctx.globalAlpha = 0.6
+        const pulse = (Math.sin(currentTime * 0.008) + 1) * 0.5
 
-        ctx.beginPath()
+        if (isNextGroup) {
+          ctx.shadowColor = groupColor
+          ctx.shadowBlur = 25
+          ctx.globalCompositeOperation = 'lighter'
+        }
+
         for (let i = 0; i < visiblePoints.length - 1; i++) {
           const current = visiblePoints[i]
           const next = visiblePoints[i + 1]
 
-          // Converte posições normalizadas para pixels
           const currentPx = { x: current.x * canvas.width, y: current.y * canvas.height }
           const nextPx = { x: next.x * canvas.width, y: next.y * canvas.height }
 
-          if (i === 0) {
-            ctx.moveTo(currentPx.x, currentPx.y)
-          }
+          ctx.beginPath()
+          ctx.moveTo(currentPx.x, currentPx.y)
           ctx.lineTo(nextPx.x, nextPx.y)
+
+          if (isNextGroup) {
+            const gradient = ctx.createLinearGradient(currentPx.x, currentPx.y, nextPx.x, nextPx.y)
+            gradient.addColorStop(0, adjustColorBrightness(groupColor, 150))
+            gradient.addColorStop(0.5, groupColor)
+            gradient.addColorStop(1, adjustColorBrightness(groupColor, 150))
+            ctx.strokeStyle = gradient
+            ctx.lineWidth = isMobile ? 4 : 5
+            ctx.globalAlpha = 0.7 + pulse * 0.3
+          } else {
+            ctx.strokeStyle = `${groupColor}80` // 50% opacity
+            ctx.lineWidth = isMobile ? 2 : 3
+            ctx.globalAlpha = 0.5
+          }
+          ctx.stroke()
+
+          // Spawn traveling particles
+          if (isNextGroup && Math.random() > 0.92) {
+            visualEffectsRef.current.travelingParticles.push({
+              id: nextEffectId.current++,
+              startX: currentPx.x,
+              startY: currentPx.y,
+              endX: nextPx.x,
+              endY: nextPx.y,
+              progress: 0,
+              speed: 0.02 + Math.random() * 0.02,
+              color: '#FFFFFF'
+            })
+          }
         }
-        ctx.stroke()
+        // Reset composite operation and shadow
+        ctx.globalCompositeOperation = 'source-over'
+        ctx.shadowBlur = 0;
       })
 
       ctx.restore()
     },
-    [isMobile],
+    [isMobile, adjustColorBrightness],
   )
 
   const createParticleEffect = useCallback((x: number, y: number, color: string, count: number) => {
@@ -610,12 +680,12 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
     ctx.fillStyle = gradient
     ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-    // 2. Partículas de fundo (otimizado)
-    const particleCount = isMobile ? 8 : 15
+    // 2. Partículas de fundo (otimizado e mais sutil)
+    const particleCount = isMobile ? 5 : 10
     for (let i = 0; i < particleCount; i++) {
       const x = (currentTime * 0.05 + i * 40) % (canvas.width + 100) - 50
       const y = (Math.sin(currentTime * 0.001 + i) * 20) + (i * canvas.height / 20)
-      const opacity = (Math.sin(currentTime * 0.002 + i * 0.5) + 1) * 0.05
+      const opacity = (Math.sin(currentTime * 0.002 + i * 0.5) + 1) * 0.04 // Opacidade reduzida
       ctx.globalAlpha = opacity
       ctx.fillStyle = "#ffffff"
       ctx.beginPath()
@@ -630,13 +700,14 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
     // 4. Desenha elementos do jogo
     const activePoints = gameState.getActivePoints(currentTime)
     const nextPoint = gameState.getNextPoint()
+    const nextGroupId = nextPoint?.groupId
     drawGroupConnections(ctx, activePoints, currentTime, appearTime, hitWindow)
     activePoints.forEach((point) => {
-      drawCircle(ctx, point, currentTime, nextPoint, appearTime, hitWindow)
+      drawCircle(ctx, point, currentTime, nextPoint, appearTime, hitWindow, nextGroupId)
     })
 
     // 5. Atualiza e desenha efeitos visuais (textos, partículas, etc.)
-    const { texts, particles, shockwaves, flash } = visualEffectsRef.current
+    const { texts, particles, shockwaves, travelingParticles, flash } = visualEffectsRef.current
 
     // Flash
     if (flash) {
@@ -676,6 +747,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
     for (const p of visualEffectsRef.current.particles) {
       p.x += p.vx
       p.y += p.vy
+      p.vx *= 0.99 // Atrito
       p.vy += 0.08 // Gravidade
       p.opacity -= 0.02
       p.life--
@@ -704,11 +776,48 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       ctx.restore()
     }
 
+    // Traveling Particles
+    visualEffectsRef.current.travelingParticles = visualEffectsRef.current.travelingParticles.filter(p => p.progress < 1)
+    for (const p of visualEffectsRef.current.travelingParticles) {
+      p.progress += p.speed
+      const currentX = p.startX + (p.endX - p.startX) * p.progress
+      const currentY = p.startY + (p.endY - p.startY) * p.progress
+
+      ctx.save()
+      const opacity = Math.sin(p.progress * Math.PI) // Fades in and out
+      ctx.globalAlpha = opacity
+      ctx.fillStyle = p.color
+      ctx.shadowColor = '#FFFFFF'
+      ctx.shadowBlur = 10
+      ctx.beginPath()
+      ctx.arc(currentX, currentY, isMobile ? 2 : 3, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
+    }
+
+    // Fever Mode Vignette
+    if (combo > 30) {
+      const feverAmount = Math.min(1, (combo - 30) / 70) // 0 a 1, alcança o max em combo 100
+      const pulse = (Math.sin(currentTime * 0.01) + 1) * 0.5
+      const alpha = (0.1 + feverAmount * 0.2) * (0.7 + pulse * 0.3)
+      const gradient = ctx.createRadialGradient(
+        canvas.width / 2, canvas.height / 2, canvas.width / 3,
+        canvas.width / 2, canvas.height / 2, canvas.width / 2
+      )
+      gradient.addColorStop(0, 'rgba(0, 150, 255, 0)')
+      gradient.addColorStop(1, `rgba(0, 120, 220, ${alpha})`)
+
+      ctx.save()
+      ctx.fillStyle = gradient
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.restore()
+    }
+
     // 6. Agenda o próximo frame
     if (isPlaying) {
       animationFrameRef.current = requestAnimationFrame(gameLoop)
     }
-  }, [gameState, musicPlayer, isPlaying, isMobile, drawGroupConnections, drawCircle, combo])
+  }, [gameState, musicPlayer, isPlaying, isMobile, drawGroupConnections, drawCircle, combo, adjustColorBrightness])
 
   useEffect(() => {
     const canvas = canvasRef.current
