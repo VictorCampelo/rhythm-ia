@@ -51,6 +51,59 @@ export default function RhythmGame() {
     const file = event.target.files?.[0]
     if (file && file.type.startsWith("audio/")) {
       setAudioFile(file)
+    } else {
+      setAudioFile(null)
+    }
+  }
+
+  const startUploadedGame = async () => {
+    if (!audioFile) return
+
+    setGameState("loading")
+    setLoadingProgress(0)
+
+    try {
+      audioProcessorRef.current = new AudioProcessor()
+      const onsetData = await audioProcessorRef.current.processAudio(audioFile, (progress) => {
+        setLoadingProgress(progress)
+      })
+
+      const totalNotes = onsetData.length
+      setAnalysisInfo(`${totalNotes} notas encontradas. Preparando...`)
+
+      gameStateRef.current = new GameState(onsetData, isMobile)
+      gameStateRef.current.onScoreUpdate = (newScore, newCombo, newAccuracy) => {
+        setScore(newScore)
+        setCombo(newCombo)
+        setMaxCombo((prevMax) => Math.max(prevMax, newCombo))
+        setAccuracy(newAccuracy)
+      }
+
+      musicPlayerRef.current = new MusicPlayer(audioFile)
+      await musicPlayerRef.current.load()
+      setLoadingProgress(100)
+
+      // Start Countdown
+      setGameState("countdown")
+      let count = 3
+      setCountdown(count)
+      const countdownInterval = setInterval(() => {
+        count--
+        setCountdown(count)
+        if (count === 0) {
+          clearInterval(countdownInterval)
+          // Use an async IIFE to handle the async play method
+          ;(async () => {
+            if (musicPlayerRef.current) {
+              await musicPlayerRef.current.play()
+              setGameState("playing")
+            }
+          })()
+        }
+      }, 1000)
+    } catch (error) {
+      console.error("Error starting uploaded game:", error)
+      setGameState("menu")
     }
   }
 
@@ -236,7 +289,47 @@ export default function RhythmGame() {
                   </div>
                 </div>
 
-                <div className="text-xs text-gray-500 space-y-1 bg-slate-700/30 rounded p-3">
+                <div className="relative my-4">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t border-slate-600" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-slate-800/80 px-2 text-slate-400">Ou</span>
+                  </div>
+                </div>
+
+                <div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="audio/mp3,audio/mpeg"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                  <Button
+                    onClick={() => fileInputRef.current?.click()}
+                    variant="outline"
+                    className="w-full border-slate-500 hover:bg-slate-700 text-sm sm:text-base py-3 sm:py-2"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    Upload de Música
+                  </Button>
+                </div>
+
+                {audioFile && (
+                  <div className="text-center space-y-2 pt-2">
+                    <p className="text-xs sm:text-sm text-gray-400 break-all">{audioFile.name}</p>
+                    <Button
+                      onClick={startUploadedGame}
+                      size={isMobile ? "default" : "sm"}
+                      className="w-full bg-green-600 hover:bg-green-700"
+                    >
+                      Analisar e Jogar
+                    </Button>
+                  </div>
+                )}
+
+                <div className="text-xs text-gray-500 space-y-1 bg-slate-700/30 rounded p-3 mt-4">
                   <p className="font-semibold text-gray-300 mb-2">🎮 Como Jogar:</p>
                   <p>
                     🎯 <strong>Sequência ideal:</strong> Clique na ordem (dourado = próximo)
