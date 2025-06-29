@@ -12,6 +12,7 @@ interface GameCanvasProps {
   isPlaying: boolean;
   isMobile?: boolean;
   combo: number;
+  performanceMode?: boolean;
 }
 
 interface FeedbackText {
@@ -84,6 +85,7 @@ export default function GameCanvas({
   isPlaying,
   isMobile = false,
   combo = 0,
+  performanceMode = false,
 }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number | undefined>(undefined);
@@ -171,6 +173,7 @@ export default function GameCanvas({
       if (!Number.isFinite(x) || !Number.isFinite(y)) {
         return;
       }
+      const isHighQuality = !performanceMode;
 
       if (!belongsToNextGroup) {
         color = adjustColor(color, { desaturation: 0.7, brightness: -20 });
@@ -287,7 +290,7 @@ export default function GameCanvas({
         point.number === 1 &&
         !wasClicked;
 
-      if (isFirstOfUpcomingGroup) {
+      if (isHighQuality && isFirstOfUpcomingGroup) {
         const pulse = (Math.sin(currentTime * 0.012) + 1) * 0.5;
         const yOffset = -(hitRadius + 25 + pulse * 10);
         const markerSize = isMobile ? 14 : 18;
@@ -309,7 +312,7 @@ export default function GameCanvas({
       // AURA LENTA PARA O PRIMEIRO PONTO DO PRÓXIMO GRUPO
       const isFirstOfNextGroup =
         belongsToNextGroup && number === 1 && !isNextInSequence && !wasClicked;
-      if (isFirstOfNextGroup) {
+      if (isHighQuality && isFirstOfNextGroup) {
         const slowPulse = (Math.sin(currentTime * 0.005) + 1) * 0.5; // Pulso mais lento
         const auraRadius = hitRadius * (1.8 + slowPulse * 0.4);
         const gradient = ctx.createRadialGradient(
@@ -332,7 +335,7 @@ export default function GameCanvas({
       }
 
       // Destaque especial para próximo na sequência (AURA REFORÇADA)
-      if (isNextInSequence && opacity > 0.6) {
+      if (isHighQuality && isNextInSequence && opacity > 0.6) {
         // Aura interna, mais sólida
         ctx.globalAlpha = (0.6 + pulse * 0.2) * opacity;
         ctx.beginPath();
@@ -366,7 +369,7 @@ export default function GameCanvas({
         outerGradient.addColorStop(1, "rgba(255, 215, 0, 0)");
         ctx.fillStyle = outerGradient;
         ctx.fill();
-      } else if (isClickable && opacity > 0.4 && belongsToNextGroup) {
+      } else if (isHighQuality && isClickable && opacity > 0.4 && belongsToNextGroup) {
         // Indicação sutil para outros pontos clicáveis DO MESMO GRUPO
         ctx.globalAlpha = 0.3 * opacity;
         ctx.beginPath();
@@ -384,37 +387,45 @@ export default function GameCanvas({
         ctx.strokeStyle = isNextInSequence ? "#ffd700" : color;
         if (isNextInSequence) {
           ctx.lineWidth = isMobile ? 4 : 5;
-          ctx.shadowColor = "#ffd700";
-          ctx.shadowBlur = 15;
+          if (isHighQuality) {
+            ctx.shadowColor = "#ffd700";
+            ctx.shadowBlur = 15;
+          }
         } else {
           ctx.lineWidth = isMobile ? 2 : 3;
         }
         ctx.stroke();
-        ctx.shadowBlur = 0;
+        if (isHighQuality) {
+          ctx.shadowBlur = 0;
+        }
       }
 
       // Círculo principal com gradiente 3D mais bonito
-      const mainGradient = ctx.createRadialGradient(
-        x - hitRadius * 0.4,
-        y - hitRadius * 0.4,
-        0,
-        x,
-        y,
-        hitRadius * 1.2
-      );
-      mainGradient.addColorStop(0, adjustColor(color, { brightness: 150 }));
-      mainGradient.addColorStop(0.3, adjustColor(color, { brightness: 80 }));
-      mainGradient.addColorStop(0.7, color);
-      mainGradient.addColorStop(1, adjustColor(color, { brightness: -80 }));
+      if (isHighQuality) {
+        const mainGradient = ctx.createRadialGradient(
+          x - hitRadius * 0.4,
+          y - hitRadius * 0.4,
+          0,
+          x,
+          y,
+          hitRadius * 1.2
+        );
+        mainGradient.addColorStop(0, adjustColor(color, { brightness: 150 }));
+        mainGradient.addColorStop(0.3, adjustColor(color, { brightness: 80 }));
+        mainGradient.addColorStop(0.7, color);
+        mainGradient.addColorStop(1, adjustColor(color, { brightness: -80 }));
+        ctx.fillStyle = mainGradient;
+      } else {
+        ctx.fillStyle = color;
+      }
 
       ctx.globalAlpha = opacity;
       ctx.beginPath();
       ctx.arc(x, y, hitRadius, 0, Math.PI * 2);
-      ctx.fillStyle = mainGradient;
       ctx.fill();
 
       // Reflexo brilhante no topo (só para o grupo focado)
-      if (belongsToNextGroup) {
+      if (isHighQuality && belongsToNextGroup) {
         const highlightGradient = ctx.createRadialGradient(
           x - hitRadius * 0.3,
           y - hitRadius * 0.3,
@@ -445,7 +456,7 @@ export default function GameCanvas({
       ctx.beginPath();
       ctx.arc(x, y, hitRadius, 0, Math.PI * 2);
 
-      if (isNextInSequence && opacity > 0.6) {
+      if (isHighQuality && isNextInSequence && opacity > 0.6) {
         ctx.strokeStyle = "#FFFFFF";
         ctx.lineWidth = 8;
         ctx.shadowColor = "#FFFFFF";
@@ -462,34 +473,42 @@ export default function GameCanvas({
       } else {
         ctx.strokeStyle = adjustColor(color, { brightness: 120 });
         ctx.lineWidth = 3;
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 8;
+        if (isHighQuality) {
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 8;
+        }
         ctx.stroke();
       }
-      ctx.shadowBlur = 0;
+      if (isHighQuality) {
+        ctx.shadowBlur = 0;
+      }
 
       // Círculo interno com gradiente
       const innerRadius = hitRadius * 0.6;
-      const innerGradient = ctx.createRadialGradient(
-        x,
-        y,
-        0,
-        x,
-        y,
-        innerRadius
-      );
-      innerGradient.addColorStop(0, adjustColor(color, { brightness: 200 }));
-      innerGradient.addColorStop(0.5, adjustColor(color, { brightness: 100 }));
-      innerGradient.addColorStop(1, adjustColor(color, { brightness: 30 }));
+      if (isHighQuality) {
+        const innerGradient = ctx.createRadialGradient(
+          x,
+          y,
+          0,
+          x,
+          y,
+          innerRadius
+        );
+        innerGradient.addColorStop(0, adjustColor(color, { brightness: 200 }));
+        innerGradient.addColorStop(0.5, adjustColor(color, { brightness: 100 }));
+        innerGradient.addColorStop(1, adjustColor(color, { brightness: 30 }));
+        ctx.fillStyle = innerGradient;
+      } else {
+        ctx.fillStyle = adjustColor(color, { brightness: 60 });
+      }
 
       ctx.globalAlpha = opacity * 0.9;
       ctx.beginPath();
       ctx.arc(x, y, innerRadius, 0, Math.PI * 2);
-      ctx.fillStyle = innerGradient;
       ctx.fill();
 
       // Pequenos detalhes brilhantes (apenas para o grupo focado)
-      if (belongsToNextGroup) {
+      if (isHighQuality && belongsToNextGroup) {
         for (let i = 0; i < 3; i++) {
           const angle =
             (currentTime * 0.01 + i * Math.PI * 0.66) % (Math.PI * 2);
@@ -505,8 +524,8 @@ export default function GameCanvas({
         }
       }
 
-      // Números - com hierarquia visual para facilitar a leitura da sequência
-      if (opacity > 0.5 && belongsToNextGroup) {
+      // Números - visíveis para todos os grupos, com hierarquia visual.
+      if (!wasClicked && opacity > 0.1) {
         const baseFontSize = isMobile ? 22 : 28;
         const fontSize = Math.floor(baseFontSize * scale * responsiveScale);
 
@@ -514,33 +533,43 @@ export default function GameCanvas({
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
+        const textOpacity = Math.min(1, opacity * 1.5);
+
         if (isNextInSequence) {
           // Destaque MÁXIMO para o próximo número da sequência
           const discRadius = fontSize * 0.7;
-          ctx.globalAlpha = opacity * 0.8;
+          ctx.globalAlpha = textOpacity * 0.8;
           ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
           ctx.beginPath();
           ctx.arc(x, y, discRadius, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.globalAlpha = opacity;
+          ctx.globalAlpha = textOpacity;
           ctx.fillStyle = "#000000";
           ctx.fillText(number.toString(), x, y);
-        } else if (isClickable) {
-          // Destaque sutil para os outros números do grupo ativo
-          ctx.globalAlpha = opacity * 0.6;
-          ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
-          // Sombra suave para legibilidade
-          ctx.shadowColor = "rgba(0,0,0,0.7)";
-          ctx.shadowBlur = 5;
+        } else {
+          // Estilo para todos os outros números visíveis (menos destaque)
+          const discRadius = fontSize * 0.7;
+          const discOpacity = belongsToNextGroup ? 0.5 : 0.25;
+
+          // Disco de fundo para legibilidade
+          ctx.globalAlpha = textOpacity * discOpacity;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+          ctx.beginPath();
+          ctx.arc(x, y, discRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Número em preto
+          const numberOpacity = belongsToNextGroup ? 0.7 : 0.4;
+          ctx.globalAlpha = textOpacity * numberOpacity;
+          ctx.fillStyle = "#000000";
           ctx.fillText(number.toString(), x, y);
-          ctx.shadowBlur = 0;
         }
       }
 
       ctx.restore();
     },
-    [isMobile, adjustColor]
+    [isMobile, adjustColor, performanceMode]
   );
 
   const drawGroupConnections = useCallback(
@@ -563,6 +592,7 @@ export default function GameCanvas({
       });
 
       ctx.save();
+      const isHighQuality = !performanceMode;
 
       Object.values(groups).forEach((group) => {
         if (group.length < 2) return;
@@ -580,7 +610,7 @@ export default function GameCanvas({
 
         const pulse = (Math.sin(currentTime * 0.008) + 1) * 0.5;
 
-        if (isNextGroup) {
+        if (isHighQuality && isNextGroup) {
           ctx.shadowColor = groupColor;
           ctx.shadowBlur = 25;
           ctx.globalCompositeOperation = "lighter";
@@ -603,7 +633,7 @@ export default function GameCanvas({
           ctx.moveTo(currentPx.x, currentPx.y);
           ctx.lineTo(nextPx.x, nextPx.y);
 
-          if (isNextGroup) {
+          if (isHighQuality && isNextGroup) {
             const dx = nextPx.x - currentPx.x;
             const dy = nextPx.y - currentPx.y;
             const distance = Math.sqrt(dx * dx + dy * dy);
@@ -638,7 +668,7 @@ export default function GameCanvas({
           ctx.stroke();
 
           // Spawn traveling particles
-          if (isNextGroup && Math.random() > 0.92) {
+          if (isHighQuality && isNextGroup && Math.random() > 0.92) {
             visualEffectsRef.current.travelingParticles.push({
               id: nextEffectId.current++,
               startX: currentPx.x,
@@ -652,13 +682,15 @@ export default function GameCanvas({
           }
         }
         // Reset composite operation and shadow
-        ctx.globalCompositeOperation = "source-over";
-        ctx.shadowBlur = 0;
+        if (isHighQuality) {
+          ctx.globalCompositeOperation = "source-over";
+          ctx.shadowBlur = 0;
+        }
       });
 
       ctx.restore();
     },
-    [isMobile, adjustColor]
+    [isMobile, adjustColor, performanceMode]
   );
 
   const showHitEffect = useCallback(
@@ -672,6 +704,21 @@ export default function GameCanvas({
       const { accuracy, color, x, y, isPerfect } = result;
       const canvas = canvasRef.current;
       if (!canvas) return;
+
+      // Only show text feedback in performance mode
+      if (performanceMode) {
+        visualEffectsRef.current.texts.push({
+          id: nextFeedbackId.current++,
+          text: accuracy,
+          x,
+          y,
+          life: 60, // Shorter lifespan
+          opacity: 1,
+          color: isPerfect ? "#FFD700" : color,
+          size: 20,
+        });
+        return;
+      }
 
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
@@ -750,7 +797,7 @@ export default function GameCanvas({
         };
       }
     },
-    [isMobile]
+    [isMobile, performanceMode]
   );
 
   const handleMouseMove = useCallback((event: MouseEvent) => {
@@ -832,6 +879,7 @@ export default function GameCanvas({
     if (!canvas || !ctx) return;
 
     const currentTime = musicPlayer.getCurrentTime() * 1000;
+    const isHighQuality = !performanceMode;
 
     // Constantes de tempo agora vêm do GameState para garantir consistência.
     const appearTime = gameState.APPEAR_WINDOW;
@@ -847,27 +895,34 @@ export default function GameCanvas({
       canvas.height / 2,
       Math.max(canvas.width, canvas.height) / 2,
     );
-    const pulseIntensity =
-      (Math.sin(currentTime * 0.003) * 0.1 + 0.9) * comboPulse;
-    gradient.addColorStop(0, `rgba(26, 26, 46, ${pulseIntensity})`);
-    gradient.addColorStop(0.4, `rgba(22, 33, 62, ${pulseIntensity * 0.9})`);
-    gradient.addColorStop(0.7, `rgba(15, 52, 96, ${pulseIntensity * 0.8})`);
-    gradient.addColorStop(1, `rgba(10, 25, 47, ${pulseIntensity * 0.7})`);
+    if (isHighQuality) {
+      const pulseIntensity =
+        (Math.sin(currentTime * 0.003) * 0.1 + 0.9) * comboPulse;
+      gradient.addColorStop(0, `rgba(26, 26, 46, ${pulseIntensity})`);
+      gradient.addColorStop(0.4, `rgba(22, 33, 62, ${pulseIntensity * 0.9})`);
+      gradient.addColorStop(0.7, `rgba(15, 52, 96, ${pulseIntensity * 0.8})`);
+      gradient.addColorStop(1, `rgba(10, 25, 47, ${pulseIntensity * 0.7})`);
+    } else {
+      gradient.addColorStop(0, "rgba(26, 26, 46, 1)");
+      gradient.addColorStop(1, "rgba(10, 25, 47, 1)");
+    }
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // 2. Partículas de fundo (otimizado e mais sutil)
-    const particleCount = isMobile ? 5 : 10;
-    for (let i = 0; i < particleCount; i++) {
-      const x = ((currentTime * 0.05 + i * 40) % (canvas.width + 100)) - 50;
-      const y =
-        Math.sin(currentTime * 0.001 + i) * 20 + (i * canvas.height) / 20;
-      const opacity = (Math.sin(currentTime * 0.002 + i * 0.5) + 1) * 0.04; // Opacidade reduzida
-      ctx.globalAlpha = opacity;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(x, y % canvas.height, 2, 0, Math.PI * 2);
-      ctx.fill();
+    if (isHighQuality) {
+      const particleCount = isMobile ? 5 : 10;
+      for (let i = 0; i < particleCount; i++) {
+        const x = ((currentTime * 0.05 + i * 40) % (canvas.width + 100)) - 50;
+        const y =
+          Math.sin(currentTime * 0.001 + i) * 20 + (i * canvas.height) / 20;
+        const opacity = (Math.sin(currentTime * 0.002 + i * 0.5) + 1) * 0.04; // Opacidade reduzida
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x, y % canvas.height, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
 
@@ -894,7 +949,7 @@ export default function GameCanvas({
       );
 
       // Spawn ambient particles for the next group
-      if (point.isClickable && belongsToNextGroup && Math.random() > 0.95) {
+      if (isHighQuality && point.isClickable && belongsToNextGroup && Math.random() > 0.95) {
         const x = point.x * ctx.canvas.width;
         const y = point.y * ctx.canvas.height;
         const baseRadius = Math.max(28, Math.min(55, isMobile ? 42 : 45));
@@ -924,7 +979,7 @@ export default function GameCanvas({
     } = visualEffectsRef.current;
 
     // Flash
-    if (flash) {
+    if (isHighQuality && flash) {
       flash.life--;
       if (flash.life <= 0) {
         visualEffectsRef.current.flash = null;
@@ -1068,7 +1123,7 @@ export default function GameCanvas({
     travelingParticles.length = travelingParticleWriteIndex;
 
     // Fever Mode Vignette
-    if (combo > 30) {
+    if (isHighQuality && combo > 30) {
       const feverAmount = Math.min(1, (combo - 30) / 70); // 0 a 1, alcança o max em combo 100
       const pulse = (Math.sin(currentTime * 0.01) + 1) * 0.5;
       const alpha = (0.1 + feverAmount * 0.2) * (0.7 + pulse * 0.3);
@@ -1102,6 +1157,7 @@ export default function GameCanvas({
     drawCircle,
     combo,
     adjustColor,
+    performanceMode,
   ]);
 
   useEffect(() => {
@@ -1165,34 +1221,46 @@ export default function GameCanvas({
 
   return (
     <div
-      className={`relative w-full h-full bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 rounded-2xl overflow-hidden border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm`}
-      style={{
-        boxShadow:
-          "0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
-      }}
+      className={`relative w-full h-full ${
+        !performanceMode
+          ? "bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm"
+          : "bg-gray-900"
+      } rounded-2xl overflow-hidden`}
+      style={
+        !performanceMode
+          ? {
+              boxShadow:
+                "0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+            }
+          : {}
+      }
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none"></div>
+      {!performanceMode && (
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none"></div>
+      )}
       <canvas
         ref={canvasRef}
         className="w-full h-full cursor-pointer touch-none relative z-10"
         style={{ display: "block" }}
         {...eventHandlers}
       />
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-4 left-4 w-2 h-2 bg-green-400 rounded-full animate-pulse opacity-60"></div>
-        <div
-          className="absolute top-4 right-4 w-2 h-2 bg-blue-400 rounded-full animate-pulse opacity-60"
-          style={{ animationDelay: "0.5s" }}
-        ></div>
-        <div
-          className="absolute bottom-4 left-4 w-2 h-2 bg-purple-400 rounded-full animate-pulse opacity-60"
-          style={{ animationDelay: "1s" }}
-        ></div>
-        <div
-          className="absolute bottom-4 right-4 w-2 h-2 bg-pink-400 rounded-full animate-pulse opacity-60"
-          style={{ animationDelay: "1.5s" }}
-        ></div>
-      </div>
+      {!performanceMode && (
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-4 left-4 w-2 h-2 bg-green-400 rounded-full animate-pulse opacity-60"></div>
+          <div
+            className="absolute top-4 right-4 w-2 h-2 bg-blue-400 rounded-full animate-pulse opacity-60"
+            style={{ animationDelay: "0.5s" }}
+          ></div>
+          <div
+            className="absolute bottom-4 left-4 w-2 h-2 bg-purple-400 rounded-full animate-pulse opacity-60"
+            style={{ animationDelay: "1s" }}
+          ></div>
+          <div
+            className="absolute bottom-4 right-4 w-2 h-2 bg-pink-400 rounded-full animate-pulse opacity-60"
+            style={{ animationDelay: "1.5s" }}
+          ></div>
+        </div>
+      )}
     </div>
   );
 }

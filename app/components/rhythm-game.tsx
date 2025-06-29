@@ -10,6 +10,9 @@ import {
   Trophy,
   Flame,
   Award,
+  Settings,
+  Zap,
+  ZapOff,
 } from "lucide-react";
 import GameCanvas from "./game-canvas";
 import CoreAudioProcessor from "../lib/audio";
@@ -17,11 +20,13 @@ import { GameState } from "../lib/game-state";
 import { MusicPlayer } from "../lib/music-player";
 import { Button } from "@/components/ui/button";
 import SongSelection from "./SongSelection";
+import { Switch } from "@/components/ui/switch";
 
 export default function RhythmGame() {
   const [state, setState] = useState<
     "menu" | "loading" | "countdown" | "playing" | "paused" | "finished"
   >("menu");
+  const [performanceMode, setPerformanceMode] = useState(false);
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [progress, setProgress] = useState(0);
   const [score, setScore] = useState(0);
@@ -321,6 +326,7 @@ export default function RhythmGame() {
                 isPlaying={state === "playing"}
                 isMobile={isMobile}
                 combo={combo}
+                performanceMode={performanceMode}
               />
             </div>
           </div>
@@ -351,6 +357,21 @@ export default function RhythmGame() {
               >
                 <Music className="h-5 w-5" />
               </Button>
+              <Button
+                onClick={() => setPerformanceMode(!performanceMode)}
+                className="flex-1 max-w-24 bg-gradient-to-r from-yellow-600 to-orange-600 border-0 rounded-xl py-3"
+                title={
+                  performanceMode
+                    ? "Desativar Modo Performance"
+                    : "Ativar Modo Performance"
+                }
+              >
+                {performanceMode ? (
+                  <ZapOff className="h-5 w-5" />
+                ) : (
+                  <Zap className="h-5 w-5" />
+                )}
+              </Button>
             </div>
           </div>
         </div>
@@ -359,13 +380,14 @@ export default function RhythmGame() {
         <div className="hidden lg:flex h-[calc(100vh-6rem)] items-center justify-center p-4">
           <div className="flex h-full w-full max-w-6xl gap-4">
             {/* Main Content - Canvas Area */}
-            <div className="h-full flex-1 overflow-hidden rounded-xl border border-gray-700/50 bg-gray-900/20 shadow-xl">
+            <div className="h-full flex-1 overflow-hidden rounded-lg border border-gray-700/50 bg-gray-900/20 shadow-xl aspect-square max-h-[80vh] max-w-[80vh] mx-auto">
               <GameCanvas
                 gameState={game.current}
                 musicPlayer={player.current}
                 isPlaying={state === "playing"}
                 isMobile={isMobile}
                 combo={combo}
+                performanceMode={performanceMode}
               />
             </div>
 
@@ -456,6 +478,26 @@ export default function RhythmGame() {
                       <span className="font-medium">Menu</span>
                     </div>
                   </Button>
+                </div>
+              </div>
+              {/* Performance Toggle */}
+              <div className="rounded-xl border border-gray-700/50 bg-black/40 p-4 backdrop-blur-md">
+                <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-white">
+                  <Settings className="h-5 w-5 text-gray-400" />
+                  Opções
+                </h3>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="perf-mode"
+                    className="pr-2 text-sm font-medium text-gray-300"
+                  >
+                    Modo Performance
+                  </label>
+                  <Switch
+                    id="perf-mode"
+                    checked={performanceMode}
+                    onCheckedChange={setPerformanceMode}
+                  />
                 </div>
               </div>
             </div>
