@@ -3,7 +3,18 @@
 import type React from "react"
 
 import { useState, useRef, useEffect } from "react"
-import { Upload, Play, Pause, RotateCcw, Smartphone, Music, Target, Zap, Eye } from "lucide-react"
+import {
+  Upload,
+  Play,
+  Pause,
+  RotateCcw,
+  Smartphone,
+  Music,
+  Target,
+  Zap,
+  Eye,
+  Headphones,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
@@ -58,8 +69,8 @@ const GameSidebar: React.FC<{
       />
       <Button
         onClick={() => fileInputRef.current?.click()}
-        variant="outline"
-        className="w-full border-purple-500/50 hover:bg-purple-900/60 text-white rounded-lg text-sm sm:text-base py-3 sm:py-2"
+        variant="ghost"
+        className="w-full border border-purple-500/50 hover:bg-purple-900/60 text-white rounded-lg text-sm sm:text-base py-3 sm:py-2"
       >
         <Upload className="w-4 h-4 mr-2" />
         Fazer Upload
@@ -102,9 +113,12 @@ const GameSidebar: React.FC<{
         <p>
           🎵 <strong>Densidade adaptativa:</strong> Menos poluição visual
         </p>
-        <p className="pt-2">
-          <strong>Fones de ouvido</strong> recomendados para a melhor
-          experiência!
+        <p className="pt-2 flex items-center gap-2">
+          <Headphones className="w-4 h-4" />
+          <span>
+            <strong>Fones de ouvido</strong> recomendados para a melhor
+            experiência!
+          </span>
         </p>
       </div>
     </Card>
@@ -375,7 +389,7 @@ export default function RhythmGame() {
                     <Card
                       key={song.name}
                       className="p-4 bg-black/40 border border-purple-500/30 rounded-2xl
-                                 hover:bg-purple-900/40 transition-all duration-300 cursor-pointer
+                                 hover:bg-purple-900/40 hover:shadow-lg hover:shadow-pink-500/20 hover:-translate-y-1 transition-all duration-300 cursor-pointer
                                  flex flex-col justify-between"
                       onClick={() => startPreloadedGame(song.name)}
                     >
@@ -534,7 +548,6 @@ export default function RhythmGame() {
               <Button
                 onClick={handleRestart}
                 className="flex-1 bg-cyan-600 hover:bg-cyan-700"
-                disabled={gameState === "countdown"}
                 size="lg"
               >
                 <RotateCcw className="w-5 h-5" />
