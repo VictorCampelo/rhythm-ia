@@ -1,0 +1,26 @@
+{
+  "name": "preprocessor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Script para pré-processar arquivos de música para o jogo de ritmo.",
+  "main": "dist/main.js",
+  "scripts": {
+    "start": "ts-node src/main.ts",
+    "build": "tsc",
+    "preprocess": "node dist/main.js"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "glob": "^10.4.1",
+    "node-wav": "0.0.2",
+    "seedrandom": "^3.0.5"
+  },
+  "devDependencies": {
+    "@types/glob": "^8.1.0",
+    "@types/node": "^20.14.2",
+    "@types/node-wav": "0.0.4",
+    "@types/seedrandom": "^3.0.8",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}

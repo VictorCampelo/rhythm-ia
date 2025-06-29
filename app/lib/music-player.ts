@@ -5,9 +5,13 @@ export class MusicPlayer {
   private isCurrentlyPlaying = false
   private audioOffset = 0 // Compensation for audio latency
 
-  constructor(audioFile: File) {
+  constructor(audioSource: File | string) {
     this.audio = new Audio()
-    this.audio.src = URL.createObjectURL(audioFile)
+    if (typeof audioSource === "string") {
+      this.audio.src = audioSource
+    } else {
+      this.audio.src = URL.createObjectURL(audioSource)
+    }
     this.audio.preload = "auto"
 
     // Reduce audio latency
@@ -37,28 +41,40 @@ export class MusicPlayer {
     })
   }
 
-  play() {
-    if (this.pausedAt > 0) {
-      // Resume from paused position
-      this.audio.currentTime = this.pausedAt / 1000
-      this.startTime = performance.now() - this.pausedAt
-    } else {
-      // Start from beginning
-      this.audio.currentTime = 0
-      this.startTime = performance.now()
-    }
+  play(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const onPlaying = () => {
+        this.audio.removeEventListener("playing", onPlaying)
+        if (this.pausedAt > 0) {
+          // Resuming
+          this.startTime = performance.now() - this.pausedAt
+        } else {
+          // Starting from beginning
+          this.startTime = performance.now()
+        }
+        this.isCurrentlyPlaying = true
+        this.pausedAt = 0
+        resolve()
+      }
 
-    this.isCurrentlyPlaying = true
-    this.pausedAt = 0
+      if (this.pausedAt > 0) {
+        this.audio.currentTime = this.pausedAt / 1000
+      } else {
+        this.audio.currentTime = 0
+      }
 
-    // Use promise to handle play() properly
-    const playPromise = this.audio.play()
-    if (playPromise !== undefined) {
-      playPromise.catch((error) => {
-        console.error("Error playing audio:", error)
-        this.isCurrentlyPlaying = false
-      })
-    }
+      this.audio.addEventListener("playing", onPlaying)
+
+      const playPromise = this.audio.play()
+      if (playPromise !== undefined) {
+        playPromise.catch((error) => {
+          this.audio.removeEventListener("playing", onPlaying)
+          console.error("Error playing audio:", error)
+          this.isCurrentlyPlaying = false
+          reject(error)
+        })
+      }
+    })
   }
 
   pause() {
@@ -118,6 +134,8 @@ export class MusicPlayer {
 
   dispose() {
     this.stop()
-    URL.revokeObjectURL(this.audio.src)
+    if (this.audio.src.startsWith("blob:")) {
+      URL.revokeObjectURL(this.audio.src)
+    }
   }
 }

@@ -1,31 +1,32 @@
 "use client"
 
 import type React from "react"
-import { useEffect, useRef, useCallback } from "react"
+import { useEffect, useRef, useCallback, useState } from "react"
 import type { GameState, ClickablePoint } from "../lib/game-state"
 import type { MusicPlayer } from "../lib/music-player"
-
 
 interface GameCanvasProps {
   gameState: GameState | null
   musicPlayer: MusicPlayer | null
   isPlaying: boolean
   isMobile?: boolean
-  onFeedback?: (feedback: FeedbackData) => void
 }
 
-interface FeedbackData {
-  accuracy: string
-  points: number
-  position: { x: number; y: number }
-  isGroupComplete?: boolean
-  wasOutOfSequence?: boolean
-  noteType: string
+interface FeedbackText {
+  id: number
+  text: string
+  x: number
+  y: number
+  life: number
+  opacity: number
+  color: string
 }
 
-export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile = false, onFeedback }: GameCanvasProps) {
+export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile = false }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const animationFrameRef = useRef<number | undefined>(undefined)
+  const [feedbackTexts, setFeedbackTexts] = useState<FeedbackText[]>([])
+  const nextFeedbackId = useRef(0)
 
   const drawCircle = useCallback(
     (ctx: CanvasRenderingContext2D, point: ClickablePoint, currentTime: number, nextPoint: ClickablePoint | null) => {
@@ -52,8 +53,8 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       const timeDiff = time - currentTime
       const responsiveScale = Math.min(Math.max(canvas.width / (isMobile ? 400 : 800), 0.7), 1.5)
 
-      const baseAppearTime = isMobile ? 1800 : 2200
-      const hitWindow = isMobile ? 400 : 350
+      const baseAppearTime = isMobile ? 1200 : 1800
+      const hitWindow = isMobile ? 450 : 350
 
       // Sistema inteligente de aparição visual
       let appearTime = baseAppearTime
@@ -78,19 +79,25 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       if (timeDiff > 0) {
         const progress = 1 - timeDiff / appearTime
 
-        // Aparição gradual mais suave
-        if (timeDiff > appearTime * 0.7) {
-          // Fase inicial - muito sutil
-          opacity = Math.max(0.2, progress * 0.5)
-          scale = 0.3 + progress * 0.4
-        } else if (timeDiff > appearTime * 0.4) {
-          // Fase intermediária - mais visível
-          opacity = Math.max(0.5, progress * 0.8)
-          scale = 0.6 + progress * 0.3
+        if (isMobile) {
+          // Animação mobile: mais rápida e direta
+          opacity = Math.max(0.4, progress)
+          scale = 0.5 + progress * 0.5
         } else {
-          // Fase final - totalmente visível
-          opacity = Math.max(0.8, progress)
-          scale = 0.8 + progress * 0.2
+          // Aparição gradual mais suave para desktop
+          if (timeDiff > appearTime * 0.7) {
+            // Fase inicial - muito sutil
+            opacity = Math.max(0.2, progress * 0.5)
+            scale = 0.3 + progress * 0.4
+          } else if (timeDiff > appearTime * 0.4) {
+            // Fase intermediária - mais visível
+            opacity = Math.max(0.5, progress * 0.8)
+            scale = 0.6 + progress * 0.3
+          } else {
+            // Fase final - totalmente visível
+            opacity = Math.max(0.8, progress)
+            scale = 0.8 + progress * 0.2
+          }
         }
 
         approachScale = 2.5 - progress * 1.5
@@ -395,94 +402,32 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       points: number
       noteType: string
       position: { x: number; y: number }
-      isGroupComplete?: boolean
-      wasOutOfSequence?: boolean
-      skippedNotes?: number
     }) => {
-      const canvas = canvasRef.current
-      if (!canvas) return
-
-      const { accuracy, points, position, isGroupComplete, wasOutOfSequence } = result
+      const { accuracy, points, position } = result
       const { x, y } = position
 
-      if (onFeedback) {
-        onFeedback({
-          accuracy,
-          points,
-          position,
-          isGroupComplete,
-          wasOutOfSequence,
-          noteType: result.noteType
-        })
-      }
-
-      const colors = {
+      const colors: { [key: string]: string } = {
         perfect: "#00ff88",
         good: "#4da6ff",
         ok: "#ffaa00",
         early: "#ff8c00",
         miss: "#ff4757",
       }
+      const color = colors[accuracy]
 
-      // Efeito visual no canvas (círculos concêntricos)
-      const rippleCount = accuracy === "perfect" ? 3 : accuracy === "good" ? 2 : 1
-      for (let i = 0; i < rippleCount; i++) {
-        setTimeout(() => {
-          const ripple = document.createElement("div")
-          ripple.style.position = "absolute"
-          ripple.style.left = `${x}px`
-          ripple.style.top = `${y}px`
-          ripple.style.width = "20px"
-          ripple.style.height = "20px"
-          ripple.style.border = `3px solid ${colors[accuracy as keyof typeof colors]}`
-          ripple.style.borderRadius = "50%"
-          ripple.style.transform = "translate(-50%, -50%)"
-          ripple.style.pointerEvents = "none"
-          ripple.style.zIndex = "998"
-
-          canvas.parentElement?.appendChild(ripple)
-
-          ripple.animate([
-            { transform: 'translate(-50%, -50%) scale(0)', opacity: '0.8' },
-            { transform: 'translate(-50%, -50%) scale(4)', opacity: '0' }
-          ], {
-            duration: 600,
-            easing: 'ease-out',
-            fill: 'forwards'
-          }).onfinish = () => ripple.remove()
-        }, i * 100)
+      const newFeedback: FeedbackText = {
+        id: nextFeedbackId.current++,
+        text: `${accuracy.toUpperCase()}! ${points > 0 ? `+${points}` : ""}`.trim(),
+        x,
+        y: y - 20, // Start slightly above the hit
+        life: 60, // Lasts for 60 frames (1 second)
+        opacity: 1,
+        color,
       }
 
-      // Partículas para hits bons
-      if ((accuracy === "perfect" || accuracy === "good") && !wasOutOfSequence) {
-        const particleCount = accuracy === "perfect" ? (isMobile ? 16 : 20) : isMobile ? 12 : 16
-        const particleColor = colors[accuracy as keyof typeof colors]
-        createParticleEffect(x, y, particleColor, particleCount)
-      }
-
-      // Flash de tela para hits perfeitos
-      if (accuracy === "perfect" && !wasOutOfSequence) {
-        const flash = document.createElement("div")
-        flash.style.position = "absolute"
-        flash.style.inset = "0"
-        flash.style.backgroundColor = colors.perfect
-        flash.style.opacity = "0.1"
-        flash.style.pointerEvents = "none"
-        flash.style.zIndex = "997"
-
-        canvas.parentElement?.appendChild(flash)
-
-        flash.animate([
-          { opacity: '0.2' },
-          { opacity: '0' }
-        ], {
-          duration: 200,
-          easing: 'ease-out',
-          fill: 'forwards'
-        }).onfinish = () => flash.remove()
-      }
+      setFeedbackTexts((prev) => [...prev, newFeedback])
     },
-    [isMobile, onFeedback, createParticleEffect],
+    [],
   )
 
   const handleCanvasClick = useCallback(
@@ -500,7 +445,10 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       const result = gameState.handleClick(x, y, currentTime, canvas.width, canvas.height)
 
       if (result) {
-        showHitEffect(result)
+        showHitEffect({
+          ...result,
+          position: { x, y }, // Pass the click position in pixels
+        })
       }
     },
     [gameState, musicPlayer, isPlaying, showHitEffect],
@@ -561,6 +509,33 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       ctx.fill()
     }
 
+    // Atualiza e desenha feedback
+    setFeedbackTexts((prev) => {
+      const updated = prev
+        .map((fb) => ({
+          ...fb,
+          y: fb.y - 0.8, // Move up
+          opacity: Math.max(0, fb.opacity - 0.02),
+          life: fb.life - 1,
+        }))
+        .filter((fb) => fb.life > 0)
+
+      updated.forEach((fb) => {
+        ctx.save()
+        ctx.globalAlpha = fb.opacity
+        const fontSize = isMobile ? 18 : 22
+        ctx.font = `bold ${fontSize}px Arial`
+        ctx.fillStyle = fb.color
+        ctx.shadowColor = "#000"
+        ctx.shadowBlur = 4
+        ctx.textAlign = "center"
+        ctx.fillText(fb.text, fb.x, fb.y)
+        ctx.restore()
+      })
+
+      return updated
+    })
+
     ctx.globalAlpha = 1
 
     gameState.update(currentTime)
@@ -619,7 +594,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
   return (
     <div
-      className={`relative w-full ${isMobile ? "h-[60vh] min-h-[400px] max-h-[500px]" : "h-[70vh] min-h-[500px]"} bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 rounded-2xl overflow-hidden border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm`}
+      className={`relative w-full ${isMobile ? "h-[70vh] min-h-[450px]" : "h-[70vh] min-h-[500px]"} bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 rounded-2xl overflow-hidden border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm`}
       style={{
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
       }}

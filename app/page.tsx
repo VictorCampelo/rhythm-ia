@@ -8,22 +8,17 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import GameCanvas from "./components/game-canvas"
-import FeedbackOverlay from "./components/feedback-overlay"
 import { AudioProcessor } from "./lib/audio-processor"
 import { GameState } from "./lib/game-state"
 import { MusicPlayer } from "./lib/music-player"
 
-interface FeedbackData {
-  accuracy: string
-  points: number
-  position: { x: number; y: number }
-  isGroupComplete?: boolean
-  wasOutOfSequence?: boolean
-  noteType: string
-}
+const PRELOADED_SONGS = [
+  { name: "Fury", artist: "Polyphia" },
+  { name: "holy-war", artist: "Megadeth" },
+]
 
 export default function RhythmGame() {
-  const [gameState, setGameState] = useState<"menu" | "loading" | "playing" | "paused" | "finished">("menu")
+  const [gameState, setGameState] = useState<"menu" | "loading" | "countdown" | "playing" | "paused" | "finished">("menu")
   const [audioFile, setAudioFile] = useState<File | null>(null)
   const [loadingProgress, setLoadingProgress] = useState(0)
   const [score, setScore] = useState(0)
@@ -31,15 +26,17 @@ export default function RhythmGame() {
   const [maxCombo, setMaxCombo] = useState(0)
   const [accuracy, setAccuracy] = useState(100)
   const [isMobile, setIsMobile] = useState(false)
+  const [hasMounted, setHasMounted] = useState(false)
   const [analysisInfo, setAnalysisInfo] = useState<string>("")
-  const [currentFeedback, setCurrentFeedback] = useState<FeedbackData | null>(null)
+  const [countdown, setCountdown] = useState(3)
 
   const audioProcessorRef = useRef<AudioProcessor | null>(null)
   const gameStateRef = useRef<GameState | null>(null)
   const musicPlayerRef = useRef<MusicPlayer | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
+    setHasMounted(true)
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768 || "ontouchstart" in window)
     }
@@ -50,14 +47,6 @@ export default function RhythmGame() {
     return () => window.removeEventListener("resize", checkMobile)
   }, [])
 
-  const handleFeedback = (feedback: FeedbackData) => {
-    setCurrentFeedback(feedback)
-  }
-
-  const clearFeedback = () => {
-    setCurrentFeedback(null)
-  }
-
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (file && file.type.startsWith("audio/")) {
@@ -65,49 +54,66 @@ export default function RhythmGame() {
     }
   }
 
-  const startGame = async () => {
-    if (!audioFile) return
-
+  const startPreloadedGame = async (songName: string) => {
     setGameState("loading")
-    setLoadingProgress(0)
+    setLoadingProgress(0) // Reset progress
 
     try {
-      audioProcessorRef.current = new AudioProcessor()
-      const onsetData = await audioProcessorRef.current.processAudio(audioFile, (progress) => {
-        setLoadingProgress(progress)
-      })
+      // 1. Fetch the pre-processed data
+      setAnalysisInfo(`Loading ${songName}...`)
+      const response = await fetch(`/musics/${songName}.json`)
+      if (!response.ok) {
+        throw new Error(`Failed to load music data for ${songName}`)
+      }
+      const data = await response.json()
+      setLoadingProgress(50) // Simulate progress
 
-      const bassNotes = onsetData.filter((o) => o.type === "bass").length
-      const midNotes = onsetData.filter((o) => o.type === "mid").length
-      const trebleNotes = onsetData.filter((o) => o.type === "treble").length
-      const fullNotes = onsetData.filter((o) => o.type === "full").length
-      const totalNotes = onsetData.length
-
-      setAnalysisInfo(
-        `${totalNotes} notas • ${bassNotes} graves • ${midNotes} médios • ${trebleNotes} agudos • ${fullNotes} full`,
-      )
-
-      gameStateRef.current = new GameState(onsetData, isMobile)
+      // 2. Initialize GameState
+      const noteData = isMobile ? data.mobile : data.desktop
+      gameStateRef.current = new GameState(noteData, isMobile)
       gameStateRef.current.onScoreUpdate = (newScore, newCombo, newAccuracy) => {
         setScore(newScore)
         setCombo(newCombo)
-        setMaxCombo(Math.max(maxCombo, newCombo))
+        setMaxCombo((prevMax) => Math.max(prevMax, newCombo))
         setAccuracy(newAccuracy)
       }
 
-      musicPlayerRef.current = new MusicPlayer(audioFile)
-      await musicPlayerRef.current.load()
+      const totalNotes = noteData.length
+      setAnalysisInfo(`${totalNotes} notes loaded for ${songName}`)
 
-      setGameState("playing")
-      musicPlayerRef.current.play()
+      // 3. Initialize MusicPlayer
+      const audioUrl = `/musics/${songName}.mp3`
+      musicPlayerRef.current = new MusicPlayer(audioUrl)
+      await musicPlayerRef.current.load()
+      setLoadingProgress(100)
+
+      // 4. Start countdown
+      setGameState("countdown")
+      let count = 3
+      setCountdown(count)
+      const countdownInterval = setInterval(() => {
+        count--
+        setCountdown(count)
+        if (count === 0) {
+          clearInterval(countdownInterval)
+          // Use an async IIFE to handle the async play method
+          ;(async () => {
+            if (musicPlayerRef.current) {
+              await musicPlayerRef.current.play()
+              setGameState("playing")
+            }
+          })()
+        }
+      }, 1000)
     } catch (error) {
-      console.error("Error starting game:", error)
-      setGameState("menu")
+      console.error("Error starting preloaded game:", error)
+      setAnalysisInfo(`Error: ${error instanceof Error ? error.message : "Unknown error"}`)
+      setGameState("menu") // Go back to menu on error
     }
   }
 
   const togglePause = () => {
-    if (!musicPlayerRef.current || !gameStateRef.current || gameState === 'finished') return
+    if (!musicPlayerRef.current || !gameStateRef.current || gameState === "finished") return
 
     if (gameState === "playing") {
       musicPlayerRef.current.pause()
@@ -130,7 +136,6 @@ export default function RhythmGame() {
     setScore(0)
     setCombo(0)
     setAccuracy(100)
-    setCurrentFeedback(null) // Limpa qualquer feedback na tela
 
     setGameState("playing")
   }
@@ -155,18 +160,18 @@ export default function RhythmGame() {
   }
 
   useEffect(() => {
-    const musicPlayer = musicPlayerRef.current;
+    const musicPlayer = musicPlayerRef.current
     if (musicPlayer) {
       const handleSongEnd = () => {
-        setGameState("finished");
-      };
-      musicPlayer.audio.addEventListener('ended', handleSongEnd);
+        setGameState("finished")
+      }
+      musicPlayer.audio.addEventListener("ended", handleSongEnd)
 
       return () => {
-        musicPlayer.audio.removeEventListener('ended', handleSongEnd);
-      };
+        musicPlayer.audio.removeEventListener("ended", handleSongEnd)
+      }
     }
-  }, [gameState]);
+  }, [gameState])
 
   useEffect(() => {
     return () => {
@@ -198,7 +203,7 @@ export default function RhythmGame() {
               <Zap className="w-4 h-4" />
               Penalidade Suave
             </div>
-            {isMobile && (
+            {hasMounted && isMobile && (
               <div className="flex items-center gap-1">
                 <Smartphone className="w-4 h-4" />
                 Mobile Otimizado
@@ -212,37 +217,24 @@ export default function RhythmGame() {
             <Card className="p-4 sm:p-6 bg-slate-800/50 backdrop-blur-sm border-slate-600">
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2">Escolha uma música (MP3)</label>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="audio/*"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-                  <Button
-                    onClick={() => fileInputRef.current?.click()}
-                    variant="outline"
-                    className="w-full border-slate-500 hover:bg-slate-700 text-sm sm:text-base py-3 sm:py-2"
-                  >
-                    <Upload className="w-4 h-4 mr-2" />
-                    Upload Música
-                  </Button>
-                </div>
-
-                {audioFile && (
-                  <div className="text-center">
-                    <p className="text-xs sm:text-sm text-gray-400 mb-4 break-all">{audioFile.name}</p>
-                    <Button
-                      onClick={startGame}
-                      disabled={!audioFile}
-                      size={isMobile ? "default" : "sm"}
-                      className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50"
-                    >
-                      Analisar e Jogar
-                    </Button>
+                  <label className="block text-sm font-medium mb-2">Escolha uma música</label>
+                  <div className="grid grid-cols-1 gap-3">
+                    {PRELOADED_SONGS.map((song) => (
+                      <Button
+                        key={song.name}
+                        onClick={() => startPreloadedGame(song.name)}
+                        variant="outline"
+                        className="w-full border-slate-500 hover:bg-slate-700 text-sm sm:text-base py-3 sm:py-2 flex justify-between items-center"
+                      >
+                        <span>
+                          {song.name.replace(/-/g, " ")}
+                          <span className="text-xs text-gray-400 ml-2">{song.artist}</span>
+                        </span>
+                        <Play className="w-4 h-4" />
+                      </Button>
+                    ))}
                   </div>
-                )}
+                </div>
 
                 <div className="text-xs text-gray-500 space-y-1 bg-slate-700/30 rounded p-3">
                   <p className="font-semibold text-gray-300 mb-2">🎮 Como Jogar:</p>
@@ -261,37 +253,47 @@ export default function RhythmGame() {
                   <p>
                     🎵 <strong>Densidade adaptativa:</strong> Menos poluição visual
                   </p>
+                  <p>
+                    <strong>Fones de ouvido</strong> recomendados para a melhor experiência!
+                  </p>
                 </div>
               </div>
             </Card>
           </div>
         )}
 
-        {(gameState === 'loading' || gameState === 'playing' || gameState === 'paused' || gameState === 'finished') && (
-          <div className="max-w-4xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-6">
+        {gameState === "loading" && (
+          <div className="text-center">
+            <p className="mb-2 text-lg animate-pulse">{analysisInfo || "Carregando música..."}</p>
+            <Progress value={loadingProgress} className="w-1/2 mx-auto" />
+          </div>
+        )}
+
+        {(gameState === "playing" ||
+          gameState === "paused" ||
+          gameState === "finished" ||
+          gameState === "countdown") && (
+          <div>
+            <div className="flex flex-col md:flex-row gap-4 sm:gap-6">
               {/* Game Canvas Column */}
-              <div className="md:col-span-3">
-                {gameState === 'loading' ? (
-                  <div className="w-full h-[50vh] min-h-[320px] bg-slate-800/50 backdrop-blur-sm border-slate-600 rounded-2xl flex items-center justify-center">
-                    <div className="text-center space-y-4">
-                      <h2 className="text-lg sm:text-xl font-semibold">Analisando Música...</h2>
-                      <Progress value={loadingProgress} className="w-full" />
+              <div className="md:w-3/4 w-full relative">
+                {gameState === "countdown" && (
+                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-20 rounded-2xl">
+                    <div className="text-6xl font-bold text-white animate-ping-once">
+                      {countdown > 0 ? countdown : "GO!"}
                     </div>
                   </div>
-                ) : (
-                  <GameCanvas
-                    gameState={gameStateRef.current}
-                    musicPlayer={musicPlayerRef.current}
-                    isPlaying={gameState === "playing"}
-                    isMobile={isMobile}
-                    onFeedback={handleFeedback}
-                  />
                 )}
+                <GameCanvas
+                  gameState={gameStateRef.current}
+                  musicPlayer={musicPlayerRef.current}
+                  isPlaying={gameState === "playing"}
+                  isMobile={isMobile}
+                />
               </div>
 
               {/* Score and Controls Column */}
-              <div className="space-y-3">
+              <div className="md:w-1/4 w-full space-y-3">
                 <Card className="p-3 sm:p-4 bg-slate-800/50 backdrop-blur-sm border-slate-600">
                   <h3 className="font-bold text-lg mb-2">Placar</h3>
                   <div className="text-2xl sm:text-3xl font-bold text-green-400 mb-2">{score.toLocaleString()}</div>
@@ -312,15 +314,32 @@ export default function RhythmGame() {
                 <Card className="p-3 sm:p-4 bg-slate-800/50 backdrop-blur-sm border-slate-600">
                   <h3 className="font-bold text-lg mb-2">Controles</h3>
                   <div className="flex flex-col gap-2">
-                    <Button onClick={togglePause} className="w-full bg-blue-600 hover:bg-blue-700" disabled={gameState === 'finished' || gameState === 'loading'}>
-                      {gameState === 'playing' ? <Pause className="w-4 h-4 mr-2" /> : <Play className="w-4 h-4 mr-2" />}
-                      {gameState === 'playing' ? 'Pausar' : 'Continuar'}
+                    <Button
+                      onClick={togglePause}
+                      className="w-full bg-blue-600 hover:bg-blue-700"
+                      disabled={gameState !== "playing" && gameState !== "paused"}
+                    >
+                      {gameState === "playing" ? (
+                        <Pause className="w-4 h-4 mr-2" />
+                      ) : (
+                        <Play className="w-4 h-4 mr-2" />
+                      )}
+                      {gameState === "playing" ? "Pausar" : "Continuar"}
                     </Button>
-                    <Button onClick={handleRestart} className="w-full bg-green-600 hover:bg-green-700" disabled={gameState === 'loading'}>
+                    <Button
+                      onClick={handleRestart}
+                      className="w-full bg-green-600 hover:bg-green-700"
+                      disabled={gameState === "countdown"}
+                    >
                       <RotateCcw className="w-4 h-4 mr-2" />
                       Reiniciar
                     </Button>
-                    <Button onClick={resetGame} variant="destructive" className="w-full" disabled={gameState === 'loading'}>
+                    <Button
+                      onClick={resetGame}
+                      variant="destructive"
+                      className="w-full"
+                      disabled={gameState === "countdown"}
+                    >
                       <Upload className="w-4 h-4 mr-2" />
                       Nova Música
                     </Button>
@@ -328,13 +347,8 @@ export default function RhythmGame() {
                 </Card>
               </div>
             </div>
-            {analysisInfo && (
-              <p className="text-center text-xs text-gray-500 mt-3">{analysisInfo}</p>
-            )}
           </div>
         )}
-
-        <FeedbackOverlay feedback={currentFeedback} onComplete={clearFeedback} isMobile={isMobile} />
       </div>
     </div>
   )
