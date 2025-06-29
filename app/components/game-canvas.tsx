@@ -123,7 +123,8 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       nextPoint: ClickablePoint | null,
       appearTime: number,
       hitWindow: number,
-      nextGroupId: string | undefined
+      nextGroupId: string | undefined,
+      nextGroupNumber: number | undefined
     ) => {
       let {
         time,
@@ -236,6 +237,48 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       const approachRadius = hitRadius * approachScale
 
       ctx.save()
+
+      const isFirstOfUpcomingGroup =
+        nextGroupNumber !== undefined &&
+        point.groupNumber === nextGroupNumber + 1 &&
+        point.number === 1 &&
+        !wasClicked
+
+      if (isFirstOfUpcomingGroup) {
+        const pulse = (Math.sin(currentTime * 0.012) + 1) * 0.5
+        const yOffset = -(hitRadius + 25 + pulse * 10)
+        const markerSize = isMobile ? 14 : 18
+
+        ctx.save()
+        ctx.globalAlpha = opacity * (0.6 + pulse * 0.4)
+        ctx.fillStyle = "#FFD700"
+        ctx.shadowColor = "#FFD700"
+        ctx.shadowBlur = 20
+        ctx.beginPath()
+        ctx.moveTo(x - markerSize, y + yOffset)
+        ctx.lineTo(x, y + yOffset + markerSize)
+        ctx.lineTo(x + markerSize, y + yOffset)
+        ctx.closePath()
+        ctx.fill()
+        ctx.restore()
+      }
+
+      // AURA LENTA PARA O PRIMEIRO PONTO DO PRÓXIMO GRUPO
+      const isFirstOfNextGroup = belongsToNextGroup && number === 1 && !isNextInSequence && !wasClicked;
+      if (isFirstOfNextGroup) {
+        const slowPulse = (Math.sin(currentTime * 0.005) + 1) * 0.5; // Pulso mais lento
+        const auraRadius = hitRadius * (1.8 + slowPulse * 0.4);
+        const gradient = ctx.createRadialGradient(x, y, hitRadius, x, y, auraRadius);
+        gradient.addColorStop(0, 'rgba(255, 255, 255, 0.3)');
+        gradient.addColorStop(0.7, 'rgba(255, 255, 255, 0.1)');
+        gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+        ctx.globalAlpha = (0.4 + slowPulse * 0.3) * opacity;
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(x, y, auraRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Destaque especial para próximo na sequência (AURA REFORÇADA)
       if (isNextInSequence && opacity > 0.6) {
@@ -718,10 +761,11 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
     const activePoints = gameState.getActivePoints(currentTime)
     const nextPoint = gameState.getNextPoint()
     const nextGroupId = nextPoint?.groupId
+    const nextGroupNumber = nextPoint?.groupNumber
     drawGroupConnections(ctx, activePoints, currentTime, appearTime, hitWindow)
     activePoints.forEach((point) => {
       const belongsToNextGroup = point.groupId === nextGroupId
-      drawCircle(ctx, point, currentTime, nextPoint, appearTime, hitWindow, nextGroupId)
+      drawCircle(ctx, point, currentTime, nextPoint, appearTime, hitWindow, nextGroupId, nextGroupNumber)
 
       // Spawn ambient particles for the next group
       if (point.isClickable && belongsToNextGroup && Math.random() > 0.95) {

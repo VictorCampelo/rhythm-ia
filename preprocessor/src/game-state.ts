@@ -245,44 +245,69 @@ export class GameState {
 
   private createSoundGroups(onsets: OnsetData[]): OnsetData[][] {
     const groups: OnsetData[][] = []
-
-    // Intervalo dinâmico baseado na intensidade da música
-    const baseInterval = 1200
-    const minGroupSize = 1
-    const maxGroupSize = 3
-
-    let currentGroup: OnsetData[] = []
-    let lastTime = 0
-    let avgIntensity = 0.3
-
-    for (let i = 0; i < onsets.length; i++) {
-      const onset = onsets[i]
-      const currentTime = onset.time * 1000
-
-      // Atualiza intensidade média
-      avgIntensity = avgIntensity * 0.9 + onset.strength * 0.1
-
-      // Intervalo adaptativo baseado na intensidade
-      const dynamicInterval = baseInterval * (1.5 - avgIntensity)
-      const timeDiff = currentTime - lastTime
-
-      const shouldStartNewGroup =
-        currentGroup.length === 0 ||
-        timeDiff > dynamicInterval ||
-        currentGroup.length >= maxGroupSize ||
-        (currentGroup.length >= minGroupSize && timeDiff > dynamicInterval * 0.7)
-
-      if (shouldStartNewGroup && currentGroup.length > 0) {
-        groups.push([...currentGroup])
-        currentGroup = []
-      }
-
-      currentGroup.push(onset)
-      lastTime = currentTime
+    if (!onsets.length) {
+      return groups
     }
 
-    if (currentGroup.length > 0) {
+    const minGroupSize = 3
+    const maxGroupSize = this.isMobile ? 5 : 6
+
+    let currentGroup: OnsetData[] = []
+    let lastOnset: OnsetData | null = null
+
+    for (const onset of onsets) {
+      if (currentGroup.length === 0) {
+        currentGroup.push(onset)
+        lastOnset = onset
+        continue
+      }
+
+      const timeDiff = (onset.time - lastOnset!.time) * 1000
+      const groupAvgStrength =
+        currentGroup.reduce((sum, o) => sum + o.strength, 0) /
+        currentGroup.length
+      const strengthRatio = onset.strength / groupAvgStrength
+
+      let shouldBreak = false
+
+      if (currentGroup.length >= maxGroupSize) {
+        shouldBreak = true
+      } else if (timeDiff > 1200) {
+        shouldBreak = true
+      } else if (timeDiff > 800 && currentGroup.length >= 4) {
+        shouldBreak = true
+      } else if (
+        currentGroup.length >= minGroupSize &&
+        onset.patternId &&
+        lastOnset!.patternId &&
+        onset.patternId !== lastOnset!.patternId
+      ) {
+        shouldBreak = true
+      } else if (
+        currentGroup.length >= minGroupSize &&
+        (strengthRatio > 1.8 || strengthRatio < 0.5)
+      ) {
+        shouldBreak = true
+      }
+
+      if (shouldBreak) {
+        if (currentGroup.length >= minGroupSize) {
+          groups.push([...currentGroup])
+        }
+        currentGroup = [onset]
+      } else {
+        currentGroup.push(onset)
+      }
+      lastOnset = onset
+    }
+
+    if (currentGroup.length >= minGroupSize) {
       groups.push(currentGroup)
+    } else if (groups.length > 0) {
+      const lastGroup = groups[groups.length - 1]
+      if (lastGroup.length + currentGroup.length <= maxGroupSize) {
+        lastGroup.push(...currentGroup)
+      }
     }
 
     return groups
