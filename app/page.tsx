@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect } from "react";
 import {
   Upload,
   Play,
@@ -14,14 +14,14 @@ import {
   Zap,
   Eye,
   Headphones,
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Progress } from "@/components/ui/progress"
-import GameCanvas from "./components/game-canvas"
-import { AudioProcessor } from "./lib/audio-processor"
-import { GameState } from "./lib/game-state"
-import { MusicPlayer } from "./lib/music-player"
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import GameCanvas from "./components/game-canvas";
+import CoreAudioProcessor from "./lib/audio";
+import { GameState } from "./lib/game-state";
+import { MusicPlayer } from "./lib/music-player";
 
 const PRELOADED_SONGS = [
   {
@@ -29,18 +29,38 @@ const PRELOADED_SONGS = [
     artist: "Funky Giraffe",
     title: "Are You Ready for Me Baby",
   },
-  { name: "Gil Felix - Abraços e Beijo", artist: "Gil Felix", title: "Abraços e Beijo" },
-  { name: "Ikoliks - Break It Down", artist: "Ikoliks", title: "Break It Down" },
+  {
+    name: "Gil Felix - Abraços e Beijo",
+    artist: "Gil Felix",
+    title: "Abraços e Beijo",
+  },
+  {
+    name: "Ikoliks - Break It Down",
+    artist: "Ikoliks",
+    title: "Break It Down",
+  },
   {
     name: "Itamar Haluts - Black Hole Blues",
     artist: "Itamar Haluts",
     title: "Black Hole Blues",
   },
   { name: "MooveKa - Time to Move", artist: "MooveKa", title: "Time to Move" },
-  { name: "Noa Mazar - Sweatshirts", artist: "Noa Mazar", title: "Sweatshirts" },
-  { name: "Skygaze - Kissing the Moon", artist: "Skygaze", title: "Kissing the Moon" },
-  { name: "WEARETHEGOOD - Bad Girls", artist: "WEARETHEGOOD", title: "Bad Girls" },
-]
+  {
+    name: "Noa Mazar - Sweatshirts",
+    artist: "Noa Mazar",
+    title: "Sweatshirts",
+  },
+  {
+    name: "Skygaze - Kissing the Moon",
+    artist: "Skygaze",
+    title: "Kissing the Moon",
+  },
+  {
+    name: "WEARETHEGOOD - Bad Girls",
+    artist: "WEARETHEGOOD",
+    title: "Bad Girls",
+  },
+];
 
 // Component for the sidebar content
 const GameSidebar: React.FC<{
@@ -126,221 +146,239 @@ const GameSidebar: React.FC<{
 );
 
 export default function RhythmGame() {
-  const [gameState, setGameState] = useState<"menu" | "loading" | "countdown" | "playing" | "paused" | "finished">("menu")
-  const [audioFile, setAudioFile] = useState<File | null>(null)
-  const [loadingProgress, setLoadingProgress] = useState(0)
-  const [score, setScore] = useState(0)
-  const [combo, setCombo] = useState(0)
-  const [maxCombo, setMaxCombo] = useState(0)
-  const [accuracy, setAccuracy] = useState(100)
-  const [isMobile, setIsMobile] = useState(false)
-  const [hasMounted, setHasMounted] = useState(false)
-  const [analysisInfo, setAnalysisInfo] = useState<string>("")
-  const [countdown, setCountdown] = useState(3)
+  const [gameState, setGameState] = useState<
+    "menu" | "loading" | "countdown" | "playing" | "paused" | "finished"
+  >("menu");
+  const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [score, setScore] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
+  const [accuracy, setAccuracy] = useState(100);
+  const [isMobile, setIsMobile] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
+  const [analysisInfo, setAnalysisInfo] = useState<string>("");
+  const [countdown, setCountdown] = useState(3);
 
-  const audioProcessorRef = useRef<AudioProcessor | null>(null)
-  const gameStateRef = useRef<GameState | null>(null)
-  const musicPlayerRef = useRef<MusicPlayer | null>(null)
-  const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const audioProcessorRef = useRef<CoreAudioProcessor | null>(null);
+  const gameStateRef = useRef<GameState | null>(null);
+  const musicPlayerRef = useRef<MusicPlayer | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    setHasMounted(true)
+    setHasMounted(true);
     const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768 || "ontouchstart" in window)
-    }
+      setIsMobile(window.innerWidth < 768 || "ontouchstart" in window);
+    };
 
-    checkMobile()
-    window.addEventListener("resize", checkMobile)
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
 
-    return () => window.removeEventListener("resize", checkMobile)
-  }, [])
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
+    const file = event.target.files?.[0];
     if (file && file.type.startsWith("audio/")) {
-      setAudioFile(file)
+      setAudioFile(file);
     } else {
-      setAudioFile(null)
+      setAudioFile(null);
     }
-  }
+  };
 
   const startUploadedGame = async () => {
-    if (!audioFile) return
+    if (!audioFile) return;
 
-    setGameState("loading")
-    setLoadingProgress(0)
+    setGameState("loading");
+    setLoadingProgress(0);
 
     try {
-      audioProcessorRef.current = new AudioProcessor()
-      const onsetData = await audioProcessorRef.current.processAudio(audioFile, (progress) => {
-        setLoadingProgress(progress)
-      })
+      audioProcessorRef.current = new CoreAudioProcessor();
+      const onsetData = await audioProcessorRef.current.processAudio(
+        audioFile,
+        (progress: number) => setLoadingProgress(progress)
+      );
 
-      const totalNotes = onsetData.length
-      setAnalysisInfo(`${totalNotes} notas encontradas. Preparando...`)
+      const totalNotes = onsetData.length;
+      setAnalysisInfo(`${totalNotes} notas encontradas. Preparando...`);
 
-      gameStateRef.current = new GameState(onsetData, isMobile)
-      gameStateRef.current.onScoreUpdate = (newScore, newCombo, newAccuracy) => {
-        setScore(newScore)
-        setCombo(newCombo)
-        setMaxCombo((prevMax) => Math.max(prevMax, newCombo))
-        setAccuracy(newAccuracy)
-      }
+      gameStateRef.current = new GameState(onsetData, isMobile);
+      gameStateRef.current.onScoreUpdate = (
+        newScore,
+        newCombo,
+        newAccuracy
+      ) => {
+        setScore(newScore);
+        setCombo(newCombo);
+        setMaxCombo((prevMax) => Math.max(prevMax, newCombo));
+        setAccuracy(newAccuracy);
+      };
 
-      musicPlayerRef.current = new MusicPlayer(audioFile)
-      await musicPlayerRef.current.load()
-      setLoadingProgress(100)
+      musicPlayerRef.current = new MusicPlayer(audioFile);
+      await musicPlayerRef.current.load();
+      setLoadingProgress(100);
 
       // Start Countdown
-      setGameState("countdown")
-      let count = 3
-      setCountdown(count)
+      setGameState("countdown");
+      let count = 3;
+      setCountdown(count);
       const countdownInterval = setInterval(() => {
-        count--
-        setCountdown(count)
+        count--;
+        setCountdown(count);
         if (count === 0) {
-          clearInterval(countdownInterval)
+          clearInterval(countdownInterval);
           // Use an async IIFE to handle the async play method
-          ;(async () => {
+          (async () => {
             if (musicPlayerRef.current) {
-              await musicPlayerRef.current.play()
-              setGameState("playing")
+              await musicPlayerRef.current.play();
+              setGameState("playing");
             }
-          })()
+          })();
         }
-      }, 1000)
+      }, 1000);
     } catch (error) {
-      console.error("Error starting uploaded game:", error)
-      setGameState("menu")
+      console.error("Error starting uploaded game:", error);
+      setGameState("menu");
     }
-  }
+  };
 
   const startPreloadedGame = async (songName: string) => {
-    setGameState("loading")
-    setLoadingProgress(0) // Reset progress
+    setGameState("loading");
+    setLoadingProgress(0); // Reset progress
 
     try {
       // 1. Fetch the pre-processed data
-      setAnalysisInfo(`Loading ${songName}...`)
-      const response = await fetch(`/musics/${songName}.json`)
+      setAnalysisInfo(`Loading ${songName}...`);
+      const response = await fetch(`/musics/${songName}.json`);
       if (!response.ok) {
-        throw new Error(`Failed to load music data for ${songName}`)
+        throw new Error(`Failed to load music data for ${songName}`);
       }
-      const data = await response.json()
-      setLoadingProgress(50) // Simulate progress
+      const data = await response.json();
+      setLoadingProgress(50); // Simulate progress
 
       // 2. Initialize GameState
-      const noteData = isMobile ? data.mobile : data.desktop
-      gameStateRef.current = new GameState(noteData, isMobile)
-      gameStateRef.current.onScoreUpdate = (newScore, newCombo, newAccuracy) => {
-        setScore(newScore)
-        setCombo(newCombo)
-        setMaxCombo((prevMax) => Math.max(prevMax, newCombo))
-        setAccuracy(newAccuracy)
-      }
+      const noteData = isMobile ? data.mobile : data.desktop;
+      gameStateRef.current = new GameState(noteData, isMobile);
+      gameStateRef.current.onScoreUpdate = (
+        newScore,
+        newCombo,
+        newAccuracy
+      ) => {
+        setScore(newScore);
+        setCombo(newCombo);
+        setMaxCombo((prevMax) => Math.max(prevMax, newCombo));
+        setAccuracy(newAccuracy);
+      };
 
-      const totalNotes = noteData.length
-      setAnalysisInfo(`${totalNotes} notes loaded for ${songName}`)
+      const totalNotes = noteData.length;
+      setAnalysisInfo(`${totalNotes} notes loaded for ${songName}`);
 
       // 3. Initialize MusicPlayer
-      const audioUrl = `/musics/${songName}.mp3`
-      musicPlayerRef.current = new MusicPlayer(audioUrl)
-      await musicPlayerRef.current.load()
-      setLoadingProgress(100)
+      const audioUrl = `/musics/${songName}.mp3`;
+      musicPlayerRef.current = new MusicPlayer(audioUrl);
+      await musicPlayerRef.current.load();
+      setLoadingProgress(100);
 
       // 4. Start countdown
-      setGameState("countdown")
-      let count = 3
-      setCountdown(count)
+      setGameState("countdown");
+      let count = 3;
+      setCountdown(count);
       const countdownInterval = setInterval(() => {
-        count--
-        setCountdown(count)
+        count--;
+        setCountdown(count);
         if (count === 0) {
-          clearInterval(countdownInterval)
+          clearInterval(countdownInterval);
           // Use an async IIFE to handle the async play method
-          ;(async () => {
+          (async () => {
             if (musicPlayerRef.current) {
-              await musicPlayerRef.current.play()
-              setGameState("playing")
+              await musicPlayerRef.current.play();
+              setGameState("playing");
             }
-          })()
+          })();
         }
-      }, 1000)
+      }, 1000);
     } catch (error) {
-      console.error("Error starting preloaded game:", error)
-      setAnalysisInfo(`Error: ${error instanceof Error ? error.message : "Unknown error"}`)
-      setGameState("menu") // Go back to menu on error
+      console.error("Error starting preloaded game:", error);
+      setAnalysisInfo(
+        `Error: ${error instanceof Error ? error.message : "Unknown error"}`
+      );
+      setGameState("menu"); // Go back to menu on error
     }
-  }
+  };
 
   const togglePause = () => {
-    if (!musicPlayerRef.current || !gameStateRef.current || gameState === "finished") return
+    if (
+      !musicPlayerRef.current ||
+      !gameStateRef.current ||
+      gameState === "finished"
+    )
+      return;
 
     if (gameState === "playing") {
-      musicPlayerRef.current.pause()
-      gameStateRef.current.pause()
-      setGameState("paused")
+      musicPlayerRef.current.pause();
+      gameStateRef.current.pause();
+      setGameState("paused");
     } else if (gameState === "paused") {
-      musicPlayerRef.current.play()
-      gameStateRef.current.resume()
-      setGameState("playing")
+      musicPlayerRef.current.play();
+      gameStateRef.current.resume();
+      setGameState("playing");
     }
-  }
+  };
 
   const handleRestart = () => {
-    if (!musicPlayerRef.current || !gameStateRef.current) return
+    if (!musicPlayerRef.current || !gameStateRef.current) return;
 
-    gameStateRef.current.reset()
-    musicPlayerRef.current.restart()
+    gameStateRef.current.reset();
+    musicPlayerRef.current.restart();
 
     // Reseta score e combo, mas mantém o high score (maxCombo)
-    setScore(0)
-    setCombo(0)
-    setAccuracy(100)
+    setScore(0);
+    setCombo(0);
+    setAccuracy(100);
 
-    setGameState("playing")
-  }
+    setGameState("playing");
+  };
 
   const resetGame = () => {
     if (musicPlayerRef.current) {
-      musicPlayerRef.current.stop()
+      musicPlayerRef.current.stop();
     }
     if (gameStateRef.current) {
-      gameStateRef.current.reset()
+      gameStateRef.current.reset();
     }
-    setGameState("menu")
-    setScore(0)
-    setCombo(0)
-    setMaxCombo(0)
-    setAccuracy(100)
-    setAudioFile(null)
-    setAnalysisInfo("")
+    setGameState("menu");
+    setScore(0);
+    setCombo(0);
+    setMaxCombo(0);
+    setAccuracy(100);
+    setAudioFile(null);
+    setAnalysisInfo("");
     if (fileInputRef.current) {
-      fileInputRef.current.value = ""
+      fileInputRef.current.value = "";
     }
-  }
+  };
 
   useEffect(() => {
-    const musicPlayer = musicPlayerRef.current
+    const musicPlayer = musicPlayerRef.current;
     if (musicPlayer) {
       const handleSongEnd = () => {
-        setGameState("finished")
-      }
-      musicPlayer.audio.addEventListener("ended", handleSongEnd)
+        setGameState("finished");
+      };
+      musicPlayer.audio.addEventListener("ended", handleSongEnd);
 
       return () => {
-        musicPlayer.audio.removeEventListener("ended", handleSongEnd)
-      }
+        musicPlayer.audio.removeEventListener("ended", handleSongEnd);
+      };
     }
-  }, [gameState])
+  }, [gameState]);
 
   useEffect(() => {
     return () => {
       if (musicPlayerRef.current) {
-        musicPlayerRef.current.stop()
+        musicPlayerRef.current.stop();
       }
-    }
-  }, [])
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-gray-900 to-purple-950 text-white">
@@ -479,7 +517,9 @@ export default function RhythmGame() {
                   </div>
                   <div className="flex justify-between text-sm text-purple-200/90">
                     <span>Precisão</span>
-                    <span className="font-semibold">{accuracy.toFixed(2)}%</span>
+                    <span className="font-semibold">
+                      {accuracy.toFixed(2)}%
+                    </span>
                   </div>
                 </Card>
 
@@ -564,5 +604,5 @@ export default function RhythmGame() {
         )}
       </div>
     </div>
-  )
+  );
 }
