@@ -1,26 +1,82 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
+import { Menu, X, Play, BarChart3, Zap } from "lucide-react";
 
 export default function Navbar() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const toggleMenu = () => setIsOpen(!isOpen);
+
   return (
-    <nav className="fixed top-0 left-0 w-full bg-black/50 backdrop-blur-lg z-30 border-b border-purple-500/30 shadow-lg">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
-        <Link href="/" className="text-2xl font-bold text-white hover:text-purple-300 transition-colors">
-          <span className="bg-gradient-to-r from-purple-400 via-pink-500 to-orange-400 bg-clip-text text-transparent">
-            BeatSync
-          </span>
-        </Link>
-        <div className="flex space-x-6 items-center">
-          <Link href="/game" className="text-gray-300 hover:text-white transition-colors relative group text-lg">
-            Jogar
-            <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-purple-400 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
+    <nav className="fixed top-0 left-0 w-full bg-black/80 backdrop-blur-xl z-50 border-b border-gradient-to-r from-purple-500/40 via-pink-500/40 to-orange-500/40 shadow-2xl">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center py-4">
+          {/* Logo */}
+          <Link href="/" className="group flex items-center gap-2 text-2xl sm:text-3xl font-black text-white hover:scale-105 transition-transform duration-300">
+            <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center group-hover:rotate-12 transition-transform duration-300">
+              <Zap className="w-5 h-5 text-white" />
+            </div>
+            <span className="bg-gradient-to-r from-purple-400 via-pink-500 to-orange-400 bg-clip-text text-transparent group-hover:from-pink-400 group-hover:via-purple-500 group-hover:to-orange-500 transition-all duration-300">
+              BeatSync
+            </span>
           </Link>
-          <Link href="/results" className="text-gray-300 hover:text-white transition-colors relative group text-lg">
-            Resultados
-            <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-pink-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
-          </Link>
+
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex space-x-8 items-center">
+            <Link href="/game" className="group flex items-center gap-2 text-gray-300 hover:text-white transition-all duration-300 relative px-4 py-2 rounded-xl hover:bg-white/5">
+              <Play className="w-4 h-4 group-hover:scale-110 transition-transform duration-300" />
+              <span className="font-semibold">Jogar</span>
+              <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-purple-400 to-pink-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
+            </Link>
+            <Link href="/results" className="group flex items-center gap-2 text-gray-300 hover:text-white transition-all duration-300 relative px-4 py-2 rounded-xl hover:bg-white/5">
+              <BarChart3 className="w-4 h-4 group-hover:scale-110 transition-transform duration-300" />
+              <span className="font-semibold">Resultados</span>
+              <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-pink-500 to-orange-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
+            </Link>
+          </div>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            onClick={toggleMenu}
+            className="md:hidden p-2 text-white hover:text-purple-300 transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-lg"
+            aria-label="Toggle menu"
+          >
+            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
+
+        {/* Mobile Navigation */}
+        <div className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+          isOpen ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0'
+        }`}>
+          <div className="py-4 space-y-3 border-t border-purple-500/20">
+            <Link 
+              href="/game" 
+              onClick={() => setIsOpen(false)}
+              className="group flex items-center gap-3 text-gray-300 hover:text-white transition-all duration-300 px-4 py-3 rounded-xl hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20"
+            >
+              <div className="w-8 h-8 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <Play className="w-4 h-4" />
+              </div>
+              <span className="font-semibold text-lg">Jogar</span>
+            </Link>
+            <Link 
+              href="/results" 
+              onClick={() => setIsOpen(false)}
+              className="group flex items-center gap-3 text-gray-300 hover:text-white transition-all duration-300 px-4 py-3 rounded-xl hover:bg-gradient-to-r hover:from-pink-600/20 hover:to-orange-600/20"
+            >
+              <div className="w-8 h-8 bg-gradient-to-br from-pink-500/20 to-orange-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <BarChart3 className="w-4 h-4" />
+              </div>
+              <span className="font-semibold text-lg">Resultados</span>
+            </Link>
+          </div>
         </div>
       </div>
+      
+      {/* Bottom glow effect */}
+      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-purple-500/50 to-transparent"></div>
     </nav>
   );
 }

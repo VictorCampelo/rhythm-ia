@@ -1,8 +1,11 @@
 "use client";
 import { useSearchParams, useRouter } from "next/navigation";
+import { Suspense } from "react";
 import ResultsStats from "../components/ResultsStats";
+import { Trophy, Home, Play } from "lucide-react";
 
-export default function ResultsPage() {
+// Component that uses useSearchParams wrapped in Suspense
+function ResultsContent() {
   const params = useSearchParams();
   const score = params.get("score");
   const combo = params.get("combo");
@@ -11,30 +14,80 @@ export default function ResultsPage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 to-gray-900 text-white">
-      <div className="max-w-md mx-auto text-center space-y-6">
-        <h1 className="text-4xl font-bold">Resultados</h1>
-        <ResultsStats
-          score={score}
-          combo={combo}
-          maxCombo={maxCombo}
-          accuracy={accuracy}
-        />
-        <div className="mt-6 flex justify-center gap-4">
+    <div className="relative min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-purple-900/20 to-gray-900 text-white overflow-hidden">
+      {/* Background effects */}
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/30 via-slate-900 to-slate-900"></div>
+      <div className="absolute top-20 -left-20 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl animate-pulse"></div>
+      <div className="absolute bottom-20 -right-20 w-80 h-80 bg-pink-500/20 rounded-full blur-3xl animate-pulse animation-delay-1000"></div>
+      
+      <div className="relative z-10 w-full max-w-6xl mx-auto text-center space-y-8">
+        {/* Header */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <Trophy className="w-8 h-8 text-yellow-400" />
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black bg-gradient-to-r from-yellow-400 via-orange-400 to-pink-400 bg-clip-text text-transparent">
+              Resultados
+            </h1>
+            <Trophy className="w-8 h-8 text-yellow-400" />
+          </div>
+          <p className="text-lg text-gray-300 max-w-2xl mx-auto">
+            Veja como você se saiu nesta partida!
+          </p>
+        </div>
+        
+        {/* Results Stats */}
+        <div className="my-12">
+          <ResultsStats
+            score={score}
+            combo={combo}
+            maxCombo={maxCombo}
+            accuracy={accuracy}
+          />
+        </div>
+        
+        {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row justify-center gap-4 mt-12">
           <button
             onClick={() => router.push("/game")}
-            className="px-6 py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-lg"
+            className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 text-lg font-bold text-white bg-gradient-to-r from-purple-600 via-pink-600 to-purple-700 rounded-2xl overflow-hidden transition-all duration-500 ease-out hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/50 transform-gpu backdrop-blur-sm border border-purple-400/20"
           >
-            Jogar de novo
+            <span className="absolute inset-0 bg-gradient-to-r from-pink-600 via-purple-600 to-orange-500 opacity-0 transition-opacity duration-500 group-hover:opacity-100"></span>
+            <span className="absolute inset-0 bg-white/10 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></span>
+            <Play className="w-5 h-5 relative z-10 group-hover:scale-110 transition-transform duration-300" />
+            <span className="relative z-10">Jogar de Novo</span>
           </button>
+          
           <button
             onClick={() => router.push("/")}
-            className="px-6 py-3 bg-gray-600 hover:bg-gray-500 text-white rounded-lg"
+            className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 text-lg font-bold text-white bg-gradient-to-r from-gray-700 via-gray-600 to-gray-700 rounded-2xl overflow-hidden transition-all duration-500 ease-out hover:scale-105 hover:shadow-2xl hover:shadow-gray-500/30 transform-gpu backdrop-blur-sm border border-gray-500/20"
           >
-            Voltar ao menu
+            <span className="absolute inset-0 bg-gradient-to-r from-gray-600 via-slate-600 to-gray-600 opacity-0 transition-opacity duration-500 group-hover:opacity-100"></span>
+            <span className="absolute inset-0 bg-white/10 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></span>
+            <Home className="w-5 h-5 relative z-10 group-hover:scale-110 transition-transform duration-300" />
+            <span className="relative z-10">Menu Principal</span>
           </button>
         </div>
       </div>
     </div>
+  );
+}
+
+// Loading fallback component
+function ResultsLoading() {
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 to-gray-900 text-white">
+      <div className="text-center space-y-4">
+        <div className="w-16 h-16 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl mx-auto animate-pulse"></div>
+        <p className="text-lg text-gray-300">Carregando resultados...</p>
+      </div>
+    </div>
+  );
+}
+
+export default function ResultsPage() {
+  return (
+    <Suspense fallback={<ResultsLoading />}>
+      <ResultsContent />
+    </Suspense>
   );
 }

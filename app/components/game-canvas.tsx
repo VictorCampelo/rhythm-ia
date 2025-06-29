@@ -543,22 +543,6 @@ export default function GameCanvas({
     [isMobile, adjustColor]
   );
 
-  const adjustColorBrightness = useCallback(
-    (hexColor: string, amount: number) => {
-      const hex = hexColor.replace("#", "");
-      const clamp = (val: number) => Math.max(0, Math.min(255, val));
-
-      const r = clamp(Number.parseInt(hex.slice(0, 2), 16) + amount);
-      const g = clamp(Number.parseInt(hex.slice(2, 4), 16) + amount);
-      const b = clamp(Number.parseInt(hex.slice(4, 6), 16) + amount);
-
-      const toHex = (val: number) =>
-        Math.round(val).toString(16).padStart(2, "0");
-      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-    },
-    []
-  );
-
   const drawGroupConnections = useCallback(
     (
       ctx: CanvasRenderingContext2D,
@@ -677,133 +661,92 @@ export default function GameCanvas({
     [isMobile, adjustColor]
   );
 
-  const createParticleEffect = useCallback(
-    (x: number, y: number, color: string, count: number) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-
-      for (let i = 0; i < count; i++) {
-        const particle = document.createElement("div");
-        particle.style.position = "absolute";
-        particle.style.left = `${x}px`;
-        particle.style.top = `${y}px`;
-        particle.style.width = "12px";
-        particle.style.height = "12px";
-        particle.style.backgroundColor = color;
-        particle.style.borderRadius = "50%";
-        particle.style.pointerEvents = "none";
-        particle.style.zIndex = "999";
-        particle.style.boxShadow = `0 0 8px ${color}`;
-
-        canvas.parentElement?.appendChild(particle);
-
-        const angle = (i / count) * Math.PI * 2;
-        const distance = isMobile
-          ? 80 + Math.random() * 60
-          : 100 + Math.random() * 80;
-        const targetX = Math.cos(angle) * distance;
-        const targetY = Math.sin(angle) * distance;
-
-        particle.animate(
-          [
-            { transform: "translate(-50%, -50%) scale(1)", opacity: "1" },
-            {
-              transform: `translate(${targetX - 6}px, ${
-                targetY - 6
-              }px) scale(0)`,
-              opacity: "0",
-            },
-          ],
-          {
-            duration: 1000,
-            easing: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
-            fill: "forwards",
-          }
-        ).onfinish = () => particle.remove();
-      }
-    },
-    [isMobile]
-  );
-
   const showHitEffect = useCallback(
     (result: {
       accuracy: string;
-      points: number;
-      noteType: string;
-      position: { x: number; y: number };
+      color: string;
+      x: number;
+      y: number;
+      isPerfect: boolean;
     }) => {
-      const { accuracy, points, position } = result;
-      const { x, y } = position;
+      const { accuracy, color, x, y, isPerfect } = result;
+      const canvas = canvasRef.current;
+      if (!canvas) return;
 
-      const colors: { [key: string]: string } = {
-        perfect: "#00ff88",
-        good: "#4da6ff",
-        ok: "#ffaa00",
-        early: "#ff8c00",
-        miss: "#ff4757",
-      };
-      const color = colors[accuracy];
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
 
-      // Adiciona o texto de feedback
-      const newFeedbackText: FeedbackText = {
-        id: nextEffectId.current++,
-        text: `${accuracy.toUpperCase()}`,
+      const texts = visualEffectsRef.current.texts;
+      const particles = visualEffectsRef.current.particles;
+      const shockwaves = visualEffectsRef.current.shockwaves;
+      const ambientParticles = visualEffectsRef.current.ambientParticles;
+      const flash = visualEffectsRef.current.flash;
+
+      // Texto
+      texts.push({
+        id: nextFeedbackId.current++,
+        text: accuracy,
         x,
-        y: y - 20,
-        life: 60, // 1 segundo
+        y,
+        life: 100,
         opacity: 1,
-        color,
-        size: 24,
-      };
-      visualEffectsRef.current.texts.push(newFeedbackText);
+        color: isPerfect ? "#FFD700" : color,
+        size: 20,
+      });
 
-      // Adiciona partículas e efeitos de impacto
-      if (accuracy === "perfect" || accuracy === "good") {
-        const isPerfect = accuracy === "perfect";
-        const particleCount = isPerfect
-          ? isMobile
-            ? 25
-            : 40
-          : isMobile
-          ? 8
-          : 15;
-
-        for (let i = 0; i < particleCount; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const speed =
-            (isPerfect ? 4 : 2) + Math.random() * (isMobile ? 4 : 6);
-          const newParticle: Particle = {
-            id: nextEffectId.current++,
-            x,
-            y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 2, // Lançamento inicial para cima
-            life: 40 + Math.random() * 30, // 0.6 a 1.2 segundos
-            opacity: 1,
-            color,
-            size: 2 + Math.random() * 2,
-          };
-          visualEffectsRef.current.particles.push(newParticle);
-        }
-
-        // Adiciona Shockwave
-        const newShockwave: Shockwave = {
+      // Partículas
+      for (let i = 0; i < 10; i++) {
+        const angle = (i / 10) * Math.PI * 2;
+        const vx = Math.cos(angle) * 2;
+        const vy = Math.sin(angle) * 2;
+        particles.push({
           id: nextEffectId.current++,
           x,
           y,
-          radius: 20,
-          maxRadius: isPerfect ? 250 : 150,
-          life: 30, // 0.5 segundos
-          color,
-        };
-        visualEffectsRef.current.shockwaves.push(newShockwave);
+          vx,
+          vy,
+          life: 100,
+          opacity: 1,
+          color: isPerfect ? "#FFD700" : color,
+          size: 2,
+        });
+      }
 
-        // Adiciona Flash
+      // Shockwave
+      shockwaves.push({
+        id: nextEffectId.current++,
+        x,
+        y,
+        radius: 0,
+        maxRadius: isMobile ? 100 : 150,
+        life: 30,
+        color: isPerfect ? "#FFD700" : color,
+      });
+
+      // Ambient Particles
+      for (let i = 0; i < 5; i++) {
+        const angle = (i / 5) * Math.PI * 2;
+        ambientParticles.push({
+          id: nextEffectId.current++,
+          originX: x,
+          originY: y,
+          radius: isMobile ? 50 : 70,
+          angle,
+          speed: 0.02 + Math.random() * 0.02,
+          life: 200,
+          opacity: 0,
+          color: isPerfect ? "#FFD700" : color,
+          size: 2,
+        });
+      }
+
+      // Flash
+      if (isPerfect) {
         visualEffectsRef.current.flash = {
-          life: 15, // 0.25 segundos
-          maxLife: 15,
-          opacity: isPerfect ? 0.4 : 0.15,
-          color,
+          life: 10,
+          maxLife: 10,
+          opacity: 1,
+          color: "#FFD700",
         };
       }
     },
@@ -813,11 +756,12 @@ export default function GameCanvas({
   const handleMouseMove = useCallback((event: MouseEvent) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+
     const rect = canvas.getBoundingClientRect();
-    mousePosRef.current = {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
-    };
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    mousePosRef.current = { x, y };
   }, []);
 
   const handleCanvasClick = useCallback(
@@ -832,17 +776,20 @@ export default function GameCanvas({
         y,
         currentTime,
         canvas.width,
-        canvas.height
+        canvas.height,
       );
 
       if (result) {
         showHitEffect({
-          ...result,
-          position: { x, y },
+          accuracy: result.accuracy,
+          color: result.noteType === "perfect" ? "#FFD700" : "blue",
+          x,
+          y,
+          isPerfect: result.accuracy === "perfect",
         });
       }
     },
-    [gameState, musicPlayer, isPlaying, showHitEffect]
+    [gameState, musicPlayer, isPlaying, showHitEffect],
   );
 
   const triggerSpaceClick = useCallback(() => {
@@ -858,7 +805,7 @@ export default function GameCanvas({
       const y = event.clientY - rect.top;
       handleCanvasClick(x, y);
     },
-    [handleCanvasClick]
+    [handleCanvasClick],
   );
 
   const handleTouch = useCallback(
@@ -874,7 +821,7 @@ export default function GameCanvas({
         handleCanvasClick(x, y);
       }
     },
-    [handleCanvasClick]
+    [handleCanvasClick],
   );
 
   const gameLoop = useCallback(() => {
@@ -898,7 +845,7 @@ export default function GameCanvas({
       0,
       canvas.width / 2,
       canvas.height / 2,
-      Math.max(canvas.width, canvas.height) / 2
+      Math.max(canvas.width, canvas.height) / 2,
     );
     const pulseIntensity =
       (Math.sin(currentTime * 0.003) * 0.1 + 0.9) * comboPulse;
@@ -943,7 +890,7 @@ export default function GameCanvas({
         appearTime,
         hitWindow,
         nextGroupId,
-        nextGroupNumber
+        nextGroupNumber,
       );
 
       // Spawn ambient particles for the next group
@@ -992,104 +939,133 @@ export default function GameCanvas({
     }
 
     // Textos
-    visualEffectsRef.current.texts = texts.filter((t) => t.life > 0);
-    for (const text of visualEffectsRef.current.texts) {
+    let textWriteIndex = 0;
+    for (let i = 0; i < texts.length; i++) {
+      const text = texts[i];
       text.y -= 0.8;
       text.opacity -= 0.015;
       text.life--;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, text.opacity);
-      const fontSize = isMobile ? 18 : 22;
-      ctx.font = `bold ${fontSize}px Arial`;
-      ctx.fillStyle = text.color;
-      ctx.shadowColor = "#000";
-      ctx.shadowBlur = 4;
-      ctx.textAlign = "center";
-      ctx.fillText(text.text, text.x, text.y);
-      ctx.restore();
+      if (text.life > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, text.opacity);
+        const fontSize = isMobile ? 18 : 22;
+        ctx.font = `bold ${fontSize}px Arial`;
+        ctx.fillStyle = text.color;
+        ctx.shadowColor = "#000";
+        ctx.shadowBlur = 4;
+        ctx.textAlign = "center";
+        ctx.fillText(text.text, text.x, text.y);
+        ctx.restore();
+        if (textWriteIndex !== i) texts[textWriteIndex] = text;
+        textWriteIndex++;
+      }
     }
+    texts.length = textWriteIndex;
 
     // Partículas
-    visualEffectsRef.current.particles = particles.filter((p) => p.life > 0);
-    for (const p of visualEffectsRef.current.particles) {
+    let particleWriteIndex = 0;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
       p.x += p.vx;
       p.y += p.vy;
       p.vx *= 0.99; // Atrito
       p.vy += 0.08; // Gravidade
       p.opacity -= 0.02;
       p.life--;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.opacity);
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      if (p.life > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.opacity);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        if (particleWriteIndex !== i) particles[particleWriteIndex] = p;
+        particleWriteIndex++;
+      }
     }
+    particles.length = particleWriteIndex;
 
     // Shockwaves
-    visualEffectsRef.current.shockwaves = shockwaves.filter((s) => s.life > 0);
-    for (const s of visualEffectsRef.current.shockwaves) {
+    let shockwaveWriteIndex = 0;
+    for (let i = 0; i < shockwaves.length; i++) {
+      const s = shockwaves[i];
       s.life--;
       s.radius += (s.maxRadius - s.radius) * 0.1;
-      ctx.save();
-      const shockOpacity = s.life / 30;
-      ctx.globalAlpha = shockOpacity;
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = 3 * shockOpacity;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+      if (s.life > 0) {
+        ctx.save();
+        const shockOpacity = s.life / 30;
+        ctx.globalAlpha = shockOpacity;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 3 * shockOpacity;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        if (shockwaveWriteIndex !== i) shockwaves[shockwaveWriteIndex] = s;
+        shockwaveWriteIndex++;
+      }
     }
+    shockwaves.length = shockwaveWriteIndex;
 
     // Ambient Particles
-    visualEffectsRef.current.ambientParticles = ambientParticles.filter(
-      (p) => p.life > 0
-    );
-    for (const p of visualEffectsRef.current.ambientParticles) {
+    let ambientParticleWriteIndex = 0;
+    for (let i = 0; i < ambientParticles.length; i++) {
+      const p = ambientParticles[i];
       p.life--;
       p.angle += p.speed;
-      const currentX = p.originX + Math.cos(p.angle) * p.radius;
-      const currentY = p.originY + Math.sin(p.angle) * p.radius;
+      if (p.life > 0) {
+        const currentX = p.originX + Math.cos(p.angle) * p.radius;
+        const currentY = p.originY + Math.sin(p.angle) * p.radius;
 
-      // Fade in and out
-      if (p.life > 100) {
-        // Fade in
-        p.opacity = Math.min(0.7, p.opacity + 0.05);
-      } else {
-        // Fade out
-        p.opacity = Math.max(0, p.opacity - 0.01);
+        // Fade in and out
+        if (p.life > 100) {
+          // Fade in
+          p.opacity = Math.min(0.7, p.opacity + 0.05);
+        } else {
+          // Fade out
+          p.opacity = Math.max(0, p.opacity - 0.01);
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(currentX, currentY, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        if (ambientParticleWriteIndex !== i)
+          ambientParticles[ambientParticleWriteIndex] = p;
+        ambientParticleWriteIndex++;
       }
-
-      ctx.save();
-      ctx.globalAlpha = p.opacity;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(currentX, currentY, p.size, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
     }
+    ambientParticles.length = ambientParticleWriteIndex;
 
     // Traveling Particles
-    visualEffectsRef.current.travelingParticles =
-      visualEffectsRef.current.travelingParticles.filter((p) => p.progress < 1);
-    for (const p of visualEffectsRef.current.travelingParticles) {
+    let travelingParticleWriteIndex = 0;
+    for (let i = 0; i < travelingParticles.length; i++) {
+      const p = travelingParticles[i];
       p.progress += p.speed;
-      const currentX = p.startX + (p.endX - p.startX) * p.progress;
-      const currentY = p.startY + (p.endY - p.startY) * p.progress;
+      if (p.progress < 1) {
+        const currentX = p.startX + (p.endX - p.startX) * p.progress;
+        const currentY = p.startY + (p.endY - p.startY) * p.progress;
 
-      ctx.save();
-      const opacity = Math.sin(p.progress * Math.PI); // Fades in and out
-      ctx.globalAlpha = opacity;
-      ctx.fillStyle = p.color;
-      ctx.shadowColor = "#FFFFFF";
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.arc(currentX, currentY, isMobile ? 2 : 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+        ctx.save();
+        const opacity = Math.sin(p.progress * Math.PI); // Fades in and out
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = "#FFFFFF";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(currentX, currentY, isMobile ? 2 : 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        if (travelingParticleWriteIndex !== i)
+          travelingParticles[travelingParticleWriteIndex] = p;
+        travelingParticleWriteIndex++;
+      }
     }
+    travelingParticles.length = travelingParticleWriteIndex;
 
     // Fever Mode Vignette
     if (combo > 30) {
@@ -1102,7 +1078,7 @@ export default function GameCanvas({
         canvas.width / 3,
         canvas.width / 2,
         canvas.height / 2,
-        canvas.width / 2
+        canvas.width / 2,
       );
       gradient.addColorStop(0, "rgba(0, 150, 255, 0)");
       gradient.addColorStop(1, `rgba(0, 120, 220, ${alpha})`);
@@ -1189,9 +1165,7 @@ export default function GameCanvas({
 
   return (
     <div
-      className={`relative w-full ${
-        isMobile ? "h-[70vh] min-h-[450px]" : "h-[70vh] min-h-[500px]"
-      } bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 rounded-2xl overflow-hidden border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm`}
+      className={`relative w-full h-full bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 rounded-2xl overflow-hidden border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm`}
       style={{
         boxShadow:
           "0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
@@ -1200,9 +1174,9 @@ export default function GameCanvas({
       <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none"></div>
       <canvas
         ref={canvasRef}
-        {...eventHandlers}
         className="w-full h-full cursor-pointer touch-none relative z-10"
         style={{ display: "block" }}
+        {...eventHandlers}
       />
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-4 left-4 w-2 h-2 bg-green-400 rounded-full animate-pulse opacity-60"></div>
