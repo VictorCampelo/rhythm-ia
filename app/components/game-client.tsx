@@ -261,9 +261,9 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
               Penalidade Suave
             </div>
             {hasMounted && isMobile && (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 text-green-400">
                 <Smartphone className="w-4 h-4" />
-                Mobile Otimizado
+                Otimizado para Mobile
               </div>
             )}
           </div>
@@ -381,12 +381,22 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
                     </div>
                   </div>
                 )}
-                <GameCanvas
-                  gameState={gameStateRef.current}
-                  musicPlayer={musicPlayerRef.current}
-                  isPlaying={gameState === "playing"}
-                  isMobile={isMobile}
-                />
+                <div className="relative w-full flex-grow flex items-center justify-center">
+                  <GameCanvas
+                    gameState={gameStateRef.current}
+                    musicPlayer={musicPlayerRef.current}
+                    isPlaying={gameState === "playing"}
+                    isMobile={isMobile}
+                    combo={combo}
+                  />
+
+                  {gameState === "countdown" && (
+                    <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center z-50">
+                      <p className="mb-2 text-lg animate-pulse">{analysisInfo || "Carregando música..."}</p>
+                      <Progress value={loadingProgress} className="w-1/2 mx-auto" />
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Score and Desktop Controls Column */}

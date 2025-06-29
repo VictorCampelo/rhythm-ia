@@ -10,6 +10,7 @@ interface GameCanvasProps {
   musicPlayer: MusicPlayer | null
   isPlaying: boolean
   isMobile?: boolean
+  combo: number
 }
 
 interface FeedbackText {
@@ -20,6 +21,7 @@ interface FeedbackText {
   life: number
   opacity: number
   color: string
+  size: number
 }
 
 interface Particle {
@@ -34,7 +36,24 @@ interface Particle {
   size: number
 }
 
-export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile = false }: GameCanvasProps) {
+interface Shockwave {
+  id: number
+  x: number
+  y: number
+  radius: number
+  maxRadius: number
+  life: number
+  color: string
+}
+
+interface FlashEffect {
+  life: number
+  maxLife: number
+  opacity: number
+  color: string
+}
+
+export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile = false, combo = 0 }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const animationFrameRef = useRef<number | undefined>(undefined)
   const [feedbackTexts, setFeedbackTexts] = useState<FeedbackText[]>([])
@@ -44,7 +63,9 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
   const visualEffectsRef = useRef<{
     texts: FeedbackText[]
     particles: Particle[]
-  }>({ texts: [], particles: [] })
+    shockwaves: Shockwave[]
+    flash: FlashEffect | null
+  }>({ texts: [], particles: [], shockwaves: [], flash: null })
   const nextEffectId = useRef(0)
 
   const drawCircle = useCallback(
@@ -168,17 +189,15 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       // Destaque especial para próximo na sequência
       if (isNextInSequence && opacity > 0.6) {
         // Só mostra destaque quando a bolha está bem visível
-        ctx.globalAlpha = (0.6 + pulse * 0.4) * opacity
+        ctx.globalAlpha = (0.3 + pulse * 0.3) * opacity
         ctx.beginPath()
-        ctx.arc(x, y, hitRadius * (2.0 + pulse * 0.4), 0, Math.PI * 2)
-        ctx.strokeStyle = "#ffd700"
-        ctx.lineWidth = 5
-        ctx.stroke()
-
-        ctx.globalAlpha = (0.1 + pulse * 0.05) * opacity
-        ctx.beginPath()
-        ctx.arc(x, y, isMobile ? 100 : 120, 0, Math.PI * 2)
-        ctx.fillStyle = "#ffd700"
+        ctx.arc(x, y, hitRadius * (2.2 + pulse * 0.5), 0, Math.PI * 2)
+        const pulseColor = `rgba(255, 215, 0, ${0.1 + pulse * 0.2})`
+        const gradient = ctx.createRadialGradient(x, y, hitRadius, x, y, hitRadius * (2.2 + pulse * 0.5))
+        gradient.addColorStop(0, "transparent")
+        gradient.addColorStop(0.7, pulseColor)
+        gradient.addColorStop(1, "transparent")
+        ctx.fillStyle = gradient
         ctx.fill()
       } else if (isClickable && opacity > 0.4) {
         // Indicação sutil para outros pontos clicáveis
@@ -474,10 +493,11 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
         life: 60, // 1 segundo
         opacity: 1,
         color,
+        size: 24,
       }
       visualEffectsRef.current.texts.push(newFeedbackText)
 
-      // Adiciona partículas para acertos bons
+      // Adiciona partículas e efeitos de impacto
       if (accuracy === "perfect" || accuracy === "good") {
         const particleCount = accuracy === "perfect" ? (isMobile ? 15 : 25) : isMobile ? 8 : 15
         for (let i = 0; i < particleCount; i++) {
@@ -488,13 +508,33 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
             x,
             y,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
+            vy: Math.sin(angle) * speed - 2, // Lançamento inicial para cima
             life: 40 + Math.random() * 30, // 0.6 a 1.2 segundos
             opacity: 1,
             color,
             size: 2 + Math.random() * 2,
           }
           visualEffectsRef.current.particles.push(newParticle)
+        }
+
+        // Adiciona Shockwave
+        const newShockwave: Shockwave = {
+          id: nextEffectId.current++,
+          x,
+          y,
+          radius: 20,
+          maxRadius: accuracy === "perfect" ? 250 : 150,
+          life: 30, // 0.5 segundos
+          color,
+        }
+        visualEffectsRef.current.shockwaves.push(newShockwave)
+
+        // Adiciona Flash
+        visualEffectsRef.current.flash = {
+          life: 15, // 0.25 segundos
+          maxLife: 15,
+          opacity: accuracy === "perfect" ? 0.3 : 0.15,
+          color,
         }
       }
     },
@@ -557,11 +597,12 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
     const hitWindow = gameState.OK_WINDOW
 
     // 1. Limpa e desenha o fundo
+    const comboPulse = Math.min(1.2, 1 + combo / 100)
     const gradient = ctx.createRadialGradient(
       canvas.width / 2, canvas.height / 2, 0,
       canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) / 2
     )
-    const pulseIntensity = Math.sin(currentTime * 0.003) * 0.1 + 0.9
+    const pulseIntensity = (Math.sin(currentTime * 0.003) * 0.1 + 0.9) * comboPulse
     gradient.addColorStop(0, `rgba(26, 26, 46, ${pulseIntensity})`)
     gradient.addColorStop(0.4, `rgba(22, 33, 62, ${pulseIntensity * 0.9})`)
     gradient.addColorStop(0.7, `rgba(15, 52, 96, ${pulseIntensity * 0.8})`)
@@ -594,8 +635,23 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       drawCircle(ctx, point, currentTime, nextPoint, appearTime, hitWindow)
     })
 
-    // 5. Atualiza e desenha efeitos visuais (textos e partículas)
-    const { texts, particles } = visualEffectsRef.current
+    // 5. Atualiza e desenha efeitos visuais (textos, partículas, etc.)
+    const { texts, particles, shockwaves, flash } = visualEffectsRef.current
+
+    // Flash
+    if (flash) {
+      flash.life--
+      if (flash.life <= 0) {
+        visualEffectsRef.current.flash = null
+      } else {
+        const flashOpacity = (flash.life / flash.maxLife) * flash.opacity
+        ctx.save()
+        ctx.globalAlpha = flashOpacity
+        ctx.fillStyle = flash.color
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        ctx.restore()
+      }
+    }
 
     // Textos
     visualEffectsRef.current.texts = texts.filter(t => t.life > 0)
@@ -620,7 +676,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
     for (const p of visualEffectsRef.current.particles) {
       p.x += p.vx
       p.y += p.vy
-      p.vy += 0.05 // Gravidade leve
+      p.vy += 0.08 // Gravidade
       p.opacity -= 0.02
       p.life--
       ctx.save()
@@ -632,11 +688,27 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       ctx.restore()
     }
 
+    // Shockwaves
+    visualEffectsRef.current.shockwaves = shockwaves.filter(s => s.life > 0)
+    for (const s of visualEffectsRef.current.shockwaves) {
+      s.life--
+      s.radius += (s.maxRadius - s.radius) * 0.1
+      ctx.save()
+      const shockOpacity = s.life / 30
+      ctx.globalAlpha = shockOpacity
+      ctx.strokeStyle = s.color
+      ctx.lineWidth = 3 * shockOpacity
+      ctx.beginPath()
+      ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.restore()
+    }
+
     // 6. Agenda o próximo frame
     if (isPlaying) {
       animationFrameRef.current = requestAnimationFrame(gameLoop)
     }
-  }, [gameState, musicPlayer, isPlaying, isMobile, drawGroupConnections, drawCircle])
+  }, [gameState, musicPlayer, isPlaying, isMobile, drawGroupConnections, drawCircle, combo])
 
   useEffect(() => {
     const canvas = canvasRef.current
