@@ -216,18 +216,16 @@ export default function RhythmGame() {
       case "paused":
       case "finished":
         return (
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            <div className="lg:col-span-3 relative rounded-lg overflow-hidden border border-gray-700 bg-gray-800">
-               {state === "countdown" && (
-                <div className="absolute inset-0 bg-gray-900/95 flex items-center justify-center z-20">
+          <div className="flex h-full flex-col gap-4">
+            <div className="relative flex-1 overflow-hidden rounded-lg border border-gray-700 bg-gray-800">
+              {state === "countdown" && (
+                <div className="absolute inset-0 z-20 flex items-center justify-center bg-gray-900/95">
                   <div className="text-center text-white">
-                    <div className="text-8xl font-bold text-purple-400 mb-4 animate-bounce">
+                    <div className="mb-4 animate-bounce text-8xl font-bold text-purple-400">
                       {countdown > 0 ? countdown : "🎵"}
                     </div>
                     {countdown === 0 && (
-                      <p className="text-2xl font-semibold">
-                        Vamos nessa!
-                      </p>
+                      <p className="text-2xl font-semibold">Vamos nessa!</p>
                     )}
                   </div>
                 </div>
@@ -240,33 +238,13 @@ export default function RhythmGame() {
                 combo={combo}
               />
             </div>
-            <div className="lg:col-span-1">
-              <div className="space-y-4 sticky top-24">
-                <ScoreDisplay score={score} combo={combo} maxCombo={maxCombo} accuracy={accuracy} />
-
-                {/* Desktop Controls */}
-                <div className="p-4 bg-gray-800/50 border border-gray-700 rounded-2xl hidden lg:block backdrop-blur-sm">
-                  <h3 className="font-semibold text-white mb-4 flex items-center gap-2">
-                    <Volume2 className="w-5 h-5 text-purple-400" />
-                    Controles
-                  </h3>
-                  <div className="space-y-3">
-                    <Button onClick={togglePause} className="w-full bg-purple-600 hover:bg-purple-500" disabled={!["playing", "paused"].includes(state)}>
-                      {state === "playing" ? <Pause className="w-4 h-4 mr-2" /> : <Play className="w-4 h-4 mr-2" />}
-                      {state === "playing" ? "Pausar" : "Continuar"}
-                    </Button>
-                    <Button onClick={handleRestart} className="w-full bg-blue-600 hover:bg-blue-500" disabled={state === "countdown"}>
-                      <RotateCcw className="w-4 h-4 mr-2" />
-                      Reiniciar
-                    </Button>
-                    <Button onClick={resetGame} className="w-full bg-gray-600 hover:bg-gray-500" disabled={state === "countdown"}>
-                      <Upload className="w-4 h-4 mr-2" />
-                      Nova Música
-                    </Button>
-                  </div>
-                </div>
-
-              </div>
+            <div className="shrink-0">
+              <ScoreDisplay
+                score={score}
+                combo={combo}
+                maxCombo={maxCombo}
+                accuracy={accuracy}
+              />
             </div>
           </div>
         );
@@ -274,37 +252,59 @@ export default function RhythmGame() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-gray-900 text-white">
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
-        {/* Header */}
-        <header className="text-center mb-8">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <Music className="w-8 h-8 text-purple-400" />
-            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-              BeatSync
-            </h1>
-            <Headphones className="w-8 h-8 text-purple-400" />
-          </div>
-          <p className="text-gray-300 text-lg">
-            Rhythm Game - Sinta o beat e domine o ritmo
-          </p>
-        </header>
+    <div className="flex h-screen flex-col bg-gradient-to-br from-slate-900 to-gray-900 text-white lg:h-auto">
+      <div className="container mx-auto w-full max-w-7xl flex-1 px-4 py-4 lg:py-8">
+        <div className="flex h-full flex-col">
+          {/* Header */}
+          <header className="mb-4 text-center lg:mb-8">
+            <div className="mb-4 flex items-center justify-center gap-3">
+              <Music className="h-8 w-8 text-purple-400" />
+              <h1 className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-4xl font-bold text-transparent md:text-5xl">
+                BeatSync
+              </h1>
+              <Headphones className="h-8 w-8 text-purple-400" />
+            </div>
+            <p className="hidden text-gray-300 sm:block lg:text-lg">
+              Rhythm Game - Sinta o beat e domine o ritmo
+            </p>
+          </header>
 
-        {renderContent()}
+          <div
+            className={`flex-1 ${
+              ["playing", "paused", "finished"].includes(state) ? "" : "h-full"
+            }`}
+          >
+            {renderContent()}
+          </div>
+        </div>
       </div>
 
       {/* Mobile Controls */}
       {["playing", "paused", "finished"].includes(state) && (
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-gray-900/90 backdrop-blur p-4 border-t border-gray-700 z-40">
-          <div className="flex justify-center gap-3 max-w-sm mx-auto">
-            <Button onClick={togglePause} className="flex-1 bg-purple-600 hover:bg-purple-500" disabled={!["playing", "paused"].includes(state)}>
-              {state === "playing" ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+        <div className="w-full shrink-0 border-t border-gray-700 bg-gray-900/90 p-4 backdrop-blur lg:hidden">
+          <div className="mx-auto flex max-w-sm justify-center gap-3">
+            <Button
+              onClick={togglePause}
+              className="flex-1 bg-purple-600 hover:bg-purple-500"
+              disabled={!["playing", "paused"].includes(state)}
+            >
+              {state === "playing" ? (
+                <Pause className="h-5 w-5" />
+              ) : (
+                <Play className="h-5 w-5" />
+              )}
             </Button>
-            <Button onClick={handleRestart} className="flex-1 bg-blue-600 hover:bg-blue-500">
-              <RotateCcw className="w-5 h-5" />
+            <Button
+              onClick={handleRestart}
+              className="flex-1 bg-blue-600 hover:bg-blue-500"
+            >
+              <RotateCcw className="h-5 w-5" />
             </Button>
-            <Button onClick={resetGame} className="flex-1 bg-gray-600 hover:bg-gray-500">
-              <Upload className="w-5 h-5" />
+            <Button
+              onClick={resetGame}
+              className="flex-1 bg-gray-600 hover:bg-gray-500"
+            >
+              <Upload className="h-5 w-5" />
             </Button>
           </div>
         </div>

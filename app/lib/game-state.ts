@@ -44,20 +44,19 @@ export class GameState {
     this.isMobile = isMobile;
 
     if (isMobile) {
-      this.PERFECT_WINDOW = 100;
-      this.GOOD_WINDOW = 200;
-      this.OK_WINDOW = 400;
+      this.PERFECT_WINDOW = 150;
+      this.GOOD_WINDOW = 300;
+      this.OK_WINDOW = 600;
       this.APPEAR_WINDOW = 1200;
     } else {
-      this.PERFECT_WINDOW = 70;
-      this.GOOD_WINDOW = 160;
-      this.OK_WINDOW = 380;
-      this.APPEAR_WINDOW = 1500;
+      this.PERFECT_WINDOW = 180;
+      this.GOOD_WINDOW = 280;
+      this.OK_WINDOW = 600;
+      this.APPEAR_WINDOW = 1800;
     }
 
     if (data.length > 0 && "noteType" in data[0]) {
       this.points = data as ClickablePoint[];
-      // Re-create groups from points if necessary (simple grouping by groupId)
       const groupsMap = new Map<string, ClickablePoint[]>();
       this.points.forEach((p) => {
         if (!groupsMap.has(p.groupId)) {
@@ -140,7 +139,6 @@ export class GameState {
     const nextInSequence = this.getNextInSequence();
     this.points.forEach((point) => {
       const timeDiff = point.time - currentTime;
-      // A bolha é considerada 'clicável' se está na janela de tempo e ainda não foi clicada.
       const isPotentiallyActive =
         timeDiff <= this.APPEAR_WINDOW && timeDiff >= -this.OK_WINDOW;
       point.isClickable = isPotentiallyActive && !point.wasClicked;
@@ -157,9 +155,8 @@ export class GameState {
     });
 
     this.points.forEach((point) => {
-      // Uma bolha é considerada 'perdida' se o tempo atual passou da janela 'OK'
       if (!point.wasClicked && currentTime > point.time + this.OK_WINDOW) {
-        point.wasClicked = true; // Marca como 'clicada' para acionar o estado de 'perdida'
+        point.wasClicked = true;
         this.combo = 0;
         this.totalAttempts++;
         this.hitStats.miss++;
@@ -181,11 +178,9 @@ export class GameState {
   ): ClickResult | null {
     if (this.isPaused) return null;
 
-    // Normaliza as coordenadas do clique para comparar com as posições normalizadas das bolhas
     const normX = x / canvasWidth;
     const normY = y / canvasHeight;
 
-    // Filtra apenas por pontos que são logicamente clicáveis (na janela de tempo)
     const clickablePoints = this.points.filter((p) => p.isClickable);
 
     let closestPoint: ClickablePoint | null = null;
@@ -201,10 +196,9 @@ export class GameState {
       }
     }
 
-    // O raio de clique também precisa ser normalizado
     const baseRadius =
-      (this.isMobile ? 45 : 50) / Math.min(canvasWidth, canvasHeight);
-    const hitRadius = baseRadius * 2.0;
+      (this.isMobile ? 60 : 70) / Math.min(canvasWidth, canvasHeight);
+    const hitRadius = baseRadius * 2.5;
 
     if (!closestPoint || closestDistance > hitRadius) {
       this.combo = 0;
@@ -220,21 +214,17 @@ export class GameState {
       };
     }
 
-    // Stream note logic
     if (closestPoint.noteStyle === "stream") {
       closestPoint.hits = (closestPoint.hits ?? 0) + 1;
-
-      // TODO: Add scoring for each hit on the stream
 
       if (closestPoint.hits >= (closestPoint.requiredHits ?? 0)) {
         closestPoint.wasClicked = true;
         closestPoint.isClickable = false;
       }
 
-      // For now, let's just return a basic successful hit
       return {
         accuracy: "perfect",
-        points: 100, // Placeholder
+        points: 100,
         combo: true,
         noteType: "stream_hit",
         position: {
@@ -331,7 +321,6 @@ export class GameState {
       points: finalPoints,
       combo: this.combo > 0,
       noteType: `${closestPoint.noteType} G${closestPoint.groupNumber}`,
-      // Converte a posição normalizada de volta para pixels para o feedback
       position: {
         x: closestPoint.x * canvasWidth,
         y: closestPoint.y * canvasHeight,
@@ -351,11 +340,10 @@ export class GameState {
   }
 
   getActivePoints(currentTime: number): ClickablePoint[] {
-    const missFadeDuration = 1000; // Duração do fade de erro no canvas
+    const missFadeDuration = 1000;
 
     return this.points.filter((point) => {
       const timeDiff = point.time - currentTime;
-      // A janela de tempo negativa inclui a janela de acerto e a animação de fade-out da falha.
       return (
         timeDiff <= this.APPEAR_WINDOW &&
         timeDiff >= -(this.OK_WINDOW + missFadeDuration)
