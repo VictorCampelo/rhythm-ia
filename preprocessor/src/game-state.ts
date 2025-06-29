@@ -248,8 +248,8 @@ export class GameState {
 
     // Intervalo dinâmico baseado na intensidade da música
     const baseInterval = 1200
-    const minGroupSize = 2
-    const maxGroupSize = this.isMobile ? 3 : 4 // Menor no mobile
+    const minGroupSize = 1
+    const maxGroupSize = 3
 
     let currentGroup: OnsetData[] = []
     let lastTime = 0

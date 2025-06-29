@@ -54,8 +54,8 @@ export class AudioProcessor {
   }
 
   private analyzeAndTagPatterns(onsets: OnsetData[]): OnsetData[] {
-    const minPatternLength = 3;
-    const maxPatternLength = 5;
+    const minPatternLength = 1;
+    const maxPatternLength = 3;
     const timeTolerance = 0.05;
 
     const patterns = new Map<string, number[][]>();
