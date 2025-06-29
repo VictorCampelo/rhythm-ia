@@ -95,22 +95,6 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
 
       // Start Countdown
       setGameState("countdown")
-      let count = 3
-      setCountdown(count)
-      const countdownInterval = setInterval(() => {
-        count--
-        setCountdown(count)
-        if (count === 0) {
-          clearInterval(countdownInterval)
-          // Use an async IIFE to handle the async play method
-          ;(async () => {
-            if (musicPlayerRef.current) {
-              await musicPlayerRef.current.play()
-              setGameState("playing")
-            }
-          })()
-        }
-      }, 1000)
     } catch (error) {
       console.error("Error starting uploaded game:", error)
       setGameState("menu")
@@ -156,26 +140,17 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
 
       // 4. Start countdown
       setGameState("countdown")
-      let count = 3
-      setCountdown(count)
-      const countdownInterval = setInterval(() => {
-        count--
-        setCountdown(count)
-        if (count === 0) {
-          clearInterval(countdownInterval)
-          // Use an async IIFE to handle the async play method
-          ;(async () => {
-            if (musicPlayerRef.current) {
-              await musicPlayerRef.current.play()
-              setGameState("playing")
-            }
-          })()
-        }
-      }, 1000)
     } catch (error) {
       console.error("Error starting preloaded game:", error)
       setAnalysisInfo(`Error: ${error instanceof Error ? error.message : "Unknown error"}`)
       setGameState("menu") // Go back to menu on error
+    }
+  }
+
+  const startGame = async () => {
+    if (musicPlayerRef.current) {
+      await musicPlayerRef.current.play()
+      setGameState("playing")
     }
   }
 
@@ -225,6 +200,23 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
       fileInputRef.current.value = ""
     }
   }
+
+  useEffect(() => {
+    if (gameState === "countdown") {
+      let count = 3;
+      setCountdown(count);
+      const countdownInterval = setInterval(() => {
+        count--;
+        setCountdown(count);
+        if (count === 0) {
+          clearInterval(countdownInterval);
+          startGame();
+        }
+      }, 1000);
+      // Cleanup interval on component unmount or state change
+      return () => clearInterval(countdownInterval);
+    }
+  }, [gameState]);
 
   useEffect(() => {
     const musicPlayer = musicPlayerRef.current

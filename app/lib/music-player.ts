@@ -3,7 +3,7 @@ export class MusicPlayer {
   private startTime = 0
   private pausedAt = 0
   private isCurrentlyPlaying = false
-  private audioOffset = 0 // Compensation for audio latency
+  private audioOffset = 0 // Will be calculated dynamically
 
   constructor(audioSource: File | string) {
     this.audio = new Audio()
@@ -16,9 +16,6 @@ export class MusicPlayer {
 
     // Reduce audio latency
     this.audio.crossOrigin = "anonymous"
-
-    // Estimate audio latency (typical browser latency is 20-100ms)
-    this.audioOffset = 50 // ms - can be adjusted based on testing
   }
 
   async load(): Promise<void> {
@@ -45,12 +42,17 @@ export class MusicPlayer {
     return new Promise((resolve, reject) => {
       const onPlaying = () => {
         this.audio.removeEventListener("playing", onPlaying)
+        const playStartTime = performance.now()
+
         if (this.pausedAt > 0) {
           // Resuming
-          this.startTime = performance.now() - this.pausedAt
+          this.startTime = playStartTime - this.pausedAt
         } else {
-          // Starting from beginning
-          this.startTime = performance.now()
+          // Starting from beginning, calculate dynamic offset
+          this.startTime = playStartTime
+          // Latency is the difference between when we told it to play and when it actually started
+          this.audioOffset = (performance.now() - playPromiseTime) || 0
+          console.log(`Audio latency detected: ${this.audioOffset.toFixed(2)}ms`)
         }
         this.isCurrentlyPlaying = true
         this.pausedAt = 0
@@ -65,6 +67,7 @@ export class MusicPlayer {
 
       this.audio.addEventListener("playing", onPlaying)
 
+      const playPromiseTime = performance.now()
       const playPromise = this.audio.play()
       if (playPromise !== undefined) {
         playPromise.catch((error) => {
@@ -104,10 +107,10 @@ export class MusicPlayer {
     }
 
     // Use high-resolution timing for better sync
-    const elapsedTime = (performance.now() - this.startTime) / 1000
+    const elapsedTime = (performance.now() - this.startTime - this.audioOffset) / 1000
 
-    // Apply audio offset compensation
-    return Math.max(0, elapsedTime - this.audioOffset / 1000)
+    // No longer need a static offset
+    return Math.max(0, elapsedTime)
   }
 
   getDuration(): number {
