@@ -1,110 +1,13 @@
 import seedrandom from "seedrandom";
-import type { OnsetData } from "./audio";
-
-class GlobalPositionManager {
-  private occupiedPositions: Array<{ x: number; y: number; time: number }> = [];
-  private canvasWidth: number = 1.0;
-  private canvasHeight: number = 1.0;
-  private margin: number;
-  private isMobile: boolean;
-  private rng: () => number;
-
-  constructor(
-    margin: number,
-    isMobile: boolean = false,
-    rng: () => number
-  ) {
-    this.margin = margin;
-    this.isMobile = isMobile;
-    this.rng = rng;
-  }
-
-  registerPosition(x: number, y: number, time: number) {
-    this.occupiedPositions.push({ x, y, time });
-  }
-
-  isPositionValid(
-    x: number,
-    y: number,
-    time: number,
-    minDistance: number
-  ): boolean {
-    const timeWindow = 4000; // Aumenta para 4s a janela de verificação
-
-    if (
-      x < this.margin ||
-      x > 1.0 - this.margin ||
-      y < this.margin ||
-      y > 1.0 - this.margin
-    ) {
-      return false;
-    }
-
-    for (const pos of this.occupiedPositions) {
-      const timeDiff = Math.abs(time - pos.time);
-      if (timeDiff < timeWindow) {
-        const dist = Math.sqrt((x - pos.x) ** 2 + (y - pos.y) ** 2);
-        // A distância requerida agora diminui linearmente com o tempo
-        const requiredDistance = minDistance * (1 - timeDiff / timeWindow);
-        if (dist < requiredDistance) {
-          return false;
-        }
-      }
-    }
-    return true;
-  }
-
-  findValidPosition(
-    time: number,
-    minDistance: number,
-    maxAttempts: number = 200
-  ): { x: number; y: number } {
-    const usableWidth = 1.0 - 2 * this.margin;
-    const usableHeight = 1.0 - 2 * this.margin;
-    const fallbackPos = { x: 0.5, y: 0.5 };
-
-    for (let i = 0; i < maxAttempts; i++) {
-      const x = this.margin + this.rng() * usableWidth;
-      const y = this.margin + this.rng() * usableHeight;
-      if (this.isPositionValid(x, y, time, minDistance)) {
-        return { x, y };
-      }
-    }
-    return fallbackPos;
-  }
-}
-
-export interface ClickablePoint {
-  id: string;
-  time: number;
-  x: number;
-  y: number;
-  isActive: boolean;
-  wasClicked: boolean;
-  number: number;
-  groupNumber: number;
-  groupId: string;
-  type: "circle";
-  noteType: "bass" | "mid" | "treble" | "full";
-  color: string;
-  intensity: number;
-  spawnTime: number;
-  isGroupComplete: boolean;
-  clickTime?: number;
-  isClickable: boolean;
-  isNextInSequence: boolean;
-}
-
-export interface ClickResult {
-  accuracy: "perfect" | "good" | "ok" | "early" | "miss";
-  points: number;
-  combo: boolean;
-  noteType: string;
-  position: { x: number; y: number };
-  isGroupComplete?: boolean;
-  wasOutOfSequence?: boolean;
-  skippedNotes?: number;
-}
+import {
+  ClickablePoint,
+  ClickResult,
+  OnsetData,
+} from "./shared/types";
+import { createGroups } from "./game/create-groups";
+import { GlobalPositionManager } from "./game/position-manager";
+import { generatePositions } from "./game/positions";
+import { groupColor } from "./game/colors";
 
 export class GameState {
   private points: ClickablePoint[] = [];
@@ -142,25 +45,23 @@ export class GameState {
     this.rng = seedrandom("rhythm-game-seed");
     this.isMobile = isMobile;
 
-    // Janelas de tempo mais generosas para mobile
-    if (isMobile) {
-      this.PERFECT_WINDOW = 80;  // ±80ms
-      this.GOOD_WINDOW = 180; // ±180ms
-      this.OK_WINDOW = 360;   // ±360ms
-      this.APPEAR_WINDOW = 1600; // ms de tempo de aparição
+            if (isMobile) {
+      this.PERFECT_WINDOW = 100;
+      this.GOOD_WINDOW = 200;
+      this.OK_WINDOW = 400;
+      this.APPEAR_WINDOW = 1600;
     } else {
-      this.PERFECT_WINDOW = 50;  // ±50ms
-      this.GOOD_WINDOW = 120; // ±120ms
-      this.OK_WINDOW = 350;   // ±350ms
-      this.APPEAR_WINDOW = 2000; // ms de tempo de aparição
+      this.PERFECT_WINDOW = 70;
+      this.GOOD_WINDOW = 160;
+      this.OK_WINDOW = 380;
+      this.APPEAR_WINDOW = 2000;
     }
 
-    // Type guard to check if data is pre-processed points or raw onsets
     if (data.length > 0 && "noteType" in data[0]) {
       this.points = data as ClickablePoint[];
       // Re-create groups from points if necessary (simple grouping by groupId)
       const groupsMap = new Map<string, ClickablePoint[]>();
-      this.points.forEach(p => {
+      this.points.forEach((p) => {
         if (!groupsMap.has(p.groupId)) {
           groupsMap.set(p.groupId, []);
         }
@@ -177,8 +78,7 @@ export class GameState {
     this.rng = seedrandom("rhythm-game-position-seed");
 
     const margin = this.isMobile ? 0.12 : 0.1;
-
-    const soundGroups = this.createSoundGroups(onsetData);
+    const soundGroups = createGroups(onsetData, this.isMobile);
     const globalPositionManager = new GlobalPositionManager(
       margin,
       this.isMobile,
@@ -191,16 +91,18 @@ export class GameState {
     soundGroups.forEach((groupOnsets, groupIndex) => {
       this.rng = seedrandom(`rhythm-game-seed-group-${groupIndex}`);
 
-      const groupPositions = this.generateMusicResponsivePositions(
+      const groupPositions = generatePositions(
         groupOnsets,
         margin,
-        globalPositionManager
+        globalPositionManager,
+        this.isMobile,
+        this.rng
       );
-
-      const groupColor = this.getUniqueGroupColor(groupIndex);
+      const groupCurrentColor = groupColor(groupIndex);
 
       const groupPoints = groupOnsets.map((onset, localIndex) => {
         const position = groupPositions[localIndex];
+        const isStream = onset.noteStyle === 'stream';
 
         return {
           id: `point-${globalIndex++}`,
@@ -214,7 +116,10 @@ export class GameState {
           groupId: `group-${groupIndex}`,
           type: "circle" as const,
           noteType: onset.type,
-          color: groupColor,
+          noteStyle: onset.noteStyle || 'single',
+          requiredHits: isStream ? onset.subOnsets?.length : undefined,
+          hits: isStream ? 0 : undefined,
+          color: groupCurrentColor,
           intensity: Math.min(1, onset.strength * 2),
           spawnTime: performance.now(),
           isGroupComplete: false,
@@ -229,197 +134,6 @@ export class GameState {
     });
 
     this.points.sort((a, b) => a.time - b.time);
-  }
-
-  private createSoundGroups(onsets: OnsetData[]): OnsetData[][] {
-    const groups: OnsetData[][] = [];
-    if (!onsets.length) {
-      return groups;
-    }
-
-    const minGroupSize = 3;
-    const maxGroupSize = this.isMobile ? 5 : 6;
-
-    let currentGroup: OnsetData[] = [];
-    let lastOnset: OnsetData | null = null;
-
-    for (const onset of onsets) {
-      if (currentGroup.length === 0) {
-        currentGroup.push(onset);
-        lastOnset = onset;
-        continue;
-      }
-
-      const timeDiff = (onset.time - lastOnset!.time) * 1000;
-      const groupAvgStrength =
-        currentGroup.reduce((sum, o) => sum + o.strength, 0) /
-        currentGroup.length;
-      const strengthRatio = onset.strength / groupAvgStrength;
-
-      let shouldBreak = false;
-
-      if (currentGroup.length >= maxGroupSize) {
-        shouldBreak = true;
-      } else if (timeDiff > 1200) {
-        shouldBreak = true;
-      } else if (timeDiff > 800 && currentGroup.length >= 4) {
-        shouldBreak = true;
-      } else if (
-        currentGroup.length >= minGroupSize &&
-        onset.patternId &&
-        lastOnset!.patternId &&
-        onset.patternId !== lastOnset!.patternId
-      ) {
-        shouldBreak = true;
-      } else if (
-        currentGroup.length >= minGroupSize &&
-        (strengthRatio > 1.8 || strengthRatio < 0.5)
-      ) {
-        shouldBreak = true;
-      }
-
-      if (shouldBreak) {
-        if (currentGroup.length >= minGroupSize) {
-          groups.push([...currentGroup]);
-        }
-        currentGroup = [onset];
-      } else {
-        currentGroup.push(onset);
-      }
-      lastOnset = onset;
-    }
-
-    if (currentGroup.length >= minGroupSize) {
-      groups.push(currentGroup);
-    } else if (groups.length > 0) {
-      const lastGroup = groups[groups.length - 1];
-      if (lastGroup.length + currentGroup.length <= maxGroupSize) {
-        lastGroup.push(...currentGroup);
-      }
-    }
-
-    return groups;
-  }
-
-  private getAngleCosine(p1: {x:number, y:number}, p2: {x:number, y:number}, p3: {x:number, y:number}): number {
-    // Calculates cosine of the angle at p2
-    const v1 = { x: p1.x - p2.x, y: p1.y - p2.y };
-    const v2 = { x: p3.x - p2.x, y: p3.y - p2.y };
-
-    const dotProduct = v1.x * v2.x + v1.y * v2.y;
-    const mag1 = Math.sqrt(v1.x * v1.x + v1.y * v1.y);
-    const mag2 = Math.sqrt(v2.x * v2.x + v2.y * v2.y);
-
-    if (mag1 === 0 || mag2 === 0) {
-      return 1; // Cosine of 0 degrees, angle is invalid
-    }
-    const cosAngle = dotProduct / (mag1 * mag2);
-    // Clamp the value to avoid floating point inaccuracies leading to values outside [-1, 1]
-    return Math.max(-1, Math.min(1, cosAngle));
-  }
-
-  private hasValidTriangleAngles(p1: {x:number, y:number}, p2: {x:number, y:number}, p3: {x:number, y:number}, minAngleDeg: number): boolean {
-    const cosMinAngle = Math.cos(minAngleDeg * Math.PI / 180);
-
-    // Check angle at p1, p2, and p3
-    if (this.getAngleCosine(p2, p1, p3) > cosMinAngle) return false; // Angle at p1 is too small
-    if (this.getAngleCosine(p1, p2, p3) > cosMinAngle) return false; // Angle at p2 is too small
-    if (this.getAngleCosine(p1, p3, p2) > cosMinAngle) return false; // Angle at p3 is too small
-
-    return true;
-  }
-
-  private generateMusicResponsivePositions(
-    groupOnsets: OnsetData[],
-    margin: number,
-    globalPositionManager: GlobalPositionManager
-  ): { x: number; y: number }[] {
-    const positions: { x: number; y: number }[] = [];
-    const groupSize = groupOnsets.length;
-    if (groupSize === 0) return [];
-
-    const minDistance = this.isMobile ? 0.25 : 0.2; // Distância mínima entre pontos
-
-    for (let i = 0; i < groupSize; i++) {
-      const time = groupOnsets[i].time * 1000;
-      let candidatePosition: { x: number; y: number } | null = null;
-      let positionIsValid = false;
-      let attempts = 0;
-      const maxAttempts = 200;
-
-      while (!positionIsValid && attempts < maxAttempts) {
-        attempts++;
-
-        if (i > 0) {
-          // A partir da segunda bolha, tenta gerar perto da anterior
-          const prevPos = positions[i - 1];
-          const searchRadius = this.isMobile ? 0.45 : 0.4; // Raio de busca ponderada
-          const angle = this.rng() * Math.PI * 2;
-          const radius = this.rng() * searchRadius;
-
-          const candidateX = prevPos.x + Math.cos(angle) * radius;
-          const candidateY = prevPos.y + Math.sin(angle) * radius;
-
-          candidatePosition = { x: candidateX, y: candidateY };
-
-        } else {
-          // Para a primeira bolha, usa a busca global
-          candidatePosition = globalPositionManager.findValidPosition(time, minDistance);
-        }
-
-        // A verificação de ângulo só se aplica a partir do terceiro ponto
-        if (i < 2) {
-          positionIsValid = globalPositionManager.isPositionValid(candidatePosition.x, candidatePosition.y, time, minDistance);
-        } else {
-          positionIsValid = globalPositionManager.isPositionValid(candidatePosition.x, candidatePosition.y, time, minDistance) &&
-                            this.hasValidTriangleAngles(positions[i - 2], positions[i - 1], candidatePosition, 20);
-        }
-
-        // Fallback: se a busca ponderada falhar muitas vezes, tenta a busca global
-        if (attempts > maxAttempts / 2 && !positionIsValid) {
-          candidatePosition = globalPositionManager.findValidPosition(time, minDistance);
-          // Revalida a posição encontrada pelo método global
-           if (i < 2) {
-             positionIsValid = true; // findValidPosition já valida
-           } else {
-             positionIsValid = this.hasValidTriangleAngles(positions[i - 2], positions[i - 1], candidatePosition, 20);
-           }
-        }
-      }
-
-      // Adiciona a posição encontrada (ou o fallback do findValidPosition)
-      const finalPosition = candidatePosition || globalPositionManager.findValidPosition(time, minDistance);
-      positions.push(finalPosition);
-      globalPositionManager.registerPosition(finalPosition.x, finalPosition.y, time);
-    }
-    return positions;
-  }
-
-  private getUniqueGroupColor(groupIndex: number): string {
-    const groupColors = [
-      "#e74c3c",
-      "#3498db",
-      "#2ecc71",
-      "#f39c12",
-      "#9b59b6",
-      "#1abc9c",
-      "#e67e22",
-      "#34495e",
-      "#f1c40f",
-      "#e91e63",
-      "#00bcd4",
-      "#4caf50",
-      "#ff5722",
-      "#673ab7",
-      "#795548",
-      "#607d8b",
-      "#ff9800",
-      "#8bc34a",
-      "#ffeb3b",
-      "#03a9f4",
-    ];
-
-    return groupColors[groupIndex % groupColors.length];
   }
 
   update(currentTime: number) {
@@ -475,26 +189,10 @@ export class GameState {
     // Filtra apenas por pontos que são logicamente clicáveis (na janela de tempo)
     const clickablePoints = this.points.filter((p) => p.isClickable);
 
-    if (clickablePoints.length === 0) {
-      this.combo = 0;
-      this.totalAttempts++;
-      this.hitStats.miss++;
-      this.updateScore();
-
-      return {
-        accuracy: "miss",
-        points: 0,
-        combo: false,
-        noteType: "miss",
-        position: { x, y }, // Retorna posição em pixels para o feedback visual
-      };
-    }
-
     let closestPoint: ClickablePoint | null = null;
     let closestDistance = Number.POSITIVE_INFINITY;
 
     for (const point of clickablePoints) {
-      // Calcula a distância no espaço normalizado
       const distance = Math.sqrt(
         (normX - point.x) ** 2 + (normY - point.y) ** 2
       );
@@ -504,22 +202,15 @@ export class GameState {
       }
     }
 
-    if (!closestPoint) return null;
-
     // O raio de clique também precisa ser normalizado
-    // Usa a menor dimensão do canvas para calcular um raio normalizado consistente
-    const baseRadius =
-      (this.isMobile ? 45 : 50) / Math.min(canvasWidth, canvasHeight);
-    const hitRadius = baseRadius * 2.0; // Aumenta a área de clique
+    const baseRadius = (this.isMobile ? 45 : 50) / Math.min(canvasWidth, canvasHeight);
+    const hitRadius = baseRadius * 2.0;
 
-    const timeDiff = closestPoint.time - currentTime;
-
-    if (closestDistance > hitRadius) {
+    if (!closestPoint || closestDistance > hitRadius) {
       this.combo = 0;
       this.totalAttempts++;
       this.hitStats.miss++;
       this.updateScore();
-
       return {
         accuracy: "miss",
         points: 0,
@@ -529,6 +220,28 @@ export class GameState {
       };
     }
 
+    // Stream note logic
+    if (closestPoint.noteStyle === 'stream') {
+      closestPoint.hits = (closestPoint.hits ?? 0) + 1;
+
+      // TODO: Add scoring for each hit on the stream
+
+      if (closestPoint.hits >= (closestPoint.requiredHits ?? 0)) {
+        closestPoint.wasClicked = true;
+        closestPoint.isClickable = false;
+      }
+
+      // For now, let's just return a basic successful hit
+      return {
+        accuracy: "perfect",
+        points: 100, // Placeholder
+        combo: true,
+        noteType: "stream_hit",
+        position: { x: closestPoint.x * canvasWidth, y: closestPoint.y * canvasHeight },
+      };
+    }
+
+    const timeDiff = closestPoint.time - currentTime;
     const nextInSequence = this.getNextInSequence();
     const isOutOfSequence = closestPoint !== nextInSequence;
 
@@ -570,7 +283,7 @@ export class GameState {
       this.combo = Math.floor(this.combo * 0.7);
     }
 
-    const typeMultiplier = {
+    const typeMultiplier: Record<"bass" | "mid" | "treble" | "full", number> = {
       bass: 1.0,
       mid: 1.1,
       treble: 1.2,

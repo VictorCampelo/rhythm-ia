@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import GameCanvas from "./game-canvas";
-import { AudioProcessor } from "../lib/audio-processor";
+import CoreAudioProcessor from "../lib/audio";
 import { GameState } from "../lib/game-state";
 import { MusicPlayer } from "../lib/music-player";
 
@@ -54,7 +54,7 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
     miss: 0,
   });
 
-  const audioProcessorRef = useRef<AudioProcessor | null>(null);
+  const audioProcessorRef = useRef<CoreAudioProcessor | null>(null);
   const gameStateRef = useRef<GameState | null>(null);
   const musicPlayerRef = useRef<MusicPlayer | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -87,7 +87,7 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
     setLoadingProgress(0);
 
     try {
-      audioProcessorRef.current = new AudioProcessor();
+      audioProcessorRef.current = new CoreAudioProcessor();
       const onsetData = await audioProcessorRef.current.processAudio(
         audioFile,
         (progress: number) => setLoadingProgress(progress)

@@ -21,18 +21,21 @@ export default function GameSidebar({
   isProcessing = false,
 }: Props) {
   const formatFileSize = (bytes: number): string => {
-    if (bytes === 0) return '0 Bytes';
+    if (bytes === 0) return "0 Bytes";
     const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB'];
+    const sizes = ["Bytes", "KB", "MB"];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
 
   const truncateFileName = (name: string, maxLength: number = 25): string => {
     if (name.length <= maxLength) return name;
-    const extension = name.split('.').pop();
-    const nameWithoutExt = name.substring(0, name.lastIndexOf('.'));
-    const truncated = nameWithoutExt.substring(0, maxLength - extension!.length - 4);
+    const extension = name.split(".").pop();
+    const nameWithoutExt = name.substring(0, name.lastIndexOf("."));
+    const truncated = nameWithoutExt.substring(
+      0,
+      maxLength - extension!.length - 4
+    );
     return `${truncated}...${extension}`;
   };
 
@@ -60,7 +63,7 @@ export default function GameSidebar({
           className="w-full border border-purple-600/50 hover:bg-purple-900/80 hover:border-purple-500/70 text-purple-100 rounded-lg text-sm sm:text-base py-3 sm:py-2 transition-all duration-200"
         >
           <Upload className="w-4 h-4 mr-2" />
-          {isProcessing ? 'Processando...' : 'Fazer Upload'}
+          {isProcessing ? "Processando..." : "Fazer Upload"}
         </Button>
 
         {audioFile && (
@@ -86,7 +89,7 @@ export default function GameSidebar({
               className="w-full mt-3 bg-gradient-to-r from-pink-700 to-purple-700 hover:from-pink-800 hover:to-purple-800 shadow-md shadow-pink-600/50 rounded-lg transition-all duration-200 disabled:opacity-50"
             >
               <Play className="w-4 h-4 mr-2" />
-              {isProcessing ? 'Analisando...' : 'Analisar e Jogar'}
+              {isProcessing ? "Analisando..." : "Analisar e Jogar"}
             </Button>
           </div>
         )}

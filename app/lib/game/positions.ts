@@ -1,14 +1,27 @@
 import { OnsetData } from "../shared/types";
 import { GlobalPositionManager } from "./position-manager";
 
-const ANGLE_DEGREES = 20;
-const MOBILE_MIN_DISTANCE = 0.25;
-const DESKTOP_MIN_DISTANCE = 0.2;
-const MOBILE_RADIUS = 0.45;
-const DESKTOP_RADIUS = 0.4;
+const ANGLE_DEGREES = 30;
+const MOBILE_MIN_DISTANCE = 0.22;
+const DESKTOP_MIN_DISTANCE = 0.18;
+const MOBILE_RADIUS = 0.35;
+const DESKTOP_RADIUS = 0.3;
 const MAX_ATTEMPTS = 200;
+const PI = Math.PI;
+const PI_TIMES_2 = Math.PI * 2;
+const DEGREES_TO_RADIANS = Math.PI / 180;
+const GRADIENT_STEP = 0.01;
+const OPTIMIZATION_ITERATIONS = 10;
+const LEARNING_RATE_DEFAULT = 0.1;
+const LEARNING_RATE_POSITIONS = 0.15;
+const MAX_ATTEMPTS_HALF = MAX_ATTEMPTS / 2;
+const TIME_MULTIPLIER = 1000;
+const VECTOR_COUNT = 2;
+const ANGLE_RANDOMNESS = PI / 2;
+const DISTANCE_MIN_SCALE = 0.7;
+const DISTANCE_RANDOM_SCALE = 0.3;
 
-const calculateCosine = (degrees: number) => Math.cos((degrees * Math.PI) / 180);
+const calculateCosine = (degrees: number) => Math.cos(degrees * DEGREES_TO_RADIANS);
 const MIN_COSINE = calculateCosine(ANGLE_DEGREES);
 
 const isValidAngle = (
@@ -36,14 +49,23 @@ const isValidAngle = (
 };
 
 const generateNextPosition = (
-  prevPosition: { x: number; y: number },
+  positions: { x: number; y: number }[],
   radius: number,
-  rng: () => number,
-  learningRate = 0.1
+  rng: () => number
 ) => {
-  const angle = rng() * Math.PI * 2;
-  const distance = radius * (1 - Math.exp(-learningRate * rng()));
+  const prevPosition = positions[positions.length - 1];
+  let angle = rng() * PI_TIMES_2;
 
+  if (positions.length > 1) {
+    const p1 = positions[positions.length - 2];
+    const p2 = prevPosition;
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const lastAngle = Math.atan2(dy, dx);
+    angle = lastAngle + (rng() - 0.5) * ANGLE_RANDOMNESS;
+  }
+
+  const distance = radius * (DISTANCE_MIN_SCALE + rng() * DISTANCE_RANDOM_SCALE);
   const x = prevPosition.x + Math.cos(angle) * distance;
   const y = prevPosition.y + Math.sin(angle) * distance;
 
@@ -55,10 +77,9 @@ const optimizePosition = (
   positions: { x: number; y: number }[],
   minDistance: number
 ) => {
-  const gradientStep = 0.01;
   let optimizedPosition = { ...position };
 
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < OPTIMIZATION_ITERATIONS; i++) {
     let gradientX = 0;
     let gradientY = 0;
 
@@ -73,8 +94,8 @@ const optimizePosition = (
       }
     });
 
-    optimizedPosition.x += gradientStep * gradientX;
-    optimizedPosition.y += gradientStep * gradientY;
+    optimizedPosition.x += GRADIENT_STEP * gradientX;
+    optimizedPosition.y += GRADIENT_STEP * gradientY;
   }
 
   return optimizedPosition;
@@ -90,10 +111,9 @@ export const generatePositions = (
   const positions: { x: number; y: number }[] = [];
   const minDistance = isMobile ? MOBILE_MIN_DISTANCE : DESKTOP_MIN_DISTANCE;
   const radius = isMobile ? MOBILE_RADIUS : DESKTOP_RADIUS;
-  const learningRate = 0.15;
 
   for (let i = 0; i < group.length; i++) {
-    const time = group[i].time * 1000;
+    const time = group[i].time * TIME_MULTIPLIER;
     let position = null;
     let isValid = false;
     let attempts = 0;
@@ -102,21 +122,25 @@ export const generatePositions = (
       attempts++;
 
       if (i > 0) {
-        position = generateNextPosition(positions[i - 1], radius, rng, learningRate);
+        position = generateNextPosition(
+          positions,
+          radius,
+          rng
+        );
         position = optimizePosition(position, positions, minDistance);
       } else {
         position = global.find(time, minDistance);
       }
 
-      isValid = i < 2
+      isValid = i < VECTOR_COUNT
         ? global.valid(position.x, position.y, time, minDistance)
         : global.valid(position.x, position.y, time, minDistance) &&
           isValidAngle(positions[i - 2], positions[i - 1], position);
 
-      if (attempts > MAX_ATTEMPTS / 2 && !isValid) {
+      if (attempts > MAX_ATTEMPTS_HALF && !isValid) {
         position = global.find(time, minDistance);
         position = optimizePosition(position, positions, minDistance);
-        isValid = i < 2 || isValidAngle(positions[i - 2], positions[i - 1], position);
+        isValid = i < VECTOR_COUNT || isValidAngle(positions[i - 2], positions[i - 1], position);
       }
     }
 

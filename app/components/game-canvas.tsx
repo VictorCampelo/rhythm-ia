@@ -2,7 +2,8 @@
 
 import type React from "react";
 import { useEffect, useRef, useCallback, useState } from "react";
-import type { GameState, ClickablePoint } from "../lib/game-state";
+import type { GameState } from "../lib/game-state";
+import type { ClickablePoint } from "../lib/shared/types";
 import type { MusicPlayer } from "../lib/music-player";
 
 interface GameCanvasProps {
@@ -163,13 +164,17 @@ export default function GameCanvas({
       const { clickTime } = point;
       const belongsToNextGroup = groupId === nextGroupId;
 
-      if (!belongsToNextGroup) {
-        color = adjustColor(color, { desaturation: 0.7, brightness: -20 });
-      }
-
       const canvas = ctx.canvas;
       const x = point.x * canvas.width;
       const y = point.y * canvas.height;
+
+      if (!Number.isFinite(x) || !Number.isFinite(y)) {
+        return;
+      }
+
+      if (!belongsToNextGroup) {
+        color = adjustColor(color, { desaturation: 0.7, brightness: -20 });
+      }
 
       const timeDiff = time - currentTime;
       const responsiveScale = Math.min(

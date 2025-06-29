@@ -4,7 +4,17 @@ export class GlobalPositionManager {
   private readonly DEFAULT_POSITION = { x: 0.5, y: 0.5 };
   private readonly DISTANCE_DECAY = 1.8;
   private readonly MIN_SPACING = 0.15;
-  private readonly GROUP_SPACING = 0.4;
+  private readonly GROUP_SPACING = 0.3;
+  private readonly MAX_POSITIONS_CACHE = 50;
+  private readonly MARGIN_MULTIPLIER = 1.1;
+  private readonly QUADRANT_BASE_OFFSET = 0.25;
+  private readonly QUADRANT_HIGH_OFFSET = 0.75;
+  private readonly QUADRANT_VARIATION = 0.4;
+  private readonly QUADRANT_VARIATION_HALF = 0.15;
+  private readonly QUADRANT_COUNT = 4;
+  private readonly QUADRANT_SPLIT = 2;
+  private readonly DEFAULT_MAX_TRIES = 200;
+  private readonly MARGIN_DOUBLE = 2;
   private lastGroupTime = 0;
 
   constructor(
@@ -17,8 +27,8 @@ export class GlobalPositionManager {
     this.positions.push({ x, y, time });
     this.positions.sort((a, b) => a.time - b.time);
 
-    if (this.positions.length > 50) {
-      this.positions = this.positions.slice(-50);
+    if (this.positions.length > this.MAX_POSITIONS_CACHE) {
+      this.positions = this.positions.slice(-this.MAX_POSITIONS_CACHE);
     }
   }
 
@@ -28,7 +38,7 @@ export class GlobalPositionManager {
   }
 
   private isWithinBounds(x: number, y: number): boolean {
-    const safeMargin = this.margin * 1.1;
+    const safeMargin = this.margin * this.MARGIN_MULTIPLIER;
     return !(
       x < safeMargin ||
       x > 1 - safeMargin ||
@@ -38,10 +48,9 @@ export class GlobalPositionManager {
   }
 
   private hasCollision(x: number, y: number, time: number, minDist: number): boolean {
-    const timeDiff = Math.abs(time - this.lastGroupTime);
-    if (timeDiff > this.TIME_WINDOW) {
+    const isNewGroup = Math.abs(time - this.lastGroupTime) > this.TIME_WINDOW;
+    if (isNewGroup) {
       this.lastGroupTime = time;
-      return false;
     }
 
     return this.positions.some(p => {
@@ -50,44 +59,35 @@ export class GlobalPositionManager {
 
       const distance = Math.hypot(x - p.x, y - p.y);
       const timeRatio = 1 - timeDiff / this.TIME_WINDOW;
-      const requiredDistance = Math.max(
-        minDist * Math.pow(timeRatio, this.DISTANCE_DECAY),
-        this.MIN_SPACING
-      );
+      const requiredDistance = isNewGroup
+        ? this.GROUP_SPACING
+        : Math.max(
+            minDist * Math.pow(timeRatio, this.DISTANCE_DECAY),
+            this.MIN_SPACING
+          );
 
       return distance < requiredDistance;
     });
   }
 
-  find(time: number, minDist: number, maxTries = 200): { x: number; y: number } {
-    const width = 1 - 2 * this.margin;
-    const height = 1 - 2 * this.margin;
+  find(time: number, minDist: number, maxTries = this.DEFAULT_MAX_TRIES): { x: number; y: number } {
+    const width = 1 - this.MARGIN_DOUBLE * this.margin;
+    const height = 1 - this.MARGIN_DOUBLE * this.margin;
     let bestPosition = this.DEFAULT_POSITION;
     let maxSpacing = 0;
 
-    const timeDiff = Math.abs(time - this.lastGroupTime);
-    const isNewGroup = timeDiff > this.TIME_WINDOW;
-
-    if (isNewGroup) {
-      const quadrant = Math.floor(this.rng() * 4);
-      const baseX = quadrant % 2 === 0 ? 0.25 : 0.75;
-      const baseY = quadrant < 2 ? 0.25 : 0.75;
-
-      bestPosition = {
-        x: baseX + (this.rng() - 0.5) * 0.3,
-        y: baseY + (this.rng() - 0.5) * 0.3
-      };
-
-      if (this.valid(bestPosition.x, bestPosition.y, time, minDist)) {
-        return bestPosition;
-      }
-    }
+    const lastPosition = this.positions.length > 0 ? this.positions[this.positions.length - 1] : null;
 
     for (let attempt = 0; attempt < maxTries; attempt++) {
-      const position = {
-        x: this.margin + this.rng() * width,
-        y: this.margin + this.rng() * height
-      };
+      const position = (lastPosition && attempt < maxTries * 0.75)
+        ? {
+            x: lastPosition.x + (this.rng() - 0.5) * this.GROUP_SPACING * 2,
+            y: lastPosition.y + (this.rng() - 0.5) * this.GROUP_SPACING * 2,
+          }
+        : {
+            x: this.margin + this.rng() * width,
+            y: this.margin + this.rng() * height,
+          };
 
       const minSpacing = this.calculateMinSpacing(position.x, position.y, time);
 
