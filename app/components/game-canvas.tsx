@@ -174,16 +174,8 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
           opacity = Math.max(0.3, progress)
           scale = 0.6 + progress * 0.4
         } else {
-          if (timeDiff > appearTime * 0.7) {
-            opacity = Math.max(0.2, progress * 0.5)
-            scale = 0.3 + progress * 0.4
-          } else if (timeDiff > appearTime * 0.4) {
-            opacity = Math.max(0.5, progress * 0.8)
-            scale = 0.6 + progress * 0.3
-          } else {
-            opacity = Math.max(0.8, progress)
-            scale = 0.8 + progress * 0.2
-          }
+          opacity = 0.2 + progress * 0.8
+          scale = 0.3 + progress * 0.7
         }
         approachScale = 2.5 - progress * 1.5
       }
@@ -379,53 +371,37 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
         }
       }
 
-      // Números - só aparecem quando a bolha está suficientemente visível
-      if (opacity > 0.4) {
-        const fontSize = Math.floor((isMobile ? 18 : 24) * scale * responsiveScale)
-        ctx.font = `bold ${fontSize}px Arial`
+      // Números - com hierarquia visual para facilitar a leitura da sequência
+      if (opacity > 0.5 && belongsToNextGroup) {
+        const baseFontSize = isMobile ? 22 : 28;
+        const fontSize = Math.floor(baseFontSize * scale * responsiveScale)
+
+        ctx.font = `bold ${fontSize}px Arial, sans-serif`
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
 
-        // Sombra do número
-        ctx.globalAlpha = opacity * 0.8
-        ctx.fillStyle = "rgba(0, 0, 0, 0.8)"
-        ctx.fillText(number.toString(), x + 2, y + 2)
-
-        // Número principal
-        ctx.globalAlpha = opacity
-        if (isNextInSequence && opacity > 0.6) {
-          ctx.fillStyle = "#000000"
-          ctx.strokeStyle = "#ffd700"
-          ctx.lineWidth = Math.max(1, 2 * responsiveScale)
-          ctx.strokeText(number.toString(), x, y)
-        } else {
-          ctx.fillStyle = "#ffffff"
-        }
-        ctx.fillText(number.toString(), x, y)
-
-        // Número do grupo - só quando bem visível
-        if (opacity > 0.6) {
-          const groupFontSize = Math.floor((isMobile ? 10 : 12) * scale * responsiveScale)
-          ctx.font = `bold ${groupFontSize}px Arial`
-          ctx.fillStyle = adjustColorBrightness(color, 150)
+        if (isNextInSequence) {
+          // Destaque MÁXIMO para o próximo número da sequência
+          const discRadius = fontSize * 0.7
           ctx.globalAlpha = opacity * 0.8
-          ctx.fillText(`G${groupNumber}`, x, y + Math.floor((isMobile ? 20 : 24) * responsiveScale))
-        }
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.8)'
+          ctx.beginPath()
+          ctx.arc(x, y, discRadius, 0, Math.PI * 2)
+          ctx.fill()
 
-        // Indicador de tipo - só quando bem visível
-        if (opacity > 0.5) {
-          const typeSymbols = {
-            bass: "●",
-            mid: "▲",
-            treble: "♦",
-            full: "★",
-          }
+          ctx.globalAlpha = opacity
+          ctx.fillStyle = "#000000"
+          ctx.fillText(number.toString(), x, y)
 
-          const symbolSize = Math.floor((isMobile ? 14 : 16) * scale * responsiveScale)
-          ctx.font = `${symbolSize}px Arial`
-          ctx.fillStyle = color
-          ctx.globalAlpha = opacity * 0.7
-          ctx.fillText(typeSymbols[noteType], x + hitRadius + Math.floor(12 * responsiveScale), y)
+        } else if (isClickable) {
+          // Destaque sutil para os outros números do grupo ativo
+          ctx.globalAlpha = opacity * 0.6
+          ctx.fillStyle = "rgba(255, 255, 255, 0.6)"
+          // Sombra suave para legibilidade
+          ctx.shadowColor = 'rgba(0,0,0,0.7)'
+          ctx.shadowBlur = 5
+          ctx.fillText(number.toString(), x, y)
+          ctx.shadowBlur = 0
         }
       }
 

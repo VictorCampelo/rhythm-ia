@@ -7,10 +7,16 @@ class GlobalPositionManager {
   private canvasHeight: number = 1.0;
   private margin: number;
   private isMobile: boolean;
+  private rng: () => number;
 
-  constructor(margin: number, isMobile: boolean = false) {
+  constructor(
+    margin: number,
+    isMobile: boolean = false,
+    rng: () => number
+  ) {
     this.margin = margin;
     this.isMobile = isMobile;
+    this.rng = rng;
   }
 
   registerPosition(x: number, y: number, time: number) {
@@ -55,17 +61,16 @@ class GlobalPositionManager {
   ): { x: number; y: number } {
     const usableWidth = 1.0 - 2 * this.margin;
     const usableHeight = 1.0 - 2 * this.margin;
-    let bestPos = { x: 0.5, y: 0.5 }; // Fallback position
+    const fallbackPos = { x: 0.5, y: 0.5 };
 
     for (let i = 0; i < maxAttempts; i++) {
-      const x = this.margin + Math.random() * usableWidth;
-      const y = this.margin + Math.random() * usableHeight;
+      const x = this.margin + this.rng() * usableWidth;
+      const y = this.margin + this.rng() * usableHeight;
       if (this.isPositionValid(x, y, time, minDistance)) {
         return { x, y };
       }
     }
-    // Se falhar, retorna o centro (é melhor sobrepor do que quebrar)
-    return bestPos;
+    return fallbackPos;
   }
 }
 
@@ -109,6 +114,13 @@ export class GameState {
   private totalHits = 0;
   private totalAttempts = 0;
   private isPaused = false;
+  private hitStats = {
+    perfect: 0,
+    good: 0,
+    ok: 0,
+    early: 0,
+    miss: 0,
+  }
   private rng: () => number;
   private isMobile: boolean;
   private musicIntensity: number = 0.5;
@@ -117,6 +129,7 @@ export class GameState {
   public readonly GOOD_WINDOW: number;
   public readonly OK_WINDOW: number;
   public readonly APPEAR_WINDOW: number;
+  private patternLayouts: Map<string, { x: number; y: number }[]> = new Map();
 
   public onScoreUpdate?: (
     score: number,
@@ -159,44 +172,34 @@ export class GameState {
   }
 
   private generatePoints(onsetData: OnsetData[]) {
-    // Reduzindo a margem no mobile para permitir posições menos centralizadas.
+    this.patternLayouts.clear();
+    this.rng = seedrandom("rhythm-game-position-seed");
+
     const margin = this.isMobile ? 0.12 : 0.1;
 
     const soundGroups = this.createSoundGroups(onsetData);
     const globalPositionManager = new GlobalPositionManager(
       margin,
-      this.isMobile
+      this.isMobile,
+      this.rng
     );
 
     let globalIndex = 0;
     this.groups = [];
 
-    soundGroups.forEach((groupOnsets, groupIndex) => {
+    soundGroups.forEach((groupOnsets) => {
       // Reinicia o gerador de números aleatórios para cada grupo com uma seed única.
       // Isso garante que cada grupo tenha um layout diferente, mas consistente entre as jogadas.
-      this.rng = seedrandom(`rhythm-game-seed-group-${groupIndex}`);
-
-      // Calcula intensidade média do grupo
-      const avgIntensity =
-        groupOnsets.reduce((sum, onset) => sum + onset.strength, 0) /
-        groupOnsets.length;
-      const avgEnergy =
-        groupOnsets.reduce((sum, onset) => sum + onset.frequency.energy, 0) /
-        groupOnsets.length;
-
-      // Ajusta posicionamento baseado na intensidade da música
-      const intensityFactor = Math.min(1, avgIntensity * 2);
-      const energyFactor = Math.min(1, avgEnergy * 3);
+      this.rng = seedrandom(`rhythm-game-seed-group-${globalIndex}`);
 
       const groupPositions = this.generateMusicResponsivePositions(
         groupOnsets,
         margin,
-        globalPositionManager,
-        intensityFactor,
-        energyFactor
+        globalPositionManager
       );
 
-      const groupColor = this.getUniqueGroupColor(groupIndex);
+      const groupColor = this.getUniqueGroupColor(globalIndex);
+      globalIndex++;
 
       const groupPoints = groupOnsets.map((onset, localIndex) => {
         const position = groupPositions[localIndex];
@@ -208,8 +211,8 @@ export class GameState {
           y: position.y,
           wasClicked: false,
           number: localIndex + 1,
-          groupNumber: groupIndex + 1,
-          groupId: `group-${groupIndex}`,
+          groupNumber: globalIndex,
+          groupId: `group-${globalIndex - 1}`,
           type: "circle" as const,
           noteType: onset.type,
           color: groupColor,
@@ -299,46 +302,95 @@ export class GameState {
   private generateMusicResponsivePositions(
     groupOnsets: OnsetData[],
     margin: number,
-    globalPositionManager: GlobalPositionManager,
-    intensityFactor: number,
-    energyFactor: number
+    globalPositionManager: GlobalPositionManager
   ): { x: number; y: number }[] {
     const positions: { x: number; y: number }[] = [];
     const groupSize = groupOnsets.length;
     if (groupSize === 0) return [];
 
-    const minDistance = this.isMobile ? 0.25 : 0.2; // Distância mínima entre pontos
+    const minDistance = this.isMobile ? 0.25 : 0.2;
 
     for (let i = 0; i < groupSize; i++) {
       const time = groupOnsets[i].time * 1000;
-      let candidatePosition: { x: number; y: number };
-      let positionIsValid = false;
-      let attempts = 0;
+      let foundPosition = false;
+      let candidatePosition: { x: number; y: number } = { x: 0.5, y: 0.5 }; // Init with a fallback
 
-      while (!positionIsValid && attempts < 200) {
-        attempts++;
-        candidatePosition = globalPositionManager.findValidPosition(time, minDistance);
-
-        // A verificação de ângulo só se aplica a partir do terceiro ponto
-        if (i < 2) {
-          positionIsValid = true;
+      for (let attempt = 0; attempt < 100; attempt++) {
+        if (i === 0) {
+          // For the first point, find a random valid position
+          candidatePosition = globalPositionManager.findValidPosition(
+            time,
+            minDistance,
+            200
+          );
         } else {
-          positionIsValid = this.isAngleOpen(positions[i - 2], positions[i - 1], candidatePosition);
+          // For subsequent points, generate a smoother path
+          const prevPos = positions[i - 1];
+          // Use a smaller search radius to keep groups tighter
+          const searchRadius = this.isMobile ? 0.35 : 0.28;
+
+          let baseAngle = this.rng() * Math.PI * 2; // Default for the second point
+
+          if (i > 1) {
+            // For point 3+, base the angle on the previous segment's direction
+            const prevPrevPos = positions[i - 2];
+            const dx = prevPos.x - prevPrevPos.x;
+            const dy = prevPos.y - prevPrevPos.y;
+            baseAngle = Math.atan2(dy, dx);
+          }
+
+          // Introduce a controlled random deviation to make paths less rigid
+          const angleDeviation = (this.rng() - 0.5) * Math.PI * 0.9; // +/- 80 degrees
+          const finalAngle = baseAngle + angleDeviation;
+
+          // Vary the distance slightly to make it feel more organic
+          const radius = searchRadius * (0.8 + this.rng() * 0.2);
+
+          candidatePosition = {
+            x: prevPos.x + Math.cos(finalAngle) * radius,
+            y: prevPos.y + Math.sin(finalAngle) * radius,
+          };
+        }
+
+        // Check if the generated position is valid
+        let positionIsValid = globalPositionManager.isPositionValid(
+          candidatePosition.x,
+          candidatePosition.y,
+          time,
+          minDistance
+        );
+        if (positionIsValid && i > 1) {
+          // Also check for sharp angles from the third point onwards
+          positionIsValid = this.isAngleOpen(
+            positions[i - 2],
+            positions[i - 1],
+            candidatePosition
+          );
         }
 
         if (positionIsValid) {
-          positions.push(candidatePosition);
-          globalPositionManager.registerPosition(candidatePosition.x, candidatePosition.y, time);
+          foundPosition = true;
+          break; // Exit the attempt loop
         }
       }
 
-      // Se após muitas tentativas não encontrar uma posição válida (raro), adiciona no centro
-      if (!positionIsValid) {
-          const fallbackPosition = { x: 0.5, y: 0.5 };
-          positions.push(fallbackPosition);
-          globalPositionManager.registerPosition(fallbackPosition.x, fallbackPosition.y, time);
+      // If no valid position was found after many attempts, get a fallback
+      if (!foundPosition) {
+        candidatePosition = globalPositionManager.findValidPosition(
+          time,
+          minDistance,
+          50
+        );
       }
+
+      positions.push(candidatePosition);
+      globalPositionManager.registerPosition(
+        candidatePosition.x,
+        candidatePosition.y,
+        time
+      );
     }
+
     return positions;
   }
 
@@ -396,6 +448,7 @@ export class GameState {
         point.wasClicked = true; // Marca como 'clicada' para acionar o estado de 'perdida'
         this.combo = 0;
         this.totalAttempts++;
+        this.hitStats.miss++;
         this.updateScore();
       }
     });
@@ -424,6 +477,7 @@ export class GameState {
     if (clickablePoints.length === 0) {
       this.combo = 0;
       this.totalAttempts++;
+      this.hitStats.miss++;
       this.updateScore();
 
       return {
@@ -462,6 +516,7 @@ export class GameState {
     if (closestDistance > hitRadius) {
       this.combo = 0;
       this.totalAttempts++;
+      this.hitStats.miss++;
       this.updateScore();
 
       return {
@@ -475,6 +530,10 @@ export class GameState {
 
     const nextInSequence = this.getNextInSequence();
     const isOutOfSequence = closestPoint !== nextInSequence;
+
+    if (isOutOfSequence) {
+        this.hitStats.early++;
+    }
 
     closestPoint.wasClicked = true;
     closestPoint.clickTime = currentTime;
@@ -542,6 +601,10 @@ export class GameState {
       this.combo = 0;
     }
 
+    if (accuracy !== 'early') {
+      this.hitStats[accuracy]++;
+    }
+
     this.score += finalPoints;
     this.totalAttempts++;
     this.updateScore();
@@ -600,6 +663,13 @@ export class GameState {
     this.totalAttempts = 0;
     this.isPaused = false;
     this.currentGroupIndex = 0;
+    this.hitStats = {
+      perfect: 0,
+      good: 0,
+      ok: 0,
+      early: 0,
+      miss: 0,
+    }
 
     this.points.forEach((point) => {
       point.wasClicked = false;
@@ -624,5 +694,9 @@ export class GameState {
     return this.totalAttempts > 0
       ? (this.totalHits / this.totalAttempts) * 100
       : 100;
+  }
+
+  getHitStats() {
+    return this.hitStats
   }
 }

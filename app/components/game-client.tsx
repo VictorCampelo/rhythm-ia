@@ -34,6 +34,7 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
   const [analysisInfo, setAnalysisInfo] = useState<string>("")
   const [countdown, setCountdown] = useState(3)
   const [comboBroke, setComboBroke] = useState(false)
+  const [finalStats, setFinalStats] = useState({ perfect: 0, good: 0, ok: 0, early: 0, miss: 0 })
 
   const audioProcessorRef = useRef<AudioProcessor | null>(null)
   const gameStateRef = useRef<GameState | null>(null)
@@ -227,6 +228,10 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
 
   useEffect(() => {
     const musicPlayer = musicPlayerRef.current
+    if (gameState === 'finished' && gameStateRef.current) {
+        setFinalStats(gameStateRef.current.getHitStats())
+    }
+
     if (musicPlayer) {
       const handleSongEnd = () => {
         setGameState("finished")
@@ -395,23 +400,48 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
               {/* Tela de Fim de Jogo */}
               {gameState === "finished" && (
                 <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center z-50 transition-opacity duration-500">
-                    <Card className="bg-slate-800/70 border-white/20 p-8 text-center">
+                    <Card className="bg-slate-800/70 border-white/20 p-6 md:p-8 text-center w-11/12 max-w-2xl">
                         <h2 className="text-4xl font-bold text-yellow-400 mb-4">Música Finalizada!</h2>
-                        <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-left mb-6">
-                            <div className="border-r border-white/10 pr-8">
-                                <p className="text-xl text-blue-300">Pontuação Final</p>
-                                <p className="text-3xl font-mono">{score.toLocaleString()}</p>
-                            </div>
-                            <div>
-                                <p className="text-xl text-yellow-300">Combo Máximo</p>
-                                <p className="text-3xl font-mono">{maxCombo}</p>
-                            </div>
-                            <div className="col-span-2 border-t border-white/10 pt-4 text-center">
-                                <p className="text-xl text-purple-300">Precisão Final</p>
-                                <p className="text-3xl font-mono">{accuracy.toFixed(2)}%</p>
-                            </div>
+
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-4 text-left mb-6 bg-black/20 p-4 rounded-lg">
+                          {/* Coluna 1 */}
+                          <div>
+                            <p className="text-lg md:text-xl text-blue-300">Pontuação Final</p>
+                            <p className="text-2xl md:text-3xl font-mono">{score.toLocaleString()}</p>
+                          </div>
+                          <div>
+                            <p className="text-lg md:text-xl text-yellow-300">Combo Máximo</p>
+                            <p className="text-2xl md:text-3xl font-mono">{maxCombo}</p>
+                          </div>
+                          <div>
+                            <p className="text-lg md:text-xl text-purple-300">Precisão</p>
+                            <p className="text-2xl md:text-3xl font-mono">{accuracy.toFixed(2)}%</p>
+                          </div>
+                          {/* Coluna 2 */}
+                          <div className="border-t border-white/10 pt-4 md:border-none md:pt-0">
+                              <p className="text-base font-semibold text-green-400">Perfeito</p>
+                              <p className="text-xl font-mono">{finalStats.perfect}</p>
+                          </div>
+                          <div>
+                              <p className="text-base font-semibold text-cyan-400">Bom</p>
+                              <p className="text-xl font-mono">{finalStats.good}</p>
+                          </div>
+                          <div>
+                              <p className="text-base font-semibold text-orange-400">Ok</p>
+                              <p className="text-xl font-mono">{finalStats.ok}</p>
+                          </div>
+                           {/* Coluna 3 */}
+                           <div className="border-t border-white/10 pt-4 md:border-none md:pt-0">
+                              <p className="text-base font-semibold text-red-500">Erros</p>
+                              <p className="text-xl font-mono">{finalStats.miss}</p>
+                          </div>
+                          <div className="md:col-span-2">
+                              <p className="text-base font-semibold text-yellow-600">Fora de Sequência</p>
+                              <p className="text-xl font-mono">{finalStats.early}</p>
+                          </div>
                         </div>
-                        <Button onClick={resetGame} size="lg" className="w-full">
+
+                        <Button onClick={resetGame} size="lg" className="w-full mt-2">
                             <RotateCcw className="mr-2"/> Voltar ao Menu
                         </Button>
                     </Card>

@@ -10,6 +10,8 @@ export interface OnsetData {
   frequency: FrequencyAnalysis;
   strength: number;
   type: "bass" | "mid" | "treble" | "full";
+  patternId?: string;
+  patternIndex?: number;
 }
 
 export class AudioProcessor {
@@ -41,13 +43,73 @@ export class AudioProcessor {
         sampleRate,
         onProgress
       );
+      const patternedOnsets = this.analyzeAndTagPatterns(onsets);
 
       onProgress?.(100);
-      return onsets;
+      return patternedOnsets;
     } catch (err) {
       console.error("Error processing audio:", err);
       throw err;
     }
+  }
+
+  private analyzeAndTagPatterns(onsets: OnsetData[]): OnsetData[] {
+    const minPatternLength = 3;
+    const maxPatternLength = 5;
+    const timeTolerance = 0.05;
+
+    const patterns = new Map<string, number[][]>();
+
+    for (
+      let i = 0;
+      i <= onsets.length - minPatternLength;
+      i++
+    ) {
+      for (
+        let len = minPatternLength;
+        len <= maxPatternLength && i + len <= onsets.length;
+        len++
+      ) {
+        const sequence = onsets.slice(i, i + len);
+        const indices = Array.from({ length: len }, (_, k) => i + k);
+
+        let fingerprint = sequence[0].type;
+        for (let j = 1; j < sequence.length; j++) {
+          const delta = sequence[j].time - sequence[j - 1].time;
+          const roundedDelta = Math.round(delta / timeTolerance) * timeTolerance;
+          fingerprint += `-${roundedDelta.toFixed(2)}-${sequence[j].type}`;
+        }
+
+        if (!patterns.has(fingerprint)) {
+          patterns.set(fingerprint, []);
+        }
+        patterns.get(fingerprint)?.push(indices);
+      }
+    }
+
+    let patternCounter = 0;
+    const taggedIndices = new Set<number>();
+
+    patterns.forEach((occurrences) => {
+      if (occurrences.length > 1) {
+        const patternId = `pattern-${patternCounter++}`;
+        occurrences.forEach((indices) => {
+          indices.forEach((onsetIndex, patternIndex) => {
+            if (!taggedIndices.has(onsetIndex)) {
+              const onset = onsets[onsetIndex];
+              if (onset) {
+                onset.patternId = patternId;
+                onset.patternIndex = patternIndex;
+                taggedIndices.add(onsetIndex);
+              }
+            }
+          });
+        });
+      }
+    });
+
+    console.log(`Found and tagged ${patternCounter} unique repeating patterns.`);
+    return onsets;
   }
 
   private detectOnsetsImproved(
