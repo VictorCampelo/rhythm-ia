@@ -48,7 +48,14 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
   const nextEffectId = useRef(0)
 
   const drawCircle = useCallback(
-    (ctx: CanvasRenderingContext2D, point: ClickablePoint, currentTime: number, nextPoint: ClickablePoint | null) => {
+    (
+      ctx: CanvasRenderingContext2D,
+      point: ClickablePoint,
+      currentTime: number,
+      nextPoint: ClickablePoint | null,
+      appearTime: number,
+      hitWindow: number,
+    ) => {
       const {
         time,
         number,
@@ -71,10 +78,6 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
       const timeDiff = time - currentTime
       const responsiveScale = Math.min(Math.max(canvas.width / (isMobile ? 400 : 800), 0.7), 1.5)
-
-      // Tempo de aparição consistente para todas as bolhas, para uma sensação mais previsível.
-      const appearTime = isMobile ? 1100 : 1600
-      const hitWindow = isMobile ? 450 : 350 // Mobile: janela de acerto um pouco maior
 
       if (timeDiff > appearTime || timeDiff < -hitWindow) return
 
@@ -121,8 +124,8 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
         scale *= 1 + pulse * 0.15
       }
 
-      // Raio base menor para mobile para as bolhas não ficarem tão grandes.
-      const baseRadius = Math.max(28, Math.min(55, (isMobile ? 30 : 45) * responsiveScale))
+      // Raio base maior para mobile para facilitar o clique.
+      const baseRadius = Math.max(28, Math.min(55, (isMobile ? 38 : 45) * responsiveScale))
       const hitRadius = baseRadius * scale
       const approachRadius = hitRadius * approachScale
 
@@ -313,7 +316,13 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
   }, [])
 
   const drawGroupConnections = useCallback(
-    (ctx: CanvasRenderingContext2D, points: ClickablePoint[], currentTime: number) => {
+    (
+      ctx: CanvasRenderingContext2D,
+      points: ClickablePoint[],
+      currentTime: number,
+      appearTime: number,
+      hitWindow: number,
+    ) => {
       if (points.length < 2) return
 
       const canvas = ctx.canvas
@@ -333,11 +342,10 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
         const sortedGroup = [...group].sort((a, b) => a.number - b.number)
         const groupColor = sortedGroup[0].color
 
-        // Só desenha conexões para bolhas que estão suficientemente visíveis
+        // Só desenha conexões para bolhas que estão suficientemente visíveis.
         const visiblePoints = sortedGroup.filter((point) => {
           const timeDiff = point.time - currentTime
-          const baseAppearTime = isMobile ? 1800 : 2200
-          return timeDiff <= baseAppearTime * 0.7 && timeDiff >= -500 && !point.wasClicked
+          return timeDiff <= appearTime && timeDiff >= -hitWindow && !point.wasClicked
         })
 
         if (visiblePoints.length < 2) return
@@ -510,6 +518,11 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
     const currentTime = musicPlayer.getCurrentTime() * 1000
 
+    // Constantes de tempo para garantir consistência visual.
+    const appearTime = isMobile ? 1200 : 1600
+    // Sincroniza a janela visual com a janela de clique 'ok' do GameState.
+    const hitWindow = isMobile ? 360 : 350
+
     // 1. Limpa e desenha o fundo
     const gradient = ctx.createRadialGradient(
       canvas.width / 2, canvas.height / 2, 0,
@@ -543,9 +556,9 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
     // 4. Desenha elementos do jogo
     const activePoints = gameState.getActivePoints(currentTime)
     const nextPoint = gameState.getNextPoint()
-    drawGroupConnections(ctx, activePoints, currentTime)
+    drawGroupConnections(ctx, activePoints, currentTime, appearTime, hitWindow)
     activePoints.forEach((point) => {
-      drawCircle(ctx, point, currentTime, nextPoint)
+      drawCircle(ctx, point, currentTime, nextPoint, appearTime, hitWindow)
     })
 
     // 5. Atualiza e desenha efeitos visuais (textos e partículas)

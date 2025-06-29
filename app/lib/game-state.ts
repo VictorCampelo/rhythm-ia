@@ -114,6 +114,9 @@ export class GameState {
   private isMobile: boolean;
   private musicIntensity: number = 0.5;
   private lastGroupTime: number = 0;
+  private PERFECT_WINDOW: number;
+  private GOOD_WINDOW: number;
+  private OK_WINDOW: number;
 
   public onScoreUpdate?: (
     score: number,
@@ -124,6 +127,17 @@ export class GameState {
   constructor(data: OnsetData[] | ClickablePoint[], isMobile = false) {
     this.rng = seedrandom("rhythm-game-seed");
     this.isMobile = isMobile;
+
+    // Janelas de tempo mais generosas para mobile
+    if (isMobile) {
+      this.PERFECT_WINDOW = 80;  // ±80ms
+      this.GOOD_WINDOW = 180; // ±180ms
+      this.OK_WINDOW = 360;   // ±360ms
+    } else {
+      this.PERFECT_WINDOW = 50;  // ±50ms
+      this.GOOD_WINDOW = 120; // ±120ms
+      this.OK_WINDOW = 350;   // ±350ms
+    }
 
     // Type guard to check if data is pre-processed points or raw onsets
     if (data.length > 0 && "noteType" in data[0]) {
@@ -522,22 +536,18 @@ export class GameState {
     );
     const isGroupComplete = group ? group.every((p) => p.wasClicked) : false;
 
-    const perfectWindow = this.isMobile ? 120 : 100;
-    const goodWindow = this.isMobile ? 250 : 200;
-    const okWindow = this.isMobile ? 400 : 350;
-
     let accuracy: "perfect" | "good" | "ok" | "early" | "miss";
     let basePoints: number;
 
     const absTimeDiff = Math.abs(timeDiff);
 
-    if (absTimeDiff <= perfectWindow) {
+    if (absTimeDiff <= this.PERFECT_WINDOW) {
       accuracy = "perfect";
       basePoints = 1000;
-    } else if (absTimeDiff <= goodWindow) {
+    } else if (absTimeDiff <= this.GOOD_WINDOW) {
       accuracy = "good";
       basePoints = 600;
-    } else if (absTimeDiff <= okWindow) {
+    } else if (absTimeDiff <= this.OK_WINDOW) {
       accuracy = "ok";
       basePoints = 300;
     } else {
