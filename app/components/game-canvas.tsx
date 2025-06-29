@@ -64,20 +64,55 @@ interface FlashEffect {
   color: string
 }
 
+interface AmbientParticle {
+  id: number;
+  originX: number;
+  originY: number;
+  radius: number;
+  angle: number;
+  speed: number;
+  life: number;
+  opacity: number;
+  color: string;
+  size: number;
+}
+
 export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile = false, combo = 0 }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const animationFrameRef = useRef<number | undefined>(undefined)
   const [feedbackTexts, setFeedbackTexts] = useState<FeedbackText[]>([])
   const nextFeedbackId = useRef(0)
 
+  const adjustColor = useCallback((hexColor: string, options: { brightness?: number; desaturation?: number }) => {
+    const { brightness = 0, desaturation = 0 } = options;
+    const hex = hexColor.replace("#", "");
+    const clamp = (val: number) => Math.max(0, Math.min(255, val));
+
+    let r = clamp(Number.parseInt(hex.slice(0, 2), 16) + brightness)
+    let g = clamp(Number.parseInt(hex.slice(2, 4), 16) + brightness)
+    let b = clamp(Number.parseInt(hex.slice(4, 6), 16) + brightness)
+
+    if (desaturation > 0) {
+      const gray = r * 0.3 + g * 0.59 + b * 0.11;
+      const desat = Math.min(1, Math.max(0, desaturation));
+      r = clamp(r * (1 - desat) + gray * desat);
+      g = clamp(g * (1 - desat) + gray * desat);
+      b = clamp(b * (1 - desat) + gray * desat);
+    }
+
+    const toHex = (val: number) => Math.round(val).toString(16).padStart(2, "0");
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+  }, []);
+
   // Usar useRef para gerenciar efeitos visuais e evitar re-renderizações
   const visualEffectsRef = useRef<{
     texts: FeedbackText[]
     particles: Particle[]
     shockwaves: Shockwave[]
+    ambientParticles: AmbientParticle[]
     travelingParticles: TravelingParticle[]
     flash: FlashEffect | null
-  }>({ texts: [], particles: [], shockwaves: [], travelingParticles: [], flash: null })
+  }>({ texts: [], particles: [], shockwaves: [], ambientParticles: [], travelingParticles: [], flash: null })
   const nextEffectId = useRef(0)
 
   const drawCircle = useCallback(
@@ -90,7 +125,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       hitWindow: number,
       nextGroupId: string | undefined
     ) => {
-      const {
+      let {
         time,
         number,
         groupNumber,
@@ -105,6 +140,10 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       } = point
       const { clickTime } = point
       const belongsToNextGroup = groupId === nextGroupId
+
+      if (!belongsToNextGroup) {
+        color = adjustColor(color, { desaturation: 0.7, brightness: -20 })
+      }
 
       const canvas = ctx.canvas
       const x = point.x * canvas.width
@@ -190,7 +229,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       if (opacity <= 0.01) return
 
       // Reduz a opacidade e o brilho de grupos que não são o próximo
-      const groupFocusMultiplier = belongsToNextGroup || isNextInSequence ? 1.0 : 0.6
+      const groupFocusMultiplier = belongsToNextGroup || isNextInSequence ? 1.0 : 0.4
       opacity *= groupFocusMultiplier
 
       // Pulsação especial para próximo na sequência
@@ -392,7 +431,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
       ctx.restore()
     },
-    [isMobile],
+    [isMobile, adjustColor],
   )
 
   const adjustColorBrightness = useCallback((hexColor: string, amount: number) => {
@@ -569,10 +608,12 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
 
       // Adiciona partículas e efeitos de impacto
       if (accuracy === "perfect" || accuracy === "good") {
-        const particleCount = accuracy === "perfect" ? (isMobile ? 15 : 25) : isMobile ? 8 : 15
+        const isPerfect = accuracy === 'perfect';
+        const particleCount = isPerfect ? (isMobile ? 25 : 40) : (isMobile ? 8 : 15)
+
         for (let i = 0; i < particleCount; i++) {
           const angle = Math.random() * Math.PI * 2
-          const speed = 2 + Math.random() * (isMobile ? 3 : 5)
+          const speed = (isPerfect ? 4 : 2) + Math.random() * (isMobile ? 4 : 6)
           const newParticle: Particle = {
             id: nextEffectId.current++,
             x,
@@ -593,7 +634,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
           x,
           y,
           radius: 20,
-          maxRadius: accuracy === "perfect" ? 250 : 150,
+          maxRadius: isPerfect ? 250 : 150,
           life: 30, // 0.5 segundos
           color,
         }
@@ -603,7 +644,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
         visualEffectsRef.current.flash = {
           life: 15, // 0.25 segundos
           maxLife: 15,
-          opacity: accuracy === "perfect" ? 0.3 : 0.15,
+          opacity: isPerfect ? 0.4 : 0.15,
           color,
         }
       }
@@ -703,11 +744,31 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
     const nextGroupId = nextPoint?.groupId
     drawGroupConnections(ctx, activePoints, currentTime, appearTime, hitWindow)
     activePoints.forEach((point) => {
+      const belongsToNextGroup = point.groupId === nextGroupId
       drawCircle(ctx, point, currentTime, nextPoint, appearTime, hitWindow, nextGroupId)
+
+      // Spawn ambient particles for the next group
+      if (point.isClickable && belongsToNextGroup && Math.random() > 0.95) {
+          const x = point.x * ctx.canvas.width
+          const y = point.y * ctx.canvas.height
+          const baseRadius = Math.max(28, Math.min(55, (isMobile ? 42 : 45)))
+          visualEffectsRef.current.ambientParticles.push({
+              id: nextEffectId.current++,
+              originX: x,
+              originY: y,
+              radius: baseRadius * 1.2,
+              angle: Math.random() * Math.PI * 2,
+              speed: 0.01 + Math.random() * 0.01,
+              life: 60 + Math.random() * 60, // 1-2 seconds
+              opacity: 0,
+              color: point.color,
+              size: 1 + Math.random() * 1.5,
+          });
+      }
     })
 
     // 5. Atualiza e desenha efeitos visuais (textos, partículas, etc.)
-    const { texts, particles, shockwaves, travelingParticles, flash } = visualEffectsRef.current
+    const { texts, particles, shockwaves, ambientParticles, travelingParticles, flash } = visualEffectsRef.current
 
     // Flash
     if (flash) {
@@ -776,6 +837,30 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
       ctx.restore()
     }
 
+    // Ambient Particles
+    visualEffectsRef.current.ambientParticles = ambientParticles.filter(p => p.life > 0)
+    for (const p of visualEffectsRef.current.ambientParticles) {
+      p.life--
+      p.angle += p.speed
+      const currentX = p.originX + Math.cos(p.angle) * p.radius
+      const currentY = p.originY + Math.sin(p.angle) * p.radius
+
+      // Fade in and out
+      if (p.life > 100) { // Fade in
+        p.opacity = Math.min(0.7, p.opacity + 0.05);
+      } else { // Fade out
+        p.opacity = Math.max(0, p.opacity - 0.01);
+      }
+
+      ctx.save()
+      ctx.globalAlpha = p.opacity
+      ctx.fillStyle = p.color
+      ctx.beginPath()
+      ctx.arc(currentX, currentY, p.size, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
+    }
+
     // Traveling Particles
     visualEffectsRef.current.travelingParticles = visualEffectsRef.current.travelingParticles.filter(p => p.progress < 1)
     for (const p of visualEffectsRef.current.travelingParticles) {
@@ -817,7 +902,7 @@ export default function GameCanvas({ gameState, musicPlayer, isPlaying, isMobile
     if (isPlaying) {
       animationFrameRef.current = requestAnimationFrame(gameLoop)
     }
-  }, [gameState, musicPlayer, isPlaying, isMobile, drawGroupConnections, drawCircle, combo, adjustColorBrightness])
+  }, [gameState, musicPlayer, isPlaying, isMobile, drawGroupConnections, drawCircle, combo, adjustColor])
 
   useEffect(() => {
     const canvas = canvasRef.current
