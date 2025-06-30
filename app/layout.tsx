@@ -44,7 +44,7 @@ export default function RootLayout({
         />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body className="h-screen max-h-screen bg-gradient-to-br from-gray-950 via-slate-950 to-gray-900 font-inter antialiased overflow-hidden flex flex-col">
+      <body className="h-dvh max-h-dvh bg-gradient-to-br from-gray-950 via-slate-950 to-gray-900 font-inter antialiased overflow-hidden flex flex-col">
         <Navbar />
         <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent pointer-events-none" />
         <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-pink-900/20 via-transparent to-transparent pointer-events-none" />
