@@ -1,5 +1,5 @@
 "use client";
-import { Award, Target, Trophy, Flame, Sparkles, Zap } from 'lucide-react';
+import { Award, Target, Trophy, Flame, Sparkles, Zap } from "lucide-react";
 
 interface ResultsStatsProps {
   score: string | null;
@@ -18,22 +18,34 @@ interface StatCardProps {
   delay: number;
 }
 
-const StatCard = ({ icon, label, value, colorClass, gradientFrom, gradientTo, delay }: StatCardProps) => {
-  const numericValue = parseFloat(value?.replace(/[^0-9.]/g, '') || '0');
+const StatCard = ({
+  icon,
+  label,
+  value,
+  colorClass,
+  gradientFrom,
+  gradientTo,
+  delay,
+}: StatCardProps) => {
+  const numericValue = parseFloat(value?.replace(/[^0-9.]/g, "") || "0");
   const isHighScore = numericValue > 80;
-  
+
   return (
-    <div 
+    <div
       className="group relative p-6 rounded-2xl backdrop-blur-xl border border-gray-700/50 transform hover:scale-105 transition-all duration-500 hover:shadow-2xl overflow-hidden"
       style={{
         background: `linear-gradient(135deg, ${gradientFrom}15, ${gradientTo}10)`,
-        animationDelay: `${delay}ms`
+        animationDelay: `${delay}ms`,
       }}
     >
       {/* Background glow effect */}
-      <div className={`absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-20 transition-opacity duration-500`} 
-           style={{ background: `linear-gradient(135deg, ${gradientFrom}, ${gradientTo})` }}></div>
-      
+      <div
+        className={`absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-20 transition-opacity duration-500`}
+        style={{
+          background: `linear-gradient(135deg, ${gradientFrom}, ${gradientTo})`,
+        }}
+      ></div>
+
       {/* Sparkle effects for high scores */}
       {isHighScore && (
         <>
@@ -41,42 +53,61 @@ const StatCard = ({ icon, label, value, colorClass, gradientFrom, gradientTo, de
           <Zap className="absolute top-2 left-2 w-3 h-3 text-blue-400 animate-ping" />
         </>
       )}
-      
+
       {/* Icon container */}
-      <div className={`relative z-10 w-14 h-14 flex items-center justify-center rounded-2xl mb-4 mx-auto transition-all duration-500 group-hover:scale-110`}
-           style={{ background: `linear-gradient(135deg, ${gradientFrom}40, ${gradientTo}30)` }}>
+      <div
+        className={`relative z-10 w-14 h-14 flex items-center justify-center rounded-2xl mb-4 mx-auto transition-all duration-500 group-hover:scale-110`}
+        style={{
+          background: `linear-gradient(135deg, ${gradientFrom}40, ${gradientTo}30)`,
+        }}
+      >
         <div className="relative">
           {icon}
           {/* Icon glow */}
-          <div className={`absolute inset-0 ${colorClass} opacity-50 blur-sm`}>{icon}</div>
+          <div className={`absolute inset-0 ${colorClass} opacity-50 blur-sm`}>
+            {icon}
+          </div>
         </div>
       </div>
-      
+
       {/* Label */}
       <div className="relative z-10 text-center mb-3">
-        <span className="text-sm font-medium text-gray-300 group-hover:text-white transition-colors duration-300">{label}</span>
-      </div>
-      
-      {/* Value */}
-      <div className="relative z-10 text-center">
-        <span className={`text-3xl sm:text-4xl font-black ${colorClass} group-hover:scale-110 transition-transform duration-300 inline-block`}>
-          {value || '0'}
+        <span className="text-sm font-medium text-gray-300 group-hover:text-white transition-colors duration-300">
+          {label}
         </span>
       </div>
-      
+
+      {/* Value */}
+      <div className="relative z-10 text-center">
+        <span
+          className={`text-3xl sm:text-4xl font-black ${colorClass} group-hover:scale-110 transition-transform duration-300 inline-block`}
+        >
+          {value || "0"}
+        </span>
+      </div>
+
       {/* Bottom glow line */}
-      <div className={`absolute bottom-0 inset-x-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
-           style={{ background: `linear-gradient(90deg, transparent, ${gradientFrom}, ${gradientTo}, transparent)` }}></div>
+      <div
+        className={`absolute bottom-0 inset-x-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
+        style={{
+          background: `linear-gradient(90deg, transparent, ${gradientFrom}, ${gradientTo}, transparent)`,
+        }}
+      ></div>
     </div>
   );
 };
 
-export default function ResultsStats({ score, combo, maxCombo, accuracy }: ResultsStatsProps) {
+export default function ResultsStats({
+  score,
+  combo,
+  maxCombo,
+  accuracy,
+}: ResultsStatsProps) {
   // Determine overall performance for additional effects
-  const scoreNum = parseFloat(score?.replace(/[^0-9]/g, '') || '0');
-  const accuracyNum = parseFloat(accuracy?.replace(/[^0-9.]/g, '') || '0');
+  const scoreNum = parseFloat(score?.replace(/[^0-9]/g, "") || "0");
+  const accuracyNum = parseFloat(accuracy?.replace(/[^0-9.]/g, "") || "0");
   const isExcellentPerformance = scoreNum > 80000 && accuracyNum > 90;
-  
+
   return (
     <div className="relative w-full max-w-5xl mx-auto">
       {/* Background celebration effects for excellent performance */}
@@ -87,7 +118,7 @@ export default function ResultsStats({ score, combo, maxCombo, accuracy }: Resul
           <div className="absolute -bottom-5 left-1/2 w-24 h-24 bg-purple-400/20 rounded-full blur-2xl animate-ping"></div>
         </>
       )}
-      
+
       {/* Stats grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
         <StatCard
@@ -102,7 +133,7 @@ export default function ResultsStats({ score, combo, maxCombo, accuracy }: Resul
         <StatCard
           icon={<Flame size={28} />}
           label="Max Combo"
-          value={maxCombo ? `${maxCombo}x` : '0x'}
+          value={maxCombo ? `${maxCombo}x` : "0x"}
           colorClass="text-orange-400"
           gradientFrom="#fb923c"
           gradientTo="#ea580c"
@@ -111,7 +142,7 @@ export default function ResultsStats({ score, combo, maxCombo, accuracy }: Resul
         <StatCard
           icon={<Award size={28} />}
           label="Combo Final"
-          value={combo ? `${combo}x` : '0x'}
+          value={combo ? `${combo}x` : "0x"}
           colorClass="text-pink-400"
           gradientFrom="#f472b6"
           gradientTo="#ec4899"
@@ -120,14 +151,14 @@ export default function ResultsStats({ score, combo, maxCombo, accuracy }: Resul
         <StatCard
           icon={<Target size={28} />}
           label="Precisão"
-          value={accuracy ? `${accuracy}%` : '0%'}
+          value={accuracy ? `${accuracy}%` : "0%"}
           colorClass="text-green-400"
           gradientFrom="#4ade80"
           gradientTo="#22c55e"
           delay={300}
         />
       </div>
-      
+
       {/* Performance badge */}
       {isExcellentPerformance && (
         <div className="mt-6 flex justify-center">

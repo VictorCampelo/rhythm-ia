@@ -4,8 +4,7 @@ import Navbar from "./components/Navbar";
 
 export const metadata: Metadata = {
   title: "Rhythm Game - Beat Master",
-  description:
-    "Experience the ultimate rhythm game with dynamic beat detection and stunning visuals",
+  description: "Um jogo de ritmo moderno e de código aberto",
   generator: "Next.js",
   keywords: ["rhythm game", "music", "beat", "audio", "game"],
   authors: [{ name: "Beat Master Team" }],
@@ -25,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className="dark">
+    <html lang="pt-BR" className="dark" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

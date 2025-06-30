@@ -80,6 +80,10 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
     }
   };
 
+  const handleSongEnd = () => {
+    setGameState("finished");
+  };
+
   const startUploadedGame = async () => {
     if (!audioFile) return;
 
@@ -112,7 +116,7 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
         setAccuracy(newAccuracy);
       };
 
-      musicPlayerRef.current = new MusicPlayer(audioFile);
+      musicPlayerRef.current = new MusicPlayer(audioFile.name, handleSongEnd);
       await musicPlayerRef.current.load();
       setLoadingProgress(100);
 
@@ -270,10 +274,10 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
       const handleSongEnd = () => {
         setGameState("finished");
       };
-      musicPlayer.audio.addEventListener("ended", handleSongEnd);
+      musicPlayer.onEndedCallback = handleSongEnd;
 
       return () => {
-        musicPlayer.audio.removeEventListener("ended", handleSongEnd);
+        musicPlayer.onEndedCallback = null;
       };
     }
   }, [gameState]);

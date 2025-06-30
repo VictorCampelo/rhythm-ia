@@ -46,30 +46,39 @@ export default function SongSelection({
                       <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-purple-300 transition-colors duration-300 mb-1">
                         {song.title}
                       </h3>
-                      <p className="text-gray-400 text-sm group-hover:text-gray-300 transition-colors">{song.artist}</p>
+                      <p className="text-gray-400 text-sm group-hover:text-gray-300 transition-colors">
+                        {song.artist}
+                      </p>
                       <div className="flex items-center gap-1 mt-3">
                         {[...Array(song.difficulty || 3)].map((_, i) => (
                           <Star
                             key={i}
                             className="w-3 h-3 text-yellow-400"
                             fill="currentColor"
+                            suppressHydrationWarning
                           />
                         ))}
                         {[...Array(5 - (song.difficulty || 3))].map((_, i) => (
                           <Star
-                            key={i+5}
+                            key={i + 5}
                             className="w-3 h-3 text-yellow-400/30"
                             fill="currentColor"
+                            suppressHydrationWarning
                           />
                         ))}
-                        <span className="text-xs text-gray-500 ml-2">Dificuldade</span>
+                        <span className="text-xs text-gray-500 ml-2">
+                          Dificuldade
+                        </span>
                       </div>
                     </div>
 
                     {/* Play button */}
                     <div className="flex items-center gap-2">
                       <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center group-hover:scale-110 group-hover:rotate-12 transition-all duration-300 shadow-lg">
-                        <Play className="w-4 h-4 text-white ml-0.5" />
+                        <Play
+                          className="w-4 h-4 text-white ml-0.5"
+                          suppressHydrationWarning
+                        />
                       </div>
                     </div>
                   </div>
@@ -77,11 +86,15 @@ export default function SongSelection({
                   {/* Bottom section with duration/info */}
                   <div className="flex items-center justify-between pt-4 border-t border-gray-700/50 group-hover:border-purple-500/30 transition-colors">
                     <div className="flex items-center gap-2 text-xs text-gray-500">
-                      <Clock className="w-3 h-3" />
-                      <span>3:45</span> {/* You can add duration to PRELOADED_SONGS if needed */}
+                      <Clock className="w-3 h-3" suppressHydrationWarning />
+                      <span>3:45</span>{" "}
+                      {/* You can add duration to PRELOADED_SONGS if needed */}
                     </div>
                     <div className="flex items-center gap-1">
-                      <Zap className="w-3 h-3 text-orange-400" />
+                      <Zap
+                        className="w-3 h-3 text-orange-400"
+                        suppressHydrationWarning
+                      />
                       <span className="text-xs text-gray-500">Energia</span>
                     </div>
                   </div>
@@ -93,13 +106,13 @@ export default function SongSelection({
 
         {/* Sidebar */}
         <div className="lg:col-span-1">
-            <GameSidebar
-              onFileUpload={onFileUpload}
-              onStartUploadedGame={onStartUploadedGame}
-              fileInputRef={fileInputRef}
-              audioFile={audioFile}
-              isMobile={isMobile}
-            />
+          <GameSidebar
+            onFileUpload={onFileUpload}
+            onStartUploadedGame={onStartUploadedGame}
+            fileInputRef={fileInputRef}
+            audioFile={audioFile}
+            isMobile={isMobile}
+          />
         </div>
       </div>
     </div>

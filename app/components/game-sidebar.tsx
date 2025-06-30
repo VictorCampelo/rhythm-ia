@@ -43,7 +43,7 @@ export default function GameSidebar({
     <Card className="p-6 bg-gray-900/80 border border-gray-700/50 rounded-2xl shadow-lg">
       <div className="flex items-center gap-3 mb-6">
         <div className="w-10 h-10 bg-purple-600 rounded-xl flex items-center justify-center">
-          <FileAudio className="w-5 h-5 text-white" />
+          <FileAudio className="w-5 h-5 text-white" suppressHydrationWarning />
         </div>
         <div>
           <h3 className="font-bold text-white text-lg">Sua Música</h3>
@@ -66,7 +66,7 @@ export default function GameSidebar({
         className="w-full bg-purple-600 hover:bg-purple-700 border-0 rounded-lg text-white font-semibold py-3 transition-all duration-300 disabled:opacity-50"
       >
         <div className="flex items-center justify-center gap-2">
-          <Upload className="w-4 h-4" />
+          <Upload className="w-4 h-4" suppressHydrationWarning />
           <span>
             {isProcessing ? "Processando..." : "Escolher Arquivo"}
           </span>
@@ -77,7 +77,7 @@ export default function GameSidebar({
         <div className="mt-6 p-4 bg-gray-800/80 rounded-xl border border-gray-600/50">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-12 h-12 bg-green-600 rounded-xl flex items-center justify-center flex-shrink-0">
-              <Music className="w-6 h-6 text-white" />
+              <Music className="w-6 h-6 text-white" suppressHydrationWarning />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-white truncate">
@@ -94,9 +94,9 @@ export default function GameSidebar({
           >
             <div className="flex items-center justify-center gap-2">
               {isProcessing ? (
-                <Zap className="w-4 h-4 animate-spin" />
+                <Zap className="w-4 h-4 animate-spin" suppressHydrationWarning />
               ) : (
-                <Play className="w-4 h-4" />
+                <Play className="w-4 h-4" suppressHydrationWarning />
               )}
               <span>Analisar e Jogar</span>
             </div>

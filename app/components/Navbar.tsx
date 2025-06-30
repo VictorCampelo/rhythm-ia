@@ -17,7 +17,7 @@ export default function Navbar() {
             className="group flex items-center gap-2 text-xl font-black text-white hover:scale-105 transition-transform duration-300"
           >
             <div className="w-7 h-7 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center group-hover:rotate-12 transition-transform duration-300">
-              <Zap className="w-4 h-4 text-white" />
+              <Zap className="w-4 h-4 text-white" suppressHydrationWarning />
             </div>
             <span className="bg-gradient-to-r from-purple-400 via-pink-500 to-orange-400 bg-clip-text text-transparent group-hover:from-pink-400 group-hover:via-purple-500 group-hover:to-orange-500 transition-all duration-300">
               BeatSync
@@ -29,7 +29,10 @@ export default function Navbar() {
               href="/game"
               className="group flex items-center gap-2 text-gray-300 hover:text-white transition-all duration-300 relative px-3 py-2 rounded-lg hover:bg-white/5"
             >
-              <Play className="w-4 h-4 group-hover:scale-110 transition-transform duration-300" />
+              <Play
+                className="w-4 h-4 group-hover:scale-110 transition-transform duration-300"
+                suppressHydrationWarning
+              />
               <span className="font-semibold">Jogar</span>
               <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-purple-400 to-pink-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
             </Link>
@@ -37,7 +40,10 @@ export default function Navbar() {
               href="/results"
               className="group flex items-center gap-2 text-gray-300 hover:text-white transition-all duration-300 relative px-3 py-2 rounded-lg hover:bg-white/5"
             >
-              <BarChart3 className="w-4 h-4 group-hover:scale-110 transition-transform duration-300" />
+              <BarChart3
+                className="w-4 h-4 group-hover:scale-110 transition-transform duration-300"
+                suppressHydrationWarning
+              />
               <span className="font-semibold">Resultados</span>
               <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-pink-500 to-orange-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
             </Link>
@@ -48,7 +54,11 @@ export default function Navbar() {
             className="md:hidden p-2 text-white hover:text-purple-300 transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-lg"
             aria-label="Toggle menu"
           >
-            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {isOpen ? (
+              <X className="w-5 h-5" suppressHydrationWarning />
+            ) : (
+              <Menu className="w-5 h-5" suppressHydrationWarning />
+            )}
           </button>
         </div>
 
@@ -64,7 +74,7 @@ export default function Navbar() {
               className="group flex items-center gap-3 text-gray-300 hover:text-white transition-all duration-300 px-3 py-2 rounded-lg hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20"
             >
               <div className="w-6 h-6 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <Play className="w-3 h-3" />
+                <Play className="w-3 h-3" suppressHydrationWarning />
               </div>
               <span className="font-semibold">Jogar</span>
             </Link>
@@ -74,7 +84,7 @@ export default function Navbar() {
               className="group flex items-center gap-3 text-gray-300 hover:text-white transition-all duration-300 px-3 py-2 rounded-lg hover:bg-gradient-to-r hover:from-pink-600/20 hover:to-orange-600/20"
             >
               <div className="w-6 h-6 bg-gradient-to-br from-pink-500/20 to-orange-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <BarChart3 className="w-3 h-3" />
+                <BarChart3 className="w-3 h-3" suppressHydrationWarning />
               </div>
               <span className="font-semibold">Resultados</span>
             </Link>

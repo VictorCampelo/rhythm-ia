@@ -1,9 +1,9 @@
-import { detectOnsets } from "./onset-detector";
-import type { OnsetData, FrequencyAnalysis, NoteType } from "../shared/types";
+import type { OnsetData } from "../shared/types";
+import { detectOnsets } from "./onset-detector-new";
 
-export type {OnsetData,FrequencyAnalysis,NoteType} from '../shared/types'
+export type { FrequencyAnalysis, NoteType, OnsetData } from "../shared/types";
 
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default class CoreAudioProcessor {
   private ctx: AudioContext | null = null;
@@ -23,13 +23,17 @@ export default class CoreAudioProcessor {
 
     onProgress?.(10);
     const buffer = await file.arrayBuffer();
+    await delay(2000);
 
     onProgress?.(30);
     const audioBuffer = await this.ctx!.decodeAudioData(buffer);
 
+    await delay(2000);
     onProgress?.(60);
     const data = audioBuffer.getChannelData(0);
     const onsets = detectOnsets(data, audioBuffer.sampleRate);
+
+    await delay(2000);
 
     onProgress?.(100);
     return onsets;
