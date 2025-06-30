@@ -6,22 +6,12 @@ import GameLoadingScreen from "./rhythm-game/components/GameLoadingScreen";
 import MobileLayout from "./rhythm-game/components/MobileLayout";
 import { useGameLogic } from "./rhythm-game/hooks/useGameLogic";
 
-interface RhythmGameProps {
-  songName: string | null;
-  uploadedUrl: string | null;
-  fileName: string | null;
-}
-
 /**
  * The main component for the rhythm game screen.
  * It orchestrates the game's state and renders the appropriate UI
  * (loading, countdown, or the main game layout).
  */
-export default function RhythmGame({
-  songName,
-  uploadedUrl,
-  fileName,
-}: RhythmGameProps) {
+export default function RhythmGame() {
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -48,7 +38,7 @@ export default function RhythmGame({
     togglePause,
     handleRestart,
     resetGame,
-  } = useGameLogic({ songName, uploadedUrl, fileName, isMobile });
+  } = useGameLogic({ isMobile });
 
   if (state === "loading") {
     return <GameLoadingScreen analysis={analysis} progress={progress} />;
