@@ -6,9 +6,10 @@ import { Suspense } from 'react';
 function GamePageContent() {
   const searchParams = useSearchParams();
   const songName = searchParams.get('song');
-  const uploadedFileUrl = searchParams.get('uploaded'); // Placeholder
+  const uploadedUrl = searchParams.get('uploadedUrl');
+  const fileName = searchParams.get('fileName');
 
-  return <RhythmGame songName={songName} uploadedFileUrl={uploadedFileUrl} />;
+  return <RhythmGame songName={songName} uploadedUrl={uploadedUrl} fileName={fileName} />;
 }
 
 export default function GamePage() {

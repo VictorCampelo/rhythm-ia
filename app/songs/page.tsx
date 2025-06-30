@@ -1,25 +1,30 @@
 "use client";
 import SongSelection from "../components/SongSelection";
-import { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useRef, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Terminal } from "lucide-react";
 
 export default function SongsPage() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const fileInput = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const err = searchParams.get('error');
+    if (err) {
+      setError(err);
+      // Clean the URL
+      router.replace('/songs', { scroll: false });
+    }
+  }, [searchParams, router]);
 
   const onFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (f && f.type.startsWith("audio/")) {
-      // This is tricky. We can't easily pass the file to the next page.
-      // For now, let's just focus on preloaded songs.
-      // We'll park the uploaded file logic for a moment.
       setAudioFile(f);
-       // A potential solution is to store the file in a global state (like Zustand or Context)
-      // or use a temporary local URL created with URL.createObjectURL().
-      // For this refactor, we'll simplify and focus on preloaded first.
-      router.push(`/game?uploaded=true`);
-
     } else {
       setAudioFile(null);
     }
@@ -31,10 +36,8 @@ export default function SongsPage() {
 
   const startUploaded = async () => {
     if (audioFile) {
-        // As mentioned, passing the file is complex.
-        // We'll need a different strategy here.
-        // For now this button will be linked to a disabled state or show an alert.
-        alert("A funcionalidade de upload será reimplementada em breve!");
+      const objectUrl = URL.createObjectURL(audioFile);
+      router.push(`/game?uploadedUrl=${encodeURIComponent(objectUrl)}&fileName=${encodeURIComponent(audioFile.name)}`);
     }
   }
 
@@ -51,6 +54,16 @@ export default function SongsPage() {
       </header>
       <div className="flex-1 min-h-0 overflow-y-auto pb-8">
         <div className="container mx-auto px-4">
+          {error && (
+            <Alert variant="destructive" className="mb-6 bg-red-900/20 border-red-500/50 text-red-300">
+              <Terminal className="h-4 w-4" />
+              <AlertTitle>Erro no Processamento</AlertTitle>
+              <AlertDescription>
+                <p>Não foi possível processar o áudio. Tente outro arquivo.</p>
+                <p className="text-xs mt-2 text-red-400/80">Detalhes: {error}</p>
+              </AlertDescription>
+            </Alert>
+          )}
           <SongSelection
             onStartPreloaded={startPreloaded}
             onFileUpload={onFileUpload}

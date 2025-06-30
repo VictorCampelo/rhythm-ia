@@ -369,7 +369,12 @@ export default function GameCanvas({
         outerGradient.addColorStop(1, "rgba(255, 215, 0, 0)");
         ctx.fillStyle = outerGradient;
         ctx.fill();
-      } else if (isHighQuality && isClickable && opacity > 0.4 && belongsToNextGroup) {
+      } else if (
+        isHighQuality &&
+        isClickable &&
+        opacity > 0.4 &&
+        belongsToNextGroup
+      ) {
         // Indicação sutil para outros pontos clicáveis DO MESMO GRUPO
         ctx.globalAlpha = 0.3 * opacity;
         ctx.beginPath();
@@ -495,7 +500,10 @@ export default function GameCanvas({
           innerRadius
         );
         innerGradient.addColorStop(0, adjustColor(color, { brightness: 200 }));
-        innerGradient.addColorStop(0.5, adjustColor(color, { brightness: 100 }));
+        innerGradient.addColorStop(
+          0.5,
+          adjustColor(color, { brightness: 100 })
+        );
         innerGradient.addColorStop(1, adjustColor(color, { brightness: 30 }));
         ctx.fillStyle = innerGradient;
       } else {
@@ -823,7 +831,7 @@ export default function GameCanvas({
         y,
         currentTime,
         canvas.width,
-        canvas.height,
+        canvas.height
       );
 
       if (result) {
@@ -836,7 +844,7 @@ export default function GameCanvas({
         });
       }
     },
-    [gameState, musicPlayer, isPlaying, showHitEffect],
+    [gameState, musicPlayer, isPlaying, showHitEffect]
   );
 
   const triggerSpaceClick = useCallback(() => {
@@ -852,7 +860,7 @@ export default function GameCanvas({
       const y = event.clientY - rect.top;
       handleCanvasClick(x, y);
     },
-    [handleCanvasClick],
+    [handleCanvasClick]
   );
 
   const handleTouch = useCallback(
@@ -868,7 +876,7 @@ export default function GameCanvas({
         handleCanvasClick(x, y);
       }
     },
-    [handleCanvasClick],
+    [handleCanvasClick]
   );
 
   const gameLoop = useCallback(() => {
@@ -893,7 +901,7 @@ export default function GameCanvas({
       0,
       canvas.width / 2,
       canvas.height / 2,
-      Math.max(canvas.width, canvas.height) / 2,
+      Math.max(canvas.width, canvas.height) / 2
     );
     if (isHighQuality) {
       const pulseIntensity =
@@ -945,11 +953,16 @@ export default function GameCanvas({
         appearTime,
         hitWindow,
         nextGroupId,
-        nextGroupNumber,
+        nextGroupNumber
       );
 
       // Spawn ambient particles for the next group
-      if (isHighQuality && point.isClickable && belongsToNextGroup && Math.random() > 0.95) {
+      if (
+        isHighQuality &&
+        point.isClickable &&
+        belongsToNextGroup &&
+        Math.random() > 0.95
+      ) {
         const x = point.x * ctx.canvas.width;
         const y = point.y * ctx.canvas.height;
         const baseRadius = Math.max(28, Math.min(55, isMobile ? 42 : 45));
@@ -1133,7 +1146,7 @@ export default function GameCanvas({
         canvas.width / 3,
         canvas.width / 2,
         canvas.height / 2,
-        canvas.width / 2,
+        canvas.width / 2
       );
       gradient.addColorStop(0, "rgba(0, 150, 255, 0)");
       gradient.addColorStop(1, `rgba(0, 120, 220, ${alpha})`);

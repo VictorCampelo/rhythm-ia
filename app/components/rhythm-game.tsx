@@ -22,10 +22,11 @@ import { Switch } from "@/components/ui/switch";
 
 interface RhythmGameProps {
   songName: string | null;
-  uploadedFileUrl: string | null; // Placeholder for future implementation
+  uploadedUrl: string | null;
+  fileName: string | null;
 }
 
-export default function RhythmGame({ songName, uploadedFileUrl }: RhythmGameProps) {
+export default function RhythmGame({ songName, uploadedUrl, fileName }: RhythmGameProps) {
   const [state, setState] = useState<
     "loading" | "countdown" | "playing" | "paused" | "finished"
   >("loading");
@@ -46,6 +47,16 @@ export default function RhythmGame({ songName, uploadedFileUrl }: RhythmGameProp
   const fileInput = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
+    // Initialize the audio processor once on mount.
+    // This is crucial to avoid creating multiple AudioContexts, which can crash the browser.
+    audioProc.current = new CoreAudioProcessor();
+    return () => {
+      // Dispose of the audio processor and its AudioContext on unmount.
+      audioProc.current?.dispose();
+    };
+  }, []);
+
+  useEffect(() => {
     const check = () =>
       setIsMobile(window.innerWidth < 768 || "ontouchstart" in window);
     check();
@@ -56,16 +67,13 @@ export default function RhythmGame({ songName, uploadedFileUrl }: RhythmGameProp
   useEffect(() => {
     if (songName) {
       startPreloaded(songName);
-    } else if (uploadedFileUrl) {
-      // Logic for uploaded files will be handled here later
-      // For now, it might show an error or go back
-      router.push('/songs');
+    } else if (uploadedUrl && fileName) {
+      startUploaded(uploadedUrl, fileName);
     } else {
-       // No song specified, redirect to selection
        router.push('/songs');
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [songName, uploadedFileUrl]);
+  }, [songName, uploadedUrl, fileName]);
 
   useEffect(() => {
     if (state === "finished") {
@@ -77,10 +85,55 @@ export default function RhythmGame({ songName, uploadedFileUrl }: RhythmGameProp
     }
   }, [state, score, combo, maxCombo, accuracy, router]);
 
-  const startUploaded = async () => {
-    // This logic will be adapted to use a URL or global state
-    // instead of a local File object.
-    // For now, this is effectively disabled.
+  const startUploaded = async (url: string, name: string) => {
+    setState("loading");
+    setProgress(0);
+    try {
+      setAnalysis(`Analisando ${name}...`);
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      // Fetch the audio from the URL and create a File object
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const file = new File([blob], name, { type: blob.type });
+
+      setProgress(20);
+      setAnalysis(`Detectando batidas...`);
+      await new Promise(resolve => setTimeout(resolve, 300));
+
+      const noteData = await audioProc.current!.processAudio(file, (p: number) => {
+        setProgress(20 + p * 0.4);
+      });
+
+      setProgress(70);
+      setAnalysis(`Preparando jogo...`);
+      await new Promise(resolve => setTimeout(resolve, 300));
+
+      game.current = new GameState(noteData, isMobile);
+      game.current.onScoreUpdate = (s, c, a) => {
+        setScore(s);
+        setCombo(c);
+        setMaxCombo((m) => Math.max(m, c));
+        setAccuracy(a);
+      };
+
+      setProgress(85);
+      setAnalysis(`Carregando áudio...`);
+
+      player.current = new MusicPlayer(url);
+      await player.current.load();
+
+      setProgress(100);
+      setAnalysis(`Pronto!`);
+      await new Promise(resolve => setTimeout(resolve, 200));
+
+      startCountdown();
+
+    } catch(e) {
+        console.error("Error processing uploaded file:", e);
+        const errorMessage = e instanceof Error ? e.message : String(e);
+        router.push(`/songs?error=${encodeURIComponent(errorMessage)}`);
+    }
   };
 
   const startPreloaded = async (name: string) => {
@@ -150,6 +203,7 @@ export default function RhythmGame({ songName, uploadedFileUrl }: RhythmGameProp
   };
 
   const resetGame = () => {
+    player.current?.dispose();
     player.current?.stop();
     game.current?.reset();
     router.push('/songs');
