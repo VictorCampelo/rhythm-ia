@@ -1,11 +1,11 @@
 "use client";
 import SongSelection from "../components/SongSelection";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal } from "lucide-react";
 
-export default function SongsPage() {
+function SongsPageContent() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -16,7 +16,6 @@ export default function SongsPage() {
     const err = searchParams.get('error');
     if (err) {
       setError(err);
-      // Clean the URL
       router.replace('/songs', { scroll: false });
     }
   }, [searchParams, router]);
@@ -40,7 +39,6 @@ export default function SongsPage() {
       router.push(`/game?uploadedUrl=${encodeURIComponent(objectUrl)}&fileName=${encodeURIComponent(audioFile.name)}`);
     }
   }
-
 
   return (
     <div className="h-full flex flex-col">
@@ -70,10 +68,18 @@ export default function SongsPage() {
             onStartUploadedGame={startUploaded}
             fileInputRef={fileInput}
             audioFile={audioFile}
-            isMobile={false} // This should be detected, but for now...
+            isMobile={false}
           />
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SongsPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SongsPageContent />
+    </Suspense>
   );
 }
