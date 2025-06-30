@@ -25,28 +25,10 @@ export default function SongSelection({
 }: SongSelectionProps) {
   return (
     <div className="w-full max-w-7xl mx-auto animate-fade-in-up px-4 sm:px-6">
-      {/* Enhanced Header */}
-      <div className="text-center mb-12">
-        <div className="flex items-center justify-center gap-3 mb-4">
-          <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center animate-pulse">
-            <Music className="w-6 h-6 text-white" />
-          </div>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black bg-gradient-to-r from-white via-purple-200 to-pink-300 bg-clip-text text-transparent">
-            Escolha sua Música
-          </h1>
-          <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-orange-500 rounded-2xl flex items-center justify-center animate-pulse animation-delay-500">
-            <Headphones className="w-6 h-6 text-white" />
-          </div>
-        </div>
-        <p className="text-lg sm:text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
-          Selecione uma faixa pré-carregada ou faça o upload da sua música favorita.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Songs Grid */}
-        <div className="xl:col-span-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="lg:col-span-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             {PRELOADED_SONGS.map((song, index) => (
               <Card
                 key={song.name}
@@ -56,7 +38,7 @@ export default function SongSelection({
               >
                 {/* Background glow effect */}
                 <div className="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-pink-600/5 to-orange-600/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                
+
                 {/* Content */}
                 <div className="relative z-10">
                   <div className="flex items-start justify-between mb-4">
@@ -83,7 +65,7 @@ export default function SongSelection({
                         <span className="text-xs text-gray-500 ml-2">Dificuldade</span>
                       </div>
                     </div>
-                    
+
                     {/* Play button */}
                     <div className="flex items-center gap-2">
                       <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center group-hover:scale-110 group-hover:rotate-12 transition-all duration-300 shadow-lg">
@@ -91,7 +73,7 @@ export default function SongSelection({
                       </div>
                     </div>
                   </div>
-                  
+
                   {/* Bottom section with duration/info */}
                   <div className="flex items-center justify-between pt-4 border-t border-gray-700/50 group-hover:border-purple-500/30 transition-colors">
                     <div className="flex items-center gap-2 text-xs text-gray-500">
@@ -110,8 +92,7 @@ export default function SongSelection({
         </div>
 
         {/* Sidebar */}
-        <div className="xl:col-span-1">
-          <div className="sticky top-24">
+        <div className="lg:col-span-1">
             <GameSidebar
               onFileUpload={onFileUpload}
               onStartUploadedGame={onStartUploadedGame}
@@ -119,7 +100,6 @@ export default function SongSelection({
               audioFile={audioFile}
               isMobile={isMobile}
             />
-          </div>
         </div>
       </div>
     </div>

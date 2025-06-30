@@ -7,7 +7,7 @@ export default function HomePage() {
       title="BeatSync"
       subtitle="Sinta o beat e domine o ritmo"
       buttonText="Jogar Agora"
-      href="/game"
+      href="/songs"
     />
   );
 }
