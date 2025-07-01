@@ -2,10 +2,9 @@ const ZERO_ENERGY = 0;
 const MIN_INDEX = 0;
 const MIN_BAND_SIZE = 1;
 const FREQUENCY_WEIGHT_BASE = 1;
-const FREQUENCY_WEIGHT_MULTIPLIER = 0.5;
-const ENERGY_SMOOTHING_FACTOR = 0.05;
-const MIN_ENERGY_THRESHOLD = 1e-12;
-const SENSITIVITY_BOOST = 2.5;
+const FREQUENCY_WEIGHT_MULTIPLIER = 0.3;
+const ENERGY_SMOOTHING_FACTOR = 0.1;
+const MIN_ENERGY_THRESHOLD = 1e-10;
 
 export const calculateBandEnergy = (
   frame: Float32Array,
@@ -41,7 +40,5 @@ export const calculateBandEnergy = (
     normalizedEnergy * (1 - ENERGY_SMOOTHING_FACTOR) +
     maxSample * maxSample * ENERGY_SMOOTHING_FACTOR;
 
-  const boostedEnergy = smoothedEnergy * SENSITIVITY_BOOST;
-
-  return boostedEnergy < MIN_ENERGY_THRESHOLD ? ZERO_ENERGY : boostedEnergy;
+  return smoothedEnergy < MIN_ENERGY_THRESHOLD ? ZERO_ENERGY : smoothedEnergy;
 };

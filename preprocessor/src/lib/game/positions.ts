@@ -1,55 +1,41 @@
 import { OnsetData } from "../shared/types";
 import { GlobalPositionManager } from "./position-manager";
 
-const ANGLE_DEGREES = 80;
-const MOBILE_MIN_DISTANCE = 0.22;
-const DESKTOP_MIN_DISTANCE = 0.20;
-const MOBILE_RADIUS = 0.38;
-const DESKTOP_RADIUS = 0.35;
-const MAX_ATTEMPTS = 200;
-const PI = Math.PI;
-const PI_TIMES_2 = Math.PI * 2;
-const DEGREES_TO_RADIANS = Math.PI / 180;
-const GRADIENT_STEP = 0.01;
-const OPTIMIZATION_ITERATIONS = 10;
-const LEARNING_RATE_DEFAULT = 0.1;
-const LEARNING_RATE_POSITIONS = 0.15;
-const MAX_ATTEMPTS_HALF = MAX_ATTEMPTS / 2;
-const TIME_MULTIPLIER = 1000;
-const VECTOR_COUNT = 5;
-const ANGLE_RANDOMNESS = PI / 4;
-const DISTANCE_MIN_SCALE = 0.5;
-const DISTANCE_RANDOM_SCALE = 0.1;
-const GROUP_ANGLE_COSINE_THRESHOLD = -0.5; // Corresponds to 120 degrees
-
-const calculateCosine = (degrees: number) => Math.cos(degrees * DEGREES_TO_RADIANS);
-const MIN_COSINE = calculateCosine(ANGLE_DEGREES);
-
-const isValidAngle = (
-  point1: { x: number; y: number },
-  point2: { x: number; y: number },
-  point3: { x: number; y: number }
-) => {
-  const vector1 = {
-    x: point1.x - point2.x,
-    y: point1.y - point2.y
-  };
-
-  const vector2 = {
-    x: point3.x - point2.x,
-    y: point3.y - point2.y
-  };
-
-  const dotProduct = vector1.x * vector2.x + vector1.y * vector2.y;
-  const magnitude1 = Math.hypot(vector1.x, vector1.y);
-  const magnitude2 = Math.hypot(vector2.x, vector2.y);
-
-  if (magnitude1 === 0 || magnitude2 === 0) return false;
-
-  return dotProduct / (magnitude1 * magnitude2) <= MIN_COSINE;
-};
+const MOBILE_MIN_DIST = 0.2;
+const DESKTOP_MIN_DIST = 0.18;
+const MOBILE_RADIUS = 0.35;
+const DESKTOP_RADIUS = 0.32;
+const MAX_TRIES = 250;
+const PI2 = Math.PI * 2;
+const DEG2RAD = Math.PI / 180;
+const ANGLE_MIN_DEGREES = 40;
+const ANGLE_RANDOM = Math.PI / 3.5;
+const DIST_MIN_SCALE = 0.4;
+const DIST_RANDOM_SCALE = 0.1;
+const OPTIMIZE_ITERS = 15;
+const OPTIMIZE_STEP = 0.01;
+const TIME_SCALE = 1000;
+const SEGMENT_INTERSECT_LOOKBACK = 10;
+const ANGLE_COSINE_MIN = Math.cos(ANGLE_MIN_DEGREES * DEG2RAD);
+const GROUP_ANGLE_COSINE_THRESHOLD = -0.4;
+const GROUP_INTERSECTION_CHECK = true;
 
 type Point = { x: number; y: number };
+
+function angleCosine(a: Point, b: Point, c: Point): number {
+  const v1x = a.x - b.x,
+    v1y = a.y - b.y;
+  const v2x = c.x - b.x,
+    v2y = c.y - b.y;
+  const mag1 = Math.hypot(v1x, v1y);
+  const mag2 = Math.hypot(v2x, v2y);
+  if (mag1 === 0 || mag2 === 0) return 1;
+  return (v1x * v2x + v1y * v2y) / (mag1 * mag2);
+}
+
+function isAnglePlayable(a: Point, b: Point, c: Point): boolean {
+  return angleCosine(a, b, c) <= ANGLE_COSINE_MIN;
+}
 
 function getOrientation(p: Point, q: Point, r: Point): number {
   const val = (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);
@@ -66,104 +52,83 @@ function onSegment(p: Point, q: Point, r: Point): boolean {
   );
 }
 
-function doSegmentsIntersect(p1: Point, q1: Point, p2: Point, q2: Point): boolean {
+function segmentsIntersect(
+  p1: Point,
+  q1: Point,
+  p2: Point,
+  q2: Point
+): boolean {
   const o1 = getOrientation(p1, q1, p2);
   const o2 = getOrientation(p1, q1, q2);
   const o3 = getOrientation(p2, q2, p1);
   const o4 = getOrientation(p2, q2, q1);
-
   if (o1 !== o2 && o3 !== o4) return true;
-
   if (o1 === 0 && onSegment(p1, p2, q1)) return true;
   if (o2 === 0 && onSegment(p1, q2, q1)) return true;
   if (o3 === 0 && onSegment(p2, p1, q2)) return true;
   if (o4 === 0 && onSegment(p2, q1, q2)) return true;
-
   return false;
 }
 
-const hasAcceptableGroupAngle = (
-  allPositions: Point[],
-  newPosition: Point
-): boolean => {
-  const n = allPositions.length;
+function groupAngleOk(positions: Point[], next: Point): boolean {
+  const n = positions.length;
   if (n < 2) return true;
+  const start = positions[0];
+  const end = positions[n - 1];
+  const groupVec = { x: end.x - start.x, y: end.y - start.y };
+  const nextVec = { x: next.x - end.x, y: next.y - end.y };
+  const magG = Math.hypot(groupVec.x, groupVec.y);
+  const magN = Math.hypot(nextVec.x, nextVec.y);
+  if (magG === 0 || magN === 0) return true;
+  const dot = groupVec.x * nextVec.x + groupVec.y * nextVec.y;
+  return dot / (magG * magN) > GROUP_ANGLE_COSINE_THRESHOLD;
+}
 
-  const groupStart = allPositions[0];
-  const groupEnd = allPositions[n - 1];
+function optimize(
+  pos: Point,
+  others: Point[],
+  minDist: number,
+  spread: number
+): Point {
+  let p = { ...pos };
+  for (let i = 0; i < OPTIMIZE_ITERS; i++) {
+    let gx = 0,
+      gy = 0;
+    for (const o of others) {
+      const dx = p.x - o.x,
+        dy = p.y - o.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 0 && d < minDist * spread) {
+        const force = (minDist * spread - d) / (minDist * spread);
+        gx += (dx / d) * force;
+        gy += (dy / d) * force;
+      }
+    }
+    p.x += OPTIMIZE_STEP * gx;
+    p.y += OPTIMIZE_STEP * gy;
+  }
+  return p;
+}
 
-  const groupVector = {
-    x: groupEnd.x - groupStart.x,
-    y: groupEnd.y - groupStart.y,
-  };
-  const nextVector = {
-    x: newPosition.x - groupEnd.x,
-    y: newPosition.y - groupEnd.y,
-  };
-
-  const magGroup = Math.hypot(groupVector.x, groupVector.y);
-  const magNext = Math.hypot(nextVector.x, nextVector.y);
-
-  if (magGroup === 0 || magNext === 0) return true;
-
-  const dotProduct =
-    groupVector.x * nextVector.x + groupVector.y * nextVector.y;
-
-  return dotProduct / (magGroup * magNext) > GROUP_ANGLE_COSINE_THRESHOLD;
-};
-
-const generateNextPosition = (
-  positions: { x: number; y: number }[],
+function nextPosition(
+  positions: Point[],
   radius: number,
   rng: () => number
-) => {
-  const prevPosition = positions[positions.length - 1];
-  let angle = rng() * PI_TIMES_2;
-
+): Point {
+  const prev = positions[positions.length - 1];
+  let angle = rng() * PI2;
   if (positions.length > 1) {
     const p1 = positions[positions.length - 2];
-    const p2 = prevPosition;
-    const dx = p2.x - p1.x;
-    const dy = p2.y - p1.y;
-    const lastAngle = Math.atan2(dy, dx);
-    angle = lastAngle + (rng() - 0.5) * ANGLE_RANDOMNESS;
+    const p2 = prev;
+    const lastAngle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+    angle = lastAngle + (rng() - 0.5) * ANGLE_RANDOM * 0.8;
   }
-
-  const distance = radius * (DISTANCE_MIN_SCALE + rng() * DISTANCE_RANDOM_SCALE);
-  const x = prevPosition.x + Math.cos(angle) * distance;
-  const y = prevPosition.y + Math.sin(angle) * distance;
-
-  return { x, y };
-};
-
-const optimizePosition = (
-  position: { x: number; y: number },
-  positions: { x: number; y: number }[],
-  minDistance: number
-) => {
-  let optimizedPosition = { ...position };
-
-  for (let i = 0; i < OPTIMIZATION_ITERATIONS; i++) {
-    let gradientX = 0;
-    let gradientY = 0;
-
-    positions.forEach(p => {
-      const dx = optimizedPosition.x - p.x;
-      const dy = optimizedPosition.y - p.y;
-      const distance = Math.hypot(dx, dy);
-
-      if (distance > 0 && distance < minDistance) {
-        gradientX += dx / distance;
-        gradientY += dy / distance;
-      }
-    });
-
-    optimizedPosition.x += GRADIENT_STEP * gradientX;
-    optimizedPosition.y += GRADIENT_STEP * gradientY;
-  }
-
-  return optimizedPosition;
-};
+  const dist = radius * (DIST_MIN_SCALE + rng() * DIST_RANDOM_SCALE);
+  return {
+    x: prev.x + Math.cos(angle) * dist,
+    y: prev.y + Math.sin(angle) * dist,
+  };
+}
 
 export const generatePositions = (
   group: OnsetData[],
@@ -172,84 +137,71 @@ export const generatePositions = (
   isMobile: boolean,
   rng: () => number
 ) => {
-  const positions: { x: number; y: number }[] = [];
-  const minDistance = isMobile ? MOBILE_MIN_DISTANCE : DESKTOP_MIN_DISTANCE;
+  const positions: Point[] = [];
+  const minDist = isMobile ? MOBILE_MIN_DIST : DESKTOP_MIN_DIST;
   const radius = isMobile ? MOBILE_RADIUS : DESKTOP_RADIUS;
 
   for (let i = 0; i < group.length; i++) {
-    const time = group[i].time * TIME_MULTIPLIER;
-    let position: { x: number; y: number } | null = null;
-    let isValid = false;
-    let attempts = 0;
+    const time = group[i].time * TIME_SCALE;
+    let pos: Point | null = null;
+    let valid = false;
+    let tries = 0;
+    const spread = 1.0 + group[i].strength * 0.2;
 
-    while (!isValid && attempts < MAX_ATTEMPTS) {
-      attempts++;
-
-      if (i > 0) {
-        position = generateNextPosition(positions, radius, rng);
-        position = optimizePosition(position, positions, minDistance);
-        if (!isFinite(position.x) || !isFinite(position.y)) {
-          position = global.find(time, minDistance);
-        }
+    while (!valid && tries < MAX_TRIES) {
+      tries++;
+      if (i === 0) {
+        pos = global.find(time, minDist);
       } else {
-        position = global.find(time, minDistance);
+        pos = nextPosition(positions, radius, rng);
+        pos = optimize(pos, positions, minDist, spread);
+        if (!isFinite(pos.x) || !isFinite(pos.y))
+          pos = global.find(time, minDist);
       }
 
-      isValid = global.valid(position.x, position.y, time, minDistance);
+      valid = global.valid(pos.x, pos.y, time, minDist);
 
-      if (isValid && i > 0) {
-        if (i >= 2) {
-          if (!isValidAngle(positions[i - 2], positions[i - 1], position)) {
-            isValid = false;
-          }
-        }
-        if (isValid && i >= 1) {
-          if (!hasAcceptableGroupAngle(positions, position)) {
-            isValid = false;
-          }
-        }
-        if (isValid) {
-          for (let j = 0; j < i - 2; j++) {
+      if (valid && i > 0) {
+        if (i >= 2 && !isAnglePlayable(positions[i - 2], positions[i - 1], pos))
+          valid = false;
+        if (valid && i >= 1 && !groupAngleOk(positions, pos)) valid = false;
+        if (valid && GROUP_INTERSECTION_CHECK) {
+          for (
+            let j = Math.max(0, i - SEGMENT_INTERSECT_LOOKBACK - 1);
+            j < i - 1;
+            j++
+          ) {
             if (
-              doSegmentsIntersect(
+              segmentsIntersect(
                 positions[j],
                 positions[j + 1],
                 positions[i - 1],
-                position
+                pos
               )
             ) {
-              isValid = false;
+              valid = false;
               break;
             }
           }
         }
       }
 
-      if (attempts > MAX_ATTEMPTS_HALF && !isValid) {
-        position = global.find(time, minDistance);
-        position = optimizePosition(position, positions, minDistance);
-        isValid =
-          i < VECTOR_COUNT ||
-          isValidAngle(positions[i - 2], positions[i - 1], position);
+      if (tries > MAX_TRIES * 0.6 && !valid) {
+        pos = global.find(time, minDist);
+        pos = optimize(pos, positions, minDist, spread);
+        valid =
+          i < 2 || isAnglePlayable(positions[i - 2], positions[i - 1], pos);
       }
     }
 
-    let finalPosition = position;
-    if (!finalPosition || !isValid) {
-      finalPosition = global.find(time, minDistance);
-    }
+    let finalPos = pos;
+    if (!finalPos || !valid) finalPos = global.find(time, minDist);
+    if (!finalPos || !isFinite(finalPos.x) || !isFinite(finalPos.y))
+      finalPos = { x: 0.5, y: 0.5 };
 
-    if (!finalPosition || !isFinite(finalPosition.x) || !isFinite(finalPosition.y)) {
-      console.error(
-        "Could not determine a valid finite position. Defaulting to center."
-      );
-      finalPosition = { x: 0.5, y: 0.5 };
-    }
-
-    positions.push(finalPosition);
-    global.register(finalPosition.x, finalPosition.y, time);
+    positions.push(finalPos);
+    global.register(finalPos.x, finalPos.y, time);
   }
 
   return positions;
 };
-

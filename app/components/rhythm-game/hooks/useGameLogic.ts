@@ -48,6 +48,13 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const countdownTimer = useRef<number | null>(null);
 
   useEffect(() => {
+    // This effect ensures the music player is properly disposed of when the game is over or the user navigates away.
+    return () => {
+      player.current?.dispose();
+    };
+  }, []);
+
+  useEffect(() => {
     // Cleanup function to cancel animation frame when the component unmounts
     return () => {
       if (countdownTimer.current) {

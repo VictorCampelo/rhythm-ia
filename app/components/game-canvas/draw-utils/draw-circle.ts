@@ -286,6 +286,8 @@ export const drawCircle = (
 
   if (opacity <= 0.01) return;
 
+  const baseOpacity = opacity;
+
   // Reduz a opacidade e o brilho de grupos que não são o próximo
   const groupFocusMultiplier =
     belongsToNextGroup || isNextInSequence ? GROUP_FOCUS_MULTIPLIER_ACTIVE : GROUP_FOCUS_MULTIPLIER_INACTIVE;
@@ -556,7 +558,7 @@ export const drawCircle = (
   }
 
   // Números - visíveis para todos os grupos, com hierarquia visual.
-  if (!wasClicked && opacity > 0.1) {
+  if (!wasClicked && baseOpacity > 0.15) {
     const baseFontSize = isMobile ? MOBILE_BASE_FONT_SIZE : DESKTOP_BASE_FONT_SIZE;
     const fontSize = Math.floor(baseFontSize * scale * responsiveScale);
 
