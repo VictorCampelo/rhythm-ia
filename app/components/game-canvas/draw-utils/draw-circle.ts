@@ -100,12 +100,12 @@ const BORDER_BRIGHTNESS_ADJUSTMENT = 120;
 const BORDER_SHADOW_BLUR = 8;
 const BORDER_OPACITY_BASE = 0.7;
 const BORDER_PULSE_MULTIPLIER = 0.3;
-const BORDER_SHADOW_BLUR_NEXT = 35;
+const BORDER_SHADOW_BLUR_NEXT = 40;
 
 // Inner Circle Constants
 const INNER_RADIUS_MULTIPLIER = 0.6;
 const INNER_CIRCLE_OPACITY = 0.9;
-const INNER_GRADIENT_BRIGHTNESS_VALUES = [200, 100, 30];
+const INNER_GRADIENT_BRIGHTNESS_VALUES = [220, 120, 50];
 const INNER_GRADIENT_STOP_POSITIONS = [0, 0.5, 1];
 const INNER_FALLBACK_BRIGHTNESS = 60;
 
@@ -137,7 +137,60 @@ const FOCUS_GROUP_TEXT_OPACITY = 0.7;
 const NON_FOCUS_GROUP_TEXT_OPACITY = 0.4;
 const TEXT_DISC_BACKGROUND_OPACITY = 0.7;
 
+function buildShapePath(
+  ctx: CanvasRenderingContext2D,
+  shape: number,
+  x: number,
+  y: number,
+  radius: number
+) {
+  ctx.beginPath();
+  switch (shape) {
+    default:
+    case 0:
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      break;
+    case 1:
+      drawDiamond(ctx, x, y, radius);
+      break;
+    case 2:
+      drawHexagon(ctx, x, y, radius);
+      break;
+  }
+}
 
+function drawDiamond(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number
+) {
+  ctx.moveTo(x, y - radius);
+  ctx.lineTo(x + radius, y);
+  ctx.lineTo(x, y + radius);
+  ctx.lineTo(x - radius, y);
+  ctx.closePath();
+}
+
+function drawHexagon(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number
+) {
+  const angleStep = Math.PI / 3;
+
+  ctx.moveTo(x + radius, y);
+
+  for (let i = 1; i < 6; i++) {
+    const angle = i * angleStep;
+    const pointX = x + Math.cos(angle) * radius;
+    const pointY = y + Math.sin(angle) * radius;
+    ctx.lineTo(pointX, pointY);
+  }
+
+  ctx.closePath();
+}
 
 /**
  * Draws a single clickable point (a circle) on the canvas.
@@ -182,6 +235,8 @@ export const drawCircle = (
   } = point;
   const { clickTime } = point;
   const belongsToNextGroup = groupId === nextGroupId;
+
+  const shape = point.groupNumber % 3;
 
   const canvas = ctx.canvas;
   const x = point.x * canvas.width;
@@ -249,10 +304,10 @@ export const drawCircle = (
         if (timeSinceBeat < FADE_OUT_HIT_DURATION) {
           hitAnimationProgress = timeSinceBeat / FADE_OUT_HIT_DURATION;
           // Use an ease-out curve for a snappier feel
-          const easedProgress = 1 - Math.pow(1 - hitAnimationProgress, 3);
+          const easedProgress = 1 - Math.pow(1 - hitAnimationProgress, 4);
 
-          opacity = 1 - hitAnimationProgress; // Linear fade out
-          scale = 1 + easedProgress * HIT_SCALE_EXPANSION; // Efeito de expansão com ease-out
+          opacity = 1 - Math.pow(hitAnimationProgress, 2);
+          scale = 1 + easedProgress * HIT_SCALE_EXPANSION;
           approachScale = 1;
         } else {
           opacity = 0;
@@ -446,8 +501,7 @@ export const drawCircle = (
   }
 
   ctx.globalAlpha = opacity;
-  ctx.beginPath();
-  ctx.arc(x, y, hitRadius, 0, Math.PI * 2);
+  buildShapePath(ctx, shape, x, y, hitRadius);
   ctx.fill();
 
   // Efeito de flash no acerto para feedback visual claro
@@ -462,8 +516,7 @@ export const drawCircle = (
     ctx.shadowColor = "#FFFFFF";
     ctx.shadowBlur = 25;
     ctx.globalCompositeOperation = "lighter";
-    ctx.beginPath();
-    ctx.arc(x, y, hitRadius, 0, Math.PI * 2);
+    buildShapePath(ctx, shape, x, y, hitRadius);
     ctx.stroke();
     ctx.restore();
   }
@@ -497,8 +550,7 @@ export const drawCircle = (
 
   // Borda com efeito de brilho
   ctx.globalAlpha = opacity;
-  ctx.beginPath();
-  ctx.arc(x, y, hitRadius, 0, Math.PI * 2);
+  buildShapePath(ctx, shape, x, y, hitRadius);
 
   if (isHighQuality && isNextInSequence && opacity > AURA_OPACITY_THRESHOLD) {
     ctx.strokeStyle = "#FFFFFF";
@@ -509,8 +561,7 @@ export const drawCircle = (
 
     // Borda externa dourada pulsante
     ctx.globalAlpha = opacity * (BORDER_OPACITY_BASE + pulse * BORDER_PULSE_MULTIPLIER);
-    ctx.beginPath();
-    ctx.arc(x, y, hitRadius * NEXT_SEQUENCE_OUTER_RADIUS_MULTIPLIER, 0, Math.PI * 2);
+    buildShapePath(ctx, shape, x, y, hitRadius * NEXT_SEQUENCE_OUTER_RADIUS_MULTIPLIER);
     ctx.strokeStyle = "#FFFFFF";
     ctx.lineWidth = NEXT_SEQUENCE_OUTER_BORDER_WIDTH;
     ctx.stroke();
@@ -550,8 +601,7 @@ export const drawCircle = (
   }
 
   ctx.globalAlpha = opacity * INNER_CIRCLE_OPACITY;
-  ctx.beginPath();
-  ctx.arc(x, y, innerRadius, 0, Math.PI * 2);
+  buildShapePath(ctx, shape, x, y, innerRadius);
   ctx.fill();
 
   // Pequenos detalhes brilhantes (apenas para o grupo focado)

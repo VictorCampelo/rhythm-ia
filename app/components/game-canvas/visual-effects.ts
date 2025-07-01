@@ -34,7 +34,7 @@ export const showHitEffect = (
     y,
     radius: 0,
     maxRadius: shockwaveSize,
-    life: isPerfect ? 30 : 25,
+    life: isPerfect ? 35 : 30,
     color: isPerfect ? "#FFD700" : color,
   });
 
@@ -87,8 +87,8 @@ export const updateVisualEffects = (
   let textWriteIndex = 0;
   for (let i = 0; i < texts.length; i++) {
     const text = texts[i];
-    text.y -= 1.2;
-    text.opacity -= 0.02;
+    text.y -= 1.5;
+    text.opacity -= 0.015;
     text.life--;
     if (text.life > 0) {
       ctx.save();
