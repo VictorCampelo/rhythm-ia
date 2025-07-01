@@ -48,10 +48,11 @@ export const runGameLoop = (
     currentTime,
     appearTime,
     hitWindow,
+    nextGroupId,
     isMobile,
     performanceMode,
     nextEffectId,
-    visualEffectsRef
+    visualEffectsRef,
   );
 
   activePoints.forEach((point) => {

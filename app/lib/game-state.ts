@@ -49,10 +49,10 @@ export class GameState {
       this.OK_WINDOW = 600;
       this.APPEAR_WINDOW = 1200;
     } else {
-      this.PERFECT_WINDOW = 180;
-      this.GOOD_WINDOW = 280;
-      this.OK_WINDOW = 600;
-      this.APPEAR_WINDOW = 1800;
+      this.PERFECT_WINDOW = 400;
+      this.GOOD_WINDOW = 700;
+      this.OK_WINDOW = 900;
+      this.APPEAR_WINDOW = 1200;
     }
 
     if (data.length > 0 && "x" in data[0] && "y" in data[0]) {

@@ -67,7 +67,7 @@ export default function RhythmGame() {
   return (
     <div className="h-full bg-gradient-to-br from-slate-900 to-gray-900 text-white overflow-hidden">
       <MobileLayout {...layoutProps} />
-      <DesktopLayout {...layoutProps} />
+      {/* <DesktopLayout {...layoutProps} /> */}
     </div>
   );
 }
