@@ -3,7 +3,12 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { GameCanvasProps, VisualEffects, MousePosition } from "./types";
 import { runGameLoop } from "./game-loop";
-import { handleClick, handleTouch, handleMouseMove, triggerSpaceClick } from "./event-handlers";
+import {
+  handleClick,
+  handleTouch,
+  handleMouseMove,
+  triggerSpaceClick,
+} from "./event-handlers";
 
 export default function GameCanvas({
   gameState,
