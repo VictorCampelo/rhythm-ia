@@ -19,8 +19,10 @@ const SEGMENT_INTERSECT_LOOKBACK = 10;
 const ANGLE_COSINE_MIN = Math.cos(ANGLE_MIN_DEGREES * DEG2RAD);
 const GROUP_ANGLE_COSINE_THRESHOLD = -0.4;
 const GROUP_INTERSECTION_CHECK = true;
+const TIME_DISTANCE_SCALE = 0.00015;
 
 type Point = { x: number; y: number };
+type ShapeType = "line" | "circle" | "triangle" | "square" | "zigzag" | "spiral";
 
 function angleCosine(a: Point, b: Point, c: Point): number {
   const v1x = a.x - b.x,
@@ -90,7 +92,7 @@ function optimize(
   minDist: number,
   spread: number
 ): Point {
-  let p = { ...pos };
+  const p = { ...pos };
   for (let i = 0; i < OPTIMIZE_ITERS; i++) {
     let gx = 0,
       gy = 0;
@@ -108,6 +110,134 @@ function optimize(
     p.y += OPTIMIZE_STEP * gy;
   }
   return p;
+}
+
+function getShapeForGroup(groupSize: number, rng: () => number): ShapeType {
+  if (groupSize <= 2) return "line";
+  if (groupSize === 3) return "triangle";
+  if (groupSize === 4) return rng() < 0.5 ? "square" : "zigzag";
+
+  const shapes: ShapeType[] = ["circle", "spiral", "zigzag"];
+  return shapes[Math.floor(rng() * shapes.length)];
+}
+
+function generateGeometricPositions(
+  group: OnsetData[],
+  center: Point,
+  radius: number,
+  rng: () => number
+): Point[] {
+  const positions: Point[] = [];
+  const shape = getShapeForGroup(group.length, rng);
+  const baseRadius = radius * 0.6;
+
+  switch (shape) {
+    case "circle":
+      for (let i = 0; i < group.length; i++) {
+        const angle = (i / group.length) * PI2;
+        positions.push({
+          x: center.x + Math.cos(angle) * baseRadius,
+          y: center.y + Math.sin(angle) * baseRadius
+        });
+      }
+      break;
+
+    case "triangle":
+      for (let i = 0; i < group.length; i++) {
+        const angle = (i / group.length) * PI2 + Math.PI/6;
+        const pointRadius = baseRadius * (i === 0 ? 1 : 0.9 + rng() * 0.2);
+        positions.push({
+          x: center.x + Math.cos(angle) * pointRadius,
+          y: center.y + Math.sin(angle) * pointRadius
+        });
+      }
+      break;
+
+    case "square":
+      const halfSide = baseRadius * 0.7;
+      const points = [
+        { x: center.x - halfSide, y: center.y - halfSide },
+        { x: center.x + halfSide, y: center.y - halfSide },
+        { x: center.x + halfSide, y: center.y + halfSide },
+        { x: center.x - halfSide, y: center.y + halfSide }
+      ];
+
+      for (let i = 0; i < group.length; i++) {
+        const idx = i % 4;
+        positions.push(points[idx]);
+      }
+      break;
+
+    case "zigzag":
+      for (let i = 0; i < group.length; i++) {
+        const t = i / (group.length - 1);
+        const x = center.x + baseRadius * (2 * t - 1);
+        const y = center.y + baseRadius * (i % 2 === 0 ? -0.5 : 0.5);
+        positions.push({ x, y });
+      }
+      break;
+
+    case "spiral":
+      for (let i = 0; i < group.length; i++) {
+        const t = i / (group.length - 1);
+        const spiralRadius = baseRadius * t;
+        const angle = t * 4 * Math.PI;
+        positions.push({
+          x: center.x + Math.cos(angle) * spiralRadius,
+          y: center.y + Math.sin(angle) * spiralRadius
+        });
+      }
+      break;
+
+    default:
+      for (let i = 0; i < group.length; i++) {
+        const angle = rng() * PI2;
+        positions.push({
+          x: center.x + Math.cos(angle) * baseRadius,
+          y: center.y + Math.sin(angle) * baseRadius
+        });
+      }
+  }
+
+  return positions;
+}
+
+function adjustPositionsByTime(
+  positions: Point[],
+  group: OnsetData[]
+): Point[] {
+  if (positions.length <= 1 || group.length <= 1) return positions;
+
+  const adjusted: Point[] = [positions[0]];
+  const baseTime = group[0].time;
+
+  for (let i = 1; i < positions.length; i++) {
+    const prev = positions[i - 1];
+    const curr = positions[i];
+    const timeDiff = (group[i].time - baseTime) * TIME_SCALE;
+
+    // Calculate direction vector
+    const dx = curr.x - prev.x;
+    const dy = curr.y - prev.y;
+    const magnitude = Math.hypot(dx, dy);
+
+    if (magnitude === 0) {
+      adjusted.push(curr);
+      continue;
+    }
+
+    // Scale distance based on time difference
+    const scaledDistance = Math.max(0.05, timeDiff * TIME_DISTANCE_SCALE);
+    const nx = dx / magnitude;
+    const ny = dy / magnitude;
+
+    adjusted.push({
+      x: prev.x + nx * scaledDistance,
+      y: prev.y + ny * scaledDistance
+    });
+  }
+
+  return adjusted;
 }
 
 function nextPosition(
@@ -137,28 +267,41 @@ export const generatePositions = (
   isMobile: boolean,
   rng: () => number
 ) => {
-  const positions: Point[] = [];
   const minDist = isMobile ? MOBILE_MIN_DIST : DESKTOP_MIN_DIST;
   const radius = isMobile ? MOBILE_RADIUS : DESKTOP_RADIUS;
 
+  // Find initial anchor point
+  const centerTime = group[0].time * TIME_SCALE;
+  const center = global.find(centerTime, minDist);
+
+  // Generate geometric pattern positions
+  let geometricPositions = generateGeometricPositions(group, center, radius, rng);
+
+  // Adjust distances based on time differences
+  geometricPositions = adjustPositionsByTime(geometricPositions, group);
+
+  // Validate and optimize positions
+  const positions: Point[] = [];
+
   for (let i = 0; i < group.length; i++) {
     const time = group[i].time * TIME_SCALE;
-    let pos: Point | null = null;
+    let pos = geometricPositions[i];
     let valid = false;
     let tries = 0;
     const spread = 1.0 + group[i].strength * 0.2;
 
+    // If initial position is invalid, try to find a better one
     while (!valid && tries < MAX_TRIES) {
       tries++;
-      if (i === 0) {
-        pos = global.find(time, minDist);
-      } else {
-        pos = nextPosition(positions, radius, rng);
-        pos = optimize(pos, positions, minDist, spread);
-        if (!isFinite(pos.x) || !isFinite(pos.y))
+      if (!pos || !isFinite(pos.x) || !isFinite(pos.y)) {
+        if (i === 0) {
           pos = global.find(time, minDist);
+        } else {
+          pos = nextPosition(positions, radius, rng);
+        }
       }
 
+      pos = optimize(pos, positions, minDist, spread);
       valid = global.valid(pos.x, pos.y, time, minDist);
 
       if (valid && i > 0) {
@@ -186,11 +329,12 @@ export const generatePositions = (
         }
       }
 
-      if (tries > MAX_TRIES * 0.6 && !valid) {
-        pos = global.find(time, minDist);
-        pos = optimize(pos, positions, minDist, spread);
-        valid =
-          i < 2 || isAnglePlayable(positions[i - 2], positions[i - 1], pos);
+      if (!valid) {
+        // Slightly modify position and try again
+        pos = {
+          x: pos.x + (rng() - 0.5) * minDist * 0.4,
+          y: pos.y + (rng() - 0.5) * minDist * 0.4
+        };
       }
     }
 

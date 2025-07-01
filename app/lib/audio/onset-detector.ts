@@ -174,13 +174,13 @@ function mergeCloseOnsets(onsets: OnsetData[], minInterval: number): OnsetData[]
 
 // Analisa a música para extrair estatísticas relevantes
 function analyzeAudioStats(audio: Float32Array, sr: number) {
-  let prevFrame = new Float32Array(FRAME_SIZE);
-  let fluxes: number[] = [];
-  let rmsVals: number[] = [];
-  let centroids: number[] = [];
-  let bassVals: number[] = [];
-  let midVals: number[] = [];
-  let trebleVals: number[] = [];
+  const prevFrame = new Float32Array(FRAME_SIZE);
+  const fluxes: number[] = [];
+  const rmsVals: number[] = [];
+  const centroids: number[] = [];
+  const bassVals: number[] = [];
+  const midVals: number[] = [];
+  const trebleVals: number[] = [];
 
   for (let i = 0; i + FRAME_SIZE <= audio.length; i += HOP_SIZE) {
     const frame = audio.subarray(i, i + FRAME_SIZE);
@@ -308,7 +308,7 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
     centroid: number;
   }[] = new Array(FLUX_WINDOW);
   let histLen = 0, histIdx = 0;
-  let prevFrame = new Float32Array(FRAME_SIZE);
+  const prevFrame = new Float32Array(FRAME_SIZE);
   let lastOnsetTime = -1;
 
   for (let i = 0, frameIdx = 0; i + FRAME_SIZE <= audio.length; i += HOP_SIZE, ++frameIdx) {
@@ -385,7 +385,7 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
   if (onsets.length > 1) onsets.sort((a, b) => a.time - b.time);
 
   // Merge otimizado
-  let mergedOnsets = mergeCloseOnsets(onsets, MIN_HUMAN_ONSET_INTERVAL_SEC);
+  const mergedOnsets = mergeCloseOnsets(onsets, MIN_HUMAN_ONSET_INTERVAL_SEC);
 
   // Cálculo de médias e densidade (mantido para compatibilidade)
   let avgStrength = DEFAULT_AVG_STRENGTH, avgFlux = DEFAULT_AVG_FLUX;

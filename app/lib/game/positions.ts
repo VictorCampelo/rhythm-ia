@@ -92,7 +92,7 @@ function optimize(
   minDist: number,
   spread: number
 ): Point {
-  let p = { ...pos };
+  const p = { ...pos };
   for (let i = 0; i < OPTIMIZE_ITERS; i++) {
     let gx = 0,
       gy = 0;

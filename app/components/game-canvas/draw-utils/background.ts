@@ -57,7 +57,7 @@ const initializeStars = (width: number, height: number) => {
 const updateStars = (combo: number) => {
   const speed = STAR_SPEED_BASE + combo * STAR_SPEED_COMBO_MULTIPLIER;
 
-  for (let star of stars) {
+  for (const star of stars) {
     star.z -= speed * 20;
     if (star.z <= 0) {
       star.x = Math.random() * canvasWidth - canvasWidth / 2;
@@ -132,7 +132,7 @@ export const drawBackground = (
   ctx.save();
   ctx.translate(canvas.width / 2, canvas.height / 2);
 
-  for (let star of stars) {
+  for (const star of stars) {
     const x = (star.x / star.z) * canvas.width;
     const y = (star.y / star.z) * canvas.height;
     const size = (1 - star.z / canvas.width) * 2;

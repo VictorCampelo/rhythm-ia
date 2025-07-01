@@ -219,7 +219,7 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
   const sampleStep = 4;
   const maxSamples = 1000;
   const fft = new (FFT as any)(FRAME_SIZE);
-  let prevSpectrum = new Float32Array(FRAME_SIZE / 2);
+  const prevSpectrum = new Float32Array(FRAME_SIZE / 2);
 
   const fluxes: number[] = [];
   const centroids: number[] = [];
@@ -344,7 +344,7 @@ export const detectOnsets = (
     strength: number;
   }[] = new Array(FLUX_WINDOW);
   let histLen = 0, histIdx = 0;
-  let prevSpectrum = new Float32Array(FRAME_SIZE / 2);
+  const prevSpectrum = new Float32Array(FRAME_SIZE / 2);
   let lastOnsetTime = -1;
 
   for (let i = 0; i + FRAME_SIZE <= audio.length; i += HOP_SIZE) {
@@ -415,7 +415,7 @@ export const detectOnsets = (
   onsets.sort((a, b) => a.time - b.time);
   console.log(`[OnsetDetector] Onsets before merge: ${onsets.length}`);
 
-  let mergedOnsets = mergeCloseOnsets(onsets, MIN_HUMAN_ONSET_INTERVAL_SEC);
+  const mergedOnsets = mergeCloseOnsets(onsets, MIN_HUMAN_ONSET_INTERVAL_SEC);
   console.log(`[OnsetDetector] Onsets after merge: ${mergedOnsets.length}`);
 
   const finalOnsets = mergedOnsets.filter(
