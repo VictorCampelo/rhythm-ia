@@ -5,7 +5,7 @@ import { GlobalPositionManager } from "./game/position-manager";
 import { generatePositions } from "./game/positions";
 import { groupColor } from "./game/colors";
 
-const AUDIO_SYNC_OFFSET_MS = 40;
+const AUDIO_SYNC_OFFSET_MS = 0;
 
 export class GameState {
   private points: ClickablePoint[] = [];
@@ -55,19 +55,7 @@ export class GameState {
       this.APPEAR_WINDOW = 1800;
     }
 
-    if (data.length > 0 && "noteType" in data[0]) {
-      this.points = data as ClickablePoint[];
-      const groupsMap = new Map<string, ClickablePoint[]>();
-      this.points.forEach((p) => {
-        if (!groupsMap.has(p.groupId)) {
-          groupsMap.set(p.groupId, []);
-        }
-        groupsMap.get(p.groupId)?.push(p);
-      });
-      this.groups = Array.from(groupsMap.values());
-    } else {
-      this.generatePoints(data as OnsetData[]);
-    }
+    this.generatePoints(data as OnsetData[]);
   }
 
   private generatePoints(onsetData: OnsetData[]) {

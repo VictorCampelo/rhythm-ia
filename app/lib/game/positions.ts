@@ -1,36 +1,24 @@
-/**
- * Geração de posições para notas do jogo de ritmo.
- * Algoritmo projetado para criar padrões divertidos, variados e jogáveis,
- * evitando interseções excessivas e ângulos ruins entre as notas.
- *
- * Estratégias:
- * - Mantém distância mínima entre notas, ajustada para mobile/desktop.
- * - Evita ângulos agudos e trajetórias "travadas" entre três notas consecutivas.
- * - Impede interseção de segmentos (linhas entre notas), tornando o padrão mais limpo.
- * - Otimiza posições para espaçamento e evita sobreposição.
- * - Usa tentativas limitadas e fallback seguro para garantir sempre uma posição válida.
- */
-
 import { OnsetData } from "../shared/types";
 import { GlobalPositionManager } from "./position-manager";
 
-const MOBILE_MIN_DIST = 0.22;
-const DESKTOP_MIN_DIST = 0.2;
-const MOBILE_RADIUS = 0.38;
-const DESKTOP_RADIUS = 0.35;
-const MAX_TRIES = 200;
+const MOBILE_MIN_DIST = 0.2;
+const DESKTOP_MIN_DIST = 0.18;
+const MOBILE_RADIUS = 0.35;
+const DESKTOP_RADIUS = 0.32;
+const MAX_TRIES = 250;
 const PI2 = Math.PI * 2;
 const DEG2RAD = Math.PI / 180;
-const ANGLE_MIN_DEGREES = 80;
-const ANGLE_RANDOM = Math.PI / 3;
-const DIST_MIN_SCALE = 0.55;
-const DIST_RANDOM_SCALE = 0.18;
-const OPTIMIZE_ITERS = 12;
-const OPTIMIZE_STEP = 0.012;
+const ANGLE_MIN_DEGREES = 40;
+const ANGLE_RANDOM = Math.PI / 3.5;
+const DIST_MIN_SCALE = 0.4;
+const DIST_RANDOM_SCALE = 0.1;
+const OPTIMIZE_ITERS = 15;
+const OPTIMIZE_STEP = 0.01;
 const TIME_SCALE = 1000;
-const SEGMENT_INTERSECT_LOOKBACK = 3;
+const SEGMENT_INTERSECT_LOOKBACK = 10;
 const ANGLE_COSINE_MIN = Math.cos(ANGLE_MIN_DEGREES * DEG2RAD);
-const GROUP_ANGLE_COSINE_THRESHOLD = -0.5;
+const GROUP_ANGLE_COSINE_THRESHOLD = -0.4;
+const GROUP_INTERSECTION_CHECK = true;
 
 type Point = { x: number; y: number };
 
@@ -96,7 +84,12 @@ function groupAngleOk(positions: Point[], next: Point): boolean {
   return dot / (magG * magN) > GROUP_ANGLE_COSINE_THRESHOLD;
 }
 
-function optimize(pos: Point, others: Point[], minDist: number): Point {
+function optimize(
+  pos: Point,
+  others: Point[],
+  minDist: number,
+  spread: number
+): Point {
   let p = { ...pos };
   for (let i = 0; i < OPTIMIZE_ITERS; i++) {
     let gx = 0,
@@ -105,9 +98,10 @@ function optimize(pos: Point, others: Point[], minDist: number): Point {
       const dx = p.x - o.x,
         dy = p.y - o.y;
       const d = Math.hypot(dx, dy);
-      if (d > 0 && d < minDist) {
-        gx += dx / d;
-        gy += dy / d;
+      if (d > 0 && d < minDist * spread) {
+        const force = (minDist * spread - d) / (minDist * spread);
+        gx += (dx / d) * force;
+        gy += (dy / d) * force;
       }
     }
     p.x += OPTIMIZE_STEP * gx;
@@ -127,7 +121,7 @@ function nextPosition(
     const p1 = positions[positions.length - 2];
     const p2 = prev;
     const lastAngle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
-    angle = lastAngle + (rng() - 0.5) * ANGLE_RANDOM;
+    angle = lastAngle + (rng() - 0.5) * ANGLE_RANDOM * 0.8;
   }
   const dist = radius * (DIST_MIN_SCALE + rng() * DIST_RANDOM_SCALE);
   return {
@@ -152,6 +146,7 @@ export const generatePositions = (
     let pos: Point | null = null;
     let valid = false;
     let tries = 0;
+    const spread = 1.0 + group[i].strength * 0.2;
 
     while (!valid && tries < MAX_TRIES) {
       tries++;
@@ -159,7 +154,7 @@ export const generatePositions = (
         pos = global.find(time, minDist);
       } else {
         pos = nextPosition(positions, radius, rng);
-        pos = optimize(pos, positions, minDist);
+        pos = optimize(pos, positions, minDist, spread);
         if (!isFinite(pos.x) || !isFinite(pos.y))
           pos = global.find(time, minDist);
       }
@@ -170,10 +165,10 @@ export const generatePositions = (
         if (i >= 2 && !isAnglePlayable(positions[i - 2], positions[i - 1], pos))
           valid = false;
         if (valid && i >= 1 && !groupAngleOk(positions, pos)) valid = false;
-        if (valid) {
+        if (valid && GROUP_INTERSECTION_CHECK) {
           for (
             let j = Math.max(0, i - SEGMENT_INTERSECT_LOOKBACK - 1);
-            j < i - 2;
+            j < i - 1;
             j++
           ) {
             if (
@@ -191,11 +186,11 @@ export const generatePositions = (
         }
       }
 
-      if (tries > MAX_TRIES / 2 && !valid) {
+      if (tries > MAX_TRIES * 0.6 && !valid) {
         pos = global.find(time, minDist);
-        pos = optimize(pos, positions, minDist);
+        pos = optimize(pos, positions, minDist, spread);
         valid =
-          i < 3 || isAnglePlayable(positions[i - 2], positions[i - 1], pos);
+          i < 2 || isAnglePlayable(positions[i - 2], positions[i - 1], pos);
       }
     }
 

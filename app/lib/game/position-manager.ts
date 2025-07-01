@@ -6,22 +6,26 @@
  */
 export class GlobalPositionManager {
   private positions: { x: number; y: number; time: number }[] = [];
-  private readonly TIME_WINDOW = 4000;
+  private readonly TIME_WINDOW = 3500;
   private readonly DEFAULT_POSITION = { x: 0.5, y: 0.5 };
-  private readonly DISTANCE_DECAY = 1.8;
-  private readonly MIN_SPACING = 0.15;
-  private readonly GROUP_SPACING = 0.35;
-  private readonly MAX_POSITIONS_CACHE = 50;
-  private readonly MARGIN_MULTIPLIER = 1.1;
-  private readonly DEFAULT_MAX_TRIES = 200;
+  private readonly DISTANCE_DECAY = 1.5;
+  private readonly MIN_SPACING = 0.12;
+  private readonly GROUP_SPACING = 0.3;
+  private readonly MAX_POSITIONS_CACHE = 60;
+  private readonly MARGIN_MULTIPLIER = 1.0;
+  private readonly DEFAULT_MAX_TRIES = 250;
   private readonly MARGIN_DOUBLE = 2;
   private lastGroupTime = 0;
+  private anchorPoint: { x: number; y: number };
+  private anchorCooldown = 0;
 
   constructor(
     private margin: number,
     private isMobile: boolean,
     private rng: () => number
-  ) {}
+  ) {
+    this.anchorPoint = { ...this.DEFAULT_POSITION };
+  }
 
   /**
    * Registra uma nova posição no histórico.
@@ -97,36 +101,47 @@ export class GlobalPositionManager {
     const width = 1 - this.MARGIN_DOUBLE * this.margin;
     const height = 1 - this.MARGIN_DOUBLE * this.margin;
     let bestPosition = this.DEFAULT_POSITION;
-    let maxSpacing = 0;
+    let maxSpacing = -1;
+
+    // Decide if we should find a new anchor point
+    if (this.anchorCooldown <= 0 || this.rng() < 0.15) {
+      this.anchorPoint = {
+        x: this.margin + this.rng() * width,
+        y: this.margin + this.rng() * height,
+      };
+      this.anchorCooldown = 5 + this.rng() * 10; // Reset cooldown
+    }
+    this.anchorCooldown--;
 
     const lastPosition =
       this.positions.length > 0
         ? this.positions[this.positions.length - 1]
-        : null;
+        : this.anchorPoint;
 
     for (let attempt = 0; attempt < maxTries; attempt++) {
       let position;
-      if (lastPosition && attempt < maxTries * 0.8) {
-        // Gera ao redor do último ponto, mas limita o raio para não ficar longe
-        const angle = this.rng() * Math.PI * 2;
-        // Raio máximo limitado para não gerar posições distantes
-        const maxRadius = Math.min(this.GROUP_SPACING, 0.4);
-        const minRadius = 0.15;
-        const radius = minRadius + this.rng() * (maxRadius - minRadius);
-        position = {
-          x: lastPosition.x + Math.cos(angle) * radius,
-          y: lastPosition.y + Math.sin(angle) * radius,
-        };
-        // Se sair dos limites, ajusta para dentro
-        position.x = Math.max(this.margin, Math.min(1 - this.margin, position.x));
-        position.y = Math.max(this.margin, Math.min(1 - this.margin, position.y));
-      } else {
-        // Gera aleatório dentro da área jogável
-        position = {
-          x: this.margin + this.rng() * width,
-          y: this.margin + this.rng() * height,
-        };
-      }
+      const useAnchor = attempt > maxTries * 0.7 || this.rng() < 0.4;
+      const basePoint = useAnchor ? this.anchorPoint : lastPosition;
+
+      // Gera ao redor do ponto base (última posição ou âncora)
+      const angle = this.rng() * Math.PI * 2;
+      const maxRadius = this.GROUP_SPACING * 1.2;
+      const minRadius = this.MIN_SPACING * 1.2;
+      const radius = minRadius + this.rng() * (maxRadius - minRadius);
+      position = {
+        x: basePoint.x + Math.cos(angle) * radius,
+        y: basePoint.y + Math.sin(angle) * radius,
+      };
+
+      // Clamp to bounds
+      position.x = Math.max(
+        this.margin,
+        Math.min(1 - this.margin, position.x)
+      );
+      position.y = Math.max(
+        this.margin,
+        Math.min(1 - this.margin, position.y)
+      );
 
       if (this.valid(position.x, position.y, time, minDist)) {
         const minSpacing = this.calculateMinSpacing(
@@ -141,12 +156,20 @@ export class GlobalPositionManager {
       }
     }
 
-    if (maxSpacing === 0 && lastPosition) {
-      // Espelha o último ponto, mas garante que não fique fora dos limites
+    if (maxSpacing === -1) {
+      // Fallback: create a position far from the last one
       const mirrored = {
-        x: Math.max(this.margin, Math.min(1 - this.margin, 1 - lastPosition.x)),
-        y: Math.max(this.margin, Math.min(1 - this.margin, 1 - lastPosition.y)),
+        x: 1 - lastPosition.x,
+        y: 1 - lastPosition.y,
       };
+      mirrored.x = Math.max(
+        this.margin,
+        Math.min(1 - this.margin, mirrored.x)
+      );
+      mirrored.y = Math.max(
+        this.margin,
+        Math.min(1 - this.margin, mirrored.y)
+      );
       return mirrored;
     }
 

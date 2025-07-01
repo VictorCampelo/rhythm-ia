@@ -30,7 +30,7 @@ function SongsPageContent() {
   };
 
   const startPreloaded = async (name: string) => {
-    router.push(`/game?song=${encodeURIComponent(name)}`);
+    router.push(`/game?songName=${encodeURIComponent(name)}`);
   };
 
   const startUploaded = async () => {
