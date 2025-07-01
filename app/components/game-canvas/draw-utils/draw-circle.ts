@@ -7,7 +7,7 @@ import { VisualEffects } from "../types";
 const DESATURATION_NON_FOCUS = 0.7;
 const BRIGHTNESS_REDUCTION_NON_FOCUS = -20;
 const FADE_OUT_MISS_DURATION = 800;
-const FADE_OUT_HIT_DURATION = 500;
+const FADE_OUT_HIT_DURATION = 350;
 const MIN_RESPONSIVE_SCALE = 0.7;
 const MAX_RESPONSIVE_SCALE = 1.5;
 const MOBILE_CANVAS_DIVISOR = 400;
@@ -25,7 +25,7 @@ const APPROACH_SCALE_BASE = 2.5;
 const APPROACH_SCALE_REDUCTION = 1.5;
 
 // Hit/Miss Animation Constants
-const HIT_SCALE_EXPANSION = 0.5;
+const HIT_SCALE_EXPANSION = 0.7;
 const MISS_OPACITY_REDUCTION = 0.5;
 const MISS_SCALE_FACTOR = 1.1;
 const FADE_PROGRESS_SCALE_FACTOR = 0.1;
@@ -240,15 +240,19 @@ export const drawCircle = (
 
   // Fase 2: Lógica PÓS-HIT (após o tempo da batida t=0)
   // Esta seção sobrepõe a opacidade/escala da Fase 1 quando necessário.
+  let hitAnimationProgress = -1;
   if (wasClicked) {
     if (clickTime) {
       // HIT - A animação de "sumiço" só começa DEPOIS do tempo da batida.
       if (currentTime >= time) {
         const timeSinceBeat = currentTime - time;
         if (timeSinceBeat < FADE_OUT_HIT_DURATION) {
-          const fadeProgress = timeSinceBeat / FADE_OUT_HIT_DURATION;
-          opacity = 1 - fadeProgress;
-          scale = 1 + fadeProgress * HIT_SCALE_EXPANSION; // Efeito de expansão
+          hitAnimationProgress = timeSinceBeat / FADE_OUT_HIT_DURATION;
+          // Use an ease-out curve for a snappier feel
+          const easedProgress = 1 - Math.pow(1 - hitAnimationProgress, 3);
+
+          opacity = 1 - hitAnimationProgress; // Linear fade out
+          scale = 1 + easedProgress * HIT_SCALE_EXPANSION; // Efeito de expansão com ease-out
           approachScale = 1;
         } else {
           opacity = 0;
@@ -446,6 +450,24 @@ export const drawCircle = (
   ctx.arc(x, y, hitRadius, 0, Math.PI * 2);
   ctx.fill();
 
+  // Efeito de flash no acerto para feedback visual claro
+  if (hitAnimationProgress >= 0 && hitAnimationProgress < 0.6) {
+    const flashProgress = hitAnimationProgress / 0.6;
+    ctx.save();
+    // O flash é mais visível no início e desaparece
+    ctx.globalAlpha = opacity * (1 - flashProgress);
+    ctx.strokeStyle = "#FFFFFF";
+    // A borda começa grossa e brilhante e afina rapidamente
+    ctx.lineWidth = 2 + 8 * (1 - flashProgress);
+    ctx.shadowColor = "#FFFFFF";
+    ctx.shadowBlur = 25;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.beginPath();
+    ctx.arc(x, y, hitRadius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // Reflexo brilhante no topo (só para o grupo focado)
   if (isHighQuality && belongsToNextGroup) {
     const highlightGradient = ctx.createRadialGradient(
@@ -550,7 +572,7 @@ export const drawCircle = (
   }
 
   // Números - visíveis para todos os grupos, com hierarquia visual.
-  if (!wasClicked && baseOpacity > 0.15) {
+  if (baseOpacity > 0.15) {
     const baseFontSize = isMobile ? MOBILE_BASE_FONT_SIZE : DESKTOP_BASE_FONT_SIZE;
     const fontSize = Math.floor(baseFontSize * scale * responsiveScale);
 

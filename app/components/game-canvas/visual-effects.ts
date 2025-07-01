@@ -27,14 +27,14 @@ export const showHitEffect = (
   });
 
   // Enhanced shockwave for better feedback
-  const shockwaveSize = isPerfect ? (isMobile ? 120 : 180) : (isMobile ? 80 : 120);
+  const shockwaveSize = isPerfect ? (isMobile ? 110 : 160) : (isMobile ? 80 : 120);
   shockwaves.push({
     id: nextEffectId.current++,
     x,
     y,
     radius: 0,
     maxRadius: shockwaveSize,
-    life: isPerfect ? 35 : 25,
+    life: isPerfect ? 30 : 25,
     color: isPerfect ? "#FFD700" : color,
   });
 
@@ -45,16 +45,16 @@ export const showHitEffect = (
       x,
       y,
       radius: 0,
-      maxRadius: shockwaveSize * 0.6,
-      life: 20,
+      maxRadius: shockwaveSize * 0.5,
+      life: 15,
       color: "#FFFFFF",
     });
 
     // Flash effect for perfect hits
     visualEffectsRef.current.flash = {
-      life: 8,
-      maxLife: 8,
-      opacity: 0.3,
+      life: 6,
+      maxLife: 6,
+      opacity: 0.2,
       color: "#FFD700",
     };
   }

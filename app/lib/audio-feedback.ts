@@ -2,7 +2,7 @@ class AudioFeedbackManager {
   private context: AudioContext | null = null;
   private gainNode: GainNode | null = null;
   private enabled: boolean = true;
-  private volume: number = 0.2;
+  private volume: number = 0.25;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -33,70 +33,22 @@ class AudioFeedbackManager {
   private createClickSound() {
     if (!this.context || !this.gainNode || !this.enabled) return;
 
-    const kickOsc = this.context.createOscillator();
-    const snareOsc = this.context.createOscillator();
-    const noiseSource = this.context.createBufferSource();
+    const oscillator = this.context.createOscillator();
+    const clickGain = this.context.createGain();
 
-    const kickGain = this.context.createGain();
-    const snareGain = this.context.createGain();
-    const noiseGain = this.context.createGain();
+    oscillator.connect(clickGain);
+    clickGain.connect(this.gainNode);
 
-    const compressor = this.context.createDynamicsCompressor();
-    const filter = this.context.createBiquadFilter();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(300, this.context.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(50, this.context.currentTime + 0.15);
 
-    kickOsc.connect(kickGain);
-    snareOsc.connect(snareGain);
-    noiseSource.connect(noiseGain);
+    clickGain.gain.setValueAtTime(0, this.context.currentTime);
+    clickGain.gain.linearRampToValueAtTime(0.7, this.context.currentTime + 0.01);
+    clickGain.gain.exponentialRampToValueAtTime(0.001, this.context.currentTime + 0.15);
 
-    kickGain.connect(compressor);
-    snareGain.connect(compressor);
-    noiseGain.connect(filter);
-    filter.connect(compressor);
-    compressor.connect(this.gainNode);
-
-    const noiseBuffer = this.context.createBuffer(1, this.context.sampleRate * 0.1, this.context.sampleRate);
-    const noiseData = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < noiseData.length; i++) {
-      noiseData[i] = (Math.random() * 2 - 1) * 0.3;
-    }
-    noiseSource.buffer = noiseBuffer;
-
-    kickOsc.type = 'sine';
-    kickOsc.frequency.setValueAtTime(80, this.context.currentTime);
-    kickOsc.frequency.exponentialRampToValueAtTime(40, this.context.currentTime + 0.05);
-
-    snareOsc.type = 'triangle';
-    snareOsc.frequency.setValueAtTime(200, this.context.currentTime);
-
-    filter.type = 'highpass';
-    filter.frequency.setValueAtTime(2000, this.context.currentTime);
-    filter.Q.setValueAtTime(1, this.context.currentTime);
-
-    compressor.threshold.setValueAtTime(-20, this.context.currentTime);
-    compressor.knee.setValueAtTime(5, this.context.currentTime);
-    compressor.ratio.setValueAtTime(8, this.context.currentTime);
-    compressor.attack.setValueAtTime(0.001, this.context.currentTime);
-    compressor.release.setValueAtTime(0.05, this.context.currentTime);
-
-    kickGain.gain.setValueAtTime(0, this.context.currentTime);
-    kickGain.gain.linearRampToValueAtTime(0.8, this.context.currentTime + 0.001);
-    kickGain.gain.exponentialRampToValueAtTime(0.001, this.context.currentTime + 0.08);
-
-    snareGain.gain.setValueAtTime(0, this.context.currentTime);
-    snareGain.gain.linearRampToValueAtTime(0.3, this.context.currentTime + 0.002);
-    snareGain.gain.exponentialRampToValueAtTime(0.001, this.context.currentTime + 0.06);
-
-    noiseGain.gain.setValueAtTime(0, this.context.currentTime);
-    noiseGain.gain.linearRampToValueAtTime(0.4, this.context.currentTime + 0.001);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, this.context.currentTime + 0.04);
-
-    kickOsc.start(this.context.currentTime);
-    snareOsc.start(this.context.currentTime);
-    noiseSource.start(this.context.currentTime);
-
-    kickOsc.stop(this.context.currentTime + 0.08);
-    snareOsc.stop(this.context.currentTime + 0.06);
-    noiseSource.stop(this.context.currentTime + 0.04);
+    oscillator.start(this.context.currentTime);
+    oscillator.stop(this.context.currentTime + 0.15);
   }
 
   public async playClickSound(accuracy?: string) {

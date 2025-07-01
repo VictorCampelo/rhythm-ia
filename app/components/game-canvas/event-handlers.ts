@@ -5,6 +5,19 @@ import { MousePosition, HitEffectResult, VisualEffects } from "./types";
 import { showHitEffect } from "./visual-effects";
 import { audioFeedback } from "../../lib/audio-feedback";
 
+const getHitColor = (accuracy: string): string => {
+  switch (accuracy.toLowerCase()) {
+    case "perfect":
+      return "#FFD700"; // Gold
+    case "good":
+      return "#39FF14"; // Neon Green
+    case "ok":
+      return "#1E90FF"; // DodgerBlue
+    default:
+      return "#FFFFFF"; // Fallback to white
+  }
+};
+
 export const handleMouseMove = (
   event: MouseEvent,
   canvasRef: MutableRefObject<HTMLCanvasElement | null>,
@@ -48,7 +61,7 @@ export const handleCanvasClick = (
   if (result) {
     const hitEffect: HitEffectResult = {
       accuracy: result.accuracy,
-      color: result.noteType === "perfect" ? "#FFD700" : "blue",
+      color: getHitColor(result.accuracy),
       x,
       y,
       isPerfect: result.accuracy === "perfect",
