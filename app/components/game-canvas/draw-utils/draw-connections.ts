@@ -5,7 +5,7 @@ import { VisualEffects } from "../types";
 
 const PULSE_FREQUENCY = 0.008;
 const PULSE_BASE = 0.5;
-const SHADOW_BLUR = 25;
+const SHADOW_BLUR = 15;
 const MOBILE_LINE_WIDTH_NEXT = 6;
 const DESKTOP_LINE_WIDTH_NEXT = 7;
 const MOBILE_LINE_WIDTH_NORMAL = 3;
@@ -13,12 +13,8 @@ const DESKTOP_LINE_WIDTH_NORMAL = 4;
 const NEXT_GROUP_OPACITY_BASE = 0.8;
 const NEXT_GROUP_OPACITY_PULSE = 0.2;
 const NORMAL_GROUP_OPACITY = 0.4;
-const NORMAL_GROUP_OPACITY_SUFFIX = "66"; // Hex for 40%
+const NORMAL_GROUP_OPACITY_SUFFIX = "66";
 const BRIGHTNESS_ADJUSTMENT = 150;
-const PARTICLE_SPAWN_THRESHOLD = 0.9;
-const PARTICLE_SPEED_BASE = 0.02;
-const PARTICLE_SPEED_RANDOM = 0.02;
-const PARTICLE_COLOR = "#FFFFFF";
 
 const FUSE_SPARK_MIN_RADIUS = 5;
 const FUSE_SPARK_MAX_RADIUS = 12;
@@ -27,8 +23,8 @@ const FUSE_SPARK_COLOR_OUTER = "rgba(255, 220, 150, 0)";
 const UNBURNT_FUSE_OPACITY = 0.35;
 const BURNT_FUSE_OPACITY = 0.7;
 const FUSE_LINE_WIDTH_MULTIPLIER = 0.8;
-const FUSE_CURVE_AMPLITUDE = 0.2;
-const SPARK_ARRIVAL_EFFECT_STRENGTH = 0.8;
+const FUSE_CURVE_AMPLITUDE = 0.15;
+const SPARK_ARRIVAL_EFFECT_STRENGTH = 0.6;
 
 /**
  * Draws connection lines between points belonging to the same group.
@@ -120,16 +116,6 @@ export const drawGroupConnections = (
           }
           fuseProgress = Math.max(0, Math.min(1, fuseProgress));
 
-          const t = fuseProgress;
-          const tInv = 1 - t;
-          const tInv2 = tInv * tInv;
-          const t2 = t * t;
-
-          const fuseHeadX =
-            tInv2 * currentPx.x + 2 * tInv * t * controlX + t2 * nextPx.x;
-          const fuseHeadY =
-            tInv2 * currentPx.y + 2 * tInv * t * controlY + t2 * nextPx.y;
-
           ctx.beginPath();
           ctx.moveTo(currentPx.x, currentPx.y);
           ctx.quadraticCurveTo(controlX, controlY, nextPx.x, nextPx.y);
@@ -141,6 +127,16 @@ export const drawGroupConnections = (
           ctx.stroke();
 
           if (fuseProgress > 0.01) {
+            const t = fuseProgress;
+            const tInv = 1 - t;
+            const tInv2 = tInv * tInv;
+            const t2 = t * t;
+
+            const fuseHeadX =
+              tInv2 * currentPx.x + 2 * tInv * t * controlX + t2 * nextPx.x;
+            const fuseHeadY =
+              tInv2 * currentPx.y + 2 * tInv * t * controlY + t2 * nextPx.y;
+
             const burntControlX = tInv * currentPx.x + t * controlX;
             const burntControlY = tInv * currentPx.y + t * controlY;
 
@@ -148,80 +144,48 @@ export const drawGroupConnections = (
             ctx.moveTo(currentPx.x, currentPx.y);
             ctx.quadraticCurveTo(burntControlX, burntControlY, fuseHeadX, fuseHeadY);
 
-            const burntGradient = ctx.createLinearGradient(
-              currentPx.x,
-              currentPx.y,
-              fuseHeadX,
-              fuseHeadY
-            );
-            burntGradient.addColorStop(
-              0,
-              adjustColor(groupColor, { brightness: -50, desaturation: 0.5 })
-            );
-            burntGradient.addColorStop(
-              1,
-              adjustColor(groupColor, { brightness: 20 })
-            );
-
-            ctx.strokeStyle = burntGradient;
+            // Simplified gradient for better performance
+            ctx.strokeStyle = adjustColor(groupColor, { brightness: 30 });
             ctx.lineWidth = isMobile
               ? MOBILE_LINE_WIDTH_NEXT
               : DESKTOP_LINE_WIDTH_NEXT;
             ctx.globalAlpha = BURNT_FUSE_OPACITY + pulse * 0.2;
             ctx.stroke();
-          }
 
-          if (fuseProgress > 0 && fuseProgress < 1) {
-            let sparkArrivalEffect = 1.0;
-            if (fuseProgress > 0.9) {
-              sparkArrivalEffect =
-                1.0 +
-                ((fuseProgress - 0.9) / 0.1) * SPARK_ARRIVAL_EFFECT_STRENGTH;
-            }
+            // Simplified spark effect
+            if (fuseProgress > 0 && fuseProgress < 1) {
+              let sparkArrivalEffect = 1.0;
+              if (fuseProgress > 0.9) {
+                sparkArrivalEffect =
+                  1.0 +
+                  ((fuseProgress - 0.9) / 0.1) * SPARK_ARRIVAL_EFFECT_STRENGTH;
+              }
 
-            const sparkRadius =
-              (FUSE_SPARK_MIN_RADIUS +
-                (FUSE_SPARK_MAX_RADIUS - FUSE_SPARK_MIN_RADIUS) * pulse) *
-              sparkArrivalEffect;
+              const sparkRadius =
+                (FUSE_SPARK_MIN_RADIUS +
+                  (FUSE_SPARK_MAX_RADIUS - FUSE_SPARK_MIN_RADIUS) * pulse) *
+                sparkArrivalEffect;
 
-            ctx.save();
-            ctx.globalCompositeOperation = "lighter";
+              ctx.save();
+              ctx.globalCompositeOperation = "lighter";
 
-            const sparkGradient = ctx.createRadialGradient(
-              fuseHeadX,
-              fuseHeadY,
-              0,
-              fuseHeadX,
-              fuseHeadY,
-              sparkRadius
-            );
-            sparkGradient.addColorStop(0, FUSE_SPARK_COLOR_INNER);
-            sparkGradient.addColorStop(1, FUSE_SPARK_COLOR_OUTER);
+              // Simplified spark without expensive gradient
+              ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+              ctx.shadowColor = "#FFD700";
+              ctx.shadowBlur = 10;
 
-            ctx.fillStyle = sparkGradient;
-            ctx.shadowColor = "#FFD700";
-            ctx.shadowBlur = SHADOW_BLUR * sparkArrivalEffect;
+              ctx.beginPath();
+              ctx.arc(fuseHeadX, fuseHeadY, sparkRadius * 0.5, 0, Math.PI * 2);
+              ctx.fill();
 
-            ctx.beginPath();
-            ctx.arc(fuseHeadX, fuseHeadY, sparkRadius, 0, Math.PI * 2);
-            ctx.fill();
+              // Outer glow
+              ctx.fillStyle = "rgba(255, 220, 150, 0.4)";
+              ctx.shadowBlur = 0;
+              ctx.beginPath();
+              ctx.arc(fuseHeadX, fuseHeadY, sparkRadius, 0, Math.PI * 2);
+              ctx.fill();
 
-            ctx.restore();
-
-            if (Math.random() > PARTICLE_SPAWN_THRESHOLD) {
-              visualEffectsRef.current.travelingParticles.push({
-                id: nextEffectId.current++,
-                startX: fuseHeadX,
-                startY: fuseHeadY,
-                endX: fuseHeadX + (Math.random() - 0.5) * 20,
-                endY: fuseHeadY + (Math.random() - 0.5) * 20,
-                progress: 0,
-                speed:
-                  PARTICLE_SPEED_BASE * 0.5 +
-                  Math.random() * PARTICLE_SPEED_RANDOM,
-                color: PARTICLE_COLOR,
-                life: 20,
-              });
+              ctx.restore();
             }
           }
         } else {

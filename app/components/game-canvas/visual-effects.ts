@@ -11,90 +11,50 @@ export const showHitEffect = (
   const { accuracy, color, x, y, isPerfect } = result;
   if (!canvas) return;
 
-  // Only show text feedback in performance mode
-  if (performanceMode) {
-    visualEffectsRef.current.texts.push({
-      id: nextEffectId.current++,
-      text: accuracy,
-      x,
-      y,
-      life: 60, // Shorter lifespan
-      opacity: 1,
-      color: isPerfect ? "#FFD700" : color,
-      size: 20,
-    });
-    return;
-  }
-
   const texts = visualEffectsRef.current.texts;
-  const particles = visualEffectsRef.current.particles;
   const shockwaves = visualEffectsRef.current.shockwaves;
-  const ambientParticles = visualEffectsRef.current.ambientParticles;
 
-  // Texto
+  // Text feedback
   texts.push({
     id: nextEffectId.current++,
     text: accuracy,
     x,
     y,
-    life: 100,
+    life: performanceMode ? 45 : 60,
     opacity: 1,
     color: isPerfect ? "#FFD700" : color,
-    size: 20,
+    size: isPerfect ? 24 : 20,
   });
 
-  // Partículas
-  for (let i = 0; i < 10; i++) {
-    const angle = (i / 10) * Math.PI * 2;
-    const vx = Math.cos(angle) * 2;
-    const vy = Math.sin(angle) * 2;
-    particles.push({
-      id: nextEffectId.current++,
-      x,
-      y,
-      vx,
-      vy,
-      life: 100,
-      opacity: 1,
-      color: isPerfect ? "#FFD700" : color,
-      size: 2,
-    });
-  }
-
-  // Shockwave
+  // Enhanced shockwave for better feedback
+  const shockwaveSize = isPerfect ? (isMobile ? 120 : 180) : (isMobile ? 80 : 120);
   shockwaves.push({
     id: nextEffectId.current++,
     x,
     y,
     radius: 0,
-    maxRadius: isMobile ? 100 : 150,
-    life: 30,
+    maxRadius: shockwaveSize,
+    life: isPerfect ? 35 : 25,
     color: isPerfect ? "#FFD700" : color,
   });
 
-  // Ambient Particles
-  for (let i = 0; i < 5; i++) {
-    const angle = (i / 5) * Math.PI * 2;
-    ambientParticles.push({
-      id: nextEffectId.current++,
-      originX: x,
-      originY: y,
-      radius: isMobile ? 50 : 70,
-      angle,
-      speed: 0.02 + Math.random() * 0.02,
-      life: 200,
-      opacity: 0,
-      color: isPerfect ? "#FFD700" : color,
-      size: 2,
-    });
-  }
-
-  // Flash
+  // Perfect hit gets an additional inner shockwave
   if (isPerfect) {
+    shockwaves.push({
+      id: nextEffectId.current++,
+      x,
+      y,
+      radius: 0,
+      maxRadius: shockwaveSize * 0.6,
+      life: 20,
+      color: "#FFFFFF",
+    });
+
+    // Flash effect for perfect hits
     visualEffectsRef.current.flash = {
-      life: 10,
-      maxLife: 10,
-      opacity: 1,
+      life: 8,
+      maxLife: 8,
+      opacity: 0.3,
       color: "#FFD700",
     };
   }
@@ -105,9 +65,9 @@ export const updateVisualEffects = (
   visualEffects: VisualEffects,
   isMobile: boolean
 ) => {
-  const { texts, particles, shockwaves, ambientParticles, travelingParticles, flash } = visualEffects;
+  const { texts, shockwaves, flash } = visualEffects;
 
-  // Flash
+  // Flash effect
   if (flash) {
     flash.life--;
     if (flash.life <= 0) {
@@ -115,29 +75,33 @@ export const updateVisualEffects = (
     } else {
       const flashOpacity = (flash.life / flash.maxLife) * flash.opacity;
       ctx.save();
-      ctx.globalAlpha = flashOpacity;
+      ctx.globalAlpha = flashOpacity * 0.5;
       ctx.fillStyle = flash.color;
+      ctx.globalCompositeOperation = "screen";
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       ctx.restore();
     }
   }
 
-  // Textos
+  // Text feedback
   let textWriteIndex = 0;
   for (let i = 0; i < texts.length; i++) {
     const text = texts[i];
-    text.y -= 0.8;
-    text.opacity -= 0.015;
+    text.y -= 1.2;
+    text.opacity -= 0.02;
     text.life--;
     if (text.life > 0) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, text.opacity);
-      const fontSize = isMobile ? 18 : 22;
-      ctx.font = `bold ${fontSize}px Arial`;
+      const fontSize = isMobile ? 16 : 20;
+      const scaledSize = Math.floor(fontSize * (text.size / 20));
+      ctx.font = `bold ${scaledSize}px Arial, sans-serif`;
       ctx.fillStyle = text.color;
-      ctx.shadowColor = "#000";
-      ctx.shadowBlur = 4;
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 2;
       ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.strokeText(text.text, text.x, text.y);
       ctx.fillText(text.text, text.x, text.y);
       ctx.restore();
       if (textWriteIndex !== i) texts[textWriteIndex] = text;
@@ -146,42 +110,20 @@ export const updateVisualEffects = (
   }
   texts.length = textWriteIndex;
 
-  // Partículas
-  let particleWriteIndex = 0;
-  for (let i = 0; i < particles.length; i++) {
-    const p = particles[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vx *= 0.99; // Atrito
-    p.vy += 0.08; // Gravidade
-    p.opacity -= 0.02;
-    p.life--;
-    if (p.life > 0) {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.opacity);
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      if (particleWriteIndex !== i) particles[particleWriteIndex] = p;
-      particleWriteIndex++;
-    }
-  }
-  particles.length = particleWriteIndex;
-
-  // Shockwaves
+  // Optimized shockwaves
   let shockwaveWriteIndex = 0;
   for (let i = 0; i < shockwaves.length; i++) {
     const s = shockwaves[i];
     s.life--;
-    s.radius += (s.maxRadius - s.radius) * 0.1;
+    s.radius += (s.maxRadius - s.radius) * 0.15;
     if (s.life > 0) {
       ctx.save();
-      const shockOpacity = s.life / 30;
+      const shockOpacity = (s.life / 30) * 0.8;
       ctx.globalAlpha = shockOpacity;
       ctx.strokeStyle = s.color;
-      ctx.lineWidth = 3 * shockOpacity;
+      ctx.lineWidth = Math.max(1, 4 * shockOpacity);
+      ctx.shadowColor = s.color;
+      ctx.shadowBlur = 8;
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
       ctx.stroke();
@@ -192,76 +134,8 @@ export const updateVisualEffects = (
   }
   shockwaves.length = shockwaveWriteIndex;
 
-  // Ambient Particles
-  let ambientParticleWriteIndex = 0;
-  for (let i = 0; i < ambientParticles.length; i++) {
-    const p = ambientParticles[i];
-    p.life--;
-    p.angle += p.speed;
-    if (p.life > 0) {
-      const currentX = p.originX + Math.cos(p.angle) * p.radius;
-      const currentY = p.originY + Math.sin(p.angle) * p.radius;
-
-      // Fade in and out
-      if (p.life > 100) {
-        // Fade in
-        p.opacity = Math.min(0.7, p.opacity + 0.05);
-      } else {
-        // Fade out
-        p.opacity = Math.max(0, p.opacity - 0.01);
-      }
-
-      ctx.save();
-      ctx.globalAlpha = p.opacity;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(currentX, currentY, p.size, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      if (ambientParticleWriteIndex !== i)
-        ambientParticles[ambientParticleWriteIndex] = p;
-      ambientParticleWriteIndex++;
-    }
-  }
-  ambientParticles.length = ambientParticleWriteIndex;
-
-  // Traveling Particles
-  let travelingParticleWriteIndex = 0;
-  for (let i = 0; i < travelingParticles.length; i++) {
-    const p = travelingParticles[i];
-
-    if (p.life !== undefined) {
-      p.life--;
-    }
-
-    p.progress += p.speed;
-
-    const shouldRender = p.life === undefined ? p.progress < 1 : p.life > 0;
-
-    if (shouldRender) {
-      const currentX = p.startX + (p.endX - p.startX) * p.progress;
-      const currentY = p.startY + (p.endY - p.startY) * p.progress;
-
-      ctx.save();
-      let opacity = 1;
-      if (p.life !== undefined) {
-        opacity = Math.max(0, p.life / 20);
-      } else {
-        opacity = Math.sin(p.progress * Math.PI); // Fades in and out for original particles
-      }
-
-      ctx.globalAlpha = opacity;
-      ctx.fillStyle = p.color;
-      ctx.shadowColor = "#FFFFFF";
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.arc(currentX, currentY, isMobile ? 2 : 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      if (travelingParticleWriteIndex !== i)
-        travelingParticles[travelingParticleWriteIndex] = p;
-      travelingParticleWriteIndex++;
-    }
-  }
-  travelingParticles.length = travelingParticleWriteIndex;
+  // Clean up unused arrays to prevent memory leaks
+  visualEffects.particles.length = 0;
+  visualEffects.ambientParticles.length = 0;
+  visualEffects.travelingParticles.length = 0;
 };

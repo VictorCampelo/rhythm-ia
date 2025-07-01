@@ -137,15 +137,7 @@ const FOCUS_GROUP_TEXT_OPACITY = 0.7;
 const NON_FOCUS_GROUP_TEXT_OPACITY = 0.4;
 const TEXT_DISC_BACKGROUND_OPACITY = 0.7;
 
-// Particle Constants
-const PARTICLE_SPAWN_PROBABILITY = 0.95;
-const PARTICLE_BASE_RADIUS_MULTIPLIER = 1.2;
-const PARTICLE_SPEED_BASE = 0.01;
-const PARTICLE_SPEED_RANGE = 0.01;
-const PARTICLE_LIFE_BASE = 60;
-const PARTICLE_LIFE_RANGE = 60;
-const PARTICLE_SIZE_BASE = 1;
-const PARTICLE_SIZE_RANGE = 1.5;
+
 
 /**
  * Draws a single clickable point (a circle) on the canvas.
@@ -602,24 +594,5 @@ export const drawCircle = (
 
   ctx.restore();
 
-  // Spawn ambient particles for the next group
-  if (
-    isHighQuality &&
-    isClickable &&
-    belongsToNextGroup &&
-    Math.random() > PARTICLE_SPAWN_PROBABILITY
-  ) {
-    visualEffectsRef.current.ambientParticles.push({
-      id: nextEffectId.current++,
-      originX: x,
-      originY: y,
-      radius: baseRadius * PARTICLE_BASE_RADIUS_MULTIPLIER,
-      angle: Math.random() * Math.PI * 2,
-      speed: PARTICLE_SPEED_BASE + Math.random() * PARTICLE_SPEED_RANGE,
-      life: PARTICLE_LIFE_BASE + Math.random() * PARTICLE_LIFE_RANGE, // 1-2 seconds
-      opacity: 0,
-      color: color,
-      size: PARTICLE_SIZE_BASE + Math.random() * PARTICLE_SIZE_RANGE,
-    });
-  }
+  // Removed ambient particles for better performance
 };

@@ -3,6 +3,7 @@ import { GameState } from "../../lib/game-state";
 import { MusicPlayer } from "../../lib/music-player";
 import { MousePosition, HitEffectResult, VisualEffects } from "./types";
 import { showHitEffect } from "./visual-effects";
+import { audioFeedback } from "../../lib/audio-feedback";
 
 export const handleMouseMove = (
   event: MouseEvent,
@@ -61,6 +62,9 @@ export const handleCanvasClick = (
       performanceMode,
       canvas
     );
+
+    // Play audio feedback
+    audioFeedback.playClickSound(result.accuracy);
   }
 };
 

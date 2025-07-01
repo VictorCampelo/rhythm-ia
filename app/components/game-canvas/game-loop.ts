@@ -3,7 +3,7 @@ import { GameState } from "../../lib/game-state";
 import { MusicPlayer } from "../../lib/music-player";
 import { VisualEffects } from "./types";
 import { drawCircle, drawGroupConnections } from "./draw-utils";
-import { drawBackground, drawFeverEffect } from "./background";
+import { drawBackground, drawFeverEffect } from "./draw-utils/background";
 import { updateVisualEffects } from "./visual-effects";
 
 export const runGameLoop = (
