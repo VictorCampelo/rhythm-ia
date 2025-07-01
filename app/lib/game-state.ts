@@ -55,7 +55,32 @@ export class GameState {
       this.APPEAR_WINDOW = 1800;
     }
 
-    this.generatePoints(data as OnsetData[]);
+    if (data.length > 0 && "x" in data[0] && "y" in data[0]) {
+      this.points = data as ClickablePoint[];
+
+      const groupsMap: Map<string, ClickablePoint[]> = new Map();
+      for (const point of this.points) {
+        if (!point.groupId) continue;
+        if (!groupsMap.has(point.groupId)) {
+          groupsMap.set(point.groupId, []);
+        }
+        groupsMap.get(point.groupId)!.push(point);
+      }
+
+      this.groups = Array.from(groupsMap.values()).map((group) =>
+        group.sort((a, b) => a.number - b.number)
+      );
+
+      this.groups.sort((groupA, groupB) => {
+        const timeA = groupA[0]?.time ?? Infinity;
+        const timeB = groupB[0]?.time ?? Infinity;
+        return timeA - timeB;
+      });
+
+      this.points.sort((a, b) => a.time - b.time);
+    } else {
+      this.generatePoints(data as OnsetData[]);
+    }
   }
 
   private generatePoints(onsetData: OnsetData[]) {

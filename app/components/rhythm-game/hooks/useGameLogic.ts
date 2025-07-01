@@ -196,9 +196,16 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     try {
       setAnalysis(`Loading ${name}...`);
       const res = await fetch(`/musics/${name}.json`);
+      if (!res.ok) {
+        throw new Error(`Failed to load song data: ${res.status} ${res.statusText}`);
+      }
       const data = await res.json();
       setProgress(50);
       const noteData = isMobile ? data.mobile : data.desktop;
+
+      if (!noteData || !Array.isArray(noteData) || noteData.length === 0) {
+        throw new Error(`No valid note data found for ${isMobile ? 'mobile' : 'desktop'} in ${name}.json`);
+      }
 
       // Clear session data for preloaded songs
       gameSession.file = null;
@@ -215,8 +222,10 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       await player.current.load();
       setProgress(100);
       startCountdown();
-    } catch {
-      router.push("/songs");
+    } catch (e) {
+      console.error("Error processing preloaded file:", e);
+      const errorMessage = e instanceof Error ? e.message : String(e);
+      router.push(`/songs?error=${encodeURIComponent(errorMessage)}`);
     }
   };
 

@@ -68,7 +68,7 @@ async function processMusicFile(filePath: string, isMobile: boolean): Promise<Cl
         console.log("Generating game states...")
         const gameState = new GameState(onsets, isMobile)
 
-        const points = gameState.getPoints()
+        const points = gameState.getPoints();
 
         console.log(`Successfully processed ${fileName}`);
         return points;
