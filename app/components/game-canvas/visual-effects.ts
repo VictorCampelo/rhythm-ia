@@ -229,13 +229,27 @@ export const updateVisualEffects = (
   let travelingParticleWriteIndex = 0;
   for (let i = 0; i < travelingParticles.length; i++) {
     const p = travelingParticles[i];
+
+    if (p.life !== undefined) {
+      p.life--;
+    }
+
     p.progress += p.speed;
-    if (p.progress < 1) {
+
+    const shouldRender = p.life === undefined ? p.progress < 1 : p.life > 0;
+
+    if (shouldRender) {
       const currentX = p.startX + (p.endX - p.startX) * p.progress;
       const currentY = p.startY + (p.endY - p.startY) * p.progress;
 
       ctx.save();
-      const opacity = Math.sin(p.progress * Math.PI); // Fades in and out
+      let opacity = 1;
+      if (p.life !== undefined) {
+        opacity = Math.max(0, p.life / 20);
+      } else {
+        opacity = Math.sin(p.progress * Math.PI); // Fades in and out for original particles
+      }
+
       ctx.globalAlpha = opacity;
       ctx.fillStyle = p.color;
       ctx.shadowColor = "#FFFFFF";

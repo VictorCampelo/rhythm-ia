@@ -53,6 +53,7 @@ export interface TravelingParticle {
   progress: number;
   speed: number;
   color: string;
+  life?: number;
 }
 
 export interface FlashEffect {

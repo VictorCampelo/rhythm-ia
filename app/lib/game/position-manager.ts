@@ -18,6 +18,7 @@ export class GlobalPositionManager {
   private lastGroupTime = 0;
   private anchorPoint: { x: number; y: number };
   private anchorCooldown = 0;
+  private lastGroupShape: string | null = null;
 
   constructor(
     private margin: number,
@@ -37,6 +38,21 @@ export class GlobalPositionManager {
     if (this.positions.length > this.MAX_POSITIONS_CACHE) {
       this.positions = this.positions.slice(-this.MAX_POSITIONS_CACHE);
     }
+  }
+
+  /**
+   * Define o tipo de forma para o último grupo.
+   * Usado para permitir continuidade entre grupos sequenciais.
+   */
+  setLastGroupShape(shape: string): void {
+    this.lastGroupShape = shape;
+  }
+
+  /**
+   * Retorna o tipo de forma do último grupo.
+   */
+  getLastGroupShape(): string | null {
+    return this.lastGroupShape;
   }
 
   /**

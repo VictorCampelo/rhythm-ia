@@ -1,9 +1,9 @@
 import { OnsetData } from "../shared/types";
 
-const MIN_MOBILE_GROUP_SIZE = 1;
-const MAX_MOBILE_GROUP_SIZE = 5;
-const MIN_DESKTOP_GROUP_SIZE = 1;
-const MAX_DESKTOP_GROUP_SIZE = 5;
+const MIN_MOBILE_GROUP_SIZE = 2;
+const MAX_MOBILE_GROUP_SIZE = 6;
+const MIN_DESKTOP_GROUP_SIZE = 2;
+const MAX_DESKTOP_GROUP_SIZE = 7;
 const TIME_WEIGHT = 0.7;
 const STRENGTH_WEIGHT = 0.3;
 const PATTERN_WEIGHT = 0.1;
@@ -15,6 +15,13 @@ const MIN_STREAM_SIZE = 3;
 const STRENGTH_THRESHOLD = 0.35;
 const ADAPTIVE_GAP_MULTIPLIER = 1.3;
 const GROUP_MERGE_THRESHOLD = 1.5;
+const GEOMETRIC_SHAPES = ["triangle", "square", "pentagon"];
+const OPTIMAL_SHAPE_SIZES = {
+  triangle: 3,
+  square: 4,
+  pentagon: 5,
+  hexagon: 6
+};
 
 const getMinMax = (isMobile: boolean) => ({
   min: isMobile ? MIN_MOBILE_GROUP_SIZE : MIN_DESKTOP_GROUP_SIZE,
@@ -74,6 +81,97 @@ function detectStreams(onsets: OnsetData[]): OnsetData[] {
     i = j;
   }
   return result;
+}
+
+// Ajusta tamanhos de grupos para formar padrões geométricos ideais
+function optimizeForGeometricShapes(groups: OnsetData[][], maxSize: number): OnsetData[][] {
+  const optimized: OnsetData[][] = [];
+
+  for (let i = 0; i < groups.length; i++) {
+    const currentGroup = groups[i];
+
+    // Skip empty groups
+    if (currentGroup.length === 0) continue;
+
+    // If group is already an optimal shape size, keep it
+    if (Object.values(OPTIMAL_SHAPE_SIZES).includes(currentGroup.length)) {
+      optimized.push(currentGroup);
+      continue;
+    }
+
+    // For larger groups, find the closest optimal shape size
+    if (currentGroup.length > Math.max(...Object.values(OPTIMAL_SHAPE_SIZES))) {
+      let remaining = [...currentGroup];
+
+      // Create optimal shape groups
+      while (remaining.length >= 3) {
+        let optimalSize: number;
+
+        if (remaining.length >= 6) {
+          optimalSize = 6;  // hexagon
+        } else if (remaining.length >= 5) {
+          optimalSize = 5;  // pentagon
+        } else if (remaining.length >= 4) {
+          optimalSize = 4;  // square
+        } else {
+          optimalSize = 3;  // triangle
+        }
+
+        optimized.push(remaining.slice(0, optimalSize));
+        remaining = remaining.slice(optimalSize);
+      }
+
+      // Add any remaining notes to the last group if possible
+      if (remaining.length > 0) {
+        if (optimized.length > 0 &&
+            optimized[optimized.length - 1].length + remaining.length <= maxSize) {
+          optimized[optimized.length - 1].push(...remaining);
+        } else {
+          optimized.push(remaining);
+        }
+      }
+    } else {
+      // For smaller groups, try to adjust to closest optimal shape
+      const optimalSizes = Object.values(OPTIMAL_SHAPE_SIZES).filter(size => size <= maxSize);
+      const closest = optimalSizes.reduce((prev, curr) =>
+        Math.abs(curr - currentGroup.length) < Math.abs(prev - currentGroup.length) ? curr : prev
+      );
+
+      // If we need more notes and there's another group coming up
+      if (closest > currentGroup.length && i + 1 < groups.length) {
+        const needed = closest - currentGroup.length;
+        const nextGroup = groups[i + 1];
+
+        if (nextGroup.length > needed) {
+          // Take notes from next group
+          const newGroup = [...currentGroup, ...nextGroup.slice(0, needed)];
+          const remainingNext = nextGroup.slice(needed);
+
+          optimized.push(newGroup);
+
+          // Replace next group with remaining notes
+          groups[i + 1] = remainingNext;
+        } else {
+          // Not enough notes in next group, just keep current as is
+          optimized.push(currentGroup);
+        }
+      } else if (closest < currentGroup.length && closest >= 3) {
+        // If we need to reduce size, split into optimal shapes
+        optimized.push(currentGroup.slice(0, closest));
+
+        const remaining = currentGroup.slice(closest);
+        if (remaining.length > 0) {
+          // Add remaining notes back to be processed
+          groups.splice(i + 1, 0, remaining);
+        }
+      } else {
+        // Keep as is if close enough or if we can't fix it
+        optimized.push(currentGroup);
+      }
+    }
+  }
+
+  return optimized;
 }
 
 // Balanceia grupos para respeitar min/max, fundindo ou dividindo conforme necessário
@@ -188,6 +286,9 @@ export const createGroups = (
     initialGroups.push(currentGroup);
   }
 
-  // 4. Balanceia grupos finais para garantir min/max e evitar grupos pequenos
-  return balanceGroups(initialGroups, MIN_GROUP_SIZE, MAX_GROUP_SIZE);
+  // 4. Balanceia grupos para evitar grupos muito pequenos
+  const balancedGroups = balanceGroups(initialGroups, MIN_GROUP_SIZE, MAX_GROUP_SIZE);
+
+  // 5. Otimiza para formar padrões geométricos
+  return optimizeForGeometricShapes(balancedGroups, MAX_GROUP_SIZE);
 };
