@@ -1,44 +1,51 @@
 import type { OnsetData } from "../shared/types";
+import { detectOnsets } from "./onset-detector-new";
 
 export type { FrequencyAnalysis, NoteType, OnsetData } from "../shared/types";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default class CoreAudioProcessor {
+  private audioContext: AudioContext | null = null;
+
   constructor() {
-    // No-op
+    if (typeof window !== 'undefined') {
+      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    }
   }
 
   async processAudio(
     file: File,
     onProgress?: (p: number) => void
   ): Promise<OnsetData[]> {
-    onProgress?.(10);
-    const formData = new FormData();
-    formData.append("file", file);
-
-    onProgress?.(30);
-
-    const response = await fetch("/api/process-audio", {
-      method: "POST",
-      body: formData,
-    });
-
-    onProgress?.(80);
-    await sleep(2000);
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.details || "Failed to process audio");
+    if (!this.audioContext) {
+      throw new Error("AudioContext not available");
     }
 
-    const onsets = await response.json();
+    onProgress?.(10);
+
+    const arrayBuffer = await file.arrayBuffer();
+    onProgress?.(30);
+
+    const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
+    onProgress?.(50);
+
+    const audioData = audioBuffer.getChannelData(0);
+    const sampleRate = audioBuffer.sampleRate;
+    onProgress?.(70);
+
+    const onsets = detectOnsets(audioData, sampleRate);
     onProgress?.(95);
-    await sleep(1000);
+
+    await sleep(500);
     onProgress?.(100);
+
     return onsets;
   }
+
   dispose() {
-    // No-op
+    if (this.audioContext && this.audioContext.state !== 'closed') {
+      this.audioContext.close();
+    }
   }
 }
