@@ -104,8 +104,8 @@ export const updateVisualEffects = (
       ctx.lineWidth = 1.5;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.strokeText(text.text, text.x, text.y);
-      ctx.fillText(text.text, text.x, text.y);
+      ctx.strokeText(text.text, text.x | 0, text.y | 0);
+      ctx.fillText(text.text, text.x | 0, text.y | 0);
       ctx.restore();
 
       if (textWriteIndex !== i) texts[textWriteIndex] = text;
@@ -129,7 +129,7 @@ export const updateVisualEffects = (
       ctx.shadowColor = s.color;
       ctx.shadowBlur = 6;
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+      ctx.arc(s.x | 0, s.y | 0, s.radius | 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 

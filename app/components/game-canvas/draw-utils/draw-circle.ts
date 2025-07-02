@@ -4,12 +4,15 @@ import { adjustColor } from "../color-utils";
 import { VisualEffects } from "../types";
 
 // Visual Constants
-const DESATURATION_NON_FOCUS = 0.4;
-const BRIGHTNESS_REDUCTION_NON_FOCUS = -15;
+const DESATURATION_NON_FOCUS = 0.2;
+const BRIGHTNESS_REDUCTION_NON_FOCUS = -10;
+
 const FADE_OUT_MISS_DURATION = 800;
 const FADE_OUT_HIT_DURATION = 350;
+
 const MIN_RESPONSIVE_SCALE = 0.7;
 const MAX_RESPONSIVE_SCALE = 1.5;
+
 const MOBILE_CANVAS_DIVISOR = 400;
 const DESKTOP_CANVAS_DIVISOR = 800;
 
@@ -17,96 +20,65 @@ const DESKTOP_CANVAS_DIVISOR = 800;
 const MOBILE_MIN_OPACITY = 0.4;
 const MOBILE_SCALE_BASE = 0.6;
 const MOBILE_SCALE_MULTIPLIER = 0.4;
+
 const DESKTOP_MIN_OPACITY = 0.3;
 const DESKTOP_OPACITY_MULTIPLIER = 0.7;
 const DESKTOP_SCALE_BASE = 0.3;
 const DESKTOP_SCALE_MULTIPLIER = 0.7;
-const APPROACH_SCALE_BASE = 2.5;
-const APPROACH_SCALE_REDUCTION = 1.5;
+
+const APPROACH_SCALE_BASE = 1.5;
+const APPROACH_SCALE_REDUCTION = 1.1;
 
 // Hit/Miss Animation Constants
-const HIT_SCALE_EXPANSION = 0.5;
-const MISS_OPACITY_REDUCTION = 0.3;
-const MISS_SCALE_FACTOR = 1.05;
-const FADE_PROGRESS_SCALE_FACTOR = 0.05;
+const HIT_SCALE_EXPANSION = 0.9;
+const MISS_OPACITY_REDUCTION = 0.2;
+const MISS_SCALE_FACTOR = 1.01;
+const FADE_PROGRESS_SCALE_FACTOR = 0.01;
 
 // Group Focus Constants
-const GROUP_FOCUS_MULTIPLIER_ACTIVE = 1.0;
-const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.7;
+const GROUP_FOCUS_MULTIPLIER_ACTIVE = 1;
+const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.4;
 
 // Pulse Constants
-const PULSE_FREQUENCY = 0.008;
-const PULSE_SCALE_MULTIPLIER = 0.12;
-const SLOW_PULSE_FREQUENCY = 0.005;
-const SLOW_PULSE_SCALE_BASE = 1.8;
-const SLOW_PULSE_SCALE_MULTIPLIER = 0.4;
-const UPCOMING_GROUP_PULSE_FREQUENCY = 0.012;
+const PULSE_FREQUENCY = 0.01;
+const PULSE_SCALE_MULTIPLIER = 0.4;
 
 // Radius Constants
 const MIN_BASE_RADIUS = 28;
 const MAX_BASE_RADIUS = 55;
 const MOBILE_BASE_RADIUS = 42;
-const DESKTOP_BASE_RADIUS = 45;
-
-// Marker Constants
-const MARKER_Y_OFFSET_BASE = 25;
-const MARKER_Y_OFFSET_PULSE = 10;
-const MOBILE_MARKER_SIZE = 14;
-const DESKTOP_MARKER_SIZE = 18;
-const MARKER_BASE_OPACITY = 0.6;
-const MARKER_PULSE_OPACITY = 0.4;
-
-// Aura Constants
-const AURA_RADIUS_MULTIPLIER = 1.8;
-const AURA_BASE_OPACITY = 0.4;
-const AURA_PULSE_OPACITY = 0.3;
-const INNER_AURA_RADIUS_MULTIPLIER = 1.7;
-const OUTER_AURA_RADIUS_MULTIPLIER = 3;
-const AURA_OPACITY_THRESHOLD = 0.6;
-const CLICKABLE_AURA_RADIUS_MULTIPLIER = 1.6;
-const CLICKABLE_AURA_OPACITY = 0.3;
-const CLICKABLE_AURA_LINE_WIDTH = 2;
+const DESKTOP_BASE_RADIUS = 55;
 
 // Approach Circle Constants
-const APPROACH_CIRCLE_TIME_THRESHOLD = 0.6;
-const APPROACH_CIRCLE_SCALE_THRESHOLD = 1.1;
-const APPROACH_CIRCLE_NEXT_OPACITY = 0.7;
+const APPROACH_CIRCLE_TIME_THRESHOLD = 0.9;
+const APPROACH_CIRCLE_SCALE_THRESHOLD = 1.9;
+const APPROACH_CIRCLE_NEXT_OPACITY = 0.2;
 const APPROACH_CIRCLE_NORMAL_OPACITY = 0.5;
 const MOBILE_APPROACH_LINE_WIDTH = 3;
 const DESKTOP_APPROACH_LINE_WIDTH = 4;
 const MOBILE_NORMAL_LINE_WIDTH = 2;
-const DESKTOP_NORMAL_LINE_WIDTH = 3;
+const DESKTOP_NORMAL_LINE_WIDTH = 1;
 const APPROACH_SHADOW_BLUR = 10;
 
 // Gradient Constants
-const GRADIENT_OFFSET_MULTIPLIER = 0.3;
-const GRADIENT_RADIUS_MULTIPLIER = 1.1;
-const GRADIENT_BRIGHTNESS_VALUES = [120, 60, -60];
+const GRADIENT_OFFSET_MULTIPLIER = 0.5;
+const GRADIENT_RADIUS_MULTIPLIER = 1.3;
+const GRADIENT_BRIGHTNESS_VALUES = [120, -10, -90];
 const GRADIENT_STOP_POSITIONS = [0, 0.3, 0.7, 1];
 
-// Highlight Constants
-const HIGHLIGHT_OFFSET_MULTIPLIER = 0.3;
-const HIGHLIGHT_RADIUS_MULTIPLIER = 0.6;
-const HIGHLIGHT_OPACITY = 0.7;
-const HIGHLIGHT_POSITION_OFFSET = 0.2;
-const HIGHLIGHT_SIZE_MULTIPLIER = 0.4;
-
 // Border Constants
-const NEXT_SEQUENCE_BORDER_WIDTH = 6;
-const NEXT_SEQUENCE_OUTER_BORDER_WIDTH = 3;
-const NEXT_SEQUENCE_OUTER_RADIUS_MULTIPLIER = 1.15;
-const NORMAL_BORDER_WIDTH = 2;
+const NEXT_SEQUENCE_BORDER_WIDTH = 3;
+const NORMAL_BORDER_WIDTH = 4;
 const BORDER_BRIGHTNESS_ADJUSTMENT = 100;
 const BORDER_SHADOW_BLUR = 6;
-const BORDER_OPACITY_BASE = 0.8;
+const BORDER_OPACITY_BASE = 0.9;
 const BORDER_PULSE_MULTIPLIER = 0.2;
-const BORDER_SHADOW_BLUR_NEXT = 40;
 
 // Inner Circle Constants
-const INNER_RADIUS_MULTIPLIER = 0.65;
+const INNER_RADIUS_MULTIPLIER = 0.5;
 const INNER_CIRCLE_OPACITY = 0.9;
-const INNER_GRADIENT_BRIGHTNESS_VALUES = [180, 100, 40];
-const INNER_GRADIENT_STOP_POSITIONS = [0, 0.5, 1];
+const INNER_GRADIENT_BRIGHTNESS_VALUES = [180, 20, 40];
+const INNER_GRADIENT_STOP_POSITIONS = [0, 0.5, 0.9];
 const INNER_FALLBACK_BRIGHTNESS = 50;
 
 // Sparkle Constants
@@ -244,8 +216,8 @@ export const drawCircle = (
   const belongsToNextGroup = groupId === nextGroupId;
   const shape = groupNumber % 3;
   const canvas = ctx.canvas;
-  const x = point.x * canvas.width;
-  const y = point.y * canvas.height;
+  const x = (point.x * canvas.width) | 0;
+  const y = (point.y * canvas.height) | 0;
 
   if (!isFinite(x) || !isFinite(y)) return;
 
@@ -358,8 +330,9 @@ export const drawCircle = (
       (isMobile ? MOBILE_BASE_RADIUS : DESKTOP_BASE_RADIUS) * responsiveScale
     )
   );
-  const hitRadius = baseRadius * scale;
-  const approachRadius = hitRadius * approachScale;
+  const hitRadius = (baseRadius * scale) | 0;
+  if (hitRadius <= 0) return;
+  const approachRadius = (hitRadius * approachScale) | 0;
 
   ctx.save();
 

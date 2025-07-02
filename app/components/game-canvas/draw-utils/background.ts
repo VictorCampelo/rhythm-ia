@@ -133,14 +133,14 @@ export const drawBackground = (
   ctx.translate(canvas.width / 2, canvas.height / 2);
 
   for (const star of stars) {
-    const x = (star.x / star.z) * canvas.width;
-    const y = (star.y / star.z) * canvas.height;
-    const size = (1 - star.z / canvas.width) * 2;
+    const x = ((star.x / star.z) * canvas.width) | 0;
+    const y = ((star.y / star.z) * canvas.height) | 0;
+    const size = Math.max(1, ((1 - star.z / canvas.width) * 2) | 0);
 
-    if (Math.abs(x) < canvas.width / 2 && Math.abs(y) < canvas.height / 2 && size > 0) {
+    if (Math.abs(x) < canvas.width / 2 && Math.abs(y) < canvas.height / 2) {
       ctx.globalAlpha = star.alpha * (1 - star.z / canvas.width);
       ctx.fillStyle = "#E0D0FF";
-      ctx.fillRect(x - size / 2, y - size / 2, size, size);
+      ctx.fillRect((x - size / 2) | 0, (y - size / 2) | 0, size, size);
     }
   }
 
