@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Badge } from '../ui/badge'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
-import { GameResult } from '../../lib/types/auth'
+import { GameResult } from '../../../lib/types/auth'
 import { Monitor, Smartphone, Tablet, ChevronDown, Clock, Target, Zap } from 'lucide-react'
 
 export function GameHistory() {

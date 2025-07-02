@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
+import { Button } from "@/app/components/ui/button";
+import { Switch } from "@/app/components/ui/switch";
 import GameCanvas from "@/app/components/game-canvas";
 import { GameState } from "@/app/lib/game-state";
 import { MusicPlayer } from "@/app/lib/music-player";

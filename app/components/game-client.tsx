@@ -14,9 +14,9 @@ import {
   Zap,
   Eye,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
+import { Button } from "@/app/components/ui/button";
+import { Card } from "@/app/components/ui/card";
+import { Progress } from "@/app/components/ui/progress";
 import GameCanvas from "./game-canvas";
 import CoreAudioProcessor from "../lib/audio";
 import { GameState } from "../lib/game-state";

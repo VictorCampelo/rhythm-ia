@@ -13,7 +13,7 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import html2canvas from "html2canvas";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/app/components/ui/button";
 import ShareCard from "./ShareCard";
 
 interface ResultsStatsProps {

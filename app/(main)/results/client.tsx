@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import ResultsStats from "@/app/components/ResultsStats";
 import { Home, Play, Music } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/app/components/ui/button";
 
 interface ResultsContentProps {
   score: string | null;

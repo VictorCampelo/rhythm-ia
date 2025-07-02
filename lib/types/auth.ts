@@ -30,6 +30,11 @@ export interface GameResult {
     userAgent: string
   }
   createdAt: Date
+  platform?: string
+  deviceType?: string
+  viewportSize?: string
+  screenResolution?: string
+  userAgent?: string
 }
 
 export interface UserStats {
@@ -50,4 +55,8 @@ export interface UserStats {
 export interface AuthSession {
   user: User
   expires: string
+}
+
+export interface UserProfile {
+  // ... (o resto do arquivo)
 }

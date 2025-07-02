@@ -1,7 +1,7 @@
 "use client";
 
 import { Award, Flame, Target, Trophy, Zap, TrendingUp } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { Card } from "@/app/components/ui/card";
 
 interface ScoreDisplayProps {
   score: number;
@@ -10,12 +10,12 @@ interface ScoreDisplayProps {
   accuracy: number;
 }
 
-const InfoPill = ({ icon, value, label, colorClass, bgClass }: { 
-  icon: React.ReactNode, 
-  value: string, 
-  label: string, 
+const InfoPill = ({ icon, value, label, colorClass, bgClass }: {
+  icon: React.ReactNode,
+  value: string,
+  label: string,
   colorClass: string,
-  bgClass: string 
+  bgClass: string
 }) => (
   <div className={`group relative flex justify-between items-center p-3 sm:p-4 rounded-xl ${bgClass} border border-white/10 hover:border-white/20 transition-all duration-300 hover:scale-105 transform-gpu backdrop-blur-sm`}>
     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></div>
@@ -47,7 +47,7 @@ export default function ScoreDisplay({ score, combo, maxCombo, accuracy }: Score
     <Card className="relative p-4 sm:p-6 bg-gradient-to-br from-gray-900/95 to-gray-800/95 border border-gray-700/50 rounded-2xl backdrop-blur-xl shadow-2xl overflow-hidden">
       {/* Background glow effect */}
       <div className="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-pink-600/5 to-orange-600/10 animate-pulse"></div>
-      
+
       {/* Header */}
       <div className="relative z-10 flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
@@ -78,29 +78,29 @@ export default function ScoreDisplay({ score, combo, maxCombo, accuracy }: Score
 
       {/* Stats Grid */}
       <div className="relative z-10 space-y-3 sm:space-y-4">
-        <InfoPill 
-          icon={<Flame size={18} />} 
-          value={`${combo}x`} 
-          label="Combo" 
-          colorClass="text-orange-400" 
+        <InfoPill
+          icon={<Flame size={18} />}
+          value={`${combo}x`}
+          label="Combo"
+          colorClass="text-orange-400"
           bgClass="bg-gradient-to-r from-orange-600/20 to-red-600/20"
         />
-        <InfoPill 
-          icon={<Award size={18} />} 
-          value={`${maxCombo}x`} 
-          label="Max Combo" 
-          colorClass="text-pink-400" 
+        <InfoPill
+          icon={<Award size={18} />}
+          value={`${maxCombo}x`}
+          label="Max Combo"
+          colorClass="text-pink-400"
           bgClass="bg-gradient-to-r from-pink-600/20 to-purple-600/20"
         />
-        <InfoPill 
-          icon={<Target size={18} />} 
-          value={`${accuracy.toFixed(1)}%`} 
-          label="Precisão" 
-          colorClass="text-green-400" 
+        <InfoPill
+          icon={<Target size={18} />}
+          value={`${accuracy.toFixed(1)}%`}
+          label="Precisão"
+          colorClass="text-green-400"
           bgClass="bg-gradient-to-r from-green-600/20 to-emerald-600/20"
         />
       </div>
-      
+
       {/* Bottom glow */}
       <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-purple-500/50 to-transparent"></div>
     </Card>

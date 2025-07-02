@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { GameResult } from "@/lib/types/auth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
 import { Trophy, Flame, Target, Star, ChevronUp, User } from "lucide-react";
 import { useSession } from "next-auth/react";
 

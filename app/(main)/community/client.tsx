@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { GameResult } from "@/lib/types/auth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
 import { Trophy, Users, Flame, Target, TrendingUp, Music, Laptop, Smartphone } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/app/components/ui/button";
 
 const getRank = (score: number, accuracy: number): { rank: string, color: string } => {
   if (accuracy === 100 && score > 100000) return { rank: 'S+', color: 'text-yellow-400' };

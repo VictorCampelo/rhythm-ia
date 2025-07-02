@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@/app/components/ui/button";
 import GameCanvas from "../../game-canvas";
 import { GameState } from "../../../lib/game-state";
 import { MusicPlayer } from "../../../lib/music-player";
