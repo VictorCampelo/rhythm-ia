@@ -6,6 +6,15 @@ import { drawCircle, drawGroupConnections } from "./draw-utils";
 import { drawBackground, drawFeverEffect } from "./draw-utils/background";
 import { updateVisualEffects } from "./visual-effects";
 
+const TARGET_FPS = 60;
+const FRAME_TIME = 1000 / TARGET_FPS;
+const MAX_FRAME_SKIP = 3;
+
+let lastFrameTime = 0;
+let frameCount = 0;
+let lastUpdateTime = 0;
+let accumulator = 0;
+
 export const runGameLoop = (
   gameState: GameState | null,
   musicPlayer: MusicPlayer | null,
@@ -16,7 +25,8 @@ export const runGameLoop = (
   isMobile: boolean,
   combo: number,
   performanceMode: boolean,
-  animationFrameRef: MutableRefObject<number | undefined>
+  animationFrameRef: MutableRefObject<number | undefined>,
+  frameTimeRef?: MutableRefObject<number[]>
 ) => {
   if (!gameState || !musicPlayer || !isPlaying) return;
 
@@ -24,75 +34,103 @@ export const runGameLoop = (
   const ctx = canvas?.getContext("2d");
   if (!canvas || !ctx) return;
 
-  const currentTime = musicPlayer.getCurrentTime() * 1000;
+  const gameLoop = (currentTimestamp: number) => {
+    if (!isPlaying) return;
 
-  // Constantes de tempo agora vêm do GameState para garantir consistência.
-  const appearTime = gameState.APPEAR_WINDOW;
-  const hitWindow = gameState.OK_WINDOW;
+    const deltaTime = currentTimestamp - lastFrameTime;
+    lastFrameTime = currentTimestamp;
+    frameCount++;
 
-  // 1. Limpa e desenha o fundo
-  drawBackground(ctx, currentTime, combo, isMobile, performanceMode);
+    const musicCurrentTime = musicPlayer.getCurrentTime() * 1000;
 
-  // 2. Atualiza estado do jogo
-  gameState.update(currentTime);
+    if (deltaTime > 0) {
+      accumulator += deltaTime;
 
-  // 3. Desenha elementos do jogo
-  const activePoints = gameState.getActivePoints(currentTime);
-  const nextPoint = gameState.getNextPoint();
-  const nextGroupId = nextPoint?.groupId;
-  const nextGroupNumber = nextPoint?.groupNumber;
+      let skipFrames = 0;
+      while (accumulator >= FRAME_TIME && skipFrames < MAX_FRAME_SKIP) {
+        accumulator -= FRAME_TIME;
+        skipFrames++;
+      }
 
-  drawGroupConnections(
-    ctx,
-    activePoints,
-    currentTime,
-    appearTime,
-    hitWindow,
-    nextGroupId,
-    isMobile,
-    performanceMode,
-    nextEffectId,
-    visualEffectsRef,
-  );
+      if (skipFrames > 1) {
+        console.warn(`Frame skip: ${skipFrames} frames`);
+      }
+    }
 
-  activePoints.forEach((point) => {
-    drawCircle(
-      ctx,
-      point,
-      currentTime,
-      nextPoint,
-      appearTime,
-      hitWindow,
-      nextGroupId,
-      nextGroupNumber,
-      isMobile,
-      performanceMode,
-      nextEffectId,
-      visualEffectsRef
-    );
-  });
+        const shouldRender = deltaTime >= FRAME_TIME * 0.8 || (currentTimestamp - lastUpdateTime) >= FRAME_TIME * 2;
 
-  // 4. Atualiza e desenha efeitos visuais
-  updateVisualEffects(ctx, visualEffectsRef.current, isMobile);
+    if (frameTimeRef && deltaTime > 0) {
+      frameTimeRef.current.push(deltaTime);
+      if (frameTimeRef.current.length > 60) {
+        frameTimeRef.current.shift();
+      }
+    }
 
-  // 5. Desenha efeito de febre (combo alto)
-  drawFeverEffect(ctx, currentTime, combo, performanceMode);
+    if (shouldRender) {
+      lastUpdateTime = currentTimestamp;
 
-  // 6. Agenda o próximo frame
-  if (isPlaying) {
-    animationFrameRef.current = requestAnimationFrame(() =>
-      runGameLoop(
-        gameState,
-        musicPlayer,
-        isPlaying,
-        canvasRef,
-        visualEffectsRef,
-        nextEffectId,
-        isMobile,
-        combo,
-        performanceMode,
-        animationFrameRef
-      )
-    );
+      const appearTime = gameState.APPEAR_WINDOW;
+      const hitWindow = gameState.OK_WINDOW;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawBackground(ctx, musicCurrentTime, combo, isMobile, performanceMode);
+
+      gameState.update(musicCurrentTime);
+
+      const activePoints = gameState.getActivePoints(musicCurrentTime);
+      const nextPoint = gameState.getNextPoint();
+      const nextGroupId = nextPoint?.groupId;
+      const nextGroupNumber = nextPoint?.groupNumber;
+
+      if (activePoints.length > 0) {
+        drawGroupConnections(
+          ctx,
+          activePoints,
+          musicCurrentTime,
+          appearTime,
+          hitWindow,
+          isMobile,
+          performanceMode,
+          nextEffectId,
+          visualEffectsRef,
+        );
+
+        for (const point of activePoints) {
+          drawCircle(
+            ctx,
+            point,
+            musicCurrentTime,
+            nextPoint,
+            appearTime,
+            hitWindow,
+            nextGroupId,
+            nextGroupNumber,
+            isMobile,
+            performanceMode,
+            nextEffectId,
+            visualEffectsRef
+          );
+        }
+      }
+
+      updateVisualEffects(ctx, visualEffectsRef.current, isMobile);
+
+      if (!performanceMode) {
+        drawFeverEffect(ctx, musicCurrentTime, combo, performanceMode);
+      }
+    }
+
+    if (isPlaying) {
+      animationFrameRef.current = requestAnimationFrame(gameLoop);
+    }
+  };
+
+  if (animationFrameRef.current) {
+    cancelAnimationFrame(animationFrameRef.current);
   }
+
+  lastFrameTime = performance.now();
+  accumulator = 0;
+  animationFrameRef.current = requestAnimationFrame(gameLoop);
 };

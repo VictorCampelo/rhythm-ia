@@ -22,6 +22,9 @@ export default function GameCanvas({
   const animationFrameRef = useRef<number | undefined>(undefined);
   const nextFeedbackId = useRef(0);
   const mousePosRef = useRef<MousePosition>({ x: 0, y: 0 });
+  const frameTimeRef = useRef<number[]>([]);
+  const [autoPerformanceMode, setAutoPerformanceMode] = useState(false);
+  const effectivePerformanceMode = performanceMode || autoPerformanceMode;
 
   // Visual effects state
   const visualEffectsRef = useRef<VisualEffects>({
@@ -33,6 +36,31 @@ export default function GameCanvas({
     flash: null,
   });
   const nextEffectId = useRef(0);
+
+  // Performance monitoring
+  useEffect(() => {
+    const checkPerformance = () => {
+      const frameTimes = frameTimeRef.current;
+      if (frameTimes.length >= 30) {
+        const avgFrameTime = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length;
+        const targetFrameTime = 1000 / 60; // 60 FPS = ~16.67ms per frame
+
+        if (avgFrameTime > targetFrameTime * 1.5 && !performanceMode) {
+          console.warn('Performance issues detected, enabling auto performance mode');
+          setAutoPerformanceMode(true);
+        } else if (avgFrameTime < targetFrameTime * 1.1 && autoPerformanceMode) {
+          setAutoPerformanceMode(false);
+        }
+
+        frameTimes.length = 0;
+      }
+    };
+
+    if (isPlaying) {
+      const interval = setInterval(checkPerformance, 2000);
+      return () => clearInterval(interval);
+    }
+  }, [isPlaying, performanceMode, autoPerformanceMode]);
 
   // Handle canvas resize
   useEffect(() => {
@@ -71,7 +99,7 @@ export default function GameCanvas({
           visualEffectsRef,
           nextEffectId,
           isMobile,
-          performanceMode
+          effectivePerformanceMode
         );
       }
     };
@@ -87,10 +115,12 @@ export default function GameCanvas({
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("mousemove", handleMouseMoveEvent);
     };
-  }, [isMobile, gameState, musicPlayer, isPlaying, performanceMode]);
+  }, [isMobile, gameState, musicPlayer, isPlaying, effectivePerformanceMode]);
 
   // Start/stop game loop based on isPlaying state
   useEffect(() => {
+    const effectivePerformanceMode = performanceMode || autoPerformanceMode;
+
     if (isPlaying) {
       runGameLoop(
         gameState,
@@ -101,8 +131,9 @@ export default function GameCanvas({
         nextEffectId,
         isMobile,
         combo,
-        performanceMode,
-        animationFrameRef
+        effectivePerformanceMode,
+        animationFrameRef,
+        frameTimeRef
       );
     } else {
       if (animationFrameRef.current) {
@@ -115,7 +146,7 @@ export default function GameCanvas({
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [isPlaying, gameState, musicPlayer, isMobile, combo, performanceMode]);
+  }, [isPlaying, gameState, musicPlayer, isMobile, combo, performanceMode, autoPerformanceMode]);
 
   // Handle click/touch events
   const handleClickEvent = useCallback(
@@ -159,12 +190,12 @@ export default function GameCanvas({
   return (
     <div
       className={`relative w-full h-full ${
-        !performanceMode
+        !effectivePerformanceMode
           ? "bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm"
           : "bg-gray-900"
       } rounded-2xl overflow-hidden`}
       style={
-        !performanceMode
+        !effectivePerformanceMode
           ? {
               boxShadow:
                 "0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
@@ -172,7 +203,7 @@ export default function GameCanvas({
           : {}
       }
     >
-      {!performanceMode && (
+      {!effectivePerformanceMode && (
         <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none"></div>
       )}
       <canvas
@@ -181,7 +212,12 @@ export default function GameCanvas({
         style={{ display: "block" }}
         {...eventHandlers}
       />
-      {!performanceMode && (
+      {autoPerformanceMode && (
+        <div className="absolute top-2 right-2 bg-yellow-500/80 text-black text-xs px-2 py-1 rounded">
+          Auto Performance Mode
+        </div>
+      )}
+      {!effectivePerformanceMode && (
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-4 left-4 w-2 h-2 bg-green-400 rounded-full animate-pulse opacity-60"></div>
           <div
