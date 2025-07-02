@@ -4,12 +4,15 @@ import { useSession } from 'next-auth/react'
 import { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Badge } from '../ui/badge'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
 import { GameResult } from '../../lib/types/auth'
+import { Monitor, Smartphone, Tablet, ChevronDown, Clock, Target, Zap } from 'lucide-react'
 
 export function GameHistory() {
   const { data: session } = useSession()
   const [history, setHistory] = useState<GameResult[]>([])
   const [loading, setLoading] = useState(true)
+  const [expandedGame, setExpandedGame] = useState<string | null>(null)
 
   useEffect(() => {
     if (session?.user?.email) {
@@ -30,6 +33,94 @@ export function GameHistory() {
       setLoading(false)
     }
   }
+
+  const getPlatformIcon = (platform: string, deviceType: string) => {
+    if (platform === 'mobile' || deviceType.includes('iPhone') || deviceType.includes('Android Phone')) {
+      return <Smartphone className="w-4 h-4" />
+    } else if (deviceType.includes('iPad') || deviceType.includes('Tablet')) {
+      return <Tablet className="w-4 h-4" />
+    } else {
+      return <Monitor className="w-4 h-4" />
+    }
+  }
+
+  const formatDeviceInfo = (game: GameResult) => {
+    if (!game.platform) return null
+
+    return (
+      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+        {getPlatformIcon(game.platform, game.deviceType || '')}
+        <span className="capitalize">{game.platform}</span>
+        {game.deviceType && (
+          <>
+            <span>•</span>
+            <span>{game.deviceType}</span>
+          </>
+        )}
+        {game.viewportSize && (
+          <>
+            <span>•</span>
+            <span>{game.viewportSize}</span>
+          </>
+        )}
+      </div>
+    )
+  }
+
+  const formatDuration = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60)
+    const secs = seconds % 60
+    return `${minutes}:${secs.toString().padStart(2, '0')}`
+  }
+
+  const DetailedGameInfo = ({ game }: { game: GameResult }) => (
+    <div className="mt-3 p-3 bg-muted/50 rounded-lg space-y-2 text-xs">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <Target className="w-3 h-3" />
+            <span className="font-medium">Performance</span>
+          </div>
+          <div className="pl-5 space-y-1 text-muted-foreground">
+            <div>Perfect: {game.perfectHits}</div>
+            <div>Good: {game.goodHits}</div>
+            <div>Missed: {game.missedHits}</div>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <Clock className="w-3 h-3" />
+            <span className="font-medium">Session Info</span>
+          </div>
+          <div className="pl-5 space-y-1 text-muted-foreground">
+            <div>Duration: {formatDuration(game.duration)}</div>
+            <div>Max Combo: {game.maxCombo}</div>
+          </div>
+        </div>
+      </div>
+
+      {game.platform && (
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <Monitor className="w-3 h-3" />
+            <span className="font-medium">Device Details</span>
+          </div>
+          <div className="pl-5 space-y-1 text-muted-foreground">
+            <div>Platform: {game.platform}</div>
+            <div>Device: {game.deviceType}</div>
+            <div>Screen: {game.screenResolution}</div>
+            <div>Viewport: {game.viewportSize}</div>
+            {game.userAgent && (
+              <div className="break-all">
+                Browser: {game.userAgent.split(' ')[0]}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
 
   if (!session) {
     return (
@@ -68,18 +159,41 @@ export function GameHistory() {
         ) : (
           <div className="space-y-4">
             {history.map((game) => (
-              <div key={game.id} className="flex items-center justify-between p-3 border rounded-lg">
-                <div>
-                  <h4 className="font-medium">{game.songName}</h4>
-                  <p className="text-sm text-muted-foreground">
-                    {new Date(game.playedAt).toLocaleDateString()}
-                  </p>
+              <Collapsible
+                key={game.id}
+                open={expandedGame === game.id}
+                onOpenChange={(open) => setExpandedGame(open ? game.id : null)}
+              >
+                <div className="border rounded-lg">
+                  <CollapsibleTrigger className="w-full p-3 hover:bg-muted/50 transition-colors">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1 text-left">
+                        <h4 className="font-medium">{game.songName}</h4>
+                        <p className="text-sm text-muted-foreground">
+                          {new Date(game.playedAt).toLocaleDateString()} às {new Date(game.playedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                        {formatDeviceInfo(game)}
+                      </div>
+                      <div className="text-right flex flex-col items-end gap-1">
+                        <p className="font-bold">{game.score.toLocaleString()}</p>
+                        <div className="flex gap-1">
+                          <Badge variant="secondary">{game.accuracy.toFixed(1)}%</Badge>
+                          <Badge variant="outline" className="text-xs">
+                            {game.difficulty}
+                          </Badge>
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          Combo: {game.maxCombo}
+                        </div>
+                      </div>
+                      <ChevronDown className={`w-4 h-4 ml-2 transition-transform ${expandedGame === game.id ? 'rotate-180' : ''}`} />
+                    </div>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <DetailedGameInfo game={game} />
+                  </CollapsibleContent>
                 </div>
-                <div className="text-right">
-                  <p className="font-bold">{game.score.toLocaleString()}</p>
-                  <Badge variant="secondary">{game.accuracy.toFixed(1)}%</Badge>
-                </div>
-              </div>
+              </Collapsible>
             ))}
           </div>
         )}

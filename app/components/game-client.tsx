@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-
+import { useSession } from "next-auth/react";
 import { useState, useRef, useEffect } from "react";
 import {
   Upload,
@@ -21,6 +21,8 @@ import GameCanvas from "./game-canvas";
 import CoreAudioProcessor from "../lib/audio";
 import { GameState } from "../lib/game-state";
 import { MusicPlayer } from "../lib/music-player";
+import { useGameResults } from "../../hooks/useGameResults";
+import { getDeviceInfo } from "../lib/utils/device-detection";
 
 interface PreloadedSong {
   name: string;
@@ -32,6 +34,8 @@ interface GameClientProps {
 }
 
 export default function GameClient({ preloadedSongs }: GameClientProps) {
+  const { data: session } = useSession();
+  const { saveGameResult } = useGameResults();
   const [gameState, setGameState] = useState<
     "menu" | "loading" | "countdown" | "playing" | "paused" | "finished"
   >("menu");
@@ -46,6 +50,7 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
   const [analysisInfo, setAnalysisInfo] = useState<string>("");
   const [countdown, setCountdown] = useState(3);
   const [comboBroke, setComboBroke] = useState(false);
+  const [currentSongName, setCurrentSongName] = useState<string | null>(null);
   const [finalStats, setFinalStats] = useState({
     perfect: 0,
     good: 0,
@@ -80,8 +85,42 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
     }
   };
 
-  const handleSongEnd = () => {
+  const handleSongEnd = async () => {
     setGameState("finished");
+
+    if (session?.user?.email && gameStateRef.current && musicPlayerRef.current) {
+      try {
+        const gameStats = gameStateRef.current.getHitStats();
+        const duration = musicPlayerRef.current.getDuration();
+        const deviceInfo = getDeviceInfo();
+
+        const resultSongName = currentSongName || audioFile?.name || "Unknown Song";
+        const songId = currentSongName || (audioFile ? `uploaded-${Date.now()}` : "unknown");
+
+        const gameResultData = {
+          songId,
+          songName: resultSongName,
+          score,
+          accuracy,
+          maxCombo,
+          perfectHits: gameStats.perfect,
+          goodHits: gameStats.good,
+          missedHits: gameStats.miss,
+          duration: Math.round(duration),
+          difficulty: isMobile ? "mobile" : "desktop",
+          playedAt: new Date(),
+          platform: deviceInfo.platform,
+          screenResolution: deviceInfo.screenResolution,
+          viewportSize: deviceInfo.viewportSize,
+          userAgent: deviceInfo.userAgent,
+          deviceType: deviceInfo.deviceType
+        };
+
+        await saveGameResult(gameResultData);
+      } catch (error) {
+        console.error("Error saving game result:", error);
+      }
+    }
   };
 
   const startUploadedGame = async () => {
@@ -147,6 +186,7 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
   const startPreloadedGame = async (songName: string) => {
     setGameState("loading");
     setLoadingProgress(0); // Reset progress
+    setCurrentSongName(songName);
 
     try {
       // 1. Fetch the pre-processed data
@@ -258,6 +298,7 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
     setMaxCombo(0);
     setAccuracy(100);
     setAudioFile(null);
+    setCurrentSongName(null);
     setAnalysisInfo("");
     if (fileInputRef.current) {
       fileInputRef.current.value = "";

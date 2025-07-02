@@ -23,6 +23,11 @@ export interface GameResult {
   difficulty: string
   playedAt: Date
   createdAt: Date
+  platform: 'mobile' | 'web'
+  screenResolution: string
+  viewportSize: string
+  userAgent: string
+  deviceType: string
 }
 
 export interface AuthSession {

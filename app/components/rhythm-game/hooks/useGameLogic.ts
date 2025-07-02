@@ -1,9 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 import CoreAudioProcessor from "../../../lib/audio";
 import { GameState } from "../../../lib/game-state";
 import { MusicPlayer } from "../../../lib/music-player";
 import { gameSession } from "../../../lib/game-session";
+import { useGameResults } from "../../../../hooks/useGameResults";
+import { getDeviceInfo } from "../../../lib/utils/device-detection";
 
 export type GameStatus =
   | "loading"
@@ -25,11 +28,13 @@ interface useGameLogicProps {
 export function useGameLogic({ isMobile }: useGameLogicProps) {
   const router = useRouter();
   const params = useSearchParams();
+  const { data: session } = useSession();
+  const { saveGameResult } = useGameResults();
 
   const songName = params.get("songName");
   const uploadedUrl = params.get("uploadedUrl");
   const fileName = params.get("fileName");
-  const useSession = params.get("useSession");
+  const useSessionParam = params.get("useSession");
 
   const [state, setState] = useState<GameStatus>("loading");
   const [performanceMode, setPerformanceMode] = useState(false);
@@ -75,13 +80,13 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       startPreloaded(songName);
     } else if (uploadedUrl && fileName) {
       startUploaded(uploadedUrl, fileName);
-    } else if (useSession) {
+    } else if (useSessionParam) {
       startFromSession();
     } else {
       router.push("/songs");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [songName, uploadedUrl, fileName, useSession]);
+  }, [songName, uploadedUrl, fileName, useSessionParam]);
 
   useEffect(() => {
     if (state === "finished") {
@@ -193,8 +198,42 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     }
   };
 
-  const handleSongEnd = () => {
+  const handleSongEnd = async () => {
     setState("finished");
+
+    if (session?.user?.email && game.current && player.current) {
+      try {
+        const gameStats = game.current.getHitStats();
+        const duration = player.current.getDuration();
+        const deviceInfo = getDeviceInfo();
+
+        const currentSongName = songName || lastFileName.current || "Unknown Song";
+        const songId = songName || `uploaded-${Date.now()}`;
+
+        const gameResultData = {
+          songId,
+          songName: currentSongName,
+          score,
+          accuracy,
+          maxCombo,
+          perfectHits: gameStats.perfect,
+          goodHits: gameStats.good,
+          missedHits: gameStats.miss,
+          duration: Math.round(duration),
+          difficulty: isMobile ? "mobile" : "desktop",
+          playedAt: new Date(),
+          platform: deviceInfo.platform,
+          screenResolution: deviceInfo.screenResolution,
+          viewportSize: deviceInfo.viewportSize,
+          userAgent: deviceInfo.userAgent,
+          deviceType: deviceInfo.deviceType
+        };
+
+        await saveGameResult(gameResultData);
+      } catch (error) {
+        console.error("Error saving game result:", error);
+      }
+    }
   };
 
   const startPreloaded = async (name: string) => {

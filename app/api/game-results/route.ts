@@ -21,6 +21,12 @@ export async function POST(request: NextRequest) {
       missedHits,
       duration,
       difficulty,
+      platform,
+      screenResolution,
+      viewportSize,
+      userAgent,
+      deviceType,
+      playedAt
     } = body;
 
     const result = await GameResultService.saveGameResult({
@@ -35,7 +41,12 @@ export async function POST(request: NextRequest) {
       missedHits,
       duration,
       difficulty,
-      playedAt: new Date(),
+      platform: platform || 'web',
+      screenResolution: screenResolution || 'unknown',
+      viewportSize: viewportSize || 'unknown',
+      userAgent: userAgent || 'unknown',
+      deviceType: deviceType || 'Desktop',
+      playedAt: playedAt ? new Date(playedAt) : new Date(),
     });
 
     return NextResponse.json(result);
