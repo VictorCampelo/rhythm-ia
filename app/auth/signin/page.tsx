@@ -50,7 +50,7 @@ function SignInContent() {
       <Card className="w-full max-w-md relative z-10 bg-black/50 backdrop-blur-xl border-gray-700/50">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold bg-gradient-to-r from-blue-400 via-pink-500 to-purple-500 bg-clip-text text-transparent">
-            Welcome to Mira
+            Welcome to Rhytfy
           </CardTitle>
           <p className="text-gray-400">Sign in to save your game progress</p>
         </CardHeader>

@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import ResultsStats from "../components/ResultsStats";
+import ResultsStats from "@/app/components/ResultsStats";
 import { Home, Play, Music } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

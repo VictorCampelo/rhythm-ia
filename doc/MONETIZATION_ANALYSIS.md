@@ -1,8 +1,8 @@
-# Análise de Monetização - Projeto Mira Rhythm Game
+# Análise de Monetização - Projeto Rhytfy Rhythm Game
 
 ## 📊 Resumo Executivo
 
-O **Mira** é um jogo de ritmo web-based desenvolvido em Next.js com funcionalidades avançadas de análise de áudio, sistema de pontuação gamificado e recursos sociais. Este documento apresenta estratégias abrangentes de monetização baseadas na análise completa do projeto.
+O **Rhytfy** é um jogo de ritmo web-based desenvolvido em Next.js com funcionalidades avançadas de análise de áudio, sistema de pontuação gamificado e recursos sociais. Este documento apresenta estratégias abrangentes de monetização baseadas na análise completa do projeto.
 
 ## 🎯 Análise do Produto
 
@@ -269,6 +269,6 @@ virtualCurrency: {
 
 ## 💡 Conclusão
 
-O projeto Mira possui um potencial significativo de monetização através de múltiplas estratégias complementares. A combinação de modelo freemium, microtransações e publicidade pode gerar receita sustentável, enquanto as funcionalidades sociais e gamificação garantem retenção de usuários.
+O projeto Rhytfy possui um potencial significativo de monetização através de múltiplas estratégias complementares. A combinação de modelo freemium, microtransações e publicidade pode gerar receita sustentável, enquanto as funcionalidades sociais e gamificação garantem retenção de usuários.
 
 **Recomendação**: Implementar gradualmente, começando com o modelo freemium básico e expandindo baseado em dados de usuário e feedback da comunidade.
