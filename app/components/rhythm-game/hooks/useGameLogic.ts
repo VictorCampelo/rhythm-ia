@@ -90,11 +90,15 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
 
   useEffect(() => {
     if (state === "finished") {
+      const gameStats = game.current?.getHitStats() || { perfect: 0, good: 0, miss: 0 };
       const params = new URLSearchParams({
         score: score.toString(),
         combo: combo.toString(),
         maxCombo: maxCombo.toString(),
         accuracy: accuracy.toFixed(1),
+        perfect: gameStats.perfect.toString(),
+        good: gameStats.good.toString(),
+        miss: gameStats.miss.toString(),
       });
 
       if (songName) {

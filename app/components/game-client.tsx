@@ -308,7 +308,13 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
   useEffect(() => {
     const musicPlayer = musicPlayerRef.current;
     if (gameState === "finished" && gameStateRef.current) {
-      setFinalStats(gameStateRef.current.getHitStats());
+      const stats = gameStateRef.current.getHitStats();
+      setFinalStats(stats);
+
+      // This part is an assumption as there is no navigation logic from here.
+      // If navigation to a results page is intended, it should be done here,
+      // passing the final stats.
+      // For now, I'm just setting the final stats to state.
     }
 
     if (musicPlayer) {

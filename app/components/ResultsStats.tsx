@@ -8,6 +8,9 @@ import {
   Sparkles,
   Zap,
   Share2,
+  CheckCircle,
+  XCircle,
+  ThumbsUp,
 } from "lucide-react";
 import html2canvas from "html2canvas";
 import { Button } from "@/components/ui/button";
@@ -20,106 +23,33 @@ interface ResultsStatsProps {
   accuracy: string | null;
   accuracyNum: number;
   isExcellentPerformance: boolean;
+  perfectHits: string | null;
+  goodHits: string | null;
+  missedHits: string | null;
 }
 
-interface StatCardProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string | null;
-  colorClass: string;
-  gradientFrom: string;
-  gradientTo: string;
-  delay: number;
-}
-
-const StatCard = ({
-  icon,
-  label,
-  value,
-  colorClass,
-  gradientFrom,
-  gradientTo,
-  delay,
-}: StatCardProps) => {
-  const numericValue = parseFloat(value?.replace(/[^0-9.]/g, "") || "0");
-  const isHighScore = numericValue > 80;
-
-  return (
-    <div
-      className="group relative p-6 rounded-2xl backdrop-blur-xl border border-gray-700/50 transform hover:scale-105 transition-all duration-500 hover:shadow-2xl overflow-hidden"
-      style={{
-        background: `linear-gradient(135deg, ${gradientFrom}15, ${gradientTo}10)`,
-        animationDelay: `${delay}ms`,
-      }}
-    >
-      {/* Background glow effect */}
-      <div
-        className={`absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-20 transition-opacity duration-500`}
-        style={{
-          background: `linear-gradient(135deg, ${gradientFrom}, ${gradientTo})`,
-        }}
-      ></div>
-
-      {/* Sparkle effects for high scores */}
-      {isHighScore && (
-        <>
-          <Sparkles className="absolute top-2 right-2 w-4 h-4 text-yellow-400 animate-pulse" />
-          <Zap className="absolute top-2 left-2 w-3 h-3 text-blue-400 animate-ping" />
-        </>
-      )}
-
-      {/* Icon container */}
-      <div
-        className={`relative z-10 w-14 h-14 flex items-center justify-center rounded-2xl mb-4 mx-auto transition-all duration-500 group-hover:scale-110`}
-        style={{
-          background: `linear-gradient(135deg, ${gradientFrom}40, ${gradientTo}30)`,
-        }}
-      >
-        <div className="relative">
-          {icon}
-          {/* Icon glow */}
-          <div className={`absolute inset-0 ${colorClass} opacity-50 blur-sm`}>
-            {icon}
-          </div>
-        </div>
-      </div>
-
-      {/* Label */}
-      <div className="relative z-10 text-center mb-3">
-        <span className="text-sm font-medium text-gray-300 group-hover:text-white transition-colors duration-300">
-          {label}
-        </span>
-      </div>
-
-      {/* Value */}
-      <div className="relative z-10 text-center">
-        <span
-          className={`text-3xl sm:text-4xl font-black ${colorClass} group-hover:scale-110 transition-transform duration-300 inline-block`}
-        >
-          {value || "0"}
-        </span>
-      </div>
-
-      {/* Bottom glow line */}
-      <div
-        className={`absolute bottom-0 inset-x-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
-        style={{
-          background: `linear-gradient(90deg, transparent, ${gradientFrom}, ${gradientTo}, transparent)`,
-        }}
-      ></div>
-    </div>
-  );
+const getRank = (score: number, accuracy: number): { rank: string, color: string, message: string } => {
+  if (accuracy === 100 && score > 100000) return { rank: 'S+', color: 'text-yellow-400', message: "Perfeição Absoluta!" };
+  if (accuracy > 98 && score > 90000) return { rank: 'S', color: 'text-yellow-400', message: "Desempenho Estelar!" };
+  if (accuracy > 95 && score > 75000) return { rank: 'A', color: 'text-green-400', message: "Incrível!" };
+  if (accuracy > 90 && score > 50000) return { rank: 'B', color: 'text-blue-400', message: "Muito Bom!" };
+  if (accuracy > 80 && score > 25000) return { rank: 'C', color: 'text-orange-400', message: "Bom Trabalho!" };
+  if (accuracy > 70) return { rank: 'D', color: 'text-gray-400', message: "Continue Praticando!" };
+  return { rank: 'E', color: 'text-red-500', message: "Quase lá!" };
 };
 
 export default function ResultsStats({
   score,
-  combo,
   maxCombo,
   accuracy,
   accuracyNum,
-  isExcellentPerformance,
+  perfectHits,
+  goodHits,
+  missedHits,
 }: ResultsStatsProps) {
   const shareCardContainerRef = useRef<HTMLDivElement>(null);
+  const scoreNum = parseInt(score || "0", 10);
+  const rankInfo = getRank(scoreNum, accuracyNum);
 
   const handleShare = async () => {
     const elementToCapture = shareCardContainerRef.current?.querySelector(
@@ -163,8 +93,51 @@ export default function ResultsStats({
     }
   };
 
+  const statItems = [
+    { icon: <CheckCircle className="text-teal-400" />, label: "Perfect", value: perfectHits || "0" },
+    { icon: <ThumbsUp className="text-green-400" />, label: "Good", value: goodHits || "0" },
+    { icon: <XCircle className="text-red-500" />, label: "Missed", value: missedHits || "0" },
+    { icon: <Flame className="text-orange-400" />, label: "Max Combo", value: `${maxCombo || 0}x` },
+  ];
+
   return (
-    <div className="relative w-full max-w-5xl mx-auto">
+    <div className="relative w-full max-w-5xl mx-auto flex flex-col items-center gap-8">
+      <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16">
+        {/* Rank Display */}
+        <div className="relative flex flex-col items-center justify-center text-center">
+          <div className="absolute -inset-2 rounded-full bg-gradient-to-br from-purple-600/50 to-pink-600/50 blur-xl"></div>
+          <div className={`relative text-8xl md:text-9xl font-black ${rankInfo.color} font-mono`}>
+            {rankInfo.rank}
+          </div>
+          <p className="mt-2 text-xl font-bold text-gray-200">{rankInfo.message}</p>
+        </div>
+
+        {/* Score and Accuracy */}
+        <div className="flex flex-col gap-4 text-center md:text-left">
+          <div className="p-4 bg-black/20 rounded-lg">
+            <p className="text-sm text-gray-400">Pontuação Final</p>
+            <p className="text-5xl font-bold text-white">{parseInt(score || '0').toLocaleString()}</p>
+          </div>
+          <div className="p-4 bg-black/20 rounded-lg">
+            <p className="text-sm text-gray-400">Precisão</p>
+            <p className="text-5xl font-bold text-white">{accuracy}%</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Detailed Hit Stats */}
+      <div className="w-full max-w-2xl grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-black/20 rounded-xl border border-white/10">
+        {statItems.map((item, index) => (
+          <div key={index} className="flex flex-col items-center justify-center p-3 bg-black/20 rounded-lg">
+            <div className="flex items-center gap-2">
+              {item.icon}
+              <span className="text-sm text-gray-300">{item.label}</span>
+            </div>
+            <p className="mt-1 text-2xl font-bold text-white">{item.value}</p>
+          </div>
+        ))}
+      </div>
+
       <div
         ref={shareCardContainerRef}
         className="absolute top-0 -left-[9999px] p-4"
@@ -172,69 +145,7 @@ export default function ResultsStats({
         <ShareCard score={score} maxCombo={maxCombo} accuracy={accuracy} />
       </div>
 
-      <div className="p-4 bg-transparent">
-        {isExcellentPerformance && (
-          <>
-            <div className="absolute -top-10 -left-10 w-20 h-20 bg-yellow-400/20 rounded-full blur-2xl animate-pulse"></div>
-            <div className="absolute -top-5 -right-5 w-16 h-16 bg-green-400/20 rounded-full blur-xl animate-bounce"></div>
-            <div className="absolute -bottom-5 left-1/2 w-24 h-24 bg-purple-400/20 rounded-full blur-2xl animate-ping"></div>
-          </>
-        )}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-          <StatCard
-            icon={<Trophy size={28} />}
-            label="Pontuação"
-            value={score}
-            colorClass="text-yellow-400"
-            gradientFrom="#facc15"
-            gradientTo="#f59e0b"
-            delay={0}
-          />
-          <StatCard
-            icon={<Flame size={28} />}
-            label="Max Combo"
-            value={maxCombo ? `${maxCombo}x` : "0x"}
-            colorClass="text-orange-400"
-            gradientFrom="#fb923c"
-            gradientTo="#ea580c"
-            delay={100}
-          />
-          <StatCard
-            icon={<Award size={28} />}
-            label="Combo Final"
-            value={combo ? `${combo}x` : "0x"}
-            colorClass="text-pink-400"
-            gradientFrom="#f472b6"
-            gradientTo="#ec4899"
-            delay={200}
-          />
-          <StatCard
-            icon={<Target size={28} />}
-            label="Precisão"
-            value={accuracy ? `${accuracy}%` : "0%"}
-            colorClass="text-green-400"
-            gradientFrom="#4ade80"
-            gradientTo="#22c55e"
-            delay={300}
-          />
-        </div>
-        {isExcellentPerformance && (
-          <div className="mt-6 flex justify-center">
-            <div className="relative px-6 py-3 bg-gradient-to-r from-yellow-600 via-orange-600 to-red-600 rounded-full border border-yellow-400/50 animate-pulse">
-              <div className="flex items-center gap-2">
-                <Trophy className="w-5 h-5 text-yellow-200" />
-                <span className="text-white font-bold text-sm">
-                  🎉 PERFORMANCE EXCEPCIONAL! 🎉
-                </span>
-                <Sparkles className="w-5 h-5 text-yellow-200" />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/30 via-orange-400/30 to-red-400/30 rounded-full blur-lg"></div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="mt-8 flex justify-center">
+      <div className="mt-4 flex justify-center">
         <Button
           onClick={handleShare}
           className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-full overflow-hidden transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300"
