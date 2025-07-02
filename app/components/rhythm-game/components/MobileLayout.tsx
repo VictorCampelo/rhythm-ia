@@ -20,10 +20,6 @@ interface MobileLayoutProps {
   setPerformanceMode: (value: boolean) => void;
 }
 
-/**
- * Renders the mobile layout for the game, including a compact header for stats,
- * the game canvas, and a footer with control buttons.
- */
 export default function MobileLayout({
   gameState,
   musicPlayer,
@@ -40,8 +36,7 @@ export default function MobileLayout({
   setPerformanceMode,
 }: MobileLayoutProps) {
   return (
-    <div className="block h-full flex flex-col">
-      {/* Mobile Stats Header */}
+    <div className="flex flex-col h-full">
       <div className="shrink-0 px-3 py-2 bg-black/20 backdrop-blur-md border-b border-gray-700/50">
         <div className="flex justify-between items-center text-xs">
           <div className="flex gap-2">
@@ -71,7 +66,6 @@ export default function MobileLayout({
         </div>
       </div>
 
-      {/* Mobile Canvas */}
       <div className="flex-1 px-2 py-1 min-h-0 flex justify-center relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-pink-900/10 to-orange-900/20">
           <div className="absolute top-0 left-1/4 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
@@ -92,7 +86,6 @@ export default function MobileLayout({
         </div>
       </div>
 
-      {/* Mobile Controls */}
       <div className="shrink-0 px-2 py-2 bg-black/20 backdrop-blur-md border-t border-gray-700/50">
         <div className="flex justify-center gap-2">
           <Button

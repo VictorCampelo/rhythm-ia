@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Upload, Music, Play, FileAudio, Sparkles, Zap } from "lucide-react";
+import { Upload, Music, Play, FileAudio, Sparkles, Zap, Lock, Crown } from "lucide-react";
 import type React from "react";
 
 interface Props {
@@ -10,6 +10,7 @@ interface Props {
   audioFile: File | null;
   isMobile: boolean;
   isProcessing?: boolean;
+  isLoggedIn?: boolean;
 }
 
 export default function GameSidebar({
@@ -19,6 +20,7 @@ export default function GameSidebar({
   audioFile,
   isMobile,
   isProcessing = false,
+  isLoggedIn = true,
 }: Props) {
   const formatFileSize = (bytes: number): string => {
     if (bytes === 0) return "0 Bytes";
@@ -38,6 +40,51 @@ export default function GameSidebar({
     );
     return `${truncated}...${extension}`;
   };
+
+  if (!isLoggedIn) {
+    return (
+      <Card className="p-6 bg-gradient-to-br from-yellow-900/80 to-orange-900/80 border-yellow-700/50 rounded-2xl shadow-lg">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-10 h-10 bg-yellow-600 rounded-xl flex items-center justify-center">
+            <Lock className="w-5 h-5 text-white" suppressHydrationWarning />
+          </div>
+          <div>
+            <h3 className="font-bold text-yellow-300 text-lg">Upload Bloqueado</h3>
+            <p className="text-xs text-gray-400">Faça login para desbloquear</p>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div className="p-4 bg-yellow-500/20 rounded-xl border border-yellow-500/30">
+            <h4 className="font-semibold text-yellow-300 mb-2">Benefícios do Login:</h4>
+            <ul className="text-xs text-gray-300 space-y-1">
+              <li>• Upload de músicas personalizadas</li>
+              <li>• Análise automática de batidas</li>
+              <li>• Salvar histórico de jogos</li>
+              <li>• Participar de rankings</li>
+              <li>• Acesso a todas as músicas</li>
+            </ul>
+          </div>
+
+          <Button
+            onClick={() => window.location.href = '/auth/signin'}
+            className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 border-0 rounded-lg text-white font-semibold py-3 transition-all duration-300"
+          >
+            <div className="flex items-center justify-center gap-2">
+              <Crown className="w-4 h-4" suppressHydrationWarning />
+              <span>Fazer Login</span>
+            </div>
+          </Button>
+        </div>
+
+        <div className="mt-4 text-center">
+          <p className="text-xs text-gray-500">
+            Modo visitante: apenas 3 músicas gratuitas
+          </p>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card className="p-6 bg-gray-900/80 border border-gray-700/50 rounded-2xl shadow-lg">

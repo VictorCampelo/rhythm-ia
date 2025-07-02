@@ -9,8 +9,9 @@ type Props = {
 export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
-  const score = searchParams.score || "0";
-  const accuracy = searchParams.accuracy || "0";
+  const resolvedSearchParams = await Promise.resolve(searchParams);
+  const score = resolvedSearchParams.score || "0";
+  const accuracy = resolvedSearchParams.accuracy || "0";
 
   const title = `Mira Results: ${score} points!`;
   const description = `I scored ${score} with ${accuracy}% accuracy in Mira. Can you beat me?`;
@@ -43,7 +44,17 @@ export async function generateMetadata({
 export default function ResultsPage({ searchParams }: Props) {
   return (
     <Suspense fallback={<ResultsLoading />}>
-      <ResultsContent />
+      <ResultsContent
+        score={searchParams.score as string}
+        accuracy={searchParams.accuracy as string}
+        combo={searchParams.combo as string}
+        maxCombo={searchParams.maxCombo as string}
+        perfect={searchParams.perfect as string}
+        good={null}
+        miss={null}
+        songName={null}
+        isUploaded={false}
+      />
     </Suspense>
   );
 }

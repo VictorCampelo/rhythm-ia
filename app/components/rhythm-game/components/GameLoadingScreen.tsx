@@ -16,16 +16,14 @@ export default function GameLoadingScreen({
   progress,
 }: GameLoadingScreenProps) {
   return (
-    <div className="h-full bg-gradient-to-br from-slate-900 to-gray-900 text-white flex items-center justify-center">
-      <div className="relative flex h-96 flex-col items-center justify-center space-y-8 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-pink-900/10 to-blue-900/20 animate-pulse"></div>
-        <div className="absolute top-10 left-10 w-32 h-32 bg-purple-500/20 rounded-full blur-3xl animate-bounce"></div>
-        <div
-          className="absolute bottom-10 right-10 w-40 h-40 bg-pink-500/20 rounded-full blur-3xl animate-pulse"
-          style={{ animationDelay: "1s" }}
-        ></div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-gray-900 text-white flex items-center justify-center relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-pink-900/10 to-blue-900/20 animate-pulse"></div>
+      <div className="absolute top-16 left-16 w-36 h-36 bg-pink-500/20 rounded-full blur-3xl animate-bounce"></div>
+      <div className="absolute bottom-16 right-16 w-44 h-44 bg-purple-500/20 rounded-full blur-3xl animate-pulse" style={{animationDelay: '1s'}}></div>
+      <div className="absolute top-32 right-32 w-24 h-24 bg-blue-500/20 rounded-full blur-2xl animate-ping" style={{animationDelay: '2s'}}></div>
 
-        <div className="relative z-10 flex items-end justify-center gap-2 h-20">
+      <div className="relative z-10 flex flex-col items-center justify-center space-y-8 p-8">
+        <div className="flex items-end justify-center gap-2 h-20 mb-8">
           {[0, 1, 2, 3, 4, 5, 6].map((i) => (
             <div
               key={i}
@@ -38,33 +36,51 @@ export default function GameLoadingScreen({
           ))}
         </div>
 
-        <div className="relative z-10 text-center space-y-3">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <Music className="w-6 h-6 text-purple-400 animate-spin" />
-            <p className="text-2xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
+        <div className="text-center space-y-4">
+          <div className="flex items-center justify-center gap-4 mb-4">
+            <Headphones className="w-7 h-7 text-pink-400 animate-bounce" suppressHydrationWarning />
+            <p className="text-3xl font-bold bg-gradient-to-r from-pink-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
               {analysis || "Analisando música..."}
             </p>
-            <Headphones className="w-6 h-6 text-pink-400 animate-bounce" />
+            <Music className="w-7 h-7 text-purple-400 animate-spin" suppressHydrationWarning />
           </div>
-          <p className="text-gray-300 animate-pulse">
-            Preparando o palco para você arrasar! 🎵
+          <p className="text-lg text-gray-300 animate-pulse font-medium">
+            Preparando o palco para você arrasar! 🎵✨
           </p>
         </div>
 
-        <div className="relative z-10 w-80 max-w-full px-4">
-          <div className="relative h-3 bg-gray-800 rounded-full overflow-hidden shadow-inner">
+        <div className="w-full max-w-md">
+          <div className="relative h-4 bg-gray-800/50 rounded-full overflow-hidden shadow-inner border border-gray-700/50 mb-4">
             <div
-              className="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-blue-500 transition-all duration-300 ease-out rounded-full shadow-lg"
+              className="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-blue-500 transition-all duration-500 ease-out rounded-full shadow-lg relative"
               style={{ width: `${progress}%` }}
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent animate-pulse"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse rounded-full"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-purple-400/50 via-pink-400/50 to-blue-400/50 blur-sm rounded-full"></div>
             </div>
           </div>
-          <div className="mt-3 flex justify-between text-sm">
-            <span className="text-purple-300 font-semibold">{progress}%</span>
-            <span className="text-gray-300">
+
+          <div className="flex justify-between items-center text-sm mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-2.5 h-2.5 bg-purple-400 rounded-full animate-pulse"></div>
+              <span className="text-purple-300 font-semibold text-base">{progress}%</span>
+            </div>
+            <span className="text-gray-300 font-medium">
               {progress < 50 ? "🎵 Processando áudio..." : "🚀 Quase pronto!"}
             </span>
+          </div>
+
+          <div className="flex justify-center gap-3">
+            {[0, 1, 2, 3].map((stage) => (
+              <div
+                key={stage}
+                className={`w-3 h-3 rounded-full transition-all duration-500 ${
+                  progress > stage * 25
+                    ? 'bg-gradient-to-r from-purple-400 to-pink-400 scale-110 shadow-lg'
+                    : 'bg-gray-600 scale-100'
+                }`}
+              ></div>
+            ))}
           </div>
         </div>
       </div>

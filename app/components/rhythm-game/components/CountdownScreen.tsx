@@ -9,7 +9,7 @@ interface CountdownScreenProps {
  */
 export default function CountdownScreen({ countdown }: CountdownScreenProps) {
   return (
-    <div className="h-full bg-gradient-to-br from-slate-900 to-gray-900 text-white flex items-center justify-center">
+    <div className="fixed inset-0 bg-gradient-to-br from-slate-900 to-gray-900 text-white flex items-center justify-center">
       <div className="text-center">
         <div
           key={countdown}

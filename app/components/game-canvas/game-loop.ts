@@ -1,11 +1,10 @@
 import { MutableRefObject } from "react";
 import { GameState } from "../../lib/game-state";
 import { MusicPlayer } from "../../lib/music-player";
-import { VisualEffects } from "./types";
 import { drawCircle, drawGroupConnections } from "./draw-utils";
 import { drawBackground, drawFeverEffect } from "./draw-utils/background";
+import { VisualEffects } from "./types";
 import { updateVisualEffects } from "./visual-effects";
-import { performanceMonitor } from "./performance-monitor";
 
 const TARGET_FPS = 60;
 const FRAME_TIME = 1000 / TARGET_FPS;
@@ -39,14 +38,15 @@ export const runGameLoop = (
   const gameLoop = (currentTimestamp: number) => {
     if (!isPlaying) return;
 
-    const deltaTime = Math.min(currentTimestamp - lastFrameTime, MAX_DELTA_TIME);
+    const deltaTime = Math.min(
+      currentTimestamp - lastFrameTime,
+      MAX_DELTA_TIME
+    );
     const shouldRender = deltaTime >= FRAME_TIME - SYNC_THRESHOLD;
 
-        if (shouldRender) {
+    if (shouldRender) {
       lastFrameTime = currentTimestamp;
       frameCount++;
-
-      performanceMonitor.updateFrameTime(currentTimestamp);
 
       if (frameTimeRef && deltaTime > 0) {
         frameTimeRef.current.push(deltaTime);
@@ -63,8 +63,6 @@ export const runGameLoop = (
       }
 
       lastMusicTime = musicCurrentTime;
-
-      const renderStartTime = performanceMonitor.startRender();
 
       const appearTime = gameState.APPEAR_WINDOW;
       const hitWindow = gameState.OK_WINDOW;
@@ -90,7 +88,7 @@ export const runGameLoop = (
           isMobile,
           performanceMode,
           nextEffectId,
-          visualEffectsRef,
+          visualEffectsRef
         );
 
         for (const point of activePoints) {
@@ -116,8 +114,6 @@ export const runGameLoop = (
       if (!performanceMode) {
         drawFeverEffect(ctx, musicCurrentTime, combo, performanceMode);
       }
-
-      performanceMonitor.endRender(renderStartTime);
     }
 
     if (isPlaying) {

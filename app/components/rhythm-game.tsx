@@ -1,16 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import CountdownScreen from "./rhythm-game/components/CountdownScreen";
-import DesktopLayout from "./rhythm-game/components/DesktopLayout";
 import GameLoadingScreen from "./rhythm-game/components/GameLoadingScreen";
 import MobileLayout from "./rhythm-game/components/MobileLayout";
 import { useGameLogic } from "./rhythm-game/hooks/useGameLogic";
 
-/**
- * The main component for the rhythm game screen.
- * It orchestrates the game's state and renders the appropriate UI
- * (loading, countdown, or the main game layout).
- */
 export default function RhythmGame() {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -65,9 +59,10 @@ export default function RhythmGame() {
   };
 
   return (
-    <div className="h-full bg-gradient-to-br from-slate-900 to-gray-900 text-white overflow-hidden">
+    <div
+      className="h-full bg-gradient-to-br from-slate-900 to-gray-900 text-white overflow-hidden"
+    >
       <MobileLayout {...layoutProps} />
-      {/* <DesktopLayout {...layoutProps} /> */}
     </div>
   );
 }

@@ -11,10 +11,6 @@ export default function HomePage() {
         buttonText="Jogar Agora"
         href="/songs"
       />
-
-      <div className="container mx-auto px-4">
-        <AuthDebug />
-      </div>
     </div>
   );
 }

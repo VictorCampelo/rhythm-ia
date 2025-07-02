@@ -8,8 +8,10 @@ function GamePageContent() {
 
 export default function GamePage() {
   return (
-    <Suspense fallback={<div>Carregando...</div>}>
-      <GamePageContent />
-    </Suspense>
+    <div className="h-full">
+      <Suspense fallback={<div className="flex h-full items-center justify-center">Carregando...</div>}>
+        <GamePageContent />
+      </Suspense>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X, Play, BarChart3, Zap, Users } from "lucide-react";
+import { Menu, X, Play, BarChart3, Zap, Users, User } from "lucide-react";
 import { LoginButton } from "@/components/auth/LoginButton";
 
 export default function Navbar() {
@@ -10,7 +10,7 @@ export default function Navbar() {
   const toggleMenu = () => setIsOpen(!isOpen);
 
   return (
-    <nav className="shrink-0 w-full bg-black/90 backdrop-blur-xl z-50 border-b border-gray-700/50 shadow-2xl">
+    <nav id="main-navbar" className="shrink-0 w-full bg-black/90 backdrop-blur-xl z-50 border-b border-gray-700/50 shadow-2xl">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-3">
           <Link
@@ -63,6 +63,10 @@ export default function Navbar() {
               href="/profile"
               className="group flex items-center gap-2 text-gray-300 hover:text-white transition-all duration-300 relative px-3 py-2 rounded-lg hover:bg-white/5"
             >
+              <User
+                className="w-4 h-4 group-hover:scale-110 transition-transform duration-300"
+                suppressHydrationWarning
+              />
               <span className="font-semibold">Profile</span>
               <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-blue-500 to-cyan-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
             </Link>
@@ -84,7 +88,7 @@ export default function Navbar() {
 
         <div
           className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-            isOpen ? "max-h-32 opacity-100" : "max-h-0 opacity-0"
+            isOpen ? "max-h-64 opacity-100" : "max-h-0 opacity-0"
           }`}
         >
           <div className="py-3 space-y-2 border-t border-purple-500/20">
@@ -106,7 +110,7 @@ export default function Navbar() {
               <div className="w-6 h-6 bg-gradient-to-br from-yellow-500/20 to-red-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                 <BarChart3 className="w-3 h-3" suppressHydrationWarning />
               </div>
-              <span className="font-semibold">Leaderboard</span>
+              <span className="font-semibold">Rankings</span>
             </Link>
             <Link
               href="/community"
@@ -118,6 +122,19 @@ export default function Navbar() {
               </div>
               <span className="font-semibold">Comunidade</span>
             </Link>
+            <Link
+              href="/profile"
+              onClick={() => setIsOpen(false)}
+              className="group flex items-center gap-3 text-gray-300 hover:text-white transition-all duration-300 px-3 py-2 rounded-lg hover:bg-gradient-to-r hover:from-blue-600/20 hover:to-cyan-600/20"
+            >
+              <div className="w-6 h-6 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <User className="w-3 h-3" suppressHydrationWarning />
+              </div>
+              <span className="font-semibold">Profile</span>
+            </Link>
+            <div className="px-3 py-2">
+              <LoginButton />
+            </div>
           </div>
         </div>
       </div>
