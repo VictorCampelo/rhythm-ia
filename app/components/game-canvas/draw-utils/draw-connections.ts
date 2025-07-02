@@ -5,14 +5,14 @@ import { VisualEffects } from "../types";
 
 const PULSE_FREQUENCY = 0.02;
 const PULSE_BASE = 0.85;
-const SHADOW_BLUR = 5;
-const MOBILE_LINE_WIDTH_NEXT = 2;
+const SHADOW_BLUR = 15;
+const MOBILE_LINE_WIDTH_NEXT = 5;
 const DESKTOP_LINE_WIDTH_NEXT = 6;
 const MOBILE_LINE_WIDTH_NORMAL = 2;
-const DESKTOP_LINE_WIDTH_NORMAL = 6
+const DESKTOP_LINE_WIDTH_NORMAL = 4
 const NEXT_GROUP_OPACITY_BASE = 0.9;
 const NEXT_GROUP_OPACITY_PULSE = 0.1;
-const NORMAL_GROUP_OPACITY = 0.08;
+const NORMAL_GROUP_OPACITY = 0.4;
 const NORMAL_GROUP_OPACITY_SUFFIX = "66";
 const BRIGHTNESS_ADJUSTMENT = 150;
 
@@ -96,12 +96,12 @@ export const drawGroupConnections = (
       const next = visiblePoints[i + 1];
 
       const currentPx = {
-        x: (current.x * canvas.width) | 0,
-        y: (current.y * canvas.height) | 0,
+        x: current.x * canvas.width,
+        y: current.y * canvas.height,
       };
       const nextPx = {
-        x: (next.x * canvas.width) | 0,
-        y: (next.y * canvas.height) | 0,
+        x: next.x * canvas.width,
+        y: next.y * canvas.height,
       };
 
       const dx = nextPx.x - currentPx.x;
@@ -109,8 +109,8 @@ export const drawGroupConnections = (
       const distance = Math.hypot(dx, dy);
 
       if (distance > 0) {
-        const controlX = (currentPx.x + dx * 0.5 - dy * FUSE_CURVE_AMPLITUDE) | 0;
-        const controlY = (currentPx.y + dy * 0.5 + dx * FUSE_CURVE_AMPLITUDE) | 0;
+        const controlX = currentPx.x + dx * 0.5 - dy * FUSE_CURVE_AMPLITUDE;
+        const controlY = currentPx.y + dy * 0.5 + dx * FUSE_CURVE_AMPLITUDE;
 
         if (!performanceMode && isNextGroup) {
           const totalDuration = next.time - current.time;
@@ -130,8 +130,8 @@ export const drawGroupConnections = (
           if (linearProgress > 0 && linearProgress < 1) {
             const t = linearProgress;
             const tInv = 1 - t;
-            const fuseHeadX = (tInv * tInv * currentPx.x + 2 * tInv * t * controlX + t * t * nextPx.x) | 0;
-            const fuseHeadY = (tInv * tInv * currentPx.y + 2 * tInv * t * controlY + t * t * nextPx.y) | 0;
+            const fuseHeadX = tInv * tInv * currentPx.x + 2 * tInv * t * controlX + t * t * nextPx.x;
+            const fuseHeadY = tInv * tInv * currentPx.y + 2 * tInv * t * controlY + t * t * nextPx.y;
 
             ctx.beginPath();
             ctx.moveTo(currentPx.x, currentPx.y);
@@ -141,7 +141,7 @@ export const drawGroupConnections = (
             ctx.globalAlpha = BURNT_FUSE_OPACITY + pulse * 0.15;
             ctx.stroke();
 
-            const sparkRadius = (FUSE_SPARK_MIN_RADIUS + (FUSE_SPARK_MAX_RADIUS - FUSE_SPARK_MIN_RADIUS) * pulse * 0.7) | 0;
+            const sparkRadius = FUSE_SPARK_MIN_RADIUS + (FUSE_SPARK_MAX_RADIUS - FUSE_SPARK_MIN_RADIUS) * pulse * 0.7;
             ctx.fillStyle = "#FFFFFF";
             ctx.globalAlpha = 0.8;
             ctx.beginPath();
