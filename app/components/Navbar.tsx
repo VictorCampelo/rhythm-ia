@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X, Play, BarChart3, Zap } from "lucide-react";
+import { Menu, X, Play, BarChart3, Zap, Users } from "lucide-react";
 import { LoginButton } from "@/components/auth/LoginButton";
 
 export default function Navbar() {
@@ -38,15 +38,26 @@ export default function Navbar() {
               <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-purple-400 to-pink-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
             </Link>
             <Link
-              href="/results"
+              href="/leaderboards"
               className="group flex items-center gap-2 text-gray-300 hover:text-white transition-all duration-300 relative px-3 py-2 rounded-lg hover:bg-white/5"
             >
               <BarChart3
                 className="w-4 h-4 group-hover:scale-110 transition-transform duration-300"
                 suppressHydrationWarning
               />
-              <span className="font-semibold">Resultados</span>
-              <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-pink-500 to-orange-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
+              <span className="font-semibold">Rankings</span>
+              <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-yellow-400 to-red-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
+            </Link>
+            <Link
+              href="/community"
+              className="group flex items-center gap-2 text-gray-300 hover:text-white transition-all duration-300 relative px-3 py-2 rounded-lg hover:bg-white/5"
+            >
+              <Users
+                className="w-4 h-4 group-hover:scale-110 transition-transform duration-300"
+                suppressHydrationWarning
+              />
+              <span className="font-semibold">Comunidade</span>
+              <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-green-400 to-blue-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
             </Link>
             <Link
               href="/profile"
@@ -88,14 +99,24 @@ export default function Navbar() {
               <span className="font-semibold">Jogar</span>
             </Link>
             <Link
-              href="/results"
+              href="/leaderboards"
               onClick={() => setIsOpen(false)}
-              className="group flex items-center gap-3 text-gray-300 hover:text-white transition-all duration-300 px-3 py-2 rounded-lg hover:bg-gradient-to-r hover:from-pink-600/20 hover:to-orange-600/20"
+              className="group flex items-center gap-3 text-gray-300 hover:text-white transition-all duration-300 px-3 py-2 rounded-lg hover:bg-gradient-to-r hover:from-yellow-600/20 hover:to-red-600/20"
             >
-              <div className="w-6 h-6 bg-gradient-to-br from-pink-500/20 to-orange-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+              <div className="w-6 h-6 bg-gradient-to-br from-yellow-500/20 to-red-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                 <BarChart3 className="w-3 h-3" suppressHydrationWarning />
               </div>
-              <span className="font-semibold">Resultados</span>
+              <span className="font-semibold">Leaderboard</span>
+            </Link>
+            <Link
+              href="/community"
+              onClick={() => setIsOpen(false)}
+              className="group flex items-center gap-3 text-gray-300 hover:text-white transition-all duration-300 px-3 py-2 rounded-lg hover:bg-gradient-to-r hover:from-green-600/20 hover:to-blue-600/20"
+            >
+              <div className="w-6 h-6 bg-gradient-to-br from-green-500/20 to-blue-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <Users className="w-3 h-3" suppressHydrationWarning />
+              </div>
+              <span className="font-semibold">Comunidade</span>
             </Link>
           </div>
         </div>

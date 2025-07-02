@@ -22,12 +22,14 @@ export interface GameResult {
   duration: number
   difficulty: string
   playedAt: Date
+  deviceInfo: {
+    isMobile: boolean
+    platform: string
+    screenResolution: string
+    viewportSize: string
+    userAgent: string
+  }
   createdAt: Date
-  platform: 'mobile' | 'web'
-  screenResolution: string
-  viewportSize: string
-  userAgent: string
-  deviceType: string
 }
 
 export interface UserStats {

@@ -30,9 +30,9 @@ export class UserStatsService {
             maxCombo: Math.max(existingStats.maxCombo, gameResult.maxCombo),
             mobileGames:
               existingStats.mobileGames +
-              (gameResult.platform === "mobile" ? 1 : 0),
+              (gameResult.deviceInfo.platform === "mobile" ? 1 : 0),
             webGames:
-              existingStats.webGames + (gameResult.platform === "web" ? 1 : 0),
+              existingStats.webGames + (gameResult.deviceInfo.platform === "web" ? 1 : 0),
             updatedAt: new Date(),
           },
         }
@@ -46,9 +46,9 @@ export class UserStatsService {
         avgAccuracy: gameResult.accuracy,
         totalAccuracy: gameResult.accuracy,
         maxCombo: gameResult.maxCombo,
-        mobileGames: gameResult.platform === "mobile" ? 1 : 0,
-        webGames: gameResult.platform === "web" ? 1 : 0,
-        favoriteDevice: gameResult.deviceType,
+        mobileGames: gameResult.deviceInfo.platform === "mobile" ? 1 : 0,
+        webGames: gameResult.deviceInfo.platform === "web" ? 1 : 0,
+        favoriteDevice: gameResult.deviceInfo.userAgent,
         createdAt: new Date(),
         updatedAt: new Date(),
       });

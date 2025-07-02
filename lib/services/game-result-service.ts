@@ -1,6 +1,13 @@
 import { getGameResultsCollection } from '@/lib/database/collections'
 import { GameResult } from '@/lib/types/auth'
 
+export interface LeaderboardFilters {
+  period?: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'all_time';
+  platform?: 'mobile' | 'web' | 'all';
+  page?: number;
+  limit?: number;
+}
+
 export class GameResultService {
   static async saveGameResult(resultData: Omit<GameResult, 'id' | 'createdAt'>): Promise<GameResult> {
     const gameResultsCollection = await getGameResultsCollection()
@@ -42,18 +49,123 @@ export class GameResultService {
     return results as unknown as GameResult[]
   }
 
-  static async getLeaderboard(limit = 10): Promise<GameResult[]> {
+  private static getDateRange(period: LeaderboardFilters['period']) {
+    const now = new Date();
+    const startDate = new Date(now);
+
+    switch (period) {
+      case 'daily':
+        startDate.setHours(0, 0, 0, 0);
+        break;
+      case 'weekly':
+        startDate.setDate(now.getDate() - now.getDay());
+        startDate.setHours(0, 0, 0, 0);
+        break;
+      case 'monthly':
+        startDate.setDate(1);
+        startDate.setHours(0, 0, 0, 0);
+        break;
+      case 'yearly':
+        startDate.setMonth(0, 1);
+        startDate.setHours(0, 0, 0, 0);
+        break;
+      case 'all_time':
+        return {};
+      default:
+        return {};
+    }
+
+    return { playedAt: { $gte: startDate } };
+  }
+
+  static async getLeaderboard(filters: LeaderboardFilters) {
     const gameResultsCollection = await getGameResultsCollection()
+    const dateFilter = this.getDateRange(filters.period)
+
+    const platformFilter = filters.platform && filters.platform !== 'all'
+      ? { 'deviceInfo.isMobile': filters.platform === 'mobile' }
+      : {}
+
+    const query = { ...dateFilter, ...platformFilter }
+    const page = filters.page || 1
+    const limit = filters.limit || 10
+    const skip = (page - 1) * limit
+
     const results = await gameResultsCollection
       .aggregate([
+        { $match: query },
         { $sort: { score: -1 } },
         { $group: { _id: '$userId', bestScore: { $first: '$$ROOT' } } },
         { $replaceRoot: { newRoot: '$bestScore' } },
         { $sort: { score: -1 } },
+        { $skip: skip },
         { $limit: limit }
       ])
       .toArray()
 
     return results as unknown as GameResult[]
+  }
+
+  static async getLeaderboardForSong(songId: string, filters: LeaderboardFilters) {
+    const gameResultsCollection = await getGameResultsCollection()
+    const dateFilter = this.getDateRange(filters.period)
+
+    const platformFilter = filters.platform && filters.platform !== 'all'
+      ? { 'deviceInfo.isMobile': filters.platform === 'mobile' }
+      : {}
+
+    const query = { songId, ...dateFilter, ...platformFilter }
+    const page = filters.page || 1
+    const limit = filters.limit || 10
+    const skip = (page - 1) * limit
+
+    const results = await gameResultsCollection
+      .aggregate([
+        { $match: query },
+        { $sort: { score: -1 } },
+        { $group: { _id: '$userId', bestScore: { $first: '$$ROOT' } } },
+        { $replaceRoot: { newRoot: '$bestScore' } },
+        { $sort: { score: -1 } },
+        { $skip: skip },
+        { $limit: limit }
+      ])
+      .toArray()
+
+    return results as unknown as GameResult[]
+  }
+
+  static async getCommunityFeed(limit = 20): Promise<GameResult[]> {
+    const gameResultsCollection = await getGameResultsCollection()
+    const results = await gameResultsCollection
+      .find()
+      .sort({ playedAt: -1 })
+      .limit(limit)
+      .toArray()
+
+    return results as unknown as GameResult[]
+  }
+
+  static async getSongsStats() {
+    const gameResultsCollection = await getGameResultsCollection()
+    const stats = await gameResultsCollection.aggregate([
+      {
+        $group: {
+          _id: '$songId',
+          totalPlays: { $sum: 1 },
+          avgScore: { $avg: '$score' },
+          avgAccuracy: { $avg: '$accuracy' },
+          sRanks: {
+            $sum: {
+              $cond: [ { $and: [ { $gte: ['$accuracy', 98] }, { $gte: ['$score', 90000] } ] }, 1, 0 ]
+            }
+          }
+        }
+      },
+      {
+        $sort: { totalPlays: -1 }
+      }
+    ]).toArray();
+
+    return stats;
   }
 }

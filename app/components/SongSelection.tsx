@@ -4,7 +4,8 @@ import { Card } from "@/components/ui/card";
 import { PRELOADED_SONGS } from "../constants/songs";
 import GameSidebar from "./game-sidebar";
 import type React from "react";
-import { Play, Star, Music, Zap, Headphones, Clock } from "lucide-react";
+import { Play, Star, Music, Zap, Headphones, Clock, BarChart3 } from "lucide-react";
+import Link from "next/link";
 
 interface SongSelectionProps {
   onStartPreloaded: (name: string) => void;
@@ -85,11 +86,12 @@ export default function SongSelection({
 
                   {/* Bottom section with duration/info */}
                   <div className="flex items-center justify-between pt-4 border-t border-gray-700/50 group-hover:border-purple-500/30 transition-colors">
-                    <div className="flex items-center gap-2 text-xs text-gray-500">
-                      <Clock className="w-3 h-3" suppressHydrationWarning />
-                      <span>3:45</span>{" "}
-                      {/* You can add duration to PRELOADED_SONGS if needed */}
-                    </div>
+                    <Link href={`/songs/${encodeURIComponent(song.name)}/results`} className="flex items-center gap-2 text-xs text-gray-500 hover:text-white transition-colors"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <BarChart3 className="w-3 h-3" />
+                      <span>Ranking</span>
+                    </Link>
                     <div className="flex items-center gap-1">
                       <Zap
                         className="w-3 h-3 text-orange-400"
