@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X, Play, BarChart3, Zap } from "lucide-react";
+import { LoginButton } from "@/components/auth/LoginButton";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -47,6 +48,14 @@ export default function Navbar() {
               <span className="font-semibold">Resultados</span>
               <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-pink-500 to-orange-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
             </Link>
+            <Link
+              href="/profile"
+              className="group flex items-center gap-2 text-gray-300 hover:text-white transition-all duration-300 relative px-3 py-2 rounded-lg hover:bg-white/5"
+            >
+              <span className="font-semibold">Profile</span>
+              <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-blue-500 to-cyan-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
+            </Link>
+            <LoginButton />
           </div>
 
           <button
