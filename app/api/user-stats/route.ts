@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { UserStatsService } from "@/lib/services/user-stats-service";
+import { UserStatsService } from "@/app/lib/services/user-stats-service";
 
 export async function GET(request: NextRequest) {
   try {

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Badge } from '../ui/badge'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
-import { GameResult } from '../../../lib/types/auth'
+import { GameResult } from '../../lib/types/auth'
 import { Monitor, Smartphone, Tablet, ChevronDown, Clock, Target, Zap } from 'lucide-react'
 
 export function GameHistory() {
@@ -34,10 +34,11 @@ export function GameHistory() {
     }
   }
 
-  const getPlatformIcon = (platform: string, deviceType: string) => {
-    if (platform === 'mobile' || deviceType.includes('iPhone') || deviceType.includes('Android Phone')) {
+  const getPlatformIcon = (platform?: string, deviceType?: string) => {
+    if (!platform) return <Monitor className="w-4 h-4" />;
+    if (platform === 'mobile' || deviceType?.includes('iPhone') || deviceType?.includes('Android Phone')) {
       return <Smartphone className="w-4 h-4" />
-    } else if (deviceType.includes('iPad') || deviceType.includes('Tablet')) {
+    } else if (deviceType?.includes('iPad') || deviceType?.includes('Tablet')) {
       return <Tablet className="w-4 h-4" />
     } else {
       return <Monitor className="w-4 h-4" />
@@ -45,22 +46,22 @@ export function GameHistory() {
   }
 
   const formatDeviceInfo = (game: GameResult) => {
-    if (!game.platform) return null
+    if (!game.deviceInfo) return null
 
     return (
       <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-        {getPlatformIcon(game.platform, game.deviceType || '')}
-        <span className="capitalize">{game.platform}</span>
-        {game.deviceType && (
+        {getPlatformIcon(game.deviceInfo.platform, game.deviceInfo.deviceType)}
+        <span className="capitalize">{game.deviceInfo.platform}</span>
+        {game.deviceInfo.deviceType && (
           <>
             <span>•</span>
-            <span>{game.deviceType}</span>
+            <span>{game.deviceInfo.deviceType}</span>
           </>
         )}
-        {game.viewportSize && (
+        {game.deviceInfo.viewportSize && (
           <>
             <span>•</span>
-            <span>{game.viewportSize}</span>
+            <span>{game.deviceInfo.viewportSize}</span>
           </>
         )}
       </div>
@@ -100,20 +101,20 @@ export function GameHistory() {
         </div>
       </div>
 
-      {game.platform && (
+      {game.deviceInfo && (
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Monitor className="w-3 h-3" />
             <span className="font-medium">Device Details</span>
           </div>
           <div className="pl-5 space-y-1 text-muted-foreground">
-            <div>Platform: {game.platform}</div>
-            <div>Device: {game.deviceType}</div>
-            <div>Screen: {game.screenResolution}</div>
-            <div>Viewport: {game.viewportSize}</div>
-            {game.userAgent && (
+            <div>Platform: {game.deviceInfo.platform}</div>
+            <div>Device: {game.deviceInfo.deviceType}</div>
+            <div>Screen: {game.deviceInfo.screenResolution}</div>
+            <div>Viewport: {game.deviceInfo.viewportSize}</div>
+            {game.deviceInfo.userAgent && (
               <div className="break-all">
-                Browser: {game.userAgent.split(' ')[0]}
+                Browser: {game.deviceInfo.userAgent.split(' ')[0]}
               </div>
             )}
           </div>

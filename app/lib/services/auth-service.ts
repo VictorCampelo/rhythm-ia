@@ -1,5 +1,5 @@
-import { getUsersCollection } from '@/lib/database/collections'
-import { User } from '@/lib/types/auth'
+import { getUsersCollection } from '@/app/lib/database/collections'
+import { User } from '@/app/lib/types/auth'
 
 export class AuthService {
   static async createUser(userData: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): Promise<User> {

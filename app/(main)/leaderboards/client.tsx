@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { GameResult } from "@/lib/types/auth";
+import { GameResult } from "@/app/lib/types/auth";
 import { PRELOADED_SONGS as songs } from "@/app/constants/songs";
 import {
   Table,

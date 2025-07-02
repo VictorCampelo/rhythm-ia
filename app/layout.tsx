@@ -4,7 +4,7 @@ import "@/app/globals.css";
 import { ThemeProvider } from "@/app/components/theme-provider";
 import { AuthProvider } from "@/app/components/auth/AuthProvider";
 import { Toaster } from "@/app/components/ui/toaster";
-import { cn } from "@/lib/utils";
+import { cn } from "@/app/lib/utils";
 
 const fontSans = FontSans({ subsets: ["latin"], variable: "--font-inter" });
 

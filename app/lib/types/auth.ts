@@ -8,33 +8,29 @@ export interface User {
   updatedAt: Date
 }
 
+export interface GameResultDevice {
+  isMobile: boolean;
+  platform: string;
+  deviceType: string;
+  screenResolution: string;
+  viewportSize: string;
+  userAgent: string;
+}
+
 export interface GameResult {
-  id: string
-  userId: string
-  songId: string
-  songName: string
-  score: number
-  accuracy: number
-  maxCombo: number
-  perfectHits: number
-  goodHits: number
-  missedHits: number
-  duration: number
-  difficulty: string
-  playedAt: Date
-  deviceInfo: {
-    isMobile: boolean
-    platform: string
-    screenResolution: string
-    viewportSize: string
-    userAgent: string
-  }
-  createdAt: Date
-  platform?: string
-  deviceType?: string
-  viewportSize?: string
-  screenResolution?: string
-  userAgent?: string
+  id: string;
+  userId: string;
+  songName: string;
+  score: number;
+  accuracy: number;
+  perfectHits: number;
+  goodHits: number;
+  missedHits: number;
+  maxCombo: number;
+  playedAt: Date;
+  difficulty: string;
+  duration: number;
+  deviceInfo?: GameResultDevice;
 }
 
 export interface UserStats {

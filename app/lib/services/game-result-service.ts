@@ -1,5 +1,5 @@
-import { getGameResultsCollection } from '@/lib/database/collections'
-import { GameResult } from '@/lib/types/auth'
+import { getGameResultsCollection } from '@/app/lib/database/collections'
+import { GameResult } from '@/app/lib/types/auth'
 
 export interface LeaderboardFilters {
   period?: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'all_time';

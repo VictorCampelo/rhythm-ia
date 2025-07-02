@@ -21,7 +21,7 @@ import GameCanvas from "./game-canvas";
 import CoreAudioProcessor from "../lib/audio";
 import { GameState } from "../lib/game-state";
 import { MusicPlayer } from "../lib/music-player";
-import { useGameResults } from "../../hooks/useGameResults";
+import { useGameResults } from "../hooks/useGameResults";
 import { getDeviceInfo } from "../lib/utils/device-detection";
 
 interface PreloadedSong {

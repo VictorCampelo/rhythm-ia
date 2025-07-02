@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { GameResultService } from "@/lib/services/game-result-service";
-import { UserStatsService } from "@/lib/services/user-stats-service";
-import { GameResult } from "@/lib/types/auth";
+import { GameResultService } from "@/app/lib/services/game-result-service";
+import { UserStatsService } from "@/app/lib/services/user-stats-service";
+import { GameResult } from "@/app/lib/types/auth";
 
 export async function POST(request: NextRequest) {
   try {

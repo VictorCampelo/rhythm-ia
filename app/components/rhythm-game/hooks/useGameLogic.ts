@@ -5,7 +5,7 @@ import CoreAudioProcessor from "../../../lib/audio";
 import { GameState } from "../../../lib/game-state";
 import { MusicPlayer } from "../../../lib/music-player";
 import { gameSession } from "../../../lib/game-session";
-import { useGameResults } from "../../../../hooks/useGameResults";
+import { useGameResults } from "../../../hooks/useGameResults";
 import { getDeviceInfo } from "../../../lib/utils/device-detection";
 
 export type GameStatus =
@@ -226,11 +226,10 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
           duration: Math.round(duration),
           difficulty: isMobile ? "mobile" : "desktop",
           playedAt: new Date(),
-          platform: deviceInfo.platform,
-          screenResolution: deviceInfo.screenResolution,
-          viewportSize: deviceInfo.viewportSize,
-          userAgent: deviceInfo.userAgent,
-          deviceType: deviceInfo.deviceType
+          deviceInfo: {
+            ...deviceInfo,
+            isMobile: isMobile,
+          },
         };
 
         await saveGameResult(gameResultData);

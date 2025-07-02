@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { GameResult } from "@/lib/types/auth";
+import { GameResult } from "@/app/lib/types/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
 import { Trophy, Users, Flame, Target, TrendingUp, Music, Laptop, Smartphone } from "lucide-react";
 import { Button } from "@/app/components/ui/button";

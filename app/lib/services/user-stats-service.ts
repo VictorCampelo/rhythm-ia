@@ -1,6 +1,6 @@
-import { getUserStatsCollection } from "@/lib/database/collections";
-import { UserStats } from "@/lib/types/auth";
-import { GameResult } from "@/lib/types/auth";
+import { getUserStatsCollection } from "@/app/lib/database/collections";
+import { UserStats } from "@/app/lib/types/auth";
+import { GameResult } from "@/app/lib/types/auth";
 
 export class UserStatsService {
   static async getUserStats(userId: string): Promise<UserStats | null> {

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   GameResultService,
   LeaderboardFilters,
-} from "@/lib/services/game-result-service";
+} from "@/app/lib/services/game-result-service";
 
 export async function GET(
   request: NextRequest,
