@@ -37,31 +37,6 @@ export default function GameCanvas({
   });
   const nextEffectId = useRef(0);
 
-  // Performance monitoring
-  useEffect(() => {
-    const checkPerformance = () => {
-      const frameTimes = frameTimeRef.current;
-      if (frameTimes.length >= 30) {
-        const avgFrameTime = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length;
-        const targetFrameTime = 1000 / 60; // 60 FPS = ~16.67ms per frame
-
-        if (avgFrameTime > targetFrameTime * 1.5 && !performanceMode) {
-          console.warn('Performance issues detected, enabling auto performance mode');
-          setAutoPerformanceMode(true);
-        } else if (avgFrameTime < targetFrameTime * 1.1 && autoPerformanceMode) {
-          setAutoPerformanceMode(false);
-        }
-
-        frameTimes.length = 0;
-      }
-    };
-
-    if (isPlaying) {
-      const interval = setInterval(checkPerformance, 2000);
-      return () => clearInterval(interval);
-    }
-  }, [isPlaying, performanceMode, autoPerformanceMode]);
-
   // Handle canvas resize
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -70,8 +45,9 @@ export default function GameCanvas({
     const resizeCanvas = () => {
       const container = canvas.parentElement;
       if (container) {
-        canvas.width = container.clientWidth;
-        canvas.height = container.clientHeight;
+        const renderScale = 0.78;
+        canvas.width = container.clientWidth * renderScale;
+        canvas.height = container.clientHeight * renderScale;
       }
     };
 
@@ -81,7 +57,7 @@ export default function GameCanvas({
     return () => {
       window.removeEventListener("resize", resizeCanvas);
     };
-  }, []);
+  }, [performanceMode, autoPerformanceMode]);
 
   // Handle keyboard and mouse events
   useEffect(() => {
