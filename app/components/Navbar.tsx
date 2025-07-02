@@ -19,8 +19,8 @@ export default function Navbar() {
             <div className="w-7 h-7 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center group-hover:rotate-12 transition-transform duration-300">
               <Zap className="w-4 h-4 text-white" suppressHydrationWarning />
             </div>
-            <span className="bg-gradient-to-r from-purple-400 via-pink-500 to-orange-400 bg-clip-text text-transparent group-hover:from-pink-400 group-hover:via-purple-500 group-hover:to-orange-500 transition-all duration-300">
-              BeatSync
+            <span className="bg-gradient-to-r from-blue-400 via-pink-500 to-purple-500 bg-clip-text text-transparent group-hover:from-pink-400 group-hover:via-purple-500 group-hover:to-orange-500 transition-all duration-300">
+              Mira
             </span>
           </Link>
 

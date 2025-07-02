@@ -383,7 +383,7 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
           className="text-3xl sm:text-4xl font-bold text-white cursor-pointer"
           onClick={resetGame}
         >
-          Rhythm Game Pro
+          Mira
         </h1>
         {gameState === "menu" && (
           <div className="flex items-center justify-center gap-4 text-sm text-gray-400 flex-wrap mt-2">

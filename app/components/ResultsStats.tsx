@@ -138,11 +138,11 @@ export default function ResultsStats({
       canvas.toBlob(async (blob) => {
         if (!blob) return;
 
-        const file = new File([blob], "rhythm-game-results.png", {
+        const file = new File([blob], "mira-results.png", {
           type: "image/png",
         });
         const shareData = {
-          title: "Confira meu resultado no Rhythm Game!",
+          title: "Confira meu resultado no Mira!",
           text: `Eu fiz ${score} pontos com ${accuracy}% de precisão!`,
           files: [file],
         };
@@ -153,7 +153,7 @@ export default function ResultsStats({
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = "rhythm-game-results.png";
+          a.download = "mira-results.png";
           a.click();
           URL.revokeObjectURL(url);
         }

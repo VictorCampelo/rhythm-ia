@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
+import { ThemeProvider } from "@/components/theme-provider";
+
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Rhythm Game - Beat Master",
-  description: "Um jogo de ritmo moderno e de código aberto",
+  title: "Mira",
+  description: "Mira - A new rhythm game experience.",
   generator: "Next.js",
   keywords: ["rhythm game", "music", "beat", "audio", "game"],
   authors: [{ name: "Beat Master Team" }],

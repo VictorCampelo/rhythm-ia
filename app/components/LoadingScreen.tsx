@@ -17,14 +17,14 @@ const LoadingIcon = () => (
         style={{
           animationDelay: `${i * 0.3}s`,
           animationDuration: `${2 + i * 0.5}s`,
-          borderImage: `linear-gradient(${45 + i * 120}deg, #ec4899, #f97316, #eab308) 1`,
+          borderImage: `linear-gradient(${45 + i * 120}deg, #ec4899, #8b5cf6, #3b82f6) 1`,
         }}
       >
-        <div className="w-full h-full rounded-full border-2 border-transparent bg-gradient-to-r from-pink-500/30 via-orange-500/30 to-yellow-500/30"></div>
+        <div className="w-full h-full rounded-full border-2 border-transparent bg-gradient-to-r from-pink-500/30 via-purple-500/30 to-blue-500/30"></div>
       </div>
     ))}
 
-    <div className="absolute inset-5 bg-gradient-to-br from-pink-600 via-orange-600 to-yellow-600 rounded-full animate-pulse shadow-xl">
+    <div className="absolute inset-5 bg-gradient-to-br from-pink-600 via-purple-600 to-blue-600 rounded-full animate-pulse shadow-xl">
       <div className="absolute inset-1 bg-slate-900 rounded-full flex items-center justify-center">
         <Music className="w-7 h-7 text-pink-400 animate-bounce" />
       </div>
@@ -38,10 +38,10 @@ const LoadingIcon = () => (
 export default function LoadingScreen({ analysis, progress }: LoadingScreenProps) {
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center p-8 text-white overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      <div className="absolute inset-0 bg-gradient-to-br from-pink-900/20 via-orange-900/10 to-yellow-900/20 animate-pulse"></div>
+      <div className="absolute inset-0 bg-gradient-to-br from-pink-900/20 via-purple-900/10 to-blue-900/20 animate-pulse"></div>
       <div className="absolute top-16 left-16 w-36 h-36 bg-pink-500/20 rounded-full blur-3xl animate-bounce"></div>
-      <div className="absolute bottom-16 right-16 w-44 h-44 bg-orange-500/20 rounded-full blur-3xl animate-pulse" style={{animationDelay: '1s'}}></div>
-      <div className="absolute top-32 right-32 w-24 h-24 bg-yellow-500/20 rounded-full blur-2xl animate-ping" style={{animationDelay: '2s'}}></div>
+      <div className="absolute bottom-16 right-16 w-44 h-44 bg-purple-500/20 rounded-full blur-3xl animate-pulse" style={{animationDelay: '1s'}}></div>
+      <div className="absolute top-32 right-32 w-24 h-24 bg-blue-500/20 rounded-full blur-2xl animate-ping" style={{animationDelay: '2s'}}></div>
 
       <div className="relative z-10 mb-10">
         <LoadingIcon />
@@ -50,10 +50,10 @@ export default function LoadingScreen({ analysis, progress }: LoadingScreenProps
       <div className="relative z-10 text-center space-y-6 mb-12 px-4">
         <div className="flex items-center justify-center gap-4 mb-4">
           <Headphones className="w-7 h-7 text-pink-400 animate-bounce" />
-          <p className="text-3xl font-bold bg-gradient-to-r from-pink-400 via-orange-400 to-yellow-400 bg-clip-text text-transparent">
+          <p className="text-3xl font-bold bg-gradient-to-r from-pink-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
             {analysis || "Detectando batidas..."}
           </p>
-          <Music className="w-7 h-7 text-orange-400 animate-spin" style={{animationDuration: '3s'}} />
+          <Music className="w-7 h-7 text-purple-400 animate-spin" style={{animationDuration: '3s'}} />
         </div>
         <p className="text-lg text-gray-300 animate-pulse font-medium px-4">
           Preparando o palco para você arrasar! 🎵✨
@@ -63,11 +63,11 @@ export default function LoadingScreen({ analysis, progress }: LoadingScreenProps
       <div className="relative z-10 w-full max-w-md px-6">
         <div className="relative h-5 bg-gradient-to-r from-gray-800 via-gray-700 to-gray-800 rounded-full overflow-hidden shadow-inner border border-gray-600/50 mb-5">
           <div
-            className="h-full bg-gradient-to-r from-pink-500 via-orange-500 to-yellow-500 transition-all duration-500 ease-out rounded-full shadow-lg relative"
+            className="h-full bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 transition-all duration-500 ease-out rounded-full shadow-lg relative"
             style={{ width: `${progress}%` }}
           >
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse rounded-full"></div>
-            <div className="absolute inset-0 bg-gradient-to-r from-pink-400/50 via-orange-400/50 to-yellow-400/50 blur-sm rounded-full"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-pink-400/50 via-purple-400/50 to-blue-400/50 blur-sm rounded-full"></div>
           </div>
         </div>
 
@@ -89,7 +89,7 @@ export default function LoadingScreen({ analysis, progress }: LoadingScreenProps
               key={stage}
               className={`w-3 h-3 rounded-full transition-all duration-500 ${
                 progress > stage * 25
-                  ? 'bg-gradient-to-r from-pink-400 to-orange-400 scale-110 shadow-lg'
+                  ? 'bg-gradient-to-r from-pink-400 to-purple-400 scale-110 shadow-lg'
                   : 'bg-gray-600 scale-100'
               }`}
             ></div>
