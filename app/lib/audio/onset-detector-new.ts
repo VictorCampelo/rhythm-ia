@@ -44,10 +44,7 @@ function applyWindow(frame: Float32Array): Float32Array {
   return windowedFrame;
 }
 
-function getMagnitudeSpectrum(
-  fft: any,
-  frame: Float32Array
-): Float32Array {
+function getMagnitudeSpectrum(fft: any, frame: Float32Array): Float32Array {
   const complexSpectrum = fft.createComplexArray();
   fft.realTransform(complexSpectrum, frame);
   const magnitudeSpectrum = new Float32Array(FRAME_SIZE / 2);
@@ -142,17 +139,23 @@ function decideNoteType(
     HFC_TREBLE_THRESHOLD,
   } = thresholds;
 
-  const fluxFactor = Math.min(MAX_FLUX_FACTOR, 1 + flux * FLUX_FACTOR_MULTIPLIER);
-  const centroidNorm = Math.min(
-    1,
-    centroid / CENTROID_NORMALIZATION_FACTOR
+  const fluxFactor = Math.min(
+    MAX_FLUX_FACTOR,
+    1 + flux * FLUX_FACTOR_MULTIPLIER
   );
+  const centroidNorm = Math.min(1, centroid / CENTROID_NORMALIZATION_FACTOR);
 
   if (tr > TREBLE_THRESHOLD * fluxFactor && hfc > HFC_TREBLE_THRESHOLD)
     return "treble";
-  if (br > BASS_THRESHOLD * fluxFactor && centroidNorm < CENTROID_BASS_THRESHOLD)
+  if (
+    br > BASS_THRESHOLD * fluxFactor &&
+    centroidNorm < CENTROID_BASS_THRESHOLD
+  )
     return "bass";
-  if (tr > TREBLE_THRESHOLD * fluxFactor && centroidNorm > CENTROID_TREBLE_THRESHOLD)
+  if (
+    tr > TREBLE_THRESHOLD * fluxFactor &&
+    centroidNorm > CENTROID_TREBLE_THRESHOLD
+  )
     return "treble";
 
   if (br > mr && br > tr) return "bass";
@@ -264,7 +267,8 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
     const sorted = [...arr].sort((a, b) => a - b);
     const median = sorted[Math.floor(sorted.length / 2)];
     const std = Math.sqrt(
-      arr.map((x) => Math.pow(x - mean, 2)).reduce((a, b) => a + b, 0) / arr.length
+      arr.map((x) => Math.pow(x - mean, 2)).reduce((a, b) => a + b, 0) /
+        arr.length
     );
     return { mean, median, std };
   };
@@ -285,14 +289,10 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
     treble: trebleStats,
   };
 
-  console.log("[OnsetDetector] Audio stats:", stats);
   return stats;
 }
 
-export const detectOnsets = (
-  audio: Float32Array,
-  sr: number
-): OnsetData[] => {
+export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
   if (!audio || audio.length < FRAME_SIZE || sr <= 0) {
     console.warn("[OnsetDetector] Invalid audio or sample rate.");
     return [];
@@ -328,8 +328,6 @@ export const detectOnsets = (
     HFC_TREBLE_THRESHOLD,
   };
 
-  console.log("[OnsetDetector] Dynamic parameters:", dynamicParams);
-
   const onsets: OnsetData[] = [];
   const fft = new (FFT as any)(FRAME_SIZE);
   const fluxHist = new Float32Array(FLUX_WINDOW);
@@ -343,7 +341,8 @@ export const detectOnsets = (
     hfc: number;
     strength: number;
   }[] = new Array(FLUX_WINDOW);
-  let histLen = 0, histIdx = 0;
+  let histLen = 0,
+    histIdx = 0;
   const prevSpectrum = new Float32Array(FRAME_SIZE / 2);
   let lastOnsetTime = -1;
 
@@ -387,14 +386,27 @@ export const detectOnsets = (
           p1.flux > threshold &&
           p1.time - lastOnsetTime > MIN_ONSET_INTERVAL_SEC
         ) {
-          const type = decideNoteType(p1.br, p1.mr, p1.tr, p1.centroid, p1.flux, p1.hfc, dynamicParams);
+          const type = decideNoteType(
+            p1.br,
+            p1.mr,
+            p1.tr,
+            p1.centroid,
+            p1.flux,
+            p1.hfc,
+            dynamicParams
+          );
           const onsetStrength = Math.min(
             MAX_STRENGTH,
             p1.strength * (1 + p1.flux * STRENGTH_FLUX_MULTIPLIER)
           );
           const onsetObj: OnsetData = {
             time: p1.time,
-            frequency: { bass: p1.br, mid: p1.mr, treble: p1.tr, energy: p1.strength },
+            frequency: {
+              bass: p1.br,
+              mid: p1.mr,
+              treble: p1.tr,
+              energy: p1.strength,
+            },
             strength: onsetStrength,
             type,
             flux: Math.min(MAX_FLUX, p1.flux),
@@ -413,15 +425,15 @@ export const detectOnsets = (
   if (duration <= 0) return onsets;
 
   onsets.sort((a, b) => a.time - b.time);
-  console.log(`[OnsetDetector] Onsets before merge: ${onsets.length}`);
 
   const mergedOnsets = mergeCloseOnsets(onsets, MIN_HUMAN_ONSET_INTERVAL_SEC);
-  console.log(`[OnsetDetector] Onsets after merge: ${mergedOnsets.length}`);
 
   const finalOnsets = mergedOnsets.filter(
-    (o) => o.time >= MIN_TIME && o.time <= duration && o.strength > MIN_STRENGTH_FILTER
+    (o) =>
+      o.time >= MIN_TIME &&
+      o.time <= duration &&
+      o.strength > MIN_STRENGTH_FILTER
   );
-  console.log(`[OnsetDetector] Final onsets count: ${finalOnsets.length}`);
+
   return finalOnsets;
 };
-

@@ -1,53 +1,46 @@
-'use client'
+"use client";
 
-import { signIn, getSession } from 'next-auth/react'
-import { useEffect, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Github, Chrome } from 'lucide-react'
+import { signIn, getSession } from "next-auth/react";
+import { useEffect, useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Github, Chrome } from "lucide-react";
 
-export default function SignInPage() {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const [loading, setLoading] = useState(false)
-  const callbackUrl = searchParams.get('callbackUrl') || '/'
+function SignInContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [loading, setLoading] = useState(false);
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
 
   useEffect(() => {
-    console.log('--- [SignInPage] Verificando sessão ---')
     getSession().then((session) => {
-      console.log('Sessão encontrada:', session)
       if (session) {
-        console.log('Redirecionando para:', callbackUrl)
-        router.push(callbackUrl)
+        router.push(callbackUrl);
       }
-    })
-  }, [router, callbackUrl])
+    });
+  }, [router, callbackUrl]);
 
   const handleSignIn = async (provider: string) => {
-    console.log('--- [SignInPage] Iniciando login com:', provider)
-    setLoading(true)
+    setLoading(true);
 
     try {
       const result = await signIn(provider, {
         callbackUrl,
-        redirect: false
-      })
-
-      console.log('Resultado do signIn:', result)
+        redirect: false,
+      });
 
       if (result?.ok) {
-        console.log('Login bem-sucedido, redirecionando...')
-        router.push(callbackUrl)
+        router.push(callbackUrl);
       } else {
-        console.error('Erro no login:', result?.error)
+        console.error("Login error:", result?.error);
       }
     } catch (error) {
-      console.error('Erro durante o login:', error)
+      console.error("Login error:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-950 via-slate-950 to-gray-900">
@@ -63,7 +56,7 @@ export default function SignInPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <Button
-            onClick={() => handleSignIn('google')}
+            onClick={() => handleSignIn("google")}
             disabled={loading}
             className="w-full bg-white text-black hover:bg-gray-100 transition-colors"
           >
@@ -72,7 +65,7 @@ export default function SignInPage() {
           </Button>
 
           <Button
-            onClick={() => handleSignIn('github')}
+            onClick={() => handleSignIn("github")}
             disabled={loading}
             className="w-full bg-gray-800 text-white hover:bg-gray-700 transition-colors"
           >
@@ -83,7 +76,7 @@ export default function SignInPage() {
           <div className="text-center">
             <Button
               variant="ghost"
-              onClick={() => router.push('/')}
+              onClick={() => router.push("/")}
               className="text-gray-400 hover:text-white"
             >
               Continue without account
@@ -92,5 +85,13 @@ export default function SignInPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
+}
+
+export default function SignInPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SignInContent />
+    </Suspense>
+  );
 }

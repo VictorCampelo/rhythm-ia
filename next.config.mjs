@@ -23,10 +23,6 @@ const nextConfig = {
       },
     ]
   },
-  // Configurações para desenvolvimento com ngrok
-  experimental: {
-    serverComponentsExternalPackages: ['@auth/mongodb-adapter'],
-  },
   // Suprimir warnings de hidratação causados por extensões do navegador
   reactStrictMode: false,
 }

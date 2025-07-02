@@ -9,3 +9,8 @@ export const getGameResultsCollection = async () => {
   const client = await clientPromise
   return client.db().collection('gameResults')
 }
+
+export const getUserStatsCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection('userStats')
+}

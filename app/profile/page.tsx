@@ -4,6 +4,7 @@ import { GameHistory } from '@/components/auth/GameHistory'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useSession } from 'next-auth/react'
 import { useEffect, useState } from 'react'
+import { UserStats as UserStatsType } from '@/lib/types/auth'
 
 export default function ProfilePage() {
   return (
@@ -61,80 +62,65 @@ function ProfileInfo() {
 
 function UserStats() {
   const { data: session } = useSession()
-  const [stats, setStats] = useState({
-    gamesPlayed: 0,
-    bestScore: 0,
-    avgAccuracy: 0,
-    maxCombo: 0,
-    mobileGames: 0,
-    webGames: 0,
-    favoriteDevice: 'Desktop'
-  })
-  const [loading, setLoading] = useState(true)
+  const [stats, setStats] = useState<UserStatsType | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (session?.user?.email) {
-      fetchUserStats()
+      fetchUserStats();
     }
-  }, [session])
+  }, [session]);
 
   const fetchUserStats = async () => {
+    setLoading(true);
     try {
-      const response = await fetch('/api/game-results?type=history&limit=1000')
+      const response = await fetch('/api/user-stats');
       if (response.ok) {
-        const gameHistory = await response.json()
-
-        const gamesPlayed = gameHistory.length
-        const bestScore = Math.max(...gameHistory.map((game: any) => game.score), 0)
-        const avgAccuracy = gamesPlayed > 0
-          ? gameHistory.reduce((sum: number, game: any) => sum + game.accuracy, 0) / gamesPlayed
-          : 0
-        const maxCombo = Math.max(...gameHistory.map((game: any) => game.maxCombo), 0)
-
-        const mobileGames = gameHistory.filter((game: any) => game.platform === 'mobile').length
-        const webGames = gameHistory.filter((game: any) => game.platform === 'web').length
-
-        const deviceTypes = gameHistory.reduce((acc: any, game: any) => {
-          if (game.deviceType) {
-            acc[game.deviceType] = (acc[game.deviceType] || 0) + 1
-          }
-          return acc
-        }, {})
-
-        const favoriteDevice = Object.keys(deviceTypes).length > 0
-          ? Object.keys(deviceTypes).reduce((a, b) => deviceTypes[a] > deviceTypes[b] ? a : b)
-          : 'Desktop'
-
-        setStats({
-          gamesPlayed,
-          bestScore,
-          avgAccuracy,
-          maxCombo,
-          mobileGames,
-          webGames,
-          favoriteDevice
-        })
+        const data = await response.json();
+        setStats(data);
+      } else {
+        // Handle case where user has played no games yet and has no stats doc
+        setStats(null);
       }
     } catch (error) {
-      console.error('Error fetching user stats:', error)
+      console.error('Error fetching user stats:', error);
+      setStats(null);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   if (!session?.user) {
     return <p className="text-muted-foreground">Please sign in to view your statistics</p>
   }
 
   if (loading) {
-    return <p className="text-muted-foreground">Loading statistics...</p>
+    return (
+      <div className="space-y-4">
+        {/* Skeleton loaders */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="h-20 bg-muted/50 rounded-lg animate-pulse"></div>
+          <div className="h-20 bg-muted/50 rounded-lg animate-pulse"></div>
+          <div className="h-20 bg-muted/50 rounded-lg animate-pulse"></div>
+          <div className="h-20 bg-muted/50 rounded-lg animate-pulse"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!stats) {
+    return (
+      <div className="text-center p-8 bg-muted/50 rounded-lg">
+        <p className="text-muted-foreground">Jogue uma partida para ver suas estatísticas!</p>
+      </div>
+    );
   }
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div className="text-center p-4 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-lg">
-          <div className="text-2xl font-bold text-purple-400">{stats.gamesPlayed}</div>
+          <div className="text-2xl font-bold text-purple-400">{stats.totalGamesPlayed}</div>
           <div className="text-sm text-muted-foreground">Games Played</div>
         </div>
         <div className="text-center p-4 bg-gradient-to-br from-pink-500/10 to-orange-500/10 rounded-lg">
@@ -151,7 +137,7 @@ function UserStats() {
         </div>
       </div>
 
-      {stats.gamesPlayed > 0 && (
+      {stats.totalGamesPlayed > 0 && (
         <div className="grid grid-cols-2 gap-4">
           <div className="text-center p-3 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-lg">
             <div className="text-lg font-bold text-blue-400">{stats.webGames}</div>
@@ -164,7 +150,7 @@ function UserStats() {
         </div>
       )}
 
-      {stats.favoriteDevice !== 'Desktop' && (
+      {stats.favoriteDevice && (
         <div className="text-center p-3 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 rounded-lg">
           <div className="text-sm font-medium text-indigo-400">Favorite Device</div>
           <div className="text-xs text-muted-foreground">{stats.favoriteDevice}</div>

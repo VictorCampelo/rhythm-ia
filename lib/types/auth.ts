@@ -30,6 +30,21 @@ export interface GameResult {
   deviceType: string
 }
 
+export interface UserStats {
+  userId: string
+  totalGamesPlayed: number
+  totalScore: number
+  bestScore: number
+  avgAccuracy: number
+  totalAccuracy: number
+  maxCombo: number
+  mobileGames: number
+  webGames: number
+  favoriteDevice: string
+  createdAt: Date
+  updatedAt: Date
+}
+
 export interface AuthSession {
   user: User
   expires: string

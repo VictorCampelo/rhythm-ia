@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { GameResultService } from "@/lib/services/game-result-service";
+import { UserStatsService } from "@/lib/services/user-stats-service";
+import { GameResult } from "@/lib/types/auth";
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,46 +12,16 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const {
-      songId,
-      songName,
-      score,
-      accuracy,
-      maxCombo,
-      perfectHits,
-      goodHits,
-      missedHits,
-      duration,
-      difficulty,
-      platform,
-      screenResolution,
-      viewportSize,
-      userAgent,
-      deviceType,
-      playedAt
-    } = body;
+    const gameData: Omit<GameResult, 'id' | 'userId' | 'createdAt'> = body;
 
-    const result = await GameResultService.saveGameResult({
+    const savedResult = await GameResultService.saveGameResult({
       userId: session.user.email,
-      songId,
-      songName,
-      score,
-      accuracy,
-      maxCombo,
-      perfectHits,
-      goodHits,
-      missedHits,
-      duration,
-      difficulty,
-      platform: platform || 'web',
-      screenResolution: screenResolution || 'unknown',
-      viewportSize: viewportSize || 'unknown',
-      userAgent: userAgent || 'unknown',
-      deviceType: deviceType || 'Desktop',
-      playedAt: playedAt ? new Date(playedAt) : new Date(),
+      ...gameData
     });
 
-    return NextResponse.json(result);
+    await UserStatsService.updateStats(session.user.email, savedResult);
+
+    return NextResponse.json(savedResult);
   } catch (error) {
     console.error("Error saving game result:", error);
     return NextResponse.json(
