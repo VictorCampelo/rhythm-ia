@@ -8,12 +8,10 @@ import { updateVisualEffects } from "./visual-effects";
 
 const TARGET_FPS = 60;
 const FRAME_TIME = 1000 / TARGET_FPS;
-const MAX_FRAME_SKIP = 3;
+const MAX_DELTA_TIME = FRAME_TIME * 3;
 
 let lastFrameTime = 0;
 let frameCount = 0;
-let lastUpdateTime = 0;
-let accumulator = 0;
 
 export const runGameLoop = (
   gameState: GameState | null,
@@ -37,88 +35,68 @@ export const runGameLoop = (
   const gameLoop = (currentTimestamp: number) => {
     if (!isPlaying) return;
 
-    const deltaTime = currentTimestamp - lastFrameTime;
+    const deltaTime = Math.min(currentTimestamp - lastFrameTime, MAX_DELTA_TIME);
     lastFrameTime = currentTimestamp;
     frameCount++;
 
-    const musicCurrentTime = musicPlayer.getCurrentTime() * 1000;
-
-    if (deltaTime > 0) {
-      accumulator += deltaTime;
-
-      let skipFrames = 0;
-      while (accumulator >= FRAME_TIME && skipFrames < MAX_FRAME_SKIP) {
-        accumulator -= FRAME_TIME;
-        skipFrames++;
-      }
-
-      if (skipFrames > 1) {
-        console.warn(`Frame skip: ${skipFrames} frames`);
-      }
-    }
-
-        const shouldRender = deltaTime >= FRAME_TIME * 0.8 || (currentTimestamp - lastUpdateTime) >= FRAME_TIME * 2;
-
     if (frameTimeRef && deltaTime > 0) {
       frameTimeRef.current.push(deltaTime);
-      if (frameTimeRef.current.length > 60) {
+      if (frameTimeRef.current.length > 30) {
         frameTimeRef.current.shift();
       }
     }
 
-    if (shouldRender) {
-      lastUpdateTime = currentTimestamp;
+    const musicCurrentTime = musicPlayer.getCurrentTime() * 1000;
 
-      const appearTime = gameState.APPEAR_WINDOW;
-      const hitWindow = gameState.OK_WINDOW;
+    const appearTime = gameState.APPEAR_WINDOW;
+    const hitWindow = gameState.OK_WINDOW;
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      drawBackground(ctx, musicCurrentTime, combo, isMobile, performanceMode);
+    drawBackground(ctx, musicCurrentTime, combo, isMobile, performanceMode);
 
-      gameState.update(musicCurrentTime);
+    gameState.update(musicCurrentTime);
 
-      const activePoints = gameState.getActivePoints(musicCurrentTime);
-      const nextPoint = gameState.getNextPoint();
-      const nextGroupId = nextPoint?.groupId;
-      const nextGroupNumber = nextPoint?.groupNumber;
+    const activePoints = gameState.getActivePoints(musicCurrentTime);
+    const nextPoint = gameState.getNextPoint();
+    const nextGroupId = nextPoint?.groupId;
+    const nextGroupNumber = nextPoint?.groupNumber;
 
-      if (activePoints.length > 0) {
-        drawGroupConnections(
+    if (activePoints.length > 0) {
+      drawGroupConnections(
+        ctx,
+        activePoints,
+        musicCurrentTime,
+        appearTime,
+        hitWindow,
+        isMobile,
+        performanceMode,
+        nextEffectId,
+        visualEffectsRef,
+      );
+
+      for (const point of activePoints) {
+        drawCircle(
           ctx,
-          activePoints,
+          point,
           musicCurrentTime,
+          nextPoint,
           appearTime,
           hitWindow,
+          nextGroupId,
+          nextGroupNumber,
           isMobile,
           performanceMode,
           nextEffectId,
-          visualEffectsRef,
+          visualEffectsRef
         );
-
-        for (const point of activePoints) {
-          drawCircle(
-            ctx,
-            point,
-            musicCurrentTime,
-            nextPoint,
-            appearTime,
-            hitWindow,
-            nextGroupId,
-            nextGroupNumber,
-            isMobile,
-            performanceMode,
-            nextEffectId,
-            visualEffectsRef
-          );
-        }
       }
+    }
 
-      updateVisualEffects(ctx, visualEffectsRef.current, isMobile);
+    updateVisualEffects(ctx, visualEffectsRef.current, isMobile);
 
-      if (!performanceMode) {
-        drawFeverEffect(ctx, musicCurrentTime, combo, performanceMode);
-      }
+    if (!performanceMode) {
+      drawFeverEffect(ctx, musicCurrentTime, combo, performanceMode);
     }
 
     if (isPlaying) {
@@ -131,6 +109,5 @@ export const runGameLoop = (
   }
 
   lastFrameTime = performance.now();
-  accumulator = 0;
   animationFrameRef.current = requestAnimationFrame(gameLoop);
 };
