@@ -151,18 +151,7 @@ function buildShapePath(
   radius: number
 ) {
   ctx.beginPath();
-  // switch (shape) {
-  //   default:
-  //   case 0:
   ctx.arc(x, y, radius, 0, PI2);
-  //   break;
-  // case 1:
-  //   drawDiamond(ctx, x, y, radius);
-  //   break;
-  // case 2:
-  //   drawHexagon(ctx, x, y, radius);
-  //   break;
-  // }
 }
 
 function drawDiamond(
@@ -249,24 +238,7 @@ export const drawCircle = (
 
   if (!isFinite(x) || !isFinite(y)) return;
 
-  let adjustedColor = color;
-  if (!belongsToNextGroup) {
-    adjustedColor = getCachedColor(
-      color,
-      BRIGHTNESS_REDUCTION_NON_FOCUS,
-      DESATURATION_NON_FOCUS
-    );
-  }
-
   const timeDiff = time - currentTime;
-  const responsiveScale = Math.min(
-    Math.max(
-      canvas.width /
-        (isMobile ? MOBILE_CANVAS_DIVISOR : DESKTOP_CANVAS_DIVISOR),
-      MIN_RESPONSIVE_SCALE
-    ),
-    MAX_RESPONSIVE_SCALE
-  );
 
   if (
     timeDiff > appearTime ||
@@ -283,6 +255,24 @@ export const drawCircle = (
       return;
     }
   }
+
+  let adjustedColor = color;
+  if (!belongsToNextGroup) {
+    adjustedColor = getCachedColor(
+      color,
+      BRIGHTNESS_REDUCTION_NON_FOCUS,
+      DESATURATION_NON_FOCUS
+    );
+  }
+
+  const responsiveScale = Math.min(
+    Math.max(
+      canvas.width /
+        (isMobile ? MOBILE_CANVAS_DIVISOR : DESKTOP_CANVAS_DIVISOR),
+      MIN_RESPONSIVE_SCALE
+    ),
+    MAX_RESPONSIVE_SCALE
+  );
 
   let opacity = 1;
   let scale = 1;

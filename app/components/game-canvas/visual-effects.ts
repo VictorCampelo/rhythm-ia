@@ -1,67 +1,95 @@
+import { MutableRefObject } from "react";
 import { HitEffectResult, VisualEffects } from "./types";
 
-const PERFECT_TEXT_LIFE = 45;
-const NORMAL_TEXT_LIFE = 30;
-const PERFECT_SHOCKWAVE_LIFE = 25;
-const NORMAL_SHOCKWAVE_LIFE = 20;
-const FLASH_LIFE = 4;
+const TEXT_LIFE_BASE = 60;
+const TEXT_FADE_SPEED = 0.02;
+const TEXT_MOVE_SPEED = 1.2;
+const SHOCKWAVE_LIFE_BASE = 25;
+const SHOCKWAVE_EXPANSION_RATE = 0.18;
+const SHOCKWAVE_OPACITY_BASE = 0.7;
+const FLASH_LIFE_BASE = 10;
+
+const textPool: any[] = [];
+const shockwavePool: any[] = [];
+
+const getTextFromPool = () => {
+  return textPool.pop() || {
+    text: "",
+    x: 0,
+    y: 0,
+    color: "#FFFFFF",
+    size: 20,
+    opacity: 1,
+    life: TEXT_LIFE_BASE,
+  };
+};
+
+const getShockwaveFromPool = () => {
+  return shockwavePool.pop() || {
+    x: 0,
+    y: 0,
+    radius: 0,
+    maxRadius: 100,
+    color: "#FFFFFF",
+    life: SHOCKWAVE_LIFE_BASE,
+  };
+};
+
+const returnTextToPool = (text: any) => {
+  if (textPool.length < 50) {
+    textPool.push(text);
+  }
+};
+
+const returnShockwaveToPool = (shockwave: any) => {
+  if (shockwavePool.length < 20) {
+    shockwavePool.push(shockwave);
+  }
+};
 
 export const showHitEffect = (
-  result: HitEffectResult,
-  visualEffectsRef: React.MutableRefObject<VisualEffects>,
-  nextEffectId: React.MutableRefObject<number>,
+  hitEffect: HitEffectResult,
+  visualEffectsRef: MutableRefObject<VisualEffects>,
+  nextEffectId: MutableRefObject<number>,
   isMobile: boolean,
   performanceMode: boolean,
-  canvas: HTMLCanvasElement | null
+  canvas: HTMLCanvasElement
 ) => {
-  const { accuracy, color, x, y, isPerfect } = result;
-  if (!canvas) return;
+  const { texts, shockwaves, flash } = visualEffectsRef.current;
 
-  const texts = visualEffectsRef.current.texts;
-  const shockwaves = visualEffectsRef.current.shockwaves;
+  const text = getTextFromPool();
+  text.text = hitEffect.accuracy.toUpperCase();
+  text.x = hitEffect.x;
+  text.y = hitEffect.y;
+  text.color = hitEffect.color;
+  text.size = hitEffect.isPerfect ? 24 : 20;
+  text.opacity = 1;
+  text.life = TEXT_LIFE_BASE;
 
-  texts.push({
-    id: nextEffectId.current++,
-    text: accuracy,
-    x,
-    y,
-    life: isPerfect ? PERFECT_TEXT_LIFE : NORMAL_TEXT_LIFE,
-    opacity: 1,
-    color: isPerfect ? "#FFD700" : color,
-    size: isPerfect ? 24 : 20,
-  });
+  texts.push(text);
 
   if (!performanceMode) {
-    const shockwaveSize = isPerfect ? (isMobile ? 110 : 160) : (isMobile ? 70 : 100);
-    shockwaves.push({
-      id: nextEffectId.current++,
-      x,
-      y,
-      radius: 0,
-      maxRadius: shockwaveSize,
-      life: isPerfect ? PERFECT_SHOCKWAVE_LIFE : NORMAL_SHOCKWAVE_LIFE,
-      color: isPerfect ? "#FFD700" : color,
-    });
+    const shockwave = getShockwaveFromPool();
+    shockwave.x = hitEffect.x;
+    shockwave.y = hitEffect.y;
+    shockwave.radius = 0;
+    shockwave.maxRadius = Math.min(canvas.width, canvas.height) * 0.3;
+    shockwave.color = hitEffect.color;
+    shockwave.life = SHOCKWAVE_LIFE_BASE;
 
-    if (isPerfect) {
-      shockwaves.push({
-        id: nextEffectId.current++,
-        x,
-        y,
-        radius: 0,
-        maxRadius: shockwaveSize * 0.5,
-        life: 12,
-        color: "#FFFFFF",
-      });
+    shockwaves.push(shockwave);
 
-      visualEffectsRef.current.flash = {
-        life: FLASH_LIFE,
-        maxLife: FLASH_LIFE,
-        opacity: 0.15,
-        color: "#FFD700",
-      };
-    }
+         if (hitEffect.isPerfect) {
+       visualEffectsRef.current.flash = {
+         life: FLASH_LIFE_BASE,
+         maxLife: FLASH_LIFE_BASE,
+         opacity: 0.8,
+         color: hitEffect.color,
+       };
+     }
   }
+
+  nextEffectId.current++;
 };
 
 export const updateVisualEffects = (
@@ -89,8 +117,8 @@ export const updateVisualEffects = (
   let textWriteIndex = 0;
   for (let i = 0; i < texts.length; i++) {
     const text = texts[i];
-    text.y -= 1.2;
-    text.opacity -= 0.02;
+    text.y -= TEXT_MOVE_SPEED;
+    text.opacity -= TEXT_FADE_SPEED;
     text.life--;
 
     if (text.life > 0 && text.opacity > 0) {
@@ -110,6 +138,8 @@ export const updateVisualEffects = (
 
       if (textWriteIndex !== i) texts[textWriteIndex] = text;
       textWriteIndex++;
+    } else {
+      returnTextToPool(text);
     }
   }
   texts.length = textWriteIndex;
@@ -118,11 +148,11 @@ export const updateVisualEffects = (
   for (let i = 0; i < shockwaves.length; i++) {
     const s = shockwaves[i];
     s.life--;
-    s.radius += (s.maxRadius - s.radius) * 0.18;
+    s.radius += (s.maxRadius - s.radius) * SHOCKWAVE_EXPANSION_RATE;
 
     if (s.life > 0) {
       ctx.save();
-      const shockOpacity = (s.life / 25) * 0.7;
+      const shockOpacity = (s.life / SHOCKWAVE_LIFE_BASE) * SHOCKWAVE_OPACITY_BASE;
       ctx.globalAlpha = shockOpacity;
       ctx.strokeStyle = s.color;
       ctx.lineWidth = Math.max(1, 3 * shockOpacity);
@@ -135,6 +165,8 @@ export const updateVisualEffects = (
 
       if (shockwaveWriteIndex !== i) shockwaves[shockwaveWriteIndex] = s;
       shockwaveWriteIndex++;
+    } else {
+      returnShockwaveToPool(s);
     }
   }
   shockwaves.length = shockwaveWriteIndex;

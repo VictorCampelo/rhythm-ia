@@ -34,6 +34,9 @@ let canvasWidth = 0;
 let canvasHeight = 0;
 let colorIndex = 0;
 let colorTransition = 0;
+let lastCombo = 0;
+let cachedGradient: CanvasGradient | null = null;
+let lastGradientTime = 0;
 
 const initializeStars = (width: number, height: number) => {
   if (canvasWidth === width && canvasHeight === height && stars.length > 0) return;
@@ -65,22 +68,11 @@ const updateStars = (combo: number) => {
   }
 };
 
-export const drawBackground = (
-  ctx: CanvasRenderingContext2D,
-  currentTime: number,
-  combo: number,
-  isMobile: boolean,
-  performanceMode: boolean
-) => {
-  const canvas = ctx.canvas;
-
-  if (performanceMode) {
-    ctx.fillStyle = "#1A0D1A";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    return;
+const createGradient = (ctx: CanvasRenderingContext2D, currentTime: number, combo: number) => {
+  const timeDiff = Math.abs(currentTime - lastGradientTime);
+  if (cachedGradient && timeDiff < 100 && combo === lastCombo) {
+    return cachedGradient;
   }
-
-  initializeStars(canvas.width, canvas.height);
 
   colorTransition += COLOR_TRANSITION_SPEED;
   if (colorTransition >= 1) {
@@ -100,14 +92,14 @@ export const drawBackground = (
   const pulse = Math.sin(currentTime * TIME_PULSE_FREQUENCY) * TIME_PULSE_AMPLITUDE + TIME_PULSE_BASE;
   const comboEffect = Math.min(combo / COMBO_PULSE_DIVISOR, 1) * 0.15;
 
-  const radius = Math.max(canvas.width, canvas.height) * (0.75 + pulse * 0.25 + comboEffect);
+  const radius = Math.max(canvasWidth, canvasHeight) * (0.75 + pulse * 0.25 + comboEffect);
 
   const gradient = ctx.createRadialGradient(
-    canvas.width / 2,
-    canvas.height / 2,
+    canvasWidth / 2,
+    canvasHeight / 2,
     0,
-    canvas.width / 2,
-    canvas.height / 2,
+    canvasWidth / 2,
+    canvasHeight / 2,
     radius
   );
 
@@ -119,6 +111,31 @@ export const drawBackground = (
   gradient.addColorStop(GRADIENT_STOP_MID, `rgba(${midColor}, ${GRADIENT_MID_ALPHA_FACTOR})`);
   gradient.addColorStop(GRADIENT_STOP_OUTER, `rgba(${outerColor}, ${GRADIENT_OUTER_ALPHA_FACTOR})`);
 
+  cachedGradient = gradient;
+  lastGradientTime = currentTime;
+  lastCombo = combo;
+
+  return gradient;
+};
+
+export const drawBackground = (
+  ctx: CanvasRenderingContext2D,
+  currentTime: number,
+  combo: number,
+  isMobile: boolean,
+  performanceMode: boolean
+) => {
+  const canvas = ctx.canvas;
+
+  if (performanceMode) {
+    ctx.fillStyle = "#1A0D1A";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return;
+  }
+
+  initializeStars(canvas.width, canvas.height);
+
+  const gradient = createGradient(ctx, currentTime, combo);
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
