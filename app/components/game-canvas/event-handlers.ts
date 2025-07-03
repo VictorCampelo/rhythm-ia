@@ -8,13 +8,13 @@ import { audioFeedback } from "../../lib/audio-feedback";
 const getHitColor = (accuracy: string): string => {
   switch (accuracy.toLowerCase()) {
     case "perfect":
-      return "#FF1493"; // Deep Pink
+      return "#FFD700";
     case "good":
-      return "#00FF7F"; // Spring Green
+      return "#32CD32";
     case "ok":
-      return "#00BFFF"; // Deep Sky Blue
+      return "#1E90FF";
     default:
-      return "#FFFFFF"; // Fallback to white
+      return "#FFFFFF";
   }
 };
 

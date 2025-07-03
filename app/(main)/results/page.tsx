@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import { ResultsContent, ResultsLoading } from "./client";
 
 type Props = {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
 export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
-  const resolvedSearchParams = await Promise.resolve(searchParams);
+  const resolvedSearchParams = await searchParams;
   const score = resolvedSearchParams.score || "0";
   const accuracy = resolvedSearchParams.accuracy || "0";
 
@@ -41,15 +41,17 @@ export async function generateMetadata({
   };
 }
 
-export default function ResultsPage({ searchParams }: Props) {
+export default async function ResultsPage({ searchParams }: Props) {
+  const resolvedSearchParams = await searchParams;
+
   return (
     <Suspense fallback={<ResultsLoading />}>
       <ResultsContent
-        score={searchParams.score as string}
-        accuracy={searchParams.accuracy as string}
-        combo={searchParams.combo as string}
-        maxCombo={searchParams.maxCombo as string}
-        perfect={searchParams.perfect as string}
+        score={resolvedSearchParams.score as string}
+        accuracy={resolvedSearchParams.accuracy as string}
+        combo={resolvedSearchParams.combo as string}
+        maxCombo={resolvedSearchParams.maxCombo as string}
+        perfect={resolvedSearchParams.perfect as string}
         good={null}
         miss={null}
         songName={null}

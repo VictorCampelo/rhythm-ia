@@ -1,10 +1,10 @@
 import { OnsetData } from "../shared/types";
 import { GlobalPositionManager } from "./position-manager";
 
-const MOBILE_MIN_DIST = 0.2;
-const DESKTOP_MIN_DIST = 0.18;
-const MOBILE_RADIUS = 0.35;
-const DESKTOP_RADIUS = 0.32;
+const MOBILE_MIN_DIST = 0.25;
+const DESKTOP_MIN_DIST = 0.22;
+const MOBILE_RADIUS = 0.38;
+const DESKTOP_RADIUS = 0.35;
 const MAX_TRIES = 250;
 const PI2 = Math.PI * 2;
 const DEG2RAD = Math.PI / 180;
@@ -20,9 +20,11 @@ const ANGLE_COSINE_MIN = Math.cos(ANGLE_MIN_DEGREES * DEG2RAD);
 const GROUP_ANGLE_COSINE_THRESHOLD = -0.4;
 const GROUP_INTERSECTION_CHECK = true;
 const TIME_DISTANCE_SCALE = 0.00015;
+const MAX_STRENGTH_HISTORY = 10;
 
 type Point = { x: number; y: number };
 type ShapeType = "line" | "circle" | "triangle" | "square" | "zigzag" | "spiral";
+type PatternType = "line" | "circle" | "arc" | "cluster" | "zigzag";
 
 function angleCosine(a: Point, b: Point, c: Point): number {
   const v1x = a.x - b.x,
@@ -258,6 +260,163 @@ function nextPosition(
     x: prev.x + Math.cos(angle) * dist,
     y: prev.y + Math.sin(angle) * dist,
   };
+}
+
+function getPatternType(
+  rng: () => number,
+  numOnsets: number,
+  isMobile: boolean
+): PatternType {
+  if (numOnsets <= 3) {
+    return rng() > 0.5 ? "line" : "arc";
+  }
+  if (numOnsets <= 6) {
+    const r = rng();
+    if (r < 0.4) return "line";
+    if (r < 0.7) return "arc";
+    return "zigzag";
+  }
+  return rng() > 0.5 ? "circle" : "cluster";
+}
+
+function generateLine(
+  numOnsets: number,
+  center: { x: number; y: number },
+  radius: number,
+  rng: () => number
+): { x: number; y: number }[] {
+  const positions = [];
+  const angle = rng() * PI2;
+  const start = {
+    x: center.x - (Math.cos(angle) * radius) / 2,
+    y: center.y - (Math.sin(angle) * radius) / 2,
+  };
+  const end = {
+    x: center.x + (Math.cos(angle) * radius) / 2,
+    y: center.y + (Math.sin(angle) * radius) / 2,
+  };
+
+  for (let i = 0; i < numOnsets; i++) {
+    const t = numOnsets > 1 ? i / (numOnsets - 1) : 0.5;
+    positions.push({
+      x: start.x + (end.x - start.x) * t,
+      y: start.y + (end.y - start.y) * t,
+    });
+  }
+  return positions;
+}
+
+function generateZigzag(
+  numOnsets: number,
+  center: { x: number; y: number },
+  radius: number,
+  rng: () => number
+): { x: number; y: number }[] {
+  const positions = [];
+  const angle = rng() * PI2;
+  const start = {
+    x: center.x - (Math.cos(angle) * radius) / 2,
+    y: center.y - (Math.sin(angle) * radius) / 2,
+  };
+  const end = {
+    x: center.x + (Math.cos(angle) * radius) / 2,
+    y: center.y + (Math.sin(angle) * radius) / 2,
+  };
+  const perpendicularAngle = angle + Math.PI / 2;
+  const zigzagAmplitude = radius * 0.3;
+
+  for (let i = 0; i < numOnsets; i++) {
+    const t = numOnsets > 1 ? i / (numOnsets - 1) : 0.5;
+    const midX = start.x + (end.x - start.x) * t;
+    const midY = start.y + (end.y - start.y) * t;
+
+    const offset = (i % 2 === 0 ? 1 : -1) * zigzagAmplitude;
+
+    positions.push({
+      x: midX + Math.cos(perpendicularAngle) * offset,
+      y: midY + Math.sin(perpendicularAngle) * offset,
+    });
+  }
+  return positions;
+}
+
+function generateArc(
+  numOnsets: number,
+  center: { x: number; y: number },
+  radius: number,
+  rng: () => number
+): { x: number; y: number }[] {
+  const positions = [];
+  const angleSpan = Math.min(PI2 * 0.75, (numOnsets - 1) * 0.5);
+  const startAngle = rng() * PI2;
+
+  for (let i = 0; i < numOnsets; i++) {
+    const t = numOnsets > 1 ? i / (numOnsets - 1) : 0;
+    const angle = startAngle + (t - 0.5) * angleSpan;
+    positions.push({
+      x: center.x + Math.cos(angle) * radius,
+      y: center.y + Math.sin(angle) * radius,
+    });
+  }
+  return positions;
+}
+
+function generateCluster(
+  numOnsets: number,
+  center: { x: number; y: number },
+  radius: number,
+  rng: () => number
+): { x: number; y: number }[] {
+  const positions = [{ ...center }];
+  for (let i = 1; i < numOnsets; i++) {
+    const angle = rng() * PI2;
+    const r = radius * (0.4 + rng() * 0.6);
+    positions.push({
+      x: center.x + Math.cos(angle) * r,
+      y: center.y + Math.sin(angle) * r,
+    });
+  }
+  return positions;
+}
+
+function generateCircle(
+  numOnsets: number,
+  center: { x: number; y: number },
+  radius: number,
+  rng: () => number
+): { x: number; y: number }[] {
+  const positions = [];
+  const angleOffset = rng() * PI2;
+  for (let i = 0; i < numOnsets; i++) {
+    const angle = (i / numOnsets) * PI2;
+    positions.push({
+      x: center.x + Math.cos(angle + angleOffset) * radius,
+      y: center.y + Math.sin(angle + angleOffset) * radius,
+    });
+  }
+  return positions;
+}
+
+function generatePattern(
+  patternType: PatternType,
+  numOnsets: number,
+  center: { x: number; y: number },
+  radius: number,
+  rng: () => number
+): { x: number; y: number }[] {
+  switch (patternType) {
+    case "line":
+      return generateLine(numOnsets, center, radius, rng);
+    case "zigzag":
+      return generateZigzag(numOnsets, center, radius, rng);
+    case "arc":
+      return generateArc(numOnsets, center, radius, rng);
+    case "cluster":
+      return generateCluster(numOnsets, center, radius, rng);
+    case "circle":
+    default:
+      return generateCircle(numOnsets, center, radius, rng);
+  }
 }
 
 export const generatePositions = (

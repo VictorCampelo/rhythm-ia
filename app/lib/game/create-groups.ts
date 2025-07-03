@@ -1,9 +1,9 @@
 import { OnsetData } from "../shared/types";
 
-const MIN_MOBILE_GROUP_SIZE = 2;
-const MAX_MOBILE_GROUP_SIZE = 6;
-const MIN_DESKTOP_GROUP_SIZE = 2;
-const MAX_DESKTOP_GROUP_SIZE = 7;
+const MIN_MOBILE_GROUP_SIZE = 1;
+const MAX_MOBILE_GROUP_SIZE = 10;
+const MIN_DESKTOP_GROUP_SIZE = 1;
+const MAX_DESKTOP_GROUP_SIZE = 10;
 const TIME_WEIGHT = 0.7;
 const STRENGTH_WEIGHT = 0.3;
 const PATTERN_WEIGHT = 0.1;

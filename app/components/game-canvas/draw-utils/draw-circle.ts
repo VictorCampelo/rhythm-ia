@@ -111,7 +111,11 @@ const INNER_FALLBACK_BRIGHTNESS = 50;
 
 // Sparkle Constants
 const PI2 = Math.PI * 2;
+
+// Caches for performance optimization
 const colorCache = new Map<string, string>();
+const gradientCache = new Map<string, CanvasGradient>();
+const pathCache = new Map<string, Path2D>();
 
 function getCachedColor(
   color: string,
@@ -123,6 +127,100 @@ function getCachedColor(
     colorCache.set(key, adjustColor(color, { brightness, desaturation }));
   }
   return colorCache.get(key)!;
+}
+
+function getCachedGradient(
+  ctx: CanvasRenderingContext2D,
+  key: string,
+  x: number,
+  y: number,
+  radius: number,
+  color: string,
+  type: "main" | "inner"
+): CanvasGradient {
+  const cacheKey = `${key}_${x}_${y}_${radius}_${color}_${type}`;
+  if (!gradientCache.has(cacheKey)) {
+    let gradient: CanvasGradient;
+
+    if (type === "main") {
+      gradient = ctx.createRadialGradient(
+        x - radius * GRADIENT_OFFSET_MULTIPLIER,
+        y - radius * GRADIENT_OFFSET_MULTIPLIER,
+        0,
+        x,
+        y,
+        radius * GRADIENT_RADIUS_MULTIPLIER
+      );
+      gradient.addColorStop(
+        GRADIENT_STOP_POSITIONS[0],
+        getCachedColor(color, GRADIENT_BRIGHTNESS_VALUES[0], 0)
+      );
+      gradient.addColorStop(
+        GRADIENT_STOP_POSITIONS[1],
+        getCachedColor(color, GRADIENT_BRIGHTNESS_VALUES[1], 0)
+      );
+      gradient.addColorStop(GRADIENT_STOP_POSITIONS[2], color);
+      gradient.addColorStop(
+        GRADIENT_STOP_POSITIONS[3],
+        getCachedColor(color, GRADIENT_BRIGHTNESS_VALUES[2], 0)
+      );
+    } else {
+      gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(
+        INNER_GRADIENT_STOP_POSITIONS[0],
+        getCachedColor(color, INNER_GRADIENT_BRIGHTNESS_VALUES[0], 0)
+      );
+      gradient.addColorStop(
+        INNER_GRADIENT_STOP_POSITIONS[1],
+        getCachedColor(color, INNER_GRADIENT_BRIGHTNESS_VALUES[1], 0)
+      );
+      gradient.addColorStop(
+        INNER_GRADIENT_STOP_POSITIONS[2],
+        getCachedColor(color, INNER_GRADIENT_BRIGHTNESS_VALUES[2], 0)
+      );
+    }
+
+    gradientCache.set(cacheKey, gradient);
+  }
+  return gradientCache.get(cacheKey)!;
+}
+
+function getCachedPath(
+  shape: number,
+  x: number,
+  y: number,
+  radius: number
+): Path2D {
+  const key = `${shape}_${x}_${y}_${radius}`;
+  if (!pathCache.has(key)) {
+    const path = new Path2D();
+
+    if (shape === 0) {
+      // Circle
+      path.arc(x, y, radius, 0, PI2);
+    } else if (shape === 1) {
+      // Diamond
+      path.moveTo(x, y - radius);
+      path.lineTo(x + radius, y);
+      path.lineTo(x, y + radius);
+      path.lineTo(x - radius, y);
+      path.closePath();
+    } else {
+      // Hexagon
+      const angleStep = Math.PI / 3;
+      path.moveTo(x + radius, y);
+      for (let i = 1; i < 6; i++) {
+        const angle = i * angleStep;
+        const pointX = x + Math.cos(angle) * radius;
+        const pointY = y + Math.sin(angle) * radius;
+        path.lineTo(pointX, pointY);
+      }
+      path.closePath();
+    }
+
+    pathCache.set(key, path);
+  }
+  return pathCache.get(key)!;
 }
 
 // Font Constants
@@ -143,49 +241,11 @@ const FOCUS_GROUP_TEXT_OPACITY = 0.7;
 const NON_FOCUS_GROUP_TEXT_OPACITY = 0.4;
 const TEXT_DISC_BACKGROUND_OPACITY = 0.7;
 
-function buildShapePath(
-  ctx: CanvasRenderingContext2D,
-  shape: number,
-  x: number,
-  y: number,
-  radius: number
-) {
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, PI2);
-}
-
-function drawDiamond(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number
-) {
-  ctx.moveTo(x, y - radius);
-  ctx.lineTo(x + radius, y);
-  ctx.lineTo(x, y + radius);
-  ctx.lineTo(x - radius, y);
-  ctx.closePath();
-}
-
-function drawHexagon(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number
-) {
-  const angleStep = Math.PI / 3;
-
-  ctx.moveTo(x + radius, y);
-
-  for (let i = 1; i < 6; i++) {
-    const angle = i * angleStep;
-    const pointX = x + Math.cos(angle) * radius;
-    const pointY = y + Math.sin(angle) * radius;
-    ctx.lineTo(pointX, pointY);
-  }
-
-  ctx.closePath();
-}
+// Pre-computed values for performance
+let lastCanvasWidth = 0;
+let lastCanvasHeight = 0;
+let cachedResponsiveScale = 1;
+let cachedIsMobile = false;
 
 /**
  * Draws a single clickable point (a circle) on the canvas.
@@ -233,6 +293,26 @@ export const drawCircle = (
   const belongsToNextGroup = groupId === nextGroupId;
   const shape = groupNumber % 3;
   const canvas = ctx.canvas;
+
+  // Cache responsive scale calculation
+  if (
+    canvas.width !== lastCanvasWidth ||
+    canvas.height !== lastCanvasHeight ||
+    isMobile !== cachedIsMobile
+  ) {
+    cachedResponsiveScale = Math.min(
+      Math.max(
+        canvas.width /
+          (isMobile ? MOBILE_CANVAS_DIVISOR : DESKTOP_CANVAS_DIVISOR),
+        MIN_RESPONSIVE_SCALE
+      ),
+      MAX_RESPONSIVE_SCALE
+    );
+    lastCanvasWidth = canvas.width;
+    lastCanvasHeight = canvas.height;
+    cachedIsMobile = isMobile;
+  }
+
   const x = point.x * canvas.width;
   const y = point.y * canvas.height;
 
@@ -240,6 +320,7 @@ export const drawCircle = (
 
   const timeDiff = time - currentTime;
 
+  // Early return for invisible points
   if (
     timeDiff > appearTime ||
     timeDiff < -(hitWindow + FADE_OUT_MISS_DURATION)
@@ -256,6 +337,7 @@ export const drawCircle = (
     }
   }
 
+  // Cache adjusted color
   let adjustedColor = color;
   if (!belongsToNextGroup) {
     adjustedColor = getCachedColor(
@@ -265,20 +347,12 @@ export const drawCircle = (
     );
   }
 
-  const responsiveScale = Math.min(
-    Math.max(
-      canvas.width /
-        (isMobile ? MOBILE_CANVAS_DIVISOR : DESKTOP_CANVAS_DIVISOR),
-      MIN_RESPONSIVE_SCALE
-    ),
-    MAX_RESPONSIVE_SCALE
-  );
-
   let opacity = 1;
   let scale = 1;
   let approachScale = 1;
   let pulse = 0;
 
+  // Optimize animation calculations
   if (timeDiff > 0) {
     const progress = 1 - timeDiff / appearTime;
     if (isMobile) {
@@ -345,7 +419,8 @@ export const drawCircle = (
     MIN_BASE_RADIUS,
     Math.min(
       MAX_BASE_RADIUS,
-      (isMobile ? MOBILE_BASE_RADIUS : DESKTOP_BASE_RADIUS) * responsiveScale
+      (isMobile ? MOBILE_BASE_RADIUS : DESKTOP_BASE_RADIUS) *
+        cachedResponsiveScale
     )
   );
   const hitRadius = baseRadius * scale;
@@ -353,6 +428,7 @@ export const drawCircle = (
 
   ctx.save();
 
+  // Draw approach circle with optimized path
   if (
     timeDiff > 0 &&
     timeDiff < appearTime * APPROACH_CIRCLE_TIME_THRESHOLD &&
@@ -363,8 +439,8 @@ export const drawCircle = (
       (isNextInSequence
         ? APPROACH_CIRCLE_NEXT_OPACITY
         : APPROACH_CIRCLE_NORMAL_OPACITY);
-    ctx.beginPath();
-    ctx.arc(x, y, approachRadius, 0, PI2);
+
+    const approachPath = getCachedPath(shape, x, y, approachRadius);
     ctx.strokeStyle = isNextInSequence ? "#ffd700" : adjustedColor;
     ctx.lineWidth = isNextInSequence
       ? isMobile
@@ -373,47 +449,38 @@ export const drawCircle = (
       : isMobile
       ? MOBILE_NORMAL_LINE_WIDTH
       : DESKTOP_NORMAL_LINE_WIDTH;
+
     if (!performanceMode && isNextInSequence) {
       ctx.shadowColor = "#ffd700";
       ctx.shadowBlur = APPROACH_SHADOW_BLUR;
     }
-    ctx.stroke();
+    ctx.stroke(approachPath);
     if (!performanceMode) {
       ctx.shadowBlur = 0;
     }
   }
 
+  // Draw main circle with cached gradient/color
+  const mainPath = getCachedPath(shape, x, y, hitRadius);
+
   if (!performanceMode) {
-    const mainGradient = ctx.createRadialGradient(
-      x - hitRadius * GRADIENT_OFFSET_MULTIPLIER,
-      y - hitRadius * GRADIENT_OFFSET_MULTIPLIER,
-      0,
+    ctx.fillStyle = getCachedGradient(
+      ctx,
+      "main",
       x,
       y,
-      hitRadius * GRADIENT_RADIUS_MULTIPLIER
+      hitRadius,
+      adjustedColor,
+      "main"
     );
-    mainGradient.addColorStop(
-      GRADIENT_STOP_POSITIONS[0],
-      getCachedColor(adjustedColor, GRADIENT_BRIGHTNESS_VALUES[0], 0)
-    );
-    mainGradient.addColorStop(
-      GRADIENT_STOP_POSITIONS[1],
-      getCachedColor(adjustedColor, GRADIENT_BRIGHTNESS_VALUES[1], 0)
-    );
-    mainGradient.addColorStop(GRADIENT_STOP_POSITIONS[2], adjustedColor);
-    mainGradient.addColorStop(
-      GRADIENT_STOP_POSITIONS[3],
-      getCachedColor(adjustedColor, GRADIENT_BRIGHTNESS_VALUES[2], 0)
-    );
-    ctx.fillStyle = mainGradient;
   } else {
     ctx.fillStyle = adjustedColor;
   }
 
   ctx.globalAlpha = opacity;
-  buildShapePath(ctx, shape, x, y, hitRadius);
-  ctx.fill();
+  ctx.fill(mainPath);
 
+  // Hit animation flash effect
   if (
     hitAnimationProgress >= 0 &&
     hitAnimationProgress < 0.6 &&
@@ -427,28 +494,28 @@ export const drawCircle = (
     ctx.shadowColor = "#FFFFFF";
     ctx.shadowBlur = 15;
     ctx.globalCompositeOperation = "lighter";
-    buildShapePath(ctx, shape, x, y, hitRadius);
-    ctx.stroke();
+    ctx.stroke(mainPath);
     ctx.restore();
   }
 
   ctx.globalAlpha = opacity;
 
+  // Draw border with optimized styling
   if (!performanceMode && isNextInSequence && opacity > 0.5) {
     ctx.strokeStyle = "#FFFFFF";
     ctx.lineWidth = NEXT_SEQUENCE_BORDER_WIDTH;
     ctx.shadowColor = "#FFFFFF";
     ctx.shadowBlur = 20;
-    buildShapePath(ctx, shape, x, y, hitRadius);
-    ctx.stroke();
+    ctx.stroke(mainPath);
 
-    const pulseOpacity = opacity * (BORDER_OPACITY_BASE + pulse * BORDER_PULSE_MULTIPLIER);
+    const pulseOpacity =
+      opacity * (BORDER_OPACITY_BASE + pulse * BORDER_PULSE_MULTIPLIER);
     ctx.globalAlpha = Math.min(1, pulseOpacity);
     ctx.shadowBlur = 0;
     ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
     ctx.lineWidth = 2;
-    buildShapePath(ctx, shape, x, y, hitRadius * 1.1);
-    ctx.stroke();
+    const outerPath = getCachedPath(shape, x, y, hitRadius * 1.1);
+    ctx.stroke(outerPath);
   } else {
     ctx.strokeStyle = getCachedColor(
       adjustedColor,
@@ -460,50 +527,47 @@ export const drawCircle = (
       ctx.shadowColor = adjustedColor;
       ctx.shadowBlur = BORDER_SHADOW_BLUR;
     }
-    buildShapePath(ctx, shape, x, y, hitRadius);
-    ctx.stroke();
+    ctx.stroke(mainPath);
   }
 
   ctx.shadowBlur = 0;
 
+  // Draw inner circle with cached gradient
   const innerRadius = hitRadius * INNER_RADIUS_MULTIPLIER;
+  const innerPath = getCachedPath(shape, x, y, innerRadius);
+
   if (!performanceMode) {
-    const innerGradient = ctx.createRadialGradient(x, y, 0, x, y, innerRadius);
-    innerGradient.addColorStop(
-      INNER_GRADIENT_STOP_POSITIONS[0],
-      getCachedColor(adjustedColor, INNER_GRADIENT_BRIGHTNESS_VALUES[0], 0)
+    ctx.fillStyle = getCachedGradient(
+      ctx,
+      "inner",
+      x,
+      y,
+      innerRadius,
+      adjustedColor,
+      "inner"
     );
-    innerGradient.addColorStop(
-      INNER_GRADIENT_STOP_POSITIONS[1],
-      getCachedColor(adjustedColor, INNER_GRADIENT_BRIGHTNESS_VALUES[1], 0)
-    );
-    innerGradient.addColorStop(
-      INNER_GRADIENT_STOP_POSITIONS[2],
-      getCachedColor(adjustedColor, INNER_GRADIENT_BRIGHTNESS_VALUES[2], 0)
-    );
-    ctx.fillStyle = innerGradient;
   } else {
     ctx.fillStyle = getCachedColor(adjustedColor, INNER_FALLBACK_BRIGHTNESS, 0);
   }
 
   ctx.globalAlpha = opacity * INNER_CIRCLE_OPACITY;
-  buildShapePath(ctx, shape, x, y, innerRadius);
-  ctx.fill();
+  ctx.fill(innerPath);
 
+  // Draw text with optimized font handling
   if (baseOpacity > 0.15) {
     const baseFontSize = isMobile
       ? MOBILE_BASE_FONT_SIZE
       : DESKTOP_BASE_FONT_SIZE;
-    const fontSize = Math.floor(baseFontSize * scale * responsiveScale);
+    const fontSize = Math.floor(baseFontSize * scale * cachedResponsiveScale);
 
     ctx.font = `bold ${fontSize}px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
     const textOpacity = Math.min(1, opacity * TEXT_OPACITY_MULTIPLIER);
+    const discRadius = fontSize * DISC_RADIUS_MULTIPLIER;
 
     if (isNextInSequence) {
-      const discRadius = fontSize * DISC_RADIUS_MULTIPLIER;
       ctx.globalAlpha = textOpacity * NEXT_SEQUENCE_DISC_OPACITY;
       ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
       ctx.beginPath();
@@ -514,7 +578,6 @@ export const drawCircle = (
       ctx.fillStyle = "#000000";
       ctx.fillText(number.toString(), x, y);
     } else {
-      const discRadius = fontSize * DISC_RADIUS_MULTIPLIER;
       const discOpacity = belongsToNextGroup
         ? FOCUS_GROUP_DISC_OPACITY
         : NON_FOCUS_GROUP_DISC_OPACITY;

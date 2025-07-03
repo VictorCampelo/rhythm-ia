@@ -1,6 +1,6 @@
 const COMBO_PULSE_MAX = 1.1;
-const COMBO_PULSE_DIVISOR = 120;
-const TIME_PULSE_FREQUENCY = 0.0015;
+const COMBO_PULSE_DIVISOR = 80;
+const TIME_PULSE_FREQUENCY = 0.02;
 const TIME_PULSE_AMPLITUDE = 0.05;
 const TIME_PULSE_BASE = 0.95;
 
@@ -13,7 +13,7 @@ const GRADIENT_MID_ALPHA_FACTOR = 0.6;
 const GRADIENT_OUTER_ALPHA_FACTOR = 0.4;
 
 const FEVER_COMBO_THRESHOLD = 30;
-const FEVER_PULSE_FREQUENCY = 0.004;
+const FEVER_PULSE_FREQUENCY = 0.002;
 const FEVER_BASE_ALPHA = 0.02;
 const FEVER_PULSE_AMOUNT = 0.04;
 
@@ -25,7 +25,7 @@ const BACKGROUND_COLORS = [
 
 const COLOR_TRANSITION_SPEED = 0.0002;
 
-const STAR_COUNT = 60;
+const STAR_COUNT = 30;
 const STAR_SPEED_BASE = 0.02;
 const STAR_SPEED_COMBO_MULTIPLIER = 0.0003;
 
@@ -37,6 +37,7 @@ let colorTransition = 0;
 let lastCombo = 0;
 let cachedGradient: CanvasGradient | null = null;
 let lastGradientTime = 0;
+let frameCount = 0;
 
 const initializeStars = (width: number, height: number) => {
   if (canvasWidth === width && canvasHeight === height && stars.length > 0) return;
@@ -55,6 +56,9 @@ const initializeStars = (width: number, height: number) => {
 };
 
 const updateStars = (combo: number) => {
+  frameCount++;
+  if (frameCount % 2 !== 0) return;
+
   const speed = STAR_SPEED_BASE + combo * STAR_SPEED_COMBO_MULTIPLIER;
 
   for (const star of stars) {
@@ -70,7 +74,7 @@ const updateStars = (combo: number) => {
 
 const createGradient = (ctx: CanvasRenderingContext2D, currentTime: number, combo: number) => {
   const timeDiff = Math.abs(currentTime - lastGradientTime);
-  if (cachedGradient && timeDiff < 100 && combo === lastCombo) {
+  if (cachedGradient && timeDiff < 200 && combo === lastCombo) {
     return cachedGradient;
   }
 
@@ -144,15 +148,18 @@ export const drawBackground = (
   ctx.save();
   ctx.translate(canvas.width / 2, canvas.height / 2);
 
-  for (const star of stars) {
-    const x = ((star.x / star.z) * canvas.width) | 0;
-    const y = ((star.y / star.z) * canvas.height) | 0;
-    const size = Math.max(1, ((1 - star.z / canvas.width) * 1.5) | 0);
+  const halfWidth = canvas.width / 2;
+  const halfHeight = canvas.height / 2;
 
-    if (Math.abs(x) < canvas.width / 2 && Math.abs(y) < canvas.height / 2) {
+  for (const star of stars) {
+    const x = (star.x / star.z) * canvas.width;
+    const y = (star.y / star.z) * canvas.height;
+
+    if (Math.abs(x) < halfWidth && Math.abs(y) < halfHeight) {
+      const size = Math.max(1, (1 - star.z / canvas.width) * 1.5);
       ctx.globalAlpha = star.alpha * (1 - star.z / canvas.width);
       ctx.fillStyle = "#E8D8FF";
-      ctx.fillRect((x - size / 2) | 0, (y - size / 2) | 0, size, size);
+      ctx.fillRect(x - size / 2, y - size / 2, size, size);
     }
   }
 

@@ -10,15 +10,26 @@ export class GlobalPositionManager {
   private readonly DEFAULT_POSITION = { x: 0.5, y: 0.5 };
   private readonly DISTANCE_DECAY = 1.5;
   private readonly MIN_SPACING = 0.12;
-  private readonly GROUP_SPACING = 0.3;
+  private readonly GROUP_SPACING = 0.45;
   private readonly MAX_POSITIONS_CACHE = 60;
   private readonly MARGIN_MULTIPLIER = 1.0;
-  private readonly DEFAULT_MAX_TRIES = 250;
+  private readonly DEFAULT_MAX_TRIES = 100;
   private readonly MARGIN_DOUBLE = 2;
   private lastGroupTime = 0;
   private anchorPoint: { x: number; y: number };
+  private lastPosition: { x: number; y: number };
   private anchorCooldown = 0;
   private lastGroupShape: string | null = null;
+
+  // Oscillator parameters
+  private t = 0;
+  private x_freq: number;
+  private y_freq: number;
+  private x_phase: number;
+  private y_phase: number;
+  private x_amp: number;
+  private y_amp: number;
+  private t_step: number;
 
   constructor(
     private margin: number,
@@ -26,6 +37,16 @@ export class GlobalPositionManager {
     private rng: () => number
   ) {
     this.anchorPoint = { ...this.DEFAULT_POSITION };
+    this.lastPosition = { ...this.DEFAULT_POSITION };
+
+    // Initialize oscillators with random parameters
+    this.x_freq = 0.5 + this.rng() * 2;
+    this.y_freq = 0.5 + this.rng() * 2;
+    this.x_phase = this.rng() * Math.PI * 2;
+    this.y_phase = this.rng() * Math.PI * 2;
+    this.x_amp = 0.3 + this.rng() * 0.15;
+    this.y_amp = 0.3 + this.rng() * 0.15;
+    this.t_step = 0.1 + this.rng() * 0.2;
   }
 
   /**
@@ -37,6 +58,10 @@ export class GlobalPositionManager {
     this.positions.sort((a, b) => a.time - b.time);
     if (this.positions.length > this.MAX_POSITIONS_CACHE) {
       this.positions = this.positions.slice(-this.MAX_POSITIONS_CACHE);
+    }
+    const last = this.positions[this.positions.length - 1];
+    if (last) {
+      this.lastPosition = { x: last.x, y: last.y };
     }
   }
 
@@ -114,82 +139,24 @@ export class GlobalPositionManager {
     minDist: number,
     maxTries = this.DEFAULT_MAX_TRIES
   ): { x: number; y: number } {
-    const width = 1 - this.MARGIN_DOUBLE * this.margin;
-    const height = 1 - this.MARGIN_DOUBLE * this.margin;
-    let bestPosition = this.DEFAULT_POSITION;
-    let maxSpacing = -1;
+    this.t += this.t_step;
 
-    // Decide if we should find a new anchor point
-    if (this.anchorCooldown <= 0 || this.rng() < 0.15) {
-      this.anchorPoint = {
-        x: this.margin + this.rng() * width,
-        y: this.margin + this.rng() * height,
-      };
-      this.anchorCooldown = 5 + this.rng() * 10; // Reset cooldown
-    }
-    this.anchorCooldown--;
+    for (let i = 0; i < maxTries; i++) {
+        const x = 0.5 + this.x_amp * Math.sin(this.x_freq * this.t + this.x_phase);
+        const y = 0.5 + this.y_amp * Math.sin(this.y_freq * this.t + this.y_phase);
 
-    const lastPosition =
-      this.positions.length > 0
-        ? this.positions[this.positions.length - 1]
-        : this.anchorPoint;
+        const pos = { x, y };
 
-    for (let attempt = 0; attempt < maxTries; attempt++) {
-      let position;
-      const useAnchor = attempt > maxTries * 0.7 || this.rng() < 0.4;
-      const basePoint = useAnchor ? this.anchorPoint : lastPosition;
-
-      // Gera ao redor do ponto base (última posição ou âncora)
-      const angle = this.rng() * Math.PI * 2;
-      const maxRadius = this.GROUP_SPACING * 1.2;
-      const minRadius = this.MIN_SPACING * 1.2;
-      const radius = minRadius + this.rng() * (maxRadius - minRadius);
-      position = {
-        x: basePoint.x + Math.cos(angle) * radius,
-        y: basePoint.y + Math.sin(angle) * radius,
-      };
-
-      // Clamp to bounds
-      position.x = Math.max(
-        this.margin,
-        Math.min(1 - this.margin, position.x)
-      );
-      position.y = Math.max(
-        this.margin,
-        Math.min(1 - this.margin, position.y)
-      );
-
-      if (this.valid(position.x, position.y, time, minDist)) {
-        const minSpacing = this.calculateMinSpacing(
-          position.x,
-          position.y,
-          time
-        );
-        if (minSpacing > maxSpacing) {
-          maxSpacing = minSpacing;
-          bestPosition = position;
+        if (this.valid(pos.x, pos.y, time, minDist)) {
+            return pos;
         }
-      }
+
+        // If invalid, slightly advance time to find a new spot
+        this.t += 0.05;
     }
 
-    if (maxSpacing === -1) {
-      // Fallback: create a position far from the last one
-      const mirrored = {
-        x: 1 - lastPosition.x,
-        y: 1 - lastPosition.y,
-      };
-      mirrored.x = Math.max(
-        this.margin,
-        Math.min(1 - this.margin, mirrored.x)
-      );
-      mirrored.y = Math.max(
-        this.margin,
-        Math.min(1 - this.margin, mirrored.y)
-      );
-      return mirrored;
-    }
-
-    return bestPosition;
+    // Absolute fallback
+    return this.DEFAULT_POSITION;
   }
 
   /**

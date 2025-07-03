@@ -1,38 +1,42 @@
 import { MutableRefObject } from "react";
 import { HitEffectResult, VisualEffects } from "./types";
 
-const TEXT_LIFE_BASE = 60;
-const TEXT_FADE_SPEED = 0.02;
-const TEXT_MOVE_SPEED = 1.2;
-const SHOCKWAVE_LIFE_BASE = 25;
-const SHOCKWAVE_EXPANSION_RATE = 0.18;
-const SHOCKWAVE_OPACITY_BASE = 0.7;
-const FLASH_LIFE_BASE = 10;
+const TEXT_LIFE_BASE = 30;
+const TEXT_FADE_SPEED = 0.03;
+const TEXT_MOVE_SPEED = 1;
+const SHOCKWAVE_LIFE_BASE = 20;
+const SHOCKWAVE_EXPANSION_RATE = 0.15;
+const SHOCKWAVE_OPACITY_BASE = 0.4;
+const FLASH_LIFE_BASE = 3;
 
 const textPool: any[] = [];
 const shockwavePool: any[] = [];
 
 const getTextFromPool = () => {
-  return textPool.pop() || {
-    text: "",
-    x: 0,
-    y: 0,
-    color: "#FFFFFF",
-    size: 20,
-    opacity: 1,
-    life: TEXT_LIFE_BASE,
-  };
+  return (
+    textPool.pop() || {
+      text: "",
+      x: 0,
+      y: 0,
+      color: "#FFFFFF",
+      size: 16,
+      opacity: 1,
+      life: TEXT_LIFE_BASE,
+    }
+  );
 };
 
 const getShockwaveFromPool = () => {
-  return shockwavePool.pop() || {
-    x: 0,
-    y: 0,
-    radius: 0,
-    maxRadius: 100,
-    color: "#FFFFFF",
-    life: SHOCKWAVE_LIFE_BASE,
-  };
+  return (
+    shockwavePool.pop() || {
+      x: 0,
+      y: 0,
+      radius: 0,
+      maxRadius: 80,
+      color: "#FFFFFF",
+      life: SHOCKWAVE_LIFE_BASE,
+    }
+  );
 };
 
 const returnTextToPool = (text: any) => {
@@ -62,7 +66,7 @@ export const showHitEffect = (
   text.x = hitEffect.x;
   text.y = hitEffect.y;
   text.color = hitEffect.color;
-  text.size = hitEffect.isPerfect ? 24 : 20;
+  text.size = hitEffect.isPerfect ? 18 : 16;
   text.opacity = 1;
   text.life = TEXT_LIFE_BASE;
 
@@ -73,20 +77,20 @@ export const showHitEffect = (
     shockwave.x = hitEffect.x;
     shockwave.y = hitEffect.y;
     shockwave.radius = 0;
-    shockwave.maxRadius = Math.min(canvas.width, canvas.height) * 0.3;
+    shockwave.maxRadius = Math.min(canvas.width, canvas.height) * 0.2;
     shockwave.color = hitEffect.color;
     shockwave.life = SHOCKWAVE_LIFE_BASE;
 
     shockwaves.push(shockwave);
 
-         if (hitEffect.isPerfect) {
-       visualEffectsRef.current.flash = {
-         life: FLASH_LIFE_BASE,
-         maxLife: FLASH_LIFE_BASE,
-         opacity: 0.8,
-         color: hitEffect.color,
-       };
-     }
+    if (hitEffect.isPerfect) {
+      visualEffectsRef.current.flash = {
+        life: FLASH_LIFE_BASE,
+        maxLife: FLASH_LIFE_BASE,
+        opacity: 0.3,
+        color: hitEffect.color,
+      };
+    }
   }
 
   nextEffectId.current++;
@@ -106,7 +110,7 @@ export const updateVisualEffects = (
     } else {
       const flashOpacity = (flash.life / flash.maxLife) * flash.opacity;
       ctx.save();
-      ctx.globalAlpha = flashOpacity * 0.4;
+      ctx.globalAlpha = flashOpacity * 0.3;
       ctx.fillStyle = flash.color;
       ctx.globalCompositeOperation = "screen";
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -124,12 +128,12 @@ export const updateVisualEffects = (
     if (text.life > 0 && text.opacity > 0) {
       ctx.save();
       ctx.globalAlpha = text.opacity;
-      const fontSize = isMobile ? 14 : 18;
-      const scaledSize = Math.floor(fontSize * (text.size / 20));
+      const fontSize = isMobile ? 12 : 14;
+      const scaledSize = Math.floor(fontSize * (text.size / 16));
       ctx.font = `bold ${scaledSize}px Arial, sans-serif`;
       ctx.fillStyle = text.color;
       ctx.strokeStyle = "#000000";
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.strokeText(text.text, text.x | 0, text.y | 0);
@@ -152,12 +156,13 @@ export const updateVisualEffects = (
 
     if (s.life > 0) {
       ctx.save();
-      const shockOpacity = (s.life / SHOCKWAVE_LIFE_BASE) * SHOCKWAVE_OPACITY_BASE;
+      const shockOpacity =
+        (s.life / SHOCKWAVE_LIFE_BASE) * SHOCKWAVE_OPACITY_BASE;
       ctx.globalAlpha = shockOpacity;
       ctx.strokeStyle = s.color;
-      ctx.lineWidth = Math.max(1, 3 * shockOpacity);
+      ctx.lineWidth = Math.max(1, 2 * shockOpacity);
       ctx.shadowColor = s.color;
-      ctx.shadowBlur = 6;
+      ctx.shadowBlur = 4;
       ctx.beginPath();
       ctx.arc(s.x | 0, s.y | 0, s.radius | 0, 0, Math.PI * 2);
       ctx.stroke();
