@@ -16,7 +16,7 @@ export default function GameLoadingScreen({
   progress,
 }: GameLoadingScreenProps) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-gray-900 text-white flex items-center justify-center relative overflow-hidden">
+    <div className="h-full bg-gradient-to-br from-slate-900 to-gray-900 text-white flex items-center justify-center relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-pink-900/10 to-blue-900/20 animate-pulse"></div>
       <div className="absolute top-16 left-16 w-36 h-36 bg-pink-500/20 rounded-full blur-3xl animate-bounce"></div>
       <div className="absolute bottom-16 right-16 w-44 h-44 bg-purple-500/20 rounded-full blur-3xl animate-pulse" style={{animationDelay: '1s'}}></div>

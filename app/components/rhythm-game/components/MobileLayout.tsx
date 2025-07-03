@@ -36,7 +36,7 @@ export default function MobileLayout({
   setPerformanceMode,
 }: MobileLayoutProps) {
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full overflow-hidden">
       <div className="shrink-0 px-3 py-2 bg-black/20 backdrop-blur-md border-b border-gray-700/50">
         <div className="flex justify-between items-center text-xs">
           <div className="flex gap-2">
@@ -66,7 +66,7 @@ export default function MobileLayout({
         </div>
       </div>
 
-      <div className="flex-1 px-2 py-1 min-h-0 flex justify-center relative overflow-hidden">
+      <div className="flex-1 min-h-0 px-2 flex justify-center relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-pink-900/10 to-orange-900/20">
           <div className="absolute top-0 left-1/4 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
           <div className="absolute bottom-1/3 right-1/4 w-48 h-48 bg-pink-500/10 rounded-full blur-3xl animate-bounce" style={{ animationDelay: "1s" }}></div>
