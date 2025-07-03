@@ -75,6 +75,17 @@ function SongsPageContent() {
 
   const tabs = [
     {
+      id: "library",
+      label: "Biblioteca",
+      shortLabel: "Bibl",
+      icon: Music,
+      gradient: "from-indigo-600 to-purple-600",
+      hoverGradient: "from-indigo-500 to-purple-500",
+      shadowColor: "shadow-indigo-500/25",
+      hoverBg: "hover:bg-indigo-950/30",
+      borderColor: "border-indigo-500/30",
+    },
+    {
       id: "seasons",
       label: "Temporadas",
       shortLabel: "Temp",
@@ -108,17 +119,6 @@ function SongsPageContent() {
       borderColor: "border-blue-500/30",
     },
     {
-      id: "library",
-      label: "Biblioteca",
-      shortLabel: "Bibl",
-      icon: Music,
-      gradient: "from-indigo-600 to-purple-600",
-      hoverGradient: "from-indigo-500 to-purple-500",
-      shadowColor: "shadow-indigo-500/25",
-      hoverBg: "hover:bg-indigo-950/30",
-      borderColor: "border-indigo-500/30",
-    },
-    {
       id: "uploads",
       label: "Uploads",
       shortLabel: "Up",
@@ -143,7 +143,7 @@ function SongsPageContent() {
 
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-400/40 to-transparent" />
 
-      <header className="relative z-10 pt-8 pb-8 px-4">
+      {/* <header className="relative z-10 pt-8 pb-8 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center justify-center mb-4">
             <div className="relative">
@@ -168,10 +168,10 @@ function SongsPageContent() {
             </p>
           </div>
         </div>
-      </header>
+      </header> */}
 
-      <div className="container max-w-8xl mx-auto px-4 pb-16 relative z-10">
-        {error && (
+      <div className="container max-w-16xl mx-auto px-4 pb-16 relative z-10 mt-10">
+        {/* {error && (
           <div className="max-w-3xl mx-auto mb-8">
             <Alert className="bg-red-950/20 border border-red-500/30 backdrop-blur-sm rounded-2xl">
               <Terminal className="h-5 w-5 text-red-400" />
@@ -188,52 +188,135 @@ function SongsPageContent() {
               </AlertDescription>
             </Alert>
           </div>
-        )}
+        )} */}
 
-        <nav className="flex justify-center mb-8 px-4">
-          <div className="inline-flex items-center bg-slate-900/40 backdrop-blur-xl rounded-2xl p-2 border border-white/5 shadow-2xl">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
+        <nav className="flex justify-center mb-8 px-2">
+          <div className="w-full max-w-4xl">
+            <div className="hidden sm:flex items-center justify-center bg-slate-900/40 backdrop-blur-xl rounded-2xl p-2 border border-white/5 shadow-2xl">
+              {tabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
 
-              return (
-                <Button
-                  key={tab.id}
-                  variant="ghost"
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={`
-                    relative flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-500 text-sm font-medium min-w-0 group
-                    ${
-                      isActive
-                        ? `bg-gradient-to-r ${tab.gradient} border-transparent shadow-lg ${tab.shadowColor} text-white`
-                        : `${tab.hoverBg} hover:text-white border-transparent text-slate-300`
-                    }
-                  `}
-                >
-                  <div
-                    className={`relative ${
-                      isActive ? "scale-110" : "group-hover:scale-105"
-                    } transition-transform duration-300`}
+                return (
+                  <Button
+                    key={tab.id}
+                    variant="ghost"
+                    onClick={() => setActiveTab(tab.id as any)}
+                    className={`
+                      relative flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-500 text-sm font-medium min-w-0 group flex-1
+                      ${
+                        isActive
+                          ? `bg-gradient-to-r ${tab.gradient} border-transparent shadow-lg ${tab.shadowColor} text-white`
+                          : `${tab.hoverBg} hover:text-white border-transparent text-slate-300`
+                      }
+                    `}
                   >
-                    <Icon className="w-4 h-4 flex-shrink-0" />
+                    <div
+                      className={`relative ${
+                        isActive ? "scale-110" : "group-hover:scale-105"
+                      } transition-transform duration-300`}
+                    >
+                      <Icon className="w-4 h-4 flex-shrink-0" />
+                      {isActive && (
+                        <div className="absolute inset-0 bg-white/20 rounded-full blur-sm" />
+                      )}
+                    </div>
+
+                    <span className="font-semibold tracking-wide text-center flex-1">
+                      {tab.label}
+                    </span>
+
                     {isActive && (
-                      <div className="absolute inset-0 bg-white/20 rounded-full blur-sm" />
+                      <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent rounded-xl" />
                     )}
-                  </div>
+                  </Button>
+                );
+              })}
+            </div>
 
-                  <span className="hidden sm:inline font-semibold tracking-wide">
-                    {tab.label}
-                  </span>
-                  <span className="sm:hidden font-semibold">
-                    {tab.shortLabel}
-                  </span>
+            <div className="sm:hidden grid grid-cols-3 gap-2 bg-slate-900/40 backdrop-blur-xl rounded-2xl p-2 border border-white/5 shadow-2xl">
+              {tabs.slice(0, 3).map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
 
-                  {isActive && (
-                    <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent rounded-xl" />
-                  )}
-                </Button>
-              );
-            })}
+                return (
+                  <Button
+                    key={tab.id}
+                    variant="ghost"
+                    onClick={() => setActiveTab(tab.id as any)}
+                    className={`
+                      relative flex flex-col items-center gap-1 px-2 py-3 rounded-xl transition-all duration-500 text-xs font-medium group
+                      ${
+                        isActive
+                          ? `bg-gradient-to-r ${tab.gradient} border-transparent shadow-lg ${tab.shadowColor} text-white`
+                          : `${tab.hoverBg} hover:text-white border-transparent text-slate-300`
+                      }
+                    `}
+                  >
+                    <div
+                      className={`relative ${
+                        isActive ? "scale-110" : "group-hover:scale-105"
+                      } transition-transform duration-300`}
+                    >
+                      <Icon className="w-4 h-4 flex-shrink-0" />
+                      {isActive && (
+                        <div className="absolute inset-0 bg-white/20 rounded-full blur-sm" />
+                      )}
+                    </div>
+
+                    <span className="font-semibold tracking-wide text-center">
+                      {tab.shortLabel}
+                    </span>
+
+                    {isActive && (
+                      <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent rounded-xl" />
+                    )}
+                  </Button>
+                );
+              })}
+            </div>
+
+            <div className="sm:hidden grid grid-cols-2 gap-2 mt-2 bg-slate-900/40 backdrop-blur-xl rounded-2xl p-2 border border-white/5 shadow-2xl">
+              {tabs.slice(3).map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+
+                return (
+                  <Button
+                    key={tab.id}
+                    variant="ghost"
+                    onClick={() => setActiveTab(tab.id as any)}
+                    className={`
+                      relative flex flex-col items-center gap-1 px-2 py-3 rounded-xl transition-all duration-500 text-xs font-medium group
+                      ${
+                        isActive
+                          ? `bg-gradient-to-r ${tab.gradient} border-transparent shadow-lg ${tab.shadowColor} text-white`
+                          : `${tab.hoverBg} hover:text-white border-transparent text-slate-300`
+                      }
+                    `}
+                  >
+                    <div
+                      className={`relative ${
+                        isActive ? "scale-110" : "group-hover:scale-105"
+                      } transition-transform duration-300`}
+                    >
+                      <Icon className="w-4 h-4 flex-shrink-0" />
+                      {isActive && (
+                        <div className="absolute inset-0 bg-white/20 rounded-full blur-sm" />
+                      )}
+                    </div>
+
+                    <span className="font-semibold tracking-wide text-center">
+                      {tab.shortLabel}
+                    </span>
+
+                    {isActive && (
+                      <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent rounded-xl" />
+                    )}
+                  </Button>
+                );
+              })}
+            </div>
           </div>
         </nav>
 
