@@ -14,9 +14,9 @@ import {
   Zap,
   Eye,
 } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
-import { Card } from "@/app/components/ui/card";
-import { Progress } from "@/app/components/ui/progress";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import GameCanvas from "./game-canvas";
 import CoreAudioProcessor from "../lib/audio";
 import { GameState } from "../lib/game-state";
@@ -94,8 +94,11 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
         const duration = musicPlayerRef.current.getDuration();
         const deviceInfo = getDeviceInfo();
 
-        const resultSongName = currentSongName || audioFile?.name || "Unknown Song";
-        const songId = currentSongName || (audioFile ? `uploaded-${Date.now()}` : "unknown");
+        const resultSongName =
+          currentSongName || audioFile?.name || "Unknown Song";
+        const songId =
+          currentSongName ||
+          (audioFile ? `uploaded-${Date.now()}` : "unknown");
 
         const gameResultData = {
           songId,
@@ -103,17 +106,19 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
           score,
           accuracy,
           maxCombo,
-          perfectHits: gameStats.perfect,
-          goodHits: gameStats.good,
-          missedHits: gameStats.miss,
+          notes: {
+            total: gameStateRef.current.getTotalNotes(),
+            perfect: gameStats.perfect,
+            good: gameStats.good,
+            miss: gameStats.miss,
+          },
           duration: Math.round(duration),
           difficulty: isMobile ? "mobile" : "desktop",
           playedAt: new Date(),
-          platform: deviceInfo.platform,
-          screenResolution: deviceInfo.screenResolution,
-          viewportSize: deviceInfo.viewportSize,
-          userAgent: deviceInfo.userAgent,
-          deviceType: deviceInfo.deviceType
+          deviceInfo: {
+            ...deviceInfo,
+            isMobile: isMobile,
+          },
         };
 
         await saveGameResult(gameResultData);
@@ -430,7 +435,7 @@ export default function GameClient({ preloadedSongs }: GameClientProps) {
           className="text-3xl sm:text-4xl font-bold text-white cursor-pointer"
           onClick={resetGame}
         >
-          Rhytfy
+          Rhyffy
         </h1>
         {gameState === "menu" && (
           <div className="flex items-center justify-center gap-4 text-sm text-gray-400 flex-wrap mt-2">

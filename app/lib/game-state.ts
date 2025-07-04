@@ -419,4 +419,8 @@ export class GameState {
   getHitStats() {
     return this.hitStats;
   }
+
+  getTotalNotes() {
+    return this.points.length;
+  }
 }

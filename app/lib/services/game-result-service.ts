@@ -1,5 +1,5 @@
-import { getGameResultsCollection } from '@/app/lib/database/collections'
-import { GameResult } from '@/app/lib/types/auth'
+import { getGameResultsCollection } from "../database/collections";
+import { GameResult } from "../types/auth";
 
 export interface LeaderboardFilters {
   period?: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'all_time';
@@ -30,13 +30,13 @@ export class GameResultService {
       .limit(limit)
       .toArray()
 
-    return results as unknown as GameResult[]
+    return results
   }
 
   static async getUserBestScores(userId: string): Promise<GameResult[]> {
     const gameResultsCollection = await getGameResultsCollection()
     const results = await gameResultsCollection
-      .aggregate([
+      .aggregate<GameResult>([
         { $match: { userId } },
         { $sort: { score: -1 } },
         { $group: { _id: '$songId', bestScore: { $first: '$$ROOT' } } },
@@ -46,7 +46,7 @@ export class GameResultService {
       ])
       .toArray()
 
-    return results as unknown as GameResult[]
+    return results
   }
 
   private static getDateRange(period: LeaderboardFilters['period']) {
@@ -92,7 +92,7 @@ export class GameResultService {
     const skip = (page - 1) * limit
 
     const results = await gameResultsCollection
-      .aggregate([
+      .aggregate<GameResult>([
         { $match: query },
         { $sort: { score: -1 } },
         { $group: { _id: '$userId', bestScore: { $first: '$$ROOT' } } },
@@ -103,7 +103,7 @@ export class GameResultService {
       ])
       .toArray()
 
-    return results as unknown as GameResult[]
+    return results
   }
 
   static async getLeaderboardForSong(songId: string, filters: LeaderboardFilters) {
@@ -120,7 +120,7 @@ export class GameResultService {
     const skip = (page - 1) * limit
 
     const results = await gameResultsCollection
-      .aggregate([
+      .aggregate<GameResult>([
         { $match: query },
         { $sort: { score: -1 } },
         { $group: { _id: '$userId', bestScore: { $first: '$$ROOT' } } },
@@ -131,7 +131,7 @@ export class GameResultService {
       ])
       .toArray()
 
-    return results as unknown as GameResult[]
+    return results
   }
 
   static async getCommunityFeed(limit = 20): Promise<GameResult[]> {
@@ -142,7 +142,7 @@ export class GameResultService {
       .limit(limit)
       .toArray()
 
-    return results as unknown as GameResult[]
+    return results
   }
 
   static async getSongsStats() {

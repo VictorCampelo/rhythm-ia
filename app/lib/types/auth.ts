@@ -20,17 +20,22 @@ export interface GameResultDevice {
 export interface GameResult {
   id: string;
   userId: string;
+  songId: string;
   songName: string;
   score: number;
   accuracy: number;
-  perfectHits: number;
-  goodHits: number;
-  missedHits: number;
+  notes: {
+    total: number;
+    perfect: number;
+    good: number;
+    miss: number;
+  };
   maxCombo: number;
   playedAt: Date;
   difficulty: string;
   duration: number;
   deviceInfo?: GameResultDevice;
+  createdAt: Date;
 }
 
 export interface UserStats {

@@ -1,16 +1,17 @@
 import clientPromise from './mongodb'
+import { GameResult, User, UserStats } from '../types/auth'
 
 export const getUsersCollection = async () => {
   const client = await clientPromise
-  return client.db().collection('users')
+  return client.db().collection<User>('users')
 }
 
 export const getGameResultsCollection = async () => {
   const client = await clientPromise
-  return client.db().collection('gameResults')
+  return client.db().collection<GameResult>('gameResults')
 }
 
 export const getUserStatsCollection = async () => {
   const client = await clientPromise
-  return client.db().collection('userStats')
+  return client.db().collection<UserStats>('userStats')
 }

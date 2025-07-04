@@ -13,7 +13,7 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import html2canvas from "html2canvas";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/components/ui/button";
 import ShareCard from "./ShareCard";
 
 interface ResultsStatsProps {
@@ -68,11 +68,11 @@ export default function ResultsStats({
       canvas.toBlob(async (blob) => {
         if (!blob) return;
 
-        const file = new File([blob], "rhytfy-results.png", {
+        const file = new File([blob], "rhyffy-results.png", {
           type: "image/png",
         });
         const shareData = {
-          title: "Confira meu resultado no Rhytfy!",
+          title: "Confira meu resultado no Rhyffy!",
           text: `Eu fiz ${score} pontos com ${accuracy}% de precisão!`,
           files: [file],
         };
@@ -83,7 +83,7 @@ export default function ResultsStats({
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = "rhytfy-results.png";
+          a.download = "rhyffy-results.png";
           a.click();
           URL.revokeObjectURL(url);
         }

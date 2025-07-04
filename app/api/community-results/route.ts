@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GameResultService } from "@/app/lib/services/game-result-service";
+import { GameResultService } from "@/lib/services/game-result-service";
 
 export async function GET(request: NextRequest) {
   try {

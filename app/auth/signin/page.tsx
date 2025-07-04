@@ -3,8 +3,8 @@
 import { signIn, getSession } from "next-auth/react";
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button } from "@/app/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Github, Chrome } from "lucide-react";
 
 function SignInContent() {
@@ -50,7 +50,7 @@ function SignInContent() {
       <Card className="w-full max-w-md relative z-10 bg-black/50 backdrop-blur-xl border-gray-700/50">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold bg-gradient-to-r from-blue-400 via-pink-500 to-purple-500 bg-clip-text text-transparent">
-            Welcome to Rhytfy
+            Welcome to Rhyffy
           </CardTitle>
           <p className="text-gray-400">Sign in to save your game progress</p>
         </CardHeader>

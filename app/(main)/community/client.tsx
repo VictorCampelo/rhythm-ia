@@ -1,27 +1,105 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { GameResult } from "@/app/lib/types/auth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
-import { Badge } from "@/app/components/ui/badge";
-import { Trophy, Users, Flame, Target, TrendingUp, Music, Laptop, Smartphone, Heart, MessageCircle, Share2, Star, Crown, Medal, Award, Zap, ThumbsUp, Eye, Clock, Calendar } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { GameResult } from "@/lib/types/auth";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Trophy,
+  Users,
+  Flame,
+  Target,
+  TrendingUp,
+  Music,
+  Laptop,
+  Smartphone,
+  Heart,
+  MessageCircle,
+  Share2,
+  Star,
+  Crown,
+  Medal,
+  Award,
+  Zap,
+  ThumbsUp,
+  Eye,
+  Clock,
+  Calendar,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-const getRank = (score: number, accuracy: number): { rank: string, color: string, bgColor: string } => {
-  if (accuracy === 100 && score > 100000) return { rank: 'S+', color: 'text-yellow-400', bgColor: 'bg-gradient-to-br from-yellow-500/30 to-yellow-600/30' };
-  if (accuracy > 98 && score > 90000) return { rank: 'S', color: 'text-yellow-400', bgColor: 'bg-gradient-to-br from-yellow-500/20 to-yellow-600/20' };
-  if (accuracy > 95 && score > 75000) return { rank: 'A', color: 'text-green-400', bgColor: 'bg-gradient-to-br from-green-500/20 to-green-600/20' };
-  if (accuracy > 90 && score > 50000) return { rank: 'B', color: 'text-blue-400', bgColor: 'bg-gradient-to-br from-blue-500/20 to-blue-600/20' };
-  if (accuracy > 80 && score > 25000) return { rank: 'C', color: 'text-orange-400', bgColor: 'bg-gradient-to-br from-orange-500/20 to-orange-600/20' };
-  if (accuracy > 70) return { rank: 'D', color: 'text-gray-400', bgColor: 'bg-gradient-to-br from-gray-500/20 to-gray-600/20' };
-  return { rank: 'E', color: 'text-red-500', bgColor: 'bg-gradient-to-br from-red-500/20 to-red-600/20' };
+const getRank = (
+  score: number,
+  accuracy: number
+): { rank: string; color: string; bgColor: string } => {
+  if (accuracy === 100 && score > 100000)
+    return {
+      rank: "S+",
+      color: "text-yellow-400",
+      bgColor: "bg-gradient-to-br from-yellow-500/30 to-yellow-600/30",
+    };
+  if (accuracy > 98 && score > 90000)
+    return {
+      rank: "S",
+      color: "text-yellow-400",
+      bgColor: "bg-gradient-to-br from-yellow-500/20 to-yellow-600/20",
+    };
+  if (accuracy > 95 && score > 75000)
+    return {
+      rank: "A",
+      color: "text-green-400",
+      bgColor: "bg-gradient-to-br from-green-500/20 to-green-600/20",
+    };
+  if (accuracy > 90 && score > 50000)
+    return {
+      rank: "B",
+      color: "text-blue-400",
+      bgColor: "bg-gradient-to-br from-blue-500/20 to-blue-600/20",
+    };
+  if (accuracy > 80 && score > 25000)
+    return {
+      rank: "C",
+      color: "text-orange-400",
+      bgColor: "bg-gradient-to-br from-orange-500/20 to-orange-600/20",
+    };
+  if (accuracy > 70)
+    return {
+      rank: "D",
+      color: "text-gray-400",
+      bgColor: "bg-gradient-to-br from-gray-500/20 to-gray-600/20",
+    };
+  return {
+    rank: "E",
+    color: "text-red-500",
+    bgColor: "bg-gradient-to-br from-red-500/20 to-red-600/20",
+  };
 };
 
 const getAchievementBadge = (score: number, accuracy: number) => {
-  if (accuracy === 100) return { text: "PERFEITO!", color: "bg-yellow-500/20 text-yellow-300 border-yellow-500/50", icon: <Crown className="w-3 h-3" /> };
-  if (accuracy > 98) return { text: "LENDÁRIO", color: "bg-purple-500/20 text-purple-300 border-purple-500/50", icon: <Star className="w-3 h-3" /> };
-  if (accuracy > 95) return { text: "ÉPICO", color: "bg-blue-500/20 text-blue-300 border-blue-500/50", icon: <Zap className="w-3 h-3" /> };
-  if (score > 100000) return { text: "MESTRE", color: "bg-green-500/20 text-green-300 border-green-500/50", icon: <Target className="w-3 h-3" /> };
+  if (accuracy === 100)
+    return {
+      text: "PERFEITO!",
+      color: "bg-yellow-500/20 text-yellow-300 border-yellow-500/50",
+      icon: <Crown className="w-3 h-3" />,
+    };
+  if (accuracy > 98)
+    return {
+      text: "LENDÁRIO",
+      color: "bg-purple-500/20 text-purple-300 border-purple-500/50",
+      icon: <Star className="w-3 h-3" />,
+    };
+  if (accuracy > 95)
+    return {
+      text: "ÉPICO",
+      color: "bg-blue-500/20 text-blue-300 border-blue-500/50",
+      icon: <Zap className="w-3 h-3" />,
+    };
+  if (score > 100000)
+    return {
+      text: "MESTRE",
+      color: "bg-green-500/20 text-green-300 border-green-500/50",
+      icon: <Target className="w-3 h-3" />,
+    };
   return null;
 };
 
@@ -46,7 +124,7 @@ const CommunityResultCard = ({ result }: { result: GameResult }) => {
 
   const handleLike = () => {
     setLiked(!liked);
-    setLikes(prev => liked ? prev - 1 : prev + 1);
+    setLikes((prev) => (liked ? prev - 1 : prev + 1));
   };
 
   return (
@@ -56,20 +134,28 @@ const CommunityResultCard = ({ result }: { result: GameResult }) => {
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30 flex items-center justify-center border-2 border-purple-400/50">
-                <span className="text-sm font-bold text-purple-200">{result.userId.split('@')[0].charAt(0).toUpperCase()}</span>
+                <span className="text-sm font-bold text-purple-200">
+                  {result.userId.split("@")[0].charAt(0).toUpperCase()}
+                </span>
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="font-bold text-purple-300">{result.userId.split('@')[0]}</p>
+                  <p className="font-bold text-purple-300">
+                    {result.userId.split("@")[0]}
+                  </p>
                   {platformIcon}
                 </div>
                 <div className="flex items-center gap-2 text-xs text-gray-400">
                   <Clock className="w-3 h-3" />
-                  <span>{new Date(result.playedAt).toLocaleString('pt-BR')}</span>
+                  <span>
+                    {new Date(result.playedAt).toLocaleString("pt-BR")}
+                  </span>
                 </div>
               </div>
             </div>
-            <div className={`w-12 h-12 rounded-xl ${bgColor} flex items-center justify-center text-xl font-black ${color} shadow-lg`}>
+            <div
+              className={`w-12 h-12 rounded-xl ${bgColor} flex items-center justify-center text-xl font-black ${color} shadow-lg`}
+            >
               {rank}
             </div>
           </div>
@@ -79,7 +165,9 @@ const CommunityResultCard = ({ result }: { result: GameResult }) => {
               <Music className="w-4 h-4 text-purple-400" />
               <span className="font-bold text-white">{result.songName}</span>
               {achievement && (
-                <Badge className={`${achievement.color} border text-xs font-bold`}>
+                <Badge
+                  className={`${achievement.color} border text-xs font-bold`}
+                >
                   {achievement.icon}
                   <span className="ml-1">{achievement.text}</span>
                 </Badge>
@@ -89,16 +177,24 @@ const CommunityResultCard = ({ result }: { result: GameResult }) => {
               <div className="text-center p-3 rounded-lg bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-500/20">
                 <div className="flex items-center justify-center gap-1 mb-1">
                   <Flame className="w-4 h-4 text-yellow-400" />
-                  <span className="text-xs text-yellow-300 font-medium">PONTUAÇÃO</span>
+                  <span className="text-xs text-yellow-300 font-medium">
+                    PONTUAÇÃO
+                  </span>
                 </div>
-                <p className="text-xl font-black text-yellow-400">{result.score.toLocaleString()}</p>
+                <p className="text-xl font-black text-yellow-400">
+                  {result.score.toLocaleString()}
+                </p>
               </div>
               <div className="text-center p-3 rounded-lg bg-gradient-to-br from-blue-500/10 to-purple-500/10 border border-blue-500/20">
                 <div className="flex items-center justify-center gap-1 mb-1">
                   <Target className="w-4 h-4 text-blue-400" />
-                  <span className="text-xs text-blue-300 font-medium">PRECISÃO</span>
+                  <span className="text-xs text-blue-300 font-medium">
+                    PRECISÃO
+                  </span>
                 </div>
-                <p className="text-xl font-black text-blue-400">{result.accuracy.toFixed(1)}%</p>
+                <p className="text-xl font-black text-blue-400">
+                  {result.accuracy.toFixed(1)}%
+                </p>
               </div>
             </div>
           </div>
@@ -111,16 +207,18 @@ const CommunityResultCard = ({ result }: { result: GameResult }) => {
                 onClick={handleLike}
                 className={`flex items-center gap-2 px-3 py-2 rounded-full transition-all duration-200 ${
                   liked
-                    ? 'bg-red-500/20 text-red-400 border border-red-500/50'
-                    : 'bg-slate-700/50 text-gray-400 hover:bg-red-500/10 hover:text-red-400 border border-slate-600/50'
+                    ? "bg-red-500/20 text-red-400 border border-red-500/50"
+                    : "bg-slate-700/50 text-gray-400 hover:bg-red-500/10 hover:text-red-400 border border-slate-600/50"
                 }`}
               >
-                <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
+                <Heart className={`w-4 h-4 ${liked ? "fill-current" : ""}`} />
                 <span className="text-sm font-medium">{likes}</span>
               </button>
               <button className="flex items-center gap-2 px-3 py-2 rounded-full bg-slate-700/50 text-gray-400 hover:bg-blue-500/10 hover:text-blue-400 transition-all duration-200 border border-slate-600/50">
                 <MessageCircle className="w-4 h-4" />
-                <span className="text-sm font-medium">{Math.floor(Math.random() * 10)}</span>
+                <span className="text-sm font-medium">
+                  {Math.floor(Math.random() * 10)}
+                </span>
               </button>
               <button className="flex items-center gap-2 px-3 py-2 rounded-full bg-slate-700/50 text-gray-400 hover:bg-green-500/10 hover:text-green-400 transition-all duration-200 border border-slate-600/50">
                 <Share2 className="w-4 h-4" />
@@ -137,7 +235,13 @@ const CommunityResultCard = ({ result }: { result: GameResult }) => {
   );
 };
 
-const LeaderboardItem = ({ result, rank }: { result: GameResult, rank: number }) => {
+const LeaderboardItem = ({
+  result,
+  rank,
+}: {
+  result: GameResult;
+  rank: number;
+}) => {
   const getRankIcon = () => {
     if (rank === 1) return <Crown className="w-5 h-5 text-yellow-400" />;
     if (rank === 2) return <Medal className="w-5 h-5 text-gray-400" />;
@@ -152,19 +256,27 @@ const LeaderboardItem = ({ result, rank }: { result: GameResult, rank: number })
       </div>
       <div className="flex-1">
         <div className="flex items-center gap-2">
-          <p className="font-bold text-sm text-purple-300 group-hover:text-purple-200">{result.userId.split('@')[0]}</p>
+          <p className="font-bold text-sm text-purple-300 group-hover:text-purple-200">
+            {result.userId.split("@")[0]}
+          </p>
           <Badge className="bg-slate-700/50 text-gray-300 text-xs px-2 py-0.5">
             {result.songName}
           </Badge>
         </div>
         <div className="flex items-center gap-3 mt-1">
-          <span className="text-xs text-gray-400">{result.accuracy.toFixed(1)}% precisão</span>
+          <span className="text-xs text-gray-400">
+            {result.accuracy.toFixed(1)}% precisão
+          </span>
           <span className="text-xs text-gray-500">•</span>
-          <span className="text-xs text-gray-400">{new Date(result.playedAt).toLocaleDateString('pt-BR')}</span>
+          <span className="text-xs text-gray-400">
+            {new Date(result.playedAt).toLocaleDateString("pt-BR")}
+          </span>
         </div>
       </div>
       <div className="text-right">
-        <div className="text-lg font-bold text-yellow-400">{result.score.toLocaleString()}</div>
+        <div className="text-lg font-bold text-yellow-400">
+          {result.score.toLocaleString()}
+        </div>
         <div className="text-xs text-gray-500">pontos</div>
       </div>
     </div>
@@ -189,7 +301,10 @@ const SongStatsCard = ({ stats }: { stats: SongStat[] }) => (
     </CardHeader>
     <CardContent className="space-y-3">
       {stats.slice(0, 5).map((stat, index) => (
-        <div key={stat._id} className="p-3 rounded-lg bg-slate-700/30 hover:bg-slate-700/50 transition-all duration-200 border border-slate-600/30">
+        <div
+          key={stat._id}
+          className="p-3 rounded-lg bg-slate-700/30 hover:bg-slate-700/50 transition-all duration-200 border border-slate-600/30"
+        >
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gradient-to-br from-green-500/30 to-blue-500/30 flex items-center justify-center text-xs font-bold text-green-300">
@@ -203,10 +318,16 @@ const SongStatsCard = ({ stats }: { stats: SongStat[] }) => (
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="text-gray-400">
-              <span className="text-purple-300 font-medium">{stat.totalPlays}</span> jogadas
+              <span className="text-purple-300 font-medium">
+                {stat.totalPlays}
+              </span>{" "}
+              jogadas
             </div>
             <div className="text-gray-400">
-              <span className="text-blue-300 font-medium">{stat.avgScore.toFixed(0)}</span> pts (média)
+              <span className="text-blue-300 font-medium">
+                {stat.avgScore.toFixed(0)}
+              </span>{" "}
+              pts (média)
             </div>
           </div>
         </div>
@@ -266,7 +387,6 @@ export function CommunityResultsContent() {
         if (feedRes.ok) setResults(await feedRes.json());
         if (leaderboardRes.ok) setLeaderboard(await leaderboardRes.json());
         if (songStatsRes.ok) setSongStats(await songStatsRes.json());
-
       } catch (error) {
         console.error("Failed to fetch community data", error);
       } finally {
@@ -298,10 +418,14 @@ export function CommunityResultsContent() {
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-black bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent mb-4 drop-shadow-2xl">
             COMUNIDADE RHYTFY
           </h1>
-          <p className="text-lg sm:text-xl text-gray-300 font-medium">Conecte-se, compete e celebre suas conquistas musicais</p>
+          <p className="text-lg sm:text-xl text-gray-300 font-medium">
+            Conecte-se, compete e celebre suas conquistas musicais
+          </p>
           <div className="flex items-center justify-center gap-2 mt-4">
             <Flame className="w-5 h-5 text-orange-400" />
-            <span className="text-purple-300 font-bold">Feed ao vivo da comunidade</span>
+            <span className="text-purple-300 font-bold">
+              Feed ao vivo da comunidade
+            </span>
             <Flame className="w-5 h-5 text-orange-400" />
           </div>
         </header>
@@ -336,8 +460,12 @@ export function CommunityResultsContent() {
                     ← Anterior
                   </Button>
                   <div className="flex items-center gap-2 px-4 py-2 bg-slate-700/50 rounded-full border border-slate-600">
-                    <span className="text-sm text-gray-300 font-bold">Página</span>
-                    <span className="text-lg text-purple-300 font-black">{page}</span>
+                    <span className="text-sm text-gray-300 font-bold">
+                      Página
+                    </span>
+                    <span className="text-lg text-purple-300 font-black">
+                      {page}
+                    </span>
                   </div>
                   <Button
                     onClick={() => setPage((prev) => prev + 1)}
@@ -362,7 +490,11 @@ export function CommunityResultsContent() {
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {leaderboard.slice(0, 10).map((result, i) => (
-                    <LeaderboardItem key={result.id} result={result} rank={i + 1} />
+                    <LeaderboardItem
+                      key={result.id}
+                      result={result}
+                      rank={i + 1}
+                    />
                   ))}
                 </CardContent>
               </Card>
@@ -381,7 +513,10 @@ export function CommunityResultsLoading() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2 space-y-6">
         {[...Array(5)].map((_, i) => (
-          <Card key={i} className="bg-slate-800/50 border-slate-700/50 h-48 animate-pulse">
+          <Card
+            key={i}
+            className="bg-slate-800/50 border-slate-700/50 h-48 animate-pulse"
+          >
             <CardContent className="p-4">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 rounded-full bg-slate-700/50"></div>
@@ -408,7 +543,10 @@ export function CommunityResultsLoading() {
       </div>
       <div className="lg:col-span-1 space-y-6">
         {[...Array(3)].map((_, i) => (
-          <Card key={i} className="bg-slate-800/50 border-slate-700/50 h-64 animate-pulse">
+          <Card
+            key={i}
+            className="bg-slate-800/50 border-slate-700/50 h-64 animate-pulse"
+          >
             <CardContent className="p-4">
               <div className="h-6 bg-slate-700/50 rounded mb-4"></div>
               <div className="space-y-3">

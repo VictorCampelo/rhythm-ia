@@ -1,7 +1,7 @@
 "use client";
 
-import { Card } from "@/app/components/ui/card";
-import { Button } from "@/app/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import {
   Crown,
   Star,
@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useMemo } from "react";
-import { PRELOADED_SONGS } from "@/app/constants/songs";
+import { PRELOADED_SONGS } from "@/constants/songs";
 
 interface LibraryTabProps {
   onStartPreloaded: (name: string) => void;
@@ -157,8 +157,19 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-1 flex flex-col items-center justify-center space-y-6 p-4">
+      <div
+        className="grid grid-cols-1 lg:grid-cols-3 gap-4 relative overflow-hidden rounded-xl"
+        style={{
+          backgroundImage: `url(${selectedSong.artwork})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-900/95 via-slate-900/85 to-slate-900/95 backdrop-blur-sm" />
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-slate-900/60" />
+
+        <div className="lg:col-span-1 flex flex-col items-center justify-center space-y-6 p-4 relative z-10">
           <div className="relative flex items-center justify-center w-full max-w-sm">
             <button
               onClick={prevSong}
@@ -213,8 +224,8 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
           <div className="text-center space-y-4 max-w-sm w-full px-4">
             <div className="space-y-2">
               <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-tight">
-                {selectedSong.title}
-              </h2>
+                  {selectedSong.title}
+                </h2>
               <p className="text-sm sm:text-base text-slate-300 flex items-center justify-center gap-2">
                 <User className="w-4 h-4 text-indigo-400" />
                 {selectedSong.artist}
@@ -244,9 +255,9 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
           </div>
         </div>
 
-        <div className="lg:col-span-2 flex flex-col h-96">
-          <div className="flex-1 overflow-hidden">
-            <div className="flex flex-col gap-2 h-full overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-slate-600 scrollbar-track-slate-800">
+        <div className="lg:col-span-2 flex flex-col h-96 relative z-10">
+          <div className="flex-1 overflow-hidden bg-slate-900/40 backdrop-blur-md rounded-lg border border-slate-700/50">
+            <div className="flex flex-col gap-2 h-full overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-slate-600 scrollbar-track-slate-800 p-2">
               {filteredSongs.map((song, index) => (
                 <Card
                   key={`${song.artist}-${song.title}`}
@@ -285,7 +296,6 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                           {song.genre}
                         </span>
                       </div>
-
                     </div>
                     {index === selectedIndex && (
                       <div className="flex-shrink-0">
@@ -299,7 +309,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
           </div>
 
           {!isLoggedIn && (
-            <Card className="bg-gradient-to-br from-indigo-950/50 to-purple-950/50 border-indigo-500/30 p-3 text-center rounded-lg mt-3 flex-shrink-0">
+            <Card className="bg-gradient-to-br from-indigo-950/50 to-purple-950/50 border-indigo-500/30 p-3 text-center rounded-lg mt-3 flex-shrink-0 backdrop-blur-md">
               <div className="mx-auto mb-2 flex h-6 w-6 items-center justify-center rounded-full bg-indigo-500/20">
                 <Crown className="h-3 w-3 text-indigo-400" />
               </div>

@@ -1,10 +1,10 @@
 'use client'
 
-import { GameHistory } from '@/app/components/auth/GameHistory'
-import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card'
+import { GameHistory } from '@/components/auth/GameHistory'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useSession } from 'next-auth/react'
 import { useEffect, useState } from 'react'
-import { UserStats as UserStatsType } from '@/app/lib/types/auth'
+import { UserStats as UserStatsType } from '@/lib/types/auth'
 
 export default function ProfilePage() {
   return (

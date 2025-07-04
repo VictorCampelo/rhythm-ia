@@ -1,7 +1,7 @@
 import NextAuth, { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import GitHubProvider from "next-auth/providers/github";
-import { AuthService } from "@/app/lib/services/auth-service";
+import { AuthService } from "@/lib/services/auth-service";
 
 export const authOptions: NextAuthOptions = {
   providers: [

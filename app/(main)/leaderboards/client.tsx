@@ -1,20 +1,20 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { GameResult } from "@/app/lib/types/auth";
-import { PRELOADED_SONGS as songs } from "@/app/constants/songs";
+import { GameResult } from "@/lib/types/auth";
+import { PRELOADED_SONGS as songs } from "@/constants/songs";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/app/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/app/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
-import { Badge } from "@/app/components/ui/badge";
+} from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Trophy, Smartphone, Laptop, Crown, Medal, Award, Star, Flame, Target, Zap, Filter, Sparkles, Swords, Shield } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 type Period = "daily" | "weekly" | "monthly" | "yearly" | "all_time";
 type Platform = "all" | "web" | "mobile";

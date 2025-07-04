@@ -1,11 +1,11 @@
 "use client";
-import { LibraryTab } from "@/app/components/songs/tabs/LibraryTab";
-import { SeasonsTab } from "@/app/components/songs/tabs/SeasonsTab";
-import { StoriesTab } from "@/app/components/songs/tabs/StoriesTab";
-import { UploadsTab } from "@/app/components/songs/tabs/UploadsTab";
-import { WeeklyTab } from "@/app/components/songs/tabs/WeeklyTab";
-import { Alert, AlertDescription, AlertTitle } from "@/app/components/ui/alert";
-import { Button } from "@/app/components/ui/button";
+import { LibraryTab } from "@/components/songs/tabs/LibraryTab";
+import { SeasonsTab } from "@/components/songs/tabs/SeasonsTab";
+import { StoriesTab } from "@/components/songs/tabs/StoriesTab";
+import { UploadsTab } from "@/components/songs/tabs/UploadsTab";
+import { WeeklyTab } from "@/components/songs/tabs/WeeklyTab";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import {
   Calendar,
   Crown,
@@ -157,7 +157,7 @@ function SongsPageContent() {
           <div className="space-y-3">
             <h1 className="relative">
               <span className="bg-gradient-to-r from-purple-300 via-pink-300 to-purple-300 bg-clip-text text-4xl lg:text-5xl font-black text-transparent tracking-tight">
-                Rhytfy
+                Rhyffy
               </span>
               <div className="absolute -inset-2 bg-gradient-to-r from-purple-600/10 via-pink-600/10 to-purple-600/10 blur-2xl -z-10" />
             </h1>

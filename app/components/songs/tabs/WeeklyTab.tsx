@@ -1,10 +1,10 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
-import { Button } from "@/app/components/ui/button";
-import { Badge } from "@/app/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Calendar, Gift, Play, Star, Users, Zap } from "lucide-react";
-import { WEEKLY_MUSIC } from "@/app/constants/modes";
+import { WEEKLY_MUSIC } from "@/constants/modes";
 
 interface WeeklyTabProps {
   onStartPreloaded: (name: string) => void;

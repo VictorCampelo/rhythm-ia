@@ -1,12 +1,12 @@
 "use client";
 
-import { Card } from "@/app/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { PRELOADED_SONGS } from "../constants/songs";
 import type React from "react";
 import { Play, Star, Lock, Crown, Heart, Search, Filter, X } from "lucide-react";
-import { Button } from "@/app/components/ui/button";
-import { Badge } from "@/app/components/ui/badge";
-import { Input } from "@/app/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { useState, useMemo } from "react";
 
 interface SongSelectionProps {

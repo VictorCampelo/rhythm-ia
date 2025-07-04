@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X, Play, BarChart3, Zap, Users, User } from "lucide-react";
-import { LoginButton } from "@/app/components/auth/LoginButton";
+import { LoginButton } from "./auth/LoginButton";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,7 +22,7 @@ export default function Navbar() {
                 <Zap className="w-4 h-4 text-white" suppressHydrationWarning />
               </div>
               <span className="bg-gradient-to-r from-blue-400 via-pink-500 to-purple-500 bg-clip-text text-transparent group-hover:from-pink-400 group-hover:via-purple-500 group-hover:to-orange-500 transition-all duration-300">
-                Rhytfy
+                Rhyffy
               </span>
             </Link>
 

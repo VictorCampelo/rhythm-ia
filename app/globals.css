@@ -114,7 +114,6 @@ body {
   }
   body {
     @apply bg-background text-foreground;
-    background-image: url('/rhytfy.jpeg');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;

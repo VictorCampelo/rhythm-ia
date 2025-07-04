@@ -1,6 +1,5 @@
-import { getUserStatsCollection } from "@/app/lib/database/collections";
-import { UserStats } from "@/app/lib/types/auth";
-import { GameResult } from "@/app/lib/types/auth";
+import { getUserStatsCollection } from "../database/collections";
+import { UserStats, GameResult } from "../types/auth";
 
 export class UserStatsService {
   static async getUserStats(userId: string): Promise<UserStats | null> {
@@ -30,9 +29,9 @@ export class UserStatsService {
             maxCombo: Math.max(existingStats.maxCombo, gameResult.maxCombo),
             mobileGames:
               existingStats.mobileGames +
-              (gameResult.deviceInfo.platform === "mobile" ? 1 : 0),
+              (gameResult.deviceInfo?.platform === "mobile" ? 1 : 0),
             webGames:
-              existingStats.webGames + (gameResult.deviceInfo.platform === "web" ? 1 : 0),
+              existingStats.webGames + (gameResult.deviceInfo?.platform === "web" ? 1 : 0),
             updatedAt: new Date(),
           },
         }
@@ -46,9 +45,9 @@ export class UserStatsService {
         avgAccuracy: gameResult.accuracy,
         totalAccuracy: gameResult.accuracy,
         maxCombo: gameResult.maxCombo,
-        mobileGames: gameResult.deviceInfo.platform === "mobile" ? 1 : 0,
-        webGames: gameResult.deviceInfo.platform === "web" ? 1 : 0,
-        favoriteDevice: gameResult.deviceInfo.userAgent,
+        mobileGames: gameResult.deviceInfo?.platform === "mobile" ? 1 : 0,
+        webGames: gameResult.deviceInfo?.platform === "web" ? 1 : 0,
+        favoriteDevice: gameResult.deviceInfo?.userAgent ?? 'unknown',
         createdAt: new Date(),
         updatedAt: new Date(),
       });

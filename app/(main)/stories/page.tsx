@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
-import { Button } from "@/app/components/ui/button";
-import { Badge } from "@/app/components/ui/badge";
-import { Progress } from "@/app/components/ui/progress";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { BookOpen, Play, Lock, Trophy, Award } from "lucide-react";
 import { AnimatedBackground } from "../../components/AnimatedBackground";
 
@@ -300,7 +300,7 @@ function StoriesPageContent() {
       <AnimatedBackground />
       <header className="text-center py-8 px-4 relative z-10">
         <h1 className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-4xl lg:text-5xl font-bold text-transparent">
-          Rhytfy - Histórias Épicas
+          Rhyffy - Histórias Épicas
         </h1>
         <p className="text-lg text-gray-300 mt-2">
           Complete sagas épicas e desbloqueie recompensas únicas

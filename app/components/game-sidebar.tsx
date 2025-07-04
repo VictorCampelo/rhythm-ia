@@ -1,5 +1,5 @@
-import { Card } from "@/app/components/ui/card";
-import { Button } from "@/app/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Upload, Music, Play, FileAudio, Sparkles, Zap, Lock, Crown } from "lucide-react";
 import type React from "react";
 

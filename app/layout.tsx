@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { Inter as FontSans } from "next/font/google";
-import "@/app/globals.css";
-import { ThemeProvider } from "@/app/components/theme-provider";
-import { AuthProvider } from "@/app/components/auth/AuthProvider";
-import { Toaster } from "@/app/components/ui/toaster";
-import { cn } from "@/app/lib/utils";
+import "@/globals.css";
+import { ThemeProvider } from "@/components/theme-provider";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import { Toaster } from "@/components/ui/toaster";
+import { cn } from "@/lib/utils";
 
 const fontSans = FontSans({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Rhytfy",
-  description: "Rhytfy - A new rhythm game experience.",
+  title: "Rhyffy",
+  description: "Rhyffy - A new rhythm game experience.",
   generator: "Next.js",
   keywords: ["rhythm game", "music", "beat", "audio", "game"],
   authors: [{ name: "Beat Master Team" }],

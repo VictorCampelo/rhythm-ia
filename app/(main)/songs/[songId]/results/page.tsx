@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { SongResultsContent, SongResultsLoading } from "./client";
 
 export const metadata: Metadata = {
-  title: "Ranking da Música | Rhytfy",
+  title: "Ranking da Música | Rhyffy",
   description: "Veja o ranking e as estatísticas para esta música.",
 };
 

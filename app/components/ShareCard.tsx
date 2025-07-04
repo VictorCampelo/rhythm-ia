@@ -41,12 +41,12 @@ export default function ShareCard({
       <div className="flex items-center justify-between border-b border-white/10 pb-3">
         <div className="flex items-center gap-3">
           <img
-            src="/rhytfy.jpeg"
-            alt="Rhytfy Logo"
+            src="/rhyffy.jpeg"
+            alt="Rhyffy Logo"
             className="w-8 h-8 rounded-md"
           />
           <h1 className="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-            Rhytfy
+            Rhyffy
           </h1>
         </div>
         <div className="text-sm font-semibold text-yellow-400">Resultados</div>
@@ -74,7 +74,7 @@ export default function ShareCard({
       </div>
 
       <div className="text-center text-xs text-gray-400 mt-auto">
-        Jogue Rhytfy agora!
+        Jogue Rhyffy agora!
       </div>
     </div>
   );

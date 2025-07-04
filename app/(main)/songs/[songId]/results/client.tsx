@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { GameResult } from "@/lib/types/auth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Trophy, Flame, Target, Star, ChevronUp, User } from "lucide-react";
 import { useSession } from "next-auth/react";
 
@@ -57,8 +57,9 @@ export function SongResultsContent({ songId }: { songId: string }) {
     fetchLeaderboard();
   }, [songId]);
 
-  const userBest = session?.user?.email
-    ? leaderboard.find(r => r.userId === session.user.email)
+  const userEmail = session?.user?.email;
+  const userBest = userEmail
+    ? leaderboard.find((r) => r.userId === userEmail)
     : null;
   const userRank = userBest ? leaderboard.findIndex(r => r.id === userBest.id) + 1 : null;
   const scoreToBeat = userRank && userRank > 1 ? leaderboard[userRank - 2].score : null;

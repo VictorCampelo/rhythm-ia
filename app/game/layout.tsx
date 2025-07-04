@@ -1,5 +1,5 @@
-import Navbar from "@/app/components/Navbar";
-import GameLayoutWrapper from "@/app/components/GameLayoutWrapper";
+import Navbar from "@/components/Navbar";
+import GameLayoutWrapper from "@/components/GameLayoutWrapper";
 
 export default function GameLayout({
   children,

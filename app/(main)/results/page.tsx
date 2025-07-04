@@ -13,8 +13,8 @@ export async function generateMetadata({
   const score = resolvedSearchParams.score || "0";
   const accuracy = resolvedSearchParams.accuracy || "0";
 
-  const title = `Rhytfy Results: ${score} points!`;
-  const description = `I scored ${score} with ${accuracy}% accuracy in Rhytfy. Can you beat me?`;
+  const title = `Rhyffy Results: ${score} points!`;
+  const description = `I scored ${score} with ${accuracy}% accuracy in Rhyffy. Can you beat me?`;
   const imageUrl = `https://rhythm-game-beat-master.vercel.app/api/og?score=${score}&accuracy=${accuracy}`;
 
   return {
@@ -28,7 +28,7 @@ export async function generateMetadata({
           url: imageUrl,
           width: 1200,
           height: 630,
-          alt: "Rhytfy Results",
+          alt: "Rhyffy Results",
         },
       ],
     },

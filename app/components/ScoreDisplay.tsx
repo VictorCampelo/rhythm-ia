@@ -1,7 +1,7 @@
 "use client";
 
 import { Award, Flame, Target, Trophy, Zap, TrendingUp } from "lucide-react";
-import { Card } from "@/app/components/ui/card";
+import { Card } from "@/components/ui/card";
 
 interface ScoreDisplayProps {
   score: number;
