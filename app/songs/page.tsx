@@ -18,7 +18,7 @@ import {
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RefObject, Suspense, useEffect, useRef, useState } from "react";
-import { AnimatedBackground } from "../../components/AnimatedBackground";
+import { AnimatedBackground } from "../components/AnimatedBackground";
 
 function SongsPageContent() {
   const [audioFile, setAudioFile] = useState<File | null>(null);

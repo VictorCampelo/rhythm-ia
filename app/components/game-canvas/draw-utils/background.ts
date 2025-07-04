@@ -166,7 +166,8 @@ export const drawBackground = (
 
     if (backgroundImage) {
       ctx.save();
-      ctx.filter = `blur(${BACKGROUND_BLUR_VALUE}px)`;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "low";
 
       const canvasAspect = canvas.width / canvas.height;
       const imageAspect = backgroundImage.width / backgroundImage.height;
@@ -196,9 +197,6 @@ export const drawBackground = (
         canvas.height
       );
       ctx.restore();
-
-      ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
     } else {
       ctx.fillStyle = "#1A0D1A";
       ctx.fillRect(0, 0, canvas.width, canvas.height);

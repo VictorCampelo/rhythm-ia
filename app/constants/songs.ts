@@ -4,7 +4,7 @@ export const PRELOADED_SONGS = [
     artist: "Funky Giraffe",
     title: "Are You Ready for Me Baby",
     difficulty: 4,
-    artwork: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=400&fit=crop&crop=center",
+    artwork: "/musics/Funky Giraffe - Are You Ready for Me Baby.png",
     genre: "Funk",
   },
   {
@@ -12,7 +12,7 @@ export const PRELOADED_SONGS = [
     artist: "Gil Felix",
     title: "Abraços e Beijo",
     difficulty: 2,
-    artwork: "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=400&h=400&fit=crop&crop=center",
+    artwork: "/musics/Gil Felix - Abraços e Beijo.png",
     genre: "MPB",
   },
   {
@@ -20,7 +20,7 @@ export const PRELOADED_SONGS = [
     artist: "Ikoliks",
     title: "Break It Down",
     difficulty: 5,
-    artwork: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=400&fit=crop&crop=center",
+    artwork: "/musics/Ikoliks - Break It Down.png",
     genre: "Electronic",
   },
   {
@@ -28,7 +28,7 @@ export const PRELOADED_SONGS = [
     artist: "Itamar Haluts",
     title: "Black Hole Blues",
     difficulty: 3,
-    artwork: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=400&fit=crop&crop=center",
+    artwork: "/musics/Itamar Haluts - Black Hole Blues.png",
     genre: "Blues",
   },
   {
@@ -36,7 +36,7 @@ export const PRELOADED_SONGS = [
     artist: "MooveKa",
     title: "Time to Move",
     difficulty: 3,
-    artwork: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&h=400&fit=crop&crop=center",
+    artwork: "/musics/MooveKa - Time to Move.png",
     genre: "Dance",
   },
   {
@@ -44,7 +44,7 @@ export const PRELOADED_SONGS = [
     artist: "Noa Mazar",
     title: "Sweatshirts",
     difficulty: 1,
-    artwork: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=400&fit=crop&crop=center",
+    artwork: "/musics/Noa Mazar - Sweatshirts.png",
     genre: "Pop",
   },
   {
@@ -52,7 +52,7 @@ export const PRELOADED_SONGS = [
     artist: "Skygaze",
     title: "Kissing the Moon",
     difficulty: 2,
-    artwork: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=400&fit=crop&crop=center",
+    artwork: "/musics/Skygaze - Kissing the Moon.png",
     genre: "Ambient",
   },
   {
@@ -60,7 +60,7 @@ export const PRELOADED_SONGS = [
     artist: "WEARETHEGOOD",
     title: "Bad Girls",
     difficulty: 4,
-    artwork: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=400&fit=crop&crop=center",
+    artwork: "/musics/WEARETHEGOOD - Bad Girls.png",
     genre: "Pop",
   },
 ];

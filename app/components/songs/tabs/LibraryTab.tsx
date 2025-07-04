@@ -271,6 +271,9 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                       <img
                         src={song.artwork}
                         alt={song.title}
+                        loading="lazy"
+                        width="256"
+                        height="256"
                         className="w-full h-full object-cover rounded-full border-4 border-slate-600/50 group-hover:border-indigo-400/60 transition-all duration-500 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 rounded-full bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -384,6 +387,9 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                     <img
                       src={detailedSong.artwork}
                       alt={detailedSong.title}
+                      loading="lazy"
+                      width="512"
+                      height="512"
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />

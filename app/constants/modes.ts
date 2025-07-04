@@ -68,7 +68,7 @@ export const WEEKLY_MUSIC: WeeklyMusic[] = [
     bonus: 50,
     expiresAt: "2024-12-31",
     plays: 1247,
-    artwork: "/musics/Funky Giraffe - Are You Ready for Me Baby.jpeg"
+    artwork: "/musics/Funky Giraffe - Are You Ready for Me Baby.png"
   },
   {
     id: "weekly-2",
@@ -78,7 +78,7 @@ export const WEEKLY_MUSIC: WeeklyMusic[] = [
     bonus: 75,
     expiresAt: "2024-12-31",
     plays: 892,
-    artwork: "/musics/Ikoliks - Break It Down.jpeg"
+    artwork: "/musics/Ikoliks - Break It Down.png"
   }
 ];
 
