@@ -224,13 +224,13 @@ export default function SeasonPage() {
 
   if (loading) {
     return (
-      <div className="bg-gradient-to-br from-slate-900 to-gray-900 text-white p-4 sm:p-6 md:p-8">
-        <div className="max-w-6xl mx-auto">
+      <div className="bg-gradient-to-br from-slate-900 to-gray-900 text-white p-2 sm:p-4 md:p-6 lg:p-8">
+        <div className="max-w-7xl mx-auto">
           <div className="animate-pulse">
-            <div className="h-12 bg-gray-700 rounded-lg mb-6"></div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="h-8 sm:h-10 md:h-12 bg-gray-700 rounded-lg mb-4 sm:mb-6"></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-48 bg-gray-700 rounded-lg"></div>
+                <div key={i} className="h-32 sm:h-40 md:h-48 bg-gray-700 rounded-lg"></div>
               ))}
             </div>
           </div>
@@ -241,15 +241,15 @@ export default function SeasonPage() {
 
   if (!season) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-red-400 mb-4">
+      <div className="flex items-center justify-center p-4 sm:p-6 md:p-8 min-h-screen">
+        <div className="text-center max-w-md mx-auto">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-red-400 mb-4">
             Temporada Não Encontrada
           </h1>
-          <p className="text-gray-400 mb-8">
+          <p className="text-sm sm:text-base text-gray-400 mb-6 sm:mb-8">
             A temporada que você está procurando não existe ou não foi iniciada.
           </p>
-          <Button onClick={() => router.push("/songs")}>
+          <Button onClick={() => router.push("/songs")} className="w-full sm:w-auto">
             Ver outras temporadas
           </Button>
         </div>
@@ -260,54 +260,56 @@ export default function SeasonPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 to-gray-900 text-white relative overflow-hidden">
       <AnimatedBackground />
-      <div className="relative z-10 p-4 sm:p-6 md:p-8">
+      <div className="relative z-10 p-2 sm:p-4 md:p-6 lg:p-8">
         <div className="max-w-7xl mx-auto">
           <header
-            className="text-center mb-12 rounded-xl bg-slate-900/50 p-8 border border-slate-800 shadow-2xl shadow-purple-500/10 backdrop-blur-sm"
+            className="text-center mb-6 sm:mb-8 md:mb-12 rounded-xl bg-slate-900/50 p-4 sm:p-6 md:p-8 border border-slate-800 shadow-2xl shadow-purple-500/10 backdrop-blur-sm"
           >
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <div className="text-4xl animate-bounce">{season.icon}</div>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+              <div className="text-2xl sm:text-3xl md:text-4xl animate-bounce">{season.icon}</div>
               <Crown
-                className={`w-8 h-8 ${
+                className={`w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 ${
                   season.isActive ? "text-yellow-400 animate-pulse" : "text-gray-500"
                 }`}
               />
-              <h1 className="text-4xl lg:text-5xl font-black bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent text-center">
                 {season.name}
               </h1>
             </div>
-            <p className="text-lg text-gray-400 mb-6 max-w-3xl mx-auto">
+            <p className="text-sm sm:text-base md:text-lg text-gray-400 mb-4 sm:mb-6 max-w-3xl mx-auto px-2">
               {season.description}
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-gray-400">
-              <div className="flex items-center gap-2">
-                <Target className="animate-pulse" />
+            <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 text-xs sm:text-sm text-gray-400">
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Target className="w-3 h-3 sm:w-4 sm:h-4 animate-pulse" />
                 <span>Tema: {season.theme}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Calendar />
-                <span>{season.startDate} - {season.endDate}</span>
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="hidden sm:inline">{season.startDate} - {season.endDate}</span>
+                <span className="sm:hidden">Período da temporada</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Trophy />
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Trophy className="w-3 h-3 sm:w-4 sm:h-4" />
                 <span>{season.completedSongs}/{season.totalSongs} Completadas</span>
               </div>
             </div>
           </header>
 
           {!isLoggedIn && (
-            <Card className="mb-8 p-6 bg-gradient-to-r from-yellow-900/20 to-orange-900/20 border-yellow-500/50 backdrop-blur-sm">
-              <CardContent className="flex items-center gap-4">
-                <Lock className="w-8 h-8 text-yellow-400 animate-pulse" />
-                <div className="flex-1">
-                  <h3 className="text-lg font-bold text-yellow-300 mb-1">Login Necessário</h3>
-                  <p className="text-gray-400 text-sm">
+            <Card className="mb-6 sm:mb-8 p-3 sm:p-4 md:p-6 bg-gradient-to-r from-yellow-900/20 to-orange-900/20 border-yellow-500/50 backdrop-blur-sm">
+              <CardContent className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 p-0">
+                <Lock className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-400 animate-pulse flex-shrink-0" />
+                <div className="flex-1 text-center sm:text-left">
+                  <h3 className="text-base sm:text-lg font-bold text-yellow-300 mb-1">Login Necessário</h3>
+                  <p className="text-gray-400 text-xs sm:text-sm">
                     Faça login para acessar as músicas da temporada e salvar seu progresso!
                   </p>
                 </div>
                 <Button
                   onClick={() => router.push('/auth/signin')}
-                  className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600"
+                  className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 w-full sm:w-auto"
+                  size="sm"
                 >
                   Fazer Login
                 </Button>
@@ -315,21 +317,21 @@ export default function SeasonPage() {
             </Card>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-            <div className="lg:col-span-2">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 sm:gap-8 items-start">
+            <div className="xl:col-span-2 order-2 xl:order-1">
               <div className="relative w-full">
-                <div className="absolute left-8 top-0 h-full w-1 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full animate-pulse" />
+                <div className="hidden sm:block absolute left-6 md:left-8 top-0 h-full w-1 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full animate-pulse" />
 
-                <div className="space-y-8">
+                <div className="space-y-4 sm:space-y-6 md:space-y-8">
                   {season.songs.map((song, index) => {
                     const isPlayable = canPlaySong(song);
                     return (
                       <div
                         key={song.id}
-                        className="relative flex items-center gap-6 group"
+                        className="relative flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 md:gap-6 group"
                       >
                         <div
-                          className={`z-10 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full border-4 transition-all duration-300 ${
+                          className={`z-10 flex h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16 flex-shrink-0 items-center justify-center rounded-full border-4 transition-all duration-300 self-center sm:self-auto ${
                             song.isCompleted
                               ? "border-green-500 bg-green-900/50 shadow-lg shadow-green-500/20"
                               : isPlayable
@@ -338,11 +340,11 @@ export default function SeasonPage() {
                           }`}
                         >
                           {song.isCompleted ? (
-                            <Trophy className="h-7 w-7 text-yellow-400 animate-bounce" />
+                            <Trophy className="h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 text-yellow-400 animate-bounce" />
                           ) : isPlayable ? (
-                            <Play className="h-7 w-7 text-white group-hover:scale-110" />
+                            <Play className="h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 text-white group-hover:scale-110" />
                           ) : (
-                            <Lock className="h-7 w-7 text-gray-400" />
+                            <Lock className="h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 text-gray-400" />
                           )}
                         </div>
                         <Card
@@ -354,39 +356,39 @@ export default function SeasonPage() {
                               : "border-gray-800 bg-slate-900/30 opacity-60"
                           }`}
                         >
-                          <CardContent className="p-6">
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1 space-y-3">
+                          <CardContent className="p-3 sm:p-4 md:p-6">
+                            <div className="flex flex-col lg:flex-row items-start justify-between gap-3 lg:gap-4">
+                              <div className="flex-1 space-y-2 sm:space-y-3 w-full">
                                 <div>
-                                  <h3 className="font-bold text-white text-lg group-hover:text-purple-300 transition-colors">
+                                  <h3 className="font-bold text-white text-base sm:text-lg group-hover:text-purple-300 transition-colors">
                                     {song.name}
                                   </h3>
-                                  <p className="text-sm text-gray-400">
+                                  <p className="text-xs sm:text-sm text-gray-400">
                                     {song.artist}
                                   </p>
-                                  <p className="text-xs text-gray-500 mt-1">
+                                  <p className="text-xs text-gray-500 mt-1 line-clamp-2">
                                     {song.description}
                                   </p>
                                 </div>
 
                                 <div className="space-y-2">
-                                  <div className="flex items-center gap-4 text-sm text-gray-400">
-                                    <div className="flex items-center gap-1.5">
+                                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-400">
+                                    <div className="flex items-center gap-1 sm:gap-1.5">
                                       <Star
-                                        className="h-4 w-4 text-yellow-400"
+                                        className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-400"
                                       />
                                       <span>Dificuldade {song.difficulty}</span>
                                     </div>
-                                    <div className="flex items-center gap-1.5">
+                                    <div className="flex items-center gap-1 sm:gap-1.5">
                                       <Flame
-                                        className="h-4 w-4 text-orange-400"
+                                        className="h-3 w-3 sm:h-4 sm:w-4 text-orange-400"
                                       />
                                       <span>#{index + 1}</span>
                                     </div>
                                   </div>
 
                                   {song.isCompleted && song.bestScore && (
-                                    <div className="flex items-center gap-4 text-sm text-gray-300">
+                                    <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-300">
                                       <div className="flex items-center gap-1">
                                         <Trophy className="h-3 w-3 text-yellow-400" />
                                         <span>Melhor: {song.bestScore.toLocaleString()}</span>
@@ -398,15 +400,15 @@ export default function SeasonPage() {
                                     </div>
                                   )}
 
-                                  <div className="flex flex-wrap gap-2">
+                                  <div className="flex flex-wrap gap-1 sm:gap-2">
                                     {song.rewards.map((reward, rewardIndex) => (
                                       <Badge
                                         key={rewardIndex}
                                         variant="outline"
                                         className="border-purple-500/30 bg-purple-950/50 text-purple-300 text-xs"
                                       >
-                                        <Award className="mr-1 h-3 w-3" />
-                                        {reward}
+                                        <Award className="mr-1 h-2 w-2 sm:h-3 sm:w-3" />
+                                        <span className="truncate">{reward}</span>
                                       </Badge>
                                     ))}
                                   </div>
@@ -414,8 +416,8 @@ export default function SeasonPage() {
                               </div>
 
                               <Button
-                                size="lg"
-                                className={`ml-4 transition-all duration-300 ${
+                                size={window.innerWidth < 640 ? "sm" : "lg"}
+                                className={`w-full lg:w-auto lg:ml-4 transition-all duration-300 ${
                                   song.isCompleted
                                     ? "bg-green-600 hover:bg-green-500 hover:scale-105"
                                     : isPlayable
@@ -425,10 +427,15 @@ export default function SeasonPage() {
                                 disabled={!isPlayable}
                                 onClick={() => startSong(song)}
                               >
-                                {song.isCompleted
-                                  ? "Jogar Novamente"
-                                  : "Jogar"}
-                                <ArrowRight className="ml-2 h-4 w-4" />
+                                <span className="hidden sm:inline">
+                                  {song.isCompleted
+                                    ? "Jogar Novamente"
+                                    : "Jogar"}
+                                </span>
+                                <span className="sm:hidden">
+                                  {song.isCompleted ? "Repetir" : "Jogar"}
+                                </span>
+                                <ArrowRight className="ml-1 sm:ml-2 h-3 w-3 sm:h-4 sm:w-4" />
                               </Button>
                             </div>
                           </CardContent>
@@ -440,49 +447,49 @@ export default function SeasonPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-1 space-y-6 sticky top-8">
+            <div className="xl:col-span-1 order-1 xl:order-2 space-y-4 sm:space-y-6 xl:sticky xl:top-8">
               <Card className="bg-slate-900/50 border-slate-800 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Award className="text-yellow-400 animate-pulse" />
+                <CardHeader className="pb-3 sm:pb-4">
+                  <CardTitle className="flex items-center gap-2 text-sm sm:text-base">
+                    <Award className="text-yellow-400 animate-pulse w-4 h-4 sm:w-5 sm:h-5" />
                     Recompensas da Temporada
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-2 sm:space-y-3">
                   {season.rewards.map((reward, index) => (
-                    <div key={index} className="flex items-center gap-3 p-3 bg-slate-700/50 rounded-lg hover:bg-slate-600/50 transition-colors">
-                      <div className="w-8 h-8 bg-yellow-500/20 rounded-lg flex items-center justify-center">
-                        <Trophy className="w-4 h-4 text-yellow-400" />
+                    <div key={index} className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 bg-slate-700/50 rounded-lg hover:bg-slate-600/50 transition-colors">
+                      <div className="w-6 h-6 sm:w-8 sm:h-8 bg-yellow-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <Trophy className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400" />
                       </div>
-                      <span className="text-sm font-medium text-white">{reward}</span>
+                      <span className="text-xs sm:text-sm font-medium text-white truncate">{reward}</span>
                     </div>
                   ))}
                 </CardContent>
               </Card>
 
               <Card className="bg-slate-900/50 border-slate-800 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Users className="text-blue-400" />
+                <CardHeader className="pb-3 sm:pb-4">
+                  <CardTitle className="flex items-center gap-2 text-sm sm:text-base">
+                    <Users className="text-blue-400 w-4 h-4 sm:w-5 sm:h-5" />
                     Estatísticas da Temporada
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-2 sm:space-y-3">
                   <div className="flex justify-between">
-                    <span className="text-sm text-gray-400">Músicas Completadas</span>
-                    <span className="text-sm font-medium">{season.completedSongs}/{season.totalSongs}</span>
+                    <span className="text-xs sm:text-sm text-gray-400">Músicas Completadas</span>
+                    <span className="text-xs sm:text-sm font-medium">{season.completedSongs}/{season.totalSongs}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-sm text-gray-400">Progresso</span>
-                    <span className="text-sm font-medium">{season.progress}%</span>
+                    <span className="text-xs sm:text-sm text-gray-400">Progresso</span>
+                    <span className="text-xs sm:text-sm font-medium">{season.progress}%</span>
                   </div>
                   <Progress
                     value={season.progress}
                     className="h-2 w-full bg-slate-800"
                   />
                   <div className="flex justify-between">
-                    <span className="text-sm text-gray-400">Status</span>
-                    <Badge variant={season.isActive ? "default" : "secondary"}>
+                    <span className="text-xs sm:text-sm text-gray-400">Status</span>
+                    <Badge variant={season.isActive ? "default" : "secondary"} className="text-xs">
                       {season.isActive ? "ATIVA" : "EM BREVE"}
                     </Badge>
                   </div>
@@ -490,20 +497,21 @@ export default function SeasonPage() {
               </Card>
 
               <Card className="bg-slate-900/50 border-slate-800 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="text-purple-400" />
+                <CardHeader className="pb-3 sm:pb-4">
+                  <CardTitle className="flex items-center gap-2 text-sm sm:text-base">
+                    <Sparkles className="text-purple-400 w-4 h-4 sm:w-5 sm:h-5" />
                     Próximos Passos
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                  <p className="text-sm text-gray-400">
+                  <p className="text-xs sm:text-sm text-gray-400">
                     Complete todas as músicas para desbloquear a recompensa final e provar sua maestria!
                   </p>
                   <Button
                     variant="outline"
                     className="w-full mt-3"
                     onClick={() => router.push('/songs')}
+                    size="sm"
                   >
                     Ver Outras Temporadas
                   </Button>

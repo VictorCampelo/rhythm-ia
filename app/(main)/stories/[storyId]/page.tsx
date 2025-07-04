@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/app/components/ui/card";
 import { Button } from "@/app/components/ui/button";
 import { Badge } from "@/app/components/ui/badge";
-import { BookOpen, Star, Play, Lock, Trophy, Flame, Users, Target, Award, Bookmark, ArrowRight } from "lucide-react";
+import { BookOpen, Star, Play, Lock, Trophy, Flame, Users, Target, Award, Bookmark, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface StoryChapter {
   id: string;
@@ -146,6 +146,7 @@ export default function StoryPage() {
   const { data: session } = useSession();
   const [story, setStory] = useState<Story | null>(null);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(0);
 
   const storyId = params.storyId as string;
   const isLoggedIn = !!session?.user;
@@ -178,16 +179,26 @@ export default function StoryPage() {
     });
   };
 
+  const nextPage = () => {
+    if (story && currentPage < story.chaptersData.length - 1) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const prevPage = () => {
+    if (currentPage > 0) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
+
   if (loading) {
     return (
-      <div className="bg-gradient-to-br from-slate-900 to-gray-900 text-white p-4 sm:p-6 md:p-8">
-        <div className="max-w-6xl mx-auto">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 p-2 sm:p-4 md:p-6 lg:p-8">
+        <div className="max-w-4xl mx-auto">
           <div className="animate-pulse">
-            <div className="h-12 bg-gray-700 rounded-lg mb-6"></div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-48 bg-gray-700 rounded-lg"></div>
-              ))}
+            <div className="h-16 bg-slate-700 rounded-lg mb-8"></div>
+            <div className="bg-slate-800 rounded-2xl shadow-2xl p-8">
+              <div className="h-64 bg-slate-700 rounded-lg"></div>
             </div>
           </div>
         </div>
@@ -197,15 +208,19 @@ export default function StoryPage() {
 
   if (!story) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-red-400 mb-4">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 flex items-center justify-center p-4">
+        <div className="text-center bg-slate-800 rounded-2xl shadow-2xl p-8 max-w-md border border-slate-700">
+          <BookOpen className="w-16 h-16 text-purple-400 mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-purple-300 mb-4">
             História Não Encontrada
           </h1>
-          <p className="text-gray-400 mb-8">
+          <p className="text-gray-400 mb-6">
             A história que você está procurando não existe ou não foi desbloqueada.
           </p>
-          <Button onClick={() => (window.location.href = "/stories")}>
+          <Button
+            onClick={() => router.push("/stories")}
+            className="bg-purple-600 hover:bg-purple-700"
+          >
             Ver outras histórias
           </Button>
         </div>
@@ -213,255 +228,269 @@ export default function StoryPage() {
     );
   }
 
+  const currentChapter = story.chaptersData[currentPage];
+  const isPlayable = canPlayChapter(currentChapter);
+
   return (
-    <div className="bg-gradient-to-b from-slate-900 via-purple-950 to-slate-900 text-white p-4 sm:p-6 md:p-8">
-      <div className="max-w-7xl mx-auto">
-        <header
-          className="text-center mb-12 rounded-xl bg-slate-900/50 p-8 border border-slate-800 shadow-2xl shadow-purple-500/10"
-        >
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <BookOpen
-              className={`w-8 h-8 ${
-                story.isUnlocked ? "text-purple-400" : "text-gray-500"
-              }`}
-            />
-            <h1 className="text-4xl lg:text-5xl font-black bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-              {story.title}
-            </h1>
-          </div>
-          <p className="text-lg text-gray-400 mb-6 max-w-3xl mx-auto">
-            {story.description}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-gray-400">
-            <div className="flex items-center gap-2">
-              <Target />
-              <span>Tema: {story.theme}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Bookmark />
-              <span>{story.chapters} Capítulos</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Trophy />
-              <span>{story.completed} Completados</span>
-            </div>
-          </div>
-        </header>
-
-        {!isLoggedIn && (
-          <Card className="mb-8 p-6 bg-gradient-to-r from-yellow-900/20 to-orange-900/20 border-yellow-500/50">
-            <CardContent className="flex items-center gap-4">
-              <Lock className="w-8 h-8 text-yellow-400" />
-              <div className="flex-1">
-                <h3 className="text-lg font-bold text-yellow-300 mb-1">Login Necessário</h3>
-                <p className="text-gray-400 text-sm">
-                  Faça login para acessar os capítulos da história e salvar seu progresso!
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 p-2 sm:p-4 md:p-6 lg:p-8">
+      <div className="max-w-6xl mx-auto">
+        <div className="bg-slate-800 rounded-3xl shadow-2xl overflow-hidden border-2 border-slate-700">
+          <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-4 sm:p-6 md:p-8 text-white">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <BookOpen className="w-8 h-8 sm:w-10 sm:h-10 text-purple-100 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 break-words">
+                  {story.title}
+                </h1>
+                <p className="text-purple-100 text-sm sm:text-base opacity-90">
+                  {story.theme} • {story.chapters} Capítulos
                 </p>
               </div>
-              <Button
-                onClick={() => window.location.href = '/auth/signin'}
-                className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600"
-              >
-                Fazer Login
-              </Button>
-            </CardContent>
-          </Card>
-        )}
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          <div className="lg:col-span-2">
-            <div className="relative w-full">
-              <div className="absolute left-8 top-0 h-full w-1 bg-slate-800/70 rounded-full" />
-
-              <div className="space-y-8">
-                {story.chaptersData.map((chapter, index) => {
-                  const isPlayable = canPlayChapter(chapter);
-                  return (
-                    <div
-                      key={chapter.id}
-                      className="relative flex items-center gap-6 group"
-                    >
-                      <div
-                        className={`z-10 flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full border-4 transition-all duration-300 ${
-                          chapter.isCompleted
-                            ? "border-green-500 bg-green-900/50"
-                            : isPlayable
-                            ? "border-purple-500 bg-purple-900/50 group-hover:scale-110"
-                            : "border-gray-600 bg-gray-800/50"
-                        }`}
-                      >
-                        {chapter.isCompleted ? (
-                          <Trophy className="h-7 w-7 text-yellow-400" />
-                        ) : isPlayable ? (
-                          <Play className="h-7 w-7 text-white" />
-                        ) : (
-                          <Lock className="h-7 w-7 text-gray-400" />
-                        )}
-                      </div>
-                      <Card
-                        className={`w-full transition-all duration-300 ${
-                          chapter.isCompleted
-                            ? "border-green-800/80 bg-slate-900/50"
-                            : isPlayable
-                            ? "border-purple-800/80 bg-slate-900/50 group-hover:border-purple-600"
-                            : "border-gray-800 bg-slate-900/30 opacity-60"
-                        }`}
-                      >
-                        <CardContent className="p-6">
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1 space-y-3">
-                              <div>
-                                <h3 className="font-bold text-white text-lg">
-                                  {chapter.title}
-                                </h3>
-                                <p className="text-sm text-gray-400 mt-1">
-                                  {chapter.description}
-                                </p>
-                              </div>
-
-                              <div className="space-y-2">
-                                <div className="flex items-center gap-4 text-sm text-gray-400">
-                                  <div className="flex items-center gap-1.5">
-                                    <Star
-                                      className="h-4 w-4 text-yellow-400"
-                                    />
-                                    <span>Dificuldade {chapter.difficulty}</span>
-                                  </div>
-                                  <div className="flex items-center gap-1.5">
-                                    <Flame
-                                      className="h-4 w-4 text-orange-400"
-                                    />
-                                    <span>{chapter.songName}</span>
-                                  </div>
-                                  <div className="flex items-center gap-1.5">
-                                    <Users
-                                      className="h-4 w-4 text-blue-400"
-                                    />
-                                    <span>{chapter.artist}</span>
-                                  </div>
-                                </div>
-
-                                {chapter.isCompleted && chapter.bestScore && (
-                                  <div className="flex items-center gap-4 text-sm text-gray-300">
-                                    <div className="flex items-center gap-1">
-                                      <Trophy className="h-3 w-3 text-yellow-400" />
-                                      <span>Melhor: {chapter.bestScore.toLocaleString()}</span>
-                                    </div>
-                                    <div className="flex items-center gap-1">
-                                      <Target className="h-3 w-3 text-green-400" />
-                                      <span>{chapter.bestAccuracy?.toFixed(1)}%</span>
-                                    </div>
-                                  </div>
-                                )}
-
-                                <div className="flex flex-wrap gap-2">
-                                  {chapter.rewards.map((reward, rewardIndex) => (
-                                    <Badge
-                                      key={rewardIndex}
-                                      variant="outline"
-                                      className="border-purple-500/30 bg-purple-950/50 text-purple-300 text-xs"
-                                    >
-                                      <Award className="mr-1 h-3 w-3" />
-                                      {reward}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-
-                            <Button
-                              size="lg"
-                              className={`ml-4 ${
-                                chapter.isCompleted
-                                  ? "bg-green-600 hover:bg-green-500"
-                                  : isPlayable
-                                  ? "bg-purple-600 hover:bg-purple-500"
-                                  : "bg-gray-700"
-                              }`}
-                              disabled={!isPlayable}
-                              onClick={() => startChapter(chapter.songName)}
-                            >
-                              {chapter.isCompleted
-                                ? "Jogar Novamente"
-                                : "Jogar"}
-                              <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </div>
-                  );
-                })}
+              <div className="flex items-center gap-2 text-sm bg-white/20 px-3 py-1 rounded-full">
+                <Trophy className="w-4 h-4" />
+                <span>{story.completed}/{story.chapters}</span>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-1 space-y-6 sticky top-8">
-            <Card className="bg-slate-900/50 border-slate-800">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Award className="text-yellow-400" />
-                  Recompensas da História
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {story.rewards.map((reward, index) => (
-                  <div key={index} className="flex items-center gap-3 p-3 bg-slate-700/50 rounded-lg">
-                    <div className="w-8 h-8 bg-yellow-500/20 rounded-lg flex items-center justify-center">
-                      <Trophy className="w-4 h-4 text-yellow-400" />
-                    </div>
-                    <span className="text-sm font-medium text-white">{reward}</span>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-
-            <Card className="bg-slate-900/50 border-slate-800">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="text-blue-400" />
-                  Progresso da História
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-sm text-gray-400">Capítulos Completados</span>
-                  <span className="text-sm font-medium">{story.completed}/{story.chapters}</span>
+          {!isLoggedIn && (
+            <div className="bg-gradient-to-r from-yellow-900/30 to-orange-900/30 border-b-2 border-yellow-500/50 p-4 sm:p-6">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <Lock className="w-8 h-8 text-yellow-400 flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-lg font-bold text-yellow-300 mb-1">Login Necessário</h3>
+                  <p className="text-gray-400 text-sm">
+                    Faça login para acessar os capítulos da história e salvar seu progresso!
+                  </p>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-gray-400">Progresso</span>
-                  <span className="text-sm font-medium">{((story.completed / story.chapters) * 100).toFixed(0)}%</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-gray-400">Status</span>
-                  <Badge variant={story.isUnlocked ? "default" : "secondary"}>
-                    {story.isUnlocked ? "DISPONÍVEL" : "BLOQUEADO"}
-                  </Badge>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-slate-900/50 border-slate-800">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <BookOpen className="text-purple-400" />
-                  Próximos Passos
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <p className="text-sm text-gray-400">
-                  Complete todos os capítulos para desbloquear a recompensa final e provar sua maestria!
-                </p>
                 <Button
-                  variant="outline"
-                  className="w-full mt-3"
-                  onClick={() => router.push('/stories')}
+                  onClick={() => window.location.href = '/auth/signin'}
+                  className="bg-yellow-600 hover:bg-yellow-700 w-full sm:w-auto"
                 >
-                  Ver Outras Histórias
+                  Fazer Login
                 </Button>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-col lg:flex-row min-h-[600px]">
+            <div className="flex-1 p-4 sm:p-6 md:p-8">
+              <div className="bg-gradient-to-br from-slate-700/50 to-purple-900/30 rounded-2xl p-4 sm:p-6 md:p-8 h-full border border-slate-600">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-3 ${
+                      currentChapter.isCompleted
+                        ? "border-green-500 bg-green-900/50"
+                        : isPlayable
+                        ? "border-purple-500 bg-purple-900/50"
+                        : "border-gray-500 bg-gray-800/50"
+                    }`}>
+                      {currentChapter.isCompleted ? (
+                        <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-400" />
+                      ) : isPlayable ? (
+                        <Play className="w-5 h-5 sm:w-6 sm:h-6 text-purple-400" />
+                      ) : (
+                        <Lock className="w-5 h-5 sm:w-6 sm:h-6 text-gray-400" />
+                      )}
+                    </div>
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-bold text-purple-300">
+                        Capítulo {currentPage + 1}
+                      </h2>
+                      <p className="text-gray-400 text-sm">
+                        {currentChapter.title}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right text-sm text-purple-400">
+                    {currentPage + 1} de {story.chapters}
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="prose prose-purple max-w-none">
+                    <p className="text-gray-300 leading-relaxed text-sm sm:text-base">
+                      {currentChapter.description}
+                    </p>
+                  </div>
+
+                  <div className="bg-slate-800/80 rounded-xl p-4 sm:p-6 border border-slate-600">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-4">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-bold text-purple-300 text-lg mb-1">
+                          {currentChapter.songName}
+                        </h3>
+                        <p className="text-gray-400 text-sm">
+                          por {currentChapter.artist}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-4 h-4 ${
+                              i < currentChapter.difficulty
+                                ? "text-yellow-400 fill-current"
+                                : "text-gray-600"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    {currentChapter.isCompleted && currentChapter.bestScore && (
+                      <div className="flex flex-wrap gap-4 text-sm text-gray-300 mb-4">
+                        <div className="flex items-center gap-1">
+                          <Trophy className="w-4 h-4 text-yellow-400" />
+                          <span>Melhor: {currentChapter.bestScore.toLocaleString()}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Target className="w-4 h-4 text-green-400" />
+                          <span>{currentChapter.bestAccuracy?.toFixed(1)}%</span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {currentChapter.rewards.map((reward, index) => (
+                        <Badge
+                          key={index}
+                          className="bg-purple-900/50 text-purple-300 border-purple-500/30 text-xs"
+                        >
+                          <Award className="w-3 h-3 mr-1" />
+                          {reward}
+                        </Badge>
+                      ))}
+                    </div>
+
+                    <Button
+                      size="lg"
+                      className={`w-full ${
+                        currentChapter.isCompleted
+                          ? "bg-green-600 hover:bg-green-700"
+                          : isPlayable
+                          ? "bg-purple-600 hover:bg-purple-700"
+                          : "bg-gray-600"
+                      }`}
+                      disabled={!isPlayable}
+                      onClick={() => startChapter(currentChapter.songName)}
+                    >
+                      {currentChapter.isCompleted ? "Jogar Novamente" : "Jogar Capítulo"}
+                      <ArrowRight className="ml-2 w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="w-full lg:w-80 bg-gradient-to-b from-slate-800/80 to-purple-900/50 p-4 sm:p-6 border-t-2 lg:border-t-0 lg:border-l-2 border-slate-600">
+              <div className="space-y-4 sm:space-y-6">
+                <Card className="bg-slate-800/80 border-slate-600">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="flex items-center gap-2 text-purple-300 text-lg">
+                      <Award className="w-5 h-5 text-yellow-400" />
+                      Recompensas
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    {story.rewards.map((reward, index) => (
+                      <div key={index} className="flex items-center gap-3 p-2 bg-slate-700/50 rounded-lg">
+                        <div className="w-6 h-6 bg-yellow-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                          <Trophy className="w-3 h-3 text-yellow-400" />
+                        </div>
+                        <span className="text-xs sm:text-sm font-medium text-gray-300 break-words">
+                          {reward}
+                        </span>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-slate-800/80 border-slate-600">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="flex items-center gap-2 text-purple-300 text-lg">
+                      <Bookmark className="w-5 h-5 text-purple-400" />
+                      Progresso
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-400">Completados</span>
+                      <span className="font-medium text-gray-300">{story.completed}/{story.chapters}</span>
+                    </div>
+                    <div className="w-full bg-slate-700 rounded-full h-2">
+                      <div
+                        className="bg-purple-600 h-2 rounded-full transition-all duration-300"
+                        style={{ width: `${(story.completed / story.chapters) * 100}%` }}
+                      />
+                    </div>
+                    <div className="text-center text-sm font-medium text-purple-300">
+                      {((story.completed / story.chapters) * 100).toFixed(0)}% Concluído
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {story.chaptersData.map((chapter, index) => (
+                    <button
+                      key={chapter.id}
+                      onClick={() => setCurrentPage(index)}
+                      className={`p-2 rounded-lg text-xs font-medium transition-all ${
+                        index === currentPage
+                          ? "bg-purple-600 text-white"
+                          : chapter.isCompleted
+                          ? "bg-green-800/50 text-green-300 hover:bg-green-700/50"
+                          : canPlayChapter(chapter)
+                          ? "bg-slate-700/50 text-purple-300 hover:bg-slate-600/50"
+                          : "bg-gray-800/50 text-gray-500"
+                      }`}
+                    >
+                      Cap. {index + 1}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
+
+          <div className="bg-gradient-to-r from-slate-800/80 to-purple-900/50 p-4 sm:p-6 border-t-2 border-slate-600">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <Button
+                variant="outline"
+                onClick={prevPage}
+                disabled={currentPage === 0}
+                className="border-purple-500/50 text-purple-300 hover:bg-purple-900/30 w-full sm:w-auto"
+              >
+                <ChevronLeft className="w-4 h-4 mr-2" />
+                Capítulo Anterior
+              </Button>
+
+              <div className="flex items-center gap-2 text-sm text-purple-400">
+                <BookOpen className="w-4 h-4" />
+                <span>Página {currentPage + 1} de {story.chapters}</span>
+              </div>
+
+              <Button
+                variant="outline"
+                onClick={nextPage}
+                disabled={currentPage === story.chapters - 1}
+                className="border-purple-500/50 text-purple-300 hover:bg-purple-900/30 w-full sm:w-auto"
+              >
+                Próximo Capítulo
+                <ChevronRight className="w-4 h-4 ml-2" />
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6 text-center">
+          <Button
+            variant="outline"
+            onClick={() => router.push('/stories')}
+            className="border-purple-500/50 text-purple-300 hover:bg-purple-900/30"
+          >
+            Voltar às Histórias
+          </Button>
         </div>
       </div>
     </div>
