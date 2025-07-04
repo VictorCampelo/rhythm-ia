@@ -12,87 +12,99 @@ export function SeasonsTab() {
   const router = useRouter();
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {SEASONS.map((season) => (
-          <Card
-            key={season.id}
-            className={`group relative overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg hover:shadow-purple-500/20 hover:-translate-y-1 ${
-              season.isActive
-                ? "border-purple-500/50 bg-gradient-to-br from-slate-900 via-purple-950/50 to-slate-900"
-                : "border-gray-800 bg-slate-900/50"
-            }`}
-          >
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-3 text-lg">
-                  <Crown
-                    className={`h-6 w-6 transition-transform duration-300 group-hover:rotate-12 ${
-                      season.isActive ? "text-yellow-400" : "text-gray-600"
-                    }`}
-                    suppressHydrationWarning
-                  />
-                  {season.name}
-                </CardTitle>
-                <Badge
-                  variant={season.isActive ? "default" : "secondary"}
-                  className={`transition-all ${
-                    season.isActive
-                      ? "bg-green-500/10 text-green-400 border-green-500/20"
-                      : ""
-                  }`}
-                >
-                  {season.isActive ? "ATIVA" : "CONCLUÍDA"}
-                </Badge>
-              </div>
-              <p className="pt-1 text-sm text-gray-400">
-                Tema: {season.theme}
-              </p>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <div className="mb-2 flex justify-between text-sm font-medium text-gray-300">
-                  <span>Progresso</span>
-                  <span className="font-bold">
-                    {season.completedSongs}/{season.totalSongs} músicas
-                  </span>
-                </div>
-                <Progress
-                  value={season.progress}
-                  className="h-2 w-full bg-slate-800"
-                />
-              </div>
+    <div className="h-full overflow-y-auto">
+      <div className="space-y-4">
+        <div className="text-center mb-6">
+          <h2 className="text-xl font-bold mb-2">
+            <span className="bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 bg-clip-text text-transparent">
+              Temporadas Épicas
+            </span>
+          </h2>
+          <p className="text-slate-400 text-sm">
+            Desafios sazonais que testam suas habilidades rítmicas
+          </p>
+        </div>
 
-              <div className="space-y-2 pt-2">
-                <p className="text-sm font-semibold text-purple-300">
-                  Recompensas Notáveis:
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {season.rewards.map((reward, index) => (
-                    <Badge
-                      key={index}
-                      variant="outline"
-                      className="border-purple-500/30 bg-purple-950/50 text-purple-300"
-                    >
-                      <Gift className="mr-1.5 h-3 w-3" />
-                      {reward}
-                    </Badge>
-                  ))}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {SEASONS.map((season) => (
+            <Card
+              key={season.id}
+              className={`transition-all duration-300 hover:shadow-lg hover:-translate-y-1 ${
+                season.isActive
+                  ? "border-purple-500/50 bg-slate-800/50"
+                  : "border-slate-700 bg-slate-800/30"
+              }`}
+            >
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-3 text-base">
+                    <Crown
+                      className={`h-5 w-5 transition-transform duration-300 ${
+                        season.isActive ? "text-yellow-400" : "text-slate-500"
+                      }`}
+                    />
+                    {season.name}
+                  </CardTitle>
+                  <Badge
+                    variant={season.isActive ? "default" : "secondary"}
+                    className={`text-xs ${
+                      season.isActive
+                        ? "bg-green-500/20 text-green-400 border-green-500/30"
+                        : "bg-slate-700 text-slate-300"
+                    }`}
+                  >
+                    {season.isActive ? "ATIVA" : "CONCLUÍDA"}
+                  </Badge>
                 </div>
-              </div>
-            </CardContent>
-            <div className="p-6 pt-2">
-              <Button
-                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg transition-all duration-300 ease-in-out hover:from-purple-500 hover:to-pink-500 hover:shadow-xl hover:scale-105 disabled:bg-gray-700"
-                disabled={!season.isActive}
-                onClick={() => router.push(`/seasons/${season.id}`)}
-              >
-                <Play className="mr-2 h-4 w-4" />
-                {season.isActive ? "Jogar Temporada" : "Ver Resultados"}
-              </Button>
-            </div>
-          </Card>
-        ))}
+                <p className="text-xs text-slate-400 mt-1">
+                  Tema: {season.theme}
+                </p>
+              </CardHeader>
+
+              <CardContent className="space-y-4">
+                <div>
+                  <div className="mb-2 flex justify-between text-xs text-slate-300">
+                    <span>Progresso</span>
+                    <span className="font-medium">
+                      {season.completedSongs}/{season.totalSongs} músicas
+                    </span>
+                  </div>
+                  <Progress
+                    value={season.progress}
+                    className="h-2 bg-slate-700"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-purple-300">
+                    Recompensas:
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    {season.rewards.map((reward, index) => (
+                      <Badge
+                        key={index}
+                        variant="outline"
+                        className="text-xs border-purple-500/30 bg-purple-950/30 text-purple-300"
+                      >
+                        <Gift className="mr-1 h-3 w-3" />
+                        {reward}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+
+                <Button
+                  className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white transition-all duration-300 disabled:bg-slate-700 text-sm"
+                  disabled={!season.isActive}
+                  onClick={() => router.push(`/seasons/${season.id}`)}
+                >
+                  <Play className="mr-2 h-4 w-4" />
+                  {season.isActive ? "Jogar Temporada" : "Ver Resultados"}
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
     </div>
   );
