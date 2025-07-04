@@ -27,7 +27,8 @@ export const runGameLoop = (
   combo: number,
   performanceMode: boolean,
   animationFrameRef: MutableRefObject<number | undefined>,
-  frameTimeRef?: MutableRefObject<number[]>
+  frameTimeRef?: MutableRefObject<number[]>,
+  artworkUrl?: string | null
 ) => {
   if (!gameState || !musicPlayer || !isPlaying) return;
 
@@ -69,7 +70,7 @@ export const runGameLoop = (
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      drawBackground(ctx, musicCurrentTime, combo, isMobile, performanceMode);
+      drawBackground(ctx, musicCurrentTime, combo, isMobile, performanceMode, artworkUrl);
 
       gameState.update(musicCurrentTime);
 

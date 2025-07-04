@@ -27,7 +27,7 @@ import { PRELOADED_SONGS } from "@/constants/songs";
 import { AnimatePresence, motion } from "framer-motion";
 
 interface LibraryTabProps {
-  onStartPreloaded: (name: string) => void;
+  onStartPreloaded: (name: string, artwork: string) => void;
   isLoggedIn: boolean;
 }
 
@@ -461,8 +461,10 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
 
                   <Button
                     onClick={() => {
-                      onStartPreloaded(detailedSong.name);
-                      setDetailedSong(null);
+                      if (detailedSong) {
+                        onStartPreloaded(detailedSong.name, detailedSong.artwork);
+                        setDetailedSong(null);
+                      }
                     }}
                     disabled={!isLoggedIn}
                     size="lg"

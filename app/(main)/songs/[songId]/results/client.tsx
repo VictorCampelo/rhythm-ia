@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { GameResult } from "@/lib/types/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy, Flame, Target, Star, ChevronUp, User } from "lucide-react";
+import { Trophy, Flame, Target, Star, ChevronUp, User, X } from "lucide-react";
 import { useSession } from "next-auth/react";
 
 const getRank = (score: number, accuracy: number): { rank: string, color: string } => {
@@ -24,9 +24,11 @@ const LeaderboardItem = ({ result, rank }: { result: GameResult, rank: number })
       <div className="w-10 text-center text-2xl font-bold text-gray-400">#{rank}</div>
       <div className="flex-1 ml-4">
         <p className={`font-bold ${isCurrentUser ? 'text-white' : 'text-gray-200'}`}>{result.userId.split('@')[0]}</p>
-        <div className="flex items-center gap-4 text-xs text-gray-400">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-400">
           <div className="flex items-center gap-1"><Flame size={12} /> {result.maxCombo}x</div>
           <div className="flex items-center gap-1"><Target size={12} /> {result.accuracy.toFixed(1)}%</div>
+          <div className="flex items-center gap-1 text-green-400"><Star size={12} /> {result.notes.good ?? 0}</div>
+          <div className="flex items-center gap-1 text-red-400"><X size={12} /> {result.notes.miss ?? 0}</div>
         </div>
       </div>
       <div className={`text-2xl font-black ${rankInfo.color} mr-4`}>{rankInfo.rank}</div>

@@ -17,6 +17,8 @@ const FEVER_PULSE_FREQUENCY = 0.002;
 const FEVER_BASE_ALPHA = 0.02;
 const FEVER_PULSE_AMOUNT = 0.04;
 
+const BACKGROUND_BLUR_VALUE = 1;
+
 const BACKGROUND_COLORS = [
   { inner: "40, 20, 60", mid: "35, 25, 70", outer: "20, 10, 40" },
   { inner: "60, 20, 80", mid: "50, 25, 90", outer: "30, 15, 50" },
@@ -38,6 +40,27 @@ let lastCombo = 0;
 let cachedGradient: CanvasGradient | null = null;
 let lastGradientTime = 0;
 let frameCount = 0;
+let backgroundImage: HTMLImageElement | null = null;
+let lastArtworkUrl: string | null = null;
+
+const loadImage = (url: string) => {
+  if (lastArtworkUrl === url && backgroundImage) {
+    return;
+  }
+  lastArtworkUrl = url;
+  backgroundImage = null;
+
+  const img = new Image();
+  img.crossOrigin = "Anonymous";
+  img.src = url;
+  img.onload = () => {
+    backgroundImage = img;
+  };
+  img.onerror = () => {
+    console.error("Failed to load background image:", url);
+    lastArtworkUrl = null;
+  };
+};
 
 const initializeStars = (width: number, height: number) => {
   if (canvasWidth === width && canvasHeight === height && stars.length > 0) return;
@@ -127,7 +150,8 @@ export const drawBackground = (
   currentTime: number,
   combo: number,
   isMobile: boolean,
-  performanceMode: boolean
+  performanceMode: boolean,
+  artworkUrl?: string | null
 ) => {
   const canvas = ctx.canvas;
 
@@ -137,33 +161,77 @@ export const drawBackground = (
     return;
   }
 
-  initializeStars(canvas.width, canvas.height);
+  if (artworkUrl) {
+    loadImage(artworkUrl);
 
-  const gradient = createGradient(ctx, currentTime, combo);
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (backgroundImage) {
+      ctx.save();
+      ctx.filter = `blur(${BACKGROUND_BLUR_VALUE}px)`;
 
-  updateStars(combo);
+      const canvasAspect = canvas.width / canvas.height;
+      const imageAspect = backgroundImage.width / backgroundImage.height;
+      let sx, sy, sWidth, sHeight;
 
-  ctx.save();
-  ctx.translate(canvas.width / 2, canvas.height / 2);
+      if (canvasAspect > imageAspect) {
+        sWidth = backgroundImage.width;
+        sHeight = backgroundImage.width / canvasAspect;
+        sx = 0;
+        sy = (backgroundImage.height - sHeight) / 2;
+      } else {
+        sHeight = backgroundImage.height;
+        sWidth = backgroundImage.height * canvasAspect;
+        sy = 0;
+        sx = (backgroundImage.width - sWidth) / 2;
+      }
 
-  const halfWidth = canvas.width / 2;
-  const halfHeight = canvas.height / 2;
+      ctx.drawImage(
+        backgroundImage,
+        sx,
+        sy,
+        sWidth,
+        sHeight,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+      ctx.restore();
 
-  for (const star of stars) {
-    const x = (star.x / star.z) * canvas.width;
-    const y = (star.y / star.z) * canvas.height;
-
-    if (Math.abs(x) < halfWidth && Math.abs(y) < halfHeight) {
-      const size = Math.max(1, (1 - star.z / canvas.width) * 1.5);
-      ctx.globalAlpha = star.alpha * (1 - star.z / canvas.width);
-      ctx.fillStyle = "#E8D8FF";
-      ctx.fillRect(x - size / 2, y - size / 2, size, size);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else {
+      ctx.fillStyle = "#1A0D1A";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
-  }
+  } else {
+    initializeStars(canvas.width, canvas.height);
 
-  ctx.restore();
+    const gradient = createGradient(ctx, currentTime, combo);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    updateStars(combo);
+
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+
+    const halfWidth = canvas.width / 2;
+    const halfHeight = canvas.height / 2;
+
+    for (const star of stars) {
+      const x = (star.x / star.z) * canvas.width;
+      const y = (star.y / star.z) * canvas.height;
+
+      if (Math.abs(x) < halfWidth && Math.abs(y) < halfHeight) {
+        const size = Math.max(1, (1 - star.z / canvas.width) * 1.5);
+        ctx.globalAlpha = star.alpha * (1 - star.z / canvas.width);
+        ctx.fillStyle = "#E8D8FF";
+        ctx.fillRect(x - size / 2, y - size / 2, size, size);
+      }
+    }
+
+    ctx.restore();
+  }
 };
 
 export const drawFeverEffect = (

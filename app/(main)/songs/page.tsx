@@ -54,8 +54,12 @@ function SongsPageContent() {
     }
   };
 
-  const startPreloaded = async (name: string) => {
-    router.push(`/game?songName=${encodeURIComponent(name)}`);
+  const handleStartPreloaded = (name: string, artwork: string) => {
+    router.push(
+      `/game?songName=${encodeURIComponent(
+        name
+      )}&artworkUrl=${encodeURIComponent(artwork)}`
+    );
   };
 
   const startUploaded = async () => {
@@ -171,13 +175,13 @@ function SongsPageContent() {
             <div className="h-full p-4">
               {activeTab === "library" && (
                 <LibraryTab
-                  onStartPreloaded={startPreloaded}
+                  onStartPreloaded={handleStartPreloaded}
                   isLoggedIn={isLoggedIn}
                 />
               )}
               {activeTab === "seasons" && <SeasonsTab />}
               {activeTab === "weekly" && (
-                <WeeklyTab onStartPreloaded={startPreloaded} />
+                <WeeklyTab onStartPreloaded={handleStartPreloaded} />
               )}
               {activeTab === "stories" && <StoriesTab />}
               {activeTab === "uploads" && (

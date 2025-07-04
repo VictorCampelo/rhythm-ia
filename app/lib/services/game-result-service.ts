@@ -134,6 +134,12 @@ export class GameResultService {
     return results
   }
 
+  static async getGameResultById(resultId: string): Promise<GameResult | null> {
+    const gameResultsCollection = await getGameResultsCollection()
+    const result = await gameResultsCollection.findOne({ id: resultId })
+    return result
+  }
+
   static async getCommunityFeed(limit = 20): Promise<GameResult[]> {
     const gameResultsCollection = await getGameResultsCollection()
     const results = await gameResultsCollection

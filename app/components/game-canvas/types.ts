@@ -8,6 +8,7 @@ export interface GameCanvasProps {
   isMobile?: boolean;
   combo?: number;
   performanceMode?: boolean;
+  artworkUrl?: string | null;
 }
 
 export interface FeedbackText {

@@ -32,6 +32,7 @@ export default function RhythmGame() {
     togglePause,
     handleRestart,
     resetGame,
+    artworkUrl,
   } = useGameLogic({ isMobile });
 
   if (state === "loading") {
@@ -56,6 +57,7 @@ export default function RhythmGame() {
     handleRestart,
     resetGame,
     setPerformanceMode,
+    artworkUrl,
   };
 
   return (

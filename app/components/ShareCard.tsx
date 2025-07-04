@@ -3,6 +3,7 @@
 import { Flame, Target, Trophy } from "lucide-react";
 
 interface ShareCardProps {
+  songName: string;
   score: string | null;
   maxCombo: string | null;
   accuracy: string | null;
@@ -29,6 +30,7 @@ const StatItem = ({
 );
 
 export default function ShareCard({
+  songName,
   score,
   maxCombo,
   accuracy,
@@ -36,7 +38,7 @@ export default function ShareCard({
   return (
     <div
       id="share-card"
-      className="w-[450px] h-[250px] bg-gradient-to-br from-gray-900 via-slate-900 to-purple-900/80 p-6 flex flex-col justify-between text-white font-sans rounded-2xl border border-purple-500/20 shadow-2xl"
+      className="w-full bg-gradient-to-br from-gray-900 via-slate-900 to-purple-900/80 p-6 flex flex-col justify-between text-white font-sans rounded-2xl border border-purple-500/20 shadow-2xl"
     >
       <div className="flex items-center justify-between border-b border-white/10 pb-3">
         <div className="flex items-center gap-3">
@@ -46,7 +48,7 @@ export default function ShareCard({
             className="w-8 h-8 rounded-md"
           />
           <h1 className="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-            Rhyffy
+            {songName}
           </h1>
         </div>
         <div className="text-sm font-semibold text-yellow-400">Resultados</div>

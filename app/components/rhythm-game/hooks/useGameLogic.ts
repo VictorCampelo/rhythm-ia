@@ -35,6 +35,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const uploadedUrl = params.get("uploadedUrl");
   const fileName = params.get("fileName");
   const useSessionParam = params.get("useSession");
+  const artworkUrl = params.get("artworkUrl");
 
   const [state, setState] = useState<GameStatus>("loading");
   const [performanceMode, setPerformanceMode] = useState(false);
@@ -77,7 +78,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
 
   useEffect(() => {
     if (songName) {
-      startPreloaded(songName);
+      startPreloaded(songName, artworkUrl);
     } else if (uploadedUrl && fileName) {
       startUploaded(uploadedUrl, fileName);
     } else if (useSessionParam) {
@@ -86,7 +87,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       router.push("/songs");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [songName, uploadedUrl, fileName, useSessionParam]);
+  }, [songName, uploadedUrl, fileName, useSessionParam, artworkUrl]);
 
   useEffect(() => {
     if (state === "finished") {
@@ -203,8 +204,6 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   };
 
   const handleSongEnd = async () => {
-    setState("finished");
-
     if (session?.user?.email && game.current && player.current) {
       try {
         const gameStats = game.current.getHitStats();
@@ -235,14 +234,41 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
           },
         };
 
-        await saveGameResult(gameResultData);
+        const savedResult = await saveGameResult(gameResultData);
+
+        if (savedResult && savedResult.id) {
+          router.push(`/results?resultId=${savedResult.id}`);
+        } else {
+          router.push('/songs?error=Could not save game result.');
+        }
+
       } catch (error) {
         console.error("Error saving game result:", error);
       }
+    } else {
+      // For non-logged in users, fallback to old method
+      const gameStats = game.current?.getHitStats() || { perfect: 0, good: 0, miss: 0 };
+      const params = new URLSearchParams({
+        score: score.toString(),
+        combo: combo.toString(),
+        maxCombo: maxCombo.toString(),
+        accuracy: accuracy.toFixed(1),
+        perfect: gameStats.perfect.toString(),
+        good: gameStats.good.toString(),
+        miss: gameStats.miss.toString(),
+      });
+
+      if (songName) {
+        params.set("songName", songName);
+      } else if (lastFileName.current) {
+        params.set("uploaded", "true");
+      }
+      router.push(`/results?${params.toString()}`);
     }
+    setState("finished");
   };
 
-  const startPreloaded = async (name: string) => {
+  const startPreloaded = async (name: string, artworkUrl: string | null) => {
     setState("loading");
     setProgress(0);
     try {
@@ -261,7 +287,8 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
 
       // Clear session data for preloaded songs
       gameSession.file = null;
-      gameSession.noteData = null;
+      gameSession.noteData = noteData;
+      gameSession.artworkUrl = artworkUrl;
 
       game.current = new GameState(noteData, isMobile);
       game.current.onScoreUpdate = (s, c, a) => {
@@ -356,5 +383,6 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     togglePause,
     handleRestart,
     resetGame,
+    artworkUrl,
   };
 }

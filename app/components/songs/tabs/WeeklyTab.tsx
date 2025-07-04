@@ -7,7 +7,7 @@ import { Calendar, Play, Star, Clock } from "lucide-react";
 import { WEEKLY_MUSIC } from "@/constants/modes";
 
 interface WeeklyTabProps {
-  onStartPreloaded: (name: string) => void;
+  onStartPreloaded: (name: string, artwork: string) => void;
 }
 
 export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
@@ -66,7 +66,7 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                  </div>
 
                  <Button
-                   onClick={() => onStartPreloaded(music.name)}
+                   onClick={() => onStartPreloaded(music.name, music.artwork)}
                    className="w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white transition-all duration-300 text-sm"
                  >
                    <Play className="mr-2 h-4 w-4" />

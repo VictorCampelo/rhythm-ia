@@ -1,114 +1,201 @@
 "use client";
-import { useRouter } from "next/navigation";
+
+import { useSearchParams } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { GameResult } from "@/lib/types/auth";
 import ResultsStats from "@/components/ResultsStats";
-import { Home, Play, Music } from "lucide-react";
+import ShareCard from "@/components/ShareCard";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Home, RotateCw, Share2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
-interface ResultsContentProps {
-  score: string | null;
-  combo: string | null;
-  maxCombo: string | null;
-  accuracy: string | null;
-  perfect: string | null;
-  good: string | null;
-  miss: string | null;
-  songName: string | null;
-  isUploaded: boolean;
-}
-
-export function ResultsContent({
-  score,
-  combo,
-  maxCombo,
-  accuracy,
-  perfect,
-  good,
-  miss,
-  songName,
-  isUploaded,
-}: ResultsContentProps) {
+function ResultsContentComponent() {
+  const params = useSearchParams();
   const router = useRouter();
+  const [result, setResult] = useState<GameResult | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const scoreNum = parseFloat(score?.replace(/[^0-9]/g, "") || "0");
-  const accuracyNum = parseFloat(accuracy?.replace(/[^0-9.]/g, "") || "0");
-  const isExcellentPerformance = scoreNum > 80000 && accuracyNum > 90;
+  const resultId = params.get("resultId");
+  const songName = result?.songName || params.get("songName");
 
-  const handlePlayAgain = () => {
-    if (isUploaded) {
-      router.push("/game?useSession=true");
-    } else if (songName) {
-      router.push(`/game?songName=${songName}`);
+  useEffect(() => {
+    if (resultId) {
+      const fetchResult = async () => {
+        setLoading(true);
+        try {
+          const response = await fetch(`/api/game-results/${resultId}`);
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || "Failed to fetch results");
+          }
+          const data = await response.json();
+          setResult(data);
+        } catch (err: any) {
+          setError(err.message);
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchResult();
     } else {
-      router.push("/songs");
+      // Fallback for non-logged-in users
+      const score = parseInt(params.get("score") || "0", 10);
+      const maxCombo = parseInt(params.get("maxCombo") || "0", 10);
+      const accuracy = parseFloat(params.get("accuracy") || "0");
+      const perfect = parseInt(params.get("perfect") || "0", 10);
+      const good = parseInt(params.get("good") || "0", 10);
+      const miss = parseInt(params.get("miss") || "0", 10);
+
+      setResult({
+        id: "local",
+        userId: "local",
+        songId: params.get("songName") || "unknown",
+        songName: params.get("songName") || "Unknown Song",
+        score,
+        accuracy,
+        maxCombo,
+        notes: { total: perfect + good + miss, perfect, good, miss },
+        playedAt: new Date(),
+        difficulty: "local",
+        duration: 0,
+        createdAt: new Date(),
+      });
+      setLoading(false);
     }
+  }, [resultId, params]);
+
+  if (loading) {
+    return <ResultsLoading />;
+  }
+
+  if (error) {
+    return (
+      <div className="text-center text-red-400">
+        <p>Error loading results: {error}</p>
+        <Button onClick={() => router.push("/songs")} className="mt-4">
+          Back to Songs
+        </Button>
+      </div>
+    );
+  }
+
+  if (!result) {
+    return (
+      <div className="text-center text-gray-400">
+        No results to display.
+        <Button onClick={() => router.push("/songs")} className="mt-4">
+          Back to Songs
+        </Button>
+      </div>
+    );
+  }
+
+  const { score, maxCombo, accuracy, notes, songId } = result;
+
+  const handleReplay = () => {
+    router.push(`/game?songName=${encodeURIComponent(songId)}`);
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-purple-900/20 to-gray-900 text-white overflow-hidden">
-      <div className="absolute inset-0 bg-grid-slate-800/20 [mask-image:linear-gradient(to_bottom,white_10%,transparent_100%)]"></div>
-      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/30 via-slate-900 to-slate-900"></div>
-      <div className="absolute top-20 -left-20 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-20 -right-20 w-80 h-80 bg-pink-500/20 rounded-full blur-3xl animate-pulse animation-delay-1000"></div>
-
-      <div className="relative z-10 w-full max-w-6xl mx-auto text-center space-y-8">
-        <div className="space-y-2">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black bg-gradient-to-r from-yellow-400 via-orange-400 to-pink-400 bg-clip-text text-transparent">
-            Resultados da Partida
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-slate-900 to-purple-950 text-white p-4">
+      <div className="w-full max-w-2xl mx-auto">
+        <header className="text-center mb-8">
+          <h1 className="text-4xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">
+            Results
           </h1>
-          {songName && (
-            <div className="flex items-center justify-center gap-2 text-gray-400">
-              <Music className="w-5 h-5" />
-              <p className="text-lg">{songName}</p>
-            </div>
-          )}
-        </div>
+          <p className="text-lg text-slate-300 mt-1">{songName}</p>
+        </header>
 
-        <div className="my-8">
-          <ResultsStats
-            score={score}
-            combo={combo}
-            maxCombo={maxCombo}
-            accuracy={accuracy}
-            accuracyNum={accuracyNum}
-            isExcellentPerformance={isExcellentPerformance}
-            perfectHits={perfect}
-            goodHits={good}
-            missedHits={miss}
+        <ResultsStats
+          score={score}
+          maxCombo={maxCombo}
+          accuracy={accuracy}
+          notes={notes}
+        />
+
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <ShareCard
+            songName={songName || ""}
+            score={score.toString()}
+            maxCombo={maxCombo.toString()}
+            accuracy={accuracy.toFixed(1)}
           />
-        </div>
-
-        <div className="flex flex-col sm:flex-row justify-center gap-4">
-          <Button
-            onClick={handlePlayAgain}
-            variant="default"
-            size="lg"
-            className="rounded-full"
-          >
-            <Play className="w-5 h-5 mr-2" />
-            Jogar de Novo
-          </Button>
-
-          <Button
-            onClick={() => router.push("/")}
-            variant="outline"
-            size="lg"
-            className="rounded-full"
-          >
-            <Home className="w-5 h-5 mr-2" />
-            Menu Principal
-          </Button>
+          <div className="bg-slate-800/50 p-6 rounded-2xl flex flex-col justify-between">
+            <h3 className="font-bold text-lg mb-4 text-slate-200">
+              What's next?
+            </h3>
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                onClick={handleReplay}
+                variant="outline"
+                className="bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white"
+              >
+                <RotateCw className="mr-2 h-4 w-4" /> Replay
+              </Button>
+              <Button
+                onClick={() => router.push(`/songs/${songId}/results`)}
+                variant="outline"
+                className="bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white"
+              >
+                <Home className="mr-2 h-4 w-4" /> Leaderboard
+              </Button>
+            </div>
+            <Button
+              onClick={() => router.push("/songs")}
+              className="w-full mt-3 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" /> Back to Songs
+            </Button>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
+export function ResultsContent() {
+  return (
+    <Suspense fallback={<ResultsLoading />}>
+      <ResultsContentComponent />
+    </Suspense>
+  )
+}
+
 export function ResultsLoading() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 to-gray-900 text-white">
-      <div className="text-center space-y-4">
-        <div className="w-16 h-16 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl mx-auto animate-pulse"></div>
-        <p className="text-lg text-gray-300">Carregando resultados...</p>
+    <div className="flex flex-col items-center justify-center min-h-screen text-white p-4">
+      <div className="w-full max-w-2xl mx-auto">
+        <header className="text-center mb-8">
+          <Skeleton className="h-10 w-48 mx-auto" />
+          <Skeleton className="h-6 w-64 mx-auto mt-2" />
+        </header>
+
+        <div className="bg-slate-800/50 p-6 rounded-2xl">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+            {[...Array(4)].map((_, i) => (
+              <div key={i}>
+                <Skeleton className="h-8 w-24 mx-auto" />
+                <Skeleton className="h-4 w-16 mx-auto mt-2" />
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 border-t border-slate-700 pt-4">
+            <div className="grid grid-cols-3 gap-4 text-center">
+              {[...Array(3)].map((_, i) => (
+                <div key={i}>
+                  <Skeleton className="h-8 w-20 mx-auto" />
+                  <Skeleton className="h-4 w-12 mx-auto mt-2" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-1 gap-4">
+          <Skeleton className="h-48 w-full" />
+        </div>
       </div>
     </div>
   );

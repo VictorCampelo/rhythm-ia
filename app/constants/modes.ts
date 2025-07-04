@@ -19,6 +19,7 @@ export interface WeeklyMusic {
   bonus: number;
   expiresAt: string;
   plays: number;
+  artwork: string;
 }
 
 export interface Story {
@@ -66,7 +67,8 @@ export const WEEKLY_MUSIC: WeeklyMusic[] = [
     difficulty: 4,
     bonus: 50,
     expiresAt: "2024-12-31",
-    plays: 1247
+    plays: 1247,
+    artwork: "/musics/Funky Giraffe - Are You Ready for Me Baby.jpeg"
   },
   {
     id: "weekly-2",
@@ -75,7 +77,8 @@ export const WEEKLY_MUSIC: WeeklyMusic[] = [
     difficulty: 5,
     bonus: 75,
     expiresAt: "2024-12-31",
-    plays: 892
+    plays: 892,
+    artwork: "/musics/Ikoliks - Break It Down.jpeg"
   }
 ];
 

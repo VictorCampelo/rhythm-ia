@@ -17,6 +17,7 @@ export default function GameCanvas({
   isMobile = false,
   combo = 0,
   performanceMode = false,
+  artworkUrl = null,
 }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number | undefined>(undefined);
@@ -109,7 +110,8 @@ export default function GameCanvas({
         combo,
         effectivePerformanceMode,
         animationFrameRef,
-        frameTimeRef
+        frameTimeRef,
+        artworkUrl
       );
     } else {
       if (animationFrameRef.current) {
@@ -122,7 +124,7 @@ export default function GameCanvas({
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [isPlaying, gameState, musicPlayer, isMobile, combo, performanceMode, autoPerformanceMode]);
+  }, [isPlaying, gameState, musicPlayer, isMobile, combo, performanceMode, autoPerformanceMode, artworkUrl]);
 
   // Handle click/touch events
   const handleClickEvent = useCallback(

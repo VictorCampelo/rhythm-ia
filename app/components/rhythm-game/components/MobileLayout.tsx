@@ -18,6 +18,7 @@ interface MobileLayoutProps {
   handleRestart: () => void;
   resetGame: () => void;
   setPerformanceMode: (value: boolean) => void;
+  artworkUrl: string | null;
 }
 
 export default function MobileLayout({
@@ -34,6 +35,7 @@ export default function MobileLayout({
   handleRestart,
   resetGame,
   setPerformanceMode,
+  artworkUrl,
 }: MobileLayoutProps) {
   return (
     <div className="flex flex-col h-full overflow-hidden">
@@ -82,6 +84,7 @@ export default function MobileLayout({
             isMobile={isMobile}
             combo={combo}
             performanceMode={performanceMode}
+            artworkUrl={artworkUrl}
           />
         </div>
       </div>

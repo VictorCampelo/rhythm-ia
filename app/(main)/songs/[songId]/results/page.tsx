@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Veja o ranking e as estatísticas para esta música.",
 };
 
-export default function SongResultsPage({ params }: { params: { songId: string }}) {
+export default async function SongResultsPage({ params }: { params: { songId: string }}) {
   return (
     <Suspense fallback={<SongResultsLoading />}>
       <SongResultsContent songId={params.songId} />
