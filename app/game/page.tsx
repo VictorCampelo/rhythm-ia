@@ -1,5 +1,5 @@
 "use client";
-import RhythmGame from "@/components/rhythm-game";
+import RhythmGame from "@/components/rhythm-game/rhythm-game";
 import { Suspense } from "react";
 
 function GamePageContent() {

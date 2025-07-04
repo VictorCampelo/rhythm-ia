@@ -46,17 +46,7 @@ export default async function ResultsPage({ searchParams }: Props) {
 
   return (
     <Suspense fallback={<ResultsLoading />}>
-      <ResultsContent
-        score={resolvedSearchParams.score as string}
-        accuracy={resolvedSearchParams.accuracy as string}
-        combo={resolvedSearchParams.combo as string}
-        maxCombo={resolvedSearchParams.maxCombo as string}
-        perfect={resolvedSearchParams.perfect as string}
-        good={null}
-        miss={null}
-        songName={null}
-        isUploaded={false}
-      />
+      <ResultsContent />
     </Suspense>
   );
 }

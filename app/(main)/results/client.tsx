@@ -109,10 +109,15 @@ function ResultsContentComponent() {
         </header>
 
         <ResultsStats
-          score={score}
-          maxCombo={maxCombo}
-          accuracy={accuracy}
-          notes={notes}
+          score={score.toString()}
+          combo={null}
+          maxCombo={maxCombo.toString()}
+          accuracy={accuracy.toFixed(1)}
+          accuracyNum={accuracy}
+          isExcellentPerformance={accuracy >= 95}
+          perfectHits={notes?.perfect?.toString() || "0"}
+          goodHits={notes?.good?.toString() || "0"}
+          missedHits={notes?.miss?.toString() || "0"}
         />
 
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">

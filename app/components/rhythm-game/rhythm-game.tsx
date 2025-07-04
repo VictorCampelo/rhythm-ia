@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import CountdownScreen from "./rhythm-game/components/CountdownScreen";
-import GameLoadingScreen from "./rhythm-game/components/GameLoadingScreen";
-import MobileLayout from "./rhythm-game/components/MobileLayout";
-import { useGameLogic } from "./rhythm-game/hooks/useGameLogic";
+import CountdownScreen from "./components/CountdownScreen";
+import GameLoadingScreen from "./components/GameLoadingScreen";
+import MobileLayout from "./components/MobileLayout";
+import { useGameLogic } from "./hooks/useGameLogic";
 
 export default function RhythmGame() {
   const [isMobile, setIsMobile] = useState(false);
