@@ -71,9 +71,7 @@ async function processMusicFile(
 
     const gameState = new GameState(onsets, isMobile);
 
-    const points = gameState.getPoints();
-
-    return points;
+    return gameState.getPoints();
   } catch (error) {
     console.error(`Failed to process ${fileName}:`, error);
     return [];

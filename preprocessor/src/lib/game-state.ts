@@ -1,9 +1,9 @@
 import seedrandom from "seedrandom";
 import { ClickablePoint, ClickResult, OnsetData } from "./shared/types";
-import { createGroups } from "./game/create-groups";
-import { GlobalPositionManager } from "./game/position-manager";
-import { generatePositions } from "./game/positions";
 import { groupColor } from "./game/colors";
+import { GlobalPositionManager } from "./game/position-manager";
+import { createGroups } from "./game/create-groups";
+import { generatePositions } from "./game/positions";
 
 const AUDIO_SYNC_OFFSET_MS = 0;
 
@@ -49,13 +49,38 @@ export class GameState {
       this.OK_WINDOW = 600;
       this.APPEAR_WINDOW = 1200;
     } else {
-      this.PERFECT_WINDOW = 180;
-      this.GOOD_WINDOW = 280;
-      this.OK_WINDOW = 600;
-      this.APPEAR_WINDOW = 1800;
+      this.PERFECT_WINDOW = 400;
+      this.GOOD_WINDOW = 700;
+      this.OK_WINDOW = 900;
+      this.APPEAR_WINDOW = 1200;
     }
 
-    this.generatePoints(data as OnsetData[]);
+    if (data.length > 0 && "x" in data[0] && "y" in data[0]) {
+      this.points = data as ClickablePoint[];
+
+      const groupsMap: Map<string, ClickablePoint[]> = new Map();
+      for (const point of this.points) {
+        if (!point.groupId) continue;
+        if (!groupsMap.has(point.groupId)) {
+          groupsMap.set(point.groupId, []);
+        }
+        groupsMap.get(point.groupId)!.push(point);
+      }
+
+      this.groups = Array.from(groupsMap.values()).map((group) =>
+        group.sort((a, b) => a.number - b.number)
+      );
+
+      this.groups.sort((groupA, groupB) => {
+        const timeA = groupA[0]?.time ?? Infinity;
+        const timeB = groupB[0]?.time ?? Infinity;
+        return timeA - timeB;
+      });
+
+      this.points.sort((a, b) => a.time - b.time);
+    } else {
+      this.generatePoints(data as OnsetData[]);
+    }
   }
 
   private generatePoints(onsetData: OnsetData[]) {
@@ -186,7 +211,7 @@ export class GameState {
 
     const baseRadius =
       (this.isMobile ? 60 : 70) / Math.min(canvasWidth, canvasHeight);
-    const hitRadius = baseRadius * 2.5;
+    const hitRadius = baseRadius * 1.2;
 
     if (!closestPoint || closestDistance > hitRadius) {
       this.combo = 0;
@@ -200,6 +225,10 @@ export class GameState {
         noteType: "miss",
         position: { x, y },
       };
+    }
+
+    if (closestPoint.wasClicked) {
+      return null;
     }
 
     if (closestPoint.noteStyle === "stream") {
@@ -393,6 +422,10 @@ export class GameState {
 
   getHitStats() {
     return this.hitStats;
+  }
+
+  getTotalNotes() {
+    return this.points.length;
   }
 
   public getPoints(): ClickablePoint[] {

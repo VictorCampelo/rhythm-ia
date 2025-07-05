@@ -211,7 +211,7 @@ export class GameState {
 
     const baseRadius =
       (this.isMobile ? 60 : 70) / Math.min(canvasWidth, canvasHeight);
-    const hitRadius = baseRadius * 2.5;
+    const hitRadius = baseRadius * 1.2;
 
     if (!closestPoint || closestDistance > hitRadius) {
       this.combo = 0;
@@ -225,6 +225,10 @@ export class GameState {
         noteType: "miss",
         position: { x, y },
       };
+    }
+
+    if (closestPoint.wasClicked) {
+      return null;
     }
 
     if (closestPoint.noteStyle === "stream") {
@@ -422,5 +426,9 @@ export class GameState {
 
   getTotalNotes() {
     return this.points.length;
+  }
+
+  public getPoints(): ClickablePoint[] {
+    return this.points;
   }
 }

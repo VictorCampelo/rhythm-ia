@@ -10,13 +10,13 @@ import { calculateBandEnergy } from "./band-energy";
  */
 
 // Sensitivity control variable (0.1 = very sensitive, 2.0 = less sensitive)
-const SENSITIVITY = 0.8;
+const SENSITIVITY = 0.3;
 
 // Enhanced parameters for better precision
 const FRAME_SIZE = 1024;
 const HOP_SIZE = 256; // Reduced from 512 for better precision
 const FLUX_WINDOW = 7; // Increased from 5 for better peak detection
-const MIN_FLUX_HISTORY_LENGTH = 4;
+const MIN_FLUX_HISTORY_LENGTH = 7;
 
 // Optimized band ratios for 44.1kHz sample rate
 const BASS_MAX_FREQ = 250;
@@ -32,10 +32,10 @@ const MAX_FLUX = 1;
 
 const BASE_DENSITY = 1.10;
 const FLUX_DENSITY_MULTIPLIER = 0.65;
-const MIN_TIME = 0;
+const MIN_TIME = 0.4;
 
 // Enhanced peak detection parameters for better accuracy
-const PEAK_PICKING_THRESHOLD_FACTOR = 1.15;
+const PEAK_PICKING_THRESHOLD_FACTOR = 1.05;
 const ADAPTIVE_THRESHOLD_FACTOR = 0.65;
 const MINIMUM_ONSET_STRENGTH = 0.025;
 const TIMING_PRECISION_FACTOR = 0.5; // Enhanced sub-frame precision

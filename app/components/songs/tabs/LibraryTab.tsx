@@ -25,6 +25,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect, useMemo } from "react";
 import { PRELOADED_SONGS } from "@/constants/songs";
 import { AnimatePresence, motion } from "framer-motion";
+import { DEBUG_MODE } from "@/constants/debug";
 
 interface LibraryTabProps {
   onStartPreloaded: (name: string, artwork: string) => void;
@@ -472,7 +473,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                         setDetailedSong(null);
                       }
                     }}
-                    disabled={!isLoggedIn}
+                    disabled={!isLoggedIn && !DEBUG_MODE}
                     size="lg"
                     className="w-full h-11 sm:h-12 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-400 hover:via-purple-400 hover:to-pink-400 transition-all duration-300 text-base sm:text-lg font-bold rounded-xl"
                   >
@@ -480,7 +481,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                     JOGAR
                   </Button>
 
-                  {!isLoggedIn && (
+                  {!isLoggedIn && DEBUG_MODE && (
                     <p className="text-center text-red-300 text-xs sm:text-sm bg-red-500/10 border border-red-500/20 rounded-lg p-2 sm:p-3">
                       Faça login para jogar esta música
                     </p>
