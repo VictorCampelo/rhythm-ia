@@ -212,11 +212,20 @@ function adjustPositionsByTime(
 
   const adjusted: Point[] = [positions[0]];
   const baseTime = group[0].time;
+  
+  // Calculate total group duration and music context
+  const groupDuration = group.length > 1 ? 
+    (group[group.length - 1].time - group[0].time) * TIME_SCALE : 0;
+  
+  // Estimate total music duration from group data (fallback)
+  const estimatedMusicDuration = group.length > 0 ? 
+    Math.max(180000, groupDuration * 10) : 180000; // At least 3 minutes
 
   for (let i = 1; i < positions.length; i++) {
     const prev = positions[i - 1];
     const curr = positions[i];
     const timeDiff = (group[i].time - baseTime) * TIME_SCALE;
+    const normalizedTimeDiff = timeDiff / estimatedMusicDuration;
 
     // Calculate direction vector
     const dx = curr.x - prev.x;
@@ -228,8 +237,20 @@ function adjustPositionsByTime(
       continue;
     }
 
-    // Scale distance based on time difference
-    const scaledDistance = Math.max(0.05, timeDiff * TIME_DISTANCE_SCALE);
+    // Enhanced distance scaling based on normalized time and group context
+    const baseDistanceScale = TIME_DISTANCE_SCALE;
+    const normalizedScale = normalizedTimeDiff * 50; // Scale normalized time appropriately
+    const durationScale = Math.min(1.5, Math.max(0.5, estimatedMusicDuration / 180000));
+    
+    // Combine different scaling factors
+    const scaledDistance = Math.max(
+      0.04, // Minimum distance
+      Math.min(
+        0.3, // Maximum distance
+        (baseDistanceScale * timeDiff + normalizedScale) * durationScale
+      )
+    );
+    
     const nx = dx / magnitude;
     const ny = dy / magnitude;
 
@@ -240,6 +261,62 @@ function adjustPositionsByTime(
   }
 
   return adjusted;
+}
+
+/**
+ * Sorts positions to form a clear, non-crossing path.
+ * Uses a greedy nearest-neighbor approach with a directional start to avoid complex patterns.
+ * @param positions The array of points to sort.
+ * @param rng The random number generator.
+ * @returns The sorted array of points forming a clear path.
+ */
+function sortPositionsForPath(positions: Point[], rng: () => number): Point[] {
+  if (positions.length <= 2) {
+    return positions;
+  }
+
+  const result: Point[] = [];
+  const remaining = new Set(positions);
+
+  const startDirections = [
+    (a: Point, b: Point) => a.x - b.x,
+    (a: Point, b: Point) => b.x - a.x,
+    (a: Point, b: Point) => a.y - b.y,
+    (a: Point, b: Point) => b.y - a.y,
+  ];
+  const sortFunction =
+    startDirections[Math.floor(rng() * startDirections.length)];
+  const sortedByDirection = [...positions].sort(sortFunction);
+  let currentPoint = sortedByDirection[0];
+
+  result.push(currentPoint);
+  remaining.delete(currentPoint);
+
+  while (remaining.size > 0) {
+    let nearestPoint: Point | null = null;
+    let minDistance = Infinity;
+
+    for (const point of remaining) {
+      const distance = Math.hypot(
+        currentPoint.x - point.x,
+        currentPoint.y - point.y
+      );
+      if (distance < minDistance) {
+        minDistance = distance;
+        nearestPoint = point;
+      }
+    }
+
+    if (nearestPoint) {
+      currentPoint = nearestPoint;
+      result.push(currentPoint);
+      remaining.delete(currentPoint);
+    } else {
+      break;
+    }
+  }
+
+  return result;
 }
 
 function nextPosition(
@@ -429,15 +506,35 @@ export const generatePositions = (
   const minDist = isMobile ? MOBILE_MIN_DIST : DESKTOP_MIN_DIST;
   const radius = isMobile ? MOBILE_RADIUS : DESKTOP_RADIUS;
 
+  // Calculate adaptive distances based on group timing characteristics
+  const groupTimeSpan = group.length > 1 ? 
+    (group[group.length - 1].time - group[0].time) * TIME_SCALE : 0;
+  
+  // Estimate music duration and calculate normalized group span
+  const estimatedMusicDuration = Math.max(180000, groupTimeSpan * 15); // More conservative estimate
+  const normalizedGroupSpan = groupTimeSpan / estimatedMusicDuration;
+  
+  // Adaptive minimum distance based on group timing density
+  const timingDensity = group.length > 1 ? group.length / (groupTimeSpan / 1000) : 1;
+  const densityScale = Math.min(1.4, Math.max(0.7, 1 / Math.sqrt(timingDensity)));
+  const adaptiveMinDist = minDist * densityScale;
+  
+  // Adaptive radius based on normalized group span
+  const spanScale = Math.min(1.3, Math.max(0.8, 1 + normalizedGroupSpan * 10));
+  const adaptiveRadius = radius * spanScale;
+
   // Find initial anchor point
   const centerTime = group[0].time * TIME_SCALE;
-  const center = global.find(centerTime, minDist);
+  const center = global.find(centerTime, adaptiveMinDist);
 
-  // Generate geometric pattern positions
-  let geometricPositions = generateGeometricPositions(group, center, radius, rng);
+  // Generate geometric pattern positions with adaptive parameters
+  let geometricPositions = generateGeometricPositions(group, center, adaptiveRadius, rng);
 
-  // Adjust distances based on time differences
+  // Adjust distances based on time differences with improved normalization
   geometricPositions = adjustPositionsByTime(geometricPositions, group);
+
+  // Sort positions into a clear path to ensure logical numbering
+  geometricPositions = sortPositionsForPath(geometricPositions, rng);
 
   // Validate and optimize positions
   const positions: Point[] = [];
@@ -449,19 +546,19 @@ export const generatePositions = (
     let tries = 0;
     const spread = 1.0 + group[i].strength * 0.2;
 
-    // If initial position is invalid, try to find a better one
+    // Enhanced position validation with adaptive parameters
     while (!valid && tries < MAX_TRIES) {
       tries++;
       if (!pos || !isFinite(pos.x) || !isFinite(pos.y)) {
         if (i === 0) {
-          pos = global.find(time, minDist);
+          pos = global.find(time, adaptiveMinDist);
         } else {
-          pos = nextPosition(positions, radius, rng);
+          pos = nextPosition(positions, adaptiveRadius, rng);
         }
       }
 
-      pos = optimize(pos, positions, minDist, spread);
-      valid = global.valid(pos.x, pos.y, time, minDist);
+      pos = optimize(pos, positions, adaptiveMinDist, spread);
+      valid = global.valid(pos.x, pos.y, time, adaptiveMinDist);
 
       if (valid && i > 0) {
         if (i >= 2 && !isAnglePlayable(positions[i - 2], positions[i - 1], pos))
@@ -489,16 +586,17 @@ export const generatePositions = (
       }
 
       if (!valid) {
-        // Slightly modify position and try again
+        // Slightly modify position with adaptive scaling
+        const positionJitter = adaptiveMinDist * 0.3;
         pos = {
-          x: pos.x + (rng() - 0.5) * minDist * 0.4,
-          y: pos.y + (rng() - 0.5) * minDist * 0.4
+          x: pos.x + (rng() - 0.5) * positionJitter,
+          y: pos.y + (rng() - 0.5) * positionJitter
         };
       }
     }
 
     let finalPos = pos;
-    if (!finalPos || !valid) finalPos = global.find(time, minDist);
+    if (!finalPos || !valid) finalPos = global.find(time, adaptiveMinDist);
     if (!finalPos || !isFinite(finalPos.x) || !isFinite(finalPos.y))
       finalPos = { x: 0.5, y: 0.5 };
 

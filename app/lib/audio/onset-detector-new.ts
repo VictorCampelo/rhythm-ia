@@ -9,6 +9,9 @@ import { calculateBandEnergy } from "./band-energy";
  * and better timing synchronization for rhythm games.
  */
 
+// Sensitivity control variable (0.1 = very sensitive, 2.0 = less sensitive)
+const SENSITIVITY = 0.8;
+
 // Enhanced parameters for better precision
 const FRAME_SIZE = 1024;
 const HOP_SIZE = 256; // Reduced from 512 for better precision
@@ -123,7 +126,7 @@ function calculateAdaptiveThreshold(
   thresholdOffset: number,
   defaultThreshold: number
 ): number {
-  if (len < MIN_FLUX_HISTORY_LENGTH) return defaultThreshold;
+  if (len < MIN_FLUX_HISTORY_LENGTH) return defaultThreshold * SENSITIVITY;
   
   const sorted = fluxHist.slice(0, len).sort((a, b) => a - b);
   const median = sorted[Math.floor(len / 2)];
@@ -132,9 +135,9 @@ function calculateAdaptiveThreshold(
   
   // Enhanced threshold calculation using multiple percentiles
   const robustBase = (median * 0.3 + q75 * 0.5 + q90 * 0.2);
-  const adaptiveThreshold = Math.max(defaultThreshold, robustBase + thresholdOffset);
+  const adaptiveThreshold = Math.max(defaultThreshold * SENSITIVITY, robustBase + thresholdOffset * SENSITIVITY);
   
-  return Math.min(adaptiveThreshold, defaultThreshold * 3); // Cap excessive thresholds
+  return Math.min(adaptiveThreshold, defaultThreshold * 3 * SENSITIVITY); // Cap excessive thresholds
 }
 
 function isPeakValid(
@@ -352,23 +355,23 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
 
   const stats = analyzeAudioStats(audio, sr);
 
-  // Enhanced threshold calculation with more conservative values
-  const FLUX_THRESHOLD_OFFSET = Math.max(0.018, stats.flux.std * ADAPTIVE_THRESHOLD_FACTOR);
-  const DEFAULT_FLUX_THRESHOLD = Math.max(0.030, stats.flux.median * 1.4);
+  // Enhanced threshold calculation with more conservative values (adjusted by sensitivity)
+  const FLUX_THRESHOLD_OFFSET = Math.max(0.018, stats.flux.std * ADAPTIVE_THRESHOLD_FACTOR) / SENSITIVITY;
+  const DEFAULT_FLUX_THRESHOLD = Math.max(0.030, stats.flux.median * 1.4) * SENSITIVITY;
   const MIN_ONSET_INTERVAL_SEC = 0.035; // Tighter minimum interval
   const MIN_HUMAN_ONSET_INTERVAL_SEC = 0.075; // Better human-playable merging
-  const MIN_STRENGTH_FILTER = Math.max(MINIMUM_ONSET_STRENGTH, stats.flux.mean * 0.18);
+  const MIN_STRENGTH_FILTER = Math.max(MINIMUM_ONSET_STRENGTH, stats.flux.mean * 0.18) * SENSITIVITY;
 
-  // More conservative thresholds for better accuracy
-  const BASS_THRESHOLD = Math.max(0.25, stats.bass.mean + stats.bass.q75 * 0.6);
-  const MID_THRESHOLD = Math.max(0.25, stats.mid.mean + stats.mid.q75 * 0.6);
+  // More conservative thresholds for better accuracy (adjusted by sensitivity)
+  const BASS_THRESHOLD = Math.max(0.25, stats.bass.mean + stats.bass.q75 * 0.6) * SENSITIVITY;
+  const MID_THRESHOLD = Math.max(0.25, stats.mid.mean + stats.mid.q75 * 0.6) * SENSITIVITY;
   const TREBLE_THRESHOLD = Math.max(
     0.20,
     stats.treble.mean + stats.treble.q75 * 0.6
-  );
+  ) * SENSITIVITY;
   const CENTROID_BASS_THRESHOLD = Math.max(0.15, stats.centroid.mean * 0.8);
   const CENTROID_TREBLE_THRESHOLD = Math.max(0.60, stats.centroid.mean * 1.2);
-  const HFC_TREBLE_THRESHOLD = stats.hfc.mean + stats.hfc.std * 0.9;
+  const HFC_TREBLE_THRESHOLD = (stats.hfc.mean + stats.hfc.std * 0.9) * SENSITIVITY;
 
   const dynamicParams = {
     FLUX_THRESHOLD_OFFSET,

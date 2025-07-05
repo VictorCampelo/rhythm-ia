@@ -1,12 +1,10 @@
 import { OnsetData } from "../shared/types";
 
-// Enhanced group size constraints for better playability
 const MIN_MOBILE_GROUP_SIZE = 3;
 const MAX_MOBILE_GROUP_SIZE = 6;
 const MIN_DESKTOP_GROUP_SIZE = 3;
 const MAX_DESKTOP_GROUP_SIZE = 8;
 
-// Enhanced timing parameters for better flow
 const TIME_WEIGHT = 0.7;
 const STRENGTH_WEIGHT = 0.3;
 const PATTERN_WEIGHT = 0.1;
@@ -19,12 +17,14 @@ const STRENGTH_THRESHOLD = 0.35;
 const ADAPTIVE_GAP_MULTIPLIER = 1.1;
 const GROUP_MERGE_THRESHOLD = 1.2;
 
-// Enhanced flow-based grouping parameters
-const FLOW_GROUP_MAX_SIZE = 10
+const MIN_REACTION_TIME_MS = 250;
+const MERGE_THRESHOLD_MS = 180;
+const MERGE_STRENGTH_BOOST = 0.15;
+const FLOW_GROUP_MAX_SIZE = 5;
 const FLOW_CONTINUITY_BONUS = 0.3;
-const DIFFICULTY_REDUCTION_FACTOR = 0.8;
+const DIFFICULTY_REDUCTION_FACTOR = 1;
 const MOBILE_COMPLEXITY_REDUCTION = 0.6;
-const CONTINUITY_TIME_THRESHOLD = 1000;
+const CONTINUITY_TIME_THRESHOLD = 600;
 
 const getMinMax = (isMobile: boolean) => ({
   min: isMobile ? MIN_MOBILE_GROUP_SIZE : MIN_DESKTOP_GROUP_SIZE,
@@ -42,21 +42,74 @@ function calculateDistance(a: OnsetData, b: OnsetData): number {
   );
 }
 
+function mergeCloseNotes(onsets: OnsetData[]): OnsetData[] {
+  if (onsets.length < 2) return onsets;
+  
+  const merged: OnsetData[] = [];
+  let i = 0;
+  
+  while (i < onsets.length) {
+    const currentNote = onsets[i];
+    const closeNotes: OnsetData[] = [currentNote];
+    let j = i + 1;
+    
+    while (
+      j < onsets.length && 
+      (onsets[j].time - currentNote.time) * 1000 < MERGE_THRESHOLD_MS
+    ) {
+      closeNotes.push(onsets[j]);
+      j++;
+    }
+    
+    if (closeNotes.length > 1) {
+      const avgTime = closeNotes.reduce((sum, note) => sum + note.time, 0) / closeNotes.length;
+      const maxStrength = Math.max(...closeNotes.map(note => note.strength));
+      const mergedStrength = Math.min(1.0, maxStrength + MERGE_STRENGTH_BOOST);
+      
+      const mergedNote: OnsetData = {
+        ...currentNote,
+        time: avgTime,
+        strength: mergedStrength,
+        noteStyle: "single",
+        subOnsets: closeNotes,
+      };
+      
+      merged.push(mergedNote);
+    } else {
+      merged.push(currentNote);
+    }
+    
+    i = j;
+  }
+  
+  return merged;
+}
+
 function calculateAdaptiveGap(onsets: OnsetData[]): number {
   if (onsets.length < 2) return MAX_TIME_GAP_MS;
+  
+  const totalMusicDuration = onsets.length > 0 ? 
+    (onsets[onsets.length - 1].time - onsets[0].time) * 1000 : 180000;
+  
   const intervals: number[] = [];
   for (let i = 1; i < onsets.length; i++) {
     intervals.push((onsets[i].time - onsets[i - 1].time) * 1000);
   }
   intervals.sort((a, b) => a - b);
   
-  // Use median for more stable gap calculation
   const median = intervals[Math.floor(intervals.length * 0.5)];
   const q25 = intervals[Math.floor(intervals.length * 0.25)];
+  const q75 = intervals[Math.floor(intervals.length * 0.75)];
   
-  // More conservative gap calculation
-  const adaptiveGap = Math.min(MAX_TIME_GAP_MS, (median + q25) / 2 * ADAPTIVE_GAP_MULTIPLIER);
-  return Math.max(120, adaptiveGap);
+  const durationScale = Math.min(1.5, Math.max(0.6, totalMusicDuration / 180000));
+  
+  const baseGap = (median * 0.5 + q25 * 0.3 + q75 * 0.2) * ADAPTIVE_GAP_MULTIPLIER;
+  const scaledGap = baseGap * durationScale;
+  
+  const maxGapForDuration = Math.min(MAX_TIME_GAP_MS, totalMusicDuration * 0.02);
+  const adaptiveGap = Math.min(maxGapForDuration, scaledGap);
+  
+  return Math.max(MIN_REACTION_TIME_MS, adaptiveGap);
 }
 
 function detectStreams(onsets: OnsetData[]): OnsetData[] {
@@ -67,12 +120,11 @@ function detectStreams(onsets: OnsetData[]): OnsetData[] {
     const streamGroup = [onsets[i]];
     let j = i + 1;
     
-    // Enhanced stream detection with better criteria
     while (
       j < onsets.length &&
       (onsets[j].time - onsets[j - 1].time) * 1000 <= STREAM_TIME_GAP_MS &&
       Math.abs(onsets[j].strength - onsets[j - 1].strength) < 0.35 &&
-      streamGroup.length < 6 // Limit stream size
+      streamGroup.length < 6
     ) {
       streamGroup.push(onsets[j]);
       j++;
@@ -102,9 +154,7 @@ function optimizeForFlow(groups: OnsetData[][], maxSize: number): OnsetData[][] 
     
     if (currentGroup.length === 0) continue;
     
-    // Enhanced size optimization for better playability
     if (currentGroup.length > maxSize) {
-      // Split large groups more intelligently
       const targetChunks = Math.ceil(currentGroup.length / FLOW_GROUP_MAX_SIZE);
       const chunkSize = Math.ceil(currentGroup.length / targetChunks);
       
@@ -117,7 +167,6 @@ function optimizeForFlow(groups: OnsetData[][], maxSize: number): OnsetData[][] 
       continue;
     }
     
-    // For medium groups, check if splitting improves playability
     if (currentGroup.length > FLOW_GROUP_MAX_SIZE && currentGroup.length <= maxSize) {
       const shouldSplit = currentGroup.length > 5 || hasComplexTiming(currentGroup);
       
@@ -133,7 +182,58 @@ function optimizeForFlow(groups: OnsetData[][], maxSize: number): OnsetData[][] 
       continue;
     }
     
-    // Small groups are kept as-is
+    optimized.push(currentGroup);
+  }
+  
+  return optimized;
+}
+
+function optimizeForFlowWithDuration(groups: OnsetData[][], maxSize: number, totalMusicDuration: number): OnsetData[][] {
+  const optimized: OnsetData[][] = [];
+  
+  const durationScale = Math.min(1.4, Math.max(0.6, totalMusicDuration / 180000));
+  const adaptiveMaxSize = Math.floor(maxSize * durationScale);
+  const adaptiveFlowGroupMaxSize = Math.floor(FLOW_GROUP_MAX_SIZE * durationScale);
+  
+  for (let i = 0; i < groups.length; i++) {
+    const currentGroup = groups[i];
+    
+    if (currentGroup.length === 0) continue;
+    
+    const groupTimeSpan = currentGroup.length > 1 ? 
+      (currentGroup[currentGroup.length - 1].time - currentGroup[0].time) * 1000 : 0;
+    const normalizedGroupSpan = groupTimeSpan / totalMusicDuration;
+    
+    if (currentGroup.length > adaptiveMaxSize || normalizedGroupSpan > 0.05) {
+      const targetChunks = Math.ceil(currentGroup.length / adaptiveFlowGroupMaxSize);
+      const chunkSize = Math.ceil(currentGroup.length / targetChunks);
+      
+      for (let j = 0; j < currentGroup.length; j += chunkSize) {
+        const chunk = currentGroup.slice(j, j + chunkSize);
+        if (chunk.length > 0) {
+          optimized.push(chunk);
+        }
+      }
+      continue;
+    }
+    
+    if (currentGroup.length > adaptiveFlowGroupMaxSize && currentGroup.length <= adaptiveMaxSize) {
+      const shouldSplit = currentGroup.length > 5 || 
+                         hasComplexTiming(currentGroup) || 
+                         normalizedGroupSpan > 0.03;
+      
+      if (shouldSplit) {
+        const midPoint = Math.ceil(currentGroup.length / 2);
+        optimized.push(currentGroup.slice(0, midPoint));
+        if (currentGroup.length - midPoint > 0) {
+          optimized.push(currentGroup.slice(midPoint));
+        }
+      } else {
+        optimized.push(currentGroup);
+      }
+      continue;
+    }
+    
     optimized.push(currentGroup);
   }
   
@@ -148,7 +248,6 @@ function hasComplexTiming(group: OnsetData[]): boolean {
     intervals.push((group[i].time - group[i - 1].time) * 1000);
   }
   
-  // Check for highly variable timing
   const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
   const variance = intervals.reduce((sum, interval) => sum + Math.pow(interval - avgInterval, 2), 0) / intervals.length;
   const stdDev = Math.sqrt(variance);
@@ -168,29 +267,55 @@ function balanceGroups(
     let currentGroup = groups[i];
 
     if (currentGroup.length < minSize) {
-      const nextGroup = groups[i + 1];
+      let mergedGroup = [...currentGroup];
+      let j = i + 1;
       
-      // Enhanced merging logic with flow consideration
-      if (
-        nextGroup &&
-        currentGroup.length + nextGroup.length <= maxSize &&
-        nextGroup.length <= maxSize * 0.6 // More conservative merging
-      ) {
-        const timeDiff = (nextGroup[0].time - currentGroup[currentGroup.length - 1].time) * 1000;
-        const flowScore = calculateFlowScore(currentGroup, nextGroup);
+      while (j < groups.length && mergedGroup.length < minSize) {
+        const nextGroup = groups[j];
         
-        if (timeDiff < MAX_TIME_GAP_MS * 1.3 && flowScore > 0.3) {
-          currentGroup.push(...nextGroup);
-          groups.splice(i + 1, 1);
-          balanced.push(currentGroup);
+        if (mergedGroup.length + nextGroup.length <= maxSize) {
+          const timeDiff = nextGroup.length > 0 && mergedGroup.length > 0 ? 
+            (nextGroup[0].time - mergedGroup[mergedGroup.length - 1].time) * 1000 : 0;
+          
+          if (timeDiff < MAX_TIME_GAP_MS * 2) {
+            mergedGroup.push(...nextGroup);
+            j++;
+          } else {
+            break;
+          }
         } else {
-          balanced.push(currentGroup);
+          break;
         }
+      }
+      
+      if (mergedGroup.length >= minSize) {
+        balanced.push(mergedGroup);
+        i = j;
       } else {
-        balanced.push(currentGroup);
+        if (i + 1 < groups.length) {
+          const nextGroup = groups[i + 1];
+          if (currentGroup.length + nextGroup.length <= maxSize) {
+            balanced.push([...currentGroup, ...nextGroup]);
+            i += 2;
+          } else {
+            balanced.push(currentGroup);
+            i++;
+          }
+        } else {
+          if (balanced.length > 0) {
+            const lastGroup = balanced[balanced.length - 1];
+            if (lastGroup.length + currentGroup.length <= maxSize) {
+              lastGroup.push(...currentGroup);
+            } else {
+              balanced.push(currentGroup);
+            }
+          } else {
+            balanced.push(currentGroup);
+          }
+          i++;
+        }
       }
     } else {
-      // Enhanced splitting for overly large groups
       while (currentGroup.length > maxSize) {
         const optimalSize = Math.min(maxSize, FLOW_GROUP_MAX_SIZE);
         const chunk = currentGroup.slice(0, optimalSize);
@@ -200,11 +325,11 @@ function balanceGroups(
       if (currentGroup.length > 0) {
         balanced.push(currentGroup);
       }
+      i++;
     }
-    i++;
   }
   
-  return balanced.filter((g) => g.length > 0);
+  return balanced.filter((g) => g.length >= minSize);
 }
 
 function calculateFlowScore(group1: OnsetData[], group2: OnsetData[]): number {
@@ -213,7 +338,6 @@ function calculateFlowScore(group1: OnsetData[], group2: OnsetData[]): number {
   const timeDiff = (group2[0].time - group1[group1.length - 1].time) * 1000;
   const strengthDiff = Math.abs(group1[group1.length - 1].strength - group2[0].strength);
   
-  // Better flow = smaller time gap and similar strength
   const timeScore = Math.max(0, 1 - timeDiff / (MAX_TIME_GAP_MS * 2));
   const strengthScore = Math.max(0, 1 - strengthDiff * 2);
   
@@ -229,12 +353,10 @@ function applyDifficultyScaling(groups: OnsetData[][], isMobile: boolean): Onset
       continue;
     }
     
-    // Enhanced difficulty scaling
     const complexityFactor = isMobile ? MOBILE_COMPLEXITY_REDUCTION : DIFFICULTY_REDUCTION_FACTOR;
     const shouldReduce = group.length > 4 || (isMobile && group.length > 3);
     
     if (shouldReduce) {
-      // Smarter note selection that preserves rhythm
       const reducedGroup = selectNotesForReduction(group, complexityFactor);
       scaledGroups.push(reducedGroup);
     } else {
@@ -252,28 +374,23 @@ function selectNotesForReduction(group: OnsetData[], reductionFactor: number): O
   
   const selected: OnsetData[] = [];
   
-  // Always keep first and last notes
   selected.push(group[0]);
   
   if (group.length > 1) {
     selected.push(group[group.length - 1]);
   }
   
-  // Select intermediate notes based on strength and timing
   const remaining = group.slice(1, -1);
   const needed = targetSize - selected.length;
   
   if (needed > 0 && remaining.length > 0) {
-    // Sort by strength and select strongest notes
     const sortedByStrength = remaining
       .map((note, index) => ({ note, index }))
       .sort((a, b) => b.note.strength - a.note.strength)
       .slice(0, needed);
     
-    // Sort back by original order
     sortedByStrength.sort((a, b) => a.index - b.index);
     
-    // Insert in correct positions
     for (const { note } of sortedByStrength) {
       const insertIndex = selected.findIndex(s => s.time > note.time);
       if (insertIndex === -1) {
@@ -287,32 +404,37 @@ function selectNotesForReduction(group: OnsetData[], reductionFactor: number): O
   return selected;
 }
 
-function ensureContinuity(groups: OnsetData[][]): OnsetData[][] {
+function ensureContinuityWithDuration(groups: OnsetData[][], totalMusicDuration: number): OnsetData[][] {
   const result: OnsetData[][] = [];
+  
+  const baseContinuityThreshold = CONTINUITY_TIME_THRESHOLD;
+  const durationScale = Math.min(1.5, Math.max(0.5, totalMusicDuration / 180000));
+  const adaptiveContinuityThreshold = baseContinuityThreshold * durationScale;
+  
+  const maxNormalizedGap = 0.025;
   
   for (let i = 0; i < groups.length; i++) {
     const currentGroup = groups[i];
     result.push(currentGroup);
     
-    // Check for large gaps between groups
     if (i < groups.length - 1) {
       const nextGroup = groups[i + 1];
       
       if (currentGroup.length > 0 && nextGroup.length > 0) {
         const timeDiff = (nextGroup[0].time - currentGroup[currentGroup.length - 1].time) * 1000;
+        const normalizedGap = timeDiff / totalMusicDuration;
         
-        // Add transitional notes for very large gaps
-        if (timeDiff > CONTINUITY_TIME_THRESHOLD) {
+        if (timeDiff > adaptiveContinuityThreshold || normalizedGap > maxNormalizedGap) {
           const transitionTime = currentGroup[currentGroup.length - 1].time + (timeDiff / 1000) * 0.4;
-                     const transitionNote: OnsetData = {
-             ...currentGroup[currentGroup.length - 1],
-             time: transitionTime,
-             strength: Math.min(
-               currentGroup[currentGroup.length - 1].strength, 
-               nextGroup[0].strength
-             ) * 0.7,
-             type: "mid"
-           };
+          const transitionNote: OnsetData = {
+            ...currentGroup[currentGroup.length - 1],
+            time: transitionTime,
+            strength: Math.min(
+              currentGroup[currentGroup.length - 1].strength, 
+              nextGroup[0].strength
+            ) * 0.7,
+            type: "mid"
+          };
           
           result.push([transitionNote]);
         }
@@ -336,13 +458,12 @@ export const createGroups = (
     return [sortedOnsets];
   }
 
-  // 1. Enhanced stream detection
-  const processedOnsets = detectStreams(sortedOnsets);
+  const totalMusicDuration = sortedOnsets.length > 0 ? 
+    (sortedOnsets[sortedOnsets.length - 1].time - sortedOnsets[0].time) * 1000 : 180000;
 
-  // 2. Calculate more conservative adaptive gap
+  const processedOnsets = detectStreams(sortedOnsets);
   const adaptiveGap = calculateAdaptiveGap(processedOnsets);
 
-  // 3. Create initial groups with enhanced flow-optimized timing
   const initialGroups: OnsetData[][] = [];
   let currentGroup: OnsetData[] = [];
   
@@ -353,11 +474,16 @@ export const createGroups = (
       const lastOnset = currentGroup[currentGroup.length - 1];
       const timeDiff = (onset.time - lastOnset.time) * 1000;
       
-      // Enhanced grouping criteria for better flow
-      const effectiveGap = adaptiveGap * (isMobile ? MOBILE_COMPLEXITY_REDUCTION : DIFFICULTY_REDUCTION_FACTOR);
+      const durationScale = Math.min(1.3, Math.max(0.7, totalMusicDuration / 180000));
+      const complexityReduction = isMobile ? MOBILE_COMPLEXITY_REDUCTION : DIFFICULTY_REDUCTION_FACTOR;
+      const effectiveGap = adaptiveGap * complexityReduction * durationScale;
+      
+      const normalizedTimeDiff = timeDiff / totalMusicDuration;
+      const maxNormalizedGap = 0.015;
       
       if (
         timeDiff <= effectiveGap &&
+        normalizedTimeDiff <= maxNormalizedGap &&
         currentGroup.length < MAX_GROUP_SIZE &&
         onset.noteStyle !== "stream" &&
         !wouldCreateComplexPattern(currentGroup, onset)
@@ -376,29 +502,20 @@ export const createGroups = (
     initialGroups.push(currentGroup);
   }
 
-  // 4. Enhanced flow optimization
-  const flowOptimized = optimizeForFlow(initialGroups, MAX_GROUP_SIZE);
-  
-  // 5. Enhanced group balancing
+  const flowOptimized = optimizeForFlowWithDuration(initialGroups, MAX_GROUP_SIZE, totalMusicDuration);
   const balancedGroups = balanceGroups(flowOptimized, MIN_GROUP_SIZE, MAX_GROUP_SIZE);
-  
-  // 6. Enhanced difficulty scaling
   const scaledGroups = applyDifficultyScaling(balancedGroups, isMobile);
-  
-  // 7. Enhanced continuity management
-  const continuousGroups = ensureContinuity(scaledGroups);
+  const continuousGroups = ensureContinuityWithDuration(scaledGroups, totalMusicDuration);
 
-  return continuousGroups;
+  return continuousGroups.filter(group => group.length >= MIN_GROUP_SIZE);
 };
 
 function wouldCreateComplexPattern(currentGroup: OnsetData[], newOnset: OnsetData): boolean {
   if (currentGroup.length < 2) return false;
   
-  // Check if adding this note would create a complex timing pattern
   const lastInterval = (currentGroup[currentGroup.length - 1].time - currentGroup[currentGroup.length - 2].time) * 1000;
   const newInterval = (newOnset.time - currentGroup[currentGroup.length - 1].time) * 1000;
   
-  // Avoid rapid timing changes
   const intervalRatio = Math.max(lastInterval, newInterval) / Math.min(lastInterval, newInterval);
   
   return intervalRatio > 2.5 && Math.min(lastInterval, newInterval) < 150;

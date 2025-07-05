@@ -10,23 +10,16 @@ const MOBILE_LINE_WIDTH_NEXT = 5;
 const DESKTOP_LINE_WIDTH_NEXT = 6;
 const MOBILE_LINE_WIDTH_NORMAL = 2;
 const DESKTOP_LINE_WIDTH_NORMAL = 4;
-const NEXT_GROUP_OPACITY_BASE = 0.9;
-const NEXT_GROUP_OPACITY_PULSE = 0.1;
-const NORMAL_GROUP_OPACITY = 0.4;
-const NORMAL_GROUP_OPACITY_SUFFIX = "66";
-const BRIGHTNESS_ADJUSTMENT = 150;
+const NORMAL_GROUP_OPACITY = 0.15;
+const NORMAL_GROUP_OPACITY_SUFFIX = "33";
 
 const FADE_OUT_MISS_DURATION = 800;
 
 const FUSE_SPARK_MIN_RADIUS = 5;
 const FUSE_SPARK_MAX_RADIUS = 12;
-const FUSE_SPARK_COLOR_INNER = "rgba(255, 255, 255, 1)";
-const FUSE_SPARK_COLOR_OUTER = "rgba(255, 220, 150, 0)";
-const UNBURNT_FUSE_OPACITY = 0.35;
-const BURNT_FUSE_OPACITY = 0.7;
-const FUSE_LINE_WIDTH_MULTIPLIER = 1.2;
+const UNBURNT_FUSE_OPACITY = 0.25;
+const BURNT_FUSE_OPACITY = 0.8;
 const FUSE_CURVE_AMPLITUDE = 0.2;
-const IMPACT_FADE_DURATION = 200;
 
 /**
  * Draws connection lines between points belonging to the same group.
@@ -50,8 +43,8 @@ export const drawGroupConnections = (
   hitWindow: number,
   isMobile: boolean,
   performanceMode: boolean,
-  nextEffectId: MutableRefObject<number>,
-  visualEffectsRef: MutableRefObject<VisualEffects>
+  _nextEffectId: MutableRefObject<number>,
+  _visualEffectsRef: MutableRefObject<VisualEffects>
 ) => {
   if (points.length < 2) return;
 
