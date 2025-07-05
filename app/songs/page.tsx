@@ -19,6 +19,7 @@ import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RefObject, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatedBackground } from "../components/AnimatedBackground";
+import { DEBUG_MODE } from "@/constants/debug";
 
 function SongsPageContent() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
@@ -42,7 +43,7 @@ function SongsPageContent() {
   }, [searchParams, router]);
 
   const onFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!isLoggedIn) {
+    if (!isLoggedIn && !DEBUG_MODE) {
       alert("Faça login para fazer upload de músicas!");
       return;
     }
@@ -63,11 +64,11 @@ function SongsPageContent() {
   };
 
   const startUploaded = async () => {
-    if (!isLoggedIn) {
+    if (!isLoggedIn && !DEBUG_MODE) {
       alert("Faça login para jogar músicas personalizadas!");
       return;
     }
-    if (audioFile) {
+    if (audioFile && DEBUG_MODE) {
       const objectUrl = URL.createObjectURL(audioFile);
       router.push(
         `/game?uploadedUrl=${encodeURIComponent(

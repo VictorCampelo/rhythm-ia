@@ -1,16 +1,15 @@
 /**
- * Gerenciador global de posições para notas do jogo de ritmo.
- * Garante que as posições geradas estejam dentro dos limites seguros,
- * não fiquem muito distantes ou "malucas", e respeitem espaçamento mínimo.
- * Usa histórico recente para evitar sobreposição e gerar padrões jogáveis.
+ * Enhanced Global Position Manager for rhythm game notes.
+ * Creates smooth, playable patterns with better flow and reduced erratic movement.
+ * Uses improved flow-based positioning with better spacing and continuity.
  */
 export class GlobalPositionManager {
   private positions: { x: number; y: number; time: number }[] = [];
   private readonly TIME_WINDOW = 3500;
   private readonly DEFAULT_POSITION = { x: 0.5, y: 0.5 };
   private readonly DISTANCE_DECAY = 1.5;
-  private readonly MIN_SPACING = 0.12;
-  private readonly GROUP_SPACING = 0.45;
+  private readonly MIN_SPACING = 0.10;
+  private readonly GROUP_SPACING = 0.35;
   private readonly MAX_POSITIONS_CACHE = 60;
   private readonly MARGIN_MULTIPLIER = 1.0;
   private readonly DEFAULT_MAX_TRIES = 100;
@@ -21,15 +20,25 @@ export class GlobalPositionManager {
   private anchorCooldown = 0;
   private lastGroupShape: string | null = null;
 
-  // Oscillator parameters
-  private t = 0;
-  private x_freq: number;
-  private y_freq: number;
-  private x_phase: number;
-  private y_phase: number;
-  private x_amp: number;
-  private y_amp: number;
-  private t_step: number;
+  // Enhanced flow direction parameters for smoother movement
+  private currentFlow: { x: number; y: number } = { x: 0, y: 0 };
+  private flowStrength = 0.25;
+  private flowDamping = 0.85;
+  private flowChangeRate = 0.12;
+  private flowMomentum = 0.95;
+  
+  // Enhanced spiral parameters for more interesting patterns
+  private spiralAngle = 0;
+  private spiralRadius = 0.22;
+  private spiralSpeed = 0.6;
+  private spiralCenter: { x: number; y: number };
+
+  // Enhanced pattern state with better timing
+  private currentPattern: 'flow' | 'spiral' | 'wave' | 'orbit' = 'flow';
+  private patternTimer = 0;
+  private patternDuration = 8000; // Switch pattern every 8 seconds
+  private transitionProgress = 0;
+  private lastPatternPosition: { x: number; y: number } = { x: 0.5, y: 0.5 };
 
   constructor(
     private margin: number,
@@ -38,15 +47,12 @@ export class GlobalPositionManager {
   ) {
     this.anchorPoint = { ...this.DEFAULT_POSITION };
     this.lastPosition = { ...this.DEFAULT_POSITION };
-
-    // Initialize oscillators with random parameters
-    this.x_freq = 0.5 + this.rng() * 2;
-    this.y_freq = 0.5 + this.rng() * 2;
-    this.x_phase = this.rng() * Math.PI * 2;
-    this.y_phase = this.rng() * Math.PI * 2;
-    this.x_amp = 0.3 + this.rng() * 0.15;
-    this.y_amp = 0.3 + this.rng() * 0.15;
-    this.t_step = 0.1 + this.rng() * 0.2;
+    this.spiralCenter = { x: 0.5, y: 0.5 };
+    
+    // Initialize flow with smooth random direction
+    const angle = this.rng() * Math.PI * 2;
+    this.currentFlow.x = Math.cos(angle) * this.flowStrength;
+    this.currentFlow.y = Math.sin(angle) * this.flowStrength;
   }
 
   /**
@@ -62,6 +68,7 @@ export class GlobalPositionManager {
     const last = this.positions[this.positions.length - 1];
     if (last) {
       this.lastPosition = { x: last.x, y: last.y };
+      this.lastPatternPosition = { x: last.x, y: last.y };
     }
   }
 
@@ -130,32 +137,197 @@ export class GlobalPositionManager {
   }
 
   /**
-   * Encontra uma posição válida para o tempo e espaçamento desejados.
-   * Evita gerar posições muito distantes do último ponto e sempre dentro da área jogável.
-   * Se não encontrar, retorna o oposto do último ponto (espelhado).
+   * Enhanced flow update with better transition handling
+   */
+  private updateFlow(time: number): void {
+    this.patternTimer += 16;
+    
+    // Handle pattern transitions more smoothly
+    if (this.patternTimer > this.patternDuration) {
+      this.patternTimer = 0;
+      this.transitionProgress = 0;
+      const patterns: Array<'flow' | 'spiral' | 'wave' | 'orbit'> = ['flow', 'spiral', 'wave', 'orbit'];
+      const oldPattern = this.currentPattern;
+      this.currentPattern = patterns[Math.floor(this.rng() * patterns.length)];
+      
+      // Smooth transition between patterns
+      if (this.currentPattern !== oldPattern) {
+        this.lastPatternPosition = { ...this.lastPosition };
+      }
+      
+      // Reset spiral parameters for new patterns
+      if (this.currentPattern === 'spiral' || this.currentPattern === 'orbit') {
+        this.spiralCenter.x = 0.35 + this.rng() * 0.3;
+        this.spiralCenter.y = 0.35 + this.rng() * 0.3;
+        this.spiralAngle = this.rng() * Math.PI * 2;
+      }
+    }
+
+    // Update transition progress
+    this.transitionProgress = Math.min(1, this.transitionProgress + 0.02);
+
+    // Update flow based on current pattern with enhanced smoothing
+    switch (this.currentPattern) {
+      case 'flow':
+        // Smoother directional flow with momentum
+        if (this.rng() < this.flowChangeRate) {
+          const angleChange = (this.rng() - 0.5) * 0.3;
+          const currentAngle = Math.atan2(this.currentFlow.y, this.currentFlow.x);
+          const newAngle = currentAngle + angleChange;
+          const newFlowX = Math.cos(newAngle) * this.flowStrength;
+          const newFlowY = Math.sin(newAngle) * this.flowStrength;
+          
+          // Apply momentum for smoother changes
+          this.currentFlow.x = this.currentFlow.x * this.flowMomentum + newFlowX * (1 - this.flowMomentum);
+          this.currentFlow.y = this.currentFlow.y * this.flowMomentum + newFlowY * (1 - this.flowMomentum);
+        }
+        break;
+        
+      case 'spiral':
+        // Refined spiral pattern with better radius control
+        this.spiralAngle += this.spiralSpeed * 0.08;
+        this.spiralRadius = 0.18 + Math.sin(time * 0.0008) * 0.08;
+        break;
+        
+      case 'wave':
+        // Improved wave-like motion with better frequency
+        const waveAngle = time * 0.0015;
+        const waveFlowX = Math.sin(waveAngle) * this.flowStrength;
+        const waveFlowY = Math.cos(waveAngle * 0.8) * this.flowStrength * 0.7;
+        
+        this.currentFlow.x = this.currentFlow.x * 0.7 + waveFlowX * 0.3;
+        this.currentFlow.y = this.currentFlow.y * 0.7 + waveFlowY * 0.3;
+        break;
+        
+      case 'orbit':
+        // Enhanced orbital motion with variable radius
+        this.spiralAngle += this.spiralSpeed * 0.06;
+        this.spiralRadius = 0.16 + Math.sin(time * 0.001) * 0.06;
+        break;
+    }
+
+    // Apply enhanced damping for smoother flow
+    this.currentFlow.x *= this.flowDamping;
+    this.currentFlow.y *= this.flowDamping;
+  }
+
+  /**
+   * Enhanced position generation with better pattern transitions
+   */
+  private generatePatternPosition(time: number): { x: number; y: number } {
+    const basePos = this.lastPatternPosition;
+    
+    switch (this.currentPattern) {
+      case 'spiral':
+        const spiralPos = {
+          x: this.spiralCenter.x + Math.cos(this.spiralAngle) * this.spiralRadius,
+          y: this.spiralCenter.y + Math.sin(this.spiralAngle) * this.spiralRadius
+        };
+        return this.blendPositions(basePos, spiralPos, this.transitionProgress);
+        
+      case 'orbit':
+        const orbitPos = {
+          x: this.spiralCenter.x + Math.cos(this.spiralAngle) * this.spiralRadius,
+          y: this.spiralCenter.y + Math.sin(this.spiralAngle) * this.spiralRadius
+        };
+        return this.blendPositions(basePos, orbitPos, this.transitionProgress);
+        
+      case 'wave':
+      case 'flow':
+      default:
+        // Enhanced flow-based positioning with better continuity
+        const flowPos = {
+          x: this.lastPosition.x + this.currentFlow.x,
+          y: this.lastPosition.y + this.currentFlow.y
+        };
+        return this.blendPositions(basePos, flowPos, this.transitionProgress);
+    }
+  }
+
+  /**
+   * Smoothly blend between two positions
+   */
+  private blendPositions(
+    pos1: { x: number; y: number },
+    pos2: { x: number; y: number },
+    blend: number
+  ): { x: number; y: number } {
+    const smoothBlend = this.smoothStep(blend);
+    return {
+      x: pos1.x + (pos2.x - pos1.x) * smoothBlend,
+      y: pos1.y + (pos2.y - pos1.y) * smoothBlend
+    };
+  }
+
+  /**
+   * Smooth step function for better transitions
+   */
+  private smoothStep(t: number): number {
+    return t * t * (3 - 2 * t);
+  }
+
+  /**
+   * Enhanced position finding with better pattern support
    */
   find(
     time: number,
     minDist: number,
     maxTries = this.DEFAULT_MAX_TRIES
   ): { x: number; y: number } {
-    this.t += this.t_step;
+    this.updateFlow(time);
+    
+    // Try to find a position using the enhanced system
+    return this.findSafePositionEnhanced(time, minDist);
+  }
 
-    for (let i = 0; i < maxTries; i++) {
-        const x = 0.5 + this.x_amp * Math.sin(this.x_freq * this.t + this.x_phase);
-        const y = 0.5 + this.y_amp * Math.sin(this.y_freq * this.t + this.y_phase);
-
-        const pos = { x, y };
-
-        if (this.valid(pos.x, pos.y, time, minDist)) {
-            return pos;
-        }
-
-        // If invalid, slightly advance time to find a new spot
-        this.t += 0.05;
+  /**
+   * Enhanced safe position finding with fallback system
+   */
+  private findSafePositionEnhanced(time: number, minDist: number): { x: number; y: number } {
+    // First attempt: use pattern-based positioning
+    for (let attempt = 0; attempt < 15; attempt++) {
+      const patternPos = this.generatePatternPosition(time);
+      
+      // Add small random variation to avoid repetition
+      const variation = 0.05 + attempt * 0.01;
+      const angle = this.rng() * Math.PI * 2;
+      const pos = {
+        x: patternPos.x + Math.cos(angle) * variation,
+        y: patternPos.y + Math.sin(angle) * variation
+      };
+      
+      if (this.valid(pos.x, pos.y, time, minDist)) {
+        return pos;
+      }
     }
-
-    // Absolute fallback
+    
+    // Second attempt: use flow-based positioning with more variation
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const flowStrength = 0.15 + attempt * 0.02;
+      const angle = this.rng() * Math.PI * 2;
+      const pos = {
+        x: this.lastPosition.x + Math.cos(angle) * flowStrength,
+        y: this.lastPosition.y + Math.sin(angle) * flowStrength
+      };
+      
+      if (this.valid(pos.x, pos.y, time, minDist)) {
+        return pos;
+      }
+    }
+    
+    // Final fallback: safe random positioning
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const margin = this.margin * 1.5;
+      const pos = {
+        x: margin + this.rng() * (1 - 2 * margin),
+        y: margin + this.rng() * (1 - 2 * margin)
+      };
+      
+      if (this.valid(pos.x, pos.y, time, minDist)) {
+        return pos;
+      }
+    }
+    
     return this.DEFAULT_POSITION;
   }
 

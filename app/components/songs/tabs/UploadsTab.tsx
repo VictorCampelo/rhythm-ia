@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Check, Info, Lock, Play, UploadCloud } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { DEBUG_MODE } from "@/constants/debug";
 
 interface UploadsTabProps {
   fileInput: React.RefObject<HTMLInputElement>;
@@ -40,9 +41,9 @@ export function UploadsTab({
               <div className="flex items-center gap-4">
                 <Button
                   variant="outline"
-                  size="lg"
+                  size="lg" 
                   onClick={() => fileInput.current?.click()}
-                  disabled={!isLoggedIn}
+                  disabled={!isLoggedIn && !DEBUG_MODE}
                   className="w-full bg-gradient-to-r from-purple-600/20 to-pink-600/20 border-purple-500/50 hover:from-purple-600/30 hover:to-pink-600/30 text-sm"
                 >
                   <UploadCloud className="mr-2 h-5 w-5" />
