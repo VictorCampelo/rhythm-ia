@@ -171,8 +171,8 @@ function SongsPageContent() {
           </div>
         </div>
 
-        <div className="flex-1 px-4 pb-4 min-h-0">
-          <div className="h-full bg-slate-900/30 backdrop-blur-xl rounded-xl border border-slate-700/50 overflow-hidden">
+        <div className="flex-1 px-4 pb-4 min-h-0 flex flex-col lg:items-center">
+          <div className="w-full lg:max-w-[80vw] h-full bg-slate-900/30 backdrop-blur-xl rounded-xl border border-slate-700/50 overflow-hidden">
             <div className="h-full p-4">
               {activeTab === "library" && (
                 <LibraryTab

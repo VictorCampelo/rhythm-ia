@@ -374,17 +374,17 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
               if (!isOpen) setDetailedSong(null);
             }}
           >
-            <DialogContent className="bg-transparent border-0 p-0 text-white max-w-sm sm:max-w-md overflow-hidden">
+            <DialogContent className="bg-transparent border-0 p-0 text-white max-w-xs sm:max-w-sm overflow-hidden">
               <motion.div
                 key="dialog-content"
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
-                className="bg-slate-900/95 backdrop-blur-xl border border-indigo-400/30 rounded-2xl overflow-hidden shadow-2xl"
+                className="bg-slate-900/95 backdrop-blur-xl border border-indigo-400/30 rounded-lg overflow-hidden shadow-2xl"
               >
                 <div className="relative">
-                  <div className="relative w-full h-44 sm:h-56">
+                  <div className="relative w-full aspect-square">
                     <img
                       src={detailedSong.artwork}
                       alt={detailedSong.title}
@@ -396,9 +396,9 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />
                   </div>
 
-                  <div className="absolute top-3 right-3">
+                  <div className="absolute top-2 right-2">
                     <div
-                      className={`px-3 py-1 rounded-full text-xs font-bold border backdrop-blur-sm ${getDifficultyColor(
+                      className={`px-2 py-1 rounded-md text-xs font-bold border backdrop-blur-sm ${getDifficultyColor(
                         detailedSong.difficulty
                       )}`}
                     >
@@ -407,11 +407,11 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                   </div>
 
                   {isLoggedIn && (
-                    <div className="absolute top-3 left-3">
-                      <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full px-3 py-1">
-                        <div className="flex items-center gap-2 text-yellow-200">
-                          <Trophy className="w-4 h-4" />
-                          <span className="text-sm font-bold">
+                    <div className="absolute top-2 left-2">
+                      <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-md px-2 py-1">
+                        <div className="flex items-center gap-1 text-yellow-200">
+                          <Trophy className="w-3 h-3" />
+                          <span className="text-xs font-bold">
                             {getRandomRank()}
                           </span>
                         </div>
@@ -420,43 +420,43 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                   )}
                 </div>
 
-                <div className="p-4 sm:p-6 space-y-3 sm:space-y-4">
-                  <DialogHeader className="text-left space-y-1 sm:space-y-2">
-                    <DialogTitle className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">
+                <div className="p-3 space-y-3">
+                  <DialogHeader className="text-left space-y-1">
+                    <DialogTitle className="text-lg font-bold bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">
                       {detailedSong.title}
                     </DialogTitle>
-                    <DialogDescription className="text-slate-300 text-sm sm:text-base flex items-center gap-2">
-                      <User className="w-4 h-4" /> {detailedSong.artist}
+                    <DialogDescription className="text-slate-300 text-sm flex items-center gap-2">
+                      <User className="w-3 h-3" /> {detailedSong.artist}
                     </DialogDescription>
                   </DialogHeader>
 
                   <div className="flex items-center gap-2">
-                    <div className="px-3 py-1 bg-indigo-500/20 text-indigo-300 rounded-full text-xs sm:text-sm border border-indigo-400/30">
-                      <Music className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
+                    <div className="px-2 py-1 bg-indigo-500/20 text-indigo-300 rounded-md text-xs border border-indigo-400/30">
+                      <Music className="w-3 h-3 inline mr-1" />
                       {detailedSong.genre}
                     </div>
                   </div>
 
                   {isLoggedIn && (
-                    <div className="bg-slate-800/50 rounded-xl p-3 sm:p-4 space-y-2 sm:space-y-3">
-                      <h3 className="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-                        <Trophy className="w-4 h-4 text-yellow-400" />
+                    <div className="bg-slate-800/50 rounded-lg p-3 space-y-2">
+                      <h3 className="text-xs font-bold text-white flex items-center gap-2">
+                        <Trophy className="w-3 h-3 text-yellow-400" />
                         Seus Resultados
                       </h3>
                       <div className="grid grid-cols-3 gap-2">
-                        <div className="text-center p-2 bg-slate-700/40 rounded-lg">
+                        <div className="text-center p-2 bg-slate-700/40 rounded-md">
                           <div className="text-sm font-bold text-indigo-300">
                             {(getRandomScore() / 1000).toFixed(0)}k
                           </div>
                           <div className="text-xs text-slate-400">Score</div>
                         </div>
-                        <div className="text-center p-2 bg-slate-700/40 rounded-lg">
+                        <div className="text-center p-2 bg-slate-700/40 rounded-md">
                           <div className="text-sm font-bold text-green-300">
                             {getRandomAccuracy()}%
                           </div>
                           <div className="text-xs text-slate-400">Precisão</div>
                         </div>
-                        <div className="text-center p-2 bg-slate-700/40 rounded-lg">
+                        <div className="text-center p-2 bg-slate-700/40 rounded-md">
                           <div className="text-sm font-bold text-yellow-300">
                             {getRandomRank()}
                           </div>
@@ -475,14 +475,14 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                     }}
                     disabled={!isLoggedIn && !DEBUG_MODE}
                     size="lg"
-                    className="w-full h-11 sm:h-12 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-400 hover:via-purple-400 hover:to-pink-400 transition-all duration-300 text-base sm:text-lg font-bold rounded-xl"
+                    className="w-full h-10 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-400 hover:via-purple-400 hover:to-pink-400 transition-all duration-300 text-sm font-bold rounded-lg"
                   >
-                    <Play className="mr-2 h-5 w-5 fill-white" />
+                    <Play className="mr-2 h-4 w-4 fill-white" />
                     JOGAR
                   </Button>
 
                   {!isLoggedIn && DEBUG_MODE && (
-                    <p className="text-center text-red-300 text-xs sm:text-sm bg-red-500/10 border border-red-500/20 rounded-lg p-2 sm:p-3">
+                    <p className="text-center text-red-300 text-xs bg-red-500/10 border border-red-500/20 rounded-md p-2">
                       Faça login para jogar esta música
                     </p>
                   )}
