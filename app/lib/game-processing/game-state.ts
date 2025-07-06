@@ -1,0 +1,434 @@
+import seedrandom from "seedrandom";
+import { ClickablePoint, ClickResult, OnsetData } from "@/lib/shared/types";
+import { groupColor } from "./colors";
+import { GlobalPositionManager } from "./position-manager";
+import { createGroups } from "./create-groups";
+import { generatePositions } from "./positions";
+
+const AUDIO_SYNC_OFFSET_MS = 0;
+
+export class GameState {
+  private points: ClickablePoint[] = [];
+  private groups: ClickablePoint[][] = [];
+  private currentGroupIndex = 0;
+  private score = 0;
+  private combo = 0;
+  private totalHits = 0;
+  private totalAttempts = 0;
+  private isPaused = false;
+  private hitStats = {
+    perfect: 0,
+    good: 0,
+    ok: 0,
+    early: 0,
+    miss: 0,
+  };
+  private rng: () => number;
+  private isMobile: boolean;
+  private musicIntensity: number = 0.5;
+  private lastGroupTime: number = 0;
+  public readonly PERFECT_WINDOW: number;
+  public readonly GOOD_WINDOW: number;
+  public readonly OK_WINDOW: number;
+  public readonly APPEAR_WINDOW: number;
+  private patternLayouts: Map<string, { x: number; y: number }[]> = new Map();
+
+  public onScoreUpdate?: (
+    score: number,
+    combo: number,
+    accuracy: number
+  ) => void;
+
+  constructor(data: OnsetData[] | ClickablePoint[], isMobile = false) {
+    this.rng = seedrandom("rhythm-game-seed");
+    this.isMobile = isMobile;
+
+    if (isMobile) {
+      this.PERFECT_WINDOW = 150;
+      this.GOOD_WINDOW = 300;
+      this.OK_WINDOW = 600;
+      this.APPEAR_WINDOW = 1200;
+    } else {
+      this.PERFECT_WINDOW = 400;
+      this.GOOD_WINDOW = 700;
+      this.OK_WINDOW = 900;
+      this.APPEAR_WINDOW = 1200;
+    }
+
+    if (data.length > 0 && "x" in data[0] && "y" in data[0]) {
+      this.points = data as ClickablePoint[];
+
+      const groupsMap: Map<string, ClickablePoint[]> = new Map();
+      for (const point of this.points) {
+        if (!point.groupId) continue;
+        if (!groupsMap.has(point.groupId)) {
+          groupsMap.set(point.groupId, []);
+        }
+        groupsMap.get(point.groupId)!.push(point);
+      }
+
+      this.groups = Array.from(groupsMap.values()).map((group) =>
+        group.sort((a, b) => a.number - b.number)
+      );
+
+      this.groups.sort((groupA, groupB) => {
+        const timeA = groupA[0]?.time ?? Infinity;
+        const timeB = groupB[0]?.time ?? Infinity;
+        return timeA - timeB;
+      });
+
+      this.points.sort((a, b) => a.time - b.time);
+    } else {
+      this.generatePoints(data as OnsetData[]);
+    }
+  }
+
+  private generatePoints(onsetData: OnsetData[]) {
+    this.patternLayouts.clear();
+    this.rng = seedrandom("rhythm-game-position-seed");
+
+    const margin = this.isMobile ? 0.12 : 0.1;
+    const soundGroups = createGroups(onsetData, this.isMobile);
+    const globalPositionManager = new GlobalPositionManager(
+      margin,
+      this.isMobile,
+      this.rng
+    );
+
+    let globalIndex = 0;
+    this.groups = [];
+
+    soundGroups.forEach((groupOnsets, groupIndex) => {
+      this.rng = seedrandom(`rhythm-game-seed-group-${groupIndex}`);
+
+      const groupPositions = generatePositions(
+        groupOnsets,
+        margin,
+        globalPositionManager,
+        this.isMobile,
+        this.rng
+      );
+      const groupCurrentColor = groupColor(groupIndex);
+
+      const groupPoints = groupOnsets.map((onset, localIndex) => {
+        const position = groupPositions[localIndex];
+        const isStream = onset.noteStyle === "stream";
+
+        return {
+          id: `point-${globalIndex++}`,
+          time: onset.time * 1000 - AUDIO_SYNC_OFFSET_MS,
+          x: position.x,
+          y: position.y,
+          isActive: false,
+          wasClicked: false,
+          number: localIndex + 1,
+          groupNumber: groupIndex + 1,
+          groupId: `group-${groupIndex}`,
+          type: "circle" as const,
+          noteType: onset.type,
+          noteStyle: onset.noteStyle || "single",
+          requiredHits: isStream ? onset.subOnsets?.length : undefined,
+          hits: isStream ? 0 : undefined,
+          color: groupCurrentColor,
+          intensity: Math.min(1, onset.strength * 2),
+          spawnTime: performance.now(),
+          isGroupComplete: false,
+          isClickable: false,
+          isNextInSequence: false,
+        };
+      });
+
+      groupPoints.sort((a, b) => a.time - b.time);
+      this.groups.push(groupPoints);
+      this.points.push(...groupPoints);
+    });
+
+    this.points.sort((a, b) => a.time - b.time);
+  }
+
+  update(currentTime: number) {
+    if (this.isPaused) return;
+
+    const nextInSequence = this.getNextInSequence();
+    this.points.forEach((point) => {
+      const timeDiff = point.time - currentTime;
+      const isPotentiallyActive =
+        timeDiff <= this.APPEAR_WINDOW && timeDiff >= -this.OK_WINDOW;
+      point.isClickable = isPotentiallyActive && !point.wasClicked;
+      point.isNextInSequence = point === nextInSequence && point.isClickable;
+    });
+
+    this.groups.forEach((group) => {
+      const allClicked = group.every((point) => point.wasClicked);
+      if (allClicked) {
+        group.forEach((point) => {
+          point.isGroupComplete = true;
+        });
+      }
+    });
+
+    this.points.forEach((point) => {
+      if (!point.wasClicked && currentTime > point.time + this.OK_WINDOW) {
+        point.wasClicked = true;
+        this.combo = 0;
+        this.totalAttempts++;
+        this.hitStats.miss++;
+        this.updateScore();
+      }
+    });
+  }
+
+  private getNextInSequence(): ClickablePoint | null {
+    return this.points.find((point) => !point.wasClicked) || null;
+  }
+
+  handleClick(
+    x: number,
+    y: number,
+    currentTime: number,
+    canvasWidth: number,
+    canvasHeight: number
+  ): ClickResult | null {
+    if (this.isPaused) return null;
+
+    const normX = x / canvasWidth;
+    const normY = y / canvasHeight;
+
+    const clickablePoints = this.points.filter((p) => p.isClickable);
+
+    let closestPoint: ClickablePoint | null = null;
+    let closestDistance = Number.POSITIVE_INFINITY;
+
+    for (const point of clickablePoints) {
+      const distance = Math.sqrt(
+        (normX - point.x) ** 2 + (normY - point.y) ** 2
+      );
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestPoint = point;
+      }
+    }
+
+    const baseRadius =
+      (this.isMobile ? 60 : 70) / Math.min(canvasWidth, canvasHeight);
+    const hitRadius = baseRadius * 1.2;
+
+    if (!closestPoint || closestDistance > hitRadius) {
+      this.combo = 0;
+      this.totalAttempts++;
+      this.hitStats.miss++;
+      this.updateScore();
+      return {
+        accuracy: "miss",
+        points: 0,
+        combo: false,
+        noteType: "miss",
+        position: { x, y },
+      };
+    }
+
+    if (closestPoint.wasClicked) {
+      return null;
+    }
+
+    if (closestPoint.noteStyle === "stream") {
+      closestPoint.hits = (closestPoint.hits ?? 0) + 1;
+
+      if (closestPoint.hits >= (closestPoint.requiredHits ?? 0)) {
+        closestPoint.wasClicked = true;
+        closestPoint.isClickable = false;
+      }
+
+      return {
+        accuracy: "perfect",
+        points: 100,
+        combo: true,
+        noteType: "stream_hit",
+        position: {
+          x: closestPoint.x * canvasWidth,
+          y: closestPoint.y * canvasHeight,
+        },
+      };
+    }
+
+    const timeDiff = closestPoint.time - currentTime;
+    const nextInSequence = this.getNextInSequence();
+    const isOutOfSequence = closestPoint !== nextInSequence;
+
+    if (isOutOfSequence) {
+      this.hitStats.early++;
+    }
+
+    closestPoint.wasClicked = true;
+    closestPoint.clickTime = currentTime;
+    closestPoint.isClickable = false;
+
+    const group = this.groups.find((g) =>
+      g.some((p) => p.id === closestPoint.id)
+    );
+    const isGroupComplete = group ? group.every((p) => p.wasClicked) : false;
+
+    let accuracy: "perfect" | "good" | "ok" | "early" | "miss";
+    let basePoints: number;
+
+    const absTimeDiff = Math.abs(timeDiff);
+
+    if (absTimeDiff <= this.PERFECT_WINDOW) {
+      accuracy = "perfect";
+      basePoints = 1000;
+    } else if (absTimeDiff <= this.GOOD_WINDOW) {
+      accuracy = "good";
+      basePoints = 600;
+    } else if (absTimeDiff <= this.OK_WINDOW) {
+      accuracy = "ok";
+      basePoints = 300;
+    } else {
+      accuracy = "early";
+      basePoints = 150;
+    }
+
+    if (isOutOfSequence) {
+      basePoints = Math.floor(basePoints * 0.4);
+      accuracy = "early";
+      this.combo = Math.floor(this.combo * 0.7);
+    }
+
+    const typeMultiplier: Record<"bass" | "mid" | "treble" | "full", number> = {
+      bass: 1.0,
+      mid: 1.1,
+      treble: 1.2,
+      full: 1.3,
+    };
+
+    let finalPoints = Math.floor(
+      basePoints * typeMultiplier[closestPoint.noteType]
+    );
+
+    if (
+      accuracy === "perfect" ||
+      accuracy === "good" ||
+      accuracy === "ok" ||
+      accuracy === "early"
+    ) {
+      if (!isOutOfSequence) {
+        this.combo++;
+      }
+      this.totalHits++;
+
+      const comboMultiplier = 1 + Math.floor(this.combo / 3) * 0.2;
+      finalPoints = Math.floor(finalPoints * comboMultiplier);
+
+      if (isGroupComplete) {
+        finalPoints = Math.floor(finalPoints * 1.5);
+      }
+    } else {
+      this.combo = 0;
+    }
+
+    if (accuracy !== "early") {
+      this.hitStats[accuracy]++;
+    }
+
+    this.score += finalPoints;
+    this.totalAttempts++;
+    this.updateScore();
+
+    return {
+      accuracy,
+      points: finalPoints,
+      combo: this.combo > 0,
+      noteType: `${closestPoint.noteType} G${closestPoint.groupNumber}`,
+      position: {
+        x: closestPoint.x * canvasWidth,
+        y: closestPoint.y * canvasHeight,
+      },
+      isGroupComplete,
+      wasOutOfSequence: isOutOfSequence,
+      skippedNotes: 0,
+    };
+  }
+
+  private updateScore() {
+    const accuracy =
+      this.totalAttempts > 0
+        ? (this.totalHits / this.totalAttempts) * 100
+        : 100;
+    this.onScoreUpdate?.(this.score, this.combo, accuracy);
+  }
+
+  getActivePoints(currentTime: number): ClickablePoint[] {
+    const missFadeDuration = 1000;
+
+    return this.points.filter((point) => {
+      const timeDiff = point.time - currentTime;
+      return (
+        timeDiff <= this.APPEAR_WINDOW &&
+        timeDiff >= -(this.OK_WINDOW + missFadeDuration)
+      );
+    });
+  }
+
+  getNextPoint(): ClickablePoint | null {
+    return this.points.find((point) => !point.wasClicked) || null;
+  }
+
+  pause() {
+    this.isPaused = true;
+  }
+
+  resume() {
+    this.isPaused = false;
+  }
+
+  reset() {
+    this.score = 0;
+    this.combo = 0;
+    this.totalHits = 0;
+    this.totalAttempts = 0;
+    this.isPaused = false;
+    this.currentGroupIndex = 0;
+    this.hitStats = {
+      perfect: 0,
+      good: 0,
+      ok: 0,
+      early: 0,
+      miss: 0,
+    };
+
+    this.points.forEach((point) => {
+      point.wasClicked = false;
+      point.isGroupComplete = false;
+      point.clickTime = undefined;
+      point.isClickable = false;
+      point.isNextInSequence = false;
+    });
+
+    this.updateScore();
+  }
+
+  getScore() {
+    return this.score;
+  }
+
+  getCombo() {
+    return this.combo;
+  }
+
+  getAccuracy() {
+    return this.totalAttempts > 0
+      ? (this.totalHits / this.totalAttempts) * 100
+      : 100;
+  }
+
+  getHitStats() {
+    return this.hitStats;
+  }
+
+  getTotalNotes() {
+    return this.points.length;
+  }
+
+  public getPoints(): ClickablePoint[] {
+    return this.points;
+  }
+}

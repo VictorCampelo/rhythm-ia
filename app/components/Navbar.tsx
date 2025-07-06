@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X, Play, BarChart3, Zap, Users, User } from "lucide-react";
+import { Menu, X, Play, BarChart3, Zap, Users, User, Music } from "lucide-react";
 import { LoginButton } from "./auth/LoginButton";
 
 export default function Navbar() {
@@ -48,6 +48,17 @@ export default function Navbar() {
                 />
                 <span className="font-semibold">Rankings</span>
                 <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-yellow-400 to-red-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
+              </Link>
+              <Link
+                href="/studio"
+                className="group flex items-center gap-2 text-gray-300 hover:text-white transition-all duration-300 relative px-3 py-2 rounded-lg hover:bg-white/5"
+              >
+                <Music
+                  className="w-4 h-4 group-hover:scale-110 transition-transform duration-300"
+                  suppressHydrationWarning
+                />
+                <span className="font-semibold">Studio</span>
+                <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-teal-400 to-blue-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
               </Link>
               <Link
                 href="/community"
@@ -126,6 +137,17 @@ export default function Navbar() {
                   <BarChart3 className="w-4 h-4" suppressHydrationWarning />
                 </div>
                 <span className="font-semibold">Rankings</span>
+              </Link>
+
+              <Link
+                href="/studio"
+                onClick={() => setIsOpen(false)}
+                className="group flex items-center gap-3 text-gray-300 hover:text-white transition-all duration-300 px-3 py-3 rounded-lg hover:bg-gradient-to-r hover:from-teal-600/20 hover:to-blue-600/20"
+              >
+                <div className="w-8 h-8 bg-gradient-to-br from-teal-500/20 to-blue-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                  <Music className="w-4 h-4" suppressHydrationWarning />
+                </div>
+                <span className="font-semibold">Studio</span>
               </Link>
 
               <Link
