@@ -1,4 +1,4 @@
-import { OnsetData } from "@/lib/shared/types";
+import { GenerationSettings, OnsetData } from "@/lib/shared/types";
 
 const MIN_MOBILE_GROUP_SIZE = 3;
 const MAX_MOBILE_GROUP_SIZE = 6;
@@ -26,9 +26,12 @@ const DIFFICULTY_REDUCTION_FACTOR = 1;
 const MOBILE_COMPLEXITY_REDUCTION = 0.6;
 const CONTINUITY_TIME_THRESHOLD = 300;
 
-const getMinMax = (isMobile: boolean) => ({
-  min: isMobile ? MIN_MOBILE_GROUP_SIZE : MIN_DESKTOP_GROUP_SIZE,
-  max: isMobile ? MAX_MOBILE_GROUP_SIZE : MAX_DESKTOP_GROUP_SIZE,
+const getMinMax = (
+  isMobile: boolean,
+  settings: GenerationSettings
+) => ({
+  min: settings.minGroupSize,
+  max: settings.maxGroupSize,
 });
 
 function calculateDistance(a: OnsetData, b: OnsetData): number {
@@ -85,8 +88,8 @@ function mergeCloseNotes(onsets: OnsetData[]): OnsetData[] {
   return merged;
 }
 
-function calculateAdaptiveGap(onsets: OnsetData[]): number {
-  if (onsets.length < 2) return MAX_TIME_GAP_MS;
+function calculateAdaptiveGap(onsets: OnsetData[], settings: GenerationSettings): number {
+  if (onsets.length < 2) return settings.maxTimeGapMs;
   
   const totalMusicDuration = onsets.length > 0 ? 
     (onsets[onsets.length - 1].time - onsets[0].time) * 1000 : 180000;
@@ -106,7 +109,7 @@ function calculateAdaptiveGap(onsets: OnsetData[]): number {
   const baseGap = (median * 0.5 + q25 * 0.3 + q75 * 0.2) * ADAPTIVE_GAP_MULTIPLIER;
   const scaledGap = baseGap * durationScale;
   
-  const maxGapForDuration = Math.min(MAX_TIME_GAP_MS, totalMusicDuration * 0.02);
+  const maxGapForDuration = Math.min(settings.maxTimeGapMs, totalMusicDuration * 0.02);
   const adaptiveGap = Math.min(maxGapForDuration, scaledGap);
   
   return Math.max(MIN_REACTION_TIME_MS, adaptiveGap);
@@ -258,78 +261,39 @@ function hasComplexTiming(group: OnsetData[]): boolean {
 function balanceGroups(
   groups: OnsetData[][],
   minSize: number,
-  maxSize: number
+  maxSize: number,
+  settings: GenerationSettings
 ): OnsetData[][] {
+  if (groups.length === 0) return [];
   const balanced: OnsetData[][] = [];
-  let i = 0;
 
-  while (i < groups.length) {
-    let currentGroup = groups[i];
+  let currentGroup = [...groups[0]];
 
-    if (currentGroup.length < minSize) {
-      let mergedGroup = [...currentGroup];
-      let j = i + 1;
-      
-      while (j < groups.length && mergedGroup.length < minSize) {
-        const nextGroup = groups[j];
-        
-        if (mergedGroup.length + nextGroup.length <= maxSize) {
-          const timeDiff = nextGroup.length > 0 && mergedGroup.length > 0 ? 
-            (nextGroup[0].time - mergedGroup[mergedGroup.length - 1].time) * 1000 : 0;
-          
-          if (timeDiff < MAX_TIME_GAP_MS * 2) {
-            mergedGroup.push(...nextGroup);
-            j++;
-          } else {
-            break;
-          }
-        } else {
-          break;
-        }
-      }
-      
-      if (mergedGroup.length >= minSize) {
-        balanced.push(mergedGroup);
-        i = j;
-      } else {
-        if (i + 1 < groups.length) {
-          const nextGroup = groups[i + 1];
-          if (currentGroup.length + nextGroup.length <= maxSize) {
-            balanced.push([...currentGroup, ...nextGroup]);
-            i += 2;
-          } else {
-            balanced.push(currentGroup);
-            i++;
-          }
-        } else {
-          if (balanced.length > 0) {
-            const lastGroup = balanced[balanced.length - 1];
-            if (lastGroup.length + currentGroup.length <= maxSize) {
-              lastGroup.push(...currentGroup);
-            } else {
-              balanced.push(currentGroup);
-            }
-          } else {
-            balanced.push(currentGroup);
-          }
-          i++;
-        }
-      }
+  for (let i = 1; i < groups.length; i++) {
+    const nextGroup = groups[i];
+    const timeDiff = (nextGroup[0].time - currentGroup[currentGroup.length - 1].time) * 1000;
+
+    if (currentGroup.length < minSize || (timeDiff < settings.maxTimeGapMs && currentGroup.length + nextGroup.length <= maxSize)) {
+      currentGroup.push(...nextGroup);
     } else {
-      while (currentGroup.length > maxSize) {
-        const optimalSize = Math.min(maxSize, FLOW_GROUP_MAX_SIZE);
-        const chunk = currentGroup.slice(0, optimalSize);
-        balanced.push(chunk);
-        currentGroup = currentGroup.slice(optimalSize);
-      }
-      if (currentGroup.length > 0) {
-        balanced.push(currentGroup);
-      }
-      i++;
+      balanced.push(currentGroup);
+      currentGroup = [...nextGroup];
     }
   }
-  
-  return balanced.filter((g) => g.length >= minSize);
+  balanced.push(currentGroup);
+
+  const finalGroups: OnsetData[][] = [];
+  balanced.forEach(group => {
+    while (group.length > maxSize) {
+      finalGroups.push(group.slice(0, maxSize));
+      group = group.slice(maxSize);
+    }
+    if (group.length > 0) {
+      finalGroups.push(group);
+    }
+  });
+
+  return finalGroups.filter(g => g.length >= minSize);
 }
 
 function calculateFlowScore(group1: OnsetData[], group2: OnsetData[]): number {
@@ -447,27 +411,26 @@ function ensureContinuityWithDuration(groups: OnsetData[][], totalMusicDuration:
 
 export const createGroups = (
   onsets: OnsetData[],
-  isMobile: boolean
+  isMobile: boolean,
+  settings: GenerationSettings
 ): OnsetData[][] => {
-  if (onsets.length === 0) return [];
-  
-  const { min: MIN_GROUP_SIZE, max: MAX_GROUP_SIZE } = getMinMax(isMobile);
-  const sortedOnsets = [...onsets].sort((a, b) => a.time - b.time);
-  
-  if (sortedOnsets.length < MIN_GROUP_SIZE) {
-    return [sortedOnsets];
+  const { min, max } = getMinMax(isMobile, settings);
+
+  if (onsets.length < min) {
+    return onsets.length > 0 ? [onsets] : [];
   }
 
-  const totalMusicDuration = sortedOnsets.length > 0 ? 
-    (sortedOnsets[sortedOnsets.length - 1].time - sortedOnsets[0].time) * 1000 : 180000;
+  const totalMusicDuration = onsets.length > 0 ? 
+    (onsets[onsets.length - 1].time - onsets[0].time) * 1000 : 180000;
 
-  const processedOnsets = detectStreams(sortedOnsets);
-  const adaptiveGap = calculateAdaptiveGap(processedOnsets);
+  const mergedOnsets = mergeCloseNotes(onsets);
+  const streamProcessedOnsets = detectStreams(mergedOnsets);
 
-  const initialGroups: OnsetData[][] = [];
+  const adaptiveGap = calculateAdaptiveGap(streamProcessedOnsets, settings);
+  const groups: OnsetData[][] = [];
   let currentGroup: OnsetData[] = [];
-  
-  for (const onset of processedOnsets) {
+
+  streamProcessedOnsets.forEach((onset, index) => {
     if (currentGroup.length === 0) {
       currentGroup.push(onset);
     } else {
@@ -484,30 +447,30 @@ export const createGroups = (
       if (
         timeDiff <= effectiveGap &&
         normalizedTimeDiff <= maxNormalizedGap &&
-        currentGroup.length < MAX_GROUP_SIZE &&
+        currentGroup.length < max &&
         onset.noteStyle !== "stream" &&
         !wouldCreateComplexPattern(currentGroup, onset)
       ) {
         currentGroup.push(onset);
       } else {
         if (currentGroup.length > 0) {
-          initialGroups.push(currentGroup);
+          groups.push(currentGroup);
         }
         currentGroup = [onset];
       }
     }
-  }
+  });
   
   if (currentGroup.length > 0) {
-    initialGroups.push(currentGroup);
+    groups.push(currentGroup);
   }
 
-  const flowOptimized = optimizeForFlowWithDuration(initialGroups, MAX_GROUP_SIZE, totalMusicDuration);
-  const balancedGroups = balanceGroups(flowOptimized, MIN_GROUP_SIZE, MAX_GROUP_SIZE);
+  const flowOptimized = optimizeForFlowWithDuration(groups, max, totalMusicDuration);
+  const balancedGroups = balanceGroups(flowOptimized, min, max, settings);
   const scaledGroups = applyDifficultyScaling(balancedGroups, isMobile);
   const continuousGroups = ensureContinuityWithDuration(scaledGroups, totalMusicDuration);
 
-  return continuousGroups.filter(group => group.length >= MIN_GROUP_SIZE);
+  return continuousGroups;
 };
 
 function wouldCreateComplexPattern(currentGroup: OnsetData[], newOnset: OnsetData): boolean {

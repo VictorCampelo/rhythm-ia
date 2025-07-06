@@ -1,4 +1,4 @@
-import { OnsetData } from "@/lib/shared/types";
+import { GenerationSettings, OnsetData } from "@/lib/shared/types";
 import { GlobalPositionManager } from "./position-manager";
 
 const MOBILE_MIN_DIST = 0.25;
@@ -16,8 +16,8 @@ const OPTIMIZE_ITERS = 15;
 const OPTIMIZE_STEP = 0.01;
 const TIME_SCALE = 1000;
 const SEGMENT_INTERSECT_LOOKBACK = 10;
-const ANGLE_COSINE_MIN = Math.cos(ANGLE_MIN_DEGREES * DEG2RAD);
-const GROUP_ANGLE_COSINE_THRESHOLD = -0.4;
+let ANGLE_COSINE_MIN = Math.cos(ANGLE_MIN_DEGREES * DEG2RAD);
+let GROUP_ANGLE_COSINE_THRESHOLD = -0.4;
 const GROUP_INTERSECTION_CHECK = true;
 const TIME_DISTANCE_SCALE = 0.00015;
 const MAX_STRENGTH_HISTORY = 10;
@@ -501,108 +501,68 @@ export const generatePositions = (
   margin: number,
   global: GlobalPositionManager,
   isMobile: boolean,
-  rng: () => number
+  rng: () => number,
+  settings: GenerationSettings
 ) => {
-  const minDist = isMobile ? MOBILE_MIN_DIST : DESKTOP_MIN_DIST;
-  const radius = isMobile ? MOBILE_RADIUS : DESKTOP_RADIUS;
+  ANGLE_COSINE_MIN = Math.cos(settings.angleMinDegrees * DEG2RAD);
+  GROUP_ANGLE_COSINE_THRESHOLD = settings.groupAngleCosineThreshold;
 
-  // Calculate adaptive distances based on group timing characteristics
-  const groupTimeSpan = group.length > 1 ? 
-    (group[group.length - 1].time - group[0].time) * TIME_SCALE : 0;
-  
-  // Estimate music duration and calculate normalized group span
-  const estimatedMusicDuration = Math.max(180000, groupTimeSpan * 15); // More conservative estimate
-  const normalizedGroupSpan = groupTimeSpan / estimatedMusicDuration;
-  
-  // Adaptive minimum distance based on group timing density
-  const timingDensity = group.length > 1 ? group.length / (groupTimeSpan / 1000) : 1;
-  const densityScale = Math.min(1.4, Math.max(0.7, 1 / Math.sqrt(timingDensity)));
-  const adaptiveMinDist = minDist * densityScale;
-  
-  // Adaptive radius based on normalized group span
-  const spanScale = Math.min(1.3, Math.max(0.8, 1 + normalizedGroupSpan * 10));
-  const adaptiveRadius = radius * spanScale;
+  const numOnsets = group.length;
+  if (numOnsets === 0) return [];
 
-  // Find initial anchor point
-  const centerTime = group[0].time * TIME_SCALE;
-  const center = global.find(centerTime, adaptiveMinDist);
+  const center = global.find(group[0].time, settings.minDist, MAX_TRIES);
+  const patternType = getPatternType(rng, numOnsets, isMobile);
 
-  // Generate geometric pattern positions with adaptive parameters
-  let geometricPositions = generateGeometricPositions(group, center, adaptiveRadius, rng);
+  const patternPositions = generatePattern(
+    patternType,
+    numOnsets,
+    center,
+    settings.radius,
+    rng
+  );
 
-  // Adjust distances based on time differences with improved normalization
-  geometricPositions = adjustPositionsByTime(geometricPositions, group);
+  let finalPositions: Point[] = [];
+  for (let i = 0; i < numOnsets; i++) {
+    const pos = patternPositions[i];
+    const time = group[i].time;
 
-  // Sort positions into a clear path to ensure logical numbering
-  geometricPositions = sortPositionsForPath(geometricPositions, rng);
+    let bestPos = pos;
+    let maxDist = -1;
 
-  // Validate and optimize positions
-  const positions: Point[] = [];
+    for (let j = 0; j < 5; j++) {
+      const randomAngle = rng() * PI2;
+      const randomRadius = rng() * (settings.radius * 0.2);
+      const testPos = {
+        x: pos.x + Math.cos(randomAngle) * randomRadius,
+        y: pos.y + Math.sin(randomAngle) * randomRadius,
+      };
 
-  for (let i = 0; i < group.length; i++) {
-    const time = group[i].time * TIME_SCALE;
-    let pos = geometricPositions[i];
-    let valid = false;
-    let tries = 0;
-    const spread = 1.0 + group[i].strength * 0.2;
+      if (global.valid(testPos.x, testPos.y, time, settings.minDist)) {
+        let minDistToOthers = Infinity;
+        finalPositions.forEach((p) => {
+          const d = Math.hypot(p.x - testPos.x, p.y - testPos.y);
+          if (d < minDistToOthers) minDistToOthers = d;
+        });
 
-    // Enhanced position validation with adaptive parameters
-    while (!valid && tries < MAX_TRIES) {
-      tries++;
-      if (!pos || !isFinite(pos.x) || !isFinite(pos.y)) {
-        if (i === 0) {
-          pos = global.find(time, adaptiveMinDist);
-        } else {
-          pos = nextPosition(positions, adaptiveRadius, rng);
+        if (minDistToOthers > maxDist) {
+          maxDist = minDistToOthers;
+          bestPos = testPos;
         }
-      }
-
-      pos = optimize(pos, positions, adaptiveMinDist, spread);
-      valid = global.valid(pos.x, pos.y, time, adaptiveMinDist);
-
-      if (valid && i > 0) {
-        if (i >= 2 && !isAnglePlayable(positions[i - 2], positions[i - 1], pos))
-          valid = false;
-        if (valid && i >= 1 && !groupAngleOk(positions, pos)) valid = false;
-        if (valid && GROUP_INTERSECTION_CHECK) {
-          for (
-            let j = Math.max(0, i - SEGMENT_INTERSECT_LOOKBACK - 1);
-            j < i - 1;
-            j++
-          ) {
-            if (
-              segmentsIntersect(
-                positions[j],
-                positions[j + 1],
-                positions[i - 1],
-                pos
-              )
-            ) {
-              valid = false;
-              break;
-            }
-          }
-        }
-      }
-
-      if (!valid) {
-        // Slightly modify position with adaptive scaling
-        const positionJitter = adaptiveMinDist * 0.3;
-        pos = {
-          x: pos.x + (rng() - 0.5) * positionJitter,
-          y: pos.y + (rng() - 0.5) * positionJitter
-        };
       }
     }
-
-    let finalPos = pos;
-    if (!finalPos || !valid) finalPos = global.find(time, adaptiveMinDist);
-    if (!finalPos || !isFinite(finalPos.x) || !isFinite(finalPos.y))
-      finalPos = { x: 0.5, y: 0.5 };
-
-    positions.push(finalPos);
-    global.register(finalPos.x, finalPos.y, time);
+    finalPositions.push(bestPos);
   }
 
-  return positions;
+  const sortedForPath = sortPositionsForPath(finalPositions, rng);
+
+  const clampedPositions = sortedForPath.map(pos => ({
+    x: Math.max(margin, Math.min(1 - margin, pos.x)),
+    y: Math.max(margin, Math.min(1 - margin, pos.y)),
+  }));
+
+  clampedPositions.forEach((pos, i) => {
+    global.register(pos.x, pos.y, group[i].time);
+  });
+
+  return clampedPositions;
 };

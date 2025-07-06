@@ -1,3 +1,5 @@
+import { GenerationSettings } from "@/lib/shared/types";
+
 /**
  * Enhanced Global Position Manager for rhythm game notes.
  * Creates smooth, playable patterns with better flow and reduced erratic movement.
@@ -9,8 +11,8 @@ export class GlobalPositionManager {
   private readonly TIME_WINDOW = 3500;
   private readonly DEFAULT_POSITION = { x: 0.5, y: 0.5 };
   private readonly DISTANCE_DECAY = 1.5;
-  private readonly MIN_SPACING = 0.10;
-  private readonly GROUP_SPACING = 0.35;
+  private readonly MIN_SPACING: number;
+  private readonly GROUP_SPACING: number;
   private readonly MAX_POSITIONS_CACHE = 60;
   private readonly MARGIN_MULTIPLIER = 1.0;
   private readonly DEFAULT_MAX_TRIES = 100;
@@ -28,8 +30,8 @@ export class GlobalPositionManager {
   private lastGroupShape: string | null = null;
 
   private currentFlow: { x: number; y: number } = { x: 0, y: 0 };
-  private flowStrength = 0.25;
-  private flowDamping = 0.88;
+  private flowStrength: number;
+  private flowDamping: number;
   private flowChangeRate = 0.12;
   private flowMomentum = 0.95;
   
@@ -51,8 +53,13 @@ export class GlobalPositionManager {
   constructor(
     private margin: number,
     private isMobile: boolean,
-    private rng: () => number
+    private rng: () => number,
+    settings: GenerationSettings
   ) {
+    this.MIN_SPACING = settings.minSpacing;
+    this.GROUP_SPACING = settings.groupSpacing;
+    this.flowStrength = settings.flowStrength;
+    this.flowDamping = settings.flowDamping;
     this.anchorPoint = { ...this.DEFAULT_POSITION };
     this.lastPosition = { ...this.DEFAULT_POSITION };
     this.spiralCenter = { x: 0.5, y: 0.5 };

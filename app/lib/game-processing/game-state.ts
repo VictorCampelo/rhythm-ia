@@ -1,11 +1,30 @@
 import seedrandom from "seedrandom";
-import { ClickablePoint, ClickResult, OnsetData } from "@/lib/shared/types";
+import {
+  ClickablePoint,
+  ClickResult,
+  OnsetData,
+  GenerationSettings,
+} from "@/lib/shared/types";
 import { groupColor } from "./colors";
 import { GlobalPositionManager } from "./position-manager";
 import { createGroups } from "./create-groups";
 import { generatePositions } from "./positions";
 
 const AUDIO_SYNC_OFFSET_MS = 0;
+
+export const defaultSettings: GenerationSettings = {
+  minGroupSize: 3,
+  maxGroupSize: 8,
+  maxTimeGapMs: 500,
+  minSpacing: 0.1,
+  groupSpacing: 0.35,
+  minDist: 0.22,
+  radius: 0.35,
+  angleMinDegrees: 40,
+  flowStrength: 0.25,
+  flowDamping: 0.88,
+  groupAngleCosineThreshold: -0.4,
+};
 
 export class GameState {
   private points: ClickablePoint[] = [];
@@ -32,6 +51,7 @@ export class GameState {
   public readonly OK_WINDOW: number;
   public readonly APPEAR_WINDOW: number;
   private patternLayouts: Map<string, { x: number; y: number }[]> = new Map();
+  private settings: GenerationSettings;
 
   public onScoreUpdate?: (
     score: number,
@@ -39,9 +59,14 @@ export class GameState {
     accuracy: number
   ) => void;
 
-  constructor(data: OnsetData[] | ClickablePoint[], isMobile = false) {
+  constructor(
+    data: OnsetData[] | ClickablePoint[],
+    isMobile = false,
+    settings: GenerationSettings = defaultSettings
+  ) {
     this.rng = seedrandom("rhythm-game-seed");
     this.isMobile = isMobile;
+    this.settings = settings;
 
     if (isMobile) {
       this.PERFECT_WINDOW = 150;
@@ -88,11 +113,12 @@ export class GameState {
     this.rng = seedrandom("rhythm-game-position-seed");
 
     const margin = this.isMobile ? 0.12 : 0.1;
-    const soundGroups = createGroups(onsetData, this.isMobile);
+    const soundGroups = createGroups(onsetData, this.isMobile, this.settings);
     const globalPositionManager = new GlobalPositionManager(
       margin,
       this.isMobile,
-      this.rng
+      this.rng,
+      this.settings
     );
 
     let globalIndex = 0;
@@ -106,7 +132,8 @@ export class GameState {
         margin,
         globalPositionManager,
         this.isMobile,
-        this.rng
+        this.rng,
+        this.settings
       );
       const groupCurrentColor = groupColor(groupIndex);
 
@@ -430,5 +457,9 @@ export class GameState {
 
   public getPoints(): ClickablePoint[] {
     return this.points;
+  }
+
+  public getGroups(): ClickablePoint[][] {
+    return this.groups;
   }
 }

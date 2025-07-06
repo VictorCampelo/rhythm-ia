@@ -47,3 +47,30 @@ export interface ClickResult {
   wasOutOfSequence?: boolean;
   skippedNotes?: number;
 }
+
+export interface GenerationSettings {
+  // create-groups.ts
+  minGroupSize: number;
+  maxGroupSize: number;
+  maxTimeGapMs: number;
+
+  // position-manager.ts
+  minSpacing: number;
+  groupSpacing: number;
+  
+  // positions.ts
+  minDist: number;
+  radius: number;
+
+  // pattern controls
+  angleMinDegrees: number;
+  flowStrength: number;
+  flowDamping: number;
+  groupAngleCosineThreshold: number;
+}
+
+export interface GenerationResult {
+  points: ClickablePoint[];
+  groups: ClickablePoint[][];
+  settings: GenerationSettings;
+}
