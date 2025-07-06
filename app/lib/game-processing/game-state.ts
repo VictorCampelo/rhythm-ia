@@ -462,4 +462,12 @@ export class GameState {
   public getGroups(): ClickablePoint[][] {
     return this.groups;
   }
+
+  public updatePointPosition(id: string, x: number, y: number) {
+    const point = this.points.find(p => p.id === id);
+    if (point) {
+      point.x = x;
+      point.y = y;
+    }
+  }
 }

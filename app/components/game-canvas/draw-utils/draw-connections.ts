@@ -34,6 +34,7 @@ const FUSE_CURVE_AMPLITUDE = 0.2;
  * @param performanceMode - A boolean indicating if performance mode is enabled.
  * @param nextEffectId - A mutable ref to track the ID for the next visual effect.
  * @param visualEffectsRef - A mutable ref to the object holding all visual effects.
+ * @param isEditing - A boolean indicating if the drawing is in editing mode.
  */
 export const drawGroupConnections = (
   ctx: CanvasRenderingContext2D,
@@ -44,21 +45,31 @@ export const drawGroupConnections = (
   isMobile: boolean,
   performanceMode: boolean,
   _nextEffectId: MutableRefObject<number>,
-  _visualEffectsRef: MutableRefObject<VisualEffects>
+  _visualEffectsRef: MutableRefObject<VisualEffects>,
+  isEditing?: boolean
 ) => {
   if (points.length < 2) return;
 
   const canvas = ctx.canvas;
   const groups: { [key: string]: ClickablePoint[] } = {};
-  const maxFadeOutTime = hitWindow + FADE_OUT_MISS_DURATION;
-
-  for (const point of points) {
-    const timeDiff = point.time - currentTime;
-    if (timeDiff <= appearTime && timeDiff >= -maxFadeOutTime) {
+  
+  if (isEditing) {
+    for (const point of points) {
       if (!groups[point.groupId]) {
         groups[point.groupId] = [];
       }
       groups[point.groupId].push(point);
+    }
+  } else {
+    const maxFadeOutTime = hitWindow + FADE_OUT_MISS_DURATION;
+    for (const point of points) {
+      const timeDiff = point.time - currentTime;
+      if (timeDiff <= appearTime && timeDiff >= -maxFadeOutTime) {
+        if (!groups[point.groupId]) {
+          groups[point.groupId] = [];
+        }
+        groups[point.groupId].push(point);
+      }
     }
   }
 

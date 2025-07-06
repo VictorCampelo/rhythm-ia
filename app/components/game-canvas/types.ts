@@ -9,6 +9,8 @@ export interface GameCanvasProps {
   combo?: number;
   performanceMode?: boolean;
   artworkUrl?: string | null;
+  isDraggable?: boolean;
+  onPointDrag?: (pointId: string, x: number, y: number) => void;
 }
 
 export interface FeedbackText {

@@ -263,6 +263,7 @@ let cachedIsMobile = false;
  * @param performanceMode - A boolean indicating if performance mode is enabled.
  * @param nextEffectId - A mutable ref to track the ID for the next visual effect.
  * @param visualEffectsRef - A mutable ref to the object holding all visual effects.
+ * @param isEditing - A boolean indicating if the point is being edited.
  */
 export const drawCircle = (
   ctx: CanvasRenderingContext2D,
@@ -276,7 +277,8 @@ export const drawCircle = (
   isMobile: boolean,
   performanceMode: boolean,
   nextEffectId: MutableRefObject<number>,
-  visualEffectsRef: MutableRefObject<VisualEffects>
+  visualEffectsRef: MutableRefObject<VisualEffects>,
+  isEditing?: boolean,
 ) => {
   const {
     time,
@@ -318,22 +320,44 @@ export const drawCircle = (
 
   if (!isFinite(x) || !isFinite(y)) return;
 
-  const timeDiff = time - currentTime;
+  let timeDiff = 0;
+  let hitAnimationProgress = -1;
+  let opacity = 1;
+  let scale = 1;
+  let approachScale = 1;
+  let pulse = 0;
 
-  // Early return for invisible points
-  if (
-    timeDiff > appearTime ||
-    timeDiff < -(hitWindow + FADE_OUT_MISS_DURATION)
-  ) {
+  if (!isEditing) {
+    timeDiff = time - currentTime;
+
+    // Early return for invisible points
     if (
-      !(
-        wasClicked &&
-        clickTime &&
-        currentTime >= time &&
-        currentTime < time + FADE_OUT_HIT_DURATION
-      )
+      timeDiff > appearTime ||
+      timeDiff < -(hitWindow + FADE_OUT_MISS_DURATION)
     ) {
-      return;
+      if (
+        !(
+          wasClicked &&
+          clickTime &&
+          currentTime >= time &&
+          currentTime < time + FADE_OUT_HIT_DURATION
+        )
+      ) {
+        return;
+      }
+    }
+
+    if (wasClicked) {
+      if (clickTime) {
+        if (currentTime >= time) {
+          const timeSinceBeat = currentTime - time;
+          if (timeSinceBeat < FADE_OUT_HIT_DURATION) {
+            hitAnimationProgress = timeSinceBeat / FADE_OUT_HIT_DURATION;
+            const easedProgress = 1 - Math.pow(1 - hitAnimationProgress, 4);
+            opacity = 1 - hitAnimationProgress * hitAnimationProgress;
+          }
+        }
+      }
     }
   }
 
@@ -347,58 +371,6 @@ export const drawCircle = (
     );
   }
 
-  let opacity = 1;
-  let scale = 1;
-  let approachScale = 1;
-  let pulse = 0;
-
-  // Optimize animation calculations
-  if (timeDiff > 0) {
-    const progress = 1 - timeDiff / appearTime;
-    if (isMobile) {
-      opacity = Math.max(MOBILE_MIN_OPACITY, progress);
-      scale = MOBILE_SCALE_BASE + progress * MOBILE_SCALE_MULTIPLIER;
-    } else {
-      opacity = DESKTOP_MIN_OPACITY + progress * DESKTOP_OPACITY_MULTIPLIER;
-      scale = DESKTOP_SCALE_BASE + progress * DESKTOP_SCALE_MULTIPLIER;
-    }
-    approachScale = APPROACH_SCALE_BASE - progress * APPROACH_SCALE_REDUCTION;
-  }
-
-  let hitAnimationProgress = -1;
-  if (wasClicked) {
-    if (clickTime) {
-      if (currentTime >= time) {
-        const timeSinceBeat = currentTime - time;
-        if (timeSinceBeat < FADE_OUT_HIT_DURATION) {
-          hitAnimationProgress = timeSinceBeat / FADE_OUT_HIT_DURATION;
-          const easedProgress = 1 - Math.pow(1 - hitAnimationProgress, 4);
-          opacity = 1 - hitAnimationProgress * hitAnimationProgress;
-          scale = 1 + easedProgress * HIT_SCALE_EXPANSION;
-          approachScale = 1;
-        } else {
-          opacity = 0;
-        }
-      }
-    } else {
-      const timeAfterHitWindow = Math.abs(timeDiff) - hitWindow;
-      if (timeAfterHitWindow > 0) {
-        const fadeProgress = timeAfterHitWindow / FADE_OUT_MISS_DURATION;
-        opacity = MISS_OPACITY_REDUCTION * (1 - fadeProgress);
-        scale = MISS_SCALE_FACTOR;
-        approachScale = 1;
-      } else {
-        const fadeProgress = Math.abs(timeDiff) / hitWindow;
-        opacity = 1 - fadeProgress * MISS_OPACITY_REDUCTION;
-        scale = 1 + fadeProgress * FADE_PROGRESS_SCALE_FACTOR;
-      }
-    }
-  } else if (timeDiff <= 0) {
-    const fadeProgress = Math.abs(timeDiff) / hitWindow;
-    opacity = Math.max(0, 1 - fadeProgress * MISS_OPACITY_REDUCTION);
-    scale = 1 + fadeProgress * FADE_PROGRESS_SCALE_FACTOR;
-  }
-
   if (opacity <= 0.01) return;
 
   const baseOpacity = opacity;
@@ -408,7 +380,7 @@ export const drawCircle = (
       : GROUP_FOCUS_MULTIPLIER_INACTIVE;
   opacity *= groupFocusMultiplier;
 
-  if (isNextInSequence) {
+  if (!isEditing && isNextInSequence) {
     pulse = (Math.sin(currentTime * PULSE_FREQUENCY) + 1) * 0.5;
     if (!performanceMode) {
       scale *= 1 + pulse * PULSE_SCALE_MULTIPLIER;
@@ -430,6 +402,7 @@ export const drawCircle = (
 
   // Draw approach circle with optimized path
   if (
+    !isEditing &&
     timeDiff > 0 &&
     timeDiff < appearTime * APPROACH_CIRCLE_TIME_THRESHOLD &&
     approachScale > APPROACH_CIRCLE_SCALE_THRESHOLD
@@ -482,6 +455,7 @@ export const drawCircle = (
 
   // Hit animation flash effect
   if (
+    !isEditing &&
     hitAnimationProgress >= 0 &&
     hitAnimationProgress < 0.6 &&
     !performanceMode

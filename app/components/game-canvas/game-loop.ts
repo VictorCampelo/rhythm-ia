@@ -105,7 +105,8 @@ export const runGameLoop = (
             isMobile,
             performanceMode,
             nextEffectId,
-            visualEffectsRef
+            visualEffectsRef,
+            false
           );
         }
       }

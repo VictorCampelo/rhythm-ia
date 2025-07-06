@@ -65,6 +65,28 @@ export default function StudioClient() {
     });
   };
 
+  const handlePointPositionChange = (pointId: string, x: number, y: number) => {
+    setGenerationResult(prevResult => {
+      if (!prevResult) return null;
+
+      const newPoints = prevResult.points.map(p =>
+        p.id === pointId ? { ...p, x, y } : p
+      );
+
+      const newGroups = prevResult.groups.map(group =>
+        group.map(p =>
+          p.id === pointId ? { ...p, x, y } : p
+        )
+      );
+
+      return {
+        ...prevResult,
+        points: newPoints,
+        groups: newGroups,
+      };
+    });
+  };
+
   const handleSettingsChange = (key: keyof GenerationSettings, value: number) => {
     setSettings((prev) => ({ ...prev, [key]: value }));
   };
@@ -356,7 +378,13 @@ export default function StudioClient() {
                         <p className="text-sm text-muted-foreground">Record timestamps and click "Generate".</p>
                     </div>
                 ) : (
-                    <StudioPreviewCanvas generationResult={generationResult} audioRef={audioRef} isMobile={isMobile} highQuality={highQualityPreview} />
+                    <StudioPreviewCanvas 
+                      generationResult={generationResult} 
+                      audioRef={audioRef} 
+                      isMobile={isMobile} 
+                      highQuality={highQualityPreview}
+                      onPointPositionChange={handlePointPositionChange}
+                    />
                 )}
             </CardContent>
           </Card>

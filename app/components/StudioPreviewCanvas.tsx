@@ -10,9 +10,10 @@ interface Props {
   audioRef: React.RefObject<HTMLAudioElement | null>;
   isMobile: boolean;
   highQuality?: boolean;
+  onPointPositionChange: (pointId: string, x: number, y: number) => void;
 }
 
-export default function StudioPreviewCanvas({ generationResult, audioRef, isMobile, highQuality = false }: Props) {
+export default function StudioPreviewCanvas({ generationResult, audioRef, isMobile, highQuality = false, onPointPositionChange }: Props) {
   const gameState = useMemo(() => new GameState(generationResult.points, isMobile, generationResult.settings), [generationResult, isMobile]);
   const musicPlayer = useMemo(() => ({ getCurrentTime: () => audioRef.current?.currentTime || 0 }), [audioRef]);
   const [playing, setPlaying] = useState(false);
@@ -38,6 +39,8 @@ export default function StudioPreviewCanvas({ generationResult, audioRef, isMobi
       isMobile={isMobile}
       combo={0}
       performanceMode={!highQuality}
+      isDraggable={true}
+      onPointDrag={onPointPositionChange}
     />
   );
 } 
