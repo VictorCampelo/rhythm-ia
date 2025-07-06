@@ -15,7 +15,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.7271530264883909,
-      "spawnTime": 36471.586955,
+      "spawnTime": 36331.499735,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -35,7 +35,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.6014446723832881,
-      "spawnTime": 36471.589554,
+      "spawnTime": 36331.502223,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -55,7 +55,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.599719315509279,
-      "spawnTime": 36471.591269,
+      "spawnTime": 36331.50375,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -75,7 +75,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 1,
-      "spawnTime": 36476.53701,
+      "spawnTime": 36336.606063,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -95,7 +95,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.55404757182029,
-      "spawnTime": 36476.539032,
+      "spawnTime": 36336.609216,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -115,7 +115,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 1,
-      "spawnTime": 36476.540443,
+      "spawnTime": 36336.610722,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -135,7 +135,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.4933757646805054,
-      "spawnTime": 36476.54184,
+      "spawnTime": 36336.612156,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -155,7 +155,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 36486.398481,
+      "spawnTime": 36347.313249,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -175,7 +175,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.4002180883581205,
-      "spawnTime": 36486.401702,
+      "spawnTime": 36347.315569,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -195,7 +195,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 36486.404162,
+      "spawnTime": 36347.317219,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -215,7 +215,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.568755954141279,
-      "spawnTime": 36486.407669,
+      "spawnTime": 36347.319999,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -235,7 +235,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.5138182991755634,
-      "spawnTime": 36486.410424,
+      "spawnTime": 36347.321509,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -255,7 +255,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 36486.412034,
+      "spawnTime": 36347.322954,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -275,7 +275,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.44406307686114105,
-      "spawnTime": 36492.449757,
+      "spawnTime": 36352.010453,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -295,7 +295,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.4481057481132096,
-      "spawnTime": 36492.452676,
+      "spawnTime": 36352.012192,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -315,7 +315,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.4109930929124469,
-      "spawnTime": 36492.45466,
+      "spawnTime": 36352.013733,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -335,7 +335,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.5020410228093865,
-      "spawnTime": 36492.456421,
+      "spawnTime": 36352.015231,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -355,7 +355,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.38474297411099945,
-      "spawnTime": 36498.703546,
+      "spawnTime": 36355.973653,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -375,7 +375,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 1,
-      "spawnTime": 36498.70574,
+      "spawnTime": 36355.974924,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -395,7 +395,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.47990892904079263,
-      "spawnTime": 36498.707404,
+      "spawnTime": 36355.97591,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -415,7 +415,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.4446226740818672,
-      "spawnTime": 36498.708815,
+      "spawnTime": 36355.976775,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -435,7 +435,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 1,
-      "spawnTime": 36503.159146,
+      "spawnTime": 36359.445719,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -455,7 +455,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.3665682824992099,
-      "spawnTime": 36503.16072,
+      "spawnTime": 36359.446998,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -475,7 +475,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.37695761794426935,
-      "spawnTime": 36503.161811,
+      "spawnTime": 36359.448139,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -495,7 +495,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.37535147998545826,
-      "spawnTime": 36503.162703,
+      "spawnTime": 36359.449058,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -515,7 +515,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 1,
-      "spawnTime": 36509.592128,
+      "spawnTime": 36367.588392,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -535,7 +535,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.5048187273836656,
-      "spawnTime": 36509.594324,
+      "spawnTime": 36367.590623,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -555,7 +555,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 1,
-      "spawnTime": 36509.596008,
+      "spawnTime": 36367.592196,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -575,7 +575,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.4310053318630125,
-      "spawnTime": 36509.597574,
+      "spawnTime": 36367.593604,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -595,7 +595,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 1,
-      "spawnTime": 36509.599035,
+      "spawnTime": 36367.595025,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -615,7 +615,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 0.44868282097720624,
-      "spawnTime": 36511.461359,
+      "spawnTime": 36369.392081,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -635,7 +635,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 1,
-      "spawnTime": 36511.463162,
+      "spawnTime": 36369.39392,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -655,7 +655,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 1,
-      "spawnTime": 36511.464637,
+      "spawnTime": 36369.395367,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -675,7 +675,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 1,
-      "spawnTime": 36513.630663,
+      "spawnTime": 36371.524544,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -695,7 +695,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 1,
-      "spawnTime": 36513.632847,
+      "spawnTime": 36371.527557,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -715,7 +715,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.5445135678893369,
-      "spawnTime": 36513.635127,
+      "spawnTime": 36371.529903,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -735,7 +735,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 1,
-      "spawnTime": 36515.796733,
+      "spawnTime": 36373.645326,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -755,7 +755,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.8063690069633029,
-      "spawnTime": 36515.798393,
+      "spawnTime": 36373.646964,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -775,7 +775,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.40090689721009337,
-      "spawnTime": 36515.799831,
+      "spawnTime": 36373.648385,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -795,7 +795,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 1,
-      "spawnTime": 36517.985038,
+      "spawnTime": 36375.855675,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -815,7 +815,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.3452264131753213,
-      "spawnTime": 36517.987648,
+      "spawnTime": 36375.858613,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -835,7 +835,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.7032552319563627,
-      "spawnTime": 36517.990284,
+      "spawnTime": 36375.861016,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -855,7 +855,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.4310042996436411,
-      "spawnTime": 36522.180617,
+      "spawnTime": 36380.001847,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -875,7 +875,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.3936513215739628,
-      "spawnTime": 36522.182621,
+      "spawnTime": 36380.003854,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -895,7 +895,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.34230993466240306,
-      "spawnTime": 36522.184161,
+      "spawnTime": 36380.005374,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -915,7 +915,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 36522.185687,
+      "spawnTime": 36380.006847,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -935,7 +935,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.4840652873442478,
-      "spawnTime": 36526.165571,
+      "spawnTime": 36383.926841,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -955,7 +955,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.4175239795782707,
-      "spawnTime": 36526.167353,
+      "spawnTime": 36383.928578,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -975,7 +975,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 1,
-      "spawnTime": 36526.168802,
+      "spawnTime": 36383.930035,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -995,7 +995,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.27694736435861245,
-      "spawnTime": 36526.170198,
+      "spawnTime": 36383.931411,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1015,7 +1015,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.38202077735773915,
-      "spawnTime": 36530.11795,
+      "spawnTime": 36388.261132,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1035,7 +1035,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.33023544079922257,
-      "spawnTime": 36530.119186,
+      "spawnTime": 36388.262548,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1055,7 +1055,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.3492819409571345,
-      "spawnTime": 36530.120213,
+      "spawnTime": 36388.263595,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1075,7 +1075,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 1,
-      "spawnTime": 36530.12126,
+      "spawnTime": 36388.26475,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1095,7 +1095,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.7752806110077546,
-      "spawnTime": 36533.262552,
+      "spawnTime": 36390.589535,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1115,7 +1115,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 1,
-      "spawnTime": 36533.265107,
+      "spawnTime": 36390.590977,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1135,7 +1135,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.42535553824075817,
-      "spawnTime": 36533.266727,
+      "spawnTime": 36390.592015,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1155,7 +1155,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.5519411502631517,
-      "spawnTime": 36535.385677,
+      "spawnTime": 36393.250478,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1175,7 +1175,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 1,
-      "spawnTime": 36535.387512,
+      "spawnTime": 36393.252415,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1195,7 +1195,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.4791640736846806,
-      "spawnTime": 36535.389024,
+      "spawnTime": 36393.25389,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1215,7 +1215,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 1,
-      "spawnTime": 36537.320287,
+      "spawnTime": 36395.306667,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1235,7 +1235,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.43882354779613036,
-      "spawnTime": 36537.321773,
+      "spawnTime": 36395.309129,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1255,7 +1255,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.5224794350463766,
-      "spawnTime": 36537.323176,
+      "spawnTime": 36395.311515,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1275,7 +1275,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 1,
-      "spawnTime": 36542.346678,
+      "spawnTime": 36401.907323,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1295,7 +1295,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.3910748435884364,
-      "spawnTime": 36542.347944,
+      "spawnTime": 36401.909199,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1315,7 +1315,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 1,
-      "spawnTime": 36542.349,
+      "spawnTime": 36401.910719,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1335,7 +1335,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.5623637618343621,
-      "spawnTime": 36542.350181,
+      "spawnTime": 36401.912142,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1355,7 +1355,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.48988041801941457,
-      "spawnTime": 36542.35106,
+      "spawnTime": 36401.913497,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1375,7 +1375,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.4381122704358215,
-      "spawnTime": 36545.693772,
+      "spawnTime": 36406.313466,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1395,7 +1395,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.4641072692552423,
-      "spawnTime": 36545.695277,
+      "spawnTime": 36406.315332,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1415,7 +1415,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 1,
-      "spawnTime": 36545.696379,
+      "spawnTime": 36406.316971,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1435,7 +1435,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.5239245009303634,
-      "spawnTime": 36545.697421,
+      "spawnTime": 36406.318398,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1455,7 +1455,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.4471681096940536,
-      "spawnTime": 36547.435775,
+      "spawnTime": 36408.548014,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1475,7 +1475,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 1,
-      "spawnTime": 36547.436808,
+      "spawnTime": 36408.549589,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1495,7 +1495,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.4035662348561026,
-      "spawnTime": 36547.437952,
+      "spawnTime": 36408.550998,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1517,7 +1517,7 @@
       "hits": 0,
       "color": "#FF1493",
       "intensity": 0.7,
-      "spawnTime": 36554.17898,
+      "spawnTime": 36418.187413,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1537,7 +1537,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 1,
-      "spawnTime": 36554.181119,
+      "spawnTime": 36418.190415,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1557,7 +1557,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.7132819405125822,
-      "spawnTime": 36554.182322,
+      "spawnTime": 36418.192076,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1577,7 +1577,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 1,
-      "spawnTime": 36554.18319,
+      "spawnTime": 36418.193473,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1597,7 +1597,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.41624467514874436,
-      "spawnTime": 36554.184072,
+      "spawnTime": 36418.194843,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1617,7 +1617,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 1,
-      "spawnTime": 36554.184975,
+      "spawnTime": 36418.196201,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1637,7 +1637,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.5644563969361095,
-      "spawnTime": 36560.445279,
+      "spawnTime": 36427.109123,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1657,7 +1657,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 1,
-      "spawnTime": 36560.446663,
+      "spawnTime": 36427.110951,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1677,7 +1677,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.4129175112762638,
-      "spawnTime": 36560.447677,
+      "spawnTime": 36427.112565,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1697,7 +1697,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 1,
-      "spawnTime": 36560.44863,
+      "spawnTime": 36427.114039,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1717,7 +1717,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.4418685922691949,
-      "spawnTime": 36560.449497,
+      "spawnTime": 36427.115514,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1737,7 +1737,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.5439861660671824,
-      "spawnTime": 36560.450424,
+      "spawnTime": 36427.116972,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1757,7 +1757,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 36565.51009,
+      "spawnTime": 36434.239942,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1777,7 +1777,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.8667475586338644,
-      "spawnTime": 36565.511297,
+      "spawnTime": 36434.242886,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1797,7 +1797,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.38130967162717605,
-      "spawnTime": 36565.512226,
+      "spawnTime": 36434.244896,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1817,7 +1817,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 36565.513198,
+      "spawnTime": 36434.24717,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1837,7 +1837,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.4980215380112573,
-      "spawnTime": 36565.514109,
+      "spawnTime": 36434.249677,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1857,7 +1857,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.5582285391896827,
-      "spawnTime": 36567.226874,
+      "spawnTime": 36436.328487,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1877,7 +1877,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 1,
-      "spawnTime": 36567.228697,
+      "spawnTime": 36436.330288,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1897,7 +1897,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.5049629957386094,
-      "spawnTime": 36567.230236,
+      "spawnTime": 36436.33176,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1917,7 +1917,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 1,
-      "spawnTime": 36569.205278,
+      "spawnTime": 36438.30794,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1937,7 +1937,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.5758546474367802,
-      "spawnTime": 36569.207781,
+      "spawnTime": 36438.309777,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1957,7 +1957,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.42131413204421886,
-      "spawnTime": 36569.210058,
+      "spawnTime": 36438.311209,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1977,7 +1977,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 1,
-      "spawnTime": 36574.667912,
+      "spawnTime": 36443.139868,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -1997,7 +1997,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.84285717310941,
-      "spawnTime": 36574.670824,
+      "spawnTime": 36443.142085,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2017,7 +2017,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 1,
-      "spawnTime": 36574.67302,
+      "spawnTime": 36443.143756,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2037,7 +2037,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 1,
-      "spawnTime": 36574.67481,
+      "spawnTime": 36443.145213,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2057,7 +2057,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.7760202086318606,
-      "spawnTime": 36577.113538,
+      "spawnTime": 36444.889361,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2077,7 +2077,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.6577069544212215,
-      "spawnTime": 36577.116045,
+      "spawnTime": 36444.891994,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2097,7 +2097,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.4809032987889236,
-      "spawnTime": 36577.117975,
+      "spawnTime": 36444.894249,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2117,7 +2117,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 1,
-      "spawnTime": 36583.129089,
+      "spawnTime": 36450.874179,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2137,7 +2137,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 0.42462677337834737,
-      "spawnTime": 36583.131887,
+      "spawnTime": 36450.876741,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2157,7 +2157,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 0.4669681407411028,
-      "spawnTime": 36583.133897,
+      "spawnTime": 36450.879095,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2177,7 +2177,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 0.4080569644998452,
-      "spawnTime": 36583.135692,
+      "spawnTime": 36450.88078,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2197,7 +2197,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 1,
-      "spawnTime": 36586.089538,
+      "spawnTime": 36453.852022,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2217,7 +2217,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.3928028903748155,
-      "spawnTime": 36586.091745,
+      "spawnTime": 36453.854742,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2237,7 +2237,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.4329659924177877,
-      "spawnTime": 36586.093517,
+      "spawnTime": 36453.856856,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2257,7 +2257,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.5215770354198452,
-      "spawnTime": 36589.112031,
+      "spawnTime": 36456.824875,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2277,7 +2277,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.48349151892343545,
-      "spawnTime": 36589.114489,
+      "spawnTime": 36456.827439,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2297,7 +2297,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 1,
-      "spawnTime": 36589.11654,
+      "spawnTime": 36456.82933,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2317,7 +2317,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 1,
-      "spawnTime": 36598.319666,
+      "spawnTime": 36465.952884,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2337,7 +2337,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.8434384313153723,
-      "spawnTime": 36598.322237,
+      "spawnTime": 36465.955683,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2357,7 +2357,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.6953450883995886,
-      "spawnTime": 36598.324161,
+      "spawnTime": 36465.957626,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2377,7 +2377,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 1,
-      "spawnTime": 36598.325918,
+      "spawnTime": 36465.959477,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2397,7 +2397,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.7393658755276944,
-      "spawnTime": 36598.327639,
+      "spawnTime": 36465.961304,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2417,7 +2417,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 36609.122029,
+      "spawnTime": 36476.369431,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2437,7 +2437,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 36609.124567,
+      "spawnTime": 36476.372635,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2457,7 +2457,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.9104254142922019,
-      "spawnTime": 36609.126167,
+      "spawnTime": 36476.374474,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2477,7 +2477,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 36609.127665,
+      "spawnTime": 36476.376275,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2497,7 +2497,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 36609.129083,
+      "spawnTime": 36476.377811,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2519,7 +2519,7 @@
       "hits": 0,
       "color": "#FFA500",
       "intensity": 1,
-      "spawnTime": 36619.147524,
+      "spawnTime": 36490.277325,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2541,7 +2541,7 @@
       "hits": 0,
       "color": "#FFA500",
       "intensity": 0.7,
-      "spawnTime": 36619.155304,
+      "spawnTime": 36490.283441,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2561,7 +2561,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.7074954097241912,
-      "spawnTime": 36619.15809,
+      "spawnTime": 36490.286896,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2581,7 +2581,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.5208091028810601,
-      "spawnTime": 36619.159667,
+      "spawnTime": 36490.289035,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2601,7 +2601,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 1,
-      "spawnTime": 36619.16107,
+      "spawnTime": 36490.291002,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2621,7 +2621,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.6651497340446644,
-      "spawnTime": 36619.162533,
+      "spawnTime": 36490.292807,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2641,7 +2641,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.5992458373477861,
-      "spawnTime": 36624.245831,
+      "spawnTime": 36495.760892,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2661,7 +2661,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 1,
-      "spawnTime": 36624.249138,
+      "spawnTime": 36495.763586,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2681,7 +2681,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.4813395111525609,
-      "spawnTime": 36624.251073,
+      "spawnTime": 36495.76548,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2701,7 +2701,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.617201781556673,
-      "spawnTime": 36624.252776,
+      "spawnTime": 36495.76715,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2721,7 +2721,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.5334014999385639,
-      "spawnTime": 36634.389969,
+      "spawnTime": 36504.81357,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2741,7 +2741,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 1,
-      "spawnTime": 36634.393098,
+      "spawnTime": 36504.816097,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2761,7 +2761,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.7029757126324433,
-      "spawnTime": 36634.395108,
+      "spawnTime": 36504.817781,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2781,7 +2781,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 1,
-      "spawnTime": 36634.396914,
+      "spawnTime": 36504.81932,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2801,7 +2801,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 1,
-      "spawnTime": 36634.398647,
+      "spawnTime": 36504.820766,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2821,7 +2821,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.7980626507728154,
-      "spawnTime": 36641.430597,
+      "spawnTime": 36510.314524,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2841,7 +2841,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.5329872969530934,
-      "spawnTime": 36641.433604,
+      "spawnTime": 36510.317595,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2861,7 +2861,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.727947767123513,
-      "spawnTime": 36641.435592,
+      "spawnTime": 36510.31974,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2881,7 +2881,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 1,
-      "spawnTime": 36641.437428,
+      "spawnTime": 36510.322045,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2901,7 +2901,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.5240553375844993,
-      "spawnTime": 36652.934377,
+      "spawnTime": 36518.892274,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2921,7 +2921,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 1,
-      "spawnTime": 36652.937429,
+      "spawnTime": 36518.894987,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2941,7 +2941,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.3998091828476441,
-      "spawnTime": 36652.939621,
+      "spawnTime": 36518.896566,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2961,7 +2961,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.5072943580738277,
-      "spawnTime": 36652.941492,
+      "spawnTime": 36518.89798,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -2981,7 +2981,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 1,
-      "spawnTime": 36652.943376,
+      "spawnTime": 36518.899503,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3001,7 +3001,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.9485867579763648,
-      "spawnTime": 36652.945224,
+      "spawnTime": 36518.900913,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3021,7 +3021,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 1,
-      "spawnTime": 36658.249347,
+      "spawnTime": 36522.829737,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3041,7 +3041,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.4787009631014621,
-      "spawnTime": 36658.252429,
+      "spawnTime": 36522.831679,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3061,7 +3061,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.8133343535281556,
-      "spawnTime": 36658.254549,
+      "spawnTime": 36522.833264,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3081,7 +3081,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.49883661977896726,
-      "spawnTime": 36658.256013,
+      "spawnTime": 36522.834694,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3101,7 +3101,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.4897012000740806,
-      "spawnTime": 36663.902294,
+      "spawnTime": 36526.940473,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3121,7 +3121,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 1,
-      "spawnTime": 36663.90522,
+      "spawnTime": 36526.943634,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3141,7 +3141,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.72498190149411,
-      "spawnTime": 36663.907142,
+      "spawnTime": 36526.945302,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3161,7 +3161,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.5513460115042735,
-      "spawnTime": 36663.908952,
+      "spawnTime": 36526.946829,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3181,7 +3181,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 1,
-      "spawnTime": 36667.338809,
+      "spawnTime": 36529.465768,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3201,7 +3201,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.7097744807897578,
-      "spawnTime": 36667.341962,
+      "spawnTime": 36529.471701,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3221,7 +3221,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.4889399720868711,
-      "spawnTime": 36667.343954,
+      "spawnTime": 36529.475103,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3241,7 +3241,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 1,
-      "spawnTime": 36674.779512,
+      "spawnTime": 36535.721845,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3261,7 +3261,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.6470316617696669,
-      "spawnTime": 36674.781635,
+      "spawnTime": 36535.724003,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3281,7 +3281,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 1,
-      "spawnTime": 36674.78314,
+      "spawnTime": 36535.725482,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3301,7 +3301,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.556446199193099,
-      "spawnTime": 36674.784541,
+      "spawnTime": 36535.726914,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3321,7 +3321,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.4796390410542321,
-      "spawnTime": 36678.484653,
+      "spawnTime": 36539.65458,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3341,7 +3341,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 1,
-      "spawnTime": 36678.486466,
+      "spawnTime": 36539.656403,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3361,7 +3361,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.6716132289230868,
-      "spawnTime": 36678.487974,
+      "spawnTime": 36539.657839,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3381,7 +3381,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.6001656429744925,
-      "spawnTime": 36678.489383,
+      "spawnTime": 36539.659201,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3401,7 +3401,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 36680.362406,
+      "spawnTime": 36541.989652,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3421,7 +3421,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 36680.364069,
+      "spawnTime": 36541.99176,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3443,7 +3443,7 @@
       "hits": 0,
       "color": "#32CD32",
       "intensity": 0.7,
-      "spawnTime": 36680.368757,
+      "spawnTime": 36541.997619,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3463,7 +3463,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.5121659668575398,
-      "spawnTime": 36682.227668,
+      "spawnTime": 36544.319033,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3483,7 +3483,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.6433831692820773,
-      "spawnTime": 36682.229288,
+      "spawnTime": 36544.3222,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3503,7 +3503,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 1,
-      "spawnTime": 36682.230826,
+      "spawnTime": 36544.32378,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3523,7 +3523,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 1,
-      "spawnTime": 36688.553867,
+      "spawnTime": 36551.784824,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3543,7 +3543,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.7392456028217255,
-      "spawnTime": 36688.555831,
+      "spawnTime": 36551.78724,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3563,7 +3563,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.4510703347323197,
-      "spawnTime": 36688.557362,
+      "spawnTime": 36551.78878,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3583,7 +3583,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.5365512241033797,
-      "spawnTime": 36688.558899,
+      "spawnTime": 36551.790234,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3603,7 +3603,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.4201668108466492,
-      "spawnTime": 36688.56029,
+      "spawnTime": 36551.791597,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3623,7 +3623,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 1,
-      "spawnTime": 36692.965123,
+      "spawnTime": 36556.015244,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3643,7 +3643,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.5127211963631951,
-      "spawnTime": 36692.966888,
+      "spawnTime": 36556.01715,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3663,7 +3663,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 1,
-      "spawnTime": 36692.968355,
+      "spawnTime": 36556.018674,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3683,7 +3683,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.4590347559112017,
-      "spawnTime": 36692.969761,
+      "spawnTime": 36556.02011,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3703,7 +3703,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 1,
-      "spawnTime": 36694.603921,
+      "spawnTime": 36557.540348,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3723,7 +3723,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.4377572163673619,
-      "spawnTime": 36694.605615,
+      "spawnTime": 36557.542041,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3743,7 +3743,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.4303839869315158,
-      "spawnTime": 36694.607062,
+      "spawnTime": 36557.543526,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3763,7 +3763,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 1,
-      "spawnTime": 36699.804821,
+      "spawnTime": 36561.82614,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3783,7 +3783,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 0.7784648184835044,
-      "spawnTime": 36699.80688,
+      "spawnTime": 36561.827688,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3803,7 +3803,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 0.5440023238517474,
-      "spawnTime": 36699.808489,
+      "spawnTime": 36561.828762,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3823,7 +3823,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 1,
-      "spawnTime": 36699.809917,
+      "spawnTime": 36561.829698,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3843,7 +3843,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.6058301819531294,
-      "spawnTime": 36701.970462,
+      "spawnTime": 36563.611498,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3863,7 +3863,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.6527154697904991,
-      "spawnTime": 36701.97201,
+      "spawnTime": 36563.612649,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3883,7 +3883,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.6335269740622891,
-      "spawnTime": 36701.973498,
+      "spawnTime": 36563.613695,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3903,7 +3903,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 1,
-      "spawnTime": 36705.493945,
+      "spawnTime": 36567.149719,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3923,7 +3923,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.9132689057592718,
-      "spawnTime": 36705.495055,
+      "spawnTime": 36567.151021,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3943,7 +3943,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.8237293846160728,
-      "spawnTime": 36705.495986,
+      "spawnTime": 36567.152069,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3963,7 +3963,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.7908198033259508,
-      "spawnTime": 36705.496971,
+      "spawnTime": 36567.153033,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -3983,7 +3983,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 1,
-      "spawnTime": 36708.633099,
+      "spawnTime": 36570.224684,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4003,7 +4003,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.9198208603859517,
-      "spawnTime": 36708.634304,
+      "spawnTime": 36570.225983,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4023,7 +4023,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.4689415144166128,
-      "spawnTime": 36708.635273,
+      "spawnTime": 36570.22699,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4043,7 +4043,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.673870700790662,
-      "spawnTime": 36708.636203,
+      "spawnTime": 36570.228025,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4063,7 +4063,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.6860529241601383,
-      "spawnTime": 36710.350771,
+      "spawnTime": 36571.933567,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4083,7 +4083,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 36710.351803,
+      "spawnTime": 36571.934797,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4103,7 +4103,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.5756080565327852,
-      "spawnTime": 36710.352843,
+      "spawnTime": 36571.935776,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4123,7 +4123,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.5396170316517882,
-      "spawnTime": 36717.434693,
+      "spawnTime": 36579.323389,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4143,7 +4143,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.4445790093327667,
-      "spawnTime": 36717.436191,
+      "spawnTime": 36579.324991,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4163,7 +4163,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.43693717740491167,
-      "spawnTime": 36717.440321,
+      "spawnTime": 36579.329594,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4183,7 +4183,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.538993720105852,
-      "spawnTime": 36717.441332,
+      "spawnTime": 36579.330697,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4203,7 +4203,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.51830568338818,
-      "spawnTime": 36717.442314,
+      "spawnTime": 36579.33166,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4223,7 +4223,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 1,
-      "spawnTime": 36717.443293,
+      "spawnTime": 36579.33271,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4243,7 +4243,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.8326392950710814,
-      "spawnTime": 36720.59789,
+      "spawnTime": 36582.42833,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4263,7 +4263,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.5674044519168926,
-      "spawnTime": 36720.599188,
+      "spawnTime": 36582.429543,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4283,7 +4283,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 1,
-      "spawnTime": 36720.60015,
+      "spawnTime": 36582.430801,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4303,7 +4303,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.7506568433225411,
-      "spawnTime": 36720.601093,
+      "spawnTime": 36582.431906,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4323,7 +4323,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 1,
-      "spawnTime": 36722.18535,
+      "spawnTime": 36584.002627,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4343,7 +4343,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.6377059190656338,
-      "spawnTime": 36722.186495,
+      "spawnTime": 36584.003893,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4363,7 +4363,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.579628136259139,
-      "spawnTime": 36722.187553,
+      "spawnTime": 36584.004977,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4383,7 +4383,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 1,
-      "spawnTime": 36723.335853,
+      "spawnTime": 36585.137371,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4403,7 +4403,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.9098135982091671,
-      "spawnTime": 36723.336961,
+      "spawnTime": 36585.138562,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4423,7 +4423,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 1,
-      "spawnTime": 36723.337948,
+      "spawnTime": 36585.139592,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4445,7 +4445,7 @@
       "hits": 0,
       "color": "#8A2BE2",
       "intensity": 0.7,
-      "spawnTime": 36728.158602,
+      "spawnTime": 36589.922113,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4465,7 +4465,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.5597961633920472,
-      "spawnTime": 36728.159927,
+      "spawnTime": 36589.924059,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4485,7 +4485,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.44307873330056313,
-      "spawnTime": 36728.160843,
+      "spawnTime": 36589.925136,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4505,7 +4505,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 1,
-      "spawnTime": 36728.161814,
+      "spawnTime": 36589.926112,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4525,7 +4525,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.664300167574269,
-      "spawnTime": 36728.162721,
+      "spawnTime": 36589.927001,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4545,7 +4545,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 1,
-      "spawnTime": 36732.958827,
+      "spawnTime": 36594.643522,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4565,7 +4565,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.4609772009922992,
-      "spawnTime": 36732.96012,
+      "spawnTime": 36594.644741,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4585,7 +4585,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 1,
-      "spawnTime": 36732.961082,
+      "spawnTime": 36594.645798,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4605,7 +4605,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.5119951217732926,
-      "spawnTime": 36732.962059,
+      "spawnTime": 36594.646725,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4625,7 +4625,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 1,
-      "spawnTime": 36732.963005,
+      "spawnTime": 36594.647577,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4645,7 +4645,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.5829742578210874,
-      "spawnTime": 36733.982013,
+      "spawnTime": 36595.666458,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4665,7 +4665,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.5954167049621366,
-      "spawnTime": 36733.983106,
+      "spawnTime": 36595.667553,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4685,7 +4685,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 1,
-      "spawnTime": 36733.984166,
+      "spawnTime": 36595.66853,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4705,7 +4705,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.5000795646985197,
-      "spawnTime": 36736.119977,
+      "spawnTime": 36597.766295,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4725,7 +4725,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.5472115276460021,
-      "spawnTime": 36736.121522,
+      "spawnTime": 36597.767614,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4745,7 +4745,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 1,
-      "spawnTime": 36736.122634,
+      "spawnTime": 36597.768726,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4765,7 +4765,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.6578661057734333,
-      "spawnTime": 36743.8692,
+      "spawnTime": 36605.459802,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4785,7 +4785,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.6102442990322833,
-      "spawnTime": 36743.870602,
+      "spawnTime": 36605.461089,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4805,7 +4805,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 1,
-      "spawnTime": 36743.871735,
+      "spawnTime": 36605.462181,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4825,7 +4825,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.9023504017024843,
-      "spawnTime": 36743.87267,
+      "spawnTime": 36605.463153,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4845,7 +4845,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.4793737274609512,
-      "spawnTime": 36743.873584,
+      "spawnTime": 36605.46401,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4865,7 +4865,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 1,
-      "spawnTime": 36743.874457,
+      "spawnTime": 36605.46488,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4885,7 +4885,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.5098140528904594,
-      "spawnTime": 36747.952562,
+      "spawnTime": 36609.516422,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4905,7 +4905,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 1,
-      "spawnTime": 36747.954058,
+      "spawnTime": 36609.517898,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4925,7 +4925,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.9967864515302175,
-      "spawnTime": 36747.954969,
+      "spawnTime": 36609.518999,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4945,7 +4945,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.9649228099572098,
-      "spawnTime": 36747.955933,
+      "spawnTime": 36609.520028,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4965,7 +4965,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 36750.858628,
+      "spawnTime": 36612.446329,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -4985,7 +4985,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 36750.859766,
+      "spawnTime": 36612.44764,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5005,7 +5005,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.7491704342238359,
-      "spawnTime": 36750.86076,
+      "spawnTime": 36612.448787,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5025,7 +5025,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 36750.861671,
+      "spawnTime": 36612.449673,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5045,7 +5045,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 1,
-      "spawnTime": 36753.077136,
+      "spawnTime": 36614.206963,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5065,7 +5065,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.8109752360002572,
-      "spawnTime": 36753.078701,
+      "spawnTime": 36614.208165,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5085,7 +5085,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.6735274704611637,
-      "spawnTime": 36753.079757,
+      "spawnTime": 36614.209153,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5105,7 +5105,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.44931117043542207,
-      "spawnTime": 36755.522414,
+      "spawnTime": 36617.055964,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5125,7 +5125,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.462590424641407,
-      "spawnTime": 36755.523874,
+      "spawnTime": 36617.057437,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5145,7 +5145,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 1,
-      "spawnTime": 36755.524972,
+      "spawnTime": 36617.058568,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5165,7 +5165,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.8554331701996374,
-      "spawnTime": 36755.526018,
+      "spawnTime": 36617.059457,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5185,7 +5185,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 1,
-      "spawnTime": 36757.181996,
+      "spawnTime": 36618.732383,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5205,7 +5205,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.43116930251487173,
-      "spawnTime": 36757.183227,
+      "spawnTime": 36618.733633,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5225,7 +5225,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 1,
-      "spawnTime": 36757.184161,
+      "spawnTime": 36618.734631,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5245,7 +5245,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.7908649421514851,
-      "spawnTime": 36758.922011,
+      "spawnTime": 36620.593221,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5265,7 +5265,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.5833731639836544,
-      "spawnTime": 36758.923135,
+      "spawnTime": 36620.594593,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5285,7 +5285,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 1,
-      "spawnTime": 36758.924067,
+      "spawnTime": 36620.595673,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5305,7 +5305,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 1,
-      "spawnTime": 36760.038944,
+      "spawnTime": 36621.69438,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5325,7 +5325,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 0.6740174560294218,
-      "spawnTime": 36760.040017,
+      "spawnTime": 36621.69569,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5345,7 +5345,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 0.4641229071762669,
-      "spawnTime": 36760.041191,
+      "spawnTime": 36621.696741,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5365,7 +5365,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 1,
-      "spawnTime": 36767.050865,
+      "spawnTime": 36631.14616,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5385,7 +5385,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.8630175928623487,
-      "spawnTime": 36767.052195,
+      "spawnTime": 36631.147987,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5405,7 +5405,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 1,
-      "spawnTime": 36767.053242,
+      "spawnTime": 36631.149571,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5425,7 +5425,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.4185964369830029,
-      "spawnTime": 36767.054171,
+      "spawnTime": 36631.15105,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5445,7 +5445,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.7954959641916584,
-      "spawnTime": 36767.055037,
+      "spawnTime": 36631.152511,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5465,7 +5465,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.4720940937407431,
-      "spawnTime": 36767.055963,
+      "spawnTime": 36631.153979,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5485,7 +5485,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.6110014896860789,
-      "spawnTime": 36768.158381,
+      "spawnTime": 36632.683427,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5505,7 +5505,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 1,
-      "spawnTime": 36768.159476,
+      "spawnTime": 36632.685121,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5525,7 +5525,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.7570625418146141,
-      "spawnTime": 36768.160383,
+      "spawnTime": 36632.68665,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5545,7 +5545,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 1,
-      "spawnTime": 36772.228444,
+      "spawnTime": 36638.305894,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5565,7 +5565,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.37338181264361564,
-      "spawnTime": 36772.229946,
+      "spawnTime": 36638.307808,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5585,7 +5585,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.6926309041530716,
-      "spawnTime": 36772.230947,
+      "spawnTime": 36638.309609,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5605,7 +5605,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.46910263926230955,
-      "spawnTime": 36772.23185,
+      "spawnTime": 36638.311794,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5625,7 +5625,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 36776.450291,
+      "spawnTime": 36644.164655,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5645,7 +5645,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.5124653124246472,
-      "spawnTime": 36776.451646,
+      "spawnTime": 36644.166552,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5665,7 +5665,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 36776.452616,
+      "spawnTime": 36644.168105,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5685,7 +5685,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.5504713239870342,
-      "spawnTime": 36776.453569,
+      "spawnTime": 36644.169589,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5705,7 +5705,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 36776.454553,
+      "spawnTime": 36644.171059,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5725,7 +5725,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.7799032744753744,
-      "spawnTime": 36781.045767,
+      "spawnTime": 36650.545653,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5745,7 +5745,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.5417750701059183,
-      "spawnTime": 36781.04681,
+      "spawnTime": 36650.547389,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5765,7 +5765,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 1,
-      "spawnTime": 36781.047834,
+      "spawnTime": 36650.548914,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5785,7 +5785,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.7968563105934118,
-      "spawnTime": 36781.048746,
+      "spawnTime": 36650.55037,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5805,7 +5805,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.4450831447225576,
-      "spawnTime": 36781.049623,
+      "spawnTime": 36650.551829,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5825,7 +5825,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 1,
-      "spawnTime": 36782.306758,
+      "spawnTime": 36652.261363,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5845,7 +5845,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.3961041156088968,
-      "spawnTime": 36782.307846,
+      "spawnTime": 36652.263063,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5865,7 +5865,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.456849444680207,
-      "spawnTime": 36782.308855,
+      "spawnTime": 36652.264557,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5885,7 +5885,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 1,
-      "spawnTime": 36785.253107,
+      "spawnTime": 36656.330922,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5905,7 +5905,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.9238085705893972,
-      "spawnTime": 36785.254332,
+      "spawnTime": 36656.332679,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5925,7 +5925,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.5707915328631434,
-      "spawnTime": 36785.255318,
+      "spawnTime": 36656.334158,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5945,7 +5945,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 1,
-      "spawnTime": 36785.256255,
+      "spawnTime": 36656.33565,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5965,7 +5965,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.8047175412216726,
-      "spawnTime": 36786.794416,
+      "spawnTime": 36658.376993,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -5985,7 +5985,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.4540493468022891,
-      "spawnTime": 36786.795574,
+      "spawnTime": 36658.378645,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6005,7 +6005,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.5318149548043293,
-      "spawnTime": 36786.796548,
+      "spawnTime": 36658.380078,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6025,7 +6025,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.5688202492394897,
-      "spawnTime": 36787.918478,
+      "spawnTime": 36659.887827,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6045,7 +6045,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 1,
-      "spawnTime": 36787.919692,
+      "spawnTime": 36659.889435,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6065,7 +6065,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.7845606506637589,
-      "spawnTime": 36787.920633,
+      "spawnTime": 36659.890892,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6085,7 +6085,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.39719995974626127,
-      "spawnTime": 36792.204088,
+      "spawnTime": 36664.634308,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6107,7 +6107,7 @@
       "hits": 0,
       "color": "#FF8C00",
       "intensity": 0.7,
-      "spawnTime": 36792.212481,
+      "spawnTime": 36664.642032,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6127,7 +6127,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.47528193848302835,
-      "spawnTime": 36792.214467,
+      "spawnTime": 36664.644829,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6147,7 +6147,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.5521097475817106,
-      "spawnTime": 36792.215946,
+      "spawnTime": 36664.647341,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6167,7 +6167,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.6919694174802197,
-      "spawnTime": 36793.773029,
+      "spawnTime": 36666.201156,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6187,7 +6187,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.7525360664727939,
-      "spawnTime": 36793.775496,
+      "spawnTime": 36666.202848,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6207,7 +6207,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.6291186897939087,
-      "spawnTime": 36793.777717,
+      "spawnTime": 36666.205036,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6227,7 +6227,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.535950828729752,
-      "spawnTime": 36795.310707,
+      "spawnTime": 36667.736092,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6247,7 +6247,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 1,
-      "spawnTime": 36795.312292,
+      "spawnTime": 36667.738571,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6267,7 +6267,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.9384242615998569,
-      "spawnTime": 36795.313765,
+      "spawnTime": 36667.740766,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6287,7 +6287,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 1,
-      "spawnTime": 36800.427097,
+      "spawnTime": 36672.835855,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6307,7 +6307,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.8178618505784115,
-      "spawnTime": 36800.428911,
+      "spawnTime": 36672.837798,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6327,7 +6327,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.7071883235836527,
-      "spawnTime": 36800.430352,
+      "spawnTime": 36672.839328,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6347,7 +6347,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.5990147406824712,
-      "spawnTime": 36800.431763,
+      "spawnTime": 36672.840852,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6367,7 +6367,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.6260432339454971,
-      "spawnTime": 36800.433151,
+      "spawnTime": 36672.842318,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6389,7 +6389,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.7271530264883909,
-      "spawnTime": 47751.711327,
+      "spawnTime": 47278.212708,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6409,7 +6409,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.6014446723832881,
-      "spawnTime": 47751.713677,
+      "spawnTime": 47278.215355,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6429,7 +6429,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.599719315509279,
-      "spawnTime": 47751.714853,
+      "spawnTime": 47278.216877,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6449,7 +6449,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.4109930929124469,
-      "spawnTime": 47754.199797,
+      "spawnTime": 47280.494439,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6469,7 +6469,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.5020410228093865,
-      "spawnTime": 47754.202707,
+      "spawnTime": 47280.496992,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6489,7 +6489,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.38474297411099945,
-      "spawnTime": 47754.204811,
+      "spawnTime": 47280.498533,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6509,7 +6509,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 47756.761849,
+      "spawnTime": 47282.412233,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6529,7 +6529,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.47990892904079263,
-      "spawnTime": 47756.76459,
+      "spawnTime": 47282.414003,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6549,7 +6549,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.4446226740818672,
-      "spawnTime": 47756.766514,
+      "spawnTime": 47282.415479,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6569,7 +6569,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 1,
-      "spawnTime": 47759.034723,
+      "spawnTime": 47284.156598,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6589,7 +6589,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.44868282097720624,
-      "spawnTime": 47759.03926,
+      "spawnTime": 47284.160233,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6609,7 +6609,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 1,
-      "spawnTime": 47759.041219,
+      "spawnTime": 47284.161796,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6629,7 +6629,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 1,
-      "spawnTime": 47761.969296,
+      "spawnTime": 47286.498912,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6649,7 +6649,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 1,
-      "spawnTime": 47761.970871,
+      "spawnTime": 47286.500562,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6669,7 +6669,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 1,
-      "spawnTime": 47761.972013,
+      "spawnTime": 47286.502061,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6689,7 +6689,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.5445135678893369,
-      "spawnTime": 47764.36608,
+      "spawnTime": 47288.90794,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6709,7 +6709,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 1,
-      "spawnTime": 47764.367628,
+      "spawnTime": 47288.909681,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6729,7 +6729,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.8063690069633029,
-      "spawnTime": 47764.36864,
+      "spawnTime": 47288.911212,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6749,7 +6749,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.4310042996436411,
-      "spawnTime": 47765.925071,
+      "spawnTime": 47291.177417,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6769,7 +6769,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 1,
-      "spawnTime": 47765.926294,
+      "spawnTime": 47291.180267,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6789,7 +6789,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.4840652873442478,
-      "spawnTime": 47765.927337,
+      "spawnTime": 47291.181771,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6809,7 +6809,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 0.4175239795782707,
-      "spawnTime": 47767.57435,
+      "spawnTime": 47294.391335,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6829,7 +6829,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 1,
-      "spawnTime": 47767.575525,
+      "spawnTime": 47294.394569,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6849,7 +6849,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 0.27694736435861245,
-      "spawnTime": 47767.576508,
+      "spawnTime": 47294.396988,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6869,7 +6869,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.38202077735773915,
-      "spawnTime": 47769.111616,
+      "spawnTime": 47296.535097,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6889,7 +6889,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.33023544079922257,
-      "spawnTime": 47769.112692,
+      "spawnTime": 47296.53694,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6909,7 +6909,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.3492819409571345,
-      "spawnTime": 47769.113672,
+      "spawnTime": 47296.538428,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6929,7 +6929,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 1,
-      "spawnTime": 47770.596658,
+      "spawnTime": 47298.59504,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6949,7 +6949,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.7752806110077546,
-      "spawnTime": 47770.597954,
+      "spawnTime": 47298.597713,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6969,7 +6969,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 1,
-      "spawnTime": 47770.598934,
+      "spawnTime": 47298.600118,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -6989,7 +6989,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 1,
-      "spawnTime": 47771.92628,
+      "spawnTime": 47300.567527,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7009,7 +7009,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.43882354779613036,
-      "spawnTime": 47771.927375,
+      "spawnTime": 47300.569568,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7029,7 +7029,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.5224794350463766,
-      "spawnTime": 47771.928443,
+      "spawnTime": 47300.571259,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7049,7 +7049,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 47774.792755,
+      "spawnTime": 47302.842516,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7069,7 +7069,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.3910748435884364,
-      "spawnTime": 47774.795726,
+      "spawnTime": 47302.84474,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7089,7 +7089,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 47774.797688,
+      "spawnTime": 47302.846377,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7109,7 +7109,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 1,
-      "spawnTime": 47777.441628,
+      "spawnTime": 47304.496518,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7129,7 +7129,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.5239245009303634,
-      "spawnTime": 47777.444375,
+      "spawnTime": 47304.497975,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7149,7 +7149,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.4471681096940536,
-      "spawnTime": 47777.446311,
+      "spawnTime": 47304.499021,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7169,7 +7169,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 1,
-      "spawnTime": 47780.318172,
+      "spawnTime": 47306.666743,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7189,7 +7189,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.4035662348561026,
-      "spawnTime": 47780.320985,
+      "spawnTime": 47306.668783,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7211,7 +7211,7 @@
       "hits": 0,
       "color": "#9932CC",
       "intensity": 0.7,
-      "spawnTime": 47780.327146,
+      "spawnTime": 47306.67614,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7231,7 +7231,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 1,
-      "spawnTime": 47783.229224,
+      "spawnTime": 47308.852254,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7251,7 +7251,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.5644563969361095,
-      "spawnTime": 47783.232188,
+      "spawnTime": 47308.853916,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7271,7 +7271,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 1,
-      "spawnTime": 47783.234071,
+      "spawnTime": 47308.855474,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7291,7 +7291,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.4129175112762638,
-      "spawnTime": 47786.2911,
+      "spawnTime": 47311.189947,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7311,7 +7311,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 1,
-      "spawnTime": 47786.293685,
+      "spawnTime": 47311.191652,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7331,7 +7331,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.4418685922691949,
-      "spawnTime": 47786.295685,
+      "spawnTime": 47311.193203,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7351,7 +7351,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.5439861660671824,
-      "spawnTime": 47789.348256,
+      "spawnTime": 47313.615677,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7371,7 +7371,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 1,
-      "spawnTime": 47789.350952,
+      "spawnTime": 47313.617517,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7391,7 +7391,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.8667475586338644,
-      "spawnTime": 47789.352839,
+      "spawnTime": 47313.619218,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7411,7 +7411,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.38130967162717605,
-      "spawnTime": 47791.78963,
+      "spawnTime": 47315.430015,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7431,7 +7431,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 1,
-      "spawnTime": 47791.79225,
+      "spawnTime": 47315.431655,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7451,7 +7451,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.4980215380112573,
-      "spawnTime": 47791.794307,
+      "spawnTime": 47315.433149,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7471,7 +7471,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.5582285391896827,
-      "spawnTime": 47794.589782,
+      "spawnTime": 47317.559034,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7491,7 +7491,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 1,
-      "spawnTime": 47794.592528,
+      "spawnTime": 47317.560965,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7511,7 +7511,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.5049629957386094,
-      "spawnTime": 47794.594397,
+      "spawnTime": 47317.562737,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7531,7 +7531,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 1,
-      "spawnTime": 47798.677286,
+      "spawnTime": 47319.999826,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7551,7 +7551,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.5758546474367802,
-      "spawnTime": 47798.680004,
+      "spawnTime": 47320.001562,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7571,7 +7571,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.42131413204421886,
-      "spawnTime": 47798.681924,
+      "spawnTime": 47320.002977,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7591,7 +7591,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 1,
-      "spawnTime": 47801.720905,
+      "spawnTime": 47323.207136,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7611,7 +7611,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.84285717310941,
-      "spawnTime": 47801.723363,
+      "spawnTime": 47323.209463,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7631,7 +7631,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 1,
-      "spawnTime": 47801.725328,
+      "spawnTime": 47323.211209,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7653,7 +7653,7 @@
       "hits": 0,
       "color": "#00BFFF",
       "intensity": 0.9637547210478098,
-      "spawnTime": 47803.853192,
+      "spawnTime": 47324.815613,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7673,7 +7673,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.7760202086318606,
-      "spawnTime": 47803.856631,
+      "spawnTime": 47324.818761,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7693,7 +7693,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.6577069544212215,
-      "spawnTime": 47803.858452,
+      "spawnTime": 47324.821386,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7713,7 +7713,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.4809032987889236,
-      "spawnTime": 47806.701825,
+      "spawnTime": 47326.989969,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7733,7 +7733,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 47806.704333,
+      "spawnTime": 47326.991665,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7753,7 +7753,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.42462677337834737,
-      "spawnTime": 47806.706243,
+      "spawnTime": 47326.993204,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7773,7 +7773,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.4329659924177877,
-      "spawnTime": 47809.249959,
+      "spawnTime": 47328.882336,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7793,7 +7793,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.5215770354198452,
-      "spawnTime": 47809.252474,
+      "spawnTime": 47328.884189,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7813,7 +7813,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.48349151892343545,
-      "spawnTime": 47809.25429,
+      "spawnTime": 47328.885727,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7833,7 +7833,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 1,
-      "spawnTime": 47811.715088,
+      "spawnTime": 47330.715618,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7853,7 +7853,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 1,
-      "spawnTime": 47811.717504,
+      "spawnTime": 47330.717366,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7873,7 +7873,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.8434384313153723,
-      "spawnTime": 47811.71935,
+      "spawnTime": 47330.718882,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7893,7 +7893,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.6953450883995886,
-      "spawnTime": 47814.567563,
+      "spawnTime": 47332.85114,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7913,7 +7913,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 1,
-      "spawnTime": 47814.569939,
+      "spawnTime": 47332.852862,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7933,7 +7933,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.7393658755276944,
-      "spawnTime": 47814.571809,
+      "spawnTime": 47332.854327,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7953,7 +7953,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 1,
-      "spawnTime": 47816.784005,
+      "spawnTime": 47334.65139,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7973,7 +7973,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 1,
-      "spawnTime": 47816.786346,
+      "spawnTime": 47334.653666,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -7993,7 +7993,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.9104254142922019,
-      "spawnTime": 47816.788185,
+      "spawnTime": 47334.65543,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8013,7 +8013,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 1,
-      "spawnTime": 47818.986929,
+      "spawnTime": 47336.311089,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8033,7 +8033,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 1,
-      "spawnTime": 47818.989302,
+      "spawnTime": 47336.314224,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8055,7 +8055,7 @@
       "hits": 0,
       "color": "#FF4500",
       "intensity": 1,
-      "spawnTime": 47818.996044,
+      "spawnTime": 47336.320719,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8077,7 +8077,7 @@
       "hits": 0,
       "color": "#DA70D6",
       "intensity": 0.7,
-      "spawnTime": 47821.529531,
+      "spawnTime": 47338.141635,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8097,7 +8097,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 1,
-      "spawnTime": 47821.533019,
+      "spawnTime": 47338.143627,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8117,7 +8117,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.6651497340446644,
-      "spawnTime": 47821.535085,
+      "spawnTime": 47338.145177,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8137,7 +8137,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.5992458373477861,
-      "spawnTime": 47825.562921,
+      "spawnTime": 47341.069534,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8157,7 +8157,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 1,
-      "spawnTime": 47825.565827,
+      "spawnTime": 47341.071436,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8177,7 +8177,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.4813395111525609,
-      "spawnTime": 47825.567413,
+      "spawnTime": 47341.072858,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8197,7 +8197,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.617201781556673,
-      "spawnTime": 47828.142591,
+      "spawnTime": 47343.377932,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8217,7 +8217,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 1,
-      "spawnTime": 47828.14452,
+      "spawnTime": 47343.379917,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8237,7 +8237,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 1,
-      "spawnTime": 47828.145845,
+      "spawnTime": 47343.381413,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8257,7 +8257,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 47829.682771,
+      "spawnTime": 47344.971479,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8277,7 +8277,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.7980626507728154,
-      "spawnTime": 47829.684399,
+      "spawnTime": 47344.972655,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8297,7 +8297,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.5329872969530934,
-      "spawnTime": 47829.685354,
+      "spawnTime": 47344.973585,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8317,7 +8317,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 1,
-      "spawnTime": 47830.751372,
+      "spawnTime": 47347.032099,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8337,7 +8337,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.8133343535281556,
-      "spawnTime": 47830.752488,
+      "spawnTime": 47347.034085,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8357,7 +8357,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.4897012000740806,
-      "spawnTime": 47830.754985,
+      "spawnTime": 47347.035298,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8377,7 +8377,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 1,
-      "spawnTime": 47832.47492,
+      "spawnTime": 47348.22424,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8397,7 +8397,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.72498190149411,
-      "spawnTime": 47832.476596,
+      "spawnTime": 47348.225642,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8417,7 +8417,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.5513460115042735,
-      "spawnTime": 47832.477777,
+      "spawnTime": 47348.226705,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8437,7 +8437,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 1,
-      "spawnTime": 47835.173861,
+      "spawnTime": 47350.638577,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8457,7 +8457,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.7097744807897578,
-      "spawnTime": 47835.17669,
+      "spawnTime": 47350.640862,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8477,7 +8477,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.4889399720868711,
-      "spawnTime": 47835.178428,
+      "spawnTime": 47350.642444,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8497,7 +8497,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.6716132289230868,
-      "spawnTime": 47837.321884,
+      "spawnTime": 47354.142307,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8517,7 +8517,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.6001656429744925,
-      "spawnTime": 47837.324375,
+      "spawnTime": 47354.144415,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8537,7 +8537,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 1,
-      "spawnTime": 47837.326363,
+      "spawnTime": 47354.145986,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8557,7 +8557,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 1,
-      "spawnTime": 47839.572103,
+      "spawnTime": 47356.049101,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8577,7 +8577,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 1,
-      "spawnTime": 47839.574511,
+      "spawnTime": 47356.050898,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8597,7 +8597,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.4201668108466492,
-      "spawnTime": 47839.576493,
+      "spawnTime": 47356.052471,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8617,7 +8617,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 1,
-      "spawnTime": 47841.837732,
+      "spawnTime": 47357.857759,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8637,7 +8637,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.4377572163673619,
-      "spawnTime": 47841.840919,
+      "spawnTime": 47357.859399,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8657,7 +8657,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.4303839869315158,
-      "spawnTime": 47841.843008,
+      "spawnTime": 47357.86089,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8677,7 +8677,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 1,
-      "spawnTime": 47844.216324,
+      "spawnTime": 47359.807701,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8697,7 +8697,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.7784648184835044,
-      "spawnTime": 47844.218931,
+      "spawnTime": 47359.809645,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8717,7 +8717,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.5440023238517474,
-      "spawnTime": 47844.220623,
+      "spawnTime": 47359.811128,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8737,7 +8737,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 1,
-      "spawnTime": 47846.104683,
+      "spawnTime": 47361.307483,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8757,7 +8757,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.9132689057592718,
-      "spawnTime": 47846.107181,
+      "spawnTime": 47361.309171,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8777,7 +8777,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 1,
-      "spawnTime": 47846.109404,
+      "spawnTime": 47361.310716,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8797,7 +8797,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 1,
-      "spawnTime": 47848.387638,
+      "spawnTime": 47363.280307,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8817,7 +8817,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.5756080565327852,
-      "spawnTime": 47848.39033,
+      "spawnTime": 47363.282473,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8837,7 +8837,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.5396170316517882,
-      "spawnTime": 47848.392162,
+      "spawnTime": 47363.283981,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8857,7 +8857,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.4445790093327667,
-      "spawnTime": 47850.745279,
+      "spawnTime": 47365.214838,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8877,7 +8877,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.43693717740491167,
-      "spawnTime": 47850.747817,
+      "spawnTime": 47365.216402,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8897,7 +8897,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.538993720105852,
-      "spawnTime": 47850.749696,
+      "spawnTime": 47365.217867,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8917,7 +8917,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 47852.804728,
+      "spawnTime": 47367.00714,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8937,7 +8937,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.7506568433225411,
-      "spawnTime": 47852.807754,
+      "spawnTime": 47367.009359,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8957,7 +8957,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 1,
-      "spawnTime": 47852.809856,
+      "spawnTime": 47367.010934,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8977,7 +8977,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 1,
-      "spawnTime": 47854.449386,
+      "spawnTime": 47368.783714,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -8997,7 +8997,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 1,
-      "spawnTime": 47854.450757,
+      "spawnTime": 47368.785438,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9017,7 +9017,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.664300167574269,
-      "spawnTime": 47854.451898,
+      "spawnTime": 47368.787005,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9037,7 +9037,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 1,
-      "spawnTime": 47855.576489,
+      "spawnTime": 47370.546041,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9057,7 +9057,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.5829742578210874,
-      "spawnTime": 47855.577468,
+      "spawnTime": 47370.547822,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9077,7 +9077,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.5954167049621366,
-      "spawnTime": 47855.578426,
+      "spawnTime": 47370.5493,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9097,7 +9097,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 1,
-      "spawnTime": 47856.517914,
+      "spawnTime": 47372.111208,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9117,7 +9117,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.5000795646985197,
-      "spawnTime": 47856.518866,
+      "spawnTime": 47372.113218,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9137,7 +9137,7 @@
       "noteStyle": "single",
       "color": "#FFD700",
       "intensity": 0.5472115276460021,
-      "spawnTime": 47856.519846,
+      "spawnTime": 47372.115087,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9157,7 +9157,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 1,
-      "spawnTime": 47857.796015,
+      "spawnTime": 47374.093372,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9177,7 +9177,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.6578661057734333,
-      "spawnTime": 47857.797067,
+      "spawnTime": 47374.095286,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9197,7 +9197,7 @@
       "noteStyle": "single",
       "color": "#00CED1",
       "intensity": 0.6102442990322833,
-      "spawnTime": 47857.798035,
+      "spawnTime": 47374.096775,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9217,7 +9217,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 1,
-      "spawnTime": 47859.152362,
+      "spawnTime": 47376.118689,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9237,7 +9237,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 0.9023504017024843,
-      "spawnTime": 47859.153425,
+      "spawnTime": 47376.120471,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9257,7 +9257,7 @@
       "noteStyle": "single",
       "color": "#FF4500",
       "intensity": 0.4793737274609512,
-      "spawnTime": 47859.154377,
+      "spawnTime": 47376.122048,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9277,7 +9277,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 1,
-      "spawnTime": 47861.370773,
+      "spawnTime": 47378.428085,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9297,7 +9297,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 1,
-      "spawnTime": 47861.372244,
+      "spawnTime": 47378.429979,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9317,7 +9317,7 @@
       "noteStyle": "single",
       "color": "#DA70D6",
       "intensity": 0.9649228099572098,
-      "spawnTime": 47861.373307,
+      "spawnTime": 47378.431449,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9337,7 +9337,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 1,
-      "spawnTime": 47862.889726,
+      "spawnTime": 47380.624042,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9357,7 +9357,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 1,
-      "spawnTime": 47862.890972,
+      "spawnTime": 47380.625771,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9377,7 +9377,7 @@
       "noteStyle": "single",
       "color": "#00FF7F",
       "intensity": 0.7491704342238359,
-      "spawnTime": 47862.891915,
+      "spawnTime": 47380.627272,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9397,7 +9397,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 1,
-      "spawnTime": 47864.596144,
+      "spawnTime": 47384.026701,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9417,7 +9417,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 1,
-      "spawnTime": 47864.59748,
+      "spawnTime": 47384.028871,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9437,7 +9437,7 @@
       "noteStyle": "single",
       "color": "#FF69B4",
       "intensity": 0.8109752360002572,
-      "spawnTime": 47864.59846,
+      "spawnTime": 47384.030588,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9457,7 +9457,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.8554331701996374,
-      "spawnTime": 47865.947455,
+      "spawnTime": 47386.63023,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9477,7 +9477,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 1,
-      "spawnTime": 47865.948564,
+      "spawnTime": 47386.633169,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9497,7 +9497,7 @@
       "noteStyle": "single",
       "color": "#4169E1",
       "intensity": 0.43116930251487173,
-      "spawnTime": 47865.949621,
+      "spawnTime": 47386.63513,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9517,7 +9517,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 1,
-      "spawnTime": 47867.543455,
+      "spawnTime": 47389.595245,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9537,7 +9537,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.7908649421514851,
-      "spawnTime": 47867.544598,
+      "spawnTime": 47389.598161,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9557,7 +9557,7 @@
       "noteStyle": "single",
       "color": "#FFA500",
       "intensity": 0.5833731639836544,
-      "spawnTime": 47867.545622,
+      "spawnTime": 47389.600065,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9577,7 +9577,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 1,
-      "spawnTime": 47868.707388,
+      "spawnTime": 47391.934874,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9597,7 +9597,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 1,
-      "spawnTime": 47868.708586,
+      "spawnTime": 47391.937331,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9617,7 +9617,7 @@
       "noteStyle": "single",
       "color": "#9932CC",
       "intensity": 0.7954959641916584,
-      "spawnTime": 47868.709594,
+      "spawnTime": 47391.939405,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9637,7 +9637,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.4720940937407431,
-      "spawnTime": 47869.864961,
+      "spawnTime": 47394.208066,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9657,7 +9657,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 0.6110014896860789,
-      "spawnTime": 47869.866112,
+      "spawnTime": 47394.210499,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9677,7 +9677,7 @@
       "noteStyle": "single",
       "color": "#20B2AA",
       "intensity": 1,
-      "spawnTime": 47869.867072,
+      "spawnTime": 47394.212535,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9697,7 +9697,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.7570625418146141,
-      "spawnTime": 47871.357295,
+      "spawnTime": 47396.925672,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9717,7 +9717,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 1,
-      "spawnTime": 47871.358528,
+      "spawnTime": 47396.92815,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9737,7 +9737,7 @@
       "noteStyle": "single",
       "color": "#DC143C",
       "intensity": 0.37338181264361564,
-      "spawnTime": 47871.359612,
+      "spawnTime": 47396.930051,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9757,7 +9757,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.6926309041530716,
-      "spawnTime": 47872.613561,
+      "spawnTime": 47399.110323,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9777,7 +9777,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 1,
-      "spawnTime": 47872.61514,
+      "spawnTime": 47399.112789,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9797,7 +9797,7 @@
       "noteStyle": "single",
       "color": "#8A2BE2",
       "intensity": 0.5504713239870342,
-      "spawnTime": 47872.616237,
+      "spawnTime": 47399.115201,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9817,7 +9817,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 1,
-      "spawnTime": 47873.964135,
+      "spawnTime": 47401.695936,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9837,7 +9837,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.7799032744753744,
-      "spawnTime": 47873.965205,
+      "spawnTime": 47401.69858,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9857,7 +9857,7 @@
       "noteStyle": "single",
       "color": "#FF8C00",
       "intensity": 0.5417750701059183,
-      "spawnTime": 47873.966232,
+      "spawnTime": 47401.700474,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9877,7 +9877,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 1,
-      "spawnTime": 47875.718188,
+      "spawnTime": 47404.690197,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9897,7 +9897,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.7968563105934118,
-      "spawnTime": 47875.720012,
+      "spawnTime": 47404.692941,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9917,7 +9917,7 @@
       "noteStyle": "single",
       "color": "#7B68EE",
       "intensity": 0.4450831447225576,
-      "spawnTime": 47875.721512,
+      "spawnTime": 47404.695055,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9937,7 +9937,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 1,
-      "spawnTime": 47877.665845,
+      "spawnTime": 47407.380456,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9957,7 +9957,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.3961041156088968,
-      "spawnTime": 47877.667584,
+      "spawnTime": 47407.38339,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9977,7 +9977,7 @@
       "noteStyle": "single",
       "color": "#00FA9A",
       "intensity": 0.456849444680207,
-      "spawnTime": 47877.669099,
+      "spawnTime": 47407.385498,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -9997,7 +9997,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 1,
-      "spawnTime": 47879.286107,
+      "spawnTime": 47409.650223,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10017,7 +10017,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.9238085705893972,
-      "spawnTime": 47879.287689,
+      "spawnTime": 47409.652827,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10037,7 +10037,7 @@
       "noteStyle": "single",
       "color": "#FF1493",
       "intensity": 0.5707915328631434,
-      "spawnTime": 47879.29439,
+      "spawnTime": 47409.661626,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10057,7 +10057,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.5688202492394897,
-      "spawnTime": 47881.331002,
+      "spawnTime": 47412.513708,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10077,7 +10077,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 1,
-      "spawnTime": 47881.332573,
+      "spawnTime": 47412.516293,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10097,7 +10097,7 @@
       "noteStyle": "single",
       "color": "#00BFFF",
       "intensity": 0.7845606506637589,
-      "spawnTime": 47881.33402,
+      "spawnTime": 47412.518294,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10117,7 +10117,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.39719995974626127,
-      "spawnTime": 47884.166645,
+      "spawnTime": 47415.007401,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10139,7 +10139,7 @@
       "hits": 0,
       "color": "#32CD32",
       "intensity": 0.7,
-      "spawnTime": 47884.173494,
+      "spawnTime": 47415.01568,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10159,7 +10159,7 @@
       "noteStyle": "single",
       "color": "#32CD32",
       "intensity": 0.47528193848302835,
-      "spawnTime": 47884.175423,
+      "spawnTime": 47415.018191,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10179,7 +10179,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.535950828729752,
-      "spawnTime": 47885.914956,
+      "spawnTime": 47417.634138,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10199,7 +10199,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 1,
-      "spawnTime": 47885.918106,
+      "spawnTime": 47417.636609,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10219,7 +10219,7 @@
       "noteStyle": "single",
       "color": "#FF6347",
       "intensity": 0.9384242615998569,
-      "spawnTime": 47885.920348,
+      "spawnTime": 47417.638417,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10239,7 +10239,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.7071883235836527,
-      "spawnTime": 47887.319428,
+      "spawnTime": 47420.372619,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10259,7 +10259,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.5990147406824712,
-      "spawnTime": 47887.321295,
+      "spawnTime": 47420.375194,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false
@@ -10279,7 +10279,7 @@
       "noteStyle": "single",
       "color": "#9370DB",
       "intensity": 0.6260432339454971,
-      "spawnTime": 47887.322753,
+      "spawnTime": 47420.377027,
       "isGroupComplete": false,
       "isClickable": false,
       "isNextInSequence": false

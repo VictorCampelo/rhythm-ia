@@ -10,18 +10,13 @@ import { calculateBandEnergy } from "./band-energy";
  */
 
 // Sensitivity control variable (0.1 = very sensitive, 2.0 = less sensitive)
-const SENSITIVITY = 0.3;
+const SENSITIVITY = 1;
 
 // Enhanced parameters for better precision
-const FRAME_SIZE = 1024;
-const HOP_SIZE = 256; // Reduced from 512 for better precision
-const FLUX_WINDOW = 7; // Increased from 5 for better peak detection
-const MIN_FLUX_HISTORY_LENGTH = 7;
-
-// Optimized band ratios for 44.1kHz sample rate
-const BASS_MAX_FREQ = 250;
-const MID_MAX_FREQ = 4000;
-const TREBLE_MAX_FREQ = 10000;
+const FRAME_SIZE = 512;
+const HOP_SIZE = 128; // Reduced from 512 for better precision
+const FLUX_WINDOW = 5; // Increased from 5 for better peak detection
+const MIN_FLUX_HISTORY_LENGTH = 4 ;
 
 const CENTROID_NORMALIZATION_FACTOR = FRAME_SIZE / 2;
 const MAX_FLUX_FACTOR = 1.12;
@@ -30,9 +25,9 @@ const MAX_STRENGTH = 1;
 const STRENGTH_FLUX_MULTIPLIER = 0.20;
 const MAX_FLUX = 1;
 
-const BASE_DENSITY = 1.10;
+const BASE_DENSITY = 1.05;
 const FLUX_DENSITY_MULTIPLIER = 0.65;
-const MIN_TIME = 0.4;
+const MIN_TIME = 0.2;
 
 // Enhanced peak detection parameters for better accuracy
 const PEAK_PICKING_THRESHOLD_FACTOR = 1.05;
@@ -104,12 +99,15 @@ function getHighFrequencyContent(spectrum: Float32Array): number {
 
 function getBandRatios(
   spectrum: Float32Array,
-  sr: number
+  sr: number,
+  bassMaxFreq: number,
+  midMaxFreq: number,
+  trebleMaxFreq: number
 ): { bass: number; mid: number; treble: number } {
   const freqPerBin = sr / FRAME_SIZE;
-  const bassEndBin = Math.floor(BASS_MAX_FREQ / freqPerBin);
-  const midEndBin = Math.floor(MID_MAX_FREQ / freqPerBin);
-  const trebleEndBin = Math.floor(TREBLE_MAX_FREQ / freqPerBin);
+  const bassEndBin = Math.floor(bassMaxFreq / freqPerBin);
+  const midEndBin = Math.floor(midMaxFreq / freqPerBin);
+  const trebleEndBin = Math.floor(trebleMaxFreq / freqPerBin);
 
   const bass = calculateBandEnergy(spectrum, 0, bassEndBin);
   const mid = calculateBandEnergy(spectrum, bassEndBin, midEndBin);
@@ -280,9 +278,7 @@ function mergeCloseOnsets(
   return merged;
 }
 
-function analyzeAudioStats(audio: Float32Array, sr: number) {
-  const sampleStep = 2; // Balanced sampling for good stats
-  const maxSamples = 1800; // More samples for better analysis
+function analyzeFullAudio(audio: Float32Array, sr: number) {
   const fft = new (FFT as any)(FRAME_SIZE);
   const prevSpectrum = new Float32Array(FRAME_SIZE / 2);
 
@@ -292,35 +288,89 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
   const bassVals: number[] = [];
   const midVals: number[] = [];
   const trebleVals: number[] = [];
+  const energies: number[] = [];
+  const spectralData: Float32Array[] = [];
 
-  const totalFrames = Math.floor((audio.length - FRAME_SIZE) / HOP_SIZE) + 1;
-  const framesToProcess = Math.min(
-    totalFrames,
-    Math.ceil(maxSamples * sampleStep)
-  );
-
-  for (
-    let i = 0, frameCount = 0;
-    i + FRAME_SIZE <= audio.length && frameCount < framesToProcess;
-    i += HOP_SIZE * sampleStep, frameCount += sampleStep
-  ) {
+  // Analyze entire audio to understand its characteristics
+  for (let i = 0; i + FRAME_SIZE <= audio.length; i += HOP_SIZE) {
     const frame = audio.subarray(i, i + FRAME_SIZE);
     const windowedFrame = applyWindow(frame);
     const spectrum = getMagnitudeSpectrum(fft, windowedFrame);
+    
+    spectralData.push(new Float32Array(spectrum));
 
     const flux = getSpectralFlux(spectrum, prevSpectrum);
     const centroid = getSpectralCentroid(spectrum);
     const hfc = getHighFrequencyContent(spectrum);
-    const { bass: br, mid: mr, treble: tr } = getBandRatios(spectrum, sr);
+    
+    // Calculate energy
+    let energy = 0;
+    for (let j = 0; j < frame.length; j++) {
+      energy += frame[j] * frame[j];
+    }
+    energy = Math.sqrt(energy / frame.length);
 
     fluxes.push(flux);
     centroids.push(centroid / CENTROID_NORMALIZATION_FACTOR);
     hfcs.push(hfc);
+    energies.push(energy);
+
+    prevSpectrum.set(spectrum);
+  }
+
+  // Analyze spectral content to determine optimal frequency bands
+  const allSpectra = spectralData;
+  const freqPerBin = sr / FRAME_SIZE;
+  const maxFreqBin = Math.floor(allSpectra[0].length);
+  
+  // Find energy distribution across frequency spectrum
+  const frequencyEnergy = new Float32Array(maxFreqBin);
+  for (const spectrum of allSpectra) {
+    for (let i = 0; i < maxFreqBin; i++) {
+      frequencyEnergy[i] += spectrum[i];
+    }
+  }
+  
+  // Normalize frequency energy
+  const totalEnergy = frequencyEnergy.reduce((sum, val) => sum + val, 0);
+  for (let i = 0; i < maxFreqBin; i++) {
+    frequencyEnergy[i] /= totalEnergy;
+  }
+
+  // Find optimal frequency band boundaries based on energy distribution
+  let cumulativeEnergy = 0;
+  let bassEndBin = 0;
+  let midEndBin = 0;
+  
+  // Find where 25% of energy is accumulated (bass boundary)
+  for (let i = 0; i < maxFreqBin; i++) {
+    cumulativeEnergy += frequencyEnergy[i];
+    if (cumulativeEnergy >= 0.25 && bassEndBin === 0) {
+      bassEndBin = i;
+    }
+    if (cumulativeEnergy >= 0.75 && midEndBin === 0) {
+      midEndBin = i;
+      break;
+    }
+  }
+
+  // Convert bins back to frequencies with reasonable limits
+  const bassMaxFreq = Math.max(200, Math.min(500, bassEndBin * freqPerBin));
+  const midMaxFreq = Math.max(2000, Math.min(8000, midEndBin * freqPerBin));
+  const trebleMaxFreq = Math.min(sr / 2, Math.max(8000, 15000));
+
+  // Now calculate band ratios with the determined frequencies
+  for (let i = 0; i < allSpectra.length; i++) {
+    const { bass: br, mid: mr, treble: tr } = getBandRatios(
+      allSpectra[i], 
+      sr, 
+      bassMaxFreq, 
+      midMaxFreq, 
+      trebleMaxFreq
+    );
     bassVals.push(br);
     midVals.push(mr);
     trebleVals.push(tr);
-
-    prevSpectrum.set(spectrum);
   }
 
   const calcStats = (arr: number[]) => {
@@ -344,6 +394,12 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
     bass: calcStats(bassVals),
     mid: calcStats(midVals),
     treble: calcStats(trebleVals),
+    energy: calcStats(energies),
+    frequencyBands: {
+      bassMaxFreq,
+      midMaxFreq,
+      trebleMaxFreq
+    }
   };
 }
 
@@ -353,7 +409,9 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
     return [];
   }
 
-  const stats = analyzeAudioStats(audio, sr);
+  // Analyze the entire audio first to determine optimal parameters
+  const stats = analyzeFullAudio(audio, sr);
+  const { bassMaxFreq, midMaxFreq, trebleMaxFreq } = stats.frequencyBands;
 
   // Enhanced threshold calculation with more conservative values (adjusted by sensitivity)
   const FLUX_THRESHOLD_OFFSET = Math.max(0.018, stats.flux.std * ADAPTIVE_THRESHOLD_FACTOR) / SENSITIVITY;
@@ -411,7 +469,13 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
     const flux = getSpectralFlux(spectrum, prevSpectrum);
     const centroid = getSpectralCentroid(spectrum);
     const hfc = getHighFrequencyContent(spectrum);
-    const { bass: br, mid: mr, treble: tr } = getBandRatios(spectrum, sr);
+    const { bass: br, mid: mr, treble: tr } = getBandRatios(
+      spectrum, 
+      sr, 
+      bassMaxFreq, 
+      midMaxFreq, 
+      trebleMaxFreq
+    );
     
     // Enhanced timing calculation with better precision
     const baseTime = (i + HOP_SIZE / 2) / sr;
