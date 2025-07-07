@@ -4,10 +4,6 @@ import { GameResultService } from "@/lib/services/game-result-service";
 import { UserStatsService } from "@/lib/services/user-stats-service";
 import { GameResult } from "@/lib/types/auth";
 import { MusicService } from "@/lib/services/music-service";
-import { promises as fs } from "fs";
-import path from "path";
-import { generateServerHash } from "@/lib/game-processing/result-hasher";
-import { GameState } from "@/lib/game-processing/game-state";
 import { getGameChallengesCollection } from "@/lib/database/collections";
 import { validateGameResult } from "@/lib/game-processing/server-validator";
 
@@ -46,9 +42,23 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        const jsonPath = path.join(process.cwd(), "public", music.jsonUrl);
-        const fileContent = await fs.readFile(jsonPath, "utf-8");
-        const noteData = JSON.parse(fileContent);
+        const requestUrl = new URL(request.url);
+        const baseUrl = `${requestUrl.protocol}//${requestUrl.host}`;
+        const fullJsonUrl = new URL(music.jsonUrl, baseUrl).toString();
+
+        const response = await fetch(fullJsonUrl);
+
+        if (!response.ok) {
+          console.error(
+            `Failed to fetch note data for validation from ${fullJsonUrl}. Status: ${response.status}`
+          );
+          return NextResponse.json(
+            { error: "Could not retrieve song data for validation" },
+            { status: 500 }
+          );
+        }
+
+        const noteData = await response.json();
 
         if (!Array.isArray(noteData)) {
           return NextResponse.json(

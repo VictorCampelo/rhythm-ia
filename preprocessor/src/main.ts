@@ -9,18 +9,13 @@ import type { ClickablePoint } from "./lib/shared/types";
 import { detectOnsets } from "./lib/audio/onset-detector";
 import ffmpeg from "ffmpeg-static";
 
-// Paths relative to the main project root, from within the 'preprocessor' folder
-const projectRoot = path.join(process.cwd(), "..");
-const musicDir = path.join(projectRoot, "public", "musics");
-const outputDir = path.join(projectRoot, "public");
-const outputFile = path.join(outputDir, "preloaded-music-data.json");
-const tempDir = path.join(process.cwd(), "temp"); // Temp dir inside 'preprocessor'
+const tempDir = path.join(process.cwd(), "temp");
 
 if (!fs.existsSync(tempDir)) {
   fs.mkdirSync(tempDir);
 }
 
-const PRELOADED_MUSIC_DIR = path.join(__dirname, "../../public/musics");
+const PRELOADED_MUSIC_DIR = path.join(__dirname, "musics");
 
 async function processMusicFile(
   filePath: string,
