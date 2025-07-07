@@ -1,3 +1,5 @@
+import { ObjectId } from "mongodb";
+
 export interface User {
   id: string
   email: string
@@ -51,6 +53,20 @@ export interface UserStats {
   favoriteDevice: string
   createdAt: Date
   updatedAt: Date
+}
+
+export interface Music {
+  _id?: string | ObjectId;
+  songId: string;
+  title: string;
+  artist: string;
+  genre: string;
+  difficulty: number;
+  musicUrl: string;
+  imageUrl: string;
+  jsonUrl: string;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export interface AuthSession {

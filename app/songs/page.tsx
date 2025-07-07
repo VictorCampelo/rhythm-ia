@@ -20,6 +20,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { RefObject, Suspense, useEffect, useRef, useState } from "react";
 import { AnimatedBackground } from "../components/AnimatedBackground";
 import { DEBUG_MODE } from "@/constants/debug";
+import { Music as MusicType } from "@/lib/types/auth";
 
 function SongsPageContent() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
@@ -55,12 +56,16 @@ function SongsPageContent() {
     }
   };
 
-  const handleStartPreloaded = (name: string, artwork: string) => {
-    router.push(
-      `/game?songName=${encodeURIComponent(
-        name
-      )}&artworkUrl=${encodeURIComponent(artwork)}`
-    );
+  const handleStartPreloaded = (music: MusicType) => {
+    const params = new URLSearchParams({
+      songId: music.songId,
+      title: music.title,
+      artist: music.artist,
+      musicUrl: music.musicUrl,
+      imageUrl: music.imageUrl,
+      jsonUrl: music.jsonUrl,
+    });
+    router.push(`/game?${params.toString()}`);
   };
 
   const startUploaded = async () => {

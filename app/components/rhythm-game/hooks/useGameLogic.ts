@@ -31,11 +31,11 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const { data: session } = useSession();
   const { saveGameResult } = useGameResults();
 
-  const songName = params.get("songName");
-  const uploadedUrl = params.get("uploadedUrl");
-  const fileName = params.get("fileName");
-  const useSessionParam = params.get("useSession");
-  const artworkUrl = params.get("artworkUrl");
+  const songId = params.get("songId");
+  const musicUrl = params.get("musicUrl");
+  const jsonUrl = params.get("jsonUrl");
+  const artworkUrl = params.get("imageUrl");
+  const songTitle = params.get("title");
 
   const [state, setState] = useState<GameStatus>("loading");
   const [performanceMode, setPerformanceMode] = useState(false);
@@ -77,17 +77,13 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   }, []);
 
   useEffect(() => {
-    if (songName) {
-      startPreloaded(songName, artworkUrl);
-    } else if (uploadedUrl && fileName) {
-      startUploaded(uploadedUrl, fileName);
-    } else if (useSessionParam) {
-      startFromSession();
+    if (songId && musicUrl && jsonUrl) {
+      startPreloaded(songId, musicUrl, jsonUrl, artworkUrl);
     } else {
       router.push("/songs");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [songName, uploadedUrl, fileName, useSessionParam, artworkUrl]);
+  }, [songId, musicUrl, jsonUrl, artworkUrl]);
 
   useEffect(() => {
     if (state === "finished") {
@@ -102,15 +98,15 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         miss: gameStats.miss.toString(),
       });
 
-      if (songName) {
-        params.set("songName", songName);
+      if (songTitle) {
+        params.set("songName", songTitle);
       } else if (lastFileName.current) {
         params.set("uploaded", "true");
       }
 
       router.push(`/results?${params.toString()}`);
     }
-  }, [state, score, combo, maxCombo, accuracy, router, songName]);
+  }, [state, score, combo, maxCombo, accuracy, router, songTitle]);
 
   const startFromSession = async () => {
     setState("loading");
@@ -210,11 +206,11 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         const duration = player.current.getDuration();
         const deviceInfo = getDeviceInfo();
 
-        const currentSongName = songName || lastFileName.current || "Unknown Song";
-        const songId = songName || `uploaded-${Date.now()}`;
+        const currentSongName =
+          songTitle || lastFileName.current || "Unknown Song";
 
         const gameResultData = {
-          songId,
+          songId: songId || `uploaded-${Date.now()}`,
           songName: currentSongName,
           score,
           accuracy,
@@ -258,8 +254,8 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         miss: gameStats.miss.toString(),
       });
 
-      if (songName) {
-        params.set("songName", songName);
+      if (songTitle) {
+        params.set("songName", songTitle);
       } else if (lastFileName.current) {
         params.set("uploaded", "true");
       }
@@ -268,21 +264,28 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     setState("finished");
   };
 
-  const startPreloaded = async (name: string, artworkUrl: string | null) => {
+  const startPreloaded = async (
+    songId: string,
+    musicUrl: string,
+    jsonUrl: string,
+    artworkUrl: string | null
+  ) => {
     setState("loading");
     setProgress(0);
     try {
-      setAnalysis(`Loading ${name}...`);
-      const res = await fetch(`/musics/${name}.json`);
+      setAnalysis(`Loading ${songTitle}...`);
+      const res = await fetch(jsonUrl);
       if (!res.ok) {
-        throw new Error(`Failed to load song data: ${res.status} ${res.statusText}`);
+        throw new Error(
+          `Failed to load song data: ${res.status} ${res.statusText}`
+        );
       }
       const data = await res.json();
       setProgress(50);
       const noteData = isMobile ? data.mobile : data.desktop;
 
       if (!noteData || !Array.isArray(noteData) || noteData.length === 0) {
-        throw new Error(`No valid note data found for ${isMobile ? 'mobile' : 'desktop'} in ${name}.json`);
+        throw new Error(`No valid note data found for ${isMobile ? 'mobile' : 'desktop'} in ${songTitle}.json`);
       }
 
       // Clear session data for preloaded songs
@@ -297,7 +300,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         setMaxCombo((m) => Math.max(m, c));
         setAccuracy(a);
       };
-      player.current = new MusicPlayer(`/musics/${name}.mp3`, handleSongEnd);
+      player.current = new MusicPlayer(musicUrl, handleSongEnd);
       await player.current.load();
       setProgress(100);
       startCountdown();

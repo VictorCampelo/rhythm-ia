@@ -23,12 +23,13 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useMemo } from "react";
-import { PRELOADED_SONGS } from "@/constants/songs";
 import { AnimatePresence, motion } from "framer-motion";
+import { Music as MusicType } from "@/lib/types/auth";
+import { Skeleton } from "@/components/ui/skeleton";
 import { DEBUG_MODE } from "@/constants/debug";
 
 interface LibraryTabProps {
-  onStartPreloaded: (name: string, artwork: string) => void;
+  onStartPreloaded: (music: MusicType) => void;
   isLoggedIn: boolean;
 }
 
@@ -59,22 +60,41 @@ const getRandomRank = () => {
 
 export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
   const router = useRouter();
+  const [musics, setMusics] = useState<MusicType[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
 
-  const [detailedSong, setDetailedSong] = useState<
-    (typeof PRELOADED_SONGS)[0] | null
-  >(null);
+  const [detailedSong, setDetailedSong] = useState<MusicType | null>(null);
 
-  const genres = useMemo(() => {
-    const allGenres = [...new Set(PRELOADED_SONGS.map((song) => song.genre))];
-    return ["all", ...allGenres];
+  useEffect(() => {
+    const fetchMusic = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch("/api/musics");
+        if (res.ok) {
+          const data = await res.json();
+          setMusics(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch music", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMusic();
   }, []);
 
+  const genres = useMemo(() => {
+    if (musics.length === 0) return [];
+    const allGenres = [...new Set(musics.map((song) => song.genre))];
+    return ["all", ...allGenres];
+  }, [musics]);
+
   const filteredSongs = useMemo(() => {
-    return PRELOADED_SONGS.filter((song) => {
+    return musics.filter((song) => {
       const matchesSearch =
         song.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         song.artist.toLowerCase().includes(searchTerm.toLowerCase());
@@ -85,7 +105,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
         selectedDifficulty === "all" || difficultyText === selectedDifficulty;
       return matchesSearch && matchesGenre && matchesDifficulty;
     });
-  }, [searchTerm, selectedGenre, selectedDifficulty]);
+  }, [musics, searchTerm, selectedGenre, selectedDifficulty]);
 
   const clearFilters = () => {
     setSearchTerm("");
@@ -109,7 +129,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
             className="absolute inset-0 w-full h-full -z-10"
           >
             <img
-              src={detailedSong.artwork}
+              src={detailedSong.imageUrl}
               alt="Song artwork background"
               className="w-full h-full object-cover blur-3xl scale-125"
             />
@@ -252,84 +272,94 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
             animate="show"
             className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 pb-4"
           >
-            {filteredSongs.map((song, index) => (
-              <motion.div
-                key={`${song.artist}-${song.title}`}
-                variants={{
-                  hidden: { opacity: 0, y: 30, scale: 0.9 },
-                  show: { opacity: 1, y: 0, scale: 1 },
-                }}
-                whileHover={{ y: -4, scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.3 }}
-              >
-                <div
-                  onClick={() => setDetailedSong(song)}
-                  className="cursor-pointer group relative"
+            {loading ? (
+              [...Array(12)].map((_, i) => (
+                <div key={i} className="space-y-2">
+                  <Skeleton className="w-full aspect-square rounded-full" />
+                  <Skeleton className="h-4 w-3/4 mx-auto" />
+                  <Skeleton className="h-4 w-1/2 mx-auto" />
+                </div>
+              ))
+            ) : (
+              filteredSongs.map((song) => (
+                <motion.div
+                  key={song.songId}
+                  variants={{
+                    hidden: { opacity: 0, y: 30, scale: 0.9 },
+                    show: { opacity: 1, y: 0, scale: 1 },
+                  }}
+                  whileHover={{ y: -4, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.3 }}
                 >
-                  <div className="relative w-full aspect-square">
-                    <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-800 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-all duration-500">
-                      <img
-                        src={song.artwork}
-                        alt={song.title}
-                        loading="lazy"
-                        width="256"
-                        height="256"
-                        className="w-full h-full object-cover rounded-full border-4 border-slate-600/50 group-hover:border-indigo-400/60 transition-all duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 rounded-full bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <div
+                    onClick={() => setDetailedSong(song)}
+                    className="cursor-pointer group relative"
+                  >
+                    <div className="relative w-full aspect-square">
+                      <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-800 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-all duration-500">
+                        <img
+                          src={song.imageUrl}
+                          alt={song.title}
+                          loading="lazy"
+                          width="256"
+                          height="256"
+                          className="w-full h-full object-cover rounded-full border-4 border-slate-600/50 group-hover:border-indigo-400/60 transition-all duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 rounded-full bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                      <motion.div
-                        className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300"
-                        whileHover={{ scale: 1.1 }}
-                      >
-                        <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 shadow-xl">
-                          <Play className="w-6 h-6 text-white fill-white ml-0.5" />
-                        </div>
-                      </motion.div>
-
-                      <div className="absolute top-2 right-2">
-                        <div
-                          className={`text-xs px-2 py-1 rounded-full font-bold border backdrop-blur-sm ${getDifficultyColor(
-                            song.difficulty
-                          )}`}
+                        <motion.div
+                          className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300"
+                          whileHover={{ scale: 1.1 }}
                         >
-                          {getDifficultyText(song.difficulty)}
-                        </div>
-                      </div>
+                          <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 shadow-xl">
+                            <Play className="w-6 h-6 text-white fill-white ml-0.5" />
+                          </div>
+                        </motion.div>
 
-                      {isLoggedIn && (
-                        <div className="absolute top-2 left-2">
-                          <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-8 h-8 flex items-center justify-center shadow-lg">
-                            <span className="text-xs font-bold text-yellow-200">
-                              {getRandomRank()}
-                            </span>
+                        <div className="absolute top-2 right-2">
+                          <div
+                            className={`text-xs px-2 py-1 rounded-full font-bold border backdrop-blur-sm ${getDifficultyColor(
+                              song.difficulty
+                            )}`}
+                          >
+                            {getDifficultyText(song.difficulty)}
                           </div>
                         </div>
+
+                        {isLoggedIn && (
+                          <div className="absolute top-2 left-2">
+                            <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-8 h-8 flex items-center justify-center shadow-lg">
+                              <span className="text-xs font-bold text-yellow-200">
+                                {getRandomRank()}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="absolute inset-0 rounded-full border-2 border-transparent group-hover:border-white/20 transition-all duration-500" />
+
+                        <div className="absolute inset-4 rounded-full border border-slate-500/30 group-hover:border-indigo-400/40 transition-all duration-500" />
+                      </div>
+                    </div>
+
+                    <div className="mt-2 text-center space-y-1">
+                      <h4 className="font-semibold text-white text-sm truncate group-hover:text-indigo-300 transition-colors">
+                        {song.title}
+                      </h4>
+                      <p className="text-xs text-slate-400 truncate">
+                        {song.artist}
+                      </p>
+                      {isLoggedIn && (
+                        <div className="text-xs text-indigo-300 font-medium">
+                          {getRandomScore().toLocaleString()} pts
+                        </div>
                       )}
-
-                      <div className="absolute inset-0 rounded-full border-2 border-transparent group-hover:border-white/20 transition-all duration-500" />
-
-                      <div className="absolute inset-4 rounded-full border border-slate-500/30 group-hover:border-indigo-400/40 transition-all duration-500" />
                     </div>
                   </div>
-
-                  <div className="mt-2 text-center space-y-1">
-                    <h4 className="font-semibold text-white text-sm truncate group-hover:text-indigo-300 transition-colors">
-                      {song.title}
-                    </h4>
-                    <p className="text-xs text-slate-400 truncate">
-                      {song.artist}
-                    </p>
-                    {isLoggedIn && (
-                      <div className="text-xs text-indigo-300 font-medium">
-                        {getRandomScore().toLocaleString()} pts
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              ))
+            )}
           </motion.div>
         </div>
 
@@ -381,12 +411,12 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
-                className="bg-slate-900/95 backdrop-blur-xl border border-indigo-400/30 rounded-lg overflow-hidden shadow-2xl"
+                className="bg-slate-900/95 backdrop-blur-xl border border-indigo-400/30 rounded-2xl overflow-hidden shadow-2xl"
               >
                 <div className="relative">
-                  <div className="relative w-full aspect-square">
+                  <div className="relative w-full h-44 sm:h-56">
                     <img
-                      src={detailedSong.artwork}
+                      src={detailedSong.imageUrl}
                       alt={detailedSong.title}
                       loading="lazy"
                       width="512"
@@ -469,7 +499,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                   <Button
                     onClick={() => {
                       if (detailedSong) {
-                        onStartPreloaded(detailedSong.name, detailedSong.artwork);
+                        onStartPreloaded(detailedSong);
                         setDetailedSong(null);
                       }
                     }}
@@ -482,7 +512,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                   </Button>
 
                   {!isLoggedIn && DEBUG_MODE && (
-                    <p className="text-center text-red-300 text-xs bg-red-500/10 border border-red-500/20 rounded-md p-2">
+                    <p className="text-center text-red-300 text-xs sm:text-sm bg-red-500/10 border border-red-500/20 rounded-lg p-2 sm:p-3">
                       Faça login para jogar esta música
                     </p>
                   )}

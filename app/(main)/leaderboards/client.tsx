@@ -145,6 +145,7 @@ export function LeaderboardClient() {
   const [period, setPeriod] = useState<Period>("all_time");
   const [platform, setPlatform] = useState<Platform>("all");
   const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const songOptions: SongOption[] = useMemo(() => [
     { value: "global", label: "🌍 Ranking Global" },
@@ -163,7 +164,8 @@ export function LeaderboardClient() {
         const res = await fetch(url);
         if (res.ok) {
           const data = await res.json();
-          setLeaderboard(data);
+          setLeaderboard(data.results);
+          setTotalPages(data.totalPages);
         }
       } catch (error) {
         console.error("Failed to fetch leaderboard", error);
@@ -289,7 +291,7 @@ export function LeaderboardClient() {
                   <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mt-6 sm:mt-8 pt-4 sm:pt-6 border-t-2 border-slate-600/50">
                     <Button
                       onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-                      disabled={page === 1}
+                      disabled={page === 1 || loading}
                       variant="outline"
                       size="lg"
                       className="border-2 border-purple-500/50 text-purple-300 hover:bg-purple-900/50 font-bold px-4 sm:px-6 py-2 sm:py-3 disabled:opacity-50 w-full sm:w-auto"
@@ -299,9 +301,11 @@ export function LeaderboardClient() {
                     <div className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-slate-700/50 rounded-full border border-slate-600">
                       <span className="text-sm text-gray-300 font-bold">Página</span>
                       <span className="text-lg text-purple-300 font-black">{page}</span>
+                      <span className="text-sm text-gray-400 font-bold">de {totalPages}</span>
                     </div>
                     <Button
                       onClick={() => setPage((prev) => prev + 1)}
+                      disabled={page >= totalPages || loading}
                       variant="outline"
                       size="lg"
                       className="border-2 border-purple-500/50 text-purple-300 hover:bg-purple-900/50 font-bold px-4 sm:px-6 py-2 sm:py-3 w-full sm:w-auto"

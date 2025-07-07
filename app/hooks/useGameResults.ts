@@ -31,23 +31,29 @@ export function useGameResults() {
     }
   }
 
-  const fetchGameHistory = async (type: 'history' | 'best' = 'history', limit = 50) => {
+  const fetchGameHistory = async (
+    type: "history" | "best" = "history",
+    page = 1,
+    limit = 5
+  ) => {
     if (!session?.user?.email) {
-      throw new Error('User not authenticated')
+      throw new Error("User not authenticated");
     }
 
-    setLoading(true)
+    setLoading(true);
     try {
-      const response = await fetch(`/api/game-results?type=${type}&limit=${limit}`)
+      const response = await fetch(
+        `/api/game-results?type=${type}&limit=${limit}&page=${page}`
+      );
       if (!response.ok) {
-        throw new Error('Failed to fetch game history')
+        throw new Error("Failed to fetch game history");
       }
 
-      return await response.json()
+      return await response.json();
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const fetchLeaderboard = async (limit = 10) => {
     setLoading(true)

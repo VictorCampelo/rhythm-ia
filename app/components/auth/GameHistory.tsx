@@ -1,204 +1,188 @@
 'use client'
 
-import { useSession } from 'next-auth/react'
-import { useEffect, useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
-import { Badge } from '../ui/badge'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
-import { GameResult } from '../../lib/types/auth'
-import { Monitor, Smartphone, Tablet, ChevronDown, Clock, Target, Zap } from 'lucide-react'
+import React from 'react'
+import { useGameResults } from "@/hooks/useGameResults";
+import { GameResult } from "@/lib/types/auth";
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { Button } from "../ui/button";
+import { Skeleton } from "../ui/skeleton";
+import { Monitor, Smartphone, ChevronDown, Clock, Zap } from 'lucide-react'
+import { Badge } from "../ui/badge";
 
 export function GameHistory() {
-  const { data: session } = useSession()
-  const [history, setHistory] = useState<GameResult[]>([])
-  const [loading, setLoading] = useState(true)
-  const [expandedGame, setExpandedGame] = useState<string | null>(null)
+  const { fetchGameHistory, loading } = useGameResults();
+  const [history, setHistory] = useState<GameResult[]>([]);
+  const [type, setType] = useState<"history" | "best">("history");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const limit = 5;
 
   useEffect(() => {
-    if (session?.user?.email) {
-      fetchGameHistory()
+    loadHistory(1);
+  }, [type]);
+
+  const loadHistory = async (newPage: number) => {
+    const data = await fetchGameHistory(type, newPage, limit);
+    setHistory(data.results || []);
+    setTotal(data.total || 0);
+    setPage(newPage);
+  };
+
+  const totalPages = Math.ceil(total / limit);
+
+  const getPlatformIcon = (result: GameResult) => {
+    const platform = result.deviceInfo?.platform
+    const deviceType = result.deviceInfo?.deviceType
+
+    if (!platform) return <Monitor className="w-4 h-4 text-muted-foreground" />
+    if (platform === 'mobile' || deviceType?.includes('Android') || deviceType?.includes('iPhone')) {
+      return <Smartphone className="w-4 h-4 text-muted-foreground" />
     }
-  }, [session])
-
-  const fetchGameHistory = async () => {
-    try {
-      const response = await fetch('/api/game-results?type=history&limit=10')
-      if (response.ok) {
-        const data = await response.json()
-        setHistory(data)
-      }
-    } catch (error) {
-      console.error('Error fetching game history:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const getPlatformIcon = (platform?: string, deviceType?: string) => {
-    if (!platform) return <Monitor className="w-4 h-4" />;
-    if (platform === 'mobile' || deviceType?.includes('iPhone') || deviceType?.includes('Android Phone')) {
-      return <Smartphone className="w-4 h-4" />
-    } else if (deviceType?.includes('iPad') || deviceType?.includes('Tablet')) {
-      return <Tablet className="w-4 h-4" />
-    } else {
-      return <Monitor className="w-4 h-4" />
-    }
-  }
-
-  const formatDeviceInfo = (game: GameResult) => {
-    if (!game.deviceInfo) return null
-
-    return (
-      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-        {getPlatformIcon(game.deviceInfo.platform, game.deviceInfo.deviceType)}
-        <span className="capitalize">{game.deviceInfo.platform}</span>
-        {game.deviceInfo.deviceType && (
-          <>
-            <span>•</span>
-            <span>{game.deviceInfo.deviceType}</span>
-          </>
-        )}
-        {game.deviceInfo.viewportSize && (
-          <>
-            <span>•</span>
-            <span>{game.deviceInfo.viewportSize}</span>
-          </>
-        )}
-      </div>
-    )
+    return <Monitor className="w-4 h-4 text-muted-foreground" />
   }
 
   const formatDuration = (seconds: number) => {
+    if (isNaN(seconds) || seconds < 0) return '0:00'
     const minutes = Math.floor(seconds / 60)
-    const secs = seconds % 60
+    const secs = Math.floor(seconds % 60)
     return `${minutes}:${secs.toString().padStart(2, '0')}`
-  }
-
-  const DetailedGameInfo = ({ game }: { game: GameResult }) => (
-    <div className="mt-3 p-3 bg-muted/50 rounded-lg space-y-2 text-xs">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Target className="w-3 h-3" />
-            <span className="font-medium">Performance</span>
-          </div>
-          <div className="pl-5 space-y-1 text-muted-foreground">
-            <div>Perfect: {game.perfectHits}</div>
-            <div>Good: {game.goodHits}</div>
-            <div>Missed: {game.missedHits}</div>
-          </div>
-        </div>
-
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Clock className="w-3 h-3" />
-            <span className="font-medium">Session Info</span>
-          </div>
-          <div className="pl-5 space-y-1 text-muted-foreground">
-            <div>Duration: {formatDuration(game.duration)}</div>
-            <div>Max Combo: {game.maxCombo}</div>
-          </div>
-        </div>
-      </div>
-
-      {game.deviceInfo && (
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Monitor className="w-3 h-3" />
-            <span className="font-medium">Device Details</span>
-          </div>
-          <div className="pl-5 space-y-1 text-muted-foreground">
-            <div>Platform: {game.deviceInfo.platform}</div>
-            <div>Device: {game.deviceInfo.deviceType}</div>
-            <div>Screen: {game.deviceInfo.screenResolution}</div>
-            <div>Viewport: {game.deviceInfo.viewportSize}</div>
-            {game.deviceInfo.userAgent && (
-              <div className="break-all">
-                Browser: {game.deviceInfo.userAgent.split(' ')[0]}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  )
-
-  if (!session) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Game History</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">Sign in to view your game history</p>
-        </CardContent>
-      </Card>
-    )
-  }
-
-  if (loading) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Game History</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p>Loading...</p>
-        </CardContent>
-      </Card>
-    )
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Recent Games</CardTitle>
+        <div className="flex justify-between items-center">
+          <CardTitle>Game History</CardTitle>
+          <div className="flex gap-1">
+            <Button
+              size="sm"
+              variant={type === "history" ? "secondary" : "ghost"}
+              onClick={() => setType("history")}
+            >
+              Recentes
+            </Button>
+            <Button
+              size="sm"
+              variant={type === "best" ? "secondary" : "ghost"}
+              onClick={() => setType("best")}
+            >
+              Melhores
+            </Button>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
-        {history.length === 0 ? (
-          <p className="text-muted-foreground">No games played yet</p>
-        ) : (
+        {loading ? (
           <div className="space-y-4">
-            {history.map((game) => (
-              <Collapsible
-                key={game.id}
-                open={expandedGame === game.id}
-                onOpenChange={(open) => setExpandedGame(open ? game.id : null)}
-              >
-                <div className="border rounded-lg">
-                  <CollapsibleTrigger className="w-full p-3 hover:bg-muted/50 transition-colors">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1 text-left">
-                        <h4 className="font-medium">{game.songName}</h4>
-                        <p className="text-sm text-muted-foreground">
-                          {new Date(game.playedAt).toLocaleDateString()} às {new Date(game.playedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </p>
-                        {formatDeviceInfo(game)}
-                      </div>
-                      <div className="text-right flex flex-col items-end gap-1">
-                        <p className="font-bold">{game.score.toLocaleString()}</p>
-                        <div className="flex gap-1">
-                          <Badge variant="secondary">{game.accuracy.toFixed(1)}%</Badge>
-                          <Badge variant="outline" className="text-xs">
-                            {game.difficulty}
-                          </Badge>
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          Combo: {game.maxCombo}
-                        </div>
-                      </div>
-                      <ChevronDown className={`w-4 h-4 ml-2 transition-transform ${expandedGame === game.id ? 'rotate-180' : ''}`} />
-                    </div>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent>
-                    <DetailedGameInfo game={game} />
-                  </CollapsibleContent>
-                </div>
-              </Collapsible>
+            {[...Array(limit)].map((_, i) => (
+              <Skeleton key={i} className="h-20 w-full rounded-lg" />
             ))}
+          </div>
+        ) : history.length === 0 ? (
+          <p className="text-muted-foreground text-center py-8">
+            Nenhum jogo encontrado.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {history.map((result) => (
+              <GameResultItem key={result.id} result={result} getPlatformIcon={getPlatformIcon} formatDuration={formatDuration} />
+            ))}
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <div className="flex justify-between items-center mt-4">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => loadHistory(page - 1)}
+              disabled={page <= 1 || loading}
+            >
+              Anterior
+            </Button>
+            <span className="text-sm text-muted-foreground">
+              Página {page} de {totalPages}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => loadHistory(page + 1)}
+              disabled={page >= totalPages || loading}
+            >
+              Próxima
+            </Button>
           </div>
         )}
       </CardContent>
     </Card>
+  );
+}
+
+function GameResultItem({
+  result,
+  getPlatformIcon,
+  formatDuration
+}: {
+  result: GameResult
+  getPlatformIcon: (result: GameResult) => React.ReactNode
+  formatDuration: (seconds: number) => string
+}) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <div className="border rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors">
+      <button onClick={() => setIsOpen(!isOpen)} className="w-full text-left p-3">
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            {getPlatformIcon(result)}
+            <div>
+              <p className="font-semibold">{result.songName}</p>
+              <p className="text-xs text-muted-foreground">{new Date(result.playedAt).toLocaleString()}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+             <div className="text-right">
+              <p className="font-bold text-lg text-primary">{result.score.toLocaleString()}</p>
+              <p className="text-xs text-green-400">{result.accuracy?.toFixed(1) ?? '0.0'}%</p>
+            </div>
+            <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+          </div>
+        </div>
+      </button>
+
+      {isOpen && (
+        <div className="px-3 pb-3 text-sm">
+          <div className="mt-2 pt-2 border-t border-muted/50 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <p className="font-medium flex items-center gap-1.5"><Zap className="w-4 h-4 text-yellow-400" /> Performance</p>
+              <ul className="pl-5 space-y-0.5 text-muted-foreground text-xs">
+                <li>Perfect: {result.notes?.perfect ?? 0}</li>
+                <li>Good: {result.notes?.good ?? 0}</li>
+                <li>Missed: {result.notes?.miss ?? 0}</li>
+                <li>Max Combo: {result.maxCombo ?? 0}x</li>
+              </ul>
+            </div>
+             <div className="space-y-1">
+              <p className="font-medium flex items-center gap-1.5"><Clock className="w-4 h-4 text-sky-400" /> Session</p>
+              <ul className="pl-5 space-y-0.5 text-muted-foreground text-xs">
+                <li>Duração: {formatDuration(result.duration)}</li>
+                <li>Dificuldade: <span className="capitalize">{result.difficulty}</span></li>
+              </ul>
+            </div>
+          </div>
+          {result.deviceInfo &&
+            <div className="mt-2 pt-2 border-t border-muted/50 space-y-1">
+              <p className="font-medium flex items-center gap-1.5"><Monitor className="w-4 h-4 text-slate-400" /> Device</p>
+              <ul className="pl-5 space-y-0.5 text-muted-foreground text-xs">
+                <li>{result.deviceInfo.deviceType} ({result.deviceInfo.platform})</li>
+                <li>{result.deviceInfo.screenResolution} ({result.deviceInfo.viewportSize})</li>
+                <li className="truncate">User Agent: {result.deviceInfo.userAgent}</li>
+              </ul>
+            </div>
+          }
+        </div>
+      )}
+    </div>
   )
 }

@@ -40,19 +40,22 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const type = searchParams.get("type") || "history";
-    const limit = parseInt(searchParams.get("limit") || "50");
+    const limit = parseInt(searchParams.get("limit") || "5");
+    const page = parseInt(searchParams.get("page") || "1");
 
-    let results;
     if (type === "best") {
-      results = await GameResultService.getUserBestScores(session.user.email);
-    } else {
-      results = await GameResultService.getUserGameHistory(
-        session.user.email,
-        limit
+      const results = await GameResultService.getUserBestScores(
+        session.user.email
       );
+      return NextResponse.json({ results, total: results.length });
+    } else {
+      const paginatedResults = await GameResultService.getUserGameHistory(
+        session.user.email,
+        limit,
+        page
+      );
+      return NextResponse.json(paginatedResults);
     }
-
-    return NextResponse.json(results);
   } catch (error) {
     console.error("Error fetching game results:", error);
     return NextResponse.json(

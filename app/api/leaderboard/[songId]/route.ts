@@ -1,8 +1,5 @@
+import { GameResultService, LeaderboardFilters } from "@/lib/services/game-result-service";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  GameResultService,
-  LeaderboardFilters,
-} from "@/lib/services/game-result-service";
 
 export async function GET(
   request: NextRequest,
@@ -18,19 +15,11 @@ export async function GET(
       platform:
         (searchParams.get("platform") as LeaderboardFilters["platform"]) ||
         "all",
+      page: parseInt(searchParams.get("page") || "1"),
+      limit: parseInt(searchParams.get("limit") || "10"),
     };
 
-    if (!songId) {
-      return NextResponse.json(
-        { error: "Song ID is required" },
-        { status: 400 }
-      );
-    }
-
-    const leaderboard = await GameResultService.getLeaderboardForSong(
-      songId,
-      filters
-    );
+    const leaderboard = await GameResultService.getLeaderboard(filters, songId);
     return NextResponse.json(leaderboard);
   } catch (error) {
     console.error("Error fetching song leaderboard:", error);
