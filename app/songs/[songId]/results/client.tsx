@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { GameResult } from "@/lib/types/auth";
+import { GameResult, Music } from "@/lib/types/auth";
 import {
   Card,
   CardContent,
@@ -19,7 +19,6 @@ import {
   Medal,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { PRELOADED_SONGS } from "@/constants/songs";
 import { Button } from "@/components/ui/button";
 import { ShareDialog } from "@/components/ShareDialog";
 
@@ -145,22 +144,17 @@ const Leaderboard = ({
   );
 };
 
-export function SongResultsContent({ songId }: { songId: string }) {
+export function SongResultsContent({ song }: { song: Music }) {
   const [leaderboard, setLeaderboard] = useState<GameResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [isShareDialogOpen, setShareDialogOpen] = useState(false);
   const { data: session } = useSession();
 
-  const song = useMemo(
-    () => PRELOADED_SONGS.find((s) => s.name === decodeURIComponent(songId)),
-    [songId]
-  );
-
   useEffect(() => {
     const fetchLeaderboard = async () => {
       setLoading(true);
       try {
-        const response = await fetch(`/api/leaderboard/${songId}`);
+        const response = await fetch(`/api/leaderboard/${song.songId}`);
         if (response.ok) {
           setLeaderboard(await response.json());
         }
@@ -171,7 +165,7 @@ export function SongResultsContent({ songId }: { songId: string }) {
       }
     };
     fetchLeaderboard();
-  }, [songId]);
+  }, [song.songId]);
 
   const userEmail = session?.user?.email;
   const userBest = userEmail
@@ -189,7 +183,7 @@ export function SongResultsContent({ songId }: { songId: string }) {
         <>
           <div className="absolute inset-0 w-full h-full -z-10">
             <img
-              src={song.artwork}
+              src={song.imageUrl}
               alt="Song artwork background"
               className="w-full h-full object-cover blur-3xl scale-125"
             />
@@ -203,7 +197,7 @@ export function SongResultsContent({ songId }: { songId: string }) {
           {song && (
             <header className="flex flex-col md:flex-row gap-6 items-center mb-8">
               <img
-                src={song.artwork}
+                src={song.imageUrl}
                 alt={song.title}
                 className="w-40 h-40 rounded-lg object-cover shadow-2xl shadow-purple-500/20 border-4 border-slate-700"
               />
@@ -282,7 +276,6 @@ export function SongResultsContent({ songId }: { songId: string }) {
         open={isShareDialogOpen}
         onOpenChange={setShareDialogOpen}
         result={userBest}
-        songId={songId}
         rank={userRank}
       />
     </div>

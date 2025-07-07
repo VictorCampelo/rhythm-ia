@@ -47,6 +47,8 @@ function ResultsContentComponent() {
       const perfect = parseInt(params.get("perfect") || "0", 10);
       const good = parseInt(params.get("good") || "0", 10);
       const miss = parseInt(params.get("miss") || "0", 10);
+      const ok = parseInt(params.get("ok") || "0", 10);
+      const early = parseInt(params.get("early") || "0", 10);
 
       setResult({
         id: "local",
@@ -56,7 +58,7 @@ function ResultsContentComponent() {
         score,
         accuracy,
         maxCombo,
-        notes: { total: perfect + good + miss, perfect, good, miss },
+        notes: { total: perfect + good + miss, perfect, good, miss, ok, early },
         playedAt: new Date(),
         difficulty: "local",
         duration: 0,
@@ -166,7 +168,7 @@ export function ResultsContent() {
     <Suspense fallback={<ResultsLoading />}>
       <ResultsContentComponent />
     </Suspense>
-  )
+  );
 }
 
 export function ResultsLoading() {

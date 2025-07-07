@@ -12,13 +12,11 @@ import { GameResult } from "@/lib/types/auth";
 import ShareCard from "./ShareCard";
 import { Check, Copy, Twitter, MessageCircle } from "lucide-react";
 import { useState } from "react";
-import { PRELOADED_SONGS } from "@/constants/songs";
 
 interface ShareDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   result: GameResult | null;
-  songId: string;
   rank: number | null;
 }
 
@@ -26,17 +24,15 @@ export function ShareDialog({
   open,
   onOpenChange,
   result,
-  songId,
   rank,
 }: ShareDialogProps) {
   const [copied, setCopied] = useState(false);
 
   if (!result) return null;
 
-  const song = PRELOADED_SONGS.find((s) => s.name === decodeURIComponent(songId));
   const url = window.location.href;
   const text = `I just got rank #${rank} on ${
-    song?.title
+    result.songName
   } with ${result.score.toLocaleString()} points in Rhyffy! Can you beat me? #Rhyffy`;
 
   const handleCopy = () => {
@@ -73,7 +69,7 @@ export function ShareDialog({
 
         <div className="my-4">
           <ShareCard
-            songName={song?.title || "Unknown Song"}
+            songName={result.songName || "Unknown Song"}
             score={result.score.toLocaleString()}
             maxCombo={result.maxCombo.toString()}
             accuracy={result.accuracy.toFixed(1)}
@@ -112,4 +108,4 @@ export function ShareDialog({
       </DialogContent>
     </Dialog>
   );
-} 
+}

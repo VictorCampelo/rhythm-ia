@@ -3,6 +3,13 @@ import { getServerSession } from "next-auth";
 import { GameResultService } from "@/lib/services/game-result-service";
 import { UserStatsService } from "@/lib/services/user-stats-service";
 import { GameResult } from "@/lib/types/auth";
+import { MusicService } from "@/lib/services/music-service";
+import { promises as fs } from "fs";
+import path from "path";
+import { generateServerHash } from "@/lib/game-processing/result-hasher";
+import { GameState } from "@/lib/game-processing/game-state";
+import { getGameChallengesCollection } from "@/lib/database/collections";
+import { validateGameResult } from "@/lib/game-processing/server-validator";
 
 export async function POST(request: NextRequest) {
   try {
@@ -12,11 +19,67 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const gameData: Omit<GameResult, 'id' | 'userId' | 'createdAt'> = body;
+    const gameData: Omit<GameResult, "id" | "userId" | "createdAt"> = body;
+
+    if (!gameData.songId.startsWith("uploaded-")) {
+      const music = await MusicService.getMusicById(gameData.songId);
+      if (!music || !music.jsonUrl) {
+        return NextResponse.json(
+          { error: "Invalid song data" },
+          { status: 400 },
+        );
+      }
+
+      try {
+        const challenges = await getGameChallengesCollection();
+        const challenge = await challenges.findOne({
+          token: gameData.challengeToken,
+          userId: session.user.email,
+          songId: gameData.songId,
+          used: false,
+        });
+
+        if (!challenge) {
+          return NextResponse.json(
+            { error: "Invalid or expired challenge token." },
+            { status: 400 }
+          );
+        }
+
+        const jsonPath = path.join(process.cwd(), "public", music.jsonUrl);
+        const fileContent = await fs.readFile(jsonPath, "utf-8");
+        const noteData = JSON.parse(fileContent);
+
+        if (!Array.isArray(noteData)) {
+          return NextResponse.json(
+            { error: "Invalid note data format" },
+            { status: 400 }
+          );
+        }
+
+        if (!validateGameResult(gameData, noteData, challenge.token)) {
+          return NextResponse.json(
+            { error: "Game result validation failed." },
+            { status: 400 }
+          );
+        }
+
+        await challenges.updateOne(
+          { _id: challenge._id },
+          { $set: { used: true } }
+        );
+      } catch (e) {
+        console.error(`Could not validate song ${gameData.songId}`, e);
+        return NextResponse.json(
+          { error: "Could not validate game result" },
+          { status: 500 },
+        );
+      }
+    }
 
     const savedResult = await GameResultService.saveGameResult({
       userId: session.user.email,
-      ...gameData
+      ...gameData,
     });
 
     await UserStatsService.updateStats(session.user.email, savedResult);
@@ -26,7 +89,7 @@ export async function POST(request: NextRequest) {
     console.error("Error saving game result:", error);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

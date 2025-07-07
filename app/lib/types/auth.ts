@@ -31,17 +31,30 @@ export interface GameResult {
     perfect: number;
     good: number;
     miss: number;
+    ok: number;
+    early: number;
   };
   maxCombo: number;
   playedAt: Date;
   difficulty: string;
   duration: number;
   deviceInfo?: GameResultDevice;
+  resultHash?: string;
+  challengeToken?: string;
   createdAt: Date;
 }
 
 export interface GameResultWithUser extends GameResult {
   user?: User;
+}
+
+export interface GameChallenge {
+  token: string;
+  userId: string;
+  songId: string;
+  expires: Date;
+  used: boolean;
+  createdAt: Date;
 }
 
 export interface UserStats {

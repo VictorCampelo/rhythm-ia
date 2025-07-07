@@ -19,6 +19,12 @@ interface useGameLogicProps {
   isMobile: boolean;
 }
 
+/**
+ * A custom hook to manage the core logic of the rhythm game.
+ * It handles state transitions, audio processing, game state updates,
+ * and navigation.
+ * @returns An object containing the game state and control functions.
+ */
 export function useGameLogic({ isMobile }: useGameLogicProps) {
   const router = useRouter();
   const params = useSearchParams();
@@ -46,14 +52,17 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const game = useRef<GameState | null>(null);
   const player = useRef<MusicPlayer | null>(null);
   const countdownTimer = useRef<number | null>(null);
+  const challengeToken = useRef<string | null>(null);
 
   useEffect(() => {
+    // This effect ensures the music player is properly disposed of when the game is over or the user navigates away.
     return () => {
       player.current?.dispose();
     };
   }, []);
 
   useEffect(() => {
+    // Cleanup function to cancel animation frame when the component unmounts
     return () => {
       if (countdownTimer.current) {
         cancelAnimationFrame(countdownTimer.current);
@@ -110,7 +119,17 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     try {
       setAnalysis(`Recarregando ${gameSession.file.name}...`);
       lastFileName.current = gameSession.file.name;
-      game.current = new GameState(gameSession.noteData, isMobile);
+
+      await fetchChallengeToken("uploaded-session");
+
+      if (!challengeToken.current) {
+        throw new Error("Could not retrieve challenge token.");
+      }
+      game.current = new GameState(
+        gameSession.noteData,
+        isMobile,
+        challengeToken.current
+      );
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
         setCombo(c);
@@ -157,6 +176,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         }
       );
 
+      // Save to session
       gameSession.file = file;
       gameSession.noteData = noteData;
 
@@ -164,7 +184,16 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       setAnalysis(`Preparando jogo...`);
       await new Promise((resolve) => setTimeout(resolve, 300));
 
-      game.current = new GameState(noteData, isMobile);
+      await fetchChallengeToken(name);
+      if (!challengeToken.current) {
+        throw new Error("Could not retrieve challenge token for uploaded file.");
+      }
+
+      game.current = new GameState(
+        noteData,
+        isMobile,
+        challengeToken.current
+      );
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
         setCombo(c);
@@ -193,9 +222,16 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const handleSongEnd = async () => {
     if (session?.user?.email && game.current && player.current) {
       try {
+        if (!challengeToken.current) {
+          console.error("Cannot save game result without a challenge token.");
+          router.push("/songs?error=Missing challenge token. Cannot save score.");
+          return;
+        }
+
         const gameStats = game.current.getHitStats();
         const duration = player.current.getDuration();
         const deviceInfo = getDeviceInfo();
+        const resultHash = game.current.getResultHash();
 
         const {
           score: finalScore,
@@ -217,6 +253,8 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
             perfect: gameStats.perfect,
             good: gameStats.good,
             miss: gameStats.miss,
+            ok: gameStats.ok || 0,
+            early: gameStats.early || 0,
           },
           duration: Math.round(duration),
           difficulty: isMobile ? "mobile" : "desktop",
@@ -225,6 +263,8 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
             ...deviceInfo,
             isMobile: isMobile,
           },
+          resultHash: resultHash,
+          challengeToken: challengeToken.current,
         };
 
         const savedResult = await saveGameResult(gameResultData);
@@ -239,6 +279,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         console.error("Error saving game result:", error);
       }
     } else {
+      // For non-logged in users, fallback to old method
       const gameStats = game.current?.getHitStats() || { perfect: 0, good: 0, miss: 0 };
       const params = new URLSearchParams({
         score: score.toString(),
@@ -270,6 +311,11 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     setProgress(0);
     try {
       setAnalysis(`Loading ${songTitle}...`);
+      await fetchChallengeToken(songId);
+      if (!challengeToken.current) {
+        throw new Error("Could not retrieve challenge token.");
+      }
+
       const res = await fetch(jsonUrl);
       if (!res.ok) {
         throw new Error(
@@ -278,17 +324,26 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       }
       const data = await res.json();
       setProgress(50);
+
       const noteData = isMobile ? data.mobile : data.desktop;
 
       if (!noteData || !Array.isArray(noteData) || noteData.length === 0) {
-        throw new Error(`No valid note data found for ${isMobile ? 'mobile' : 'desktop'} in ${songTitle}.json`);
+        throw new Error(
+          `No valid note data found for ${
+            isMobile ? "mobile" : "desktop"
+          } in ${songTitle}.json`
+        );
       }
 
       gameSession.file = null;
       gameSession.noteData = noteData;
       gameSession.artworkUrl = artworkUrl;
 
-      game.current = new GameState(noteData, isMobile);
+      game.current = new GameState(
+        noteData,
+        isMobile,
+        challengeToken.current
+      );
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
         setCombo(c);
@@ -303,6 +358,24 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       console.error("Error processing preloaded file:", e);
       const errorMessage = e instanceof Error ? e.message : String(e);
       router.push(`/songs?error=${encodeURIComponent(errorMessage)}`);
+    }
+  };
+
+  const fetchChallengeToken = async (songId: string) => {
+    try {
+      const response = await fetch("/api/game-challenge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ songId }),
+      });
+      if (!response.ok) {
+        throw new Error("Failed to get challenge token");
+      }
+      const data = await response.json();
+      challengeToken.current = data.challengeToken;
+    } catch (error) {
+      console.error("Failed to fetch challenge token", error);
+      challengeToken.current = null;
     }
   };
 
