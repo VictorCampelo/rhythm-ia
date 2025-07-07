@@ -26,6 +26,7 @@ interface ResultsStatsProps {
   perfectHits: string | null;
   goodHits: string | null;
   missedHits: string | null;
+  songName: string;
 }
 
 const getRank = (score: number, accuracy: number): { rank: string, color: string, message: string } => {
@@ -46,6 +47,7 @@ export default function ResultsStats({
   perfectHits,
   goodHits,
   missedHits,
+  songName,
 }: ResultsStatsProps) {
   const shareCardContainerRef = useRef<HTMLDivElement>(null);
   const scoreNum = parseInt(score || "0", 10);
@@ -142,7 +144,7 @@ export default function ResultsStats({
         ref={shareCardContainerRef}
         className="absolute top-0 -left-[9999px] p-4"
       >
-        <ShareCard score={score} maxCombo={maxCombo} accuracy={accuracy} />
+        <ShareCard score={score} maxCombo={maxCombo} accuracy={accuracy} songName={songName} />
       </div>
 
       <div className="mt-4 flex justify-center">

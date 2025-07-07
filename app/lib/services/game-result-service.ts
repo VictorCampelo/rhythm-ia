@@ -63,10 +63,7 @@ export class GameResultService {
     return results;
   }
 
-  static async getLeaderboard(
-    filters: LeaderboardFilters = {},
-    songId?: string
-  ) {
+  static async getLeaderboard(filters: LeaderboardFilters = {}) {
     const {
       period = "all_time",
       platform = "all",
@@ -75,86 +72,39 @@ export class GameResultService {
     } = filters;
 
     const gameResultsCollection = await getGameResultsCollection();
+    const usersCollection = await getUsersCollection();
 
-    const pipeline: Document[] = [];
+    const dateFilter = this.getDateRange(period);
 
-    pipeline.push({ $match: { score: { $gt: 0 } } });
+    const platformFilter =
+      platform !== "all" ? { "deviceInfo.platform": platform } : {};
 
-    if (period !== "all_time") {
-      const now = new Date();
-      let startDate;
-      switch (period) {
-        case "daily":
-          startDate = new Date(now.setDate(now.getDate() - 1));
-          break;
-        case "weekly":
-          startDate = new Date(now.setDate(now.getDate() - 7));
-          break;
-        case "monthly":
-          startDate = new Date(now.setMonth(now.getMonth() - 1));
-          break;
-        case "yearly":
-          startDate = new Date(now.setFullYear(now.getFullYear() - 1));
-          break;
-      }
-      pipeline.push({ $match: { playedAt: { $gte: startDate } } });
-    }
-
-    if (platform !== "all") {
-      pipeline.push({ $match: { "deviceInfo.platform": platform } });
-    }
-
-    if (songId) {
-      pipeline.push({ $match: { songId } });
-      pipeline.push(
-        { $sort: { score: -1 } },
-        {
-          $group: {
-            _id: "$userId",
-            topScoreDoc: { $first: "$$ROOT" },
-          },
+    const pipeline: Document[] = [
+      { $match: { ...dateFilter, ...platformFilter } },
+      {
+        $group: {
+          _id: "$userId",
+          score: { $sum: "$score" },
+          totalGames: { $sum: 1 },
+          avgAccuracy: { $avg: "$accuracy" },
+          lastPlayed: { $max: "$playedAt" },
         },
-        { $replaceRoot: { newRoot: "$topScoreDoc" } },
-        { $sort: { score: -1 } }
-      );
-    } else {
-      pipeline.push(
-        {
-          $group: {
-            _id: "$userId",
-            score: { $sum: "$score" },
-            totalGames: { $sum: 1 },
-            avgAccuracy: { $avg: "$accuracy" },
-            lastPlayed: { $max: "$playedAt" },
-          },
-        },
-        { $sort: { score: -1 } }
-      );
-    }
-
-    const countPipeline = [...pipeline, { $count: "total" }];
-    const totalResult = await gameResultsCollection
-      .aggregate(countPipeline)
-      .toArray();
-    const total = totalResult.length > 0 ? totalResult[0].total : 0;
-
-    pipeline.push({ $skip: (page - 1) * limit }, { $limit: limit });
-
-    const localField = songId ? "userId" : "_id";
-    pipeline.push(
+      },
+      { $sort: { score: -1 } },
+      { $skip: (page - 1) * limit },
+      { $limit: limit },
       {
         $lookup: {
           from: "users",
-          localField: localField,
+          localField: "_id",
           foreignField: "email",
           as: "user",
         },
       },
-      { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } }
-    );
-
-    if (!songId) {
-      pipeline.push({
+      {
+        $unwind: { path: "$user", preserveNullAndEmptyArrays: true },
+      },
+      {
         $project: {
           score: 1,
           totalGames: 1,
@@ -162,20 +112,18 @@ export class GameResultService {
           lastPlayed: 1,
           userId: "$_id",
           user: {
-            name: { $ifNull: ["$user.name", "Convidado"] },
+            name: { $ifNull: ["$user.name", "Guest"] },
             image: "$user.image",
           },
         },
-      });
-    }
+      },
+    ];
 
     const results = await gameResultsCollection.aggregate(pipeline).toArray();
+    const total = await usersCollection.countDocuments();
 
     return {
-      results,
-      total,
-      page,
-      limit,
+      leaderboard: results,
       totalPages: Math.ceil(total / limit),
     };
   }
@@ -192,7 +140,8 @@ export class GameResultService {
         ? { "deviceInfo.isMobile": filters.platform === "mobile" }
         : {};
 
-    const query = { songId, ...dateFilter, ...platformFilter };
+    const query: any = { songId, ...dateFilter, ...platformFilter };
+
     const page = filters.page || 1;
     const limit = filters.limit || 10;
     const skip = (page - 1) * limit;
@@ -206,10 +155,24 @@ export class GameResultService {
         { $sort: { score: -1 } },
         { $skip: skip },
         { $limit: limit },
+        {
+          $lookup: {
+            from: "users",
+            localField: "userId",
+            foreignField: "email",
+            as: "user",
+          },
+        },
+        { $unwind: "$user" },
       ])
       .toArray();
 
-    return results;
+    const total = await gameResultsCollection.countDocuments(query);
+
+    return {
+      leaderboard: results,
+      totalPages: Math.ceil(total / limit),
+    };
   }
 
   static async getGameResultById(resultId: string): Promise<GameResult | null> {
@@ -221,9 +184,19 @@ export class GameResultService {
   static async getCommunityFeed(limit = 20): Promise<GameResult[]> {
     const gameResultsCollection = await getGameResultsCollection();
     const results = await gameResultsCollection
-      .find()
-      .sort({ playedAt: -1 })
-      .limit(limit)
+      .aggregate<GameResult>([
+        { $sort: { playedAt: -1 } },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: "users",
+            localField: "userId",
+            foreignField: "email",
+            as: "user",
+          },
+        },
+        { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
+      ])
       .toArray();
 
     return results;

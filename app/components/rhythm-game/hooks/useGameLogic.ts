@@ -19,12 +19,6 @@ interface useGameLogicProps {
   isMobile: boolean;
 }
 
-/**
- * A custom hook to manage the core logic of the rhythm game.
- * It handles state transitions, audio processing, game state updates,
- * and navigation.
- * @returns An object containing the game state and control functions.
- */
 export function useGameLogic({ isMobile }: useGameLogicProps) {
   const router = useRouter();
   const params = useSearchParams();
@@ -54,14 +48,12 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const countdownTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    // This effect ensures the music player is properly disposed of when the game is over or the user navigates away.
     return () => {
       player.current?.dispose();
     };
   }, []);
 
   useEffect(() => {
-    // Cleanup function to cancel animation frame when the component unmounts
     return () => {
       if (countdownTimer.current) {
         cancelAnimationFrame(countdownTimer.current);
@@ -165,7 +157,6 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         }
       );
 
-      // Save to session
       gameSession.file = file;
       gameSession.noteData = noteData;
 
@@ -206,15 +197,21 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         const duration = player.current.getDuration();
         const deviceInfo = getDeviceInfo();
 
+        const {
+          score: finalScore,
+          accuracy: finalAccuracy,
+          maxCombo: finalMaxCombo,
+        } = game.current.getFinalStats();
+
         const currentSongName =
           songTitle || lastFileName.current || "Unknown Song";
 
         const gameResultData = {
           songId: songId || `uploaded-${Date.now()}`,
           songName: currentSongName,
-          score,
-          accuracy,
-          maxCombo,
+          score: finalScore,
+          accuracy: finalAccuracy,
+          maxCombo: finalMaxCombo,
           notes: {
             total: game.current.getTotalNotes(),
             perfect: gameStats.perfect,
@@ -242,7 +239,6 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         console.error("Error saving game result:", error);
       }
     } else {
-      // For non-logged in users, fallback to old method
       const gameStats = game.current?.getHitStats() || { perfect: 0, good: 0, miss: 0 };
       const params = new URLSearchParams({
         score: score.toString(),
@@ -288,7 +284,6 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         throw new Error(`No valid note data found for ${isMobile ? 'mobile' : 'desktop'} in ${songTitle}.json`);
       }
 
-      // Clear session data for preloaded songs
       gameSession.file = null;
       gameSession.noteData = noteData;
       gameSession.artworkUrl = artworkUrl;
@@ -352,7 +347,8 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const handleRestart = () => {
     if (!player.current || !game.current) return;
     game.current.reset();
-    player.current.restart();
+    player.current.seek(0);
+    player.current.play();
     setScore(0);
     setCombo(0);
     setAccuracy(100);

@@ -40,6 +40,10 @@ export interface GameResult {
   createdAt: Date;
 }
 
+export interface GameResultWithUser extends GameResult {
+  user?: User;
+}
+
 export interface UserStats {
   userId: string
   totalGamesPlayed: number

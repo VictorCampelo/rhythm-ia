@@ -66,7 +66,7 @@ export class MusicPlayer {
     this.audioElement.currentTime = time;
   }
 
-  cleanup() {
+  dispose() {
     this.audioElement.removeEventListener("ended", this._handleEnded);
     this.stop();
     this.audioElement.src = "";

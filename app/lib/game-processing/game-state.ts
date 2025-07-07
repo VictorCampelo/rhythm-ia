@@ -451,6 +451,14 @@ export class GameState {
     return this.hitStats;
   }
 
+  getFinalStats() {
+    return {
+      score: this.getScore(),
+      accuracy: this.getAccuracy(),
+      maxCombo: this.getCombo(),
+    };
+  }
+
   getTotalNotes() {
     return this.points.length;
   }

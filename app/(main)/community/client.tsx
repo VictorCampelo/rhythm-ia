@@ -378,24 +378,31 @@ export function CommunityResultsContent() {
     const fetchCommunityData = async () => {
       setLoading(true);
       try {
-        const [feedRes, leaderboardRes, songStatsRes] = await Promise.all([
-          fetch(`/api/community-results?page=${page}`),
-          fetch("/api/leaderboard"),
+        const [feedRes, leaderboardRes, songsStatsRes] = await Promise.all([
+          fetch("/api/community-results"),
+          fetch("/api/leaderboard?limit=10"),
           fetch("/api/songs-stats"),
         ]);
 
-        if (feedRes.ok) setResults(await feedRes.json());
-        if (leaderboardRes.ok) setLeaderboard(await leaderboardRes.json());
-        if (songStatsRes.ok) setSongStats(await songStatsRes.json());
+        const feedData = await feedRes.json();
+        const leaderboardData = await leaderboardRes.json();
+        const songsStatsData = await songsStatsRes.json();
+
+        setResults(Array.isArray(feedData) ? feedData : []);
+        setLeaderboard(leaderboardData?.leaderboard || []);
+        setSongStats(Array.isArray(songsStatsData) ? songsStatsData : []);
+
       } catch (error) {
-        console.error("Failed to fetch community data", error);
+        console.error("Failed to fetch community data:", error);
       } finally {
         setLoading(false);
       }
     };
 
     fetchCommunityData();
-  }, [page]);
+  }, []);
+
+  if (loading) return <CommunityResultsLoading />;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 relative overflow-hidden">
@@ -430,79 +437,79 @@ export function CommunityResultsContent() {
           </div>
         </header>
 
-        {loading ? (
-          <CommunityResultsLoading />
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-6">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-2xl font-black text-white flex items-center gap-3">
-                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                    Feed da Comunidade
-                  </h2>
-                  <Badge className="bg-gradient-to-r from-purple-600/30 to-pink-600/30 text-purple-200 border border-purple-400/50 px-3 py-1">
-                    {results.length} atividades recentes
-                  </Badge>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-6">
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-black text-white flex items-center gap-3">
+                  <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                  Feed da Comunidade
+                </h2>
+                <Badge className="bg-gradient-to-r from-purple-600/30 to-pink-600/30 text-purple-200 border border-purple-400/50 px-3 py-1">
+                  {results.length} atividades recentes
+                </Badge>
+              </div>
+              <div className="space-y-6">
+                {results.map((result) => (
+                  <CommunityResultCard key={result.id} result={result} />
+                ))}
+              </div>
+              <div className="flex justify-between items-center mt-8 pt-6 border-t border-slate-700/50">
+                <Button
+                  onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
+                  disabled={page === 1}
+                  variant="outline"
+                  className="border-2 border-purple-500/50 text-purple-300 hover:bg-purple-900/50 font-bold px-6 py-3 disabled:opacity-50"
+                >
+                  ← Anterior
+                </Button>
+                <div className="flex items-center gap-2 px-4 py-2 bg-slate-700/50 rounded-full border border-slate-600">
+                  <span className="text-sm text-gray-300 font-bold">
+                    Página
+                  </span>
+                  <span className="text-lg text-purple-300 font-black">
+                    {page}
+                  </span>
                 </div>
-                <div className="space-y-6">
-                  {results.map((result) => (
-                    <CommunityResultCard key={result.id} result={result} />
-                  ))}
-                </div>
-                <div className="flex justify-between items-center mt-8 pt-6 border-t border-slate-700/50">
-                  <Button
-                    onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-                    disabled={page === 1}
-                    variant="outline"
-                    className="border-2 border-purple-500/50 text-purple-300 hover:bg-purple-900/50 font-bold px-6 py-3 disabled:opacity-50"
-                  >
-                    ← Anterior
-                  </Button>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-slate-700/50 rounded-full border border-slate-600">
-                    <span className="text-sm text-gray-300 font-bold">
-                      Página
-                    </span>
-                    <span className="text-lg text-purple-300 font-black">
-                      {page}
-                    </span>
-                  </div>
-                  <Button
-                    onClick={() => setPage((prev) => prev + 1)}
-                    variant="outline"
-                    className="border-2 border-purple-500/50 text-purple-300 hover:bg-purple-900/50 font-bold px-6 py-3"
-                  >
-                    Próxima →
-                  </Button>
-                </div>
+                <Button
+                  onClick={() => setPage((prev) => prev + 1)}
+                  variant="outline"
+                  className="border-2 border-purple-500/50 text-purple-300 hover:bg-purple-900/50 font-bold px-6 py-3"
+                >
+                  Próxima →
+                </Button>
               </div>
             </div>
+          </div>
 
-            <div className="lg:col-span-1 space-y-6">
-              <CommunityStats />
+          <div className="lg:col-span-1 space-y-6">
+            <CommunityStats />
 
-              <Card className="bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-purple-300">
-                    <Trophy className="text-yellow-400" />
-                    Hall da Fama
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {leaderboard.slice(0, 10).map((result, i) => (
+            <Card className="bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-purple-300">
+                  <Trophy className="text-yellow-400" />
+                  Hall da Fama
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {leaderboard && leaderboard.length > 0 ? (
+                  leaderboard.slice(0, 10).map((result, i) => (
                     <LeaderboardItem
                       key={result.id}
                       result={result}
                       rank={i + 1}
                     />
-                  ))}
-                </CardContent>
-              </Card>
+                  ))
+                ) : (
+                  <p className="text-gray-400 text-center">No rankings yet.</p>
+                )}
+              </CardContent>
+            </Card>
 
-              <SongStatsCard stats={songStats} />
-            </div>
+            <SongStatsCard stats={songStats} />
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

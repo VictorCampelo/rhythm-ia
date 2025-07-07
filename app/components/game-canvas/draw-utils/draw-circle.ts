@@ -13,23 +13,6 @@ const MAX_RESPONSIVE_SCALE = 1.5;
 const MOBILE_CANVAS_DIVISOR = 400;
 const DESKTOP_CANVAS_DIVISOR = 800;
 
-// Animation Constants
-const MOBILE_MIN_OPACITY = 0.4;
-const MOBILE_SCALE_BASE = 0.6;
-const MOBILE_SCALE_MULTIPLIER = 0.4;
-const DESKTOP_MIN_OPACITY = 0.3;
-const DESKTOP_OPACITY_MULTIPLIER = 0.7;
-const DESKTOP_SCALE_BASE = 0.3;
-const DESKTOP_SCALE_MULTIPLIER = 0.7;
-const APPROACH_SCALE_BASE = 2.5;
-const APPROACH_SCALE_REDUCTION = 1.5;
-
-// Hit/Miss Animation Constants
-const HIT_SCALE_EXPANSION = 0.5;
-const MISS_OPACITY_REDUCTION = 0.3;
-const MISS_SCALE_FACTOR = 1.05;
-const FADE_PROGRESS_SCALE_FACTOR = 0.05;
-
 // Group Focus Constants
 const GROUP_FOCUS_MULTIPLIER_ACTIVE = 1.0;
 const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.7;
@@ -37,10 +20,6 @@ const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.7;
 // Pulse Constants
 const PULSE_FREQUENCY = 0.008;
 const PULSE_SCALE_MULTIPLIER = 0.12;
-const SLOW_PULSE_FREQUENCY = 0.005;
-const SLOW_PULSE_SCALE_BASE = 1.8;
-const SLOW_PULSE_SCALE_MULTIPLIER = 0.4;
-const UPCOMING_GROUP_PULSE_FREQUENCY = 0.012;
 
 // Radius Constants
 const MIN_BASE_RADIUS = 28;
@@ -48,28 +27,9 @@ const MAX_BASE_RADIUS = 55;
 const MOBILE_BASE_RADIUS = 42;
 const DESKTOP_BASE_RADIUS = 45;
 
-// Marker Constants
-const MARKER_Y_OFFSET_BASE = 25;
-const MARKER_Y_OFFSET_PULSE = 10;
-const MOBILE_MARKER_SIZE = 14;
-const DESKTOP_MARKER_SIZE = 18;
-const MARKER_BASE_OPACITY = 0.6;
-const MARKER_PULSE_OPACITY = 0.4;
-
-// Aura Constants
-const AURA_RADIUS_MULTIPLIER = 1.8;
-const AURA_BASE_OPACITY = 0.4;
-const AURA_PULSE_OPACITY = 0.3;
-const INNER_AURA_RADIUS_MULTIPLIER = 1.7;
-const OUTER_AURA_RADIUS_MULTIPLIER = 3;
-const AURA_OPACITY_THRESHOLD = 0.6;
-const CLICKABLE_AURA_RADIUS_MULTIPLIER = 1.6;
-const CLICKABLE_AURA_OPACITY = 0.3;
-const CLICKABLE_AURA_LINE_WIDTH = 2;
-
 // Approach Circle Constants
-const APPROACH_CIRCLE_TIME_THRESHOLD = 0.6;
-const APPROACH_CIRCLE_SCALE_THRESHOLD = 1.1;
+const APPROACH_CIRCLE_TIME_THRESHOLD = 0.9;
+const APPROACH_CIRCLE_SCALE_THRESHOLD = 1.8;
 const APPROACH_CIRCLE_NEXT_OPACITY = 0.7;
 const APPROACH_CIRCLE_NORMAL_OPACITY = 0.5;
 const MOBILE_APPROACH_LINE_WIDTH = 3;
@@ -84,23 +44,14 @@ const GRADIENT_RADIUS_MULTIPLIER = 1.1;
 const GRADIENT_BRIGHTNESS_VALUES = [120, 60, -60];
 const GRADIENT_STOP_POSITIONS = [0, 0.3, 0.7, 1];
 
-// Highlight Constants
-const HIGHLIGHT_OFFSET_MULTIPLIER = 0.3;
-const HIGHLIGHT_RADIUS_MULTIPLIER = 0.6;
-const HIGHLIGHT_OPACITY = 0.7;
-const HIGHLIGHT_POSITION_OFFSET = 0.2;
-const HIGHLIGHT_SIZE_MULTIPLIER = 0.4;
-
 // Border Constants
 const NEXT_SEQUENCE_BORDER_WIDTH = 6;
-const NEXT_SEQUENCE_OUTER_BORDER_WIDTH = 3;
-const NEXT_SEQUENCE_OUTER_RADIUS_MULTIPLIER = 1.15;
 const NORMAL_BORDER_WIDTH = 2;
 const BORDER_BRIGHTNESS_ADJUSTMENT = 100;
 const BORDER_SHADOW_BLUR = 6;
+const GROUP_FOCUS_SHADOW_BLUR = 12;
 const BORDER_OPACITY_BASE = 0.8;
 const BORDER_PULSE_MULTIPLIER = 0.2;
-const BORDER_SHADOW_BLUR_NEXT = 40;
 
 // Inner Circle Constants
 const INNER_RADIUS_MULTIPLIER = 0.65;
@@ -111,11 +62,27 @@ const INNER_FALLBACK_BRIGHTNESS = 50;
 
 // Sparkle Constants
 const PI2 = Math.PI * 2;
+const SPARKLE_COUNT = 8;
+
+// Beacon Constants for next group indicator
+const BEACON_ANIMATION_DURATION = 1500; // in ms
+const BEACON_MAX_SCALE = 2.5;
+const BEACON_BASE_OPACITY = 0.7;
+const BEACON_LINE_WIDTH = 3;
+const BEACON_SHADOW_BLUR = 15;
+const BEACON_COLOR = "#FFFFFF";
 
 // Caches for performance optimization
 const colorCache = new Map<string, string>();
 const gradientCache = new Map<string, CanvasGradient>();
 const pathCache = new Map<string, Path2D>();
+
+const INNER_CIRCLE_PULSE_AMPLITUDE = 0.1;
+const INNER_CIRCLE_BASE_SCALE = 0.95;
+const INNER_CIRCLE_SHADOW_BLUR = 8;
+const FUTURE_OPACITY_MULTIPLIER = 0.5;
+
+let cachedColors: { [key: string]: string } = {};
 
 function getCachedColor(
   color: string,
@@ -234,6 +201,9 @@ const DISC_RADIUS_MULTIPLIER = 0.7;
 const NEXT_SEQUENCE_DISC_OPACITY = 0.8;
 const NEXT_SEQUENCE_TEXT_OPACITY = 1.0;
 
+// Next Group First Circle Indicator
+const NEXT_GROUP_FIRST_CIRCLE_DISC_COLOR = "rgba(255, 215, 0, 0.7)";
+
 // Normal Text Constants
 const FOCUS_GROUP_DISC_OPACITY = 0.5;
 const NON_FOCUS_GROUP_DISC_OPACITY = 0.25;
@@ -264,6 +234,8 @@ let cachedIsMobile = false;
  * @param nextEffectId - A mutable ref to track the ID for the next visual effect.
  * @param visualEffectsRef - A mutable ref to the object holding all visual effects.
  * @param isEditing - A boolean indicating if the point is being edited.
+ * @param isFuture - A boolean indicating if the point is a future note.
+ * @param comboPulse - The pulse for combo notes.
  */
 export const drawCircle = (
   ctx: CanvasRenderingContext2D,
@@ -279,6 +251,8 @@ export const drawCircle = (
   nextEffectId: MutableRefObject<number>,
   visualEffectsRef: MutableRefObject<VisualEffects>,
   isEditing?: boolean,
+  isFuture: boolean = false,
+  comboPulse: number = 1
 ) => {
   const {
     time,
@@ -292,7 +266,12 @@ export const drawCircle = (
     clickTime,
   } = point;
 
+  if (wasClicked && !isEditing) {
+    return;
+  }
+
   const belongsToNextGroup = groupId === nextGroupId;
+  const isFirstOfNextGroup = belongsToNextGroup && number === 1;
   const shape = groupNumber % 3;
   const canvas = ctx.canvas;
 
@@ -321,7 +300,6 @@ export const drawCircle = (
   if (!isFinite(x) || !isFinite(y)) return;
 
   let timeDiff = 0;
-  let hitAnimationProgress = -1;
   let opacity = 1;
   let scale = 1;
   let approachScale = 1;
@@ -335,29 +313,7 @@ export const drawCircle = (
       timeDiff > appearTime ||
       timeDiff < -(hitWindow + FADE_OUT_MISS_DURATION)
     ) {
-      if (
-        !(
-          wasClicked &&
-          clickTime &&
-          currentTime >= time &&
-          currentTime < time + FADE_OUT_HIT_DURATION
-        )
-      ) {
-        return;
-      }
-    }
-
-    if (wasClicked) {
-      if (clickTime) {
-        if (currentTime >= time) {
-          const timeSinceBeat = currentTime - time;
-          if (timeSinceBeat < FADE_OUT_HIT_DURATION) {
-            hitAnimationProgress = timeSinceBeat / FADE_OUT_HIT_DURATION;
-            const easedProgress = 1 - Math.pow(1 - hitAnimationProgress, 4);
-            opacity = 1 - hitAnimationProgress * hitAnimationProgress;
-          }
-        }
-      }
+      return;
     }
   }
 
@@ -399,6 +355,34 @@ export const drawCircle = (
   const approachRadius = hitRadius * approachScale;
 
   ctx.save();
+
+  // Draw a beacon for the first point of the next group to guide the player
+  if (
+    !isEditing &&
+    isFirstOfNextGroup &&
+    !isNextInSequence &&
+    !wasClicked &&
+    !performanceMode
+  ) {
+    const beaconProgress =
+      (currentTime % BEACON_ANIMATION_DURATION) / BEACON_ANIMATION_DURATION;
+    const easedProgress = beaconProgress * beaconProgress;
+    const beaconRadius =
+      hitRadius * (1 + easedProgress * (BEACON_MAX_SCALE - 1));
+    const beaconOpacity = opacity * (1 - beaconProgress) * BEACON_BASE_OPACITY;
+
+    if (beaconOpacity > 0.01) {
+      ctx.globalAlpha = beaconOpacity;
+      ctx.strokeStyle = BEACON_COLOR;
+      ctx.lineWidth = BEACON_LINE_WIDTH;
+      ctx.shadowColor = BEACON_COLOR;
+      ctx.shadowBlur = BEACON_SHADOW_BLUR;
+
+      const beaconPath = getCachedPath(shape, x, y, beaconRadius);
+      ctx.stroke(beaconPath);
+      ctx.shadowBlur = 0;
+    }
+  }
 
   // Draw approach circle with optimized path
   if (
@@ -453,27 +437,6 @@ export const drawCircle = (
   ctx.globalAlpha = opacity;
   ctx.fill(mainPath);
 
-  // Hit animation flash effect
-  if (
-    !isEditing &&
-    hitAnimationProgress >= 0 &&
-    hitAnimationProgress < 0.6 &&
-    !performanceMode
-  ) {
-    const flashProgress = hitAnimationProgress / 0.6;
-    ctx.save();
-    ctx.globalAlpha = opacity * (1 - flashProgress) * 0.8;
-    ctx.strokeStyle = "#FFFFFF";
-    ctx.lineWidth = 2 + 6 * (1 - flashProgress);
-    ctx.shadowColor = "#FFFFFF";
-    ctx.shadowBlur = 15;
-    ctx.globalCompositeOperation = "lighter";
-    ctx.stroke(mainPath);
-    ctx.restore();
-  }
-
-  ctx.globalAlpha = opacity;
-
   // Draw border with optimized styling
   if (!performanceMode && isNextInSequence && opacity > 0.5) {
     ctx.strokeStyle = "#FFFFFF";
@@ -499,7 +462,9 @@ export const drawCircle = (
     ctx.lineWidth = NORMAL_BORDER_WIDTH;
     if (!performanceMode) {
       ctx.shadowColor = adjustedColor;
-      ctx.shadowBlur = BORDER_SHADOW_BLUR;
+      ctx.shadowBlur = belongsToNextGroup
+        ? GROUP_FOCUS_SHADOW_BLUR
+        : BORDER_SHADOW_BLUR;
     }
     ctx.stroke(mainPath);
   }
@@ -549,6 +514,17 @@ export const drawCircle = (
       ctx.fill();
 
       ctx.globalAlpha = textOpacity * NEXT_SEQUENCE_TEXT_OPACITY;
+      ctx.fillStyle = "#000000";
+      ctx.fillText(number.toString(), x, y);
+    } else if (isFirstOfNextGroup) {
+      ctx.globalAlpha = textOpacity * FOCUS_GROUP_DISC_OPACITY;
+      ctx.fillStyle = NEXT_GROUP_FIRST_CIRCLE_DISC_COLOR;
+      ctx.beginPath();
+      ctx.arc(x, y, discRadius, 0, PI2);
+      ctx.fill();
+
+      const numberOpacity = FOCUS_GROUP_TEXT_OPACITY;
+      ctx.globalAlpha = textOpacity * numberOpacity;
       ctx.fillStyle = "#000000";
       ctx.fillText(number.toString(), x, y);
     } else {

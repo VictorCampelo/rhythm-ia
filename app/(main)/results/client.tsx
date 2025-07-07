@@ -118,6 +118,7 @@ function ResultsContentComponent() {
           perfectHits={notes?.perfect?.toString() || "0"}
           goodHits={notes?.good?.toString() || "0"}
           missedHits={notes?.miss?.toString() || "0"}
+          songName={songName || ""}
         />
 
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
