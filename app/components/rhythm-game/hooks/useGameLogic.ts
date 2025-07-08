@@ -54,7 +54,6 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const game = useRef<GameState | null>(null);
   const player = useRef<MusicPlayer | null>(null);
   const countdownTimer = useRef<number | null>(null);
-  const challengeToken = useRef<string | null>(null);
 
   useEffect(() => {
     // This effect ensures the music player is properly disposed of when the game is over or the user navigates away.
@@ -126,15 +125,9 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       setAnalysis(`Recarregando ${gameSession.file.name}...`);
       lastFileName.current = gameSession.file.name;
 
-      // await fetchChallengeToken("uploaded-session");
-
-      // if (!challengeToken.current) {
-      //   throw new Error("Could not retrieve challenge token.");
-      // }
       game.current = new GameState(
         gameSession.noteData,
         isMobile,
-        challengeToken.current || ""
       );
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
@@ -190,15 +183,9 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       setAnalysis(`Preparando jogo...`);
       await new Promise((resolve) => setTimeout(resolve, 300));
 
-      await fetchChallengeToken(name, true);
-      if (!challengeToken.current) {
-        throw new Error("Could not retrieve challenge token for uploaded file.");
-      }
-
       game.current = new GameState(
         noteData,
         isMobile,
-        challengeToken.current || ""
       );
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
@@ -228,16 +215,9 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const handleSongEnd = async () => {
     if (session?.user?.email && game.current && player.current) {
       try {
-        if (!challengeToken.current) {
-          console.error("Cannot save game result without a challenge token.");
-          router.push("/songs?error=Missing challenge token. Cannot save score.");
-          return;
-        }
-
         const gameStats = game.current.getHitStats();
         const duration = player.current.getDuration();
         const deviceInfo = getDeviceInfo();
-        const resultHash = game.current.getResultHash();
 
         const {
           score: finalScore,
@@ -269,8 +249,6 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
             ...deviceInfo,
             isMobile: isMobile,
           },
-          resultHash: resultHash,
-          challengeToken: challengeToken.current,
         };
 
         const savedResult = await saveGameResult(gameResultData);
@@ -320,12 +298,6 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       await new Promise((resolve) => setTimeout(resolve, 500));
       setProgress(20);
 
-      await fetchChallengeToken(songId, false);
-
-      if (!challengeToken.current) {
-        throw new Error("Could not retrieve challenge token.");
-      }
-
       setAnalysis("Carregando dados da música...");
 
       const res = await fetch(jsonUrl);
@@ -354,7 +326,6 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       game.current = new GameState(
         noteData,
         isMobile,
-        challengeToken.current || ""
       );
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
@@ -370,27 +341,6 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       console.error("Error processing preloaded file:", e);
       const errorMessage = e instanceof Error ? e.message : String(e);
       router.push(`/songs?error=${encodeURIComponent(errorMessage)}`);
-    }
-  };
-
-  const fetchChallengeToken = async (songId: string, isUploaded: boolean) => {
-    try {
-      const response = await fetch("/api/game-challenge", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ songId, isUploaded }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to get challenge token");
-      }
-      const data = await response.json();
-      challengeToken.current = data.challengeToken;
-    } catch (error) {
-      console.error("Failed to fetch challenge token", error);
-      challengeToken.current = null;
     }
   };
 

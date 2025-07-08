@@ -20,21 +20,24 @@ export default function StudioPreviewCanvas({
   highQuality = false,
   onPointPositionChange,
 }: Props) {
+  const [playing, setPlaying] = useState(false);
   const gameState = useMemo(
     () =>
       new GameState(
         generationResult.points,
         isMobile,
-        "studio-preview-token",
         generationResult.settings
       ),
     [generationResult, isMobile]
   );
   const musicPlayer = useMemo(
-    () => ({ getCurrentTime: () => audioRef.current?.currentTime || 0 }),
-    [audioRef]
+    () => ({
+      getCurrentTime: () => audioRef.current?.currentTime || 0,
+      isPlaying: playing,
+    }),
+    [audioRef, playing]
   );
-  const [playing, setPlaying] = useState(false);
+
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -49,6 +52,7 @@ export default function StudioPreviewCanvas({
       audio.removeEventListener("ended", onPause);
     };
   }, [audioRef]);
+
   return (
     <GameCanvas
       gameState={gameState}
@@ -57,8 +61,8 @@ export default function StudioPreviewCanvas({
       isMobile={isMobile}
       combo={0}
       performanceMode={!highQuality}
-      isDraggable={true}
-      onPointDrag={onPointPositionChange}
+      isStudioMode={true}
+      onPointUpdate={onPointPositionChange}
     />
   );
 }

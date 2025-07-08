@@ -1,4 +1,4 @@
-import { GameState } from "../../lib/game-state";
+import { GameState } from "../../lib/game-processing/game-state";
 import { MusicPlayer } from "../../lib/music-player";
 
 export interface GameCanvasProps {
@@ -9,8 +9,10 @@ export interface GameCanvasProps {
   combo?: number;
   performanceMode?: boolean;
   artworkUrl?: string | null;
-  isDraggable?: boolean;
+  isStudioMode?: boolean;
+  onPointUpdate?: (pointId: string, x: number, y: number) => void;
   onPointDrag?: (pointId: string, x: number, y: number) => void;
+  isDraggable?: boolean;
 }
 
 export interface FeedbackText {

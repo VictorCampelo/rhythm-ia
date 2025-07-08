@@ -1,5 +1,5 @@
 import { MutableRefObject } from "react";
-import { GameState } from "../../lib/game-state";
+import { GameState } from "../../lib/game-processing/game-state";
 import { MusicPlayer } from "../../lib/music-player";
 import { drawCircle, drawGroupConnections } from "./draw-utils";
 import { drawBackground, drawFeverEffect } from "./draw-utils/background";
@@ -105,8 +105,7 @@ export const runGameLoop = (
             isMobile,
             performanceMode,
             nextEffectId,
-            visualEffectsRef,
-            false
+            visualEffectsRef
           );
         }
       }

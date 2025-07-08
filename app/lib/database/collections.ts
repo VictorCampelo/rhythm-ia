@@ -1,7 +1,6 @@
 import clientPromise from './mongodb'
 import {
   AuthSession,
-  GameChallenge,
   GameResult,
   Music,
   User,
@@ -16,11 +15,6 @@ export const getUsersCollection = async () => {
 export const getGameResultsCollection = async () => {
   const client = await clientPromise
   return client.db().collection<GameResult>('gameResults')
-}
-
-export const getGameChallengesCollection = async () => {
-  const client = await clientPromise
-  return client.db().collection<GameChallenge>('gameChallenges')
 }
 
 export const getUserStatsCollection = async () => {

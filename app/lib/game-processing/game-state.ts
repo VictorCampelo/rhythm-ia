@@ -9,7 +9,6 @@ import { groupColor } from "./colors";
 import { GlobalPositionManager } from "./position-manager";
 import { createGroups } from "./create-groups";
 import { generatePositions } from "./positions";
-import { createResultHasher } from "./result-hasher";
 
 const AUDIO_SYNC_OFFSET_MS = 0;
 
@@ -47,7 +46,6 @@ export class GameState {
   private isMobile: boolean;
   private musicIntensity: number = 0.5;
   private lastGroupTime: number = 0;
-  private resultHasher: ReturnType<typeof createResultHasher>;
   public readonly PERFECT_WINDOW: number;
   public readonly GOOD_WINDOW: number;
   public readonly OK_WINDOW: number;
@@ -64,14 +62,11 @@ export class GameState {
   constructor(
     data: OnsetData[] | ClickablePoint[],
     isMobile = false,
-    challengeToken: string,
     settings: GenerationSettings = defaultSettings
   ) {
     this.rng = seedrandom("rhythm-game-seed");
     this.isMobile = isMobile;
     this.settings = settings;
-    this.resultHasher = createResultHasher();
-    this.resultHasher.update(challengeToken);
 
     if (isMobile) {
       this.PERFECT_WINDOW = 150;
@@ -205,7 +200,6 @@ export class GameState {
         this.combo = 0;
         this.totalAttempts++;
         this.hitStats.miss++;
-        this.resultHasher.update(`${point.id}-miss`);
         this.updateScore();
       }
     });
@@ -250,7 +244,6 @@ export class GameState {
       this.combo = 0;
       this.totalAttempts++;
       this.hitStats.miss++;
-      this.resultHasher.update(`${closestPoint?.id}-miss`);
       this.updateScore();
       return {
         accuracy: "miss",
@@ -367,8 +360,6 @@ export class GameState {
     this.totalAttempts++;
     this.updateScore();
 
-    this.resultHasher.update(`${closestPoint.id}-${accuracy}`);
-
     return {
       accuracy,
       points: finalPoints,
@@ -480,17 +471,15 @@ export class GameState {
     return this.groups;
   }
 
+  public getSettings(): GenerationSettings {
+    return this.settings;
+  }
+
   public updatePointPosition(id: string, x: number, y: number) {
-    const point = this.points.find(p => p.id === id);
+    const point = this.points.find((p) => p.id === id);
     if (point) {
       point.x = x;
       point.y = y;
     }
-  }
-
-  public getResultHash(): string {
-    this.resultHasher.update(`score:${this.score}`);
-    this.resultHasher.update(`maxCombo:${this.getCombo()}`);
-    return this.resultHasher.getFinalHash();
   }
 }
