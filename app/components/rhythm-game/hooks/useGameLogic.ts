@@ -36,6 +36,8 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const jsonUrl = params.get("jsonUrl");
   const artworkUrl = params.get("imageUrl");
   const songTitle = params.get("title");
+  const uploadedUrl = params.get("uploadedUrl");
+  const fileName = params.get("fileName");
 
   const [state, setState] = useState<GameStatus>("loading");
   const [performanceMode, setPerformanceMode] = useState(false);
@@ -80,11 +82,15 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   useEffect(() => {
     if (songId && musicUrl && jsonUrl) {
       startPreloaded(songId, musicUrl, jsonUrl, artworkUrl);
+    } else if (uploadedUrl && fileName) {
+      startUploaded(uploadedUrl, fileName);
+    } else if (gameSession.file && gameSession.noteData) {
+      startFromSession();
     } else {
       router.push("/songs");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [songId, musicUrl, jsonUrl, artworkUrl]);
+  }, [songId, musicUrl, jsonUrl, artworkUrl, uploadedUrl, fileName]);
 
   useEffect(() => {
     if (state === "finished") {
@@ -184,7 +190,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       setAnalysis(`Preparando jogo...`);
       await new Promise((resolve) => setTimeout(resolve, 300));
 
-      await fetchChallengeToken(name);
+      await fetchChallengeToken(name, true);
       if (!challengeToken.current) {
         throw new Error("Could not retrieve challenge token for uploaded file.");
       }
@@ -311,10 +317,16 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     setProgress(0);
     try {
       setAnalysis(`Loading ${songTitle}...`);
-      await fetchChallengeToken(songId);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      setProgress(20);
+
+      await fetchChallengeToken(songId, false);
+
       if (!challengeToken.current) {
         throw new Error("Could not retrieve challenge token.");
       }
+
+      setAnalysis("Carregando dados da música...");
 
       const res = await fetch(jsonUrl);
       if (!res.ok) {
@@ -361,13 +373,16 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     }
   };
 
-  const fetchChallengeToken = async (songId: string) => {
+  const fetchChallengeToken = async (songId: string, isUploaded: boolean) => {
     try {
       const response = await fetch("/api/game-challenge", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ songId }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ songId, isUploaded }),
       });
+
       if (!response.ok) {
         throw new Error("Failed to get challenge token");
       }
