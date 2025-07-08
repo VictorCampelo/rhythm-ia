@@ -1,7 +1,7 @@
 import { MutableRefObject } from "react";
-import type { ClickablePoint } from "../../../lib/shared/types";
-import { adjustColor } from "../color-utils";
-import { VisualEffects } from "../types";
+import type { ClickablePoint } from "../../../lib/types/game-canvas-types";
+import { adjustColor } from "../utils/color-utils";
+import { VisualEffects } from "../utils/types";
 
 // Visual Constants
 const DESATURATION_NON_FOCUS = 0.4;

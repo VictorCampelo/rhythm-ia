@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
-import GameCanvas from "../../game-canvas";
-import { GameState } from "@/lib/game-processing/game-state";
+import GameCanvas from "@/components/game-canvas/GameCanvas";
+import { GameState } from "@/lib/processing/game-processing/game-state";
 import { MusicPlayer } from "../../../lib/music-player";
 import { Music, Pause, Play, RotateCcw, Zap, ZapOff } from "lucide-react";
 

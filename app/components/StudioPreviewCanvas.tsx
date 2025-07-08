@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useEffect, useState } from "react";
-import GameCanvas from "@/components/game-canvas";
-import { GameState } from "@/lib/game-processing/game-state";
-import { GenerationResult } from "@/lib/shared/types";
+import GameCanvas from "@/components/game-canvas/GameCanvas";
+import { GameState } from "@/lib/processing/game-processing/game-state";
+import { GenerationResult } from "@/lib/types/game-canvas-types";
 
 interface Props {
   generationResult: GenerationResult;

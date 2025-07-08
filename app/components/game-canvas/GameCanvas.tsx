@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useCallback, useState } from "react";
-import { GameCanvasProps, VisualEffects, MousePosition } from "./types";
+import { GameCanvasProps, VisualEffects, MousePosition } from "./utils/types";
 import { runGameLoop } from "./game-loop";
 import {
   handleClick,
   handleTouch,
   handleMouseMove as handleGlobalMouseMove,
   triggerSpaceClick,
-} from "./event-handlers";
+} from "./utils/event-handlers";
 import {
   getResponsiveScale,
   MOBILE_BASE_RADIUS,
   DESKTOP_BASE_RADIUS,
 } from "./draw-utils/draw-circle";
+import { getCanvasCoordinates } from "./utils/canvas-coords";
 
 export default function GameCanvas({
   gameState,
@@ -50,15 +51,9 @@ export default function GameCanvas({
       if (!isStudioMode || isPlaying || !gameState || !canvasRef.current) return;
 
       const canvas = canvasRef.current;
-      const rect = canvas.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
-
-      const canvasX = x * scaleX;
-      const canvasY = y * scaleY;
+      const coords = getCanvasCoordinates(event.clientX, event.clientY, canvas);
+      if (!coords) return;
+      const { x: canvasX, y: canvasY } = coords;
 
       const responsiveScale = getResponsiveScale(canvas.width, isMobile);
       const baseRadius = (isMobile ? MOBILE_BASE_RADIUS : DESKTOP_BASE_RADIUS) * responsiveScale;
@@ -92,14 +87,9 @@ export default function GameCanvas({
 
       isDraggingRef.current = true;
       const canvas = canvasRef.current;
-      const rect = canvas.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
-      const canvasX = x * scaleX;
-      const canvasY = y * scaleY;
+      const coords = getCanvasCoordinates(event.clientX, event.clientY, canvas);
+      if (!coords) return;
+      const { x: canvasX, y: canvasY } = coords;
 
       const normX = Math.max(0, Math.min(1, canvasX / canvas.width));
       const normY = Math.max(0, Math.min(1, canvasY / canvas.height));
@@ -116,7 +106,7 @@ export default function GameCanvas({
         gameState,
         musicPlayer,
         isPlaying,
-        canvasRef as React.MutableRefObject<HTMLCanvasElement | null>,
+        canvasRef,
         visualEffectsRef,
         nextEffectId,
         isMobile,
@@ -162,6 +152,8 @@ export default function GameCanvas({
   }, [performanceMode, autoPerformanceMode]);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
     if (isMobile) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -172,7 +164,7 @@ export default function GameCanvas({
           gameState,
           musicPlayer,
           isPlaying,
-          canvasRef as React.MutableRefObject<HTMLCanvasElement | null>,
+          canvasRef,
           visualEffectsRef,
           nextEffectId,
           isMobile,
@@ -181,7 +173,7 @@ export default function GameCanvas({
       }
     };
 
-    const handleMouseMove = (e: MouseEvent) => handleGlobalMouseMove(e, canvasRef as React.MutableRefObject<HTMLCanvasElement | null>, mousePosRef);
+    const handleMouseMove = (e: MouseEvent) => handleGlobalMouseMove(e, canvasRef, mousePosRef);
     window.addEventListener("keydown", handleKeyDown);
     if (!isStudioMode) {
       window.addEventListener("mousemove", handleMouseMove);
@@ -202,7 +194,7 @@ export default function GameCanvas({
         gameState,
         musicPlayer,
         isPlaying,
-        canvasRef as React.MutableRefObject<HTMLCanvasElement | null>,
+        canvasRef,
         visualEffectsRef,
         nextEffectId,
         isMobile,
@@ -244,7 +236,7 @@ export default function GameCanvas({
         gameState,
         musicPlayer,
         isPlaying,
-        canvasRef as React.MutableRefObject<HTMLCanvasElement | null>,
+        canvasRef,
         visualEffectsRef,
         nextEffectId,
         isMobile,
