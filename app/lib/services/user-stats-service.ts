@@ -1,23 +1,23 @@
-import { getUserStatsCollection } from "../database/collections";
+import { getUserStatsCollection, getGameResultsCollection } from "../database/collections";
 import { UserStats, GameResult } from "../types/auth";
 
-export class UserStatsService {
-  static async getUserStats(userId: string): Promise<UserStats | null> {
-    const statsCollection = await getUserStatsCollection();
-    const stats = await statsCollection.findOne({ userId });
-    return stats as UserStats | null;
-  }
+export const UserStatsService = {
+  async getStats(userId: string) {
+    const userStatsCollection = await getUserStatsCollection();
+    const stats = await userStatsCollection.findOne({ userId });
+    return stats;
+  },
 
-  static async updateStats(userId: string, gameResult: GameResult) {
-    const statsCollection = await getUserStatsCollection();
-    const existingStats = await this.getUserStats(userId);
+  async updateStats(userId: string, gameResult: GameResult) {
+    const userStatsCollection = await getUserStatsCollection();
+    const existingStats = await this.getStats(userId);
 
     if (existingStats) {
       const newTotalGamesPlayed = existingStats.totalGamesPlayed + 1;
       const newTotalAccuracy =
         existingStats.totalAccuracy + gameResult.accuracy;
 
-      await statsCollection.updateOne(
+      await userStatsCollection.updateOne(
         { userId },
         {
           $set: {
@@ -37,7 +37,7 @@ export class UserStatsService {
         }
       );
     } else {
-      await statsCollection.insertOne({
+      await userStatsCollection.insertOne({
         userId,
         totalGamesPlayed: 1,
         totalScore: gameResult.score,

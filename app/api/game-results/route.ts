@@ -1,24 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
+import { getServerSession } from "next-auth/next";
 import { GameResultService } from "@/lib/services/game-result-service";
 import { UserStatsService } from "@/lib/services/user-stats-service";
 import { GameResult } from "@/lib/types/auth";
+import { authOptions } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession();
-    if (!session?.user?.email) {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const gameData: Omit<GameResult, "id" | "userId" | "createdAt"> = await request.json();
 
     const savedResult = await GameResultService.saveGameResult({
-      userId: session.user.email,
+      userId: session.user.id,
       ...gameData,
     });
 
-    await UserStatsService.updateStats(session.user.email, savedResult);
+    await UserStatsService.updateStats(session.user.id, savedResult);
 
     return NextResponse.json(savedResult);
   } catch (error) {
@@ -32,8 +33,8 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession();
-    if (!session?.user?.email) {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -43,13 +44,11 @@ export async function GET(request: NextRequest) {
     const page = parseInt(searchParams.get("page") || "1");
 
     if (type === "best") {
-      const results = await GameResultService.getUserBestScores(
-        session.user.email
-      );
+      const results = await GameResultService.getUserBestScores(session.user.id);
       return NextResponse.json({ results, total: results.length });
     } else {
       const paginatedResults = await GameResultService.getUserGameHistory(
-        session.user.email,
+        session.user.id,
         limit,
         page
       );

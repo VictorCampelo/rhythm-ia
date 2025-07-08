@@ -1,9 +1,25 @@
-import { NextAuthOptions } from "next-auth";
-import GoogleProvider from "next-auth/providers/google";
-import GitHubProvider from "next-auth/providers/github";
-import { AuthService } from "@/lib/services/auth-service";
+import GoogleProvider from 'next-auth/providers/google'
+import GitHubProvider from 'next-auth/providers/github'
+import { AuthService } from '@/lib/services/auth-service'
 
-export const authOptions: NextAuthOptions = {
+declare module 'next-auth' {
+  interface Session {
+    user: {
+      id: string
+      name?: string | null
+      email?: string | null
+      image?: string | null
+    }
+  }
+}
+
+declare module 'next-auth/jwt' {
+  interface JWT {
+    id: string
+  }
+}
+
+export const authOptions = {
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -14,55 +30,47 @@ export const authOptions: NextAuthOptions = {
       clientSecret: process.env.GITHUB_CLIENT_SECRET!,
     }),
   ],
+  session: {
+    strategy: 'jwt' as const,
+  },
+  pages: {
+    signIn: '/auth/signin',
+  },
   callbacks: {
     async signIn({ user, account }: any) {
-      if (!user.email) {
-        return false;
+      if (!user.email || !account) {
+        return false
       }
-
       try {
-        const existingUser = await AuthService.getUserByEmail(user.email);
+        const existingUser = await AuthService.getUserByEmail(user.email)
         if (!existingUser) {
           await AuthService.createUser({
             email: user.email,
-            name: user.name || "Unknown User",
-            image: user.image || undefined,
-            provider: account?.provider || "unknown",
-          });
+            name: user.name ?? 'Unknown User',
+            image: user.image ?? undefined,
+            provider: account.provider,
+          })
         }
       } catch (error) {
-        return false;
+        console.error('Sign In Error:', error)
+        return false
       }
-
-      return true;
+      return true
     },
-    async jwt({ token, user, account }: any) {
-      if (account && user?.email) {
-        const dbUser = await AuthService.getUserByEmail(user.email);
+    async jwt({ token, user }: any) {
+      if (user) {
+        const dbUser = await AuthService.getUserByEmail(user.email!)
         if (dbUser) {
-          token.id = dbUser.id;
-          token.provider = account.provider;
+          token.id = dbUser.id
         }
       }
-      return token;
+      return token
     },
     async session({ session, token }: any) {
-      if (token && session.user) {
-        (session.user as any).id = token.id;
-        (session.user as any).provider = token.provider;
-      }
-      return session;
+      session.user.id = token.id
+      return session
     },
   },
-  pages: {
-    signIn: "/auth/signin",
-  },
-  session: {
-    strategy: "jwt" as const,
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-  },
-  jwt: {
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-  },
-  debug: true,
-};
+  secret: process.env.NEXTAUTH_SECRET,
+  debug: process.env.NODE_ENV === 'development',
+}

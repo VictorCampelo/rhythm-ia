@@ -95,10 +95,18 @@ export class GameResultService {
       { $limit: limit },
       {
         $lookup: {
-          from: "users",
-          localField: "_id",
-          foreignField: "email",
-          as: "user",
+          from: 'users',
+          let: { userId: '$_id' },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $eq: ['$_id', { $toObjectId: '$$userId' }],
+                },
+              },
+            },
+          ],
+          as: 'user',
         },
       },
       {
@@ -157,10 +165,18 @@ export class GameResultService {
         { $limit: limit },
         {
           $lookup: {
-            from: "users",
-            localField: "userId",
-            foreignField: "email",
-            as: "user",
+            from: 'users',
+            let: { userId: '$_id' },
+            pipeline: [
+              {
+                $match: {
+                  $expr: {
+                    $eq: ['$_id', { $toObjectId: '$$userId' }],
+                  },
+                },
+              },
+            ],
+            as: 'user',
           },
         },
         { $unwind: "$user" },

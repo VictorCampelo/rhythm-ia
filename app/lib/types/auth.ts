@@ -59,6 +59,7 @@ export interface UserStats {
   favoriteDevice: string
   createdAt: Date
   updatedAt: Date
+  totalPlayTimeInSeconds: number
 }
 
 export interface Music {
@@ -85,3 +86,5 @@ export interface AuthSession {
 export interface UserProfile {
   // ... (o resto do arquivo)
 }
+
+export type GameMode = 'easy' | 'normal' | 'hard' | 'custom'

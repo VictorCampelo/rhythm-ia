@@ -104,7 +104,7 @@ export function LeaderboardClient() {
             ))
           : topThree.map((player, i) => (
               <div
-                key={player.userId}
+                key={player.id}
                 className={`p-4 rounded-lg shadow-lg text-center ${
                   i === 0
                     ? "bg-yellow-500/20 border-2 border-yellow-400"
@@ -171,11 +171,11 @@ export function LeaderboardClient() {
               </TableHeader>
               <TableBody>
                 {rest.map((player, i) => (
-                  <TableRow key={player.userId}>
+                  <TableRow key={`${player.score}-${i}`}>
                     <TableCell>{i + 4}</TableCell>
                     <TableCell>
                       <Link
-                        href={`/profile/${player.userId}`}
+                        href={`/profile/${encodeURIComponent(player.userId)}`}
                         className="flex items-center gap-2 hover:underline"
                       >
                         <Avatar className="w-8 h-8">
