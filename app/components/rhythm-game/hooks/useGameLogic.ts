@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import CoreAudioProcessor from "../../../lib/audio";
-import { GameState } from "../../../lib/game-state";
+import { GameState } from "../../../lib/game-processing/game-state";
 import { MusicPlayer } from "../../../lib/music-player";
 import { gameSession } from "../../../lib/game-session";
 import { useGameResults } from "../../../hooks/useGameResults";
@@ -120,15 +120,15 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       setAnalysis(`Recarregando ${gameSession.file.name}...`);
       lastFileName.current = gameSession.file.name;
 
-      await fetchChallengeToken("uploaded-session");
+      // await fetchChallengeToken("uploaded-session");
 
-      if (!challengeToken.current) {
-        throw new Error("Could not retrieve challenge token.");
-      }
+      // if (!challengeToken.current) {
+      //   throw new Error("Could not retrieve challenge token.");
+      // }
       game.current = new GameState(
         gameSession.noteData,
         isMobile,
-        challengeToken.current
+        challengeToken.current || ""
       );
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
@@ -192,7 +192,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       game.current = new GameState(
         noteData,
         isMobile,
-        challengeToken.current
+        challengeToken.current || ""
       );
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
@@ -342,7 +342,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       game.current = new GameState(
         noteData,
         isMobile,
-        challengeToken.current
+        challengeToken.current || ""
       );
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);

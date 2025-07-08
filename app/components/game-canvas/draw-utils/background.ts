@@ -27,9 +27,49 @@ const BACKGROUND_COLORS = [
 
 const COLOR_TRANSITION_SPEED = 0.0002;
 
-const STAR_COUNT = 30;
 const STAR_SPEED_BASE = 0.02;
 const STAR_SPEED_COMBO_MULTIPLIER = 0.0003;
+
+// Dynamic star count and size based on screen size
+const getStarConfig = (width: number, height: number, isMobile: boolean) => {
+  const area = width * height;
+  const pixelRatio = window.devicePixelRatio || 1;
+
+  let starCount = 30;
+  let starSizeMultiplier = 1;
+
+  if (isMobile) {
+    if (area < 200000) {
+      starCount = 20;
+      starSizeMultiplier = 0.8;
+    } else if (area < 400000) {
+      starCount = 25;
+      starSizeMultiplier = 0.9;
+    } else {
+      starCount = 30;
+      starSizeMultiplier = 1.0;
+    }
+  } else {
+    if (area < 400000) {
+      starCount = 25;
+      starSizeMultiplier = 0.8;
+    } else if (area < 800000) {
+      starCount = 35;
+      starSizeMultiplier = 1.0;
+    } else if (area < 1200000) {
+      starCount = 45;
+      starSizeMultiplier = 1.2;
+    } else {
+      starCount = 60;
+      starSizeMultiplier = 1.4;
+    }
+  }
+
+  return {
+    count: Math.max(15, Math.min(80, starCount)),
+    sizeMultiplier: Math.max(0.5, Math.min(2.0, starSizeMultiplier * pixelRatio))
+  };
+};
 
 let stars: { x: number; y: number; z: number; alpha: number }[] = [];
 let canvasWidth = 0;
@@ -42,33 +82,40 @@ let lastGradientTime = 0;
 let frameCount = 0;
 let backgroundImage: HTMLImageElement | null = null;
 let lastArtworkUrl: string | null = null;
+let isLoadingImage = false;
+let starConfig = { count: 30, sizeMultiplier: 1 };
 
 const loadImage = (url: string) => {
-  if (lastArtworkUrl === url && backgroundImage) {
+  if (lastArtworkUrl === url || isLoadingImage) {
     return;
   }
+
   lastArtworkUrl = url;
-  backgroundImage = null;
+  isLoadingImage = true;
 
   const img = new Image();
   img.crossOrigin = "Anonymous";
   img.src = url;
   img.onload = () => {
-    backgroundImage = img;
+    if (lastArtworkUrl === url) {
+      backgroundImage = img;
+    }
+    isLoadingImage = false;
   };
   img.onerror = () => {
-    console.error("Failed to load background image:", url);
-    lastArtworkUrl = null;
+    isLoadingImage = false;
   };
 };
 
-const initializeStars = (width: number, height: number) => {
+const initializeStars = (width: number, height: number, isMobile: boolean) => {
   if (canvasWidth === width && canvasHeight === height && stars.length > 0) return;
 
   canvasWidth = width;
   canvasHeight = height;
+  starConfig = getStarConfig(width, height, isMobile);
   stars = [];
-  for (let i = 0; i < STAR_COUNT; i++) {
+
+  for (let i = 0; i < starConfig.count; i++) {
     stars.push({
       x: Math.random() * width - width / 2,
       y: Math.random() * height - height / 2,
@@ -161,48 +208,48 @@ export const drawBackground = (
     return;
   }
 
-  if (artworkUrl) {
+  if (artworkUrl && !lastArtworkUrl) {
     loadImage(artworkUrl);
+  } else if (!artworkUrl && lastArtworkUrl) {
+    lastArtworkUrl = null;
+    backgroundImage = null;
+  }
 
-    if (backgroundImage) {
-      ctx.save();
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "low";
+  if (lastArtworkUrl && backgroundImage) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "low";
 
-      const canvasAspect = canvas.width / canvas.height;
-      const imageAspect = backgroundImage.width / backgroundImage.height;
-      let sx, sy, sWidth, sHeight;
+    const canvasAspect = canvas.width / canvas.height;
+    const imageAspect = backgroundImage.width / backgroundImage.height;
+    let sx, sy, sWidth, sHeight;
 
-      if (canvasAspect > imageAspect) {
-        sWidth = backgroundImage.width;
-        sHeight = backgroundImage.width / canvasAspect;
-        sx = 0;
-        sy = (backgroundImage.height - sHeight) / 2;
-      } else {
-        sHeight = backgroundImage.height;
-        sWidth = backgroundImage.height * canvasAspect;
-        sy = 0;
-        sx = (backgroundImage.width - sWidth) / 2;
-      }
-
-      ctx.drawImage(
-        backgroundImage,
-        sx,
-        sy,
-        sWidth,
-        sHeight,
-        0,
-        0,
-        canvas.width,
-        canvas.height
-      );
-      ctx.restore();
+    if (canvasAspect > imageAspect) {
+      sWidth = backgroundImage.width;
+      sHeight = backgroundImage.width / canvasAspect;
+      sx = 0;
+      sy = (backgroundImage.height - sHeight) / 2;
     } else {
-      ctx.fillStyle = "#1A0D1A";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      sHeight = backgroundImage.height;
+      sWidth = backgroundImage.height * canvasAspect;
+      sy = 0;
+      sx = (backgroundImage.width - sWidth) / 2;
     }
+
+    ctx.drawImage(
+      backgroundImage,
+      sx,
+      sy,
+      sWidth,
+      sHeight,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+    ctx.restore();
   } else {
-    initializeStars(canvas.width, canvas.height);
+    initializeStars(canvas.width, canvas.height, isMobile);
 
     const gradient = createGradient(ctx, currentTime, combo);
     ctx.fillStyle = gradient;
@@ -221,7 +268,8 @@ export const drawBackground = (
       const y = (star.y / star.z) * canvas.height;
 
       if (Math.abs(x) < halfWidth && Math.abs(y) < halfHeight) {
-        const size = Math.max(1, (1 - star.z / canvas.width) * 1.5);
+        const baseSize = Math.max(1, (1 - star.z / canvas.width) * 1.5);
+        const size = baseSize * starConfig.sizeMultiplier;
         ctx.globalAlpha = star.alpha * (1 - star.z / canvas.width);
         ctx.fillStyle = "#E8D8FF";
         ctx.fillRect(x - size / 2, y - size / 2, size, size);

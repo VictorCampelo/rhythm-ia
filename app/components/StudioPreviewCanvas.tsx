@@ -2,7 +2,7 @@
 
 import { useMemo, useEffect, useState } from "react";
 import GameCanvas from "@/components/game-canvas";
-import { GameState } from "@/lib/game-state";
+import { GameState } from "@/lib/game-processing/game-state";
 import { GenerationResult } from "@/lib/shared/types";
 
 interface Props {
@@ -13,9 +13,27 @@ interface Props {
   onPointPositionChange: (pointId: string, x: number, y: number) => void;
 }
 
-export default function StudioPreviewCanvas({ generationResult, audioRef, isMobile, highQuality = false, onPointPositionChange }: Props) {
-  const gameState = useMemo(() => new GameState(generationResult.points, isMobile, generationResult.settings), [generationResult, isMobile]);
-  const musicPlayer = useMemo(() => ({ getCurrentTime: () => audioRef.current?.currentTime || 0 }), [audioRef]);
+export default function StudioPreviewCanvas({
+  generationResult,
+  audioRef,
+  isMobile,
+  highQuality = false,
+  onPointPositionChange,
+}: Props) {
+  const gameState = useMemo(
+    () =>
+      new GameState(
+        generationResult.points,
+        isMobile,
+        "studio-preview-token",
+        generationResult.settings
+      ),
+    [generationResult, isMobile]
+  );
+  const musicPlayer = useMemo(
+    () => ({ getCurrentTime: () => audioRef.current?.currentTime || 0 }),
+    [audioRef]
+  );
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
     const audio = audioRef.current;
@@ -43,4 +61,4 @@ export default function StudioPreviewCanvas({ generationResult, audioRef, isMobi
       onPointDrag={onPointPositionChange}
     />
   );
-} 
+}

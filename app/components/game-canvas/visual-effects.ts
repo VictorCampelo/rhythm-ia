@@ -7,7 +7,7 @@ const TEXT_MOVE_SPEED = 1;
 const SHOCKWAVE_LIFE_BASE = 20;
 const SHOCKWAVE_EXPANSION_RATE = 0.15;
 const SHOCKWAVE_OPACITY_BASE = 0.4;
-const FLASH_LIFE_BASE = 3;
+const FLASH_LIFE_BASE = 2;
 
 const textPool: any[] = [];
 const shockwavePool: any[] = [];
@@ -87,7 +87,7 @@ export const showHitEffect = (
       visualEffectsRef.current.flash = {
         life: FLASH_LIFE_BASE,
         maxLife: FLASH_LIFE_BASE,
-        opacity: 0.3,
+        opacity: 0.08,
         color: hitEffect.color,
       };
     }
@@ -110,9 +110,9 @@ export const updateVisualEffects = (
     } else {
       const flashOpacity = (flash.life / flash.maxLife) * flash.opacity;
       ctx.save();
-      ctx.globalAlpha = flashOpacity * 0.3;
+      ctx.globalAlpha = flashOpacity;
       ctx.fillStyle = flash.color;
-      ctx.globalCompositeOperation = "screen";
+      ctx.globalCompositeOperation = "overlay";
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       ctx.restore();
     }

@@ -1,5 +1,5 @@
 import { MutableRefObject } from "react";
-import { GameState } from "../../lib/game-state";
+import { GameState } from "../../lib/game-processing/game-state";
 import { MusicPlayer } from "../../lib/music-player";
 import { MousePosition, HitEffectResult, VisualEffects } from "./types";
 import { showHitEffect } from "./visual-effects";

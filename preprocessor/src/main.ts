@@ -4,7 +4,7 @@ import path from "path";
 import { spawnSync } from "child_process";
 import wav from "node-wav";
 import { glob } from "glob";
-import { GameState } from "./lib/game-state";
+import { GameState, defaultSettings } from "./lib/game-state";
 import type { ClickablePoint } from "./lib/shared/types";
 import { detectOnsets } from "./lib/audio/onset-detector";
 import ffmpeg from "ffmpeg-static";
@@ -15,7 +15,7 @@ if (!fs.existsSync(tempDir)) {
   fs.mkdirSync(tempDir);
 }
 
-const PRELOADED_MUSIC_DIR = path.join(__dirname, "musics");
+const PRELOADED_MUSIC_DIR = path.join(__dirname, "../musics");
 
 async function processMusicFile(
   filePath: string,
@@ -64,7 +64,7 @@ async function processMusicFile(
 
     const onsets = detectOnsets(channelData, sampleRate);
 
-    const gameState = new GameState(onsets, isMobile);
+    const gameState = new GameState(onsets, isMobile, "challengeToken", defaultSettings);
 
     return gameState.getPoints();
   } catch (error) {

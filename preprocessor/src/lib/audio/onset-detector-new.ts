@@ -3,40 +3,34 @@ import { OnsetData, NoteType } from "../shared/types";
 import { calculateBandEnergy } from "./band-energy";
 
 /**
- * Enhanced Onset Detector with improved accuracy and timing precision
- * 
- * Features improved threshold calculation, enhanced peak detection,
- * and better timing synchronization for rhythm games.
+ * Onset Detector (auto-ajuste)
+ *
+ * Antes de detectar onsets, analisa a música para extrair estatísticas
+ * e auto-ajustar os principais parâmetros de detecção de acordo com o perfil do áudio.
  */
 
-// Sensitivity control variable (0.1 = very sensitive, 2.0 = less sensitive)
-const SENSITIVITY = 1;
+// Parâmetros base (podem ser ajustados dinamicamente)
+const FRAME_SIZE = 1024;
+const HOP_SIZE = 512; // Aumentado para reduzir o número de frames processados
+const FLUX_WINDOW = 5; // Reduzido para menos cálculos
+const MIN_FLUX_HISTORY_LENGTH = 3;
 
-// Enhanced parameters for better precision
-const FRAME_SIZE = 512;
-const HOP_SIZE = 128; // Reduced from 512 for better precision
-const FLUX_WINDOW = 5; // Increased from 5 for better peak detection
-const MIN_FLUX_HISTORY_LENGTH = 4 ;
+// Adjusted band ratios based on common frequency ranges for a 44.1kHz sample rate
+const BASS_MAX_FREQ = 250;
+const MID_MAX_FREQ = 4000;
+const TREBLE_MAX_FREQ = 10000;
 
 const CENTROID_NORMALIZATION_FACTOR = FRAME_SIZE / 2;
-const MAX_FLUX_FACTOR = 1.12;
-const FLUX_FACTOR_MULTIPLIER = 0.16;
+const MAX_FLUX_FACTOR = 1.2;
+const FLUX_FACTOR_MULTIPLIER = 0.2;
 const MAX_STRENGTH = 1;
-const STRENGTH_FLUX_MULTIPLIER = 0.20;
+const STRENGTH_FLUX_MULTIPLIER = 0.25;
 const MAX_FLUX = 1;
 
-const BASE_DENSITY = 1.05;
-const FLUX_DENSITY_MULTIPLIER = 0.65;
-const MIN_TIME = 0.2;
+const BASE_DENSITY = 1.15;
+const FLUX_DENSITY_MULTIPLIER = 0.7;
+const MIN_TIME = 0;
 
-// Enhanced peak detection parameters for better accuracy
-const PEAK_PICKING_THRESHOLD_FACTOR = 1.05;
-const ADAPTIVE_THRESHOLD_FACTOR = 0.65;
-const MINIMUM_ONSET_STRENGTH = 0.025;
-const TIMING_PRECISION_FACTOR = 0.5; // Enhanced sub-frame precision
-const PEAK_VALIDATION_WINDOW = 3; // Look-ahead for peak validation
-
-// Enhanced Hanning window for better frequency analysis
 const hanningWindow = new Float32Array(FRAME_SIZE);
 for (let i = 0; i < FRAME_SIZE; i++) {
   hanningWindow[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (FRAME_SIZE - 1)));
@@ -99,15 +93,12 @@ function getHighFrequencyContent(spectrum: Float32Array): number {
 
 function getBandRatios(
   spectrum: Float32Array,
-  sr: number,
-  bassMaxFreq: number,
-  midMaxFreq: number,
-  trebleMaxFreq: number
+  sr: number
 ): { bass: number; mid: number; treble: number } {
   const freqPerBin = sr / FRAME_SIZE;
-  const bassEndBin = Math.floor(bassMaxFreq / freqPerBin);
-  const midEndBin = Math.floor(midMaxFreq / freqPerBin);
-  const trebleEndBin = Math.floor(trebleMaxFreq / freqPerBin);
+  const bassEndBin = Math.floor(BASS_MAX_FREQ / freqPerBin);
+  const midEndBin = Math.floor(MID_MAX_FREQ / freqPerBin);
+  const trebleEndBin = Math.floor(TREBLE_MAX_FREQ / freqPerBin);
 
   const bass = calculateBandEnergy(spectrum, 0, bassEndBin);
   const mid = calculateBandEnergy(spectrum, bassEndBin, midEndBin);
@@ -118,52 +109,16 @@ function getBandRatios(
   return { bass: bass / total, mid: mid / total, treble: treble / total };
 }
 
-function calculateAdaptiveThreshold(
+function calculateFluxThreshold(
   fluxHist: number[],
   len: number,
-  thresholdOffset: number,
-  defaultThreshold: number
+  FLUX_THRESHOLD_OFFSET: number,
+  DEFAULT_FLUX_THRESHOLD: number
 ): number {
-  if (len < MIN_FLUX_HISTORY_LENGTH) return defaultThreshold * SENSITIVITY;
-  
+  if (len < MIN_FLUX_HISTORY_LENGTH) return DEFAULT_FLUX_THRESHOLD;
   const sorted = fluxHist.slice(0, len).sort((a, b) => a - b);
   const median = sorted[Math.floor(len / 2)];
-  const q75 = sorted[Math.floor(len * 0.75)];
-  const q90 = sorted[Math.floor(len * 0.9)];
-  
-  // Enhanced threshold calculation using multiple percentiles
-  const robustBase = (median * 0.3 + q75 * 0.5 + q90 * 0.2);
-  const adaptiveThreshold = Math.max(defaultThreshold * SENSITIVITY, robustBase + thresholdOffset * SENSITIVITY);
-  
-  return Math.min(adaptiveThreshold, defaultThreshold * 3 * SENSITIVITY); // Cap excessive thresholds
-}
-
-function isPeakValid(
-  values: number[],
-  centerIndex: number,
-  threshold: number
-): boolean {
-  if (centerIndex < 1 || centerIndex >= values.length - 1) return false;
-  
-  const current = values[centerIndex];
-  const previous = values[centerIndex - 1];
-  const next = values[centerIndex + 1];
-  
-  // Enhanced peak validation with look-ahead
-  let isLocalMaximum = current > threshold &&
-                      current > previous * PEAK_PICKING_THRESHOLD_FACTOR &&
-                      current > next * PEAK_PICKING_THRESHOLD_FACTOR;
-  
-  // Additional validation for stronger peaks
-  if (isLocalMaximum && centerIndex >= 2 && centerIndex < values.length - 2) {
-    const prevPrev = values[centerIndex - 2];
-    const nextNext = values[centerIndex + 2];
-    
-    // Ensure it's a clear peak in a wider window
-    isLocalMaximum = current > prevPrev && current > nextNext;
-  }
-  
-  return isLocalMaximum;
+  return median + FLUX_THRESHOLD_OFFSET;
 }
 
 function decideNoteType(
@@ -190,7 +145,6 @@ function decideNoteType(
   );
   const centroidNorm = Math.min(1, centroid / CENTROID_NORMALIZATION_FACTOR);
 
-  // Enhanced note type classification
   if (tr > TREBLE_THRESHOLD * fluxFactor && hfc > HFC_TREBLE_THRESHOLD)
     return "treble";
   if (
@@ -204,34 +158,29 @@ function decideNoteType(
   )
     return "treble";
 
-  // More balanced classification
-  const dominantBand = Math.max(br, mr, tr);
-  if (dominantBand === br && br > mr * 1.2 && br > tr * 1.2) return "bass";
-  if (dominantBand === tr && tr > mr * 1.2 && tr > br * 1.2) return "treble";
-  if (dominantBand === mr && mr > br * 1.1 && mr > tr * 1.1) return "mid";
-  
+  if (br > mr && br > tr) return "bass";
+  if (tr > mr && tr > br) return "treble";
+  if (mr > br && mr > tr) return "mid";
   return "full";
 }
 
-// Enhanced merging with better onset preservation
+// Merge otimizado: menos objetos temporários, sem reduce
 function mergeCloseOnsets(
   onsets: OnsetData[],
   minInterval: number
 ): OnsetData[] {
   if (onsets.length === 0) return [];
   const merged: OnsetData[] = [];
+  let groupStart = 0,
+    n = onsets.length;
 
   function getDominantType(types: NoteType[]): NoteType {
-    const counts = { bass: 0, mid: 0, treble: 0, full: 0 };
-    types.forEach(type => counts[type]++);
-    
-    return Object.entries(counts).reduce((a, b) => 
-      counts[a[0] as NoteType] > counts[b[0] as NoteType] ? a : b
-    )[0] as NoteType;
+    if (types.includes("full")) return "full";
+    if (types.includes("bass")) return "bass";
+    if (types.includes("mid")) return "mid";
+    if (types.includes("treble")) return "treble";
+    return types[0];
   }
-
-  let groupStart = 0;
-  const n = onsets.length;
 
   while (groupStart < n) {
     let groupEnd = groupStart + 1;
@@ -241,33 +190,24 @@ function mergeCloseOnsets(
     ) {
       groupEnd++;
     }
-    
     if (groupEnd - groupStart === 1) {
       merged.push(onsets[groupStart]);
     } else {
-      // Enhanced merging preserving the strongest onset
-      let strongestIndex = groupStart;
-      let maxStrength = onsets[groupStart].strength;
-      let sumTime = 0;
-      let sumFlux = 0;
+      let sumTime = 0,
+        maxStrength = 0,
+        sumFlux = 0;
       const types: NoteType[] = [];
-      
-      for (let i = groupStart; i < groupEnd; i++) {
-        const onset = onsets[i];
-        sumTime += onset.time;
-        sumFlux += onset.flux || 0;
-        types.push(onset.type);
-        
-        if (onset.strength > maxStrength) {
-          maxStrength = onset.strength;
-          strongestIndex = i;
-        }
+      for (let i = groupStart; i < groupEnd; ++i) {
+        const o = onsets[i];
+        sumTime += o.time;
+        maxStrength = Math.max(maxStrength, o.strength);
+        sumFlux += o.flux || 0;
+        types.push(o.type);
       }
-      
       const len = groupEnd - groupStart;
       merged.push({
-        ...onsets[strongestIndex], // Preserve characteristics of strongest onset
-        time: sumTime / len, // But use average time
+        ...onsets[groupStart], // Keep frequency info from the first note in the group
+        time: sumTime / len,
         strength: maxStrength,
         type: getDominantType(types),
         flux: sumFlux / len,
@@ -278,7 +218,9 @@ function mergeCloseOnsets(
   return merged;
 }
 
-function analyzeFullAudio(audio: Float32Array, sr: number) {
+function analyzeAudioStats(audio: Float32Array, sr: number) {
+  const sampleStep = 4;
+  const maxSamples = 1000;
   const fft = new (FFT as any)(FRAME_SIZE);
   const prevSpectrum = new Float32Array(FRAME_SIZE / 2);
 
@@ -288,119 +230,66 @@ function analyzeFullAudio(audio: Float32Array, sr: number) {
   const bassVals: number[] = [];
   const midVals: number[] = [];
   const trebleVals: number[] = [];
-  const energies: number[] = [];
-  const spectralData: Float32Array[] = [];
 
-  // Analyze entire audio to understand its characteristics
-  for (let i = 0; i + FRAME_SIZE <= audio.length; i += HOP_SIZE) {
+  const totalFrames = Math.floor((audio.length - FRAME_SIZE) / HOP_SIZE) + 1;
+  const framesToProcess = Math.min(
+    totalFrames,
+    Math.ceil(maxSamples * sampleStep)
+  );
+
+  for (
+    let i = 0, frameCount = 0;
+    i + FRAME_SIZE <= audio.length && frameCount < framesToProcess;
+    i += HOP_SIZE * sampleStep, frameCount += sampleStep
+  ) {
     const frame = audio.subarray(i, i + FRAME_SIZE);
     const windowedFrame = applyWindow(frame);
     const spectrum = getMagnitudeSpectrum(fft, windowedFrame);
-    
-    spectralData.push(new Float32Array(spectrum));
 
     const flux = getSpectralFlux(spectrum, prevSpectrum);
     const centroid = getSpectralCentroid(spectrum);
     const hfc = getHighFrequencyContent(spectrum);
-    
-    // Calculate energy
-    let energy = 0;
-    for (let j = 0; j < frame.length; j++) {
-      energy += frame[j] * frame[j];
-    }
-    energy = Math.sqrt(energy / frame.length);
+    const { bass: br, mid: mr, treble: tr } = getBandRatios(spectrum, sr);
 
     fluxes.push(flux);
     centroids.push(centroid / CENTROID_NORMALIZATION_FACTOR);
     hfcs.push(hfc);
-    energies.push(energy);
+    bassVals.push(br);
+    midVals.push(mr);
+    trebleVals.push(tr);
 
     prevSpectrum.set(spectrum);
   }
 
-  // Analyze spectral content to determine optimal frequency bands
-  const allSpectra = spectralData;
-  const freqPerBin = sr / FRAME_SIZE;
-  const maxFreqBin = Math.floor(allSpectra[0].length);
-  
-  // Find energy distribution across frequency spectrum
-  const frequencyEnergy = new Float32Array(maxFreqBin);
-  for (const spectrum of allSpectra) {
-    for (let i = 0; i < maxFreqBin; i++) {
-      frequencyEnergy[i] += spectrum[i];
-    }
-  }
-  
-  // Normalize frequency energy
-  const totalEnergy = frequencyEnergy.reduce((sum, val) => sum + val, 0);
-  for (let i = 0; i < maxFreqBin; i++) {
-    frequencyEnergy[i] /= totalEnergy;
-  }
-
-  // Find optimal frequency band boundaries based on energy distribution
-  let cumulativeEnergy = 0;
-  let bassEndBin = 0;
-  let midEndBin = 0;
-  
-  // Find where 25% of energy is accumulated (bass boundary)
-  for (let i = 0; i < maxFreqBin; i++) {
-    cumulativeEnergy += frequencyEnergy[i];
-    if (cumulativeEnergy >= 0.25 && bassEndBin === 0) {
-      bassEndBin = i;
-    }
-    if (cumulativeEnergy >= 0.75 && midEndBin === 0) {
-      midEndBin = i;
-      break;
-    }
-  }
-
-  // Convert bins back to frequencies with reasonable limits
-  const bassMaxFreq = Math.max(200, Math.min(500, bassEndBin * freqPerBin));
-  const midMaxFreq = Math.max(2000, Math.min(8000, midEndBin * freqPerBin));
-  const trebleMaxFreq = Math.min(sr / 2, Math.max(8000, 15000));
-
-  // Now calculate band ratios with the determined frequencies
-  for (let i = 0; i < allSpectra.length; i++) {
-    const { bass: br, mid: mr, treble: tr } = getBandRatios(
-      allSpectra[i], 
-      sr, 
-      bassMaxFreq, 
-      midMaxFreq, 
-      trebleMaxFreq
-    );
-    bassVals.push(br);
-    midVals.push(mr);
-    trebleVals.push(tr);
-  }
-
   const calcStats = (arr: number[]) => {
-    if (arr.length === 0) return { mean: 0, median: 0, std: 0, q75: 0, q90: 0 };
+    if (arr.length === 0) return { mean: 0, median: 0, std: 0 };
     const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
     const sorted = [...arr].sort((a, b) => a - b);
     const median = sorted[Math.floor(sorted.length / 2)];
-    const q75 = sorted[Math.floor(sorted.length * 0.75)];
-    const q90 = sorted[Math.floor(sorted.length * 0.9)];
     const std = Math.sqrt(
       arr.map((x) => Math.pow(x - mean, 2)).reduce((a, b) => a + b, 0) /
         arr.length
     );
-    return { mean, median, std, q75, q90 };
+    return { mean, median, std };
   };
 
-  return {
-    flux: calcStats(fluxes),
-    centroid: calcStats(centroids),
-    hfc: calcStats(hfcs),
-    bass: calcStats(bassVals),
-    mid: calcStats(midVals),
-    treble: calcStats(trebleVals),
-    energy: calcStats(energies),
-    frequencyBands: {
-      bassMaxFreq,
-      midMaxFreq,
-      trebleMaxFreq
-    }
+  const fluxStats = calcStats(fluxes);
+  const centroidStats = calcStats(centroids);
+  const hfcStats = calcStats(hfcs);
+  const bassStats = calcStats(bassVals);
+  const midStats = calcStats(midVals);
+  const trebleStats = calcStats(trebleVals);
+
+  const stats = {
+    flux: fluxStats,
+    centroid: centroidStats,
+    hfc: hfcStats,
+    bass: bassStats,
+    mid: midStats,
+    treble: trebleStats,
   };
+
+  return stats;
 }
 
 export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
@@ -409,27 +298,23 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
     return [];
   }
 
-  // Analyze the entire audio first to determine optimal parameters
-  const stats = analyzeFullAudio(audio, sr);
-  const { bassMaxFreq, midMaxFreq, trebleMaxFreq } = stats.frequencyBands;
+  const stats = analyzeAudioStats(audio, sr);
 
-  // Enhanced threshold calculation with more conservative values (adjusted by sensitivity)
-  const FLUX_THRESHOLD_OFFSET = Math.max(0.018, stats.flux.std * ADAPTIVE_THRESHOLD_FACTOR) / SENSITIVITY;
-  const DEFAULT_FLUX_THRESHOLD = Math.max(0.030, stats.flux.median * 1.4) * SENSITIVITY;
-  const MIN_ONSET_INTERVAL_SEC = 0.035; // Tighter minimum interval
-  const MIN_HUMAN_ONSET_INTERVAL_SEC = 0.075; // Better human-playable merging
-  const MIN_STRENGTH_FILTER = Math.max(MINIMUM_ONSET_STRENGTH, stats.flux.mean * 0.18) * SENSITIVITY;
+  const FLUX_THRESHOLD_OFFSET = Math.max(0.01, stats.flux.std * 0.6);
+  const DEFAULT_FLUX_THRESHOLD = Math.max(0.02, stats.flux.median);
+  const MIN_ONSET_INTERVAL_SEC = 0.05;
+  const MIN_HUMAN_ONSET_INTERVAL_SEC = 0.1;
+  const MIN_STRENGTH_FILTER = 0.01;
 
-  // More conservative thresholds for better accuracy (adjusted by sensitivity)
-  const BASS_THRESHOLD = Math.max(0.25, stats.bass.mean + stats.bass.q75 * 0.6) * SENSITIVITY;
-  const MID_THRESHOLD = Math.max(0.25, stats.mid.mean + stats.mid.q75 * 0.6) * SENSITIVITY;
+  const BASS_THRESHOLD = Math.max(0.2, stats.bass.mean + stats.bass.median);
+  const MID_THRESHOLD = Math.max(0.2, stats.mid.mean + stats.mid.median);
   const TREBLE_THRESHOLD = Math.max(
-    0.20,
-    stats.treble.mean + stats.treble.q75 * 0.6
-  ) * SENSITIVITY;
-  const CENTROID_BASS_THRESHOLD = Math.max(0.15, stats.centroid.mean * 0.8);
-  const CENTROID_TREBLE_THRESHOLD = Math.max(0.60, stats.centroid.mean * 1.2);
-  const HFC_TREBLE_THRESHOLD = (stats.hfc.mean + stats.hfc.std * 0.9) * SENSITIVITY;
+    0.15,
+    stats.treble.mean + stats.treble.median
+  );
+  const CENTROID_BASS_THRESHOLD = Math.max(0.1, stats.centroid.mean * 0.8);
+  const CENTROID_TREBLE_THRESHOLD = Math.max(0.5, stats.centroid.mean * 1.1);
+  const HFC_TREBLE_THRESHOLD = stats.hfc.mean + stats.hfc.std;
 
   const dynamicParams = {
     FLUX_THRESHOLD_OFFSET,
@@ -446,7 +331,7 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
   const onsets: OnsetData[] = [];
   const fft = new (FFT as any)(FRAME_SIZE);
   const fluxHist = new Float32Array(FLUX_WINDOW);
-  const frameHist: Array<{
+  const frameHist: {
     flux: number;
     time: number;
     br: number;
@@ -455,7 +340,7 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
     centroid: number;
     hfc: number;
     strength: number;
-  }> = new Array(FLUX_WINDOW);
+  }[] = new Array(FLUX_WINDOW);
   let histLen = 0,
     histIdx = 0;
   const prevSpectrum = new Float32Array(FRAME_SIZE / 2);
@@ -469,18 +354,8 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
     const flux = getSpectralFlux(spectrum, prevSpectrum);
     const centroid = getSpectralCentroid(spectrum);
     const hfc = getHighFrequencyContent(spectrum);
-    const { bass: br, mid: mr, treble: tr } = getBandRatios(
-      spectrum, 
-      sr, 
-      bassMaxFreq, 
-      midMaxFreq, 
-      trebleMaxFreq
-    );
-    
-    // Enhanced timing calculation with better precision
-    const baseTime = (i + HOP_SIZE / 2) / sr;
-    const timeOffset = (HOP_SIZE / sr) * TIMING_PRECISION_FACTOR;
-    const time = baseTime - timeOffset;
+    const { bass: br, mid: mr, treble: tr } = getBandRatios(spectrum, sr);
+    const time = (i + HOP_SIZE) / sr;
 
     let strengthSum = 0;
     for (let j = 0; j < frame.length; j++) {
@@ -491,67 +366,74 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
     fluxHist[histIdx] = flux;
     frameHist[histIdx] = { flux, time, br, mr, tr, centroid, hfc, strength };
     histLen = Math.min(histLen + 1, FLUX_WINDOW);
-    
     const prevIdx = (histIdx - 1 + FLUX_WINDOW) % FLUX_WINDOW;
-    const nextIdx = (histIdx + 1) % FLUX_WINDOW;
+    const prev2Idx = (histIdx - 2 + FLUX_WINDOW) % FLUX_WINDOW;
 
-    if (histLen >= FLUX_WINDOW) {
-      const threshold = calculateAdaptiveThreshold(
-        Array.from(fluxHist),
-        histLen,
-        dynamicParams.FLUX_THRESHOLD_OFFSET,
-        dynamicParams.DEFAULT_FLUX_THRESHOLD
-      );
+    if (histLen >= MIN_FLUX_HISTORY_LENGTH) {
+      const p1 = frameHist[prevIdx];
+      const p0 = frameHist[prev2Idx];
+      const fluxInWindow = Array.from(fluxHist.slice(0, histLen));
+      const isPeak = p1.flux > p0.flux && p1.flux > flux;
 
-      // Enhanced peak detection with validation window
-      const fluxArray = Array.from(fluxHist);
-      const currentIdx = (histIdx - Math.floor(FLUX_WINDOW / 2) + FLUX_WINDOW) % FLUX_WINDOW;
-      
-      if (isPeakValid(fluxArray, currentIdx, threshold)) {
-        const currentFrame = frameHist[currentIdx];
-        
+      if (isPeak) {
+        const threshold = calculateFluxThreshold(
+          fluxInWindow,
+          histLen,
+          FLUX_THRESHOLD_OFFSET,
+          DEFAULT_FLUX_THRESHOLD
+        );
         if (
-          currentFrame.time - lastOnsetTime > dynamicParams.MIN_ONSET_INTERVAL_SEC &&
-          currentFrame.strength > MIN_STRENGTH_FILTER
+          p1.flux > threshold &&
+          p1.time - lastOnsetTime > MIN_ONSET_INTERVAL_SEC
         ) {
-          const noteType = decideNoteType(
-            currentFrame.br,
-            currentFrame.mr,
-            currentFrame.tr,
-            currentFrame.centroid,
-            currentFrame.flux,
-            currentFrame.hfc,
+          const type = decideNoteType(
+            p1.br,
+            p1.mr,
+            p1.tr,
+            p1.centroid,
+            p1.flux,
+            p1.hfc,
             dynamicParams
           );
-
-          const onset: OnsetData = {
-            time: Math.max(MIN_TIME, currentFrame.time),
+          const onsetStrength = Math.min(
+            MAX_STRENGTH,
+            p1.strength * (1 + p1.flux * STRENGTH_FLUX_MULTIPLIER)
+          );
+          const onsetObj: OnsetData = {
+            time: p1.time,
             frequency: {
-              bass: Math.max(0, currentFrame.br),
-              mid: Math.max(0, currentFrame.mr),
-              treble: Math.max(0, currentFrame.tr),
-              energy: Math.max(0, currentFrame.strength),
+              bass: p1.br,
+              mid: p1.mr,
+              treble: p1.tr,
+              energy: p1.strength,
             },
-            strength: Math.min(
-              MAX_STRENGTH,
-              Math.max(0, currentFrame.strength * STRENGTH_FLUX_MULTIPLIER + currentFrame.flux * 0.3)
-            ),
-            type: noteType,
-            flux: Math.min(MAX_FLUX, Math.max(0, currentFrame.flux)),
+            strength: onsetStrength,
+            type,
+            flux: Math.min(MAX_FLUX, p1.flux),
           };
-
-          onsets.push(onset);
-          lastOnsetTime = currentFrame.time;
+          onsets.push(onsetObj);
+          lastOnsetTime = p1.time;
         }
       }
     }
 
-    histIdx = (histIdx + 1) % FLUX_WINDOW;
     prevSpectrum.set(spectrum);
+    histIdx = (histIdx + 1) % FLUX_WINDOW;
   }
 
-  // Enhanced merging for human-playable intervals
+  const duration = audio.length / sr;
+  if (duration <= 0) return onsets;
+
+  onsets.sort((a, b) => a.time - b.time);
+
   const mergedOnsets = mergeCloseOnsets(onsets, MIN_HUMAN_ONSET_INTERVAL_SEC);
-  
-  return mergedOnsets.sort((a, b) => a.time - b.time);
+
+  const finalOnsets = mergedOnsets.filter(
+    (o) =>
+      o.time >= MIN_TIME &&
+      o.time <= duration &&
+      o.strength > MIN_STRENGTH_FILTER
+  );
+
+  return finalOnsets;
 };
