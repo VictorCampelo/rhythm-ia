@@ -81,29 +81,31 @@ let cachedGradient: CanvasGradient | null = null;
 let lastGradientTime = 0;
 let frameCount = 0;
 let backgroundImage: HTMLImageElement | null = null;
-let lastArtworkUrl: string | null = null;
-let isLoadingImage = false;
+let lastSuccessfulUrl: string | null = null;
+let loadingUrl: string | null = null;
 let starConfig = { count: 30, sizeMultiplier: 1 };
 
 const loadImage = (url: string) => {
-  if (lastArtworkUrl === url || isLoadingImage) {
+  if (loadingUrl === url) {
     return;
   }
-
-  lastArtworkUrl = url;
-  isLoadingImage = true;
+  loadingUrl = url;
 
   const img = new Image();
   img.crossOrigin = "Anonymous";
   img.src = url;
   img.onload = () => {
-    if (lastArtworkUrl === url) {
+    if (loadingUrl === url) {
       backgroundImage = img;
+      lastSuccessfulUrl = url;
+      loadingUrl = null;
     }
-    isLoadingImage = false;
   };
   img.onerror = () => {
-    isLoadingImage = false;
+    console.error(`Failed to load background image: ${url}`);
+    if (loadingUrl === url) {
+      loadingUrl = null;
+    }
   };
 };
 
@@ -208,14 +210,15 @@ export const drawBackground = (
     return;
   }
 
-  if (artworkUrl && !lastArtworkUrl) {
+  if (artworkUrl && artworkUrl !== lastSuccessfulUrl && artworkUrl !== loadingUrl) {
     loadImage(artworkUrl);
-  } else if (!artworkUrl && lastArtworkUrl) {
-    lastArtworkUrl = null;
+  } else if (!artworkUrl && lastSuccessfulUrl) {
+    lastSuccessfulUrl = null;
     backgroundImage = null;
+    loadingUrl = null;
   }
 
-  if (lastArtworkUrl && backgroundImage) {
+  if (lastSuccessfulUrl && backgroundImage) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "low";
