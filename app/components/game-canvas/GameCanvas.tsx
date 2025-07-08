@@ -43,6 +43,13 @@ export default function GameCanvas({
   const [autoPerformanceMode, setAutoPerformanceMode] = useState(false);
   const effectivePerformanceMode = performanceMode || autoPerformanceMode;
 
+  // Refs for props that change frequently to avoid re-triggering useEffect
+  const comboRef = useRef(combo);
+  useEffect(() => { comboRef.current = combo; }, [combo]);
+
+  const artworkUrlRef = useRef(artworkUrl);
+  useEffect(() => { artworkUrlRef.current = artworkUrl; }, [artworkUrl]);
+
   const draggedPointRef = useRef<any>(null);
   const isDraggingRef = useRef(false);
 
@@ -198,12 +205,12 @@ export default function GameCanvas({
         visualEffectsRef,
         nextEffectId,
         isMobile,
-        combo,
+        comboRef, // Pass ref instead of value
         effectivePerformanceMode,
         animationFrameRef,
         frameTimeRef,
-        artworkUrl,
-        draggedPointRef.current,
+        artworkUrlRef, // Pass ref instead of value
+        draggedPointRef,
         isStudioMode
       );
     } else {
@@ -222,10 +229,7 @@ export default function GameCanvas({
     gameState,
     musicPlayer,
     isMobile,
-    combo,
-    performanceMode,
-    autoPerformanceMode,
-    artworkUrl,
+    effectivePerformanceMode,
     isStudioMode,
   ]);
 
@@ -259,15 +263,12 @@ export default function GameCanvas({
 
   return (
     <div
-      className={`relative w-full h-full ${
+      className={`relative w-full h-full rounded-2xl overflow-hidden transition-colors duration-500 ${
         !effectivePerformanceMode
-          ? "bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm"
-          : "bg-gray-900"
-      } rounded-2xl overflow-hidden`}
+          ? "bg-gray-900/50 backdrop-blur-md border border-white/10"
+          : "bg-black"
+      }`}
     >
-      {!effectivePerformanceMode && (
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none"></div>
-      )}
       <canvas
         ref={canvasRef}
         className="w-full h-full cursor-pointer touch-none relative z-10"

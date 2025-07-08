@@ -1,23 +1,21 @@
-const COMBO_PULSE_MAX = 1.1;
-const COMBO_PULSE_DIVISOR = 80;
-const TIME_PULSE_FREQUENCY = 0.02;
-const TIME_PULSE_AMPLITUDE = 0.05;
-const TIME_PULSE_BASE = 0.95;
+// Performance-conscious constants
+const COMBO_PULSE_DIVISOR = 100;
+const TIME_PULSE_FREQUENCY = 0.015;
+const TIME_PULSE_AMPLITUDE = 0.04;
+const TIME_PULSE_BASE = 0.96;
 
 const GRADIENT_STOP_INNER = 0;
-const GRADIENT_STOP_MID = 0.5;
+const GRADIENT_STOP_MID = 0.4;
 const GRADIENT_STOP_OUTER = 1;
 
-const GRADIENT_INNER_ALPHA_FACTOR = 0.85;
-const GRADIENT_MID_ALPHA_FACTOR = 0.6;
-const GRADIENT_OUTER_ALPHA_FACTOR = 0.4;
+const GRADIENT_INNER_ALPHA_FACTOR = 0.8;
+const GRADIENT_MID_ALPHA_FACTOR = 0.5;
+const GRADIENT_OUTER_ALPHA_FACTOR = 0.3;
 
 const FEVER_COMBO_THRESHOLD = 30;
-const FEVER_PULSE_FREQUENCY = 0.002;
-const FEVER_BASE_ALPHA = 0.02;
-const FEVER_PULSE_AMOUNT = 0.04;
-
-const BACKGROUND_BLUR_VALUE = 1;
+const FEVER_PULSE_FREQUENCY = 0.0015;
+const FEVER_BASE_ALPHA = 0.015;
+const FEVER_PULSE_AMOUNT = 0.03;
 
 const BACKGROUND_COLORS = [
   { inner: "40, 20, 60", mid: "35, 25, 70", outer: "20, 10, 40" },
@@ -25,61 +23,32 @@ const BACKGROUND_COLORS = [
   { inner: "50, 10, 70", mid: "40, 15, 80", outer: "25, 5, 45" }
 ];
 
-const COLOR_TRANSITION_SPEED = 0.0002;
+const COLOR_TRANSITION_SPEED = 0.00015;
 
-const STAR_SPEED_BASE = 0.02;
-const STAR_SPEED_COMBO_MULTIPLIER = 0.0003;
+const STAR_SPEED_BASE = 0.015;
+const STAR_SPEED_COMBO_MULTIPLIER = 0.0002;
 
-// Dynamic star count and size based on screen size
 const getStarConfig = (width: number, height: number, isMobile: boolean) => {
   const area = width * height;
-  const pixelRatio = window.devicePixelRatio || 1;
-
-  let starCount = 30;
-  let starSizeMultiplier = 1;
-
-  if (isMobile) {
-    if (area < 200000) {
-      starCount = 20;
-      starSizeMultiplier = 0.8;
-    } else if (area < 400000) {
-      starCount = 25;
-      starSizeMultiplier = 0.9;
-    } else {
-      starCount = 30;
-      starSizeMultiplier = 1.0;
-    }
-  } else {
-    if (area < 400000) {
-      starCount = 25;
-      starSizeMultiplier = 0.8;
-    } else if (area < 800000) {
-      starCount = 35;
-      starSizeMultiplier = 1.0;
-    } else if (area < 1200000) {
-      starCount = 45;
-      starSizeMultiplier = 1.2;
-    } else {
-      starCount = 60;
-      starSizeMultiplier = 1.4;
-    }
-  }
-
+  const baseCount = isMobile ? 20 : 35;
+  const countMultiplier = Math.sqrt(area) / (isMobile ? 500 : 1000);
+  const starCount = Math.floor(baseCount * countMultiplier);
+  
   return {
-    count: Math.max(15, Math.min(80, starCount)),
-    sizeMultiplier: Math.max(0.5, Math.min(2.0, starSizeMultiplier * pixelRatio))
+    count: Math.max(15, Math.min(isMobile ? 40 : 70, starCount)),
+    sizeMultiplier: isMobile ? 0.9 : 1.2
   };
 };
 
+// State variables with better scoping
 let stars: { x: number; y: number; z: number; alpha: number }[] = [];
 let canvasWidth = 0;
 let canvasHeight = 0;
 let colorIndex = 0;
 let colorTransition = 0;
-let lastCombo = 0;
+let lastCombo = -1;
 let cachedGradient: CanvasGradient | null = null;
-let lastGradientTime = 0;
-let frameCount = 0;
+let lastGradientTime = -1;
 let backgroundImage: HTMLImageElement | null = null;
 let lastSuccessfulUrl: string | null = null;
 let loadingUrl: string | null = null;
@@ -112,7 +81,8 @@ const loadImage = (url: string) => {
 };
 
 const initializeStars = (width: number, height: number, isMobile: boolean) => {
-  if (canvasWidth === width && canvasHeight === height && stars.length > 0) return;
+  // Only re-initialize if necessary
+  if (canvasWidth === width && canvasHeight === height && stars.length === starConfig.count) return;
 
   canvasWidth = width;
   canvasHeight = height;
@@ -121,38 +91,39 @@ const initializeStars = (width: number, height: number, isMobile: boolean) => {
 
   for (let i = 0; i < starConfig.count; i++) {
     stars.push({
-      x: Math.random() * width - width / 2,
-      y: Math.random() * height - height / 2,
-      z: Math.random() * width,
-      alpha: Math.random() * 0.7 + 0.3,
+      x: Math.random() * width,
+      y: Math.random() * height,
+      z: Math.random() * 0.8 + 0.2, // Use z for parallax effect (depth)
+      alpha: Math.random() * 0.6 + 0.2,
     });
   }
 };
 
 const updateStars = (combo: number) => {
-  frameCount++;
-  if (frameCount % 2 !== 0) return;
-
-  const speed = STAR_SPEED_BASE + combo * STAR_SPEED_COMBO_MULTIPLIER;
+  const speed = (STAR_SPEED_BASE + combo * STAR_SPEED_COMBO_MULTIPLIER);
 
   for (const star of stars) {
-    star.z -= speed * 15;
-    if (star.z <= 0) {
-      star.x = Math.random() * canvasWidth - canvasWidth / 2;
-      star.y = Math.random() * canvasHeight - canvasHeight / 2;
-      star.z = canvasWidth;
-      star.alpha = Math.random() * 0.7 + 0.3;
+    // Simplified 2D movement with parallax
+    star.y += speed * star.z * 10;
+    if (star.y > canvasHeight) {
+      star.x = Math.random() * canvasWidth;
+      star.y = 0;
+      star.z = Math.random() * 0.8 + 0.2;
+      star.alpha = Math.random() * 0.6 + 0.2;
     }
   }
 };
 
 const createGradient = (ctx: CanvasRenderingContext2D, currentTime: number, combo: number) => {
   const timeDiff = Math.abs(currentTime - lastGradientTime);
-  if (cachedGradient && timeDiff < 200 && combo === lastCombo) {
+  const comboChanged = combo !== lastCombo;
+
+  // More robust caching
+  if (cachedGradient && timeDiff < 250 && !comboChanged) {
     return cachedGradient;
   }
 
-  colorTransition += COLOR_TRANSITION_SPEED;
+  colorTransition += COLOR_TRANSITION_SPEED * (timeDiff / 16.67); // Normalize speed
   if (colorTransition >= 1) {
     colorTransition = 0;
     colorIndex = (colorIndex + 1) % BACKGROUND_COLORS.length;
@@ -161,33 +132,28 @@ const createGradient = (ctx: CanvasRenderingContext2D, currentTime: number, comb
   const currentColor = BACKGROUND_COLORS[colorIndex];
   const nextColor = BACKGROUND_COLORS[(colorIndex + 1) % BACKGROUND_COLORS.length];
 
-  const lerpColor = (color1: string, color2: string, t: number) => {
-    const [r1, g1, b1] = color1.split(", ").map(Number);
-    const [r2, g2, b2] = color2.split(", ").map(Number);
-    return `${Math.round(r1 + (r2 - r1) * t)}, ${Math.round(g1 + (g2 - g1) * t)}, ${Math.round(b1 + (b2 - b1) * t)}`;
+  const lerpColor = (c1: string, c2: string, t: number) => {
+    const [r1, g1, b1] = c1.split(",").map(Number);
+    const [r2, g2, b2] = c2.split(",").map(Number);
+    const r = Math.round(r1 + (r2 - r1) * t);
+    const g = Math.round(g1 + (g2 - g1) * t);
+    const b = Math.round(b1 + (b2 - b1) * t);
+    return `${r},${g},${b}`;
   };
 
   const pulse = Math.sin(currentTime * TIME_PULSE_FREQUENCY) * TIME_PULSE_AMPLITUDE + TIME_PULSE_BASE;
-  const comboEffect = Math.min(combo / COMBO_PULSE_DIVISOR, 1) * 0.15;
+  const comboEffect = Math.min(combo / COMBO_PULSE_DIVISOR, 1) * 0.1;
+  const radius = Math.max(canvasWidth, canvasHeight) * (0.8 + pulse * 0.2 + comboEffect);
 
-  const radius = Math.max(canvasWidth, canvasHeight) * (0.75 + pulse * 0.25 + comboEffect);
+  const gradient = ctx.createRadialGradient(canvasWidth / 2, canvasHeight / 2, 0, canvasWidth / 2, canvasHeight / 2, radius);
 
-  const gradient = ctx.createRadialGradient(
-    canvasWidth / 2,
-    canvasHeight / 2,
-    0,
-    canvasWidth / 2,
-    canvasHeight / 2,
-    radius
-  );
+  const inner = lerpColor(currentColor.inner, nextColor.inner, colorTransition);
+  const mid = lerpColor(currentColor.mid, nextColor.mid, colorTransition);
+  const outer = lerpColor(currentColor.outer, nextColor.outer, colorTransition);
 
-  const innerColor = lerpColor(currentColor.inner, nextColor.inner, colorTransition);
-  const midColor = lerpColor(currentColor.mid, nextColor.mid, colorTransition);
-  const outerColor = lerpColor(currentColor.outer, nextColor.outer, colorTransition);
-
-  gradient.addColorStop(GRADIENT_STOP_INNER, `rgba(${innerColor}, ${GRADIENT_INNER_ALPHA_FACTOR})`);
-  gradient.addColorStop(GRADIENT_STOP_MID, `rgba(${midColor}, ${GRADIENT_MID_ALPHA_FACTOR})`);
-  gradient.addColorStop(GRADIENT_STOP_OUTER, `rgba(${outerColor}, ${GRADIENT_OUTER_ALPHA_FACTOR})`);
+  gradient.addColorStop(GRADIENT_STOP_INNER, `rgba(${inner}, ${GRADIENT_INNER_ALPHA_FACTOR})`);
+  gradient.addColorStop(GRADIENT_STOP_MID, `rgba(${mid}, ${GRADIENT_MID_ALPHA_FACTOR})`);
+  gradient.addColorStop(GRADIENT_STOP_OUTER, `rgba(${outer}, ${GRADIENT_OUTER_ALPHA_FACTOR})`);
 
   cachedGradient = gradient;
   lastGradientTime = currentTime;
@@ -264,24 +230,12 @@ export const drawBackground = (
     updateStars(combo);
 
     ctx.save();
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-
-    const halfWidth = canvas.width / 2;
-    const halfHeight = canvas.height / 2;
-
+    ctx.fillStyle = "#E8D8FF";
     for (const star of stars) {
-      const x = (star.x / star.z) * canvas.width;
-      const y = (star.y / star.z) * canvas.height;
-
-      if (Math.abs(x) < halfWidth && Math.abs(y) < halfHeight) {
-        const baseSize = Math.max(1, (1 - star.z / canvas.width) * 1.5);
-        const size = baseSize * starConfig.sizeMultiplier;
-        ctx.globalAlpha = star.alpha * (1 - star.z / canvas.width);
-        ctx.fillStyle = "#E8D8FF";
-        ctx.fillRect(x - size / 2, y - size / 2, size, size);
-      }
+      const size = star.z * starConfig.sizeMultiplier;
+      ctx.globalAlpha = star.alpha * (star.y / canvasHeight);
+      ctx.fillRect(star.x - size / 2, star.y - size / 2, size, size);
     }
-
     ctx.restore();
   }
 };
