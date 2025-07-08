@@ -86,9 +86,7 @@ let loadingUrl: string | null = null;
 let starConfig = { count: 30, sizeMultiplier: 1 };
 
 const loadImage = (url: string) => {
-  if (loadingUrl === url) {
-    return;
-  }
+  if (loadingUrl === url) return;
   loadingUrl = url;
 
   const img = new Image();
@@ -105,6 +103,10 @@ const loadImage = (url: string) => {
     console.error(`Failed to load background image: ${url}`);
     if (loadingUrl === url) {
       loadingUrl = null;
+      if (lastSuccessfulUrl === url) {
+        lastSuccessfulUrl = null;
+        backgroundImage = null;
+      }
     }
   };
 };
@@ -212,13 +214,9 @@ export const drawBackground = (
 
   if (artworkUrl && artworkUrl !== lastSuccessfulUrl && artworkUrl !== loadingUrl) {
     loadImage(artworkUrl);
-  } else if (!artworkUrl && lastSuccessfulUrl) {
-    lastSuccessfulUrl = null;
-    backgroundImage = null;
-    loadingUrl = null;
   }
 
-  if (lastSuccessfulUrl && backgroundImage) {
+  if (artworkUrl && lastSuccessfulUrl === artworkUrl && backgroundImage) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "low";
@@ -252,6 +250,11 @@ export const drawBackground = (
     );
     ctx.restore();
   } else {
+    if (!artworkUrl) {
+      backgroundImage = null;
+      lastSuccessfulUrl = null;
+      loadingUrl = null;
+    }
     initializeStars(canvas.width, canvas.height, isMobile);
 
     const gradient = createGradient(ctx, currentTime, combo);

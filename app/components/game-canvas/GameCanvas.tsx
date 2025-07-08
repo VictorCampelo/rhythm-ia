@@ -6,9 +6,14 @@ import { runGameLoop } from "./game-loop";
 import {
   handleClick,
   handleTouch,
-  handleMouseMove,
+  handleMouseMove as handleGlobalMouseMove,
   triggerSpaceClick,
 } from "./event-handlers";
+import {
+  getResponsiveScale,
+  MOBILE_BASE_RADIUS,
+  DESKTOP_BASE_RADIUS,
+} from "./draw-utils/draw-circle";
 
 export default function GameCanvas({
   gameState,
@@ -18,16 +23,12 @@ export default function GameCanvas({
   combo = 0,
   performanceMode = false,
   artworkUrl = null,
+  isStudioMode = false,
+  onPointUpdate,
 }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number | undefined>(undefined);
-  const nextFeedbackId = useRef(0);
   const mousePosRef = useRef<MousePosition>({ x: 0, y: 0 });
-  const frameTimeRef = useRef<number[]>([]);
-  const [autoPerformanceMode, setAutoPerformanceMode] = useState(false);
-  const effectivePerformanceMode = performanceMode || autoPerformanceMode;
-
-  // Visual effects state
   const visualEffectsRef = useRef<VisualEffects>({
     texts: [],
     particles: [],
@@ -37,8 +38,108 @@ export default function GameCanvas({
     flash: null,
   });
   const nextEffectId = useRef(0);
+  const frameTimeRef = useRef<number[]>([]);
+  const [autoPerformanceMode, setAutoPerformanceMode] = useState(false);
+  const effectivePerformanceMode = performanceMode || autoPerformanceMode;
 
-  // Handle canvas resize
+  const draggedPointRef = useRef<any>(null);
+  const isDraggingRef = useRef(false);
+
+  const handleStudioMouseDown = useCallback(
+    (event: React.MouseEvent<HTMLCanvasElement>) => {
+      if (!isStudioMode || isPlaying || !gameState || !canvasRef.current) return;
+
+      const canvas = canvasRef.current;
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+
+      const canvasX = x * scaleX;
+      const canvasY = y * scaleY;
+
+      const responsiveScale = getResponsiveScale(canvas.width, isMobile);
+      const baseRadius = (isMobile ? MOBILE_BASE_RADIUS : DESKTOP_BASE_RADIUS) * responsiveScale;
+      const hitRadius = baseRadius * 1.2;
+
+      let closestPoint = null;
+      let closestDistance = Infinity;
+
+      for (const point of gameState.getPoints()) {
+        const pointX = point.x * canvas.width;
+        const pointY = point.y * canvas.height;
+        const distance = Math.hypot(canvasX - pointX, canvasY - pointY);
+
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestPoint = point;
+        }
+      }
+
+      if (closestPoint && closestDistance < hitRadius) {
+        draggedPointRef.current = closestPoint;
+        isDraggingRef.current = false;
+      }
+    },
+    [isStudioMode, isPlaying, gameState, isMobile]
+  );
+
+  const handleStudioMouseMove = useCallback(
+    (event: React.MouseEvent<HTMLCanvasElement>) => {
+      if (!isStudioMode || !draggedPointRef.current || !gameState || !canvasRef.current) return;
+
+      isDraggingRef.current = true;
+      const canvas = canvasRef.current;
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const canvasX = x * scaleX;
+      const canvasY = y * scaleY;
+
+      const normX = Math.max(0, Math.min(1, canvasX / canvas.width));
+      const normY = Math.max(0, Math.min(1, canvasY / canvas.height));
+
+      gameState.updatePointPosition(draggedPointRef.current.id, normX, normY);
+    },
+    [isStudioMode, gameState]
+  );
+
+  const handleClickEvent = useCallback(
+    (event: React.MouseEvent<HTMLCanvasElement>) => {
+      handleClick(
+        event,
+        gameState,
+        musicPlayer,
+        isPlaying,
+        canvasRef as React.MutableRefObject<HTMLCanvasElement | null>,
+        visualEffectsRef,
+        nextEffectId,
+        isMobile,
+        effectivePerformanceMode
+      );
+    },
+    [gameState, musicPlayer, isPlaying, isMobile, effectivePerformanceMode]
+  );
+
+  const handleStudioMouseUp = useCallback(
+    (event: React.MouseEvent<HTMLCanvasElement>) => {
+      if (isDraggingRef.current && draggedPointRef.current) {
+        onPointUpdate?.(draggedPointRef.current.id, draggedPointRef.current.x, draggedPointRef.current.y);
+      } else if (!isDraggingRef.current) {
+        handleClickEvent(event);
+      }
+
+      draggedPointRef.current = null;
+      isDraggingRef.current = false;
+    },
+    [onPointUpdate, handleClickEvent]
+  );
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -60,7 +161,6 @@ export default function GameCanvas({
     };
   }, [performanceMode, autoPerformanceMode]);
 
-  // Handle keyboard and mouse events
   useEffect(() => {
     if (isMobile) return;
 
@@ -72,7 +172,7 @@ export default function GameCanvas({
           gameState,
           musicPlayer,
           isPlaying,
-          canvasRef,
+          canvasRef as React.MutableRefObject<HTMLCanvasElement | null>,
           visualEffectsRef,
           nextEffectId,
           isMobile,
@@ -81,29 +181,28 @@ export default function GameCanvas({
       }
     };
 
-    const handleMouseMoveEvent = (e: MouseEvent) => {
-      handleMouseMove(e, canvasRef, mousePosRef);
-    };
-
+    const handleMouseMove = (e: MouseEvent) => handleGlobalMouseMove(e, canvasRef as React.MutableRefObject<HTMLCanvasElement | null>, mousePosRef);
     window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("mousemove", handleMouseMoveEvent);
+    if (!isStudioMode) {
+      window.addEventListener("mousemove", handleMouseMove);
+    }
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("mousemove", handleMouseMoveEvent);
+      if (!isStudioMode) {
+        window.removeEventListener("mousemove", handleMouseMove);
+      }
     };
-  }, [isMobile, gameState, musicPlayer, isPlaying, effectivePerformanceMode]);
+  }, [isMobile, gameState, musicPlayer, isPlaying, effectivePerformanceMode, isStudioMode]);
 
-  // Start/stop game loop based on isPlaying state
   useEffect(() => {
-    const effectivePerformanceMode = performanceMode || autoPerformanceMode;
-
-    if (isPlaying) {
+    const shouldLoop = isPlaying || isStudioMode;
+    if (shouldLoop) {
       runGameLoop(
         gameState,
         musicPlayer,
         isPlaying,
-        canvasRef,
+        canvasRef as React.MutableRefObject<HTMLCanvasElement | null>,
         visualEffectsRef,
         nextEffectId,
         isMobile,
@@ -111,7 +210,9 @@ export default function GameCanvas({
         effectivePerformanceMode,
         animationFrameRef,
         frameTimeRef,
-        artworkUrl
+        artworkUrl,
+        draggedPointRef.current,
+        isStudioMode
       );
     } else {
       if (animationFrameRef.current) {
@@ -124,25 +225,17 @@ export default function GameCanvas({
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [isPlaying, gameState, musicPlayer, isMobile, combo, performanceMode, autoPerformanceMode, artworkUrl]);
-
-  // Handle click/touch events
-  const handleClickEvent = useCallback(
-    (event: React.MouseEvent<HTMLCanvasElement>) => {
-      handleClick(
-        event,
-        gameState,
-        musicPlayer,
-        isPlaying,
-        canvasRef,
-        visualEffectsRef,
-        nextEffectId,
-        isMobile,
-        effectivePerformanceMode
-      );
-    },
-    [gameState, musicPlayer, isPlaying, isMobile, effectivePerformanceMode]
-  );
+  }, [
+    isPlaying,
+    gameState,
+    musicPlayer,
+    isMobile,
+    combo,
+    performanceMode,
+    autoPerformanceMode,
+    artworkUrl,
+    isStudioMode,
+  ]);
 
   const handleTouchEvent = useCallback(
     (event: React.TouchEvent<HTMLCanvasElement>) => {
@@ -151,7 +244,7 @@ export default function GameCanvas({
         gameState,
         musicPlayer,
         isPlaying,
-        canvasRef,
+        canvasRef as React.MutableRefObject<HTMLCanvasElement | null>,
         visualEffectsRef,
         nextEffectId,
         isMobile,
@@ -163,6 +256,13 @@ export default function GameCanvas({
 
   const eventHandlers = isMobile
     ? { onTouchStart: handleTouchEvent }
+    : isStudioMode
+    ? {
+        onMouseDown: handleStudioMouseDown,
+        onMouseMove: handleStudioMouseMove,
+        onMouseUp: handleStudioMouseUp,
+        onMouseLeave: handleStudioMouseUp,
+      }
     : { onClick: handleClickEvent };
 
   return (
@@ -172,14 +272,6 @@ export default function GameCanvas({
           ? "bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm"
           : "bg-gray-900"
       } rounded-2xl overflow-hidden`}
-      style={
-        !effectivePerformanceMode
-          ? {
-              boxShadow:
-                "0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
-            }
-          : {}
-      }
     >
       {!effectivePerformanceMode && (
         <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none"></div>
@@ -190,28 +282,6 @@ export default function GameCanvas({
         style={{ display: "block" }}
         {...eventHandlers}
       />
-      {autoPerformanceMode && (
-        <div className="absolute top-2 right-2 bg-yellow-500/80 text-black text-xs px-2 py-1 rounded">
-          Auto Performance Mode
-        </div>
-      )}
-      {!effectivePerformanceMode && (
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-4 left-4 w-2 h-2 bg-green-400 rounded-full animate-pulse opacity-60"></div>
-          <div
-            className="absolute top-4 right-4 w-2 h-2 bg-blue-400 rounded-full animate-pulse opacity-60"
-            style={{ animationDelay: "0.5s" }}
-          ></div>
-          <div
-            className="absolute bottom-4 left-4 w-2 h-2 bg-purple-400 rounded-full animate-pulse opacity-60"
-            style={{ animationDelay: "1s" }}
-          ></div>
-          <div
-            className="absolute bottom-4 right-4 w-2 h-2 bg-pink-400 rounded-full animate-pulse opacity-60"
-            style={{ animationDelay: "1.5s" }}
-          ></div>
-        </div>
-      )}
     </div>
   );
 }

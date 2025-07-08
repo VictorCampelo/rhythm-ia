@@ -45,8 +45,8 @@ const UPCOMING_GROUP_PULSE_FREQUENCY = 0.012;
 // Radius Constants
 const MIN_BASE_RADIUS = 28;
 const MAX_BASE_RADIUS = 55;
-const MOBILE_BASE_RADIUS = 42;
-const DESKTOP_BASE_RADIUS = 45;
+export const MOBILE_BASE_RADIUS = 42;
+export const DESKTOP_BASE_RADIUS = 45;
 
 // Marker Constants
 const MARKER_Y_OFFSET_BASE = 25;
@@ -263,6 +263,7 @@ let cachedIsMobile = false;
  * @param performanceMode - A boolean indicating if performance mode is enabled.
  * @param nextEffectId - A mutable ref to track the ID for the next visual effect.
  * @param visualEffectsRef - A mutable ref to the object holding all visual effects.
+ * @param isEditing - A boolean indicating if the point is being edited.
  */
 export const drawCircle = (
   ctx: CanvasRenderingContext2D,
@@ -276,7 +277,8 @@ export const drawCircle = (
   isMobile: boolean,
   performanceMode: boolean,
   nextEffectId: MutableRefObject<number>,
-  visualEffectsRef: MutableRefObject<VisualEffects>
+  visualEffectsRef: MutableRefObject<VisualEffects>,
+  isEditing?: boolean
 ) => {
   const {
     time,
@@ -290,8 +292,12 @@ export const drawCircle = (
     clickTime,
   } = point;
 
-  // Immediate return for successfully hit circles that have finished their animation
-  if (wasClicked && clickTime && currentTime - clickTime > FADE_OUT_HIT_DURATION) {
+  if (
+    !isEditing &&
+    wasClicked &&
+    clickTime &&
+    currentTime - clickTime > FADE_OUT_HIT_DURATION
+  ) {
     return;
   }
 
@@ -325,12 +331,8 @@ export const drawCircle = (
 
   const timeDiff = time - currentTime;
 
-  // Early return for invisible points
-  if (wasClicked && clickTime && currentTime - clickTime > FADE_OUT_HIT_DURATION) {
-    return;
-  }
-
   if (
+    !isEditing &&
     !wasClicked &&
     (timeDiff > appearTime || timeDiff < -(hitWindow + FADE_OUT_MISS_DURATION))
   ) {
@@ -352,17 +354,19 @@ export const drawCircle = (
   let approachScale = 1;
   let pulse = 0;
 
-  // Optimize animation calculations
-  if (timeDiff > 0) {
-    const progress = 1 - timeDiff / appearTime;
-    if (isMobile) {
-      opacity = Math.max(MOBILE_MIN_OPACITY, progress);
-      scale = MOBILE_SCALE_BASE + progress * MOBILE_SCALE_MULTIPLIER;
-    } else {
-      opacity = DESKTOP_MIN_OPACITY + progress * DESKTOP_OPACITY_MULTIPLIER;
-      scale = DESKTOP_SCALE_BASE + progress * DESKTOP_SCALE_MULTIPLIER;
+  if (!isEditing) {
+    // Optimize animation calculations
+    if (timeDiff > 0) {
+      const progress = 1 - timeDiff / appearTime;
+      if (isMobile) {
+        opacity = Math.max(MOBILE_MIN_OPACITY, progress);
+        scale = MOBILE_SCALE_BASE + progress * MOBILE_SCALE_MULTIPLIER;
+      } else {
+        opacity = DESKTOP_MIN_OPACITY + progress * DESKTOP_OPACITY_MULTIPLIER;
+        scale = DESKTOP_SCALE_BASE + progress * DESKTOP_SCALE_MULTIPLIER;
+      }
+      approachScale = APPROACH_SCALE_BASE - progress * APPROACH_SCALE_REDUCTION;
     }
-    approachScale = APPROACH_SCALE_BASE - progress * APPROACH_SCALE_REDUCTION;
   }
 
   let hitAnimationProgress = -1;
@@ -407,7 +411,7 @@ export const drawCircle = (
       : GROUP_FOCUS_MULTIPLIER_INACTIVE;
   opacity *= groupFocusMultiplier;
 
-  if (isNextInSequence) {
+  if (!isEditing && isNextInSequence) {
     pulse = (Math.sin(currentTime * PULSE_FREQUENCY) + 1) * 0.5;
     if (!performanceMode) {
       scale *= 1 + pulse * PULSE_SCALE_MULTIPLIER;
@@ -429,6 +433,7 @@ export const drawCircle = (
 
   // Draw approach circle with optimized path
   if (
+    !isEditing &&
     timeDiff > 0 &&
     timeDiff < appearTime * APPROACH_CIRCLE_TIME_THRESHOLD &&
     approachScale > APPROACH_CIRCLE_SCALE_THRESHOLD
@@ -481,6 +486,7 @@ export const drawCircle = (
 
   // Hit animation flash effect
   if (
+    !isEditing &&
     hitAnimationProgress >= 0 &&
     hitAnimationProgress < 0.6 &&
     !performanceMode
@@ -598,3 +604,16 @@ export const drawCircle = (
 
   ctx.restore();
 };
+
+export function getResponsiveScale(canvasWidth: number, isMobile: boolean): number {
+  if (isMobile) {
+    return (
+      0.8 +
+      (Math.min(Math.max(canvasWidth, 300), 600) - 300) / (600 - 300) * 0.4
+    );
+  }
+  return (
+    0.7 +
+    (Math.min(Math.max(canvasWidth, 800), 1600) - 800) / (1600 - 800) * 0.8
+  );
+}
