@@ -106,15 +106,15 @@ export default function GameCanvas({
         event,
         gameState,
         musicPlayer,
-        isPlaying,
+        isPlayingRef.current,
         canvasRef,
         visualEffectsRef,
         nextEffectId,
         isMobile,
-        effectivePerformanceMode
+        effectivePerformanceModeRef.current
       );
     },
-    [gameState, musicPlayer, isPlaying, isMobile, effectivePerformanceMode]
+    [gameState, musicPlayer, isMobile]
   );
 
   const handleStudioMouseUp = useCallback(
@@ -195,16 +195,20 @@ export default function GameCanvas({
   // Referências para evitar re-renderizações por mudança de props
   const gameStateRef = useRef(gameState);
   const musicPlayerRef = useRef(musicPlayer);
+  const isPlayingRef = useRef(isPlaying);
   const effectivePerformanceModeRef = useRef(effectivePerformanceMode);
   const artworkUrlRef = useRef(artworkUrl);
+  const isStudioModeRef = useRef(isStudioMode);
   
   // Atualiza as refs quando as props mudam
   useEffect(() => {
     gameStateRef.current = gameState;
     musicPlayerRef.current = musicPlayer;
+    isPlayingRef.current = isPlaying;
     effectivePerformanceModeRef.current = effectivePerformanceMode;
     artworkUrlRef.current = artworkUrl;
-  }, [gameState, musicPlayer, effectivePerformanceMode, artworkUrl]);
+    isStudioModeRef.current = isStudioMode;
+  }, [gameState, musicPlayer, isPlaying, effectivePerformanceMode, artworkUrl, isStudioMode]);
   
   useEffect(() => {
     // Armazena os valores atuais para referência dentro da closure
@@ -237,13 +241,13 @@ export default function GameCanvas({
       if (isLoopRunningRef.current !== loopConditions) return;
       
       // Iniciamos o loop no próximo ciclo de eventos para evitar rerender imediato
-      setTimeout(() => {
+      requestAnimationFrame(() => {
         if (isLoopRunningRef.current !== loopConditions) return;
         
         runGameLoop(
           gameStateRef.current,
           musicPlayerRef.current,
-          isPlaying,
+          isPlayingRef.current,
           canvasRef,
           visualEffectsRef,
           nextEffectId,
@@ -254,9 +258,9 @@ export default function GameCanvas({
           frameTimeRef,
           artworkUrlRef.current,
           draggedPointRef.current,
-          isStudioMode
+          isStudioModeRef.current
         );
-      }, 0);
+      });
     };
     
     // Se há uma URL de artwork, fazemos o preload antes de iniciar o loop
@@ -297,7 +301,6 @@ export default function GameCanvas({
     isPlaying,
     isStudioMode,
     isMobile,
-    // Outras props são acessadas via refs
   ]);
 
   const handleTouchEvent = useCallback(
@@ -306,15 +309,15 @@ export default function GameCanvas({
         event,
         gameState,
         musicPlayer,
-        isPlaying,
+        isPlayingRef.current,
         canvasRef,
         visualEffectsRef,
         nextEffectId,
         isMobile,
-        effectivePerformanceMode
+        effectivePerformanceModeRef.current
       );
     },
-    [gameState, musicPlayer, isPlaying, isMobile, effectivePerformanceMode]
+    [gameState, musicPlayer, isMobile]
   );
 
   const eventHandlers = isMobile
