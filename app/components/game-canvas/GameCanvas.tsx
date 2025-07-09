@@ -263,31 +263,9 @@ export default function GameCanvas({
       });
     };
     
-    // Se há uma URL de artwork, fazemos o preload antes de iniciar o loop
-    if (currentArtworkUrl && !isPreloadingRef.current) {
-      console.log(`Preloading background image: ${currentArtworkUrl}`);
-      isPreloadingRef.current = true;
-      
-      preloadBackgroundImage(currentArtworkUrl)
-        .then((image) => {
-          console.log(`Successfully preloaded image: ${currentArtworkUrl}`);
-          isPreloadingRef.current = false;
-          if (isLoopRunningRef.current === loopConditions) {
-            startGameLoop();
-          }
-        })
-        .catch((error) => {
-          console.error(`Error preloading image: ${error.message}`);
-          isPreloadingRef.current = false;
-          // Mesmo com erro, iniciamos o loop, apenas não teremos o background
-          if (isLoopRunningRef.current === loopConditions) {
-            startGameLoop();
-          }
-        });
-    } else {
-      // Sem artwork ou já em preloading, apenas inicia o loop
-      startGameLoop();
-    }
+    // A imagem já deve ter sido pré-carregada na tela de loading
+    // Apenas inicia o loop do jogo
+    startGameLoop();
     
     return () => {
       if (animationFrameRef.current) {
@@ -333,19 +311,12 @@ export default function GameCanvas({
 
   return (
     <div
-      className={`relative w-full h-full ${
-        !effectivePerformanceMode
-          ? "bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm"
-          : "bg-gray-900"
-      } rounded-2xl overflow-hidden`}
+      className={`relative w-full h-full rounded-2xl overflow-hidden`}
     >
-      {!effectivePerformanceMode && (
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none"></div>
-      )}
       <canvas
         ref={canvasRef}
         className="w-full h-full cursor-pointer touch-none relative z-10"
-        style={{ display: "block" }}
+        style={{ display: "block", backgroundColor: "transparent" }}
         {...eventHandlers}
       />
     </div>

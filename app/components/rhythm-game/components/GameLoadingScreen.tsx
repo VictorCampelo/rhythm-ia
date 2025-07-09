@@ -1,8 +1,11 @@
 import { Headphones, Music } from "lucide-react";
+import { useEffect } from "react";
+import { preloadBackgroundImage } from "@/components/game-canvas/draw-utils/draw-background";
 
 interface GameLoadingScreenProps {
   analysis: string;
   progress: number;
+  artworkUrl?: string | null;
 }
 
 /**
@@ -14,7 +17,38 @@ interface GameLoadingScreenProps {
 export default function GameLoadingScreen({
   analysis,
   progress,
+  artworkUrl,
 }: GameLoadingScreenProps) {
+  // Pré-carrega a imagem de fundo se disponível
+  useEffect(() => {
+    if (artworkUrl) {
+      console.log(`[GameLoadingScreen] Preloading background image: ${artworkUrl}`);
+      const loadImage = async () => {
+        try {
+          // Define um timeout de 10 segundos para não bloquear indefinidamente
+          const timeoutPromise = new Promise((_, reject) => {
+            setTimeout(() => {
+              reject(new Error('Image loading timed out after 10s'));
+            }, 10000);
+          });
+          
+          // Tenta carregar a imagem com timeout
+          await Promise.race([
+            preloadBackgroundImage(artworkUrl),
+            timeoutPromise
+          ]);
+          
+          console.log(`[GameLoadingScreen] Successfully preloaded image: ${artworkUrl}`);
+        } catch (error) {
+          console.error(`[GameLoadingScreen] Error preloading image: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          // Não bloqueamos o jogo mesmo que a imagem falhe no carregamento
+        }
+      };
+      
+      loadImage();
+    }
+  }, [artworkUrl]);
+  
   return (
     <div className="h-full bg-gradient-to-br from-slate-900 to-gray-900 text-white flex items-center justify-center relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-pink-900/10 to-blue-900/20 animate-pulse"></div>

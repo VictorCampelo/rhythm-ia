@@ -37,9 +37,34 @@ export default function MobileLayout({
   setPerformanceMode,
   artworkUrl,
 }: MobileLayoutProps) {
+  const backgroundStyle = artworkUrl ? {
+    backgroundImage: `url(${artworkUrl})`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    backgroundRepeat: 'no-repeat',
+    backgroundColor: '#000',
+  } : {};
+
+  // Adicionar overlay escuro se estiver em modo performance
+  const overlayStyle = performanceMode ? {
+    backgroundColor: 'rgba(26, 13, 26, 0.6)',
+  } : {
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+  };
+
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-gray-900">
-      <div className="shrink-0 py-3 px-4 bg-black/80 backdrop-blur-xl">
+    <div 
+      className="flex flex-col h-full overflow-hidden bg-gray-900 relative"
+      style={backgroundStyle}
+    >
+      {/* Overlay para escurecer a imagem */}
+      <div 
+        className="absolute inset-0 z-0 backdrop-blur-sm" 
+        style={overlayStyle}
+      ></div>
+      {/* Conteúdo do jogo */}
+      <div className="flex flex-col h-full z-10 relative">
+        <div className="shrink-0 py-3 px-4 bg-black/80 backdrop-blur-xl">
         <div className="grid grid-cols-4 gap-1 sm:gap-4 max-w-3xl mx-auto">
           {/* SCORE */}
           <div className="relative text-center overflow-hidden rounded-xl bg-gradient-to-br from-purple-900/30 to-purple-800/10 border-t border-purple-400/30">
@@ -97,7 +122,7 @@ export default function MobileLayout({
 
       {isMobile ? (
         <div className="flex-1 min-h-0 relative m-4">
-          <div className="absolute inset-0 w-full h-full overflow-hidden shadow-lg bg-black">
+          <div className="absolute inset-0 w-full h-full overflow-hidden shadow-lg bg-black/35 backdrop-blur-sm rounded-lg border border-white/10">
             <GameCanvas
               gameState={gameState}
               musicPlayer={musicPlayer}
@@ -111,7 +136,7 @@ export default function MobileLayout({
         </div>
       ) : (
         <div className="flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4 m-4">
-          <div className="w-[80vw] max-w-[1024px] h-full relative rounded-lg overflow-hidden shadow-lg bg-black">
+          <div className="w-[80vw] max-w-[1024px] h-full relative rounded-lg overflow-hidden shadow-lg bg-black/35 backdrop-blur-sm border border-white/10">
             <GameCanvas
               gameState={gameState}
               musicPlayer={musicPlayer}
@@ -188,6 +213,7 @@ export default function MobileLayout({
             </div>
           </Button>
         </div>
+      </div>
       </div>
     </div>
   );

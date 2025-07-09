@@ -24,47 +24,16 @@ export const runGameLoop = (
   isStudioMode?: boolean
 ) => {
   const canvas = canvasRef.current;
-  const ctx = canvas?.getContext("2d");
+  const ctx = canvas?.getContext("2d", { alpha: true });
   if (!canvas || !ctx) return;
+  
+  // Garantir que o canvas tenha transparência
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   if (!gameState || !musicPlayer) return;
 
-  let backgroundCanvas: HTMLCanvasElement | null = null;
-  let backgroundCtx: CanvasRenderingContext2D | null = null;
-  let lastBackgroundTime = -1;
-  let lastCombo = -1;
-
-  const updateBackground = (musicCurrentTime: number, currentCombo: number) => {
-    if (!backgroundCanvas) {
-      backgroundCanvas = document.createElement("canvas");
-      backgroundCanvas.width = canvas.width;
-      backgroundCanvas.height = canvas.height;
-      backgroundCtx = backgroundCanvas.getContext("2d");
-    }
-
-    if (
-      backgroundCtx &&
-      (Math.abs(musicCurrentTime - lastBackgroundTime) > 100 ||
-        currentCombo !== lastCombo)
-    ) {
-      backgroundCtx.clearRect(
-        0,
-        0,
-        backgroundCanvas.width,
-        backgroundCanvas.height
-      );
-      drawBackground(
-        backgroundCtx,
-        musicCurrentTime,
-        currentCombo,
-        isMobile,
-        performanceMode,
-        artworkUrl
-      );
-      lastBackgroundTime = musicCurrentTime;
-      lastCombo = currentCombo;
-    }
-  };
+  // Background removido completamente - gerenciado pelo MobileLayout
 
   const gameLoop = (timestamp: number) => {
     animationFrameRef.current = requestAnimationFrame(gameLoop);
@@ -73,12 +42,6 @@ export const runGameLoop = (
       : 0;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    updateBackground(musicCurrentTime, combo);
-
-    if (backgroundCanvas) {
-      ctx.drawImage(backgroundCanvas, 0, 0);
-    }
 
     gameState.update(musicCurrentTime);
 

@@ -239,86 +239,18 @@ export const drawBackground = (
   performanceMode: boolean,
   artworkUrl?: string | null
 ) => {
-  const canvas = ctx.canvas;
+  // Canvas completamente transparente - não desenha nenhum elemento visual
+  // Todo o background agora é gerenciado exclusivamente pelo MobileLayout
 
-  if (performanceMode) {
-    ctx.fillStyle = "#1A0D1A";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    return;
+  // Mantendo apenas para limpar referências antigas se necessário
+  if (!artworkUrl) {
+    backgroundImage = null;
+    lastSuccessfulUrl = null;
+    loadingUrl = null;
   }
-
-  if (artworkUrl && artworkUrl !== lastSuccessfulUrl && artworkUrl !== loadingUrl) {
-    loadImage(artworkUrl);
-  }
-
-  if (artworkUrl && lastSuccessfulUrl === artworkUrl && backgroundImage) {
-    ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "low";
-
-    const canvasAspect = canvas.width / canvas.height;
-    const imageAspect = backgroundImage.width / backgroundImage.height;
-    let sx, sy, sWidth, sHeight;
-
-    if (canvasAspect > imageAspect) {
-      sWidth = backgroundImage.width;
-      sHeight = backgroundImage.width / canvasAspect;
-      sx = 0;
-      sy = (backgroundImage.height - sHeight) / 2;
-    } else {
-      sHeight = backgroundImage.height;
-      sWidth = backgroundImage.height * canvasAspect;
-      sy = 0;
-      sx = (backgroundImage.width - sWidth) / 2;
-    }
-
-    ctx.drawImage(
-      backgroundImage,
-      sx,
-      sy,
-      sWidth,
-      sHeight,
-      0,
-      0,
-      canvas.width,
-      canvas.height
-    );
-    ctx.restore();
-  } else {
-    if (!artworkUrl) {
-      backgroundImage = null;
-      lastSuccessfulUrl = null;
-      loadingUrl = null;
-    }
-    initializeStars(canvas.width, canvas.height, isMobile);
-
-    const gradient = createGradient(ctx, currentTime, combo);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    updateStars(combo);
-
-    ctx.save();
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-
-    const halfWidth = canvas.width / 2;
-    const halfHeight = canvas.height / 2;
-
-    for (const star of stars) {
-      const x = (star.x / star.z) * canvas.width;
-      const y = (star.y / star.z) * canvas.height;
-
-      if (Math.abs(x) < halfWidth && Math.abs(y) < halfHeight) {
-        const baseSize = Math.max(1, (1 - star.z / canvas.width) * 1.5);
-        const size = baseSize * starConfig.sizeMultiplier;
-        ctx.globalAlpha = star.alpha * (1 - star.z / canvas.width);
-        ctx.fillStyle = "#E8D8FF";
-        ctx.fillRect(x - size / 2, y - size / 2, size, size);
-      }
-    }
-
-    ctx.restore();
-  }
+  
+  // Não faz mais nenhum desenho no canvas
+  return;
 };
 
 export const drawFeverEffect = (

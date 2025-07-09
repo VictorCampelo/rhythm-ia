@@ -39,7 +39,7 @@ function GamePageContent() {
   } = useGameLogic({ isMobile });
 
   if (state === "loading") {
-    return <GameLoadingScreen analysis={analysis} progress={progress} />;
+    return <GameLoadingScreen analysis={analysis} progress={progress} artworkUrl={artworkUrl} />;
   }
 
   if (state === "countdown") {
