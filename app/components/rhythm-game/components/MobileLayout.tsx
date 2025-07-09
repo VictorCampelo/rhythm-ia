@@ -111,7 +111,7 @@ export default function MobileLayout({
         </div>
       ) : (
         <div className="flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4 m-4">
-          <div className="w-full max-w-[80vw] h-full relative rounded-lg overflow-hidden shadow-lg bg-black">
+          <div className="w-[80vw] max-w-[1024px] h-full relative rounded-lg overflow-hidden shadow-lg bg-black">
             <GameCanvas
               gameState={gameState}
               musicPlayer={musicPlayer}

@@ -14,6 +14,7 @@ import {
   MOBILE_BASE_RADIUS,
   DESKTOP_BASE_RADIUS,
 } from "./draw-utils/draw-circle";
+import { preloadBackgroundImage } from "./draw-utils/draw-background";
 import { getCanvasCoordinates } from "./utils/canvas-coords";
 
 export default function GameCanvas({
@@ -187,46 +188,116 @@ export default function GameCanvas({
     };
   }, [isMobile, gameState, musicPlayer, isPlaying, effectivePerformanceMode, isStudioMode]);
 
+  // Referência para controlar se o loop já está em execução com as mesmas condições
+  const isLoopRunningRef = useRef<string | null>(null);
+  // Referência para controle do preload
+  const isPreloadingRef = useRef(false);
+  // Referências para evitar re-renderizações por mudança de props
+  const gameStateRef = useRef(gameState);
+  const musicPlayerRef = useRef(musicPlayer);
+  const effectivePerformanceModeRef = useRef(effectivePerformanceMode);
+  const artworkUrlRef = useRef(artworkUrl);
+  
+  // Atualiza as refs quando as props mudam
   useEffect(() => {
+    gameStateRef.current = gameState;
+    musicPlayerRef.current = musicPlayer;
+    effectivePerformanceModeRef.current = effectivePerformanceMode;
+    artworkUrlRef.current = artworkUrl;
+  }, [gameState, musicPlayer, effectivePerformanceMode, artworkUrl]);
+  
+  useEffect(() => {
+    // Armazena os valores atuais para referência dentro da closure
+    const currentArtworkUrl = artworkUrl;
     const shouldLoop = isPlaying || isStudioMode;
-    if (shouldLoop) {
-      runGameLoop(
-        gameState,
-        musicPlayer,
-        isPlaying,
-        canvasRef,
-        visualEffectsRef,
-        nextEffectId,
-        isMobile,
-        combo,
-        effectivePerformanceMode,
-        animationFrameRef,
-        frameTimeRef,
-        artworkUrl,
-        draggedPointRef.current,
-        isStudioMode
-      );
-    } else {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
+    const loopConditions = `${isPlaying}-${isStudioMode}-${isMobile}`;
+    
+    // Cancela o loop anterior se existir
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = undefined;
     }
-
+    
+    if (!shouldLoop) {
+      isLoopRunningRef.current = null;
+      return;
+    }
+    
+    // Se o loop já está rodando com as mesmas condições, não reinicia
+    if (isLoopRunningRef.current && isLoopRunningRef.current === loopConditions) {
+      return;
+    }
+    
+    // Marca que estamos iniciando um loop com estas condições
+    isLoopRunningRef.current = loopConditions;
+    
+    // Função para iniciar o game loop
+    const startGameLoop = () => {
+      // Verificamos se ainda estamos nas mesmas condições de loop
+      if (isLoopRunningRef.current !== loopConditions) return;
+      
+      // Iniciamos o loop no próximo ciclo de eventos para evitar rerender imediato
+      setTimeout(() => {
+        if (isLoopRunningRef.current !== loopConditions) return;
+        
+        runGameLoop(
+          gameStateRef.current,
+          musicPlayerRef.current,
+          isPlaying,
+          canvasRef,
+          visualEffectsRef,
+          nextEffectId,
+          isMobile,
+          combo,
+          effectivePerformanceModeRef.current,
+          animationFrameRef,
+          frameTimeRef,
+          artworkUrlRef.current,
+          draggedPointRef.current,
+          isStudioMode
+        );
+      }, 0);
+    };
+    
+    // Se há uma URL de artwork, fazemos o preload antes de iniciar o loop
+    if (currentArtworkUrl && !isPreloadingRef.current) {
+      console.log(`Preloading background image: ${currentArtworkUrl}`);
+      isPreloadingRef.current = true;
+      
+      preloadBackgroundImage(currentArtworkUrl)
+        .then((image) => {
+          console.log(`Successfully preloaded image: ${currentArtworkUrl}`);
+          isPreloadingRef.current = false;
+          if (isLoopRunningRef.current === loopConditions) {
+            startGameLoop();
+          }
+        })
+        .catch((error) => {
+          console.error(`Error preloading image: ${error.message}`);
+          isPreloadingRef.current = false;
+          // Mesmo com erro, iniciamos o loop, apenas não teremos o background
+          if (isLoopRunningRef.current === loopConditions) {
+            startGameLoop();
+          }
+        });
+    } else {
+      // Sem artwork ou já em preloading, apenas inicia o loop
+      startGameLoop();
+    }
+    
     return () => {
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = undefined;
       }
     };
   }, [
+    // Mantemos apenas propriedades estáveis como dependências
+    // para evitar reinicializar o loop desnecessariamente
     isPlaying,
-    gameState,
-    musicPlayer,
-    isMobile,
-    combo,
-    performanceMode,
-    autoPerformanceMode,
-    artworkUrl,
     isStudioMode,
+    isMobile,
+    // Outras props são acessadas via refs
   ]);
 
   const handleTouchEvent = useCallback(

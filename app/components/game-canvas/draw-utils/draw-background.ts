@@ -84,31 +84,66 @@ let backgroundImage: HTMLImageElement | null = null;
 let lastSuccessfulUrl: string | null = null;
 let loadingUrl: string | null = null;
 let starConfig = { count: 30, sizeMultiplier: 1 };
+let imageLoadPromise: Promise<HTMLImageElement> | null = null;
 
-const loadImage = (url: string) => {
-  if (loadingUrl === url) return;
+// Versão assíncrona que retorna uma Promise para permitir preload
+export const preloadBackgroundImage = (url: string | null): Promise<HTMLImageElement | null> => {
+  if (!url) {
+    backgroundImage = null;
+    lastSuccessfulUrl = null;
+    loadingUrl = null;
+    imageLoadPromise = null;
+    return Promise.resolve(null);
+  }
+  
+  if (lastSuccessfulUrl === url && backgroundImage) {
+    // Já está carregada, retorna imediatamente
+    return Promise.resolve(backgroundImage);
+  }
+  
+  if (loadingUrl === url && imageLoadPromise) {
+    // Já está carregando, retorna a promise existente
+    return imageLoadPromise;
+  }
+  
   loadingUrl = url;
-
-  const img = new Image();
-  img.crossOrigin = "Anonymous";
-  img.src = url;
-  img.onload = () => {
-    if (loadingUrl === url) {
-      backgroundImage = img;
-      lastSuccessfulUrl = url;
-      loadingUrl = null;
-    }
-  };
-  img.onerror = () => {
-    console.error(`Failed to load background image: ${url}`);
-    if (loadingUrl === url) {
-      loadingUrl = null;
-      if (lastSuccessfulUrl === url) {
-        lastSuccessfulUrl = null;
-        backgroundImage = null;
+  
+  imageLoadPromise = new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+    
+    img.onload = () => {
+      if (loadingUrl === url) {
+        backgroundImage = img;
+        lastSuccessfulUrl = url;
+        loadingUrl = null;
+        resolve(img);
       }
-    }
-  };
+    };
+    
+    img.onerror = () => {
+      console.error(`Failed to load background image: ${url}`);
+      if (loadingUrl === url) {
+        loadingUrl = null;
+        if (lastSuccessfulUrl === url) {
+          lastSuccessfulUrl = null;
+          backgroundImage = null;
+        }
+        reject(new Error(`Failed to load image: ${url}`));
+      }
+    };
+    
+    img.src = url;
+  });
+  
+  return imageLoadPromise;
+};
+
+// Versão legada para compatibilidade com código existente
+const loadImage = (url: string) => {
+  preloadBackgroundImage(url).catch(err => {
+    // Erro já é logado na função preloadBackgroundImage
+  });
 };
 
 const initializeStars = (width: number, height: number, isMobile: boolean) => {
