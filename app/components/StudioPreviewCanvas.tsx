@@ -30,17 +30,19 @@ export default function StudioPreviewCanvas({
   onPointRemove,
 }: Props) {
   return (
-    <StudioCanvas
-      generationResult={generationResult}
-      audioRef={audioRef}
-      isMobile={isMobile}
-      showGrid={showGrid}
-      editMode={editMode}
-      viewMode={viewMode}
-      selectedGroupIndex={selectedGroupIndex}
-      onPointPositionChange={onPointPositionChange}
-      onPointAdd={onPointAdd}
-      onPointRemove={onPointRemove}
-    />
+    <div className="w-full h-full max-h-[600px] min-h-[400px] flex flex-col">
+      <StudioCanvas
+        generationResult={generationResult}
+        audioRef={audioRef}
+        isMobile={isMobile}
+        showGrid={showGrid}
+        editMode={editMode}
+        viewMode={viewMode}
+        selectedGroupIndex={selectedGroupIndex}
+        onPointPositionChange={onPointPositionChange}
+        onPointAdd={onPointAdd}
+        onPointRemove={onPointRemove}
+      />
+    </div>
   );
 }

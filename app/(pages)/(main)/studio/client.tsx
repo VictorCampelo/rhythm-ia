@@ -441,8 +441,8 @@ export default function StudioClient() {
         </div>
 
         <div className="lg:col-span-2 flex flex-col">
-          <Card className="h-full flex flex-col">
-            <CardHeader>
+          <Card className="h-full flex flex-col min-h-[500px]">
+            <CardHeader className="flex-shrink-0">
               <CardTitle>Interactive Preview</CardTitle>
               <CardDescription>
                 Use modes to edit points. Click groups in the data panel to select.
@@ -451,15 +451,17 @@ export default function StudioClient() {
                 <strong>Shortcuts:</strong> Space (record), A (all groups), G (group mode), ←→ (navigate), Enter (play group)
               </div>
             </CardHeader>
-            <CardContent className="flex-grow relative">
+            <CardContent className="flex-grow relative min-h-0">
               {audioSrc ? (
                 <>
                   {generationResult ? (
-                    <StudioPreviewCanvas
-                      generationResult={generationResult} audioRef={audioRef} isMobile={isMobile} highQuality={highQualityPreview}
-                      showGrid={showGrid} editMode={editMode} viewMode={viewMode} selectedGroupIndex={selectedGroupIndex}
-                      onPointPositionChange={handlePointPositionChange} onPointAdd={addPoint} onPointRemove={removePoint}
-                    />
+                    <div className="w-full h-full max-h-[600px] min-h-[400px]">
+                      <StudioPreviewCanvas
+                        generationResult={generationResult} audioRef={audioRef} isMobile={isMobile} highQuality={highQualityPreview}
+                        showGrid={showGrid} editMode={editMode} viewMode={viewMode} selectedGroupIndex={selectedGroupIndex}
+                        onPointPositionChange={handlePointPositionChange} onPointAdd={addPoint} onPointRemove={removePoint}
+                      />
+                    </div>
                   ) : (
                      <div className="absolute inset-0 flex items-center justify-center bg-background/50 rounded-lg">
                       <div className="text-center p-4">
