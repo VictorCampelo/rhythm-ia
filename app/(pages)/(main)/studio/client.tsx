@@ -20,11 +20,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   ClickablePoint,
   GenerationSettings,
   OnsetData,
   GenerationResult,
+  Difficulty,
 } from "@/lib/types/game-canvas-types";
 import {
   GameState,
@@ -65,6 +67,7 @@ export default function StudioClient() {
   const [viewMode, setViewMode] = useState<"all" | "group">("all");
   const [settings, setSettings] =
     useState<GenerationSettings>(defaultSettings);
+  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const audioRef = useRef<HTMLAudioElement>(null);
   const audioProcessorRef = useRef<CoreAudioProcessor | null>(null);
   const currentFileRef = useRef<File | null>(null);
@@ -88,15 +91,16 @@ export default function StudioClient() {
     try {
       const onsetData = await audioProcessorRef.current.processAudio(
         currentFileRef.current,
-        (progress) => setProcessingProgress(progress)
+        (progress) => setProcessingProgress(progress),
+        difficulty
       );
       const timestamps = onsetData.map((onset) => onset.time);
       setTimestamps(timestamps);
-      const gameState = new GameState(onsetData, isMobile, settings);
+      const gameState = new GameState(onsetData, isMobile, difficulty);
       setGenerationResult({
         points: gameState.getPoints(),
         groups: gameState.getGroups(),
-        settings: settings,
+        settings: gameState.getSettings(),
       });
     } catch (error) {
       console.error("Auto-generation error:", error);
@@ -115,11 +119,11 @@ export default function StudioClient() {
       frequency: { bass: 0, mid: 0, treble: 0, energy: 0 },
       flux: 0,
     }));
-    const gameState = new GameState(onsetData, isMobile, settings);
+    const gameState = new GameState(onsetData, isMobile, difficulty);
     setGenerationResult({
       points: gameState.getPoints(),
       groups: gameState.getGroups(),
-      settings: settings,
+      settings: gameState.getSettings(),
     });
   };
 
@@ -289,6 +293,38 @@ export default function StudioClient() {
               </div>
               {audioSrc && (
                 <div className="space-y-2 pt-2">
+                  <div className="space-y-2">
+                    <Label>Difficulty</Label>
+                    <RadioGroup value={difficulty} onValueChange={(value) => setDifficulty(value as Difficulty)} className="grid grid-cols-3 gap-2">
+                      <div>
+                        <RadioGroupItem value="easy" id="easy" className="peer sr-only" />
+                        <Label
+                          htmlFor="easy"
+                          className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary text-xs"
+                        >
+                          Easy
+                        </Label>
+                      </div>
+                      <div>
+                        <RadioGroupItem value="medium" id="medium" className="peer sr-only" />
+                        <Label
+                          htmlFor="medium"
+                          className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary text-xs"
+                        >
+                          Medium
+                        </Label>
+                      </div>
+                      <div>
+                        <RadioGroupItem value="hard" id="hard" className="peer sr-only" />
+                        <Label
+                          htmlFor="hard"
+                          className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary text-xs"
+                        >
+                          Hard
+                        </Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="w-full space-y-2">
                       <Button onClick={autoGeneratePoints} disabled={!audioSrc || isProcessing} className="w-full">
@@ -388,8 +424,8 @@ export default function StudioClient() {
                   <div> <Label>Flow Damping: {settings.flowDamping.toFixed(2)}</Label> <Slider value={[settings.flowDamping]} onValueChange={([val]) => handleSettingsChange("flowDamping", val)} min={0.7} max={0.99} step={0.01} /> </div>
                   <div> <Label>Min Angle (degrees): {settings.angleMinDegrees}</Label> <Slider value={[settings.angleMinDegrees]} onValueChange={([val]) => handleSettingsChange("angleMinDegrees", val)} min={10} max={90} step={1} /> </div>
                   <div> <Label>Group Angle Cosine: {settings.groupAngleCosineThreshold.toFixed(2)}</Label> <Slider value={[settings.groupAngleCosineThreshold]} onValueChange={([val]) => handleSettingsChange("groupAngleCosineThreshold", val)} min={-1.0} max={1.0} step={0.05} /> </div>
-               </AccordionContent>
-             </AccordionItem>
+                </AccordionContent>
+              </AccordionItem>
           </Accordion>
 
           <div className="flex-grow"></div>
