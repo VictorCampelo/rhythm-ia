@@ -6,7 +6,7 @@ import { GameState } from "../../../lib/processing/game-processing/game-state";
 import { MusicPlayer } from "../../../lib/music-player";
 import { useGameResults } from "../../../hooks/useGameResults";
 import { getDeviceInfo } from "../../../lib/utils/device-detection";
-import { OnsetData } from "@/lib/types/game-canvas-types";
+import { OnsetData, Difficulty } from "@/lib/types/game-canvas-types";
 
 interface GameSession {
   file: File | null;
@@ -50,6 +50,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const songTitle = params.get("title");
   const uploadedUrl = params.get("uploadedUrl");
   const fileName = params.get("fileName");
+  const difficulty = (params.get("difficulty") as Difficulty) || "medium";
 
   const [state, setState] = useState<GameStatus>("loading");
   const [performanceMode, setPerformanceMode] = useState(false);
@@ -151,7 +152,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       setAnalysis("Preparando jogo...");
       await new Promise((resolve) => setTimeout(resolve, 100));
 
-      game.current = new GameState(gameSession.noteData, isMobile);
+      game.current = new GameState(gameSession.noteData, isMobile, difficulty);
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
         setCombo(c);
@@ -205,7 +206,8 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
           } else {
             setAnalysis(`Finalizando...`);
           }
-        }
+        },
+        difficulty
       );
 
       // Save to session
@@ -215,7 +217,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       setProgress(80);
       setAnalysis(`Preparando jogo...`);
 
-      game.current = new GameState(noteData, isMobile);
+      game.current = new GameState(noteData, isMobile, difficulty);
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
         setCombo(c);
@@ -364,7 +366,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       setAnalysis("Preparando jogo...");
       await new Promise((resolve) => setTimeout(resolve, 100));
 
-      game.current = new GameState(noteData, isMobile);
+      game.current = new GameState(noteData, isMobile, difficulty);
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
         setCombo(c);

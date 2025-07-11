@@ -5,13 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Check, Info, Lock, Play, UploadCloud } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { DEBUG_MODE } from "@/constants/debug";
+import { useState } from "react";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 interface UploadsTabProps {
   fileInput: React.RefObject<HTMLInputElement>;
   isLoggedIn: boolean;
   onFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   audioFile: File | null;
-  startUploaded: () => void;
+  startUploaded: (difficulty: string) => void;
 }
 
 export function UploadsTab({
@@ -22,6 +25,7 @@ export function UploadsTab({
   startUploaded,
 }: UploadsTabProps) {
   const router = useRouter();
+  const [difficulty, setDifficulty] = useState("medium");
 
   return (
     <div className="h-full overflow-y-auto">
@@ -41,7 +45,7 @@ export function UploadsTab({
               <div className="flex items-center gap-4">
                 <Button
                   variant="outline"
-                  size="lg" 
+                  size="lg"
                   onClick={() => fileInput.current?.click()}
                   disabled={!isLoggedIn && !DEBUG_MODE}
                   className="w-full bg-gradient-to-r from-purple-600/20 to-pink-600/20 border-purple-500/50 hover:from-purple-600/30 hover:to-pink-600/30 text-sm"
@@ -59,28 +63,67 @@ export function UploadsTab({
               </div>
 
               {audioFile && (
-                <Card className="bg-purple-950/30 border-purple-500/30">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h4 className="font-semibold text-purple-300 text-sm">
-                          {audioFile.name}
-                        </h4>
-                        <p className="text-xs text-slate-400">
-                          {(audioFile.size / (1024 * 1024)).toFixed(2)} MB
-                        </p>
-                      </div>
-                      <Button
-                        onClick={startUploaded}
-                        size="sm"
-                        className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-xs"
+                <div className="mt-4 space-y-4">
+                  <RadioGroup
+                    defaultValue="medium"
+                    className="grid grid-cols-3 gap-4"
+                    onValueChange={setDifficulty}
+                  >
+                    <div>
+                      <RadioGroupItem value="easy" id="easy" className="peer sr-only" />
+                      <Label
+                        htmlFor="easy"
+                        className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
                       >
-                        <Play className="mr-2 h-4 w-4" />
-                        Jogar Agora
-                      </Button>
+                        Fácil
+                      </Label>
                     </div>
-                  </CardContent>
-                </Card>
+                    <div>
+                      <RadioGroupItem
+                        value="medium"
+                        id="medium"
+                        className="peer sr-only"
+                      />
+                      <Label
+                        htmlFor="medium"
+                        className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                      >
+                        Médio
+                      </Label>
+                    </div>
+                    <div>
+                      <RadioGroupItem value="hard" id="hard" className="peer sr-only" />
+                      <Label
+                        htmlFor="hard"
+                        className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                      >
+                        Difícil
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                  <Card className="bg-purple-950/30 border-purple-500/30">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h4 className="font-semibold text-purple-300 text-sm">
+                            {audioFile.name}
+                          </h4>
+                          <p className="text-xs text-slate-400">
+                            {(audioFile.size / (1024 * 1024)).toFixed(2)} MB
+                          </p>
+                        </div>
+                        <Button
+                          onClick={() => startUploaded(difficulty)}
+                          size="sm"
+                          className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-xs"
+                        >
+                          <Play className="mr-2 h-4 w-4" />
+                          Jogar Agora
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
               )}
             </CardContent>
           </Card>

@@ -1,4 +1,4 @@
-import { OnsetData, NoteType } from "../../types/game-canvas-types";
+import { OnsetData, NoteType, Difficulty } from "../../types/game-canvas-types";
 import { calculateBandEnergy } from "./band-energy";
 
 /**
@@ -255,32 +255,51 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
   };
 }
 
+const difficultyMultipliers: Record<Difficulty, { onsetSensitivity: number }> = {
+  easy: { onsetSensitivity: 1.5 },
+  medium: { onsetSensitivity: 1.0 },
+  hard: { onsetSensitivity: 0.7 },
+};
+
 // Algoritmo principal com auto-ajuste
-export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
+export const detectOnsets = (
+  audio: Float32Array,
+  sr: number,
+  difficulty: Difficulty = "medium"
+): OnsetData[] => {
   if (!audio || audio.length < FRAME_SIZE || sr <= 0) return [];
 
+  const { onsetSensitivity } = difficultyMultipliers[difficulty];
   const stats = analyzeAudioStats(audio, sr);
 
-  const FLUX_THRESHOLD_OFFSET = Math.max(0.01, Math.min(0.06, stats.flux.std * 0.5));
-  const DEFAULT_FLUX_THRESHOLD = Math.max(0.01, Math.min(0.08, stats.flux.median + stats.flux.std * 0.25));
-  const MIN_ONSET_INTERVAL_SEC = Math.max(0.04, Math.min(0.15, 0.08 + (stats.rms.std < 0.05 ? 0.03 : 0)));
-  const MIN_HUMAN_ONSET_INTERVAL_SEC = Math.max(0.09, Math.min(0.18, 0.13 + (stats.rms.mean < 0.08 ? 0.03 : 0)));
-  const MIN_STRENGTH_FILTER = Math.max(0.001, Math.min(0.01, stats.rms.mean * 0.1));
+  // Aplicar multiplicadores de dificuldade nas constantes
+  const FLUX_THRESHOLD_OFFSET =
+    Math.max(0.01, Math.min(0.06, stats.flux.std * 0.5)) / onsetSensitivity;
+  const DEFAULT_FLUX_THRESHOLD =
+    Math.max(0.01, Math.min(0.08, stats.flux.median + stats.flux.std * 0.25)) / onsetSensitivity;
+  const MIN_ONSET_INTERVAL_SEC = Math.max(
+    0.04,
+    Math.min(0.15, 0.08 + (stats.rms.std < 0.05 ? 0.03 : 0))
+  ) * onsetSensitivity;
+  const MIN_HUMAN_ONSET_INTERVAL_SEC = Math.max(0.09, Math.min(0.18, 0.13 + (stats.rms.mean < 0.08 ? 0.03 : 0))) * onsetSensitivity;
+  const MIN_STRENGTH_FILTER = Math.max(0.001, Math.min(0.01, stats.rms.mean * 0.1)) / onsetSensitivity;
   const DEFAULT_AVG_STRENGTH = Math.max(0.1, Math.min(0.7, stats.rms.mean));
   const DEFAULT_AVG_FLUX = Math.max(0.1, Math.min(0.7, stats.flux.mean));
 
-  const BASS_THRESHOLD = Math.max(0.18, Math.min(0.6, stats.bass.mean * 0.9));
-  const MID_THRESHOLD = Math.max(0.18, Math.min(0.6, stats.mid.mean * 0.9));
-  const TREBLE_THRESHOLD = Math.max(0.12, Math.min(0.6, stats.treble.mean * 0.9));
+  // Ajustar thresholds de frequência baseado na dificuldade
+  const BASS_THRESHOLD = Math.max(0.18, Math.min(0.6, stats.bass.mean * 0.9)) / onsetSensitivity;
+  const MID_THRESHOLD = Math.max(0.18, Math.min(0.6, stats.mid.mean * 0.9)) / onsetSensitivity;
+  const TREBLE_THRESHOLD = Math.max(0.12, Math.min(0.6, stats.treble.mean * 0.9)) / onsetSensitivity;
   const CENTROID_BASS_THRESHOLD = Math.max(0.15, Math.min(0.45, stats.centroid.mean * 0.7));
   const CENTROID_TREBLE_THRESHOLD = Math.max(0.45, Math.min(0.85, stats.centroid.mean * 1.1));
   const CENTROID_MID_LOW_THRESHOLD = Math.max(0.12, Math.min(0.45, stats.centroid.mean * 0.6));
   const CENTROID_MID_HIGH_THRESHOLD = Math.max(0.45, Math.min(0.95, stats.centroid.mean * 1.2));
 
-  const MIN_TARGET_DENSITY = 1.1;
-  const MAX_TARGET_DENSITY = 2.5;
-  const HIGH_STRENGTH_THRESHOLD = Math.max(0.4, Math.min(0.8, stats.rms.mean * 1.5));
-  const LOW_STRENGTH_THRESHOLD = Math.max(0.1, Math.min(0.5, stats.rms.mean * 0.7));
+  // Ajustar densidade baseado na dificuldade
+  const MIN_TARGET_DENSITY = 1.1 * onsetSensitivity;
+  const MAX_TARGET_DENSITY = 2.5 * onsetSensitivity;
+  const HIGH_STRENGTH_THRESHOLD = Math.max(0.4, Math.min(0.8, stats.rms.mean * 1.5)) / onsetSensitivity;
+  const LOW_STRENGTH_THRESHOLD = Math.max(0.1, Math.min(0.5, stats.rms.mean * 0.7)) / onsetSensitivity;
   const HIGH_STRENGTH_MULTIPLIER = 1.08;
   const LOW_STRENGTH_MULTIPLIER = 0.97;
 

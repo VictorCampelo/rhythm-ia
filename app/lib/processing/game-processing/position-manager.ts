@@ -11,8 +11,8 @@ export class GlobalPositionManager {
   private readonly TIME_WINDOW = 3500;
   private readonly DEFAULT_POSITION = { x: 0.5, y: 0.5 };
   private readonly DISTANCE_DECAY = 1.5;
-  private readonly MIN_SPACING: number;
-  private readonly GROUP_SPACING: number;
+  private MIN_SPACING: number;
+  private GROUP_SPACING: number;
   private readonly MAX_POSITIONS_CACHE = 60;
   private readonly MARGIN_MULTIPLIER = 1.0;
   private readonly DEFAULT_MAX_TRIES = 100;
@@ -73,13 +73,16 @@ export class GlobalPositionManager {
     this.lastPosition = { ...this.DEFAULT_POSITION };
     this.spiralCenter = { x: 0.5, y: 0.5 };
 
+    // Ajustar constantes baseado na dificuldade
+    const difficultyMultiplier = settings.minSpacing / 0.1; // 0.1 é o valor base (medium)
+
     this.x_freq = 0.5 + this.rng() * 2;
     this.y_freq = 0.5 + this.rng() * 2;
     this.x_phase = this.rng() * Math.PI * 2;
     this.y_phase = this.rng() * Math.PI * 2;
-    this.x_amp = 0.3 + this.rng() * 0.15;
-    this.y_amp = 0.3 + this.rng() * 0.15;
-    this.t_step = 0.1 + this.rng() * 0.2;
+    this.x_amp = (0.3 + this.rng() * 0.15) * difficultyMultiplier;
+    this.y_amp = (0.3 + this.rng() * 0.15) * difficultyMultiplier;
+    this.t_step = (0.1 + this.rng() * 0.2) * difficultyMultiplier;
 
     const angle = this.rng() * Math.PI * 2;
     this.currentFlow.x = Math.cos(angle) * this.flowStrength;

@@ -59,7 +59,7 @@ function SongsPageContent() {
     router.push(`/game?${params.toString()}`);
   };
 
-  const startUploaded = async () => {
+  const startUploaded = async (difficulty: string) => {
     if (!isLoggedIn && !DEBUG_MODE) {
       alert("Faça login para jogar músicas personalizadas!");
       return;
@@ -69,7 +69,7 @@ function SongsPageContent() {
       router.push(
         `/game?uploadedUrl=${encodeURIComponent(
           objectUrl
-        )}&fileName=${encodeURIComponent(audioFile.name)}`
+        )}&fileName=${encodeURIComponent(audioFile.name)}&difficulty=${difficulty}`
       );
     }
   };

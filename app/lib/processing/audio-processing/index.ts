@@ -1,7 +1,8 @@
 import type { OnsetData } from "../../types/game-canvas-types";
 import { detectOnsets } from "./onset-detector";
+import { Difficulty } from "@/lib/types/game-canvas-types";
 
-export type { FrequencyAnalysis, NoteType, OnsetData } from "../../types/game-canvas-types";
+export type { FrequencyAnalysis, NoteType, OnsetData, Difficulty } from "../../types/game-canvas-types";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -101,7 +102,12 @@ export default class CoreAudioProcessor {
     }
   }
 
-  private async processAudioInChunks(audioData: Float32Array, sampleRate: number, onProgress?: (p: number) => void): Promise<OnsetData[]> {
+  private async processAudioInChunks(
+    audioData: Float32Array,
+    sampleRate: number,
+    onProgress?: (p: number) => void,
+    difficulty: Difficulty = "medium"
+    ): Promise<OnsetData[]> {
     const chunkSize = 30 * sampleRate;
     const chunks: OnsetData[][] = [];
     const totalChunks = Math.ceil(audioData.length / chunkSize);
@@ -111,7 +117,7 @@ export default class CoreAudioProcessor {
       const end = Math.min(start + chunkSize, audioData.length);
       const chunk = audioData.slice(start, end);
 
-      const chunkOnsets = detectOnsets(chunk, sampleRate);
+      const chunkOnsets = detectOnsets(chunk, sampleRate, difficulty);
 
       const timeOffset = start / sampleRate;
       const adjustedOnsets = chunkOnsets.map(onset => ({
@@ -157,7 +163,8 @@ export default class CoreAudioProcessor {
 
   async processAudio(
     file: File,
-    onProgress?: (p: number) => void
+    onProgress?: (p: number) => void,
+    difficulty: Difficulty = "medium"
   ): Promise<OnsetData[]> {
     if (!this.audioContext) {
       throw new Error("Contexto de áudio não disponível. Tente recarregar a página.");
@@ -186,9 +193,9 @@ export default class CoreAudioProcessor {
 
       let onsets: OnsetData[];
       if (audioBuffer.duration > 60) {
-        onsets = await this.processAudioInChunks(audioData, sampleRate, onProgress);
+        onsets = await this.processAudioInChunks(audioData, sampleRate, onProgress, difficulty);
       } else {
-        onsets = detectOnsets(audioData, sampleRate);
+        onsets = detectOnsets(audioData, sampleRate, difficulty);
         onProgress?.(95);
       }
 

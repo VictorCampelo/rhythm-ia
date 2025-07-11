@@ -1,6 +1,7 @@
 export interface FrequencyAnalysis { bass:number; mid:number; treble:number; energy:number }
 
 export type NoteType = 'bass' | 'mid' | 'treble' | 'full'
+export type Difficulty = "easy" | "medium" | "hard";
 
 export interface OnsetData {
   time:number
@@ -57,7 +58,7 @@ export interface GenerationSettings {
   // position-manager.ts
   minSpacing: number;
   groupSpacing: number;
-  
+
   // positions.ts
   minDist: number;
   radius: number;

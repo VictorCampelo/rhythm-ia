@@ -4,6 +4,7 @@ import {
   ClickResult,
   OnsetData,
   GenerationSettings,
+  Difficulty,
 } from "@/lib/types/game-canvas-types";
 import { groupColor } from "./colors";
 import { GlobalPositionManager } from "./position-manager";
@@ -24,6 +25,37 @@ export const defaultSettings: GenerationSettings = {
   flowStrength: 0.25,
   flowDamping: 0.88,
   groupAngleCosineThreshold: -0.4,
+};
+
+const difficultyMultipliers: Record<Difficulty, Partial<Record<keyof GenerationSettings, number>>> = {
+  easy: {
+    minGroupSize: 0.7,
+    maxGroupSize: 0.7,
+    maxTimeGapMs: 1.6,
+    minSpacing: 1.2,
+    groupSpacing: 1.1,
+    minDist: 1.1,
+    angleMinDegrees: 1.5,
+    flowStrength: 0.8,
+  },
+  medium: {},
+  hard: {
+    minGroupSize: 1.3,
+    maxGroupSize: 1.3,
+    maxTimeGapMs: 0.7,
+    minSpacing: 0.8,
+    groupSpacing: 0.9,
+    minDist: 0.9,
+    angleMinDegrees: 0.8,
+    flowStrength: 1.2,
+  },
+};
+
+// Multiplicadores para janelas de timing baseados na dificuldade
+const timingMultipliers: Record<Difficulty, { perfect: number; good: number; ok: number; appear: number }> = {
+  easy: { perfect: 1.3, good: 1.2, ok: 1.1, appear: 1.1 },
+  medium: { perfect: 1.0, good: 1.0, ok: 1.0, appear: 1.0 },
+  hard: { perfect: 0.8, good: 0.85, ok: 0.9, appear: 0.95 },
 };
 
 export class GameState {
@@ -62,22 +94,25 @@ export class GameState {
   constructor(
     data: OnsetData[] | ClickablePoint[],
     isMobile = false,
-    settings: GenerationSettings = defaultSettings
+    difficulty: Difficulty = "medium"
   ) {
     this.rng = seedrandom("rhythm-game-seed");
     this.isMobile = isMobile;
-    this.settings = settings;
+    this.settings = this.getSettingsForDifficulty(difficulty);
+
+    // Aplicar multiplicadores de timing baseado na dificuldade
+    const timing = timingMultipliers[difficulty];
 
     if (isMobile) {
-      this.PERFECT_WINDOW = 150;
-      this.GOOD_WINDOW = 300;
-      this.OK_WINDOW = 600;
-      this.APPEAR_WINDOW = 1200;
+      this.PERFECT_WINDOW = Math.round(150 * timing.perfect);
+      this.GOOD_WINDOW = Math.round(300 * timing.good);
+      this.OK_WINDOW = Math.round(600 * timing.ok);
+      this.APPEAR_WINDOW = Math.round(1200 * timing.appear);
     } else {
-      this.PERFECT_WINDOW = 400;
-      this.GOOD_WINDOW = 700;
-      this.OK_WINDOW = 900;
-      this.APPEAR_WINDOW = 1200;
+      this.PERFECT_WINDOW = Math.round(400 * timing.perfect);
+      this.GOOD_WINDOW = Math.round(700 * timing.good);
+      this.OK_WINDOW = Math.round(900 * timing.ok);
+      this.APPEAR_WINDOW = Math.round(1200 * timing.appear);
     }
 
     if (data.length > 0 && "x" in data[0] && "y" in data[0]) {
@@ -106,6 +141,24 @@ export class GameState {
     } else {
       this.generatePoints(data as OnsetData[]);
     }
+  }
+
+  private getSettingsForDifficulty(difficulty: Difficulty): GenerationSettings {
+    const multipliers = difficultyMultipliers[difficulty] || {};
+    const settings: GenerationSettings = { ...defaultSettings };
+
+    for (const key in multipliers) {
+      if (key in settings) {
+        const settingKey = key as keyof GenerationSettings;
+        const multiplier = multipliers[settingKey] as number;
+        (settings as any)[settingKey] = (settings as any)[settingKey] * multiplier;
+      }
+    }
+
+    settings.minGroupSize = Math.round(settings.minGroupSize);
+    settings.maxGroupSize = Math.round(settings.maxGroupSize);
+
+    return settings;
   }
 
   private generatePoints(onsetData: OnsetData[]) {
