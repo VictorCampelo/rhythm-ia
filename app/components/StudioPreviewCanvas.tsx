@@ -1,8 +1,6 @@
 "use client";
 
-import { useMemo, useEffect, useState } from "react";
-import GameCanvas from "@/components/game-canvas/GameCanvas";
-import { GameState } from "@/lib/processing/game-processing/game-state";
+import StudioCanvas from "@/components/studio/StudioCanvas";
 import { GenerationResult } from "@/lib/types/game-canvas-types";
 
 interface Props {
@@ -10,59 +8,39 @@ interface Props {
   audioRef: React.RefObject<HTMLAudioElement | null>;
   isMobile: boolean;
   highQuality?: boolean;
+  showGrid?: boolean;
+  editMode?: 'view' | 'add' | 'remove';
+  viewMode?: 'all' | 'group';
+  selectedGroupIndex?: number | null;
   onPointPositionChange: (pointId: string, x: number, y: number) => void;
+  onPointAdd?: (x: number, y: number, time: number) => void;
+  onPointRemove?: (pointId: string) => void;
 }
 
 export default function StudioPreviewCanvas({
   generationResult,
   audioRef,
   isMobile,
-  highQuality = false,
+  showGrid = true,
+  editMode = 'view',
+  viewMode = 'all',
+  selectedGroupIndex = null,
   onPointPositionChange,
+  onPointAdd,
+  onPointRemove,
 }: Props) {
-  const [playing, setPlaying] = useState(false);
-  const gameState = useMemo(
-    () =>
-      new GameState(
-        generationResult.points,
-        isMobile,
-        generationResult.settings
-      ),
-    [generationResult, isMobile]
-  );
-  const musicPlayer = useMemo(
-    () => ({
-      getCurrentTime: () => audioRef.current?.currentTime || 0,
-      isPlaying: playing,
-    }),
-    [audioRef, playing]
-  );
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const onPlay = () => setPlaying(true);
-    const onPause = () => setPlaying(false);
-    audio.addEventListener("play", onPlay);
-    audio.addEventListener("pause", onPause);
-    audio.addEventListener("ended", onPause);
-    return () => {
-      audio.removeEventListener("play", onPlay);
-      audio.removeEventListener("pause", onPause);
-      audio.removeEventListener("ended", onPause);
-    };
-  }, [audioRef]);
-
   return (
-    <GameCanvas
-      gameState={gameState}
-      musicPlayer={musicPlayer as any}
-      isPlaying={playing}
+    <StudioCanvas
+      generationResult={generationResult}
+      audioRef={audioRef}
       isMobile={isMobile}
-      combo={0}
-      performanceMode={!highQuality}
-      isStudioMode={true}
-      onPointUpdate={onPointPositionChange}
+      showGrid={showGrid}
+      editMode={editMode}
+      viewMode={viewMode}
+      selectedGroupIndex={selectedGroupIndex}
+      onPointPositionChange={onPointPositionChange}
+      onPointAdd={onPointAdd}
+      onPointRemove={onPointRemove}
     />
   );
 }
