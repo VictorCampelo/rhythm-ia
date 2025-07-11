@@ -10,8 +10,8 @@ import { calculateBandEnergy } from "./band-energy";
 
 // Parâmetros base (podem ser ajustados dinamicamente)
 const FRAME_SIZE = 1024;
-const HOP_SIZE = 256;
-const FLUX_WINDOW = 7;
+const HOP_SIZE = 512;
+const FLUX_WINDOW = 5;
 const MIN_FLUX_HISTORY_LENGTH = 3;
 
 const BASS_BAND_END_RATIO = 0.15;
@@ -174,7 +174,7 @@ function mergeCloseOnsets(onsets: OnsetData[], minInterval: number): OnsetData[]
 
 // Analisa a música para extrair estatísticas relevantes
 function analyzeAudioStats(audio: Float32Array, sr: number) {
-  const prevFrame = new Float32Array(FRAME_SIZE);
+  const step = Math.max(1, Math.floor(audio.length / (sr * 10)));
   const fluxes: number[] = [];
   const rmsVals: number[] = [];
   const centroids: number[] = [];
@@ -182,7 +182,9 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
   const midVals: number[] = [];
   const trebleVals: number[] = [];
 
-  for (let i = 0; i + FRAME_SIZE <= audio.length; i += HOP_SIZE) {
+  const prevFrame = new Float32Array(FRAME_SIZE);
+
+  for (let i = 0; i + FRAME_SIZE <= audio.length; i += HOP_SIZE * step) {
     const frame = audio.subarray(i, i + FRAME_SIZE);
     const rms = getRMS(frame);
     const flux = getSpectralFlux(frame, prevFrame);
@@ -200,16 +202,12 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
   }
 
   function median(arr: number[]) {
-    if (arr.length === 0) return 0;
     const sorted = arr.slice().sort((a, b) => a - b);
     const mid = Math.floor(sorted.length / 2);
-    return sorted.length % 2 === 0
-      ? (sorted[mid - 1] + sorted[mid]) / 2
-      : sorted[mid];
+    return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
   }
 
   function mean(arr: number[]) {
-    if (arr.length === 0) return 0;
     return arr.reduce((a, b) => a + b, 0) / arr.length;
   }
 
@@ -261,25 +259,16 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
 export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
   if (!audio || audio.length < FRAME_SIZE || sr <= 0) return [];
 
-  // 1. Analisa a música para extrair estatísticas
   const stats = analyzeAudioStats(audio, sr);
 
-  // 2. Ajusta parâmetros dinamicamente com base nas estatísticas
-  // (Os ajustes abaixo são heurísticos e podem ser refinados)
-  const FLUX_THRESHOLD_OFFSET =
-    Math.max(0.01, Math.min(0.06, stats.flux.std * 0.5));
-  const DEFAULT_FLUX_THRESHOLD =
-    Math.max(0.01, Math.min(0.08, stats.flux.median + stats.flux.std * 0.25));
-  const MIN_ONSET_INTERVAL_SEC =
-    Math.max(0.04, Math.min(0.15, 0.08 + (stats.rms.std < 0.05 ? 0.03 : 0)));
-  const MIN_HUMAN_ONSET_INTERVAL_SEC =
-    Math.max(0.09, Math.min(0.18, 0.13 + (stats.rms.mean < 0.08 ? 0.03 : 0)));
-  const MIN_STRENGTH_FILTER =
-    Math.max(0.001, Math.min(0.01, stats.rms.mean * 0.1));
+  const FLUX_THRESHOLD_OFFSET = Math.max(0.01, Math.min(0.06, stats.flux.std * 0.5));
+  const DEFAULT_FLUX_THRESHOLD = Math.max(0.01, Math.min(0.08, stats.flux.median + stats.flux.std * 0.25));
+  const MIN_ONSET_INTERVAL_SEC = Math.max(0.04, Math.min(0.15, 0.08 + (stats.rms.std < 0.05 ? 0.03 : 0)));
+  const MIN_HUMAN_ONSET_INTERVAL_SEC = Math.max(0.09, Math.min(0.18, 0.13 + (stats.rms.mean < 0.08 ? 0.03 : 0)));
+  const MIN_STRENGTH_FILTER = Math.max(0.001, Math.min(0.01, stats.rms.mean * 0.1));
   const DEFAULT_AVG_STRENGTH = Math.max(0.1, Math.min(0.7, stats.rms.mean));
   const DEFAULT_AVG_FLUX = Math.max(0.1, Math.min(0.7, stats.flux.mean));
 
-  // Thresholds para classificação de notas
   const BASS_THRESHOLD = Math.max(0.18, Math.min(0.6, stats.bass.mean * 0.9));
   const MID_THRESHOLD = Math.max(0.18, Math.min(0.6, stats.mid.mean * 0.9));
   const TREBLE_THRESHOLD = Math.max(0.12, Math.min(0.6, stats.treble.mean * 0.9));
@@ -295,7 +284,6 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
   const HIGH_STRENGTH_MULTIPLIER = 1.08;
   const LOW_STRENGTH_MULTIPLIER = 0.97;
 
-  // 3. Detecta onsets usando os parâmetros ajustados
   const onsets: OnsetData[] = [];
   const fluxHist = new Float32Array(FLUX_WINDOW);
   const frameHist: {
@@ -320,7 +308,6 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
     const time = (i + (FRAME_SIZE >> 1)) / sr;
     prevFrame.set(frame);
 
-    // Atualiza histórico circular
     fluxHist[histIdx] = flux;
     frameHist[histIdx] = { flux, time, rms, br, mr, tr, centroid };
     histLen = Math.min(histLen + 1, FLUX_WINDOW);
@@ -330,11 +317,9 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
     if (histLen >= MIN_FLUX_HISTORY_LENGTH) {
       const p1 = frameHist[prevIdx];
       const p0 = frameHist[prev2Idx];
-      const isPeak =
-        p1.flux > p0.flux &&
-        p1.flux > flux;
+      const isPeak = p1.flux > p0.flux && p1.flux > flux;
+
       if (isPeak) {
-        // Calcula threshold usando histórico (exceto os 2 últimos)
         const histForThresh: number[] = [];
         for (let k = 0, count = 0; count < histLen - 2; ++k) {
           if (k === prev2Idx || k === prevIdx) continue;
@@ -342,10 +327,8 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
           if (histForThresh.length >= histLen - 2) break;
         }
         const threshold = calculateFluxThreshold(histForThresh, histForThresh.length, FLUX_THRESHOLD_OFFSET, DEFAULT_FLUX_THRESHOLD);
-        if (
-          p1.flux > threshold &&
-          p1.time - lastOnsetTime > MIN_ONSET_INTERVAL_SEC
-        ) {
+
+        if (p1.flux > threshold && p1.time - lastOnsetTime > MIN_ONSET_INTERVAL_SEC) {
           const type = decideNoteType(p1.br, p1.mr, p1.tr, p1.centroid, p1.flux, {
             BASS_THRESHOLD,
             MID_THRESHOLD,
@@ -355,10 +338,7 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
             CENTROID_MID_LOW_THRESHOLD,
             CENTROID_MID_HIGH_THRESHOLD
           });
-          const strength = Math.min(
-            MAX_STRENGTH,
-            p1.rms * (1 + p1.flux * STRENGTH_FLUX_MULTIPLIER)
-          );
+          const strength = Math.min(MAX_STRENGTH, p1.rms * (1 + p1.flux * STRENGTH_FLUX_MULTIPLIER));
           onsets.push({
             time: p1.time,
             frequency: {
@@ -381,13 +361,10 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
   const duration = audio.length / sr;
   if (duration <= 0) return onsets;
 
-  // Ordena os onsets por tempo (garantia)
   if (onsets.length > 1) onsets.sort((a, b) => a.time - b.time);
 
-  // Merge otimizado
   const mergedOnsets = mergeCloseOnsets(onsets, MIN_HUMAN_ONSET_INTERVAL_SEC);
 
-  // Cálculo de médias e densidade (mantido para compatibilidade)
   let avgStrength = DEFAULT_AVG_STRENGTH, avgFlux = DEFAULT_AVG_FLUX;
   if (mergedOnsets.length > 0) {
     let sumStrength = 0, sumFlux = 0;
@@ -400,24 +377,16 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
   }
 
   const baseDensity = BASE_DENSITY + avgFlux * FLUX_DENSITY_MULTIPLIER;
-  let targetDensity = Math.max(
-    MIN_TARGET_DENSITY,
-    Math.min(MAX_TARGET_DENSITY, baseDensity)
-  );
+  let targetDensity = Math.max(MIN_TARGET_DENSITY, Math.min(MAX_TARGET_DENSITY, baseDensity));
   if (avgStrength > HIGH_STRENGTH_THRESHOLD)
     targetDensity *= HIGH_STRENGTH_MULTIPLIER;
   else if (avgStrength < LOW_STRENGTH_THRESHOLD)
     targetDensity *= LOW_STRENGTH_MULTIPLIER;
 
-  // Filtro final
   const finalOnsets: OnsetData[] = [];
   for (let i = 0, l = mergedOnsets.length; i < l; ++i) {
     const o = mergedOnsets[i];
-    if (
-      o.time >= MIN_TIME &&
-      o.time <= duration &&
-      o.strength > MIN_STRENGTH_FILTER
-    ) {
+    if (o.time >= MIN_TIME && o.time <= duration && o.strength > MIN_STRENGTH_FILTER) {
       finalOnsets.push(o);
     }
   }

@@ -1,16 +1,12 @@
 import { getUsersCollection } from '../database/collections'
-import { ObjectId } from 'mongodb'
 
 export const UserService = {
   async getUserById(userId: string) {
-    if (!ObjectId.isValid(userId)) {
-      return null
-    }
     const users = await getUsersCollection()
-    const user = await users.findOne({ _id: new ObjectId(userId) })
+    const user = await users.findOne({ id: userId })
     if (user) {
       return {
-        id: user._id.toString(),
+        id: user.id,
         name: user.name,
         image: user.image,
       }

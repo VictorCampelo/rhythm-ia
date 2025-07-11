@@ -58,8 +58,8 @@ export const authOptions = {
       return true
     },
     async jwt({ token, user }: any) {
-      if (user) {
-        const dbUser = await AuthService.getUserByEmail(user.email!)
+      if (user && user.email) {
+        const dbUser = await AuthService.getUserByEmail(user.email)
         if (dbUser) {
           token.id = dbUser.id
         }
@@ -67,7 +67,9 @@ export const authOptions = {
       return token
     },
     async session({ session, token }: any) {
-      session.user.id = token.id
+      if (token.id) {
+        session.user.id = token.id
+      }
       return session
     },
   },

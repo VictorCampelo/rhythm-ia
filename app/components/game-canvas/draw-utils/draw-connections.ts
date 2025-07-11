@@ -94,21 +94,6 @@ const getGroupVisibility = (
   });
 };
 
-/**
- * Draws connection lines between points belonging to the same group.
- * Lines are drawn only for visible points within the same group and are styled
- * differently if the group is the next one to be played.
- * @param ctx - The canvas 2D rendering context.
- * @param points - An array of all currently active clickable points.
- * @param currentTime - The current time in the song, in milliseconds.
- * @param appearTime - The time window for a point to appear before its hit time.
- * @param hitWindow - The time window around a point's hit time where it can be clicked.
- * @param isMobile - A boolean indicating if the game is running on a mobile device.
- * @param performanceMode - A boolean indicating if performance mode is enabled.
- * @param nextEffectId - A mutable ref to track the ID for the next visual effect.
- * @param visualEffectsRef - A mutable ref to the object holding all visual effects.
- * @param isEditing - A boolean indicating if the drawing is in editing mode.
- */
 export const drawGroupConnections = (
   ctx: CanvasRenderingContext2D,
   points: ClickablePoint[],

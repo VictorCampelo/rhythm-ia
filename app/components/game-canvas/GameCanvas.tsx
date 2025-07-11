@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useCallback, useState } from "react";
+import { useEffect, useRef, useCallback, useState, useMemo } from "react";
 import { GameCanvasProps, VisualEffects, MousePosition } from "./utils/types";
 import { runGameLoop } from "./game-loop";
 import {
@@ -46,6 +46,25 @@ export default function GameCanvas({
 
   const draggedPointRef = useRef<any>(null);
   const isDraggingRef = useRef(false);
+
+  const isLoopRunningRef = useRef<string | null>(null);
+  const gameStateRef = useRef(gameState);
+  const musicPlayerRef = useRef(musicPlayer);
+  const isPlayingRef = useRef(isPlaying);
+  const effectivePerformanceModeRef = useRef(effectivePerformanceMode);
+  const artworkUrlRef = useRef(artworkUrl);
+  const isStudioModeRef = useRef(isStudioMode);
+  const comboRef = useRef(combo);
+
+  useEffect(() => {
+    gameStateRef.current = gameState;
+    musicPlayerRef.current = musicPlayer;
+    isPlayingRef.current = isPlaying;
+    effectivePerformanceModeRef.current = effectivePerformanceMode;
+    artworkUrlRef.current = artworkUrl;
+    isStudioModeRef.current = isStudioMode;
+    comboRef.current = combo;
+  }, [gameState, musicPlayer, isPlaying, effectivePerformanceMode, artworkUrl, isStudioMode, combo]);
 
   const handleStudioMouseDown = useCallback(
     (event: React.MouseEvent<HTMLCanvasElement>) => {
@@ -131,31 +150,25 @@ export default function GameCanvas({
     [onPointUpdate, handleClickEvent]
   );
 
-  useEffect(() => {
+  const resizeCanvas = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = canvas?.parentElement;
+    if (canvas && container) {
+      const renderScale = 0.78;
+      canvas.width = container.clientWidth * renderScale;
+      canvas.height = container.clientHeight * renderScale;
+    }
+  }, []);
 
-    const resizeCanvas = () => {
-      const container = canvas.parentElement;
-      if (container) {
-        const renderScale = 0.78;
-        canvas.width = container.clientWidth * renderScale;
-        canvas.height = container.clientHeight * renderScale;
-      }
-    };
-
+  useEffect(() => {
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
-
-    return () => {
-      window.removeEventListener("resize", resizeCanvas);
-    };
-  }, [performanceMode, autoPerformanceMode]);
+    return () => window.removeEventListener("resize", resizeCanvas);
+  }, [resizeCanvas]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    if (isMobile) return;
+    if (!canvas || isMobile) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === "Space") {
@@ -175,6 +188,7 @@ export default function GameCanvas({
     };
 
     const handleMouseMove = (e: MouseEvent) => handleGlobalMouseMove(e, canvasRef, mousePosRef);
+
     window.addEventListener("keydown", handleKeyDown);
     if (!isStudioMode) {
       window.addEventListener("mousemove", handleMouseMove);
@@ -188,62 +202,32 @@ export default function GameCanvas({
     };
   }, [isMobile, gameState, musicPlayer, isPlaying, effectivePerformanceMode, isStudioMode]);
 
-  // Referência para controlar se o loop já está em execução com as mesmas condições
-  const isLoopRunningRef = useRef<string | null>(null);
-  // Referência para controle do preload
-  const isPreloadingRef = useRef(false);
-  // Referências para evitar re-renderizações por mudança de props
-  const gameStateRef = useRef(gameState);
-  const musicPlayerRef = useRef(musicPlayer);
-  const isPlayingRef = useRef(isPlaying);
-  const effectivePerformanceModeRef = useRef(effectivePerformanceMode);
-  const artworkUrlRef = useRef(artworkUrl);
-  const isStudioModeRef = useRef(isStudioMode);
-  
-  // Atualiza as refs quando as props mudam
   useEffect(() => {
-    gameStateRef.current = gameState;
-    musicPlayerRef.current = musicPlayer;
-    isPlayingRef.current = isPlaying;
-    effectivePerformanceModeRef.current = effectivePerformanceMode;
-    artworkUrlRef.current = artworkUrl;
-    isStudioModeRef.current = isStudioMode;
-  }, [gameState, musicPlayer, isPlaying, effectivePerformanceMode, artworkUrl, isStudioMode]);
-  
-  useEffect(() => {
-    // Armazena os valores atuais para referência dentro da closure
-    const currentArtworkUrl = artworkUrl;
     const shouldLoop = isPlaying || isStudioMode;
     const loopConditions = `${isPlaying}-${isStudioMode}-${isMobile}`;
-    
-    // Cancela o loop anterior se existir
+
     if (animationFrameRef.current) {
       cancelAnimationFrame(animationFrameRef.current);
       animationFrameRef.current = undefined;
     }
-    
+
     if (!shouldLoop) {
       isLoopRunningRef.current = null;
       return;
     }
-    
-    // Se o loop já está rodando com as mesmas condições, não reinicia
-    if (isLoopRunningRef.current && isLoopRunningRef.current === loopConditions) {
+
+    if (isLoopRunningRef.current === loopConditions) {
       return;
     }
-    
-    // Marca que estamos iniciando um loop com estas condições
+
     isLoopRunningRef.current = loopConditions;
-    
-    // Função para iniciar o game loop
+
     const startGameLoop = () => {
-      // Verificamos se ainda estamos nas mesmas condições de loop
       if (isLoopRunningRef.current !== loopConditions) return;
-      
-      // Iniciamos o loop no próximo ciclo de eventos para evitar rerender imediato
+
       requestAnimationFrame(() => {
         if (isLoopRunningRef.current !== loopConditions) return;
-        
+
         runGameLoop(
           gameStateRef.current,
           musicPlayerRef.current,
@@ -252,7 +236,7 @@ export default function GameCanvas({
           visualEffectsRef,
           nextEffectId,
           isMobile,
-          combo,
+          comboRef.current,
           effectivePerformanceModeRef.current,
           animationFrameRef,
           frameTimeRef,
@@ -262,24 +246,16 @@ export default function GameCanvas({
         );
       });
     };
-    
-    // A imagem já deve ter sido pré-carregada na tela de loading
-    // Apenas inicia o loop do jogo
+
     startGameLoop();
-    
+
     return () => {
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
         animationFrameRef.current = undefined;
       }
     };
-  }, [
-    // Mantemos apenas propriedades estáveis como dependências
-    // para evitar reinicializar o loop desnecessariamente
-    isPlaying,
-    isStudioMode,
-    isMobile,
-  ]);
+  }, [isPlaying, isStudioMode, isMobile]);
 
   const handleTouchEvent = useCallback(
     (event: React.TouchEvent<HTMLCanvasElement>) => {
@@ -298,21 +274,23 @@ export default function GameCanvas({
     [gameState, musicPlayer, isMobile]
   );
 
-  const eventHandlers = isMobile
-    ? { onTouchStart: handleTouchEvent }
-    : isStudioMode
-    ? {
+  const eventHandlers = useMemo(() => {
+    if (isMobile) {
+      return { onTouchStart: handleTouchEvent };
+    }
+    if (isStudioMode) {
+      return {
         onMouseDown: handleStudioMouseDown,
         onMouseMove: handleStudioMouseMove,
         onMouseUp: handleStudioMouseUp,
         onMouseLeave: handleStudioMouseUp,
-      }
-    : { onClick: handleClickEvent };
+      };
+    }
+    return { onClick: handleClickEvent };
+  }, [isMobile, isStudioMode, handleTouchEvent, handleStudioMouseDown, handleStudioMouseMove, handleStudioMouseUp, handleClickEvent]);
 
   return (
-    <div
-      className={`relative w-full h-full rounded-2xl overflow-hidden`}
-    >
+    <div className="relative w-full h-full rounded-2xl overflow-hidden">
       <canvas
         ref={canvasRef}
         className="w-full h-full cursor-pointer touch-none relative z-10"

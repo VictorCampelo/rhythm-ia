@@ -95,23 +95,23 @@ export const preloadBackgroundImage = (url: string | null): Promise<HTMLImageEle
     imageLoadPromise = null;
     return Promise.resolve(null);
   }
-  
+
   if (lastSuccessfulUrl === url && backgroundImage) {
     // Já está carregada, retorna imediatamente
     return Promise.resolve(backgroundImage);
   }
-  
+
   if (loadingUrl === url && imageLoadPromise) {
     // Já está carregando, retorna a promise existente
     return imageLoadPromise;
   }
-  
+
   loadingUrl = url;
-  
+
   imageLoadPromise = new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = "Anonymous";
-    
+
     img.onload = () => {
       if (loadingUrl === url) {
         backgroundImage = img;
@@ -120,9 +120,8 @@ export const preloadBackgroundImage = (url: string | null): Promise<HTMLImageEle
         resolve(img);
       }
     };
-    
+
     img.onerror = () => {
-      console.error(`Failed to load background image: ${url}`);
       if (loadingUrl === url) {
         loadingUrl = null;
         if (lastSuccessfulUrl === url) {
@@ -132,10 +131,10 @@ export const preloadBackgroundImage = (url: string | null): Promise<HTMLImageEle
         reject(new Error(`Failed to load image: ${url}`));
       }
     };
-    
+
     img.src = url;
   });
-  
+
   return imageLoadPromise;
 };
 
@@ -248,7 +247,7 @@ export const drawBackground = (
     lastSuccessfulUrl = null;
     loadingUrl = null;
   }
-  
+
   // Não faz mais nenhum desenho no canvas
   return;
 };

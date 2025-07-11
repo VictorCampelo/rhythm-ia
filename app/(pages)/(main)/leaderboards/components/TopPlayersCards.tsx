@@ -60,7 +60,7 @@ export function TopPlayersCards({ leaderboard, loading }: TopPlayersCardsProps) 
             <AvatarFallback>{player.user?.name?.[0]}</AvatarFallback>
           </Avatar>
           <Link
-            href={`/profile/${player.userId}`}
+            href={`/profile/${player.user?.id || player.userId}`}
             className="font-bold text-lg hover:underline"
           >
             {player.user?.name}

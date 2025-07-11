@@ -3,7 +3,6 @@ import type { ClickablePoint } from "../../../lib/types/game-canvas-types";
 import { adjustColor } from "../utils/color-utils";
 import { VisualEffects } from "../utils/types";
 
-// Visual Constants
 const DESATURATION_NON_FOCUS = 0.4;
 const BRIGHTNESS_REDUCTION_NON_FOCUS = -15;
 const FADE_OUT_MISS_DURATION = 800;
@@ -13,7 +12,6 @@ const MAX_RESPONSIVE_SCALE = 1.5;
 const MOBILE_CANVAS_DIVISOR = 400;
 const DESKTOP_CANVAS_DIVISOR = 800;
 
-// Animation Constants
 const MOBILE_MIN_OPACITY = 0.4;
 const MOBILE_SCALE_BASE = 0.6;
 const MOBILE_SCALE_MULTIPLIER = 0.4;
@@ -24,50 +22,22 @@ const DESKTOP_SCALE_MULTIPLIER = 0.7;
 const APPROACH_SCALE_BASE = 2.5;
 const APPROACH_SCALE_REDUCTION = 1.5;
 
-// Hit/Miss Animation Constants
 const HIT_SCALE_EXPANSION = 0.5;
 const MISS_OPACITY_REDUCTION = 0.3;
 const MISS_SCALE_FACTOR = 1.05;
 const FADE_PROGRESS_SCALE_FACTOR = 0.05;
 
-// Group Focus Constants
 const GROUP_FOCUS_MULTIPLIER_ACTIVE = 1.0;
 const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.7;
 
-// Pulse Constants
 const PULSE_FREQUENCY = 0.008;
 const PULSE_SCALE_MULTIPLIER = 0.12;
-const SLOW_PULSE_FREQUENCY = 0.005;
-const SLOW_PULSE_SCALE_BASE = 1.8;
-const SLOW_PULSE_SCALE_MULTIPLIER = 0.4;
-const UPCOMING_GROUP_PULSE_FREQUENCY = 0.012;
 
-// Radius Constants
 const MIN_BASE_RADIUS = 28;
 const MAX_BASE_RADIUS = 55;
 export const MOBILE_BASE_RADIUS = 42;
 export const DESKTOP_BASE_RADIUS = 45;
 
-// Marker Constants
-const MARKER_Y_OFFSET_BASE = 25;
-const MARKER_Y_OFFSET_PULSE = 10;
-const MOBILE_MARKER_SIZE = 14;
-const DESKTOP_MARKER_SIZE = 18;
-const MARKER_BASE_OPACITY = 0.6;
-const MARKER_PULSE_OPACITY = 0.4;
-
-// Aura Constants
-const AURA_RADIUS_MULTIPLIER = 1.8;
-const AURA_BASE_OPACITY = 0.4;
-const AURA_PULSE_OPACITY = 0.3;
-const INNER_AURA_RADIUS_MULTIPLIER = 1.7;
-const OUTER_AURA_RADIUS_MULTIPLIER = 3;
-const AURA_OPACITY_THRESHOLD = 0.6;
-const CLICKABLE_AURA_RADIUS_MULTIPLIER = 1.6;
-const CLICKABLE_AURA_OPACITY = 0.3;
-const CLICKABLE_AURA_LINE_WIDTH = 2;
-
-// Approach Circle Constants
 const APPROACH_CIRCLE_TIME_THRESHOLD = 0.6;
 const APPROACH_CIRCLE_SCALE_THRESHOLD = 1.1;
 const APPROACH_CIRCLE_NEXT_OPACITY = 0.7;
@@ -78,38 +48,24 @@ const MOBILE_NORMAL_LINE_WIDTH = 2;
 const DESKTOP_NORMAL_LINE_WIDTH = 3;
 const APPROACH_SHADOW_BLUR = 10;
 
-// Gradient Constants
 const GRADIENT_OFFSET_MULTIPLIER = 0.3;
 const GRADIENT_RADIUS_MULTIPLIER = 1.1;
 const GRADIENT_BRIGHTNESS_VALUES = [120, 60, -60];
 const GRADIENT_STOP_POSITIONS = [0, 0.3, 0.7, 1];
 
-// Highlight Constants
-const HIGHLIGHT_OFFSET_MULTIPLIER = 0.3;
-const HIGHLIGHT_RADIUS_MULTIPLIER = 0.6;
-const HIGHLIGHT_OPACITY = 0.7;
-const HIGHLIGHT_POSITION_OFFSET = 0.2;
-const HIGHLIGHT_SIZE_MULTIPLIER = 0.4;
-
-// Border Constants
 const NEXT_SEQUENCE_BORDER_WIDTH = 6;
-const NEXT_SEQUENCE_OUTER_BORDER_WIDTH = 3;
-const NEXT_SEQUENCE_OUTER_RADIUS_MULTIPLIER = 1.15;
 const NORMAL_BORDER_WIDTH = 2;
 const BORDER_BRIGHTNESS_ADJUSTMENT = 100;
 const BORDER_SHADOW_BLUR = 6;
 const BORDER_OPACITY_BASE = 0.8;
 const BORDER_PULSE_MULTIPLIER = 0.2;
-const BORDER_SHADOW_BLUR_NEXT = 40;
 
-// Inner Circle Constants
 const INNER_RADIUS_MULTIPLIER = 0.65;
 const INNER_CIRCLE_OPACITY = 0.9;
 const INNER_GRADIENT_BRIGHTNESS_VALUES = [180, 100, 40];
 const INNER_GRADIENT_STOP_POSITIONS = [0, 0.5, 1];
 const INNER_FALLBACK_BRIGHTNESS = 50;
 
-// Sparkle Constants
 const PI2 = Math.PI * 2;
 
 // Caches for performance optimization
@@ -223,48 +179,27 @@ function getCachedPath(
   return pathCache.get(key)!;
 }
 
-// Font Constants
 const MOBILE_BASE_FONT_SIZE = 22;
 const DESKTOP_BASE_FONT_SIZE = 28;
 const FONT_FAMILY = "Arial, sans-serif";
 const TEXT_OPACITY_MULTIPLIER = 1.5;
 const DISC_RADIUS_MULTIPLIER = 0.7;
 
-// Next Sequence Text Constants
 const NEXT_SEQUENCE_DISC_OPACITY = 0.8;
 const NEXT_SEQUENCE_TEXT_OPACITY = 1.0;
 
-// Normal Text Constants
 const FOCUS_GROUP_DISC_OPACITY = 0.5;
 const NON_FOCUS_GROUP_DISC_OPACITY = 0.25;
 const FOCUS_GROUP_TEXT_OPACITY = 0.7;
 const NON_FOCUS_GROUP_TEXT_OPACITY = 0.4;
 const TEXT_DISC_BACKGROUND_OPACITY = 0.7;
 
-// Pre-computed values for performance
 let lastCanvasWidth = 0;
 let lastCanvasHeight = 0;
 let cachedResponsiveScale = 1;
 let cachedIsMobile = false;
 
-/**
- * Draws a single clickable point (a circle) on the canvas.
- * This function handles all visual aspects of the point, including its
- * appearance animation, hit/miss feedback, auras, and number display.
- * @param ctx - The canvas 2D rendering context.
- * @param point - The clickable point object to draw.
- * @param currentTime - The current time in the song, in milliseconds.
- * @param nextPoint - The next point in the sequence, used for certain visual cues.
- * @param appearTime - The time window for a point to appear before its hit time.
- * @param hitWindow - The time window around a point's hit time where it can be clicked.
- * @param nextGroupId - The ID of the group that is next in the sequence.
- * @param nextGroupNumber - The number of the group that is next in the sequence.
- * @param isMobile - A boolean indicating if the game is running on a mobile device.
- * @param performanceMode - A boolean indicating if performance mode is enabled.
- * @param nextEffectId - A mutable ref to track the ID for the next visual effect.
- * @param visualEffectsRef - A mutable ref to the object holding all visual effects.
- * @param isEditing - A boolean indicating if the point is being edited.
- */
+
 export const drawCircle = (
   ctx: CanvasRenderingContext2D,
   point: ClickablePoint,

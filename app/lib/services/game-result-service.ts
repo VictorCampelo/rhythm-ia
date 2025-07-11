@@ -97,7 +97,7 @@ export class GameResultService {
         $lookup: {
           from: 'users',
           localField: '_id',
-          foreignField: 'email',
+          foreignField: 'id',
           as: 'user',
         },
       },
@@ -110,9 +110,10 @@ export class GameResultService {
           totalGames: 1,
           accuracy: "$avgAccuracy",
           lastPlayed: 1,
-          userId: "$_id",
+          userId: "$user.id",
           user: {
-            name: { $ifNull: ["$user.name", "Guest"] },
+            id: "$user.id",
+            name: "$user.name",
             image: "$user.image",
           },
         },
@@ -159,11 +160,33 @@ export class GameResultService {
           $lookup: {
             from: 'users',
             localField: 'userId',
-            foreignField: 'email',
+            foreignField: 'id',
             as: 'user',
           },
         },
         { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
+        {
+          $project: {
+            id: 1,
+            songId: 1,
+            songName: 1,
+            score: 1,
+            accuracy: 1,
+            notes: 1,
+            maxCombo: 1,
+            playedAt: 1,
+            difficulty: 1,
+            duration: 1,
+            deviceInfo: 1,
+            createdAt: 1,
+            userId: "$user.id",
+            user: {
+              id: "$user.id",
+              name: "$user.name",
+              image: "$user.image",
+            },
+          },
+        },
       ])
       .toArray();
 
@@ -191,11 +214,33 @@ export class GameResultService {
           $lookup: {
             from: "users",
             localField: "userId",
-            foreignField: "email",
+            foreignField: "id",
             as: "user",
           },
         },
         { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
+        {
+          $project: {
+            id: 1,
+            songId: 1,
+            songName: 1,
+            score: 1,
+            accuracy: 1,
+            notes: 1,
+            maxCombo: 1,
+            playedAt: 1,
+            difficulty: 1,
+            duration: 1,
+            deviceInfo: 1,
+            createdAt: 1,
+            userId: { $ifNull: ["$user.id", "$userId"] },
+            user: {
+              id: { $ifNull: ["$user.id", "$userId"] },
+              name: { $ifNull: ["$user.name", "Guest"] },
+              image: "$user.image",
+            },
+          },
+        },
       ])
       .toArray();
 

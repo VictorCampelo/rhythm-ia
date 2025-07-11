@@ -132,6 +132,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
 
   const startFromSession = async () => {
     setState("loading");
+    setProgress(0);
     if (!gameSession.file || !gameSession.noteData) {
       router.push("/songs?error=No session data found. Please select a song.");
       return;
@@ -139,7 +140,16 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
 
     try {
       setAnalysis(`Recarregando ${gameSession.file.name}...`);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      setProgress(20);
+      setAnalysis("Preparando dados...");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
       lastFileName.current = gameSession.file.name;
+
+      setProgress(40);
+      setAnalysis("Preparando jogo...");
+      await new Promise((resolve) => setTimeout(resolve, 100));
 
       game.current = new GameState(gameSession.noteData, isMobile);
       game.current.onScoreUpdate = (s, c, a) => {
@@ -149,6 +159,8 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         setAccuracy(a);
       };
 
+      setProgress(70);
+      setAnalysis("Carregando áudio...");
       const url = URL.createObjectURL(gameSession.file);
       player.current = new MusicPlayer(url, handleSongEnd);
       await player.current.load();
@@ -169,22 +181,30 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     setState("loading");
     setProgress(0);
     try {
-      setAnalysis(`Analisando ${name}...`);
+      setAnalysis(`Baixando ${name}...`);
       lastFileName.current = name;
-      await new Promise((resolve) => setTimeout(resolve, 500));
 
       const response = await fetch(url);
       const blob = await response.blob();
       const file = new File([blob], name, { type: blob.type });
 
-      setProgress(20);
-      setAnalysis(`Detectando batidas...`);
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      setProgress(15);
+      setAnalysis(`Analisando áudio...`);
 
       const noteData = await audioProc.current!.processAudio(
         file,
         (p: number) => {
-          setProgress(20 + p * 0.4);
+          const adjustedProgress = Math.round(15 + p * 0.6);
+          setProgress(adjustedProgress);
+          if (p < 30) {
+            setAnalysis(`Decodificando áudio...`);
+          } else if (p < 70) {
+            setAnalysis(`Detectando batidas...`);
+          } else if (p < 95) {
+            setAnalysis(`Processando dados...`);
+          } else {
+            setAnalysis(`Finalizando...`);
+          }
         }
       );
 
@@ -192,9 +212,8 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       gameSession.file = file;
       gameSession.noteData = noteData;
 
-      setProgress(70);
+      setProgress(80);
       setAnalysis(`Preparando jogo...`);
-      await new Promise((resolve) => setTimeout(resolve, 300));
 
       game.current = new GameState(noteData, isMobile);
       game.current.onScoreUpdate = (s, c, a) => {
@@ -204,7 +223,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         setAccuracy(a);
       };
 
-      setProgress(85);
+      setProgress(90);
       setAnalysis(`Carregando áudio...`);
 
       player.current = new MusicPlayer(url, handleSongEnd);
@@ -310,20 +329,22 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     setState("loading");
     setProgress(0);
     try {
-      setAnalysis(`Loading ${songTitle}...`);
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      setProgress(20);
+      setAnalysis(`Carregando ${songTitle}...`);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      setProgress(15);
 
-      setAnalysis("Carregando dados da música...");
-
+      setAnalysis("Baixando dados da música...");
       const res = await fetch(jsonUrl);
       if (!res.ok) {
         throw new Error(
           `Failed to load song data: ${res.status} ${res.statusText}`
         );
       }
+      setProgress(35);
       const data = await res.json();
       setProgress(50);
+      setAnalysis("Processando dados...");
+      await new Promise((resolve) => setTimeout(resolve, 100));
 
       const noteData = isMobile ? data.mobile : data.desktop;
 
@@ -339,6 +360,10 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       gameSession.noteData = noteData;
       gameSession.artworkUrl = artworkUrl;
 
+      setProgress(70);
+      setAnalysis("Preparando jogo...");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
       game.current = new GameState(noteData, isMobile);
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
@@ -346,9 +371,13 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         setMaxCombo((m) => Math.max(m, c));
         setAccuracy(a);
       };
+      setProgress(85);
+      setAnalysis("Carregando áudio...");
       player.current = new MusicPlayer(musicUrl, handleSongEnd);
       await player.current.load();
       setProgress(100);
+      setAnalysis("Pronto!");
+      await new Promise((resolve) => setTimeout(resolve, 200));
       startCountdown();
     } catch (e) {
       console.error("Error processing preloaded file:", e);

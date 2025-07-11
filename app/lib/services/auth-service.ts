@@ -1,5 +1,6 @@
 import { User } from "../types/auth";
 import { getUsersCollection } from "../database/collections";
+import { v4 as uuidv4 } from "uuid";
 
 export class AuthService {
   static async createUser(
@@ -8,7 +9,7 @@ export class AuthService {
     const usersCollection = await getUsersCollection();
 
     const user: User = {
-      id: userData.email,
+      id: uuidv4(),
       ...userData,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -21,6 +22,12 @@ export class AuthService {
   static async getUserByEmail(email: string): Promise<User | null> {
     const usersCollection = await getUsersCollection();
     const user = await usersCollection.findOne({ email });
+    return user as User | null;
+  }
+
+  static async getUserById(id: string): Promise<User | null> {
+    const usersCollection = await getUsersCollection();
+    const user = await usersCollection.findOne({ id });
     return user as User | null;
   }
 

@@ -42,7 +42,7 @@ export default class CoreAudioProcessor {
       const audioBuffer = await Promise.race([
         this.audioContext.decodeAudioData(arrayBuffer.slice(0)),
         new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error("Timeout na decodificação")), 15000)
+          setTimeout(() => reject(new Error("Timeout na decodificação")), 10000)
         )
       ]);
 
@@ -50,7 +50,7 @@ export default class CoreAudioProcessor {
       console.log(`Decode time: ${decodeTime.toFixed(2)}ms`);
 
       if (audioBuffer.sampleRate > 48000) {
-        onProgress?.(45);
+        onProgress?.(35);
         return await this.downsampleAudio(audioBuffer);
       }
 
@@ -101,6 +101,60 @@ export default class CoreAudioProcessor {
     }
   }
 
+  private async processAudioInChunks(audioData: Float32Array, sampleRate: number, onProgress?: (p: number) => void): Promise<OnsetData[]> {
+    const chunkSize = 30 * sampleRate;
+    const chunks: OnsetData[][] = [];
+    const totalChunks = Math.ceil(audioData.length / chunkSize);
+
+    for (let i = 0; i < totalChunks; i++) {
+      const start = i * chunkSize;
+      const end = Math.min(start + chunkSize, audioData.length);
+      const chunk = audioData.slice(start, end);
+
+      const chunkOnsets = detectOnsets(chunk, sampleRate);
+
+      const timeOffset = start / sampleRate;
+      const adjustedOnsets = chunkOnsets.map(onset => ({
+        ...onset,
+        time: onset.time + timeOffset
+      }));
+
+      chunks.push(adjustedOnsets);
+
+      const progress = Math.round(75 + (i / totalChunks) * 20);
+      onProgress?.(progress);
+
+      if (i < totalChunks - 1) {
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+    }
+
+    const allOnsets = chunks.flat().sort((a, b) => a.time - b.time);
+    return this.mergeOverlappingOnsets(allOnsets);
+  }
+
+  private mergeOverlappingOnsets(onsets: OnsetData[]): OnsetData[] {
+    if (onsets.length <= 1) return onsets;
+
+    const merged: OnsetData[] = [];
+    const minInterval = 0.1;
+
+    for (let i = 0; i < onsets.length; i++) {
+      const current = onsets[i];
+
+      if (merged.length === 0 || current.time - merged[merged.length - 1].time >= minInterval) {
+        merged.push(current);
+      } else {
+        const last = merged[merged.length - 1];
+        if (current.strength > last.strength) {
+          merged[merged.length - 1] = current;
+        }
+      }
+    }
+
+    return merged;
+  }
+
   async processAudio(
     file: File,
     onProgress?: (p: number) => void
@@ -128,10 +182,15 @@ export default class CoreAudioProcessor {
       const audioData = audioBuffer.getChannelData(0);
       const sampleRate = audioBuffer.sampleRate;
 
-      onProgress?.(75);
-      const onsets = detectOnsets(audioData, sampleRate);
+      onProgress?.(70);
 
-      onProgress?.(95);
+      let onsets: OnsetData[];
+      if (audioBuffer.duration > 60) {
+        onsets = await this.processAudioInChunks(audioData, sampleRate, onProgress);
+      } else {
+        onsets = detectOnsets(audioData, sampleRate);
+        onProgress?.(95);
+      }
 
       if (onsets.length === 0) {
         throw new Error("Nenhum onset detectado. Tente um arquivo com mais ritmo definido.");

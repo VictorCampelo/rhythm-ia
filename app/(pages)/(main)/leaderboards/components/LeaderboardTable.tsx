@@ -76,7 +76,7 @@ export function LeaderboardTable({
               </TableCell>
               <TableCell>
                 <Link
-                  href={`/profile/${encodeURIComponent(player.userId)}`}
+                  href={`/profile/${player.user?.id || player.userId}`}
                   className="flex items-center gap-2 hover:underline"
                 >
                   <Avatar className="w-8 h-8">
