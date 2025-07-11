@@ -77,7 +77,7 @@ export class GameResultService {
     const dateFilter = this.getDateRange(period);
 
     const platformFilter =
-      platform !== "all" ? { "deviceInfo.platform": platform } : {};
+      platform !== "all" ? { "deviceInfo.isMobile": platform === "mobile" } : {};
 
     const pipeline: Document[] = [
       { $match: { ...dateFilter, ...platformFilter } },
@@ -96,16 +96,8 @@ export class GameResultService {
       {
         $lookup: {
           from: 'users',
-          let: { userId: '$_id' },
-          pipeline: [
-            {
-              $match: {
-                $expr: {
-                  $eq: ['$_id', { $toObjectId: '$$userId' }],
-                },
-              },
-            },
-          ],
+          localField: '_id',
+          foreignField: 'email',
           as: 'user',
         },
       },
@@ -166,20 +158,12 @@ export class GameResultService {
         {
           $lookup: {
             from: 'users',
-            let: { userId: '$_id' },
-            pipeline: [
-              {
-                $match: {
-                  $expr: {
-                    $eq: ['$_id', { $toObjectId: '$$userId' }],
-                  },
-                },
-              },
-            ],
+            localField: 'userId',
+            foreignField: 'email',
             as: 'user',
           },
         },
-        { $unwind: "$user" },
+        { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
       ])
       .toArray();
 
