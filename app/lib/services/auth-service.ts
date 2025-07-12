@@ -1,4 +1,4 @@
-import { User } from "../types/auth";
+import { User } from "../types/collections";
 import { getUsersCollection } from "../database/collections";
 import { v4 as uuidv4 } from "uuid";
 

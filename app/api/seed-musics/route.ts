@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getMusicsCollection } from "@/lib/database/collections";
-import { Music } from "@/lib/types/auth";
+import { Music } from "@/lib/types/collections";
 
 const songs = [
   'Funky Giraffe - Are You Ready for Me Baby',

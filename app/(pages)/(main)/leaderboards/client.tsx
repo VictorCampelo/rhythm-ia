@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { GameResultWithUser, Music } from "@/lib/types/auth";
+import { GameResultWithUser, Music } from "@/lib/types/collections";
 import { TopPlayersCards } from "./components/TopPlayersCards";
 import { LeaderboardFilters } from "./components/LeaderboardFilters";
 import { LeaderboardTable } from "./components/LeaderboardTable";

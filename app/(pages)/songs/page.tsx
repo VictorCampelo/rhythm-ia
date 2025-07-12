@@ -7,11 +7,12 @@ import { WeeklyTab } from "@/(pages)/songs/tabs/WeeklyTab";
 import { AnimatedBackground } from "@/components/layout/AnimatedBackground";
 import { Button } from "@/components/ui/button";
 import { DEBUG_MODE } from "@/constants/debug";
-import { Music as MusicType } from "@/lib/types/auth";
+import { Music as MusicType } from "@/lib/types/collections";
 import { Calendar, Crown, Music, Trophy, UploadCloud } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RefObject, Suspense, useEffect, useRef, useState } from "react";
+import { Difficulty } from "@/lib/types/game-canvas-types";
 
 function SongsPageContent() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
@@ -47,14 +48,18 @@ function SongsPageContent() {
     }
   };
 
-  const handleStartPreloaded = (music: MusicType) => {
+  const handleStartPreloaded = (music: MusicType, difficulty: Difficulty) => {
+    const baseJsonUrl = music.jsonUrl.replace('.json', '');
+    const jsonUrlWithDifficulty = `${baseJsonUrl}-${difficulty}.json`;
+
     const params = new URLSearchParams({
       songId: music.songId,
       title: music.title,
       artist: music.artist,
       musicUrl: music.musicUrl,
       imageUrl: music.imageUrl,
-      jsonUrl: music.jsonUrl,
+      jsonUrl: jsonUrlWithDifficulty,
+      difficulty: difficulty,
     });
     router.push(`/game?${params.toString()}`);
   };

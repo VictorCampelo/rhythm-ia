@@ -1,5 +1,5 @@
 import { getUserStatsCollection, getGameResultsCollection } from "../database/collections";
-import { UserStats, GameResult } from "../types/auth";
+import { UserStats, GameResult } from "../types/collections";
 
 export const UserStatsService = {
   async getStats(userId: string) {

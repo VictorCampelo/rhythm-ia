@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { GameResult, Music } from "@/lib/types/auth";
+import { GameResult, Music } from "@/lib/types/collections";
 import {
   Card,
   CardContent,

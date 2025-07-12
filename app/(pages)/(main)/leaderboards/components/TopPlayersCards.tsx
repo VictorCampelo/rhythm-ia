@@ -1,4 +1,4 @@
-import { GameResultWithUser } from "@/lib/types/auth";
+import { GameResultWithUser } from "@/lib/types/collections";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Crown, Medal, Award } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";

@@ -1,5 +1,5 @@
 import { getMusicsCollection } from '../database/collections';
-import { Music } from '../types/auth';
+import { Music } from '../types/collections';
 
 export class MusicService {
   static async getAllMusic(): Promise<Music[]> {

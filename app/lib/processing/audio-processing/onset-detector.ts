@@ -30,13 +30,20 @@ const FLUX_DENSITY_MULTIPLIER = 0.7;
 const MIN_TIME = 0;
 
 function getRMS(frame: Float32Array): number {
-  let sum = 0, i = 0, l = frame.length;
+  let sum = 0,
+    i = 0,
+    l = frame.length;
   for (; i < l; ++i) sum += frame[i] * frame[i];
   return Math.sqrt(sum / l);
 }
 
-function getSpectralFlux(current: Float32Array, previous: Float32Array): number {
-  let flux = 0, i = 0, l = Math.min(current.length, previous.length);
+function getSpectralFlux(
+  current: Float32Array,
+  previous: Float32Array
+): number {
+  let flux = 0,
+    i = 0,
+    l = Math.min(current.length, previous.length);
   for (; i < l; ++i) {
     const diff = current[i] - previous[i];
     if (diff > 0) flux += diff;
@@ -45,7 +52,10 @@ function getSpectralFlux(current: Float32Array, previous: Float32Array): number 
 }
 
 function getSpectralCentroid(frame: Float32Array): number {
-  let weightedSum = 0, magnitudeSum = 0, i = 1, l = frame.length;
+  let weightedSum = 0,
+    magnitudeSum = 0,
+    i = 1,
+    l = frame.length;
   for (; i < l; ++i) {
     const mag = Math.abs(frame[i]);
     weightedSum += i * mag;
@@ -54,7 +64,11 @@ function getSpectralCentroid(frame: Float32Array): number {
   return magnitudeSum > 0 ? weightedSum / magnitudeSum : 0;
 }
 
-function getBandRatios(frame: Float32Array): { bass: number; mid: number; treble: number } {
+function getBandRatios(frame: Float32Array): {
+  bass: number;
+  mid: number;
+  treble: number;
+} {
   const bassEnd = Math.floor(FRAME_SIZE * BASS_BAND_END_RATIO);
   const midEnd = Math.floor(FRAME_SIZE * MID_BAND_END_RATIO);
   const trebleEnd = Math.floor(FRAME_SIZE * TREBLE_BAND_END_RATIO);
@@ -66,7 +80,12 @@ function getBandRatios(frame: Float32Array): { bass: number; mid: number; treble
   return { bass: bass / total, mid: mid / total, treble: treble / total };
 }
 
-function calculateFluxThreshold(fluxHist: number[], len: number, FLUX_THRESHOLD_OFFSET: number, DEFAULT_FLUX_THRESHOLD: number): number {
+function calculateFluxThreshold(
+  fluxHist: number[],
+  len: number,
+  FLUX_THRESHOLD_OFFSET: number,
+  DEFAULT_FLUX_THRESHOLD: number
+): number {
   if (len < MIN_FLUX_HISTORY_LENGTH) return DEFAULT_FLUX_THRESHOLD;
   // Mediana rápida (histórico pequeno)
   const sorted = fluxHist.slice(0, len).sort((a, b) => a - b);
@@ -81,13 +100,13 @@ function decideNoteType(
   centroid: number,
   flux: number,
   thresholds: {
-    BASS_THRESHOLD: number,
-    MID_THRESHOLD: number,
-    TREBLE_THRESHOLD: number,
-    CENTROID_BASS_THRESHOLD: number,
-    CENTROID_TREBLE_THRESHOLD: number,
-    CENTROID_MID_LOW_THRESHOLD: number,
-    CENTROID_MID_HIGH_THRESHOLD: number
+    BASS_THRESHOLD: number;
+    MID_THRESHOLD: number;
+    TREBLE_THRESHOLD: number;
+    CENTROID_BASS_THRESHOLD: number;
+    CENTROID_TREBLE_THRESHOLD: number;
+    CENTROID_MID_LOW_THRESHOLD: number;
+    CENTROID_MID_HIGH_THRESHOLD: number;
   }
 ): NoteType {
   const {
@@ -97,17 +116,32 @@ function decideNoteType(
     CENTROID_BASS_THRESHOLD,
     CENTROID_TREBLE_THRESHOLD,
     CENTROID_MID_LOW_THRESHOLD,
-    CENTROID_MID_HIGH_THRESHOLD
+    CENTROID_MID_HIGH_THRESHOLD,
   } = thresholds;
-  const fluxFactor = Math.min(MAX_FLUX_FACTOR, 1 + flux * FLUX_FACTOR_MULTIPLIER);
-  const centroidNorm = Math.min(1, centroid / (FRAME_SIZE * CENTROID_NORMALIZATION_FACTOR));
-  if (br > BASS_THRESHOLD * fluxFactor && centroidNorm < CENTROID_BASS_THRESHOLD) return "bass";
-  if (tr > TREBLE_THRESHOLD * fluxFactor && centroidNorm > CENTROID_TREBLE_THRESHOLD) return "treble";
+  const fluxFactor = Math.min(
+    MAX_FLUX_FACTOR,
+    1 + flux * FLUX_FACTOR_MULTIPLIER
+  );
+  const centroidNorm = Math.min(
+    1,
+    centroid / (FRAME_SIZE * CENTROID_NORMALIZATION_FACTOR)
+  );
+  if (
+    br > BASS_THRESHOLD * fluxFactor &&
+    centroidNorm < CENTROID_BASS_THRESHOLD
+  )
+    return "bass";
+  if (
+    tr > TREBLE_THRESHOLD * fluxFactor &&
+    centroidNorm > CENTROID_TREBLE_THRESHOLD
+  )
+    return "treble";
   if (
     mr > MID_THRESHOLD * fluxFactor &&
     centroidNorm > CENTROID_MID_LOW_THRESHOLD &&
     centroidNorm < CENTROID_MID_HIGH_THRESHOLD
-  ) return "mid";
+  )
+    return "mid";
   if (br > mr && br > tr) return "bass";
   if (tr > mr && tr > br) return "treble";
   if (mr > br && mr > tr) return "mid";
@@ -115,10 +149,15 @@ function decideNoteType(
 }
 
 // Merge otimizado: menos objetos temporários, sem reduce
-function mergeCloseOnsets(onsets: OnsetData[], minInterval: number): OnsetData[] {
+function mergeCloseOnsets(
+  onsets: OnsetData[],
+  minInterval: number
+): OnsetData[] {
   if (onsets.length === 0) return [];
   const merged: OnsetData[] = [];
-  let groupStart = 0, groupEnd = 0, n = onsets.length;
+  let groupStart = 0,
+    groupEnd = 0,
+    n = onsets.length;
 
   function getDominantType(types: NoteType[]): NoteType {
     if (types.includes("full")) return "full";
@@ -140,7 +179,13 @@ function mergeCloseOnsets(onsets: OnsetData[], minInterval: number): OnsetData[]
       merged.push(onsets[groupStart]);
     } else {
       // Média e máximo sem reduce
-      let sumTime = 0, maxStrength = 0, sumFlux = 0, sumBass = 0, sumMid = 0, sumTreble = 0, sumEnergy = 0;
+      let sumTime = 0,
+        maxStrength = 0,
+        sumFlux = 0,
+        sumBass = 0,
+        sumMid = 0,
+        sumTreble = 0,
+        sumEnergy = 0;
       const types: NoteType[] = [];
       for (let i = groupStart; i < groupEnd; ++i) {
         const o = onsets[i];
@@ -204,7 +249,9 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
   function median(arr: number[]) {
     const sorted = arr.slice().sort((a, b) => a - b);
     const mid = Math.floor(sorted.length / 2);
-    return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+    return sorted.length % 2 === 0
+      ? (sorted[mid - 1] + sorted[mid]) / 2
+      : sorted[mid];
   }
 
   function mean(arr: number[]) {
@@ -217,21 +264,21 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
       max: Math.max(...fluxes),
       mean: mean(fluxes),
       median: median(fluxes),
-      std: Math.sqrt(mean(fluxes.map(f => (f - mean(fluxes)) ** 2))),
+      std: Math.sqrt(mean(fluxes.map((f) => (f - mean(fluxes)) ** 2))),
     },
     rms: {
       min: Math.min(...rmsVals),
       max: Math.max(...rmsVals),
       mean: mean(rmsVals),
       median: median(rmsVals),
-      std: Math.sqrt(mean(rmsVals.map(f => (f - mean(rmsVals)) ** 2))),
+      std: Math.sqrt(mean(rmsVals.map((f) => (f - mean(rmsVals)) ** 2))),
     },
     centroid: {
       min: Math.min(...centroids),
       max: Math.max(...centroids),
       mean: mean(centroids),
       median: median(centroids),
-      std: Math.sqrt(mean(centroids.map(f => (f - mean(centroids)) ** 2))),
+      std: Math.sqrt(mean(centroids.map((f) => (f - mean(centroids)) ** 2))),
     },
     bass: {
       min: Math.min(...bassVals),
@@ -255,11 +302,12 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
   };
 }
 
-const difficultyMultipliers: Record<Difficulty, { onsetSensitivity: number }> = {
-  easy: { onsetSensitivity: 1.5 },
-  medium: { onsetSensitivity: 1.0 },
-  hard: { onsetSensitivity: 0.7 },
-};
+const difficultyMultipliers: Record<Difficulty, { onsetSensitivity: number }> =
+  {
+    easy: { onsetSensitivity: 1.5 },
+    medium: { onsetSensitivity: 1.0 },
+    hard: { onsetSensitivity: 0.7 },
+  };
 
 // Algoritmo principal com auto-ajuste
 export const detectOnsets = (
@@ -276,30 +324,50 @@ export const detectOnsets = (
   const FLUX_THRESHOLD_OFFSET =
     Math.max(0.01, Math.min(0.06, stats.flux.std * 0.5)) / onsetSensitivity;
   const DEFAULT_FLUX_THRESHOLD =
-    Math.max(0.01, Math.min(0.08, stats.flux.median + stats.flux.std * 0.25)) / onsetSensitivity;
-  const MIN_ONSET_INTERVAL_SEC = Math.max(
-    0.04,
-    Math.min(0.15, 0.08 + (stats.rms.std < 0.05 ? 0.03 : 0))
-  ) * onsetSensitivity;
-  const MIN_HUMAN_ONSET_INTERVAL_SEC = Math.max(0.09, Math.min(0.18, 0.13 + (stats.rms.mean < 0.08 ? 0.03 : 0))) * onsetSensitivity;
-  const MIN_STRENGTH_FILTER = Math.max(0.001, Math.min(0.01, stats.rms.mean * 0.1)) / onsetSensitivity;
+    Math.max(0.01, Math.min(0.08, stats.flux.median + stats.flux.std * 0.25)) /
+    onsetSensitivity;
+  const MIN_ONSET_INTERVAL_SEC =
+    Math.max(0.04, Math.min(0.15, 0.08 + (stats.rms.std < 0.05 ? 0.03 : 0))) *
+    onsetSensitivity;
+  const MIN_HUMAN_ONSET_INTERVAL_SEC =
+    Math.max(0.09, Math.min(0.18, 0.13 + (stats.rms.mean < 0.08 ? 0.03 : 0))) *
+    onsetSensitivity;
+  const MIN_STRENGTH_FILTER =
+    Math.max(0.001, Math.min(0.01, stats.rms.mean * 0.1)) / onsetSensitivity;
   const DEFAULT_AVG_STRENGTH = Math.max(0.1, Math.min(0.7, stats.rms.mean));
   const DEFAULT_AVG_FLUX = Math.max(0.1, Math.min(0.7, stats.flux.mean));
 
   // Ajustar thresholds de frequência baseado na dificuldade
-  const BASS_THRESHOLD = Math.max(0.18, Math.min(0.6, stats.bass.mean * 0.9)) / onsetSensitivity;
-  const MID_THRESHOLD = Math.max(0.18, Math.min(0.6, stats.mid.mean * 0.9)) / onsetSensitivity;
-  const TREBLE_THRESHOLD = Math.max(0.12, Math.min(0.6, stats.treble.mean * 0.9)) / onsetSensitivity;
-  const CENTROID_BASS_THRESHOLD = Math.max(0.15, Math.min(0.45, stats.centroid.mean * 0.7));
-  const CENTROID_TREBLE_THRESHOLD = Math.max(0.45, Math.min(0.85, stats.centroid.mean * 1.1));
-  const CENTROID_MID_LOW_THRESHOLD = Math.max(0.12, Math.min(0.45, stats.centroid.mean * 0.6));
-  const CENTROID_MID_HIGH_THRESHOLD = Math.max(0.45, Math.min(0.95, stats.centroid.mean * 1.2));
+  const BASS_THRESHOLD =
+    Math.max(0.18, Math.min(0.6, stats.bass.mean * 0.9)) / onsetSensitivity;
+  const MID_THRESHOLD =
+    Math.max(0.18, Math.min(0.6, stats.mid.mean * 0.9)) / onsetSensitivity;
+  const TREBLE_THRESHOLD =
+    Math.max(0.12, Math.min(0.6, stats.treble.mean * 0.9)) / onsetSensitivity;
+  const CENTROID_BASS_THRESHOLD = Math.max(
+    0.15,
+    Math.min(0.45, stats.centroid.mean * 0.7)
+  );
+  const CENTROID_TREBLE_THRESHOLD = Math.max(
+    0.45,
+    Math.min(0.85, stats.centroid.mean * 1.1)
+  );
+  const CENTROID_MID_LOW_THRESHOLD = Math.max(
+    0.12,
+    Math.min(0.45, stats.centroid.mean * 0.6)
+  );
+  const CENTROID_MID_HIGH_THRESHOLD = Math.max(
+    0.45,
+    Math.min(0.95, stats.centroid.mean * 1.2)
+  );
 
   // Ajustar densidade baseado na dificuldade
   const MIN_TARGET_DENSITY = 1.1 * onsetSensitivity;
   const MAX_TARGET_DENSITY = 2.5 * onsetSensitivity;
-  const HIGH_STRENGTH_THRESHOLD = Math.max(0.4, Math.min(0.8, stats.rms.mean * 1.5)) / onsetSensitivity;
-  const LOW_STRENGTH_THRESHOLD = Math.max(0.1, Math.min(0.5, stats.rms.mean * 0.7)) / onsetSensitivity;
+  const HIGH_STRENGTH_THRESHOLD =
+    Math.max(0.4, Math.min(0.8, stats.rms.mean * 1.5)) / onsetSensitivity;
+  const LOW_STRENGTH_THRESHOLD =
+    Math.max(0.1, Math.min(0.5, stats.rms.mean * 0.7)) / onsetSensitivity;
   const HIGH_STRENGTH_MULTIPLIER = 1.08;
   const LOW_STRENGTH_MULTIPLIER = 0.97;
 
@@ -314,11 +382,16 @@ export const detectOnsets = (
     tr: number;
     centroid: number;
   }[] = new Array(FLUX_WINDOW);
-  let histLen = 0, histIdx = 0;
+  let histLen = 0,
+    histIdx = 0;
   const prevFrame = new Float32Array(FRAME_SIZE);
   let lastOnsetTime = -1;
 
-  for (let i = 0, frameIdx = 0; i + FRAME_SIZE <= audio.length; i += HOP_SIZE, ++frameIdx) {
+  for (
+    let i = 0, frameIdx = 0;
+    i + FRAME_SIZE <= audio.length;
+    i += HOP_SIZE, ++frameIdx
+  ) {
     const frame = audio.subarray(i, i + FRAME_SIZE);
     const rms = getRMS(frame);
     const flux = getSpectralFlux(frame, prevFrame);
@@ -345,19 +418,37 @@ export const detectOnsets = (
           histForThresh.push(fluxHist[k]);
           if (histForThresh.length >= histLen - 2) break;
         }
-        const threshold = calculateFluxThreshold(histForThresh, histForThresh.length, FLUX_THRESHOLD_OFFSET, DEFAULT_FLUX_THRESHOLD);
+        const threshold = calculateFluxThreshold(
+          histForThresh,
+          histForThresh.length,
+          FLUX_THRESHOLD_OFFSET,
+          DEFAULT_FLUX_THRESHOLD
+        );
 
-        if (p1.flux > threshold && p1.time - lastOnsetTime > MIN_ONSET_INTERVAL_SEC) {
-          const type = decideNoteType(p1.br, p1.mr, p1.tr, p1.centroid, p1.flux, {
-            BASS_THRESHOLD,
-            MID_THRESHOLD,
-            TREBLE_THRESHOLD,
-            CENTROID_BASS_THRESHOLD,
-            CENTROID_TREBLE_THRESHOLD,
-            CENTROID_MID_LOW_THRESHOLD,
-            CENTROID_MID_HIGH_THRESHOLD
-          });
-          const strength = Math.min(MAX_STRENGTH, p1.rms * (1 + p1.flux * STRENGTH_FLUX_MULTIPLIER));
+        if (
+          p1.flux > threshold &&
+          p1.time - lastOnsetTime > MIN_ONSET_INTERVAL_SEC
+        ) {
+          const type = decideNoteType(
+            p1.br,
+            p1.mr,
+            p1.tr,
+            p1.centroid,
+            p1.flux,
+            {
+              BASS_THRESHOLD,
+              MID_THRESHOLD,
+              TREBLE_THRESHOLD,
+              CENTROID_BASS_THRESHOLD,
+              CENTROID_TREBLE_THRESHOLD,
+              CENTROID_MID_LOW_THRESHOLD,
+              CENTROID_MID_HIGH_THRESHOLD,
+            }
+          );
+          const strength = Math.min(
+            MAX_STRENGTH,
+            p1.rms * (1 + p1.flux * STRENGTH_FLUX_MULTIPLIER)
+          );
           onsets.push({
             time: p1.time,
             frequency: {
@@ -384,9 +475,11 @@ export const detectOnsets = (
 
   const mergedOnsets = mergeCloseOnsets(onsets, MIN_HUMAN_ONSET_INTERVAL_SEC);
 
-  let avgStrength = DEFAULT_AVG_STRENGTH, avgFlux = DEFAULT_AVG_FLUX;
+  let avgStrength = DEFAULT_AVG_STRENGTH,
+    avgFlux = DEFAULT_AVG_FLUX;
   if (mergedOnsets.length > 0) {
-    let sumStrength = 0, sumFlux = 0;
+    let sumStrength = 0,
+      sumFlux = 0;
     for (let i = 0; i < mergedOnsets.length; ++i) {
       sumStrength += mergedOnsets[i].strength;
       sumFlux += mergedOnsets[i].flux || 0;
@@ -396,7 +489,10 @@ export const detectOnsets = (
   }
 
   const baseDensity = BASE_DENSITY + avgFlux * FLUX_DENSITY_MULTIPLIER;
-  let targetDensity = Math.max(MIN_TARGET_DENSITY, Math.min(MAX_TARGET_DENSITY, baseDensity));
+  let targetDensity = Math.max(
+    MIN_TARGET_DENSITY,
+    Math.min(MAX_TARGET_DENSITY, baseDensity)
+  );
   if (avgStrength > HIGH_STRENGTH_THRESHOLD)
     targetDensity *= HIGH_STRENGTH_MULTIPLIER;
   else if (avgStrength < LOW_STRENGTH_THRESHOLD)
@@ -405,7 +501,11 @@ export const detectOnsets = (
   const finalOnsets: OnsetData[] = [];
   for (let i = 0, l = mergedOnsets.length; i < l; ++i) {
     const o = mergedOnsets[i];
-    if (o.time >= MIN_TIME && o.time <= duration && o.strength > MIN_STRENGTH_FILTER) {
+    if (
+      o.time >= MIN_TIME &&
+      o.time <= duration &&
+      o.strength > MIN_STRENGTH_FILTER
+    ) {
       finalOnsets.push(o);
     }
   }

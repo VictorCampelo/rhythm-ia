@@ -1,7 +1,7 @@
 "use client";
 import CountdownScreen from "@/components/rhythm-game/components/CountdownScreen";
 import GameLoadingScreen from "@/components/rhythm-game/components/GameLoadingScreen";
-import MobileLayout from "@/components/rhythm-game/components/MobileLayout";
+import RhythmGameLayout from "@/components/rhythm-game/components/RhythmGameLayout";
 import { useGameLogic } from "@/components/rhythm-game/hooks/useGameLogic";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -65,7 +65,7 @@ function GamePageContent() {
 
   return (
     <div className="h-full bg-gradient-to-br from-slate-900 to-gray-900 text-white overflow-hidden">
-      <MobileLayout {...layoutProps} />
+      <RhythmGameLayout {...layoutProps} />
     </div>
   );
 }

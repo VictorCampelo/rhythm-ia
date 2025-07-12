@@ -1,4 +1,4 @@
-import { GenerationSettings, OnsetData } from "../shared/types";
+import { GenerationSettings, OnsetData } from "../types/game-canvas-types";
 
 const TIME_WEIGHT = 0.7;
 const STRENGTH_WEIGHT = 0.3;
@@ -39,31 +39,40 @@ function calculateAdaptiveGap(
   }
   intervals.sort((a, b) => a - b);
   const q3 = intervals[Math.floor(intervals.length * 0.75)];
-  return Math.min(settings.maxTimeGapMs, q3 * ADAPTIVE_GAP_MULTIPLIER);
+
+  // Aplicar multiplicador baseado na dificuldade
+  const difficultyMultiplier = settings.maxTimeGapMs / 500; // 500 é o valor base (medium)
+  return Math.min(settings.maxTimeGapMs, q3 * ADAPTIVE_GAP_MULTIPLIER * difficultyMultiplier);
 }
 
-function detectStreams(onsets: OnsetData[]): OnsetData[] {
+function detectStreams(onsets: OnsetData[], settings: GenerationSettings): OnsetData[] {
   const result: OnsetData[] = [];
   let i = 0;
+
+  // Ajustar constantes baseado na dificuldade
+  const streamTimeGap = STREAM_TIME_GAP_MS * (settings.maxTimeGapMs / 500);
+  const minStreamSize = Math.max(2, Math.round(MIN_STREAM_SIZE * (settings.minGroupSize / 3)));
+  const strengthThreshold = STRENGTH_THRESHOLD * (settings.maxTimeGapMs / 500);
+
   while (i < onsets.length) {
     const streamGroup = [onsets[i]];
     let j = i + 1;
     while (
       j < onsets.length &&
-      (onsets[j].time - onsets[j - 1].time) * 1000 <= STREAM_TIME_GAP_MS &&
+      (onsets[j].time - onsets[j - 1].time) * 1000 <= streamTimeGap &&
       Math.abs(onsets[j].strength - onsets[j - 1].strength) < 0.4
     ) {
       streamGroup.push(onsets[j]);
       j++;
     }
-    if (streamGroup.length >= MIN_STREAM_SIZE) {
+    if (streamGroup.length >= minStreamSize) {
       const avgStrength =
         streamGroup.reduce((sum, o) => sum + o.strength, 0) /
         streamGroup.length;
       result.push({
         ...streamGroup[0],
         noteStyle: "stream",
-        strength: Math.max(avgStrength, STRENGTH_THRESHOLD),
+        strength: Math.max(avgStrength, strengthThreshold),
         subOnsets: streamGroup,
       });
     } else {
@@ -99,13 +108,13 @@ function optimizeForGeometricShapes(
         let optimalSize: number;
 
         if (remaining.length >= 6) {
-          optimalSize = 6;
+          optimalSize = 6; // hexagon
         } else if (remaining.length >= 5) {
-          optimalSize = 5;
+          optimalSize = 5; // pentagon
         } else if (remaining.length >= 4) {
-          optimalSize = 4;
+          optimalSize = 4; // square
         } else {
-          optimalSize = 3;
+          optimalSize = 3; // triangle
         }
 
         optimized.push(remaining.slice(0, optimalSize));
@@ -148,6 +157,7 @@ function optimizeForGeometricShapes(
         }
       } else if (closest < currentGroup.length && closest >= 3) {
         optimized.push(currentGroup.slice(0, closest));
+
         const remaining = currentGroup.slice(closest);
         if (remaining.length > 0) {
           groups.splice(i + 1, 0, remaining);
@@ -228,7 +238,7 @@ export const createGroups = (
     return [sortedOnsets];
   }
 
-  const processedOnsets = detectStreams(sortedOnsets);
+  const processedOnsets = detectStreams(sortedOnsets, settings);
   const adaptiveGap = calculateAdaptiveGap(processedOnsets, settings);
 
   const initialGroups: OnsetData[][] = [];

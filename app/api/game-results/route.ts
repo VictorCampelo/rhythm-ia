@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { GameResultService } from "@/lib/services/game-result-service";
 import { UserStatsService } from "@/lib/services/user-stats-service";
-import { GameResult } from "@/lib/types/auth";
+import { GameResult } from "@/lib/types/collections";
 import { authOptions } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {

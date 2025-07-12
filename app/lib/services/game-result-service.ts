@@ -2,7 +2,7 @@ import {
   getGameResultsCollection,
   getUsersCollection,
 } from "../database/collections";
-import { GameResult, User } from "../types/auth";
+import { GameResult, User } from "../types/collections";
 import { Collection, Document } from "mongodb";
 
 export type LeaderboardFilters = {

@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
-import { GameResult } from "@/lib/types/auth";
+import { GameResult } from "@/lib/types/collections";
 import ResultsStats from "@/components/ResultsStats";
 import ShareCard from "@/components/ShareCard";
 import { Button } from "@/components/ui/button";

@@ -1,4 +1,4 @@
-import { GameResultWithUser } from "@/lib/types/auth";
+import { GameResultWithUser } from "@/lib/types/collections";
 import {
   Table,
   TableBody,

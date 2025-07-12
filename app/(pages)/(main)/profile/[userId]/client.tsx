@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { GameResult, User, UserStats } from "@/lib/types/auth";
+import { GameResult, User, UserStats } from "@/lib/types/collections";
 import {
   Table,
   TableBody,

@@ -2,7 +2,7 @@ import { SongResultsContent, SongResultsLoading } from "./client";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { MusicService } from "@/lib/services/music-service";
-import { Music } from "@/lib/types/auth";
+import { Music } from "@/lib/types/collections";
 import { Metadata } from "next";
 
 export async function generateMetadata({

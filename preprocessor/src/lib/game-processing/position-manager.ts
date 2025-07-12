@@ -1,4 +1,4 @@
-import { GenerationSettings } from "../shared/types";
+import { GenerationSettings } from "../types/game-canvas-types";
 
 /**
  * Enhanced Global Position Manager for rhythm game notes.
@@ -11,8 +11,8 @@ export class GlobalPositionManager {
   private readonly TIME_WINDOW = 3500;
   private readonly DEFAULT_POSITION = { x: 0.5, y: 0.5 };
   private readonly DISTANCE_DECAY = 1.5;
-  private readonly MIN_SPACING: number;
-  private readonly GROUP_SPACING: number;
+  private MIN_SPACING: number;
+  private GROUP_SPACING: number;
   private readonly MAX_POSITIONS_CACHE = 60;
   private readonly MARGIN_MULTIPLIER = 1.0;
   private readonly DEFAULT_MAX_TRIES = 100;
@@ -73,13 +73,16 @@ export class GlobalPositionManager {
     this.lastPosition = { ...this.DEFAULT_POSITION };
     this.spiralCenter = { x: 0.5, y: 0.5 };
 
+    // Ajustar constantes baseado na dificuldade
+    const difficultyMultiplier = settings.minSpacing / 0.1; // 0.1 é o valor base (medium)
+
     this.x_freq = 0.5 + this.rng() * 2;
     this.y_freq = 0.5 + this.rng() * 2;
     this.x_phase = this.rng() * Math.PI * 2;
     this.y_phase = this.rng() * Math.PI * 2;
-    this.x_amp = 0.3 + this.rng() * 0.15;
-    this.y_amp = 0.3 + this.rng() * 0.15;
-    this.t_step = 0.1 + this.rng() * 0.2;
+    this.x_amp = (0.3 + this.rng() * 0.15) * difficultyMultiplier;
+    this.y_amp = (0.3 + this.rng() * 0.15) * difficultyMultiplier;
+    this.t_step = (0.1 + this.rng() * 0.2) * difficultyMultiplier;
 
     const angle = this.rng() * Math.PI * 2;
     this.currentFlow.x = Math.cos(angle) * this.flowStrength;
@@ -108,41 +111,49 @@ export class GlobalPositionManager {
     const normalizedTime2 = this.normalizeTime(time2);
     const timeDiff = Math.abs(normalizedTime1 - normalizedTime2);
 
+    // Melhorar cálculo de distância baseado em beats
     const beatDiff = Math.abs(time1 - time2) / this.beatInterval;
     const totalBeats = this.totalMusicTime > 0 ? this.totalMusicTime / this.beatInterval : 100;
     const normalizedBeatDiff = beatDiff / totalBeats;
 
-    const timeWeight = 0.7;
+    // Combinar distâncias com pesos adaptativos
+    const timeWeight = 0.7; // Maior peso para tempo normalizado
     const beatWeight = 0.3;
     const combinedDistance = (timeDiff * timeWeight + normalizedBeatDiff * beatWeight);
 
+    // Aplicar escala adaptativa baseada na duração da música
     const adaptiveScale = this.totalMusicTime > 0
-      ? Math.min(1.5, Math.max(0.3, this.totalMusicTime / 240000))
+      ? Math.min(1.5, Math.max(0.3, this.totalMusicTime / 240000)) // 4 minutos como referência
       : 1.0;
 
     const scaledDistance = Math.max(combinedDistance, this.MIN_DISTANCE_MULTIPLIER * 0.1) * adaptiveScale;
 
-    return scaledDistance * this.TIME_DISTANCE_RATIO * 100;
+    return scaledDistance * this.TIME_DISTANCE_RATIO * 100; // Multiplicar por 100 para manter escala adequada
   }
 
   private calculateNormalizedMinDistance(time1: number, time2: number): number {
     const timeDiffMs = Math.abs(time1 - time2);
 
+    // Normalizar pela duração total da música (0-100%)
     const musicProgressDiff = this.totalMusicTime > 0
       ? timeDiffMs / this.totalMusicTime
       : timeDiffMs / this.TIME_NORMALIZATION_FACTOR;
 
+    // Calcular diferença em beats normalizados
     const beatDiff = timeDiffMs / this.beatInterval;
     const totalBeats = this.totalMusicTime / this.beatInterval;
     const normalizedBeatDiff = totalBeats > 0 ? beatDiff / totalBeats : beatDiff / 100;
 
+    // Componente baseado no progresso da música (0-100%)
     const progressComponent = musicProgressDiff * this.TIME_DISTANCE_WEIGHT;
     const beatComponent = Math.min(normalizedBeatDiff, 0.2) * this.BEAT_DISTANCE_WEIGHT;
 
+    // Fator combinado proporcional ao tempo total
     const combinedFactor = progressComponent + beatComponent;
 
+    // Escala de distância adaptativa baseada na duração da música
     const adaptiveScale = this.totalMusicTime > 0
-      ? Math.min(2.0, Math.max(0.5, this.totalMusicTime / 180000))
+      ? Math.min(2.0, Math.max(0.5, this.totalMusicTime / 180000)) // 3 minutos como referência
       : 1.0;
 
     const scaledDistance = this.BASE_MIN_DISTANCE * adaptiveScale * (1 + combinedFactor * 2);

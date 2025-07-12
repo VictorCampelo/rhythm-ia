@@ -8,7 +8,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { GameResult } from "@/lib/types/auth";
+import { GameResult } from "@/lib/types/collections";
 import ShareCard from "./ShareCard";
 import { Check, Copy, Twitter, MessageCircle } from "lucide-react";
 import { useState } from "react";

@@ -1,4 +1,4 @@
-import { Music } from "@/lib/types/auth";
+import { Music } from "@/lib/types/collections";
 import {
   Select,
   SelectContent,

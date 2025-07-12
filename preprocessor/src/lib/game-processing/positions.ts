@@ -1,4 +1,4 @@
-import { GenerationSettings, OnsetData } from "../shared/types";
+import { GenerationSettings, OnsetData } from "../types/game-canvas-types";
 import { GlobalPositionManager } from "./position-manager";
 
 const MAX_TRIES = 250;

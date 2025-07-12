@@ -21,7 +21,7 @@ interface MobileLayoutProps {
   artworkUrl: string | null;
 }
 
-export default function MobileLayout({
+export default function GameLayout({
   gameState,
   musicPlayer,
   state,
@@ -53,13 +53,13 @@ export default function MobileLayout({
   };
 
   return (
-    <div 
+    <div
       className="flex flex-col h-full overflow-hidden bg-gray-900 relative"
       style={backgroundStyle}
     >
       {/* Overlay para escurecer a imagem */}
-      <div 
-        className="absolute inset-0 z-0 backdrop-blur-sm" 
+      <div
+        className="absolute inset-0 z-0 backdrop-blur-sm"
         style={overlayStyle}
       ></div>
       {/* Conteúdo do jogo */}
@@ -78,7 +78,7 @@ export default function MobileLayout({
               </div>
             </div>
           </div>
-          
+
           {/* COMBO */}
           <div className="relative text-center overflow-hidden rounded-xl bg-gradient-to-br from-orange-900/30 to-orange-800/10 border-t border-orange-400/30">
             <div className="absolute -top-4 -left-4 w-16 h-16 bg-orange-500/10 rounded-full blur-xl"></div>
@@ -91,7 +91,7 @@ export default function MobileLayout({
               </div>
             </div>
           </div>
-          
+
           {/* MAX COMBO */}
           <div className="relative text-center overflow-hidden rounded-xl bg-gradient-to-br from-pink-900/30 to-pink-800/10 border-t border-pink-400/30">
             <div className="absolute -top-4 -left-4 w-16 h-16 bg-pink-500/10 rounded-full blur-xl"></div>
@@ -104,7 +104,7 @@ export default function MobileLayout({
               </div>
             </div>
           </div>
-          
+
           {/* ACCURACY */}
           <div className="relative text-center overflow-hidden rounded-xl bg-gradient-to-br from-green-900/30 to-green-800/10 border-t border-green-400/30">
             <div className="absolute -top-4 -left-4 w-16 h-16 bg-green-500/10 rounded-full blur-xl"></div>

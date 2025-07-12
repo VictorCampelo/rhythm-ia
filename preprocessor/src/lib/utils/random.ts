@@ -1,1 +1,3 @@
-export const randomInt = (max: number): number => Math.floor(Math.random() * max);
+export const randomInt = (max: number): number => {
+  return Math.floor(Math.random() * max);
+};

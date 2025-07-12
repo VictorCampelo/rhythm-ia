@@ -1,15 +1,15 @@
 import seedrandom from "seedrandom";
-import { OnsetData } from "./audio";
-import { groupColor } from "./game/colors";
-import { createGroups } from "./game/create-groups";
-import { GlobalPositionManager } from "./game/position-manager";
-import { generatePositions } from "./game/positions";
 import {
-  GenerationSettings,
   ClickablePoint,
   ClickResult,
-} from "./shared/types";
-import { createResultHasher } from "./game/result-hasher";
+  OnsetData,
+  GenerationSettings,
+  Difficulty,
+} from "../types/game-canvas-types";
+import { groupColor } from "./colors";
+import { GlobalPositionManager } from "./position-manager";
+import { createGroups } from "./create-groups";
+import { generatePositions } from "./positions";
 
 const AUDIO_SYNC_OFFSET_MS = 0;
 
@@ -25,6 +25,37 @@ export const defaultSettings: GenerationSettings = {
   flowStrength: 0.25,
   flowDamping: 0.88,
   groupAngleCosineThreshold: -0.4,
+};
+
+const difficultyMultipliers: Record<Difficulty, Partial<Record<keyof GenerationSettings, number>>> = {
+  easy: {
+    minGroupSize: 0.8,
+    maxGroupSize: 0.8,
+    maxTimeGapMs: 1.3,
+    minSpacing: 1.2,
+    groupSpacing: 1.1,
+    minDist: 1.1,
+    angleMinDegrees: 1.3,
+    flowStrength: 0.8,
+  },
+  medium: {},
+  hard: {
+    minGroupSize: 1.1,
+    maxGroupSize: 1.3,
+    maxTimeGapMs: 0.8,
+    minSpacing: 0.9,
+    groupSpacing: 0.9,
+    minDist: 0.9,
+    angleMinDegrees: 0.9,
+    flowStrength: 1.2,
+  },
+};
+
+// Multiplicadores para janelas de timing baseados na dificuldade
+const timingMultipliers: Record<Difficulty, { perfect: number; good: number; ok: number; appear: number }> = {
+  easy: { perfect: 1.3, good: 1.2, ok: 1.1, appear: 1.1 },
+  medium: { perfect: 1.0, good: 1.0, ok: 1.0, appear: 1.0 },
+  hard: { perfect: 0.8, good: 0.85, ok: 0.9, appear: 0.95 },
 };
 
 export class GameState {
@@ -47,7 +78,6 @@ export class GameState {
   private isMobile: boolean;
   private musicIntensity: number = 0.5;
   private lastGroupTime: number = 0;
-  private resultHasher: ReturnType<typeof createResultHasher>;
   public readonly PERFECT_WINDOW: number;
   public readonly GOOD_WINDOW: number;
   public readonly OK_WINDOW: number;
@@ -64,25 +94,25 @@ export class GameState {
   constructor(
     data: OnsetData[] | ClickablePoint[],
     isMobile = false,
-    challengeToken: string,
-    settings: GenerationSettings = defaultSettings
+    difficulty: Difficulty = "medium"
   ) {
     this.rng = seedrandom("rhythm-game-seed");
     this.isMobile = isMobile;
-    this.settings = settings;
-    this.resultHasher = createResultHasher();
-    this.resultHasher.update(challengeToken);
+    this.settings = this.getSettingsForDifficulty(difficulty);
+
+    // Aplicar multiplicadores de timing baseado na dificuldade
+    const timing = timingMultipliers[difficulty];
 
     if (isMobile) {
-      this.PERFECT_WINDOW = 150;
-      this.GOOD_WINDOW = 300;
-      this.OK_WINDOW = 600;
-      this.APPEAR_WINDOW = 1200;
+      this.PERFECT_WINDOW = Math.round(150 * timing.perfect);
+      this.GOOD_WINDOW = Math.round(300 * timing.good);
+      this.OK_WINDOW = Math.round(600 * timing.ok);
+      this.APPEAR_WINDOW = Math.round(1200 * timing.appear);
     } else {
-      this.PERFECT_WINDOW = 400;
-      this.GOOD_WINDOW = 700;
-      this.OK_WINDOW = 900;
-      this.APPEAR_WINDOW = 1200;
+      this.PERFECT_WINDOW = Math.round(400 * timing.perfect);
+      this.GOOD_WINDOW = Math.round(700 * timing.good);
+      this.OK_WINDOW = Math.round(900 * timing.ok);
+      this.APPEAR_WINDOW = Math.round(1200 * timing.appear);
     }
 
     if (data.length > 0 && "x" in data[0] && "y" in data[0]) {
@@ -111,6 +141,24 @@ export class GameState {
     } else {
       this.generatePoints(data as OnsetData[]);
     }
+  }
+
+  private getSettingsForDifficulty(difficulty: Difficulty): GenerationSettings {
+    const multipliers = difficultyMultipliers[difficulty] || {};
+    const settings: GenerationSettings = { ...defaultSettings };
+
+    for (const key in multipliers) {
+      if (key in settings) {
+        const settingKey = key as keyof GenerationSettings;
+        const multiplier = multipliers[settingKey] as number;
+        (settings as any)[settingKey] = (settings as any)[settingKey] * multiplier;
+      }
+    }
+
+    settings.minGroupSize = Math.round(settings.minGroupSize);
+    settings.maxGroupSize = Math.round(settings.maxGroupSize);
+
+    return settings;
   }
 
   private generatePoints(onsetData: OnsetData[]) {
@@ -205,7 +253,6 @@ export class GameState {
         this.combo = 0;
         this.totalAttempts++;
         this.hitStats.miss++;
-        this.resultHasher.update(`${point.id}-miss`);
         this.updateScore();
       }
     });
@@ -250,7 +297,6 @@ export class GameState {
       this.combo = 0;
       this.totalAttempts++;
       this.hitStats.miss++;
-      this.resultHasher.update(`${closestPoint?.id}-miss`);
       this.updateScore();
       return {
         accuracy: "miss",
@@ -367,8 +413,6 @@ export class GameState {
     this.totalAttempts++;
     this.updateScore();
 
-    this.resultHasher.update(`${closestPoint.id}-${accuracy}`);
-
     return {
       accuracy,
       points: finalPoints,
@@ -480,17 +524,15 @@ export class GameState {
     return this.groups;
   }
 
+  public getSettings(): GenerationSettings {
+    return this.settings;
+  }
+
   public updatePointPosition(id: string, x: number, y: number) {
     const point = this.points.find((p) => p.id === id);
     if (point) {
       point.x = x;
       point.y = y;
     }
-  }
-
-  public getResultHash(): string {
-    this.resultHasher.update(`score:${this.score}`);
-    this.resultHasher.update(`maxCombo:${this.getCombo()}`);
-    return this.resultHasher.getFinalHash();
   }
 }

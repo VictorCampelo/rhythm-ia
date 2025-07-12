@@ -5,7 +5,7 @@ import {
   Music,
   User,
   UserStats,
-} from '../types/auth'
+} from '../types/collections'
 
 export const getUsersCollection = async () => {
   const client = await clientPromise

@@ -1,6 +1,6 @@
 import { useSession } from 'next-auth/react'
 import { useState } from 'react'
-import { GameResult } from '../lib/types/auth'
+import { GameResult } from '../lib/types/collections'
 
 export function useGameResults() {
   const { data: session } = useSession()

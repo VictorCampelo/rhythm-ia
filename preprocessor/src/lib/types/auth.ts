@@ -39,22 +39,11 @@ export interface GameResult {
   difficulty: string;
   duration: number;
   deviceInfo?: GameResultDevice;
-  resultHash?: string;
-  challengeToken?: string;
   createdAt: Date;
 }
 
 export interface GameResultWithUser extends GameResult {
   user?: User;
-}
-
-export interface GameChallenge {
-  token: string;
-  userId: string;
-  songId: string;
-  expires: Date;
-  used: boolean;
-  createdAt: Date;
 }
 
 export interface UserStats {
@@ -70,6 +59,7 @@ export interface UserStats {
   favoriteDevice: string
   createdAt: Date
   updatedAt: Date
+  totalPlayTimeInSeconds: number
 }
 
 export interface Music {
@@ -82,6 +72,8 @@ export interface Music {
   musicUrl: string;
   imageUrl: string;
   jsonUrl: string;
+  duration?: number;
+  lastPlayed?: Date;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -94,3 +86,5 @@ export interface AuthSession {
 export interface UserProfile {
   // ... (o resto do arquivo)
 }
+
+export type GameMode = 'easy' | 'normal' | 'hard' | 'custom'
