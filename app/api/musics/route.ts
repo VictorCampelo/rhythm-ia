@@ -7,6 +7,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const includeUserStats = searchParams.get("includeUserStats") === "true";
+    const includeSeasons = searchParams.get("includeSeasons") === "true";
     const limit = searchParams.get("limit");
     const period = searchParams.get("period");
 
@@ -24,6 +25,8 @@ export async function GET(request: NextRequest) {
       }
 
       musics = await MusicService.getAllMusicWithUserStats(userId, limit, period);
+    } else if (includeSeasons) {
+      musics = await MusicService.getMusicWithSeasons();
     } else {
       musics = await MusicService.getAllMusic(limit, period);
     }

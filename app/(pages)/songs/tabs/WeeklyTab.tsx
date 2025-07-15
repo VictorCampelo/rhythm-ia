@@ -79,7 +79,7 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
     const fetchWeeklyMusic = async () => {
       setLoading(true);
       try {
-        const response = await fetch("/api/musics?limit=2&period=weekly");
+        const response = await fetch("/api/musics?limit=2&period=weekly&includeSeasons=true");
         if (response.ok) {
           const allMusic = await response.json();
           const music = allMusic.slice(0, 2);
@@ -298,6 +298,11 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                       <p className="text-xs text-slate-400 mt-1">
                         Por: {music.artist}
                       </p>
+                      {music.season && (
+                        <p className="text-xs text-purple-300 mt-1">
+                          Temporada: {music.season.name}
+                        </p>
+                      )}
                     </CardHeader>
 
                     <CardContent className="space-y-4">

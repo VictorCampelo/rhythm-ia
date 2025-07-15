@@ -22,16 +22,6 @@ export interface WeeklyMusic {
   artwork: string;
 }
 
-export interface Story {
-  id: string;
-  title: string;
-  description: string;
-  chapters: number;
-  completed: number;
-  rewards: string[];
-  isUnlocked: boolean;
-}
-
 export const SEASONS: Season[] = [
   {
     id: "season-1",
@@ -79,26 +69,5 @@ export const WEEKLY_MUSIC: WeeklyMusic[] = [
     expiresAt: "2024-12-31",
     plays: 892,
     artwork: "/musics/Ikoliks - Break It Down.png"
-  }
-];
-
-export const STORIES: Story[] = [
-  {
-    id: "story-1",
-    title: "A Ascensão do Guitar Hero",
-    description: "Prove que você tem o que é preciso para se tornar um verdadeiro mestre da guitarra.",
-    chapters: 5,
-    completed: 3,
-    rewards: ["Guitarra Dourada", "Título 'Guitar Master'"],
-    isUnlocked: true
-  },
-  {
-    id: "story-2",
-    title: "O Desafio do Ritmo",
-    description: "Supere desafios cada vez mais difíceis e descubra novos ritmos.",
-    chapters: 8,
-    completed: 0,
-    rewards: ["Bateria Elétrica", "Título 'Rhythm King'"],
-    isUnlocked: false
   }
 ];

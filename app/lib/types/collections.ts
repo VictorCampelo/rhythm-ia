@@ -10,6 +10,20 @@ export interface User {
   updatedAt: Date
 }
 
+export interface Season {
+  _id?: string | ObjectId;
+  id: string;
+  name: string;
+  theme: string;
+  startDate: Date;
+  endDate: Date;
+  isActive: boolean;
+  totalSongs: number;
+  rewards: string[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface GameResultDevice {
   isMobile: boolean;
   platform: string;
@@ -72,6 +86,8 @@ export interface Music {
   musicUrl: string;
   imageUrl: string;
   jsonUrl: string;
+  seasonId?: string;
+  season?: Season;
   duration?: number;
   lastPlayed?: Date;
   createdAt?: Date;
@@ -83,6 +99,11 @@ export interface Music {
     bestRank: string | null;
     totalPlays: number;
     lastPlayed: Date | null;
+    difficultyStats: {
+      easy: { hasPlayed: boolean; bestScore: number; bestAccuracy: number; bestRank: string | null; totalPlays: number };
+      medium: { hasPlayed: boolean; bestScore: number; bestAccuracy: number; bestRank: string | null; totalPlays: number };
+      hard: { hasPlayed: boolean; bestScore: number; bestAccuracy: number; bestRank: string | null; totalPlays: number };
+    };
   };
 }
 

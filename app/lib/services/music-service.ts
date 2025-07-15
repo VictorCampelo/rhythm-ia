@@ -1,5 +1,5 @@
-import { getMusicsCollection, getGameResultsCollection } from '../database/collections';
-import { Music } from '../types/collections';
+import { getMusicsCollection, getGameResultsCollection, getSeasonsCollection } from '../database/collections';
+import { Music, Season } from '../types/collections';
 
 export class MusicService {
   static async getAllMusic(limit?: string | null, period?: string | null): Promise<Music[]> {
@@ -72,13 +72,41 @@ export class MusicService {
 
         if (userResults.length > 0) {
           const bestResult = userResults[0];
+
+          const difficultyStats = {
+            easy: { hasPlayed: false, bestScore: 0, bestAccuracy: 0, bestRank: null as string | null, totalPlays: 0 },
+            medium: { hasPlayed: false, bestScore: 0, bestAccuracy: 0, bestRank: null as string | null, totalPlays: 0 },
+            hard: { hasPlayed: false, bestScore: 0, bestAccuracy: 0, bestRank: null as string | null, totalPlays: 0 }
+          };
+
+          userResults.forEach(result => {
+            const difficulty = result.difficulty as 'easy' | 'medium' | 'hard';
+            if (difficultyStats[difficulty]) {
+              if (!difficultyStats[difficulty].hasPlayed || result.score > difficultyStats[difficulty].bestScore) {
+                difficultyStats[difficulty] = {
+                  hasPlayed: true,
+                  bestScore: result.score,
+                  bestAccuracy: result.accuracy,
+                  bestRank: getRank(result.score, result.accuracy),
+                  totalPlays: userResults.filter(r => r.difficulty === difficulty).length
+                };
+              }
+            }
+          });
+
+
+
+          const totalPlays = userResults.length;
+          const hasPlayed = totalPlays > 0;
+
           userStats = {
-            hasPlayed: true,
+            hasPlayed,
             bestScore: bestResult.score,
             bestAccuracy: bestResult.accuracy,
             bestRank: getRank(bestResult.score, bestResult.accuracy),
-            totalPlays: userResults.length,
+            totalPlays,
             lastPlayed: userResults[userResults.length - 1].playedAt,
+            difficultyStats
           };
         } else {
           userStats = {
@@ -88,6 +116,11 @@ export class MusicService {
             bestRank: null,
             totalPlays: 0,
             lastPlayed: null,
+            difficultyStats: {
+              easy: { hasPlayed: false, bestScore: 0, bestAccuracy: 0, bestRank: null as string | null, totalPlays: 0 },
+              medium: { hasPlayed: false, bestScore: 0, bestAccuracy: 0, bestRank: null as string | null, totalPlays: 0 },
+              hard: { hasPlayed: false, bestScore: 0, bestAccuracy: 0, bestRank: null as string | null, totalPlays: 0 }
+            }
           };
         }
 
@@ -102,6 +135,32 @@ export class MusicService {
     return musicsWithStats;
   }
 
+  static async getMusicBySeason(seasonId: string): Promise<Music[]> {
+    const musicsCollection = await getMusicsCollection();
+    const musics = await musicsCollection.find({ seasonId }).sort({ title: 1 }).toArray();
+
+    return musics.map(music => ({
+      ...music,
+      _id: music._id?.toString()
+    }));
+  }
+
+  static async getMusicWithSeasons(): Promise<(Music & { season?: Season })[]> {
+    const musicsCollection = await getMusicsCollection();
+    const seasonsCollection = await getSeasonsCollection();
+
+    const musics = await musicsCollection.find({}).sort({ title: 1 }).toArray();
+    const seasons = await seasonsCollection.find({}).toArray();
+
+    const seasonMap = new Map(seasons.map(season => [season.id, season]));
+
+    return musics.map(music => ({
+      ...music,
+      _id: music._id?.toString(),
+      season: music.seasonId ? seasonMap.get(music.seasonId) : undefined
+    }));
+  }
+
   static async getMusicById(songId: string): Promise<Music | null> {
     const musicsCollection = await getMusicsCollection();
     const music = await musicsCollection.findOne({ songId });
@@ -110,5 +169,14 @@ export class MusicService {
       ...music,
       _id: music._id?.toString()
     };
+  }
+
+  static async updateMusicSeason(songId: string, seasonId: string): Promise<boolean> {
+    const musicsCollection = await getMusicsCollection();
+    const result = await musicsCollection.updateOne(
+      { songId },
+      { $set: { seasonId, updatedAt: new Date() } }
+    );
+    return result.modifiedCount > 0;
   }
 }

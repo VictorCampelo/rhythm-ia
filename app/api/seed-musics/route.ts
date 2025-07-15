@@ -3,14 +3,38 @@ import { getMusicsCollection } from "@/lib/database/collections";
 import { Music } from "@/lib/types/collections";
 
 const songs = [
-  'Funky Giraffe - Are You Ready for Me Baby',
-  'Gil Felix - Abraços e Beijo',
-  'Ikoliks - Break It Down',
-  'Itamar Haluts - Black Hole Blues',
-  'MooveKa - Time to Move',
-  'Noa Mazar - Sweatshirts',
-  'Skygaze - Kissing the Moon',
-  'WEARETHEGOOD - Bad Girls',
+  {
+    title: 'Funky Giraffe - Are You Ready for Me Baby',
+    seasonId: 'season-1'
+  },
+  {
+    title: 'Gil Felix - Abraços e Beijo',
+    seasonId: 'season-1'
+  },
+  {
+    title: 'Ikoliks - Break It Down',
+    seasonId: 'season-1'
+  },
+  {
+    title: 'Itamar Haluts - Black Hole Blues',
+    seasonId: 'season-1'
+  },
+  {
+    title: 'MooveKa - Time to Move',
+    seasonId: 'season-2'
+  },
+  {
+    title: 'Noa Mazar - Sweatshirts',
+    seasonId: 'season-2'
+  },
+  {
+    title: 'Skygaze - Kissing the Moon',
+    seasonId: 'season-2'
+  },
+  {
+    title: 'WEARETHEGOOD - Bad Girls',
+    seasonId: 'season-2'
+  },
 ];
 
 function slugify(text: string) {
@@ -33,9 +57,9 @@ export async function GET() {
     const musicData: Omit<Music, '_id'>[] = [];
 
     for (const song of songs) {
-      const [artist, title] = song.split(' - ');
-      const songId = slugify(song);
-      const encodedSong = encodeURIComponent(song);
+      const [artist, title] = song.title.split(' - ');
+      const songId = slugify(song.title);
+      const encodedSong = encodeURIComponent(song.title);
 
       const musicUrl = `${R2_PUBLIC_URL}/musics/${encodedSong}.mp3`;
       const imageUrl = `${R2_PUBLIC_URL}/musics/${encodedSong}.png`;
@@ -47,6 +71,7 @@ export async function GET() {
         artist,
         genre: 'Pop',
         difficulty: 2,
+        seasonId: song.seasonId,
         musicUrl,
         imageUrl,
         jsonUrl,

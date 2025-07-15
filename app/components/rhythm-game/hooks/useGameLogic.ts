@@ -277,7 +277,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
           early: (gameStats as any).early || 0,
         },
         duration: Math.round(duration),
-        difficulty: isMobile ? 'mobile' : 'desktop',
+        difficulty: difficulty,
         playedAt: new Date(),
         deviceInfo: {
           ...deviceInfo,

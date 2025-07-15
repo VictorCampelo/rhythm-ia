@@ -164,24 +164,30 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
   const { data: session } = useSession();
-  const [musics, setMusics] = useState<MusicType[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
+  const [selectedSeason, setSelectedSeason] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
   const [selectedGameDifficulty, setSelectedGameDifficulty] =
     useState<Difficulty>("medium");
-  const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
   const [detailedSong, setDetailedSong] = useState<MusicType | null>(null);
+  const [musics, setMusics] = useState<MusicType[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     const fetchMusic = async () => {
       setLoading(true);
-      const res = await fetch("/api/musics?includeUserStats=true");
-      const data = await res.json();
-      setMusics(data);
-      setLoading(false);
+      try {
+        const res = await fetch("/api/musics?includeUserStats=true&includeSeasons=true");
+        const data = await res.json();
+        setMusics(data);
+      } catch (error) {
+        console.error("Failed to fetch music:", error);
+      } finally {
+        setLoading(false);
+      }
     };
     fetchMusic();
   }, []);
@@ -196,6 +202,12 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
     return ["all", ...allGenres];
   }, [musics]);
 
+  const seasons = useMemo(() => {
+    if (musics.length === 0) return [];
+    const allSeasons = [...new Set(musics.map((song) => song.season?.name).filter(Boolean))];
+    return ["all", ...allSeasons];
+  }, [musics]);
+
   const filteredSongs = useMemo(() => {
     return musics.filter((song) => {
       const matchesSearch =
@@ -203,17 +215,20 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
         song.artist.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesGenre =
         selectedGenre === "all" || song.genre === selectedGenre;
+      const matchesSeason =
+        selectedSeason === "all" || song.season?.name === selectedSeason;
       const difficultyText = getDifficultyText(song.difficulty).toLowerCase();
       const matchesDifficulty =
         selectedDifficulty === "all" || difficultyText === selectedDifficulty;
-      return matchesSearch && matchesGenre && matchesDifficulty;
+      return matchesSearch && matchesGenre && matchesSeason && matchesDifficulty;
     });
-  }, [musics, searchTerm, selectedGenre, selectedDifficulty]);
+  }, [musics, searchTerm, selectedGenre, selectedSeason, selectedDifficulty]);
 
   const clearFilters = useCallback(() => {
     setSearchTerm("");
     setSelectedGenre("all");
     setSelectedDifficulty("all");
+    setSelectedSeason("all");
   }, []);
 
   const handleSongClick = useCallback((song: MusicType) => {
@@ -221,7 +236,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
   }, []);
 
   const hasActiveFilters =
-    searchTerm || selectedGenre !== "all" || selectedDifficulty !== "all";
+    searchTerm || selectedGenre !== "all" || selectedDifficulty !== "all" || selectedSeason !== "all";
 
   return (
     <div className="relative h-full flex flex-col">
@@ -304,6 +319,21 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                             className="bg-slate-800"
                           >
                             {genre === "all" ? "Todos os Gêneros" : genre}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={selectedSeason}
+                        onChange={(e) => setSelectedSeason(e.target.value)}
+                        className="w-full px-2.5 sm:px-3 py-2 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white focus:outline-none focus:border-indigo-400/60 transition-all duration-200 text-sm"
+                      >
+                        {seasons.map((season) => (
+                          <option
+                            key={season}
+                            value={season}
+                            className="bg-slate-800"
+                          >
+                            {season === "all" ? "Todas as Temporadas" : season}
                           </option>
                         ))}
                       </select>
@@ -462,9 +492,14 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                         <p className="text-xs text-slate-400 truncate">
                           {song.artist}
                         </p>
+                        {song.season && (
+                          <div className="text-xs text-purple-300 font-medium">
+                            {song.season.name}
+                          </div>
+                        )}
                         {isLoggedIn && song.userStats?.hasPlayed && (
                           <div className="text-xs text-indigo-300 font-medium">
-                            {song.userStats.bestScore.toLocaleString()} pts
+                            Melhor: {song.userStats.bestScore.toLocaleString()} pts
                           </div>
                         )}
                         {isLoggedIn && !song.userStats?.hasPlayed && (
@@ -528,17 +563,17 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
               if (!isOpen) setDetailedSong(null);
             }}
           >
-            <DialogContent className="bg-transparent border-0 p-1 sm:p-3 text-white max-w-[95vw] sm:max-w-md md:max-w-lg lg:max-w-xl xl:max-w-2xl max-h-[90vh] overflow-hidden mx-auto">
+            <DialogContent className="bg-transparent border-0 p-0 text-white max-w-[95vw] sm:max-w-sm md:max-w-md max-h-[85vh] mx-auto">
               <motion.div
                 key="dialog-content"
                 variants={dialogVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
-                className="bg-slate-900/90 backdrop-blur-md border border-indigo-400/30 rounded-xl overflow-hidden shadow-2xl will-change-transform max-h-full flex flex-col"
+                className="bg-slate-900/90 backdrop-blur-md border border-indigo-400/30 rounded-xl shadow-2xl will-change-transform max-h-full flex flex-col"
               >
                 <div className="relative flex-shrink-0">
-                  <div className="relative w-full aspect-square">
+                  <div className="relative w-full aspect-[4/3]">
                     {imageErrors.has(detailedSong.songId) ? (
                       <div className="w-full h-full bg-slate-700 flex items-center justify-center">
                         <Music className="w-12 h-12 text-slate-400" />
@@ -579,27 +614,28 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                   </div>
                 </div>
 
-                <div className="p-2 sm:p-3 space-y-2 sm:space-y-3 overflow-y-auto flex-1 min-h-0">
-                  <DialogHeader className="text-left space-y-1">
-                    <DialogTitle className="text-sm sm:text-lg font-bold bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent line-clamp-2">
+                <div className="flex-1 min-h-0 overflow-y-auto">
+                  <div className="p-2 sm:p-3 space-y-2 sm:space-y-3">
+                  <DialogHeader className="text-left space-y-0.5">
+                    <DialogTitle className="text-sm font-bold bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent line-clamp-2">
                       {detailedSong.title}
                     </DialogTitle>
-                    <DialogDescription className="text-slate-300 text-xs sm:text-sm flex items-center gap-2 line-clamp-1">
+                    <DialogDescription className="text-slate-300 text-xs flex items-center gap-1 line-clamp-1">
                       <User className="w-3 h-3 flex-shrink-0" /> {detailedSong.artist}
                     </DialogDescription>
                   </DialogHeader>
 
-                  <div className="px-2 py-1 bg-indigo-500/20 text-indigo-300 rounded-lg text-xs border border-indigo-400/30 inline-flex items-center gap-1">
+                  <div className="px-1.5 py-0.5 bg-indigo-500/20 text-indigo-300 rounded text-xs border border-indigo-400/30 inline-flex items-center gap-1">
                     <Music className="w-3 h-3" />
                     {detailedSong.genre}
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <Label className="text-xs font-bold text-white flex items-center gap-1">
                       <Target className="w-3 h-3 text-indigo-400" />
                       Dificuldade
                     </Label>
-                    <div className="grid grid-cols-3 gap-1 sm:gap-2">
+                    <div className="grid grid-cols-3 gap-1">
                       <Button
                         variant={
                           selectedGameDifficulty === "easy"
@@ -608,7 +644,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                         }
                         size="sm"
                         onClick={() => setSelectedGameDifficulty("easy")}
-                        className={`h-8 sm:h-10 text-xs font-medium transition-all duration-200 ${
+                        className={`h-7 sm:h-8 text-xs font-medium transition-all duration-200 ${
                           selectedGameDifficulty === "easy"
                             ? "bg-gradient-to-br from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white border-0"
                             : "bg-slate-800/50 border-slate-600/50 text-emerald-300 hover:bg-emerald-600/20"
@@ -624,7 +660,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                         }
                         size="sm"
                         onClick={() => setSelectedGameDifficulty("medium")}
-                        className={`h-8 sm:h-10 text-xs font-medium transition-all duration-200 ${
+                        className={`h-7 sm:h-8 text-xs font-medium transition-all duration-200 ${
                           selectedGameDifficulty === "medium"
                             ? "bg-gradient-to-br from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white border-0"
                             : "bg-slate-800/50 border-slate-600/50 text-blue-300 hover:bg-blue-600/20"
@@ -640,7 +676,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                         }
                         size="sm"
                         onClick={() => setSelectedGameDifficulty("hard")}
-                        className={`h-8 sm:h-10 text-xs font-medium transition-all duration-200 ${
+                        className={`h-7 sm:h-8 text-xs font-medium transition-all duration-200 ${
                           selectedGameDifficulty === "hard"
                             ? "bg-gradient-to-br from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white border-0"
                             : "bg-slate-800/50 border-slate-600/50 text-red-300 hover:bg-red-600/20"
@@ -652,43 +688,57 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                   </div>
 
                   {isLoggedIn && (
-                    <div className="bg-slate-800/50 rounded-lg p-2 sm:p-3 space-y-2">
+                    <div className="bg-slate-800/50 rounded-lg p-2 space-y-2">
                       <h3 className="text-xs font-bold text-white flex items-center gap-1">
                         <Trophy className="w-3 h-3 text-yellow-400" />
                         {detailedSong.userStats?.hasPlayed ? "Seus Resultados" : "Faça Login para Jogar"}
                       </h3>
-                      {detailedSong.userStats?.hasPlayed ? (
-                        <div className="grid grid-cols-3 gap-1 sm:gap-2">
-                          <div className="text-center p-1.5 sm:p-2 bg-slate-700/40 rounded-lg">
-                            <div className="text-xs sm:text-sm font-bold text-indigo-300">
-                              {(detailedSong.userStats.bestScore / 1000).toFixed(0)}k
-                            </div>
-                            <div className="text-xs text-slate-400">Score</div>
+                      <div className="space-y-2">
+                        <div className="text-center p-2 bg-slate-700/40 rounded">
+                          <div className="text-sm font-bold text-indigo-300">
+                            {(() => {
+                              const stats = detailedSong.userStats?.difficultyStats?.[selectedGameDifficulty];
+                              if (stats?.hasPlayed) {
+                                return `${stats.bestScore.toLocaleString()} pts`;
+                              }
+                              return "Nunca jogou";
+                            })()}
                           </div>
-                          <div className="text-center p-1.5 sm:p-2 bg-slate-700/40 rounded-lg">
-                            <div className="text-xs sm:text-sm font-bold text-green-300">
-                              {detailedSong.userStats.bestAccuracy.toFixed(1)}%
-                            </div>
-                            <div className="text-xs text-slate-400">Precisão</div>
-                          </div>
-                          <div className="text-center p-1.5 sm:p-2 bg-slate-700/40 rounded-lg">
-                            <div className="text-xs sm:text-sm font-bold text-yellow-300">
-                              {detailedSong.userStats.bestRank}
-                            </div>
-                            <div className="text-xs text-slate-400">Rank</div>
+                          <div className="text-xs text-slate-400">
+                            {selectedGameDifficulty === 'easy' ? 'Fácil' : selectedGameDifficulty === 'medium' ? 'Médio' : 'Difícil'}
                           </div>
                         </div>
-                      ) : (
-                        <div className="text-center p-2 text-xs text-slate-400">
-                          Jogue esta música para ver seus resultados
-                        </div>
-                      )}
+
+                        {(() => {
+                          const stats = detailedSong.userStats?.difficultyStats?.[selectedGameDifficulty];
+                          if (stats?.hasPlayed) {
+                            return (
+                              <div className="grid grid-cols-2 gap-1">
+                                <div className="text-center p-1 bg-slate-700/30 rounded">
+                                  <div className="text-xs font-bold text-green-300">
+                                    {stats.bestAccuracy.toFixed(1)}%
+                                  </div>
+                                  <div className="text-xs text-slate-400">Precisão</div>
+                                </div>
+                                <div className="text-center p-1 bg-slate-700/30 rounded">
+                                  <div className="text-xs font-bold text-yellow-300">
+                                    {stats.bestRank}
+                                  </div>
+                                  <div className="text-xs text-slate-400">Rank</div>
+                                </div>
+                              </div>
+                            );
+                          }
+                          return null;
+                        })()}
+                      </div>
+
                     </div>
                   )}
 
                   {isLoggedIn && detailedSong.userStats?.hasPlayed && (
                     <div className="text-xs text-slate-400 mt-2">
-                      Jogadas: {detailedSong.userStats.totalPlays}
+                      Total de jogadas: {detailedSong.userStats.totalPlays}
                     </div>
                   )}
 
@@ -701,7 +751,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                     }}
                     disabled={!isLoggedIn && !DEBUG_MODE}
                     size="lg"
-                    className="w-full h-9 sm:h-10 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-400 hover:via-purple-400 hover:to-pink-400 transition-all duration-300 text-sm font-bold rounded-lg"
+                    className="w-full h-8 sm:h-9 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-400 hover:via-purple-400 hover:to-pink-400 transition-all duration-300 text-sm font-bold rounded-lg"
                   >
                     <Play className="mr-2 h-4 w-4 fill-white" />
                     JOGAR
@@ -712,6 +762,9 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                       Faça login para jogar esta música
                     </p>
                   )}
+
+                  <div className="h-2"></div>
+                  </div>
                 </div>
               </motion.div>
             </DialogContent>

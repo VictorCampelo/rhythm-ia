@@ -1,14 +1,13 @@
 "use client";
 import { LibraryTab } from "@/(pages)/songs/tabs/LibraryTab";
 import { SeasonsTab } from "@/(pages)/songs/tabs/SeasonsTab";
-import { StoriesTab } from "@/(pages)/songs/tabs/StoriesTab";
 import { UploadsTab } from "@/(pages)/songs/tabs/UploadsTab";
 import { WeeklyTab } from "@/(pages)/songs/tabs/WeeklyTab";
 import { AnimatedBackground } from "@/components/layout/AnimatedBackground";
 import { Button } from "@/components/ui/button";
 import { DEBUG_MODE } from "@/constants/debug";
 import { Music as MusicType } from "@/lib/types/collections";
-import { Calendar, Crown, Music, Trophy, UploadCloud } from "lucide-react";
+import { Calendar, Crown, Music, UploadCloud } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RefObject, Suspense, useEffect, useRef, useState } from "react";
@@ -18,7 +17,7 @@ function SongsPageContent() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<
-    "seasons" | "weekly" | "stories" | "library" | "uploads"
+    "seasons" | "weekly" | "library" | "uploads"
   >("library");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -102,13 +101,6 @@ function SongsPageContent() {
       shadowColor: "shadow-orange-500/25",
     },
     {
-      id: "stories",
-      label: "Histórias",
-      icon: Trophy,
-      gradient: "from-blue-600 to-cyan-600",
-      shadowColor: "shadow-blue-500/25",
-    },
-    {
       id: "uploads",
       label: "Uploads",
       icon: UploadCloud,
@@ -181,11 +173,12 @@ function SongsPageContent() {
                   isLoggedIn={isLoggedIn}
                 />
               )}
-              {activeTab === "seasons" && <SeasonsTab />}
+              {activeTab === "seasons" && (
+                <SeasonsTab onStartPreloaded={handleStartPreloaded} />
+              )}
               {activeTab === "weekly" && (
                 <WeeklyTab onStartPreloaded={handleStartPreloaded} />
               )}
-              {activeTab === "stories" && <StoriesTab />}
               {activeTab === "uploads" && (
                 <UploadsTab
                   fileInput={fileInput as RefObject<HTMLInputElement>}

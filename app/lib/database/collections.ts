@@ -3,6 +3,7 @@ import {
   AuthSession,
   GameResult,
   Music,
+  Season,
   User,
   UserStats,
 } from '../types/collections'
@@ -25,4 +26,9 @@ export const getUserStatsCollection = async () => {
 export const getMusicsCollection = async () => {
   const client = await clientPromise
   return client.db().collection<Music>('musics')
+}
+
+export const getSeasonsCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection<Season>('seasons')
 }
