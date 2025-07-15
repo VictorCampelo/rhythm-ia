@@ -733,6 +733,25 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                         })()}
                       </div>
 
+                      {detailedSong.userStats?.hasPlayed && (
+                        <div className="mt-2 pt-2 border-t border-slate-600/30">
+                          <div className="text-xs text-slate-400 mb-1">Todas as dificuldades:</div>
+                          <div className="flex gap-1">
+                            {Object.entries(detailedSong.userStats.difficultyStats).map(([difficulty, stats]) => (
+                              <div key={difficulty} className={`text-xs px-1.5 py-0.5 rounded ${
+                                stats.hasPlayed
+                                  ? 'bg-slate-700/50 text-slate-200'
+                                  : 'bg-slate-800/30 text-slate-500'
+                              }`}>
+                                {difficulty === 'easy' ? 'Fácil' : difficulty === 'medium' ? 'Médio' : 'Difícil'}: {
+                                  stats.hasPlayed ? stats.bestScore.toLocaleString() : '0'
+                                }
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
                     </div>
                   )}
 

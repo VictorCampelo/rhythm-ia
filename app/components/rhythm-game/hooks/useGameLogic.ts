@@ -51,6 +51,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const uploadedUrl = params.get("uploadedUrl");
   const fileName = params.get("fileName");
   const difficulty = (params.get("difficulty") as Difficulty) || "medium";
+  const seasonId = params.get("seasonId");
 
   const [state, setState] = useState<GameStatus>("loading");
   const [performanceMode, setPerformanceMode] = useState(false);
@@ -278,6 +279,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         },
         duration: Math.round(duration),
         difficulty: difficulty,
+        seasonId: seasonId || undefined,
         playedAt: new Date(),
         deviceInfo: {
           ...deviceInfo,

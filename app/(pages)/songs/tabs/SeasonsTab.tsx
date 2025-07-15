@@ -253,7 +253,7 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
             variants={containerVariants}
             initial="hidden"
             animate="show"
-            className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pb-10 pt-10"
+            className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 pb-10 pt-10"
           >
             {filteredSeasons.map((season) => {
               const seasonMusic = getSeasonMusic(season.id);
@@ -267,93 +267,104 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                 >
                   <motion.div variants={hoverVariants}>
                     <Card
-                      className={`transition-all duration-300 hover:shadow-lg cursor-pointer group ${
+                      className={`h-full transition-all duration-300 hover:shadow-2xl cursor-pointer group backdrop-blur-sm ${
                         season.isActive
-                          ? "border-purple-500/50 bg-slate-800/50 hover:border-purple-400/70"
-                          : "border-slate-700 bg-slate-800/30 hover:border-slate-600/50"
+                          ? "border-purple-500/50 bg-gradient-to-br from-purple-900/20 via-slate-800/60 to-pink-900/20 hover:border-purple-400/70 hover:from-purple-900/30 hover:to-pink-900/30"
+                          : "border-slate-700 bg-gradient-to-br from-slate-800/40 via-slate-800/60 to-slate-700/40 hover:border-slate-600/50"
                       }`}
                       onClick={() => router.push(`/seasons/${season.id}`)}
                     >
-                      <CardHeader className="pb-3">
-                        <div className="flex items-center justify-between">
-                          <CardTitle className="flex items-center gap-3 text-base">
-                            <Crown
-                              className={`h-5 w-5 transition-transform duration-300 ${
-                                season.isActive ? "text-yellow-400" : "text-slate-500"
-                              }`}
-                            />
-                            {season.name}
+                      <CardHeader className="pb-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <CardTitle className="flex items-center gap-3 text-lg font-bold">
+                            <div className={`p-2 rounded-full transition-all duration-300 ${
+                              season.isActive
+                                ? "bg-gradient-to-br from-yellow-400 to-orange-500 text-yellow-900 shadow-lg"
+                                : "bg-slate-700 text-slate-400"
+                            }`}>
+                              <Crown className="h-5 w-5" />
+                            </div>
+                            <span className="bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">
+                              {season.name}
+                            </span>
                           </CardTitle>
                           <Badge
                             variant={season.isActive ? "default" : "secondary"}
-                            className={`text-xs ${
+                            className={`text-xs font-bold px-3 py-1 ${
                               season.isActive
-                                ? "bg-green-500/20 text-green-400 border-green-500/30"
-                                : "bg-slate-700 text-slate-300"
+                                ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0 shadow-lg"
+                                : "bg-slate-700 text-slate-300 border-slate-600"
                             }`}
                           >
-                            {season.isActive ? "ATIVA" : "CONCLUÍDA"}
+                            {season.isActive ? "🔥 ATIVA" : "✅ CONCLUÍDA"}
                           </Badge>
                         </div>
-                        <p className="text-xs text-slate-400 mt-1">
-                          Tema: {season.theme}
+                        <p className="text-sm text-slate-300 font-medium">
+                          {season.theme}
                         </p>
                       </CardHeader>
 
-                      <CardContent className="space-y-4">
-                        <div>
-                          <div className="mb-2 flex justify-between text-xs text-slate-300">
-                            <span>Progresso</span>
-                            <span className="font-medium">
-                              {seasonMusic.length}/{season.totalSongs} músicas
+                      <CardContent className="space-y-5">
+                        <div className="bg-slate-800/40 rounded-lg p-3">
+                          <div className="mb-3 flex justify-between items-center">
+                            <span className="text-sm font-bold text-white">Progresso da Temporada</span>
+                            <span className="text-sm font-bold text-indigo-300">
+                              {seasonMusic.length}/{season.totalSongs}
                             </span>
                           </div>
                           <Progress
                             value={(seasonMusic.length / season.totalSongs) * 100}
-                            className="h-2 bg-slate-700"
+                            className="h-3 bg-slate-700"
                           />
+                          <div className="mt-2 text-xs text-slate-400">
+                            {seasonMusic.length === season.totalSongs ? "Temporada completa! 🎉" : `${season.totalSongs - seasonMusic.length} músicas restantes`}
+                          </div>
                         </div>
 
                         {seasonMusic.length > 0 && (
-                          <div className="space-y-2">
-                            <p className="text-xs font-medium text-purple-300">
-                              Músicas da Temporada:
+                          <div className="bg-slate-800/40 rounded-lg p-3">
+                            <p className="text-sm font-bold text-purple-300 mb-3 flex items-center gap-2">
+                              <Music className="w-4 h-4" />
+                              Músicas da Temporada
                             </p>
-                            <div className="grid grid-cols-2 gap-2">
-                              {seasonMusic.slice(0, 4).map((music) => (
+                            <div className="grid grid-cols-1 gap-2">
+                              {seasonMusic.slice(0, 3).map((music) => (
                                 <div
                                   key={music.songId}
-                                  className="flex items-center gap-2 p-2 bg-slate-700/30 rounded-lg text-xs"
+                                  className="flex items-center gap-3 p-2 bg-slate-700/50 rounded-lg text-sm hover:bg-slate-700/70 transition-colors cursor-pointer group"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleStartPreloaded(music, "medium");
                                   }}
                                 >
-                                  <Music className="w-3 h-3 text-purple-400" />
-                                  <span className="truncate text-slate-300">
+                                  <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                                    <Music className="w-4 h-4 text-white" />
+                                  </div>
+                                  <span className="truncate text-slate-200 font-medium group-hover:text-purple-300 transition-colors">
                                     {music.title}
                                   </span>
                                 </div>
                               ))}
-                              {seasonMusic.length > 4 && (
-                                <div className="text-xs text-slate-400 text-center p-2">
-                                  +{seasonMusic.length - 4} mais
+                              {seasonMusic.length > 3 && (
+                                <div className="text-xs text-slate-400 text-center p-2 bg-slate-700/30 rounded">
+                                  +{seasonMusic.length - 3} músicas mais
                                 </div>
                               )}
                             </div>
                           </div>
                         )}
 
-                        <div className="space-y-2">
-                          <p className="text-xs font-medium text-purple-300">
-                            Recompensas:
+                        <div className="bg-slate-800/40 rounded-lg p-3">
+                          <p className="text-sm font-bold text-purple-300 mb-3 flex items-center gap-2">
+                            <Gift className="w-4 h-4" />
+                            Recompensas da Temporada
                           </p>
-                          <div className="flex flex-wrap gap-1">
+                          <div className="flex flex-wrap gap-2">
                             {season.rewards.map((reward, index) => (
                               <Badge
                                 key={index}
                                 variant="outline"
-                                className="text-xs border-purple-500/30 bg-purple-950/30 text-purple-300"
+                                className="text-xs border-purple-500/50 bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-300 font-medium px-3 py-1"
                               >
                                 <Gift className="mr-1 h-3 w-3" />
                                 {reward}
@@ -363,7 +374,11 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                         </div>
 
                         <Button
-                          className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white transition-all duration-300 disabled:bg-slate-700 text-sm"
+                          className={`w-full h-12 font-bold text-white transition-all duration-300 text-sm shadow-lg ${
+                            season.isActive
+                              ? "bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600 hover:from-purple-500 hover:via-pink-500 hover:to-purple-500 hover:shadow-purple-500/25"
+                              : "bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600"
+                          }`}
                           disabled={!season.isActive}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -371,7 +386,7 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                           }}
                         >
                           <Play className="mr-2 h-4 w-4" />
-                          {season.isActive ? "Jogar Temporada" : "Ver Resultados"}
+                          {season.isActive ? "🎮 Jogar Temporada" : "📊 Ver Resultados"}
                         </Button>
                       </CardContent>
                     </Card>

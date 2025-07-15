@@ -52,6 +52,7 @@ export interface GameResult {
   playedAt: Date;
   difficulty: string;
   duration: number;
+  seasonId?: string;
   deviceInfo?: GameResultDevice;
   createdAt: Date;
 }
