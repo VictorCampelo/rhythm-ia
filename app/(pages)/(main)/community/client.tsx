@@ -135,13 +135,13 @@ const CommunityResultCard = ({ result }: { result: GameResult }) => {
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30 flex items-center justify-center border-2 border-purple-400/50">
                 <span className="text-sm font-bold text-purple-200">
-                  {result.userId.split("@")[0].charAt(0).toUpperCase()}
+                  {result.userId ? result.userId.split("@")[0].charAt(0).toUpperCase() : "U"}
                 </span>
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <p className="font-bold text-purple-300">
-                    {result.userId.split("@")[0]}
+                    {result.userId ? result.userId.split("@")[0] : "Usuário Desconhecido"}
                   </p>
                   {platformIcon}
                 </div>
@@ -257,7 +257,7 @@ const LeaderboardItem = ({
       <div className="flex-1">
         <div className="flex items-center gap-2">
           <p className="font-bold text-sm text-purple-300 group-hover:text-purple-200">
-            {result.userId.split("@")[0]}
+            {result.userId ? result.userId.split("@")[0] : "Usuário Desconhecido"}
           </p>
           <Badge className="bg-slate-700/50 text-gray-300 text-xs px-2 py-0.5">
             {result.songName}
@@ -450,8 +450,8 @@ export function CommunityResultsContent() {
                 </Badge>
               </div>
               <div className="space-y-6">
-                {results.map((result) => (
-                  <CommunityResultCard key={result.id} result={result} />
+                {results.map((result, index) => (
+                  <CommunityResultCard key={result.id || `${result.userId}-${result.playedAt}-${index}`} result={result} />
                 ))}
               </div>
               <div className="flex justify-between items-center mt-8 pt-6 border-t border-slate-700/50">
@@ -496,7 +496,7 @@ export function CommunityResultsContent() {
                 {leaderboard && leaderboard.length > 0 ? (
                   leaderboard.slice(0, 10).map((result, i) => (
                     <LeaderboardItem
-                      key={result.id}
+                      key={result.id || `${result.userId}-${result.playedAt}-${i}`}
                       result={result}
                       rank={i + 1}
                     />
