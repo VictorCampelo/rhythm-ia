@@ -107,12 +107,12 @@ const backdropVariants = {
   hidden: {
     opacity: 0,
     scale: 1.05,
-    filter: "blur(20px)",
+    filter: "blur(10px)",
   },
   visible: {
     opacity: 1,
     scale: 1,
-    filter: "blur(60px)",
+    filter: "blur(20px)",
     transition: {
       duration: 0.6,
       ease: [0.25, 0.46, 0.45, 0.94],
@@ -121,7 +121,7 @@ const backdropVariants = {
   exit: {
     opacity: 0,
     scale: 1.05,
-    filter: "blur(20px)",
+    filter: "blur(10px)",
     transition: {
       duration: 0.4,
       ease: [0.25, 0.46, 0.45, 0.94],
@@ -134,7 +134,7 @@ const dialogVariants = {
     opacity: 0,
     scale: 0.85,
     y: 30,
-    filter: "blur(4px)",
+    filter: "blur(2px)",
   },
   visible: {
     opacity: 1,
@@ -152,7 +152,7 @@ const dialogVariants = {
     opacity: 0,
     scale: 0.9,
     y: 20,
-    filter: "blur(4px)",
+    filter: "blur(2px)",
     transition: {
       duration: 0.2,
       ease: "easeInOut",
@@ -387,7 +387,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
             variants={containerVariants}
             initial="hidden"
             animate="show"
-            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-4"
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-10 pt-10"
           >
             {loading
               ? [...Array(12)].map((_, i) => (
@@ -415,7 +415,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                       className="cursor-pointer group relative"
                     >
                       <div className="relative w-full aspect-square">
-                        <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-800 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300">
+                        <div className="absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300">
                           {imageErrors.has(song.songId) ? (
                             <div className="w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center">
                               <Music className="w-8 h-8 sm:w-12 sm:h-12 text-slate-400" />
@@ -528,14 +528,14 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
               if (!isOpen) setDetailedSong(null);
             }}
           >
-            <DialogContent className="bg-transparent border-0 p-1 sm:p-3 text-white max-w-[95vw] sm:max-w-sm max-h-[90vh] overflow-hidden mx-auto">
+            <DialogContent className="bg-transparent border-0 p-1 sm:p-3 text-white max-w-[95vw] sm:max-w-md md:max-w-lg lg:max-w-xl xl:max-w-2xl max-h-[90vh] overflow-hidden mx-auto">
               <motion.div
                 key="dialog-content"
                 variants={dialogVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
-                className="bg-slate-900/95 backdrop-blur-xl border border-indigo-400/30 rounded-xl overflow-hidden shadow-2xl will-change-transform max-h-full flex flex-col"
+                className="bg-slate-900/90 backdrop-blur-md border border-indigo-400/30 rounded-xl overflow-hidden shadow-2xl will-change-transform max-h-full flex flex-col"
               >
                 <div className="relative flex-shrink-0">
                   <div className="relative w-full aspect-square">
@@ -552,7 +552,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                         onError={() => handleImageError(detailedSong.songId)}
                       />
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent" />
                   </div>
 
                   {isLoggedIn && detailedSong.userStats?.hasPlayed && (
