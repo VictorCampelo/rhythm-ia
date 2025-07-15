@@ -233,10 +233,10 @@ export class GameResultService {
             duration: 1,
             deviceInfo: 1,
             createdAt: 1,
-            userId: { $ifNull: ["$user.id", "$userId"] },
+            userId: "$user.id",
             user: {
-              id: { $ifNull: ["$user.id", "$userId"] },
-              name: { $ifNull: ["$user.name", "Guest"] },
+              id: "$user.id",
+              name: "$user.name",
               image: "$user.image",
             },
           },
@@ -280,6 +280,49 @@ export class GameResultService {
       .toArray();
 
     return stats;
+  }
+
+  static async getUserSongStats(userId: string, songId: string) {
+    const gameResultsCollection = await getGameResultsCollection();
+
+    const userResults = await gameResultsCollection
+      .find({ userId, songId })
+      .sort({ score: -1 })
+      .toArray();
+
+    if (userResults.length === 0) {
+      return {
+        hasPlayed: false,
+        bestScore: 0,
+        bestAccuracy: 0,
+        bestRank: null,
+        totalPlays: 0,
+        lastPlayed: null,
+      };
+    }
+
+    const bestResult = userResults[0];
+    const totalPlays = userResults.length;
+    const lastPlayed = userResults[userResults.length - 1].playedAt;
+
+    const getRank = (score: number, accuracy: number): string => {
+      if (accuracy === 100 && score > 100000) return "S+";
+      if (accuracy > 98 && score > 90000) return "S";
+      if (accuracy > 95 && score > 75000) return "A";
+      if (accuracy > 90 && score > 50000) return "B";
+      if (accuracy > 80 && score > 25000) return "C";
+      if (accuracy > 70) return "D";
+      return "E";
+    };
+
+    return {
+      hasPlayed: true,
+      bestScore: bestResult.score,
+      bestAccuracy: bestResult.accuracy,
+      bestRank: getRank(bestResult.score, bestResult.accuracy),
+      totalPlays,
+      lastPlayed,
+    };
   }
 
   static getDateRange(period: LeaderboardFilters["period"]) {

@@ -29,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DEBUG_MODE } from "@/constants/debug";
 import { Label } from "@/components/ui/label";
 import { Difficulty } from "@/lib/types/game-canvas-types";
+import { useSession } from "next-auth/react";
 
 interface LibraryTabProps {
   onStartPreloaded: (music: MusicType, difficulty: Difficulty) => void;
@@ -51,13 +52,6 @@ const getDifficultyColor = (difficulty: number) => {
     return "bg-amber-500/30 text-amber-200 border-amber-400/50";
   if (difficulty <= 4) return "bg-red-500/30 text-red-200 border-red-400/50";
   return "bg-purple-500/30 text-purple-200 border-purple-400/50";
-};
-
-const getRandomScore = () => Math.floor(Math.random() * 100000) + 50000;
-const getRandomAccuracy = () => Math.floor(Math.random() * 20) + 80;
-const getRandomRank = () => {
-  const ranks = ["S", "A", "B", "C"];
-  return ranks[Math.floor(Math.random() * ranks.length)];
 };
 
 const containerVariants = {
@@ -169,6 +163,7 @@ const dialogVariants = {
 export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
+  const { data: session } = useSession();
   const [musics, setMusics] = useState<MusicType[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -178,25 +173,15 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
   const [selectedGameDifficulty, setSelectedGameDifficulty] =
     useState<Difficulty>("medium");
   const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
-
   const [detailedSong, setDetailedSong] = useState<MusicType | null>(null);
 
   useEffect(() => {
     const fetchMusic = async () => {
-      try {
-        setLoading(true);
-        const res = await fetch("/api/musics");
-        if (res.ok) {
-          const data = await res.json();
-          setMusics(data);
-        } else {
-          console.error("Failed to fetch music:", res.status, res.statusText);
-        }
-      } catch (error) {
-        console.error("Failed to fetch music", error);
-      } finally {
-        setLoading(false);
-      }
+      setLoading(true);
+      const res = await fetch("/api/musics?includeUserStats=true");
+      const data = await res.json();
+      setMusics(data);
+      setLoading(false);
     };
     fetchMusic();
   }, []);
@@ -448,15 +433,15 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                           )}
                           <div className="absolute inset-0 rounded-full bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                          <motion.div
-                            className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300"
-                            whileHover={shouldReduceMotion ? {} : { scale: 1.1 }}
-                            transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                          >
-                            <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 shadow-xl">
-                              <Play className="w-4 h-4 sm:w-6 sm:h-6 text-white fill-white ml-0.5" />
+                          {isLoggedIn && song.userStats?.hasPlayed && (
+                            <div className="absolute top-1 left-1 sm:top-2 sm:left-2">
+                              <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg">
+                                <span className="text-xs font-bold text-yellow-200">
+                                  {song.userStats.bestRank}
+                                </span>
+                              </div>
                             </div>
-                          </motion.div>
+                          )}
 
                           <div className="absolute top-1 right-1 sm:top-2 sm:right-2">
                             <div
@@ -467,20 +452,6 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                               {getDifficultyText(song.difficulty)}
                             </div>
                           </div>
-
-                          {isLoggedIn && (
-                            <div className="absolute top-1 left-1 sm:top-2 sm:left-2">
-                              <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg">
-                                <span className="text-xs font-bold text-yellow-200">
-                                  {getRandomRank()}
-                                </span>
-                              </div>
-                            </div>
-                          )}
-
-                          <div className="absolute inset-0 rounded-full border-2 border-transparent group-hover:border-white/20 transition-all duration-300" />
-
-                          <div className="absolute inset-2 sm:inset-4 rounded-full border border-slate-500/30 group-hover:border-indigo-400/40 transition-all duration-300" />
                         </div>
                       </div>
 
@@ -491,9 +462,14 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                         <p className="text-xs text-slate-400 truncate">
                           {song.artist}
                         </p>
-                        {isLoggedIn && (
+                        {isLoggedIn && song.userStats?.hasPlayed && (
                           <div className="text-xs text-indigo-300 font-medium">
-                            {getRandomScore().toLocaleString()} pts
+                            {song.userStats.bestScore.toLocaleString()} pts
+                          </div>
+                        )}
+                        {isLoggedIn && !song.userStats?.hasPlayed && (
+                          <div className="text-xs text-slate-400 font-medium">
+                            Jogue para ver estatísticas
                           </div>
                         )}
                       </div>
@@ -579,6 +555,19 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />
                   </div>
 
+                  {isLoggedIn && detailedSong.userStats?.hasPlayed && (
+                    <div className="absolute top-2 left-2">
+                      <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-lg px-2 py-1">
+                        <div className="flex items-center gap-1 text-yellow-200">
+                          <Trophy className="w-3 h-3" />
+                          <span className="text-xs font-bold">
+                            {detailedSong.userStats.bestRank}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="absolute top-2 right-2">
                     <div
                       className={`px-2 py-1 rounded-lg text-xs font-bold border backdrop-blur-sm ${getDifficultyColor(
@@ -588,19 +577,6 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                       {getDifficultyText(detailedSong.difficulty)}
                     </div>
                   </div>
-
-                  {isLoggedIn && (
-                    <div className="absolute top-2 left-2">
-                      <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-lg px-2 py-1">
-                        <div className="flex items-center gap-1 text-yellow-200">
-                          <Trophy className="w-3 h-3" />
-                          <span className="text-xs font-bold">
-                            {getRandomRank()}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </div>
 
                 <div className="p-2 sm:p-3 space-y-2 sm:space-y-3 overflow-y-auto flex-1 min-h-0">
@@ -679,28 +655,40 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                     <div className="bg-slate-800/50 rounded-lg p-2 sm:p-3 space-y-2">
                       <h3 className="text-xs font-bold text-white flex items-center gap-1">
                         <Trophy className="w-3 h-3 text-yellow-400" />
-                        Resultados
+                        {detailedSong.userStats?.hasPlayed ? "Seus Resultados" : "Faça Login para Jogar"}
                       </h3>
-                      <div className="grid grid-cols-3 gap-1 sm:gap-2">
-                        <div className="text-center p-1.5 sm:p-2 bg-slate-700/40 rounded-lg">
-                          <div className="text-xs sm:text-sm font-bold text-indigo-300">
-                            {(getRandomScore() / 1000).toFixed(0)}k
+                      {detailedSong.userStats?.hasPlayed ? (
+                        <div className="grid grid-cols-3 gap-1 sm:gap-2">
+                          <div className="text-center p-1.5 sm:p-2 bg-slate-700/40 rounded-lg">
+                            <div className="text-xs sm:text-sm font-bold text-indigo-300">
+                              {(detailedSong.userStats.bestScore / 1000).toFixed(0)}k
+                            </div>
+                            <div className="text-xs text-slate-400">Score</div>
                           </div>
-                          <div className="text-xs text-slate-400">Score</div>
-                        </div>
-                        <div className="text-center p-1.5 sm:p-2 bg-slate-700/40 rounded-lg">
-                          <div className="text-xs sm:text-sm font-bold text-green-300">
-                            {getRandomAccuracy()}%
+                          <div className="text-center p-1.5 sm:p-2 bg-slate-700/40 rounded-lg">
+                            <div className="text-xs sm:text-sm font-bold text-green-300">
+                              {detailedSong.userStats.bestAccuracy.toFixed(1)}%
+                            </div>
+                            <div className="text-xs text-slate-400">Precisão</div>
                           </div>
-                          <div className="text-xs text-slate-400">Precisão</div>
-                        </div>
-                        <div className="text-center p-1.5 sm:p-2 bg-slate-700/40 rounded-lg">
-                          <div className="text-xs sm:text-sm font-bold text-yellow-300">
-                            {getRandomRank()}
+                          <div className="text-center p-1.5 sm:p-2 bg-slate-700/40 rounded-lg">
+                            <div className="text-xs sm:text-sm font-bold text-yellow-300">
+                              {detailedSong.userStats.bestRank}
+                            </div>
+                            <div className="text-xs text-slate-400">Rank</div>
                           </div>
-                          <div className="text-xs text-slate-400">Rank</div>
                         </div>
-                      </div>
+                      ) : (
+                        <div className="text-center p-2 text-xs text-slate-400">
+                          Jogue esta música para ver seus resultados
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {isLoggedIn && detailedSong.userStats?.hasPlayed && (
+                    <div className="text-xs text-slate-400 mt-2">
+                      Jogadas: {detailedSong.userStats.totalPlays}
                     </div>
                   )}
 

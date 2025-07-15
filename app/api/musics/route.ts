@@ -1,9 +1,33 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { MusicService } from "@/lib/services/music-service";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const musics = await MusicService.getAllMusic();
+    const { searchParams } = new URL(request.url);
+    const includeUserStats = searchParams.get("includeUserStats") === "true";
+    const limit = searchParams.get("limit");
+    const period = searchParams.get("period");
+
+    let musics;
+
+    if (includeUserStats) {
+      const session = await getServerSession(authOptions);
+      const userId = session?.user?.id;
+
+      if (!userId) {
+        return NextResponse.json(
+          { error: "Usuário não autenticado" },
+          { status: 401 }
+        );
+      }
+
+      musics = await MusicService.getAllMusicWithUserStats(userId, limit, period);
+    } else {
+      musics = await MusicService.getAllMusic(limit, period);
+    }
+
     return NextResponse.json(musics);
   } catch (error) {
     console.error("Erro ao buscar músicas:", error);

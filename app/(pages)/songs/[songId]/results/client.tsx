@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { GameResult, Music } from "@/lib/types/collections";
+import { GameResult, GameResultWithUser, Music } from "@/lib/types/collections";
 import {
   Card,
   CardContent,
@@ -41,12 +41,12 @@ const LeaderboardItem = ({
   result,
   rank,
 }: {
-  result: GameResult;
+  result: GameResultWithUser;
   rank: number;
 }) => {
   const rankInfo = getRank(result.score, result.accuracy);
   const { data: session } = useSession();
-  const isCurrentUser = session?.user && session.user.email === result.userId;
+  const isCurrentUser = session?.user && (session.user as any).id === result.userId;
 
   const RankBadge = ({ rank }: { rank: number }) => {
     if (rank <= 3) {
@@ -87,7 +87,7 @@ const LeaderboardItem = ({
             isCurrentUser ? "text-white" : "text-slate-200"
           }`}
         >
-          {result.userId.split("@")[0]}
+          {result.user?.name || "Usuário Desconhecido"}
         </p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 mt-1">
           <div className="flex items-center gap-1">
@@ -119,7 +119,7 @@ const Leaderboard = ({
   leaderboard,
   loading,
 }: {
-  leaderboard: GameResult[];
+  leaderboard: GameResultWithUser[];
   loading: boolean;
 }) => {
   if (loading) {
@@ -145,7 +145,7 @@ const Leaderboard = ({
 };
 
 export function SongResultsContent({ song }: { song: Music }) {
-  const [leaderboard, setLeaderboard] = useState<GameResult[]>([]);
+  const [leaderboard, setLeaderboard] = useState<GameResultWithUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [isShareDialogOpen, setShareDialogOpen] = useState(false);
   const { data: session } = useSession();
@@ -167,9 +167,9 @@ export function SongResultsContent({ song }: { song: Music }) {
     fetchLeaderboard();
   }, [song.songId]);
 
-  const userEmail = session?.user?.email;
-  const userBest = userEmail
-    ? leaderboard.find((r) => r.userId === userEmail) ?? null
+  const userId = (session?.user as any)?.id;
+  const userBest = userId
+    ? leaderboard.find((r) => r.userId === userId) ?? null
     : null;
   const userRank = userBest
     ? leaderboard.findIndex((r) => r.id === userBest.id) + 1

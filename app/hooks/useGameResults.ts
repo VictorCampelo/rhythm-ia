@@ -74,6 +74,6 @@ export function useGameResults() {
     fetchGameHistory,
     fetchLeaderboard,
     loading,
-    isAuthenticated: !!session?.user?.email,
+    isAuthenticated: !!session?.user,
   }
 }

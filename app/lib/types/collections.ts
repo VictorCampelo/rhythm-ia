@@ -76,6 +76,14 @@ export interface Music {
   lastPlayed?: Date;
   createdAt?: Date;
   updatedAt?: Date;
+  userStats?: {
+    hasPlayed: boolean;
+    bestScore: number;
+    bestAccuracy: number;
+    bestRank: string | null;
+    totalPlays: number;
+    lastPlayed: Date | null;
+  };
 }
 
 export interface AuthSession {

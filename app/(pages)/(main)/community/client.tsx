@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { GameResult } from "@/lib/types/collections";
+import { GameResult, GameResultWithUser } from "@/lib/types/collections";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -103,7 +103,7 @@ const getAchievementBadge = (score: number, accuracy: number) => {
   return null;
 };
 
-const CommunityResultCard = ({ result }: { result: GameResult }) => {
+const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
   const { rank, color, bgColor } = getRank(result.score, result.accuracy);
   const achievement = getAchievementBadge(result.score, result.accuracy);
   const [liked, setLiked] = useState(false);
@@ -135,13 +135,13 @@ const CommunityResultCard = ({ result }: { result: GameResult }) => {
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30 flex items-center justify-center border-2 border-purple-400/50">
                 <span className="text-sm font-bold text-purple-200">
-                  {result.userId ? result.userId.split("@")[0].charAt(0).toUpperCase() : "U"}
+                  {result.user?.name ? result.user.name.charAt(0).toUpperCase() : "U"}
                 </span>
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <p className="font-bold text-purple-300">
-                    {result.userId ? result.userId.split("@")[0] : "Usuário Desconhecido"}
+                    {result.user?.name || "Usuário Desconhecido"}
                   </p>
                   {platformIcon}
                 </div>
@@ -239,7 +239,7 @@ const LeaderboardItem = ({
   result,
   rank,
 }: {
-  result: GameResult;
+  result: GameResultWithUser;
   rank: number;
 }) => {
   const getRankIcon = () => {
@@ -257,7 +257,7 @@ const LeaderboardItem = ({
       <div className="flex-1">
         <div className="flex items-center gap-2">
           <p className="font-bold text-sm text-purple-300 group-hover:text-purple-200">
-            {result.userId ? result.userId.split("@")[0] : "Usuário Desconhecido"}
+            {result.user?.name || "Usuário Desconhecido"}
           </p>
           <Badge className="bg-slate-700/50 text-gray-300 text-xs px-2 py-0.5">
             {result.songName}
@@ -368,8 +368,8 @@ const CommunityStats = () => (
 );
 
 export function CommunityResultsContent() {
-  const [results, setResults] = useState<GameResult[]>([]);
-  const [leaderboard, setLeaderboard] = useState<GameResult[]>([]);
+  const [results, setResults] = useState<GameResultWithUser[]>([]);
+  const [leaderboard, setLeaderboard] = useState<GameResultWithUser[]>([]);
   const [songStats, setSongStats] = useState<SongStat[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);

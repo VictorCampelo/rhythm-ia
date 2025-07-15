@@ -9,15 +9,18 @@ import { Music } from "@/lib/types/collections";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { Difficulty } from "@/lib/types/game-canvas-types";
+import { useSession } from "next-auth/react";
 
 interface WeeklyTabProps {
   onStartPreloaded: (music: Music, difficulty: Difficulty) => void;
 }
 
 export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
+  const { data: session } = useSession();
   const [weeklyMusic, setWeeklyMusic] = useState<Music[]>([]);
   const [loading, setLoading] = useState(true);
   const [difficulties, setDifficulties] = useState<Map<string, Difficulty>>(new Map());
+  const [songStats, setSongStats] = useState<Record<string, any>>({});
 
   useEffect(() => {
     const fetchWeeklyMusic = async () => {
@@ -43,6 +46,41 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
     };
     fetchWeeklyMusic();
   }, []);
+
+  useEffect(() => {
+    const fetchUserSongStats = async () => {
+      if (!session?.user?.email || weeklyMusic.length === 0) return;
+
+      try {
+        const statsPromises = weeklyMusic.map(async (song) => {
+          try {
+            const res = await fetch(`/api/users/${encodeURIComponent(session!.user!.email!)}/song-stats/${encodeURIComponent(song.songId)}`);
+            if (res.ok) {
+              const data = await res.json();
+              return { songId: song.songId, stats: data };
+            }
+          } catch (error) {
+            console.error(`Failed to fetch stats for song ${song.songId}:`, error);
+          }
+          return { songId: song.songId, stats: null };
+        });
+
+        const results = await Promise.all(statsPromises);
+        const statsMap = results.reduce((acc, { songId, stats }) => {
+          if (stats) {
+            acc[songId] = stats;
+          }
+          return acc;
+        }, {} as Record<string, any>);
+
+        setSongStats(statsMap);
+      } catch (error) {
+        console.error("Failed to fetch user song stats:", error);
+      }
+    };
+
+    fetchUserSongStats();
+  }, [session?.user?.email, weeklyMusic]);
 
   const updateDifficulty = (songId: string, difficulty: Difficulty) => {
     setDifficulties(prev => new Map(prev).set(songId, difficulty));
@@ -160,9 +198,42 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                   </Badge>
                 </div>
 
+                {session?.user && songStats[music.songId]?.hasPlayed && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-orange-300">
+                      Seus Resultados:
+                    </p>
+                    <div className="grid grid-cols-3 gap-1">
+                      <div className="text-center p-1 bg-slate-700/40 rounded text-xs">
+                        <div className="font-bold text-indigo-300">
+                          {(songStats[music.songId].bestScore / 1000).toFixed(0)}k
+                        </div>
+                        <div className="text-slate-400">Score</div>
+                      </div>
+                      <div className="text-center p-1 bg-slate-700/40 rounded text-xs">
+                        <div className="font-bold text-green-300">
+                          {songStats[music.songId].bestAccuracy.toFixed(1)}%
+                        </div>
+                        <div className="text-slate-400">Precisão</div>
+                      </div>
+                      <div className="text-center p-1 bg-slate-700/40 rounded text-xs">
+                        <div className="font-bold text-yellow-300">
+                          {songStats[music.songId].bestRank}
+                        </div>
+                        <div className="text-slate-400">Rank</div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex items-center gap-2 text-xs text-slate-400">
                   <Clock className="w-4 h-4" />
-                  <span>Jogado muitas vezes</span>
+                  <span>
+                    {session?.user && songStats[music.songId]?.hasPlayed
+                      ? `Jogado ${songStats[music.songId].totalPlays} vezes`
+                      : "Jogado muitas vezes"
+                    }
+                  </span>
                 </div>
 
                 <Button
