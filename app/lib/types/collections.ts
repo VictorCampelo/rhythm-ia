@@ -77,6 +77,134 @@ export interface UserStats {
   totalPlayTimeInSeconds: number
 }
 
+export interface Achievement {
+  _id?: string | ObjectId;
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  category: 'score' | 'accuracy' | 'combo' | 'games' | 'time' | 'seasonal' | 'special' | 'music_specific' | 'daily_challenge' | 'season_challenge';
+  rarity: 'common' | 'rare' | 'epic' | 'legendary';
+  pointsReward: number;
+  requirements: {
+    type: 'score' | 'accuracy' | 'combo' | 'games_played' | 'play_time' | 'perfect_songs' | 'season_completion' | 'rank_achievement' | 'consecutive_wins' | 'music_mastery' | 'daily_goal' | 'season_goal' | 'perfect_song' | 'song_combo' | 'song_accuracy' | 'song_rank';
+    value: number;
+    difficulty?: string;
+    timeFrame?: 'daily' | 'weekly' | 'monthly' | 'all_time';
+    songId?: string;
+    seasonId?: string;
+    challengeDate?: Date;
+  };
+  isActive: boolean;
+  isSeasonal?: boolean;
+  isDaily?: boolean;
+  isMusicSpecific?: boolean;
+  seasonId?: string;
+  songId?: string;
+  expiresAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface UserAchievement {
+  _id?: string | ObjectId;
+  userId: string;
+  achievementId: string;
+  achievement?: Achievement;
+  unlockedAt: Date;
+  progress: number;
+  isCompleted: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface UserPoints {
+  _id?: string | ObjectId;
+  userId: string;
+  totalPoints: number;
+  pointsHistory: {
+    amount: number;
+    reason: string;
+    source: 'achievement' | 'game_completion' | 'season_reward' | 'purchase' | 'bonus' | 'daily_challenge' | 'music_mastery';
+    createdAt: Date;
+  }[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface DailyChallenge {
+  _id?: string | ObjectId;
+  id: string;
+  date: Date;
+  title: string;
+  description: string;
+  type: 'score' | 'accuracy' | 'combo' | 'perfect_songs' | 'play_time' | 'rank_achievement';
+  target: number;
+  difficulty?: string;
+  songId?: string;
+  pointsReward: number;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface UserDailyChallenge {
+  _id?: string | ObjectId;
+  userId: string;
+  challengeId: string;
+  challenge?: DailyChallenge;
+  progress: number;
+  isCompleted: boolean;
+  completedAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface MusicMastery {
+  _id?: string | ObjectId;
+  userId: string;
+  songId: string;
+  songName: string;
+  totalPlays: number;
+  bestScore: number;
+  bestAccuracy: number;
+  bestCombo: number;
+  perfectPlays: number;
+  totalScore: number;
+  averageAccuracy: number;
+  masteryLevel: number;
+  lastPlayed: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface PremiumFeature {
+  _id?: string | ObjectId;
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  category: 'cosmetic' | 'gameplay' | 'exclusive' | 'early_access';
+  pointsCost: number;
+  isActive: boolean;
+  isLimited?: boolean;
+  availableUntil?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface UserPremiumFeature {
+  _id?: string | ObjectId;
+  userId: string;
+  featureId: string;
+  feature?: PremiumFeature;
+  purchasedAt: Date;
+  expiresAt?: Date;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface Music {
   _id?: string | ObjectId;
   songId: string;

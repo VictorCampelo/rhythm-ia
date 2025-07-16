@@ -21,6 +21,7 @@ import {
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { ShareDialog } from "@/components/ShareDialog";
+import { MusicMasteryDisplay } from "@/components/music-mastery/MusicMasteryDisplay";
 
 const getRank = (
   score: number,
@@ -269,7 +270,15 @@ export function SongResultsContent({ song }: { song: Music }) {
             </Card>
           )}
 
-          <Leaderboard leaderboard={leaderboard} loading={loading} />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div>
+              <h2 className="text-2xl font-bold mb-4 text-white">Leaderboard</h2>
+              <Leaderboard leaderboard={leaderboard} loading={loading} />
+            </div>
+            <div>
+              <MusicMasteryDisplay songId={song.songId} songName={song.title} />
+            </div>
+          </div>
         </div>
       </div>
       <ShareDialog

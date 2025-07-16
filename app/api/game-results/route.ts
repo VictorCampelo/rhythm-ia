@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { GameResultService } from "@/lib/services/game-result-service";
 import { UserStatsService } from "@/lib/services/user-stats-service";
+import { AchievementService } from "@/lib/services/achievement-service";
 import { GameResult } from "@/lib/types/collections";
 import { authOptions } from "@/lib/auth";
 
@@ -21,7 +22,20 @@ export async function POST(request: NextRequest) {
 
     await UserStatsService.updateStats(session.user.id, savedResult);
 
-    return NextResponse.json(savedResult);
+    const { DailyChallengeService } = await import('@/lib/services/daily-challenge-service');
+    await DailyChallengeService.updateMusicMastery(session.user.id, savedResult);
+
+    const dailyChallengeProgress = await DailyChallengeService.checkDailyChallengeProgress(session.user.id, savedResult);
+
+    const unlockedAchievements = await AchievementService.checkAndUnlockAchievements(session.user.id, savedResult);
+
+    await AchievementService.addPoints(session.user.id, Math.floor(savedResult.score / 1000), "Game completion", "game_completion");
+
+    return NextResponse.json({
+      ...savedResult,
+      unlockedAchievements,
+      dailyChallengeProgress
+    });
   } catch (error) {
     console.error("Error saving game result:", error);
     return NextResponse.json(

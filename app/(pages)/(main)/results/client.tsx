@@ -2,13 +2,14 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
-import { GameResult } from "@/lib/types/collections";
+import { GameResult, Achievement } from "@/lib/types/collections";
 import ResultsStats from "@/components/ResultsStats";
 import ShareCard from "@/components/ShareCard";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Home, RotateCw, Share2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AchievementNotifications } from "@/components/achievements/AchievementNotifications";
 
 function ResultsContentComponent() {
   const params = useSearchParams();
@@ -16,9 +17,27 @@ function ResultsContentComponent() {
   const [result, setResult] = useState<GameResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [unlockedAchievements, setUnlockedAchievements] = useState<string[]>([]);
+  const [allAchievements, setAllAchievements] = useState<Achievement[]>([]);
 
   const resultId = params.get("resultId");
   const songName = result?.songName || params.get("songName");
+
+  useEffect(() => {
+    const fetchAchievements = async () => {
+      try {
+        const response = await fetch('/api/achievements');
+        if (response.ok) {
+          const data = await response.json();
+          setAllAchievements(data);
+        }
+      } catch (error) {
+        console.error('Error fetching achievements:', error);
+      }
+    };
+
+    fetchAchievements();
+  }, []);
 
   useEffect(() => {
     if (resultId) {
@@ -32,6 +51,9 @@ function ResultsContentComponent() {
           }
           const data = await response.json();
           setResult(data);
+          if (data.unlockedAchievements) {
+            setUnlockedAchievements(data.unlockedAchievements);
+          }
         } catch (err: any) {
           setError(err.message);
         } finally {
@@ -102,6 +124,10 @@ function ResultsContentComponent() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-slate-900 to-purple-950 text-white p-4">
+      <AchievementNotifications
+        unlockedAchievements={unlockedAchievements}
+        allAchievements={allAchievements}
+      />
       <div className="w-full max-w-2xl mx-auto">
         <header className="text-center mb-8">
           <h1 className="text-4xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">

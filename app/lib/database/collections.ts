@@ -6,6 +6,14 @@ import {
   Season,
   User,
   UserStats,
+  Achievement,
+  UserAchievement,
+  UserPoints,
+  PremiumFeature,
+  UserPremiumFeature,
+  DailyChallenge,
+  UserDailyChallenge,
+  MusicMastery,
 } from '../types/collections'
 
 export const getUsersCollection = async () => {
@@ -31,4 +39,44 @@ export const getMusicsCollection = async () => {
 export const getSeasonsCollection = async () => {
   const client = await clientPromise
   return client.db().collection<Season>('seasons')
+}
+
+export const getAchievementsCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection<Achievement>('achievements')
+}
+
+export const getUserAchievementsCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection<UserAchievement>('userAchievements')
+}
+
+export const getUserPointsCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection<UserPoints>('userPoints')
+}
+
+export const getPremiumFeaturesCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection<PremiumFeature>('premiumFeatures')
+}
+
+export const getUserPremiumFeaturesCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection<UserPremiumFeature>('userPremiumFeatures')
+}
+
+export const getDailyChallengesCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection<DailyChallenge>('dailyChallenges')
+}
+
+export const getUserDailyChallengesCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection<UserDailyChallenge>('userDailyChallenges')
+}
+
+export const getMusicMasteryCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection<MusicMastery>('musicMastery')
 }

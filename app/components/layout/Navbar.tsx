@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Menu, X, Play, BarChart3, Zap, Users, User, Music } from "lucide-react";
 import { LoginButton } from "@/components/auth/LoginButton";
+import { UserPointsDisplay } from "@/components/user-points/UserPointsDisplay";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -82,6 +83,7 @@ export default function Navbar() {
                 <span className="font-semibold">Profile</span>
                 <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-blue-500 to-cyan-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
               </Link>
+              <UserPointsDisplay />
               <LoginButton />
             </div>
 
@@ -173,6 +175,10 @@ export default function Navbar() {
               </Link>
 
               <div className="px-3 py-3 border-t border-gray-700/50 mt-6 pt-6">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-sm text-gray-400">Seus Pontos</span>
+                  <UserPointsDisplay />
+                </div>
                 <LoginButton />
               </div>
             </div>

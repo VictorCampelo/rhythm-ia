@@ -1,0 +1,431 @@
+"use client";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { 
+  Calendar, 
+  Target, 
+  Trophy, 
+  Star, 
+  Clock, 
+  Zap, 
+  CheckCircle,
+  Play,
+  Gift,
+  Flame
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { DailyChallenge, UserDailyChallenge, Music } from "@/lib/types/collections";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useSession } from "next-auth/react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Difficulty } from "@/lib/types/game-canvas-types";
+
+interface DailyChallengesTabProps {
+  onStartPreloaded: (music: Music, difficulty: Difficulty) => void;
+}
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: {
+    opacity: 0,
+    y: 20,
+    scale: 0.95,
+  },
+  show: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      type: "spring",
+      stiffness: 300,
+      damping: 25,
+    },
+  },
+};
+
+const getChallengeTypeIcon = (type: string) => {
+  switch (type) {
+    case 'score': return Target;
+    case 'accuracy': return Star;
+    case 'combo': return Zap;
+    case 'perfect_songs': return Trophy;
+    case 'play_time': return Clock;
+    case 'rank_achievement': return Trophy;
+    default: return Target;
+  }
+};
+
+const getChallengeTypeColor = (type: string) => {
+  switch (type) {
+    case 'score': return 'from-blue-500 to-indigo-600';
+    case 'accuracy': return 'from-green-500 to-emerald-600';
+    case 'combo': return 'from-yellow-500 to-orange-600';
+    case 'perfect_songs': return 'from-purple-500 to-pink-600';
+    case 'play_time': return 'from-cyan-500 to-blue-600';
+    case 'rank_achievement': return 'from-red-500 to-pink-600';
+    default: return 'from-slate-500 to-slate-600';
+  }
+};
+
+const getChallengeDescription = (challenge: DailyChallenge) => {
+  switch (challenge.type) {
+    case 'score':
+      return `Alcance ${challenge.target.toLocaleString()} pontos`;
+    case 'accuracy':
+      return `Mantenha ${challenge.target}% de precisão`;
+    case 'combo':
+      return `Faça um combo de ${challenge.target} notas`;
+    case 'perfect_songs':
+      return `Complete ${challenge.target} música(s) com 100% de precisão`;
+    case 'play_time':
+      return `Jogue por ${Math.floor(challenge.target / 60)} minutos`;
+    case 'rank_achievement':
+      return `Alcance rank ${challenge.target} ou superior`;
+    default:
+      return challenge.description;
+  }
+};
+
+export function DailyChallengesTab({ onStartPreloaded }: DailyChallengesTabProps) {
+  const { data: session } = useSession();
+  const shouldReduceMotion = useReducedMotion();
+  const [todayChallenge, setTodayChallenge] = useState<DailyChallenge | null>(null);
+  const [userChallenge, setUserChallenge] = useState<UserDailyChallenge | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [recommendedMusic, setRecommendedMusic] = useState<Music[]>([]);
+  const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>("medium");
+
+  useEffect(() => {
+    const fetchDailyChallenges = async () => {
+      if (!session?.user) {
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const response = await fetch('/api/daily-challenges');
+        if (response.ok) {
+          const data = await response.json();
+          setTodayChallenge(data.todayChallenge);
+          setUserChallenge(data.userChallenge);
+        }
+      } catch (error) {
+        console.error('Error fetching daily challenges:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDailyChallenges();
+  }, [session?.user]);
+
+  useEffect(() => {
+    const fetchRecommendedMusic = async () => {
+      try {
+        const response = await fetch('/api/musics?limit=3&includeSeasons=true');
+        if (response.ok) {
+          const data = await response.json();
+          setRecommendedMusic(data);
+        }
+      } catch (error) {
+        console.error('Error fetching recommended music:', error);
+      }
+    };
+
+    fetchRecommendedMusic();
+  }, []);
+
+  const getProgressPercentage = () => {
+    if (!todayChallenge || !userChallenge) return 0;
+    return Math.min((userChallenge.progress / todayChallenge.target) * 100, 100);
+  };
+
+  const getTimeUntilReset = () => {
+    const now = new Date();
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(0, 0, 0, 0);
+    
+    const diff = tomorrow.getTime() - now.getTime();
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    
+    return `${hours}h ${minutes}m`;
+  };
+
+  if (!session?.user) {
+    return (
+      <div className="relative h-full flex flex-col">
+        <div className="absolute inset-0 bg-slate-900/85 -z-20" />
+        <div className="relative z-10 flex items-center justify-center h-full">
+          <Card className="bg-slate-800/50 border-slate-700 p-8 text-center max-w-md">
+            <CardContent className="space-y-4">
+              <div className="w-16 h-16 mx-auto bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center">
+                <Calendar className="w-8 h-8 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-white">Desafios Diários</h3>
+              <p className="text-slate-400">
+                Faça login para acessar os desafios diários e ganhar recompensas especiais!
+              </p>
+              <Button 
+                onClick={() => window.location.href = '/auth/signin'}
+                className="w-full bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700"
+              >
+                Fazer Login
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="relative h-full flex flex-col">
+        <div className="absolute inset-0 bg-slate-900/85 -z-20" />
+        <div className="relative z-10 flex flex-col h-full mt-4 sm:mt-6">
+          <div className="flex-1 overflow-y-auto min-h-0 px-3 sm:px-6">
+            <div className="space-y-4 pb-10 pt-10">
+              <Skeleton className="h-48 w-full" />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-32 w-full" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative h-full flex flex-col">
+      <div className="absolute inset-0 bg-slate-900/85 -z-20" />
+
+      <div className="relative z-10 flex flex-col h-full mt-4 sm:mt-6">
+        <motion.div
+          initial={{ opacity: 0, y: -15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: shouldReduceMotion ? 0.1 : 0.4,
+            ease: "easeOut",
+          }}
+          className="flex-shrink-0 px-3 sm:px-6 mb-4"
+        >
+          <div className="text-center space-y-2">
+            <h2 className="text-xl font-bold bg-gradient-to-r from-orange-300 via-red-300 to-orange-300 bg-clip-text text-transparent">
+              Desafios Diários
+            </h2>
+            <p className="text-slate-400 text-sm">
+              Complete desafios únicos e ganhe recompensas especiais
+            </p>
+          </div>
+        </motion.div>
+
+        <div className="flex-1 overflow-y-auto min-h-0 px-3 sm:px-6">
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="show"
+            className="space-y-6 pb-10"
+          >
+            {/* Today's Challenge */}
+            {todayChallenge && (
+              <motion.div variants={itemVariants}>
+                <Card className="bg-slate-800/50 border-slate-700 overflow-hidden">
+                  <div className={`h-2 bg-gradient-to-r ${getChallengeTypeColor(todayChallenge.type)}`} />
+                  
+                  <CardHeader className="pb-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        {(() => {
+                          const IconComponent = getChallengeTypeIcon(todayChallenge.type);
+                          return (
+                            <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${getChallengeTypeColor(todayChallenge.type)} flex items-center justify-center`}>
+                              <IconComponent className="w-6 h-6 text-white" />
+                            </div>
+                          );
+                        })()}
+                        <div>
+                          <CardTitle className="text-lg text-white">
+                            {todayChallenge.title}
+                          </CardTitle>
+                          <p className="text-sm text-slate-400">
+                            {getChallengeDescription(todayChallenge)}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="text-right">
+                        <div className="flex items-center gap-2 text-orange-300">
+                          <Gift className="w-4 h-4" />
+                          <span className="font-bold">{todayChallenge.pointsReward} pts</span>
+                        </div>
+                        <div className="text-xs text-slate-400 flex items-center gap-1 mt-1">
+                          <Clock className="w-3 h-3" />
+                          Renova em {getTimeUntilReset()}
+                        </div>
+                      </div>
+                    </div>
+                  </CardHeader>
+
+                  <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-slate-400">Progresso</span>
+                        <span className="text-white font-medium">
+                          {userChallenge?.progress || 0} / {todayChallenge.target}
+                        </span>
+                      </div>
+                      <Progress 
+                        value={getProgressPercentage()} 
+                        className="h-3"
+                      />
+                    </div>
+
+                    {userChallenge?.isCompleted ? (
+                      <div className="flex items-center justify-center gap-2 p-3 bg-green-500/20 border border-green-500/30 rounded-lg">
+                        <CheckCircle className="w-5 h-5 text-green-400" />
+                        <span className="text-green-300 font-medium">Desafio Concluído!</span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center gap-2 p-3 bg-orange-500/20 border border-orange-500/30 rounded-lg">
+                        <Flame className="w-5 h-5 text-orange-400" />
+                        <span className="text-orange-300 font-medium">
+                          {getProgressPercentage().toFixed(0)}% Completo
+                        </span>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+
+            {/* Recommended Music */}
+            <motion.div variants={itemVariants}>
+              <div className="space-y-4">
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <Star className="w-5 h-5 text-yellow-400" />
+                  Músicas Recomendadas
+                </h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {recommendedMusic.map((music) => (
+                    <Card key={music.songId} className="bg-slate-800/50 border-slate-700 group hover:bg-slate-800/70 transition-all duration-300">
+                      <CardContent className="p-4 space-y-3">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={music.imageUrl}
+                            alt={music.title}
+                            className="w-12 h-12 rounded-lg object-cover"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none';
+                            }}
+                          />
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-medium text-white truncate">{music.title}</h4>
+                            <p className="text-sm text-slate-400 truncate">{music.artist}</p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <div className="text-xs text-slate-400">Dificuldade:</div>
+                          <div className="grid grid-cols-3 gap-1">
+                            {(['easy', 'medium', 'hard'] as Difficulty[]).map((diff) => (
+                              <Button
+                                key={diff}
+                                variant={selectedDifficulty === diff ? "default" : "outline"}
+                                size="sm"
+                                onClick={() => setSelectedDifficulty(diff)}
+                                className={`h-8 text-xs transition-all duration-200 ${
+                                  selectedDifficulty === diff
+                                    ? diff === 'easy' 
+                                      ? "bg-gradient-to-br from-emerald-500 to-green-600 text-white border-0"
+                                      : diff === 'medium'
+                                      ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white border-0"
+                                      : "bg-gradient-to-br from-red-500 to-pink-600 text-white border-0"
+                                    : "bg-slate-800/50 border-slate-600/50 text-slate-300 hover:bg-slate-700/50"
+                                }`}
+                              >
+                                {diff === 'easy' ? 'Fácil' : diff === 'medium' ? 'Médio' : 'Difícil'}
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <Button
+                          onClick={() => onStartPreloaded(music, selectedDifficulty)}
+                          className="w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white transition-all duration-300 text-sm"
+                        >
+                          <Play className="mr-2 h-4 w-4" />
+                          Jogar Agora
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Challenge Tips */}
+            <motion.div variants={itemVariants}>
+              <Card className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-slate-700">
+                <CardHeader>
+                  <CardTitle className="text-lg text-white flex items-center gap-2">
+                    <Trophy className="w-5 h-5 text-yellow-400" />
+                    Dicas para Desafios
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-orange-300">🎯 Para Pontuação</h4>
+                      <p className="text-slate-400">
+                        Mantenha combos longos e acerte notas no tempo perfeito
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-green-300">⭐ Para Precisão</h4>
+                      <p className="text-slate-400">
+                        Foque na qualidade dos acertos, não na velocidade
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-yellow-300">⚡ Para Combos</h4>
+                      <p className="text-slate-400">
+                        Pratique músicas mais lentas primeiro para desenvolver ritmo
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-purple-300">🏆 Para Ranks</h4>
+                      <p className="text-slate-400">
+                        Combine alta pontuação com precisão para melhores ranks
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+}
