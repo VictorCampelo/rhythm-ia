@@ -1,23 +1,23 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { UserService } from '@/lib/services/user-service'
+import { NextRequest, NextResponse } from "next/server";
+import { UserService } from "@/lib/services/user-service";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { userId: string } },
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const userId = decodeURIComponent(params.userId)
-    const user = await UserService.getUserById(userId)
+    const { userId } = await params;
+    const user = await UserService.getUserById(decodeURIComponent(userId));
 
     if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 })
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
-    return NextResponse.json(user)
+    return NextResponse.json(user);
   } catch (error) {
-    console.error('Error fetching user info:', error)
+    console.error("Error fetching user info:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 },
-    )
+      { error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }

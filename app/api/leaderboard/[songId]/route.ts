@@ -6,10 +6,10 @@ import {
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { songId: string } }
+  { params }: { params: Promise<{ songId: string }> }
 ) {
   try {
-    const { songId } = params;
+    const { songId } = await params;
     const { searchParams } = new URL(request.url);
     const filters: LeaderboardFilters = {
       period:

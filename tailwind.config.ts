@@ -62,6 +62,58 @@ const config: Config = {
   				ring: 'hsl(var(--sidebar-ring))'
   			}
   		},
+  		// Design System Spacing - extending Tailwind's default spacing
+  		spacing: {
+  			'ds-xs': 'var(--space-1)',    // 4px
+  			'ds-sm': 'var(--space-2)',    // 8px
+  			'ds-md': 'var(--space-3)',    // 12px
+  			'ds-lg': 'var(--space-4)',    // 16px
+  			'ds-xl': 'var(--space-5)',    // 20px
+  			'ds-2xl': 'var(--space-6)',   // 24px
+  			'ds-3xl': 'var(--space-8)',   // 32px
+  			'ds-4xl': 'var(--space-10)',  // 40px
+  			'ds-5xl': 'var(--space-12)',  // 48px
+  			'ds-6xl': 'var(--space-16)',  // 64px
+  		},
+  		// Design System Typography
+  		fontSize: {
+  			'ds-xs': ['var(--text-xs)', { lineHeight: '1.4' }],
+  			'ds-sm': ['var(--text-sm)', { lineHeight: '1.5' }],
+  			'ds-base': ['var(--text-base)', { lineHeight: '1.5' }],
+  			'ds-lg': ['var(--text-lg)', { lineHeight: '1.5' }],
+  			'ds-xl': ['var(--text-xl)', { lineHeight: '1.4' }],
+  			'ds-2xl': ['var(--text-2xl)', { lineHeight: '1.3' }],
+  			'ds-3xl': ['var(--text-3xl)', { lineHeight: '1.2' }],
+  			'ds-4xl': ['var(--text-4xl)', { lineHeight: '1.1' }],
+  		},
+  		// Touch Target Heights
+  		height: {
+  			'touch-min': 'var(--touch-target-min)',
+  			'touch-sm': 'var(--touch-target-sm)',
+  			'touch-md': 'var(--touch-target-md)',
+  			'touch-lg': 'var(--touch-target-lg)',
+  			'touch-xl': 'var(--touch-target-xl)',
+  		},
+  		// Min Heights for touch targets
+  		minHeight: {
+  			'touch-min': 'var(--touch-target-min)',
+  			'touch-sm': 'var(--touch-target-sm)',
+  			'touch-md': 'var(--touch-target-md)',
+  			'touch-lg': 'var(--touch-target-lg)',
+  			'touch-xl': 'var(--touch-target-xl)',
+  		},
+  		// Animation Durations
+  		transitionDuration: {
+  			'ds-fast': 'var(--duration-fast)',
+  			'ds-normal': 'var(--duration-normal)',
+  			'ds-slow': 'var(--duration-slow)',
+  		},
+  		// Animation Timing Functions
+  		transitionTimingFunction: {
+  			'ds-out': 'var(--easing-out)',
+  			'ds-in': 'var(--easing-in)',
+  			'ds-in-out': 'var(--easing-in-out)',
+  		},
   		borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',

@@ -3,11 +3,13 @@ import { GameResultService } from '@/lib/services/game-result-service'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { userId: string } },
+  { params }: { params: Promise<{ userId: string }> },
 ) {
   try {
-    const userId = decodeURIComponent(params.userId)
-    const results = await GameResultService.getUserBestScores(userId)
+    const { userId } = await params;
+    const results = await GameResultService.getUserBestScores(
+      decodeURIComponent(userId)
+    );
 
     return NextResponse.json({ results, total: results.length })
   } catch (error) {

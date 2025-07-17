@@ -19,27 +19,126 @@ export class DailyChallengeService {
     const today = new Date()
     today.setHours(0, 0, 0, 0)
 
-    return dailyChallengesCollection.findOne({
+    let challenge = await dailyChallengesCollection.findOne({
       date: {
         $gte: today,
         $lt: new Date(today.getTime() + 24 * 60 * 60 * 1000)
       },
       isActive: true
     })
+
+    // If no challenge exists for today, generate one
+    if (!challenge) {
+      challenge = await this.generateTodayChallenge()
+    }
+
+    return challenge
+  }
+
+  private static async generateTodayChallenge(): Promise<DailyChallenge> {
+    const dailyChallengesCollection = await getDailyChallengesCollection()
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    // Generate a random challenge based on the day
+    const challengeTemplates = [
+      {
+        type: 'score' as const,
+        titles: ['Pontuador Diário', 'Caçador de Pontos', 'Score Master'],
+        targets: [30000, 50000, 75000, 100000],
+        rewards: [80, 100, 150, 200]
+      },
+      {
+        type: 'accuracy' as const,
+        titles: ['Precisão Perfeita', 'Mira Certeira', 'Acerto Total'],
+        targets: [90, 95, 98],
+        rewards: [120, 150, 180]
+      },
+      {
+        type: 'combo' as const,
+        titles: ['Combo Master', 'Sequência Perfeita', 'Ritmo Constante'],
+        targets: [50, 100, 150, 200],
+        rewards: [100, 120, 160, 200]
+      },
+      {
+        type: 'perfect_songs' as const,
+        titles: ['Perfeccionista', 'Sem Erros', 'Maestria Total'],
+        targets: [1, 2, 3],
+        rewards: [150, 200, 300]
+      },
+      {
+        type: 'play_time' as const,
+        titles: ['Maratonista', 'Dedicação Total', 'Tempo de Jogo'],
+        targets: [300, 600, 900], // seconds
+        rewards: [80, 120, 180]
+      }
+    ]
+
+    // Use date as seed for consistent daily challenges
+    const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24))
+    const templateIndex = dayOfYear % challengeTemplates.length
+    const template = challengeTemplates[templateIndex]
+    
+    const targetIndex = dayOfYear % template.targets.length
+    const titleIndex = dayOfYear % template.titles.length
+
+    const challenge: DailyChallenge = {
+      id: `daily_${template.type}_${today.getTime()}`,
+      date: today,
+      title: template.titles[titleIndex],
+      description: this.generateChallengeDescription(template.type, template.targets[targetIndex]),
+      type: template.type,
+      target: template.targets[targetIndex],
+      pointsReward: template.rewards[targetIndex],
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    }
+
+    await dailyChallengesCollection.insertOne(challenge)
+    return challenge
+  }
+
+  private static generateChallengeDescription(type: string, target: number): string {
+    switch (type) {
+      case 'score':
+        return `Alcance ${target.toLocaleString()} pontos em uma partida`
+      case 'accuracy':
+        return `Mantenha ${target}% de precisão em uma partida`
+      case 'combo':
+        return `Faça um combo de ${target} notas`
+      case 'perfect_songs':
+        return `Complete ${target} música${target > 1 ? 's' : ''} com 100% de precisão`
+      case 'play_time':
+        return `Jogue por ${Math.floor(target / 60)} minutos hoje`
+      default:
+        return `Complete o desafio de hoje`
+    }
   }
 
   static async getUserDailyChallenge(userId: string): Promise<UserDailyChallenge | null> {
     const userDailyChallengesCollection = await getUserDailyChallengesCollection()
+    const dailyChallengesCollection = await getDailyChallengesCollection()
     const today = new Date()
     today.setHours(0, 0, 0, 0)
 
-    return userDailyChallengesCollection.findOne({
+    const userChallenge = await userDailyChallengesCollection.findOne({
       userId,
       createdAt: {
         $gte: today,
         $lt: new Date(today.getTime() + 24 * 60 * 60 * 1000)
       }
     })
+
+    if (userChallenge) {
+      // Populate the challenge data
+      const challenge = await dailyChallengesCollection.findOne({ id: userChallenge.challengeId })
+      if (challenge) {
+        userChallenge.challenge = challenge
+      }
+    }
+
+    return userChallenge
   }
 
   static async createUserDailyChallenge(userId: string, challenge: DailyChallenge): Promise<UserDailyChallenge> {

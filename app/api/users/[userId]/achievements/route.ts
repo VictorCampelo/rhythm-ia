@@ -1,26 +1,26 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { AchievementService } from '@/lib/services/achievement-service'
+import { NextRequest, NextResponse } from "next/server";
+import { AchievementService } from "@/lib/services/achievement-service";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { userId: string } },
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const userId = decodeURIComponent(params.userId)
+    const { userId } = await params;
     const [userAchievements, userPoints] = await Promise.all([
-      AchievementService.getUserAchievements(userId),
-      AchievementService.getUserPoints(userId)
-    ])
+      AchievementService.getUserAchievements(decodeURIComponent(userId)),
+      AchievementService.getUserPoints(decodeURIComponent(userId)),
+    ]);
 
     return NextResponse.json({
       achievements: userAchievements,
-      points: userPoints
-    })
+      points: userPoints,
+    });
   } catch (error) {
-    console.error('Error fetching user achievements:', error)
+    console.error("Error fetching user achievements:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 },
-    )
+      { error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }

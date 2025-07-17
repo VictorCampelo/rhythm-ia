@@ -11,25 +11,20 @@ export async function GET(request: NextRequest) {
     }
 
     const todayChallenge = await DailyChallengeService.getTodayChallenge()
-    const userChallenge = await DailyChallengeService.getUserDailyChallenge(session.user.id)
+    let userChallenge = await DailyChallengeService.getUserDailyChallenge(session.user.id)
 
     if (todayChallenge && !userChallenge) {
-      await DailyChallengeService.createUserDailyChallenge(session.user.id, todayChallenge)
+      userChallenge = await DailyChallengeService.createUserDailyChallenge(session.user.id, todayChallenge)
     }
 
-    const currentChallenge = userChallenge || (todayChallenge ? {
-      userId: session.user.id,
-      challengeId: todayChallenge.id,
-      challenge: todayChallenge,
-      progress: 0,
-      isCompleted: false,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    } : null)
+    // Populate the challenge data in the user challenge
+    if (userChallenge && todayChallenge) {
+      userChallenge.challenge = todayChallenge
+    }
 
     return NextResponse.json({
       todayChallenge,
-      userChallenge: currentChallenge
+      userChallenge
     })
   } catch (error) {
     console.error("Error fetching daily challenges:", error)

@@ -263,7 +263,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
       </AnimatePresence>
       <div className="absolute inset-0 bg-slate-900/85 -z-20" />
 
-      <div className="relative z-10 flex flex-col h-full mt-4 sm:mt-6">
+      <div className="relative z-10 flex flex-col h-full mt-4 sm:mt-6 mb-4 sm:mb-6">
         <motion.div
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -412,7 +412,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
           </div>
         </motion.div>
 
-        <div className="flex-1 overflow-y-auto min-h-0 px-3 sm:px-6">
+        <div className="flex-1 overflow-y-auto min-h-0 px-3 sm:px-6 mb-4 sm:mb-6">
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -444,7 +444,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                       onClick={() => handleSongClick(song)}
                       className="cursor-pointer group relative"
                     >
-                      <div className="relative w-full aspect-square">
+                      <div className="relative w-full aspect-square max-w-[220px] mx-auto">
                         <div className="absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300">
                           {imageErrors.has(song.songId) ? (
                             <div className="w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center">

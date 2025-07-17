@@ -7,12 +7,12 @@ import { authOptions } from "@/lib/auth";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { seasonId: string } }
+  { params }: { params: Promise<{ seasonId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
     const userId = session?.user?.id;
-    const seasonId = params.seasonId;
+    const { seasonId } = await params;
 
     const season = await SeasonService.getSeasonById(seasonId);
     if (!season) {

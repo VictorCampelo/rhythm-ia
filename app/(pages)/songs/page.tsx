@@ -3,11 +3,13 @@ import { LibraryTab } from "@/(pages)/songs/tabs/LibraryTab";
 import { SeasonsTab } from "@/(pages)/songs/tabs/SeasonsTab";
 import { UploadsTab } from "@/(pages)/songs/tabs/UploadsTab";
 import { WeeklyTab } from "@/(pages)/songs/tabs/WeeklyTab";
+import { DailyChallengesTab } from "@/(pages)/songs/tabs/DailyChallengesTab";
 import { AnimatedBackground } from "@/components/layout/AnimatedBackground";
 import { Button } from "@/components/ui/button";
 import { DEBUG_MODE } from "@/constants/debug";
+import { SPACING, TYPOGRAPHY, TOUCH_TARGETS, COMPONENT_SPACING } from "@/constants/design-system";
 import { Music as MusicType } from "@/lib/types/collections";
-import { Calendar, Crown, Music, UploadCloud } from "lucide-react";
+import { Calendar, Crown, Music, UploadCloud, Target } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RefObject, Suspense, useEffect, useRef, useState } from "react";
@@ -17,7 +19,7 @@ function SongsPageContent() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<
-    "seasons" | "weekly" | "library" | "uploads"
+    "seasons" | "weekly" | "library" | "uploads" | "challenges"
   >("library");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -87,6 +89,13 @@ function SongsPageContent() {
       shadowColor: "shadow-indigo-500/25",
     },
     {
+      id: "challenges",
+      label: "Desafios",
+      icon: Target,
+      gradient: "from-orange-600 to-red-600",
+      shadowColor: "shadow-orange-500/25",
+    },
+    {
       id: "seasons",
       label: "Temporadas",
       icon: Crown,
@@ -97,8 +106,8 @@ function SongsPageContent() {
       id: "weekly",
       label: "Semanais",
       icon: Calendar,
-      gradient: "from-orange-600 to-red-600",
-      shadowColor: "shadow-orange-500/25",
+      gradient: "from-yellow-600 to-orange-600",
+      shadowColor: "shadow-yellow-500/25",
     },
     {
       id: "uploads",
@@ -113,65 +122,111 @@ function SongsPageContent() {
     <div className="h-full flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative overflow-hidden">
       <AnimatedBackground />
 
+      {/* Enhanced background with improved visual hierarchy */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(120,119,198,0.08),transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,119,198,0.06),transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_40%_40%,rgba(59,130,246,0.04),transparent_50%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(120,119,198,0.12),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,119,198,0.08),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_40%_40%,rgba(59,130,246,0.06),transparent_60%)]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-slate-950/10" />
       </div>
 
       <div className="relative z-10 flex-1 flex flex-col min-h-0">
-        <div className="flex-shrink-0 px-4 py-6">
-          <div className="text-center mb-6">
-            <h1 className="text-2xl md:text-3xl font-bold mb-2">
+        {/* Compact header section - content is the star */}
+        <header
+          className="flex-shrink-0"
+          style={{
+            paddingTop: SPACING['2xl'],
+            paddingBottom: SPACING.lg,
+            paddingLeft: SPACING.lg,
+            paddingRight: SPACING.lg,
+          }}
+        >
+          <div className="text-center mx-auto">
+            {/* Simplified title */}
+            {/* <h1
+              className="font-bold leading-tight mb-6"
+              style={{
+                fontSize: TYPOGRAPHY.fontSize['2xl'],
+                lineHeight: TYPOGRAPHY.lineHeight.tight,
+                fontWeight: TYPOGRAPHY.fontWeight.bold
+              }}
+            >
               <span className="bg-gradient-to-r from-purple-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">
                 Biblioteca Musical
               </span>
-            </h1>
-            <p className="text-slate-400 text-sm">
-              Descubra mundos sonoros únicos
-            </p>
-          </div>
+            </h1> */}
 
-          <div className="flex justify-center">
-            <div className="bg-slate-900/50 backdrop-blur-xl rounded-xl p-1 border border-slate-700/50">
-              <div className="flex gap-1">
-                {tabs.map((tab) => {
-                  const Icon = tab.icon;
-                  const isActive = activeTab === tab.id;
+            {/* Compact tab navigation */}
+            <div className="flex justify-center">
+              <nav
+                className="bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50"
+                style={{ padding: SPACING.xs }}
+              >
+                <div
+                  className="flex flex-wrap justify-center"
+                  style={{ gap: SPACING.xs }}
+                >
+                  {tabs.map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive = activeTab === tab.id;
 
-                  return (
-                    <Button
-                      key={tab.id}
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setActiveTab(tab.id as any)}
-                      className={`
-                        relative flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 text-xs font-medium
-                        ${
-                          isActive
+                    return (
+                      <Button
+                        key={tab.id}
+                        variant="ghost"
+                        onClick={() => setActiveTab(tab.id as any)}
+                        className={`
+                          relative flex items-center justify-center rounded-lg transition-all duration-300 font-medium
+                          ${isActive
                             ? `bg-gradient-to-r ${tab.gradient} text-white shadow-lg ${tab.shadowColor}`
-                            : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-                        }
-                      `}
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span className="hidden sm:inline">{tab.label}</span>
-                    </Button>
-                  );
-                })}
-              </div>
+                            : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+                          }
+                        `}
+                        style={{
+                          minHeight: TOUCH_TARGETS.medium,
+                          paddingLeft: SPACING.md,
+                          paddingRight: SPACING.md,
+                          paddingTop: SPACING.sm,
+                          paddingBottom: SPACING.sm,
+                          gap: SPACING.xs,
+                          fontSize: TYPOGRAPHY.fontSize.sm,
+                        }}
+                      >
+                        <Icon className="w-4 h-4 flex-shrink-0" />
+                        <span className="hidden sm:inline whitespace-nowrap">{tab.label}</span>
+                      </Button>
+                    );
+                  })}
+                </div>
+              </nav>
             </div>
           </div>
-        </div>
+        </header>
 
-        <div className="flex-1 px-4 pb-4 min-h-0 flex flex-col lg:items-center">
-          <div className="w-full lg:max-w-[80vw] h-full bg-slate-900/30 backdrop-blur-xl rounded-xl border border-slate-700/50 overflow-hidden">
-            <div className="h-full p-4">
+        {/* Expanded main content area - this is the star of the show */}
+        <main
+          className="flex-1 min-h-0 flex flex-col"
+          style={{
+            paddingLeft: SPACING.lg,
+            paddingRight: SPACING.lg,
+            paddingBottom: SPACING.lg
+          }}
+        >
+          <div
+            className="w-full h-full bg-slate-900/40 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden"
+          >
+            <div
+              className="h-full"
+              style={{ padding: SPACING['md'] }}
+            >
               {activeTab === "library" && (
                 <LibraryTab
                   onStartPreloaded={handleStartPreloaded}
                   isLoggedIn={isLoggedIn}
                 />
+              )}
+              {activeTab === "challenges" && (
+                <DailyChallengesTab onStartPreloaded={handleStartPreloaded} />
               )}
               {activeTab === "seasons" && (
                 <SeasonsTab onStartPreloaded={handleStartPreloaded} />
@@ -190,7 +245,7 @@ function SongsPageContent() {
               )}
             </div>
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );
