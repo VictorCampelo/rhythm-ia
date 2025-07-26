@@ -18,13 +18,37 @@ export async function GET(request: NextRequest) {
       const userId = session?.user?.id;
 
       if (!userId) {
-        return NextResponse.json(
-          { error: "Usuário não autenticado" },
-          { status: 401 }
-        );
-      }
+        if (includeSeasons) {
+          musics = await MusicService.getMusicWithSeasons();
+        } else {
+          musics = await MusicService.getAllMusic(limit, period);
+        }
+        
+        const mockUserStats = {
+          hasPlayed: false,
+          bestScore: 0,
+          bestAccuracy: 0,
+          bestRank: null,
+          totalPlays: 0,
+          lastPlayed: null,
+          difficultyStats: {
+            easy: { hasPlayed: false, bestScore: 0, bestAccuracy: 0, bestRank: null, totalPlays: 0 },
+            medium: { hasPlayed: false, bestScore: 0, bestAccuracy: 0, bestRank: null, totalPlays: 0 },
+            hard: { hasPlayed: false, bestScore: 0, bestAccuracy: 0, bestRank: null, totalPlays: 0 }
+          }
+        };
 
-      musics = await MusicService.getAllMusicWithUserStats(userId, limit, period);
+        musics = musics.map(music => ({
+          ...music,
+          userStats: mockUserStats
+        }));
+      } else {
+        if (includeSeasons) {
+          musics = await MusicService.getAllMusicWithUserStatsAndSeasons(userId, limit, period);
+        } else {
+          musics = await MusicService.getAllMusicWithUserStats(userId, limit, period);
+        }
+      }
     } else if (includeSeasons) {
       musics = await MusicService.getMusicWithSeasons();
     } else {
