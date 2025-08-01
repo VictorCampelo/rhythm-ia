@@ -97,7 +97,7 @@ export class GameResultService {
         $lookup: {
           from: 'users',
           localField: '_id',
-          foreignField: 'id',
+          foreignField: 'email',
           as: 'user',
         },
       },
@@ -160,7 +160,7 @@ export class GameResultService {
           $lookup: {
             from: 'users',
             localField: 'userId',
-            foreignField: 'id',
+            foreignField: 'email',
             as: 'user',
           },
         },
@@ -214,7 +214,7 @@ export class GameResultService {
           $lookup: {
             from: "users",
             localField: "userId",
-            foreignField: "id",
+            foreignField: "email",
             as: "user",
           },
         },
