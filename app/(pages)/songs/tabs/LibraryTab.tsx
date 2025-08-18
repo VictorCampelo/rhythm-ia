@@ -180,7 +180,12 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
     const fetchMusic = async () => {
       setLoading(true);
       try {
-        const res = await fetch("/api/musics?includeUserStats=true&includeSeasons=true");
+        let res;
+        if (isLoggedIn) {
+          res = await fetch("/api/musics?includeUserStats=true&includeSeasons=true");
+        } else {
+          res = await fetch("/api/musics?includeSeasons=true");
+        }
         const data = await res.json();
         setMusics(data);
       } catch (error) {
