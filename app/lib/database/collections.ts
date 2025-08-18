@@ -14,6 +14,9 @@ import {
   DailyChallenge,
   UserDailyChallenge,
   MusicMastery,
+  GameResultLike,
+  GameResultComment,
+  ContentModerationRule,
 } from '../types/collections'
 
 export const getUsersCollection = async () => {
@@ -79,4 +82,19 @@ export const getUserDailyChallengesCollection = async () => {
 export const getMusicMasteryCollection = async () => {
   const client = await clientPromise
   return client.db().collection<MusicMastery>('musicMastery')
+}
+
+export const getGameResultLikesCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection<GameResultLike>('gameResultLikes')
+}
+
+export const getGameResultCommentsCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection<GameResultComment>('gameResultComments')
+}
+
+export const getContentModerationRulesCollection = async () => {
+  const client = await clientPromise
+  return client.db().collection<ContentModerationRule>('contentModerationRules')
 }

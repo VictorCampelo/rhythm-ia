@@ -5,6 +5,8 @@ import { GameResultWithUser, Music } from "@/lib/types/collections";
 import { TopPlayersCards } from "./components/TopPlayersCards";
 import { LeaderboardFilters } from "./components/LeaderboardFilters";
 import { LeaderboardTable } from "./components/LeaderboardTable";
+import { usePreloadUserImages } from "@/hooks/usePreloadUserImages";
+import { useMusicImageCache } from "@/hooks/useMusicImageCache";
 
 export function LeaderboardClient() {
   const [songs, setSongs] = useState<Music[]>([]);
@@ -61,6 +63,9 @@ export function LeaderboardClient() {
     () => songs.find((s) => s.songId === selectedSong),
     [songs, selectedSong]
   );
+
+  usePreloadUserImages(leaderboard);
+  useMusicImageCache(songs);
 
   const handleSongChange = (value: string) => {
     setSelectedSong(value);

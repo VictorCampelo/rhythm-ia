@@ -7,7 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { Crown, Medal, Award } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
@@ -68,7 +68,7 @@ export function LeaderboardTable({
         </TableHeader>
         <TableBody>
           {leaderboard.map((player, i) => (
-            <TableRow key={`${player.score}-${i}`}>
+            <TableRow key={`${player.userId}-${player.id}-${i}`}>
               <TableCell>
                 <div className="flex items-center justify-center">
                   {getRankIcon(i)}
@@ -79,12 +79,12 @@ export function LeaderboardTable({
                   href={`/profile/${player.user?.id || player.userId}`}
                   className="flex items-center gap-2 hover:underline"
                 >
-                  <Avatar className="w-8 h-8">
-                    <AvatarImage src={player.user?.image} />
-                    <AvatarFallback>
-                      {player.user?.name?.[0]}
-                    </AvatarFallback>
-                  </Avatar>
+                  <CachedAvatar
+                    src={player.user?.image}
+                    alt={player.user?.name}
+                    fallback={player.user?.name?.[0]}
+                    size="sm"
+                  />
                   {player.user?.name}
                 </Link>
               </TableCell>

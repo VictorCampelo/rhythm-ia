@@ -59,6 +59,38 @@ export interface GameResult {
 
 export interface GameResultWithUser extends GameResult {
   user?: User;
+  likes?: number;
+  comments?: number;
+  isLiked?: boolean;
+}
+
+export interface GameResultLike {
+  id: string;
+  resultId: string;
+  userId: string;
+  createdAt: Date;
+}
+
+export interface GameResultComment {
+  id: string;
+  resultId: string;
+  userId: string;
+  content: string;
+  isModerated: boolean;
+  moderationReason?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  user?: User;
+}
+
+export interface ContentModerationRule {
+  id: string;
+  type: 'profanity' | 'spam' | 'inappropriate';
+  pattern: string;
+  severity: 'low' | 'medium' | 'high';
+  action: 'flag' | 'block' | 'auto_delete';
+  isActive: boolean;
+  createdAt: Date;
 }
 
 export interface UserStats {

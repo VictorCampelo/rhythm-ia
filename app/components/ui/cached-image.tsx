@@ -1,0 +1,58 @@
+"use client";
+
+import { useImageCache } from "@/hooks/useImageCache";
+import { cn } from "@/lib/utils/tw-merge";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface CachedImageProps {
+  src?: string | null;
+  alt?: string;
+  className?: string;
+  fallback?: React.ReactNode;
+  loading?: "lazy" | "eager";
+  onLoad?: () => void;
+  onError?: () => void;
+}
+
+export function CachedImage({
+  src,
+  alt,
+  className,
+  fallback,
+  loading = "lazy",
+  onLoad,
+  onError,
+}: CachedImageProps) {
+  const { loaded, error, isCached } = useImageCache(src);
+
+  if (!src) {
+    return fallback ? <>{fallback}</> : null;
+  }
+
+  if (error) {
+    return fallback ? <>{fallback}</> : (
+      <div className={cn("bg-gray-200 flex items-center justify-center", className)}>
+        <span className="text-gray-500 text-sm">Failed to load</span>
+      </div>
+    );
+  }
+
+  if (!loaded) {
+    return <Skeleton className={className} />;
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading={loading}
+      className={cn(
+        "transition-opacity duration-200",
+        isCached && "opacity-90",
+        className
+      )}
+      onLoad={onLoad}
+      onError={onError}
+    />
+  );
+}

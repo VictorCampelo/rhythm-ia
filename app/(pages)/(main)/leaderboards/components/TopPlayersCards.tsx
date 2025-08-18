@@ -1,5 +1,5 @@
 import { GameResultWithUser } from "@/lib/types/collections";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { Crown, Medal, Award } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
@@ -43,7 +43,7 @@ export function TopPlayersCards({ leaderboard, loading }: TopPlayersCardsProps) 
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
       {topThree.map((player, i) => (
         <div
-          key={player.id}
+          key={`${player.userId}-${player.id}-${i}`}
           className={`p-4 rounded-lg shadow-lg text-center ${
             i === 0
               ? "bg-yellow-500/20 border-2 border-yellow-400"
@@ -55,10 +55,13 @@ export function TopPlayersCards({ leaderboard, loading }: TopPlayersCardsProps) 
           <div className="flex justify-center mb-2">
             {getTrophyIcon(i)}
           </div>
-          <Avatar className="w-20 h-20 mx-auto mb-2 border-4 border-white/20">
-            <AvatarImage src={player.user?.image} />
-            <AvatarFallback>{player.user?.name?.[0]}</AvatarFallback>
-          </Avatar>
+          <CachedAvatar
+            src={player.user?.image}
+            alt={player.user?.name}
+            fallback={player.user?.name?.[0]}
+            size="xl"
+            className="mx-auto mb-2 border-4 border-white/20"
+          />
           <Link
             href={`/profile/${player.user?.id || player.userId}`}
             className="font-bold text-lg hover:underline"

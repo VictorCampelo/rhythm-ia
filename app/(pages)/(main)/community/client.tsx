@@ -28,6 +28,110 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+const CommentsSection = ({ resultId, refreshTrigger }: { resultId: string; refreshTrigger?: number }) => {
+  const [comments, setComments] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+
+  const fetchComments = async (pageNum = 1, reset = false) => {
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/game-results/${resultId}/comments?page=${pageNum}&limit=5`);
+      if (response.ok) {
+        const data = await response.json();
+        if (reset) {
+          setComments(data.comments);
+        } else {
+          setComments(prev => [...prev, ...data.comments]);
+        }
+        setHasMore(data.comments.length === 5);
+      }
+    } catch (error) {
+      console.error('Error fetching comments:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchComments(1, true);
+  }, [resultId, refreshTrigger]);
+
+  const loadMore = () => {
+    const nextPage = page + 1;
+    setPage(nextPage);
+    fetchComments(nextPage);
+  };
+
+  const deleteComment = async (commentId: string) => {
+    try {
+      const response = await fetch(`/api/comments/${commentId}`, {
+        method: 'DELETE',
+      });
+      if (response.ok) {
+        setComments(prev => prev.filter(comment => comment.id !== commentId));
+      }
+    } catch (error) {
+      console.error('Error deleting comment:', error);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <h4 className="text-sm font-bold text-purple-300 mb-3">
+        Comentários ({comments.length})
+      </h4>
+
+      {comments.length === 0 && !loading ? (
+        <p className="text-gray-500 text-sm text-center py-4">
+          Nenhum comentário ainda. Seja o primeiro a comentar!
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {comments.map((comment) => (
+            <div key={comment.id} className="bg-slate-700/30 rounded-lg p-3 border border-slate-600/30">
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30 flex items-center justify-center">
+                    <span className="text-xs font-bold text-purple-200">
+                      {comment.user?.name ? comment.user.name.charAt(0).toUpperCase() : "U"}
+                    </span>
+                  </div>
+                  <span className="text-sm font-medium text-purple-300">
+                    {comment.user?.name || "Usuário"}
+                  </span>
+                  <span className="text-xs text-gray-500">
+                    {new Date(comment.createdAt).toLocaleDateString("pt-BR")}
+                  </span>
+                </div>
+              </div>
+              <p className="text-sm text-gray-300 leading-relaxed">
+                {comment.content}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {loading && (
+        <div className="flex justify-center py-4">
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-400"></div>
+        </div>
+      )}
+
+      {hasMore && !loading && comments.length > 0 && (
+        <button
+          onClick={loadMore}
+          className="w-full py-2 text-sm text-purple-400 hover:text-purple-300 transition-colors"
+        >
+          Carregar mais comentários
+        </button>
+      )}
+    </div>
+  );
+};
+
 const getRank = (
   score: number,
   accuracy: number
@@ -106,9 +210,13 @@ const getAchievementBadge = (score: number, accuracy: number) => {
 const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
   const { rank, color, bgColor } = getRank(result.score, result.accuracy);
   const achievement = getAchievementBadge(result.score, result.accuracy);
-  const [liked, setLiked] = useState(false);
-  const [likes, setLikes] = useState(Math.floor(Math.random() * 50) + 1);
-  const [views] = useState(Math.floor(Math.random() * 200) + 10);
+  const [liked, setLiked] = useState(result.isLiked || false);
+  const [likes, setLikes] = useState(result.likes || 0);
+  const [comments, setComments] = useState(result.comments || 0);
+  const [showComments, setShowComments] = useState(false);
+  const [newComment, setNewComment] = useState("");
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+  const [isLiking, setIsLiking] = useState(false);
 
   const platformIcon = result.deviceInfo?.isMobile ? (
     <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-blue-500/20 border border-blue-400/50">
@@ -122,9 +230,71 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
     </div>
   );
 
-  const handleLike = () => {
+  const handleLike = async () => {
+    if (isLiking) return;
+    
+    setIsLiking(true);
+    const previousLiked = liked;
+    const previousLikes = likes;
+    
+    // Optimistic update
     setLiked(!liked);
-    setLikes((prev) => (liked ? prev - 1 : prev + 1));
+    setLikes(prev => liked ? prev - 1 : prev + 1);
+    
+    try {
+      const response = await fetch(`/api/game-results/${result.id}/like`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setLiked(data.isLiked);
+        setLikes(data.totalLikes);
+      } else {
+        // Revert on error
+        setLiked(previousLiked);
+        setLikes(previousLikes);
+      }
+    } catch (error) {
+      console.error('Error toggling like:', error);
+      // Revert on error
+      setLiked(previousLiked);
+      setLikes(previousLikes);
+    } finally {
+      setIsLiking(false);
+    }
+  };
+
+  const handleComment = async () => {
+    if (!newComment.trim() || isSubmittingComment) return;
+
+    setIsSubmittingComment(true);
+    try {
+      const response = await fetch(`/api/game-results/${result.id}/comments`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ content: newComment.trim() }),
+      });
+
+      if (response.ok) {
+        setNewComment("");
+        setComments(prev => prev + 1);
+        // Optionally refresh comments here
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Erro ao adicionar comentário');
+      }
+    } catch (error) {
+      console.error('Error adding comment:', error);
+      alert('Erro ao adicionar comentário');
+    } finally {
+      setIsSubmittingComment(false);
+    }
   };
 
   return (
@@ -205,31 +375,70 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
             <div className="flex items-center gap-4">
               <button
                 onClick={handleLike}
+                disabled={isLiking}
                 className={`flex items-center gap-2 px-3 py-2 rounded-full transition-all duration-200 ${
-                  liked
-                    ? "bg-red-500/20 text-red-400 border border-red-500/50"
+                  isLiking 
+                    ? "bg-slate-600/50 text-gray-500 border border-slate-500/50 cursor-not-allowed"
+                    : liked
+                    ? "bg-red-500/20 text-red-400 border border-red-500/50 hover:bg-red-500/30"
                     : "bg-slate-700/50 text-gray-400 hover:bg-red-500/10 hover:text-red-400 border border-slate-600/50"
                 }`}
               >
-                <Heart className={`w-4 h-4 ${liked ? "fill-current" : ""}`} />
+                {isLiking ? (
+                  <div className="w-4 h-4 animate-spin rounded-full border-2 border-gray-500 border-t-transparent" />
+                ) : (
+                  <Heart className={`w-4 h-4 ${liked ? "fill-current" : ""} transition-all duration-200`} />
+                )}
                 <span className="text-sm font-medium">{likes}</span>
               </button>
-              <button className="flex items-center gap-2 px-3 py-2 rounded-full bg-slate-700/50 text-gray-400 hover:bg-blue-500/10 hover:text-blue-400 transition-all duration-200 border border-slate-600/50">
+              <button
+                onClick={() => setShowComments(!showComments)}
+                className="flex items-center gap-2 px-3 py-2 rounded-full bg-slate-700/50 text-gray-400 hover:bg-blue-500/10 hover:text-blue-400 transition-all duration-200 border border-slate-600/50"
+              >
                 <MessageCircle className="w-4 h-4" />
-                <span className="text-sm font-medium">
-                  {Math.floor(Math.random() * 10)}
-                </span>
+                <span className="text-sm font-medium">{comments}</span>
               </button>
               <button className="flex items-center gap-2 px-3 py-2 rounded-full bg-slate-700/50 text-gray-400 hover:bg-green-500/10 hover:text-green-400 transition-all duration-200 border border-slate-600/50">
                 <Share2 className="w-4 h-4" />
               </button>
             </div>
-            <div className="flex items-center gap-1 text-xs text-gray-500">
-              <Eye className="w-3 h-3" />
-              <span>{views} visualizações</span>
-            </div>
+
           </div>
         </div>
+
+        {showComments && (
+          <div className="border-t border-slate-700/50 p-4 bg-slate-800/30">
+            <div className="mb-4">
+              <div className="flex gap-3">
+                <div className="flex-1">
+                  <textarea
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    placeholder="Adicione um comentário..."
+                    className="w-full p-3 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white placeholder-gray-400 resize-none focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50"
+                    rows={3}
+                    maxLength={500}
+                  />
+                  <div className="flex justify-between items-center mt-2">
+                    <span className="text-xs text-gray-500">
+                      {newComment.length}/500 caracteres
+                    </span>
+                    <Button
+                      onClick={handleComment}
+                      disabled={!newComment.trim() || isSubmittingComment}
+                      size="sm"
+                      className="bg-purple-600 hover:bg-purple-700 text-white disabled:opacity-50"
+                    >
+                      {isSubmittingComment ? "Enviando..." : "Comentar"}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <CommentsSection resultId={result.id} refreshTrigger={comments} />
+          </div>
+        )}
       </CardContent>
     </Card>
   );

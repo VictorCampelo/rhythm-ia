@@ -169,7 +169,14 @@ function ResultsContentComponent() {
                 <RotateCw className="mr-2 h-4 w-4" /> Replay
               </Button>
               <Button
-                onClick={() => router.push(`/songs/${songId}/results`)}
+                onClick={() => {
+                  // Try to find the song by name and redirect to its specific leaderboard
+                  if (result?.songId && result.songId !== 'local') {
+                    router.push(`/leaderboards?song=${encodeURIComponent(result.songId)}`);
+                  } else {
+                    router.push(`/leaderboards`);
+                  }
+                }}
                 variant="outline"
                 className="bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white"
               >

@@ -28,7 +28,7 @@ export async function GET(
     }
 
     if (result.userId !== session.user.id) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     return NextResponse.json(result);

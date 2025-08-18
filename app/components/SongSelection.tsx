@@ -7,7 +7,8 @@ import { Play, Star, Lock, Crown, Heart, Search, Filter, X } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { useState, useMemo } from "react";
+import { preloadImages } from "@/hooks/useImageCache";
+import { useState, useMemo, useEffect } from "react";
 
 interface SongSelectionProps {
   onStartPreloaded: (name: string) => void;
@@ -51,6 +52,16 @@ export default function SongSelection({
 
     return filtered;
   }, [isLoggedIn, searchQuery, selectedGenre, selectedDifficulty]);
+
+  useEffect(() => {
+    const imageUrls = PRELOADED_SONGS
+      .map(song => song.imageUrl)
+      .filter(Boolean) as string[];
+
+    if (imageUrls.length > 0) {
+      preloadImages(imageUrls).catch(console.error);
+    }
+  }, []);
 
   return (
     <div className="w-full space-y-6">
@@ -145,10 +156,10 @@ export default function SongSelection({
                   >
                     <div className="flex items-center gap-1">
                       {[...Array(difficulty)].map((_, i) => (
-                        <Star key={i} className="h-3.5 w-3.5 text-yellow-400" fill="currentColor" />
+                        <Star key={`filter-filled-${difficulty}-${i}`} className="h-3.5 w-3.5 text-yellow-400" fill="currentColor" />
                       ))}
                       {[...Array(5 - difficulty)].map((_, i) => (
-                        <Star key={i + 5} className="h-3.5 w-3.5 text-yellow-400/30" fill="currentColor" />
+                        <Star key={`filter-empty-${difficulty}-${i}`} className="h-3.5 w-3.5 text-yellow-400/30" fill="currentColor" />
                       ))}
                     </div>
                   </button>
@@ -215,10 +226,10 @@ export default function SongSelection({
                     <div className="flex items-center gap-4 mt-2">
                       <div className="flex items-center gap-1">
                         {[...Array(song.difficulty || 3)].map((_, i) => (
-                          <Star key={i} className="h-3.5 w-3.5 text-yellow-400" fill="currentColor" />
+                          <Star key={`filled-${song.name}-${i}`} className="h-3.5 w-3.5 text-yellow-400" fill="currentColor" />
                         ))}
                         {[...Array(5 - (song.difficulty || 3))].map((_, i) => (
-                          <Star key={i + 5} className="h-3.5 w-3.5 text-yellow-400/30" fill="currentColor" />
+                          <Star key={`empty-${song.name}-${i}`} className="h-3.5 w-3.5 text-yellow-400/30" fill="currentColor" />
                         ))}
                       </div>
                       <Badge variant="secondary" className="bg-purple-950/50 text-purple-300 border-purple-500/30">

@@ -2,8 +2,9 @@ import {
   getGameResultsCollection,
   getUsersCollection,
 } from "../database/collections";
-import { GameResult, User } from "../types/collections";
+import { GameResult, User, GameResultWithUser } from "../types/collections";
 import { Collection, Document } from "mongodb";
+import { CommunityInteractionService } from "./community-interaction-service";
 
 export type LeaderboardFilters = {
   period?: "daily" | "weekly" | "monthly" | "yearly" | "all_time";
@@ -204,17 +205,17 @@ export class GameResultService {
     return result;
   }
 
-  static async getCommunityFeed(limit = 20): Promise<GameResult[]> {
+  static async getCommunityFeed(limit = 20, userId?: string): Promise<GameResultWithUser[]> {
     const gameResultsCollection = await getGameResultsCollection();
     const results = await gameResultsCollection
-      .aggregate<GameResult>([
+      .aggregate<GameResultWithUser>([
         { $sort: { playedAt: -1 } },
         { $limit: limit },
         {
           $lookup: {
             from: "users",
             localField: "userId",
-            foreignField: "email",
+            foreignField: "id",
             as: "user",
           },
         },
@@ -243,6 +244,24 @@ export class GameResultService {
         },
       ])
       .toArray();
+
+    // Get likes and comments data for all results
+    const resultIds = results.map(result => result.id);
+    
+    if (resultIds.length > 0) {
+      const [likesData, commentsData] = await Promise.all([
+        CommunityInteractionService.getLikesForMultipleResults(resultIds, userId),
+        CommunityInteractionService.getCommentsCountForMultipleResults(resultIds)
+      ]);
+
+      // Merge the data
+      results.forEach(result => {
+        const likeData = likesData[result.id] || { count: 0, isLiked: false };
+        result.likes = likeData.count;
+        result.isLiked = likeData.isLiked;
+        result.comments = commentsData[result.id] || 0;
+      });
+    }
 
     return results;
   }
