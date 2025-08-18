@@ -2,9 +2,8 @@ import {
   getGameResultsCollection,
   getUsersCollection,
 } from "../database/collections";
-import { GameResult, User, GameResultWithUser } from "../types/collections";
-import { Collection, Document } from "mongodb";
-import { CommunityInteractionService } from "./community-interaction-service";
+import { GameResult, GameResultWithUser } from "../types/collections";
+import { Document } from "mongodb";
 
 export type LeaderboardFilters = {
   period?: "daily" | "weekly" | "monthly" | "yearly" | "all_time";
@@ -98,7 +97,7 @@ export class GameResultService {
         $lookup: {
           from: 'users',
           localField: '_id',
-          foreignField: 'email',
+          foreignField: 'id',
           as: 'user',
         },
       },
@@ -207,62 +206,73 @@ export class GameResultService {
 
   static async getCommunityFeed(limit = 20, userId?: string): Promise<GameResultWithUser[]> {
     const gameResultsCollection = await getGameResultsCollection();
-    const results = await gameResultsCollection
-      .aggregate<GameResultWithUser>([
-        { $sort: { playedAt: -1 } },
-        { $limit: limit },
-        {
-          $lookup: {
-            from: "users",
-            localField: "userId",
-            foreignField: "id",
-            as: "user",
-          },
-        },
-        { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
-        {
-          $project: {
-            id: 1,
-            songId: 1,
-            songName: 1,
-            score: 1,
-            accuracy: 1,
-            notes: 1,
-            maxCombo: 1,
-            playedAt: 1,
-            difficulty: 1,
-            duration: 1,
-            deviceInfo: 1,
-            createdAt: 1,
-            userId: "$user.id",
-            user: {
-              id: "$user.id",
-              name: "$user.name",
-              image: "$user.image",
-            },
-          },
-        },
-      ])
-      .toArray();
-
-    // Get likes and comments data for all results
-    const resultIds = results.map(result => result.id);
     
-    if (resultIds.length > 0) {
-      const [likesData, commentsData] = await Promise.all([
-        CommunityInteractionService.getLikesForMultipleResults(resultIds, userId),
-        CommunityInteractionService.getCommentsCountForMultipleResults(resultIds)
-      ]);
+    // Single aggregation pipeline to get all data efficiently
+    const pipeline: Document[] = [
+      { $sort: { playedAt: -1 } },
+      { $limit: limit },
+      {
+        $lookup: {
+          from: "users",
+          localField: "userId",
+          foreignField: "id",
+          as: "user",
+        },
+      },
+      { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
+      {
+        $lookup: {
+          from: "gameResultLikes",
+          localField: "id",
+          foreignField: "resultId",
+          as: "likes",
+        },
+      },
+      {
+        $lookup: {
+          from: "gameResultComments",
+          let: { resultId: "$id" },
+          pipeline: [
+            { 
+              $match: { 
+                $expr: { $eq: ["$resultId", "$$resultId"] },
+                isModerated: { $ne: true }
+              } 
+            }
+          ],
+          as: "comments",
+        },
+      },
+      {
+        $project: {
+          id: 1,
+          songId: 1,
+          songName: 1,
+          score: 1,
+          accuracy: 1,
+          notes: 1,
+          maxCombo: 1,
+          playedAt: 1,
+          difficulty: 1,
+          duration: 1,
+          deviceInfo: 1,
+          createdAt: 1,
+          userId: "$user.id",
+          user: {
+            id: "$user.id",
+            name: "$user.name",
+            image: "$user.image",
+          },
+          likes: { $size: "$likes" },
+          isLiked: userId ? {
+            $in: [userId, "$likes.userId"]
+          } : false,
+          comments: { $size: "$comments" },
+        },
+      },
+    ];
 
-      // Merge the data
-      results.forEach(result => {
-        const likeData = likesData[result.id] || { count: 0, isLiked: false };
-        result.likes = likeData.count;
-        result.isLiked = likeData.isLiked;
-        result.comments = commentsData[result.id] || 0;
-      });
-    }
-
+    const results = await gameResultsCollection.aggregate<GameResultWithUser>(pipeline).toArray();
     return results;
   }
 
@@ -342,6 +352,73 @@ export class GameResultService {
       totalPlays,
       lastPlayed,
     };
+  }
+
+  static async getCommunityStats() {
+    try {
+      const gameResultsCollection = await getGameResultsCollection();
+      const usersCollection = await getUsersCollection();
+      
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+
+      // Use Promise.allSettled to handle potential heavy queries gracefully
+      const [
+        totalUsersResult,
+        todayGamesResult,
+        avgAccuracyResult,
+        todaySRanksResult
+      ] = await Promise.allSettled([
+        // Total unique users (lightweight query)
+        usersCollection.countDocuments(),
+        
+        // Games played today (with timeout)
+        gameResultsCollection.countDocuments({
+          playedAt: { $gte: today, $lt: tomorrow }
+        }),
+        
+        // Average accuracy (sample recent games to avoid heavy computation)
+        gameResultsCollection.aggregate([
+          { $match: { playedAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } } }, // Last 7 days
+          { $sample: { size: 1000 } }, // Sample to avoid heavy computation
+          { $group: { _id: null, avgAccuracy: { $avg: "$accuracy" } } }
+        ]).toArray(),
+        
+        // S-Ranks today (with conditions)
+        gameResultsCollection.countDocuments({
+          playedAt: { $gte: today, $lt: tomorrow },
+          accuracy: { $gte: 98 },
+          score: { $gte: 90000 }
+        })
+      ]);
+
+      // Process results, using fallbacks for failed queries
+      const totalUsers = totalUsersResult.status === 'fulfilled' ? totalUsersResult.value : 0;
+      const todayGames = todayGamesResult.status === 'fulfilled' ? todayGamesResult.value : 0;
+      const avgAccuracy = avgAccuracyResult.status === 'fulfilled' && avgAccuracyResult.value.length > 0 
+        ? avgAccuracyResult.value[0].avgAccuracy 
+        : 0;
+      const todaySRanks = todaySRanksResult.status === 'fulfilled' ? todaySRanksResult.value : 0;
+
+      return {
+        totalUsers,
+        todayGames,
+        avgAccuracy: Math.round(avgAccuracy * 10) / 10, // Round to 1 decimal
+        todaySRanks,
+        hasData: totalUsers > 0 // Flag to show if we have any data
+      };
+    } catch (error) {
+      console.error('Error fetching community stats:', error);
+      return {
+        totalUsers: 0,
+        todayGames: 0,
+        avgAccuracy: 0,
+        todaySRanks: 0,
+        hasData: false
+      };
+    }
   }
 
   static getDateRange(period: LeaderboardFilters["period"]) {

@@ -1,6 +1,5 @@
 import clientPromise from './mongodb'
 import {
-  AuthSession,
   GameResult,
   Music,
   Season,

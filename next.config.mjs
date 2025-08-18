@@ -17,7 +17,7 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "pub-910b3da1cdd44fafb3542c1f1d652333.r2.dev",
+        hostname: "rhyffy.com",
         port: "",
         pathname: "**",
       },

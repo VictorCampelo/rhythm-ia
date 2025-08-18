@@ -232,15 +232,15 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
 
   const handleLike = async () => {
     if (isLiking) return;
-    
+
     setIsLiking(true);
     const previousLiked = liked;
     const previousLikes = likes;
-    
+
     // Optimistic update
     setLiked(!liked);
     setLikes(prev => liked ? prev - 1 : prev + 1);
-    
+
     try {
       const response = await fetch(`/api/game-results/${result.id}/like`, {
         method: 'POST',
@@ -376,13 +376,12 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
               <button
                 onClick={handleLike}
                 disabled={isLiking}
-                className={`flex items-center gap-2 px-3 py-2 rounded-full transition-all duration-200 ${
-                  isLiking 
-                    ? "bg-slate-600/50 text-gray-500 border border-slate-500/50 cursor-not-allowed"
-                    : liked
+                className={`flex items-center gap-2 px-3 py-2 rounded-full transition-all duration-200 ${isLiking
+                  ? "bg-slate-600/50 text-gray-500 border border-slate-500/50 cursor-not-allowed"
+                  : liked
                     ? "bg-red-500/20 text-red-400 border border-red-500/50 hover:bg-red-500/30"
                     : "bg-slate-700/50 text-gray-400 hover:bg-red-500/10 hover:text-red-400 border border-slate-600/50"
-                }`}
+                  }`}
               >
                 {isLiking ? (
                   <div className="w-4 h-4 animate-spin rounded-full border-2 border-gray-500 border-t-transparent" />
@@ -448,7 +447,7 @@ const LeaderboardItem = ({
   result,
   rank,
 }: {
-  result: GameResultWithUser;
+  result: any; // Leaderboard data structure is different from GameResultWithUser
   rank: number;
 }) => {
   const getRankIcon = () => {
@@ -469,22 +468,22 @@ const LeaderboardItem = ({
             {result.user?.name || "Usuário Desconhecido"}
           </p>
           <Badge className="bg-slate-700/50 text-gray-300 text-xs px-2 py-0.5">
-            {result.songName}
+            {result.totalGames} jogos
           </Badge>
         </div>
         <div className="flex items-center gap-3 mt-1">
           <span className="text-xs text-gray-400">
-            {result.accuracy.toFixed(1)}% precisão
+            {result.accuracy ? result.accuracy.toFixed(1) : '0.0'}% precisão
           </span>
           <span className="text-xs text-gray-500">•</span>
           <span className="text-xs text-gray-400">
-            {new Date(result.playedAt).toLocaleDateString("pt-BR")}
+            {result.lastPlayed ? new Date(result.lastPlayed).toLocaleDateString("pt-BR") : 'Nunca jogou'}
           </span>
         </div>
       </div>
       <div className="text-right">
         <div className="text-lg font-bold text-yellow-400">
-          {result.score.toLocaleString()}
+          {result.score ? result.score.toLocaleString() : '0'}
         </div>
         <div className="text-xs text-gray-500">pontos</div>
       </div>
@@ -545,36 +544,125 @@ const SongStatsCard = ({ stats }: { stats: SongStat[] }) => (
   </Card>
 );
 
-const CommunityStats = () => (
-  <Card className="bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50">
-    <CardHeader>
-      <CardTitle className="flex items-center gap-2 text-purple-300">
-        <Users className="text-purple-400" />
-        Estatísticas da Comunidade
-      </CardTitle>
-    </CardHeader>
-    <CardContent>
-      <div className="grid grid-cols-2 gap-4">
-        <div className="text-center p-3 rounded-lg bg-gradient-to-br from-purple-500/10 to-pink-500/10 border border-purple-500/20">
-          <div className="text-2xl font-black text-purple-400 mb-1">1.2K+</div>
-          <div className="text-xs text-gray-400">Jogadores Ativos</div>
+const CommunityStats = () => {
+  const [stats, setStats] = useState<{
+    totalUsers: number;
+    todayGames: number;
+    avgAccuracy: number;
+    todaySRanks: number;
+    hasData: boolean;
+  } | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await fetch('/api/community-stats');
+        if (response.ok) {
+          const data = await response.json();
+          setStats(data);
+        }
+      } catch (error) {
+        console.error('Error fetching community stats:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
+  const formatNumber = (num: number) => {
+    if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
+    if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
+    return num.toString();
+  };
+
+  if (loading) {
+    return (
+      <Card className="bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-purple-300">
+            <Users className="text-purple-400" />
+            Estatísticas da Comunidade
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-4">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="text-center p-3 rounded-lg bg-slate-700/30 animate-pulse">
+                <div className="h-8 bg-slate-600/50 rounded mb-2"></div>
+                <div className="h-4 bg-slate-600/50 rounded"></div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!stats || !stats.hasData) {
+    return (
+      <Card className="bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-purple-300">
+            <Users className="text-purple-400" />
+            Estatísticas da Comunidade
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8">
+            <p className="text-gray-400 text-sm">
+              Estatísticas não disponíveis no momento
+            </p>
+            <p className="text-gray-500 text-xs mt-1">
+              Comece jogando para gerar dados da comunidade!
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-purple-300">
+          <Users className="text-purple-400" />
+          Estatísticas da Comunidade
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="text-center p-3 rounded-lg bg-gradient-to-br from-purple-500/10 to-pink-500/10 border border-purple-500/20">
+            <div className="text-2xl font-black text-purple-400 mb-1">
+              {formatNumber(stats.totalUsers)}
+            </div>
+            <div className="text-xs text-gray-400">Jogadores Registrados</div>
+          </div>
+          <div className="text-center p-3 rounded-lg bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border border-blue-500/20">
+            <div className="text-2xl font-black text-blue-400 mb-1">
+              {formatNumber(stats.todayGames)}
+            </div>
+            <div className="text-xs text-gray-400">Partidas Hoje</div>
+          </div>
+          <div className="text-center p-3 rounded-lg bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/20">
+            <div className="text-2xl font-black text-green-400 mb-1">
+              {stats.avgAccuracy > 0 ? `${stats.avgAccuracy}%` : '0%'}
+            </div>
+            <div className="text-xs text-gray-400">Precisão Média</div>
+          </div>
+          <div className="text-center p-3 rounded-lg bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-500/20">
+            <div className="text-2xl font-black text-yellow-400 mb-1">
+              {formatNumber(stats.todaySRanks)}
+            </div>
+            <div className="text-xs text-gray-400">S-Ranks Hoje</div>
+          </div>
         </div>
-        <div className="text-center p-3 rounded-lg bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border border-blue-500/20">
-          <div className="text-2xl font-black text-blue-400 mb-1">15K+</div>
-          <div className="text-xs text-gray-400">Partidas Hoje</div>
-        </div>
-        <div className="text-center p-3 rounded-lg bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/20">
-          <div className="text-2xl font-black text-green-400 mb-1">89%</div>
-          <div className="text-xs text-gray-400">Precisão Média</div>
-        </div>
-        <div className="text-center p-3 rounded-lg bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-500/20">
-          <div className="text-2xl font-black text-yellow-400 mb-1">247</div>
-          <div className="text-xs text-gray-400">S-Ranks Hoje</div>
-        </div>
-      </div>
-    </CardContent>
-  </Card>
-);
+      </CardContent>
+    </Card>
+  );
+};
 
 export function CommunityResultsContent() {
   const [results, setResults] = useState<GameResultWithUser[]>([]);
@@ -589,7 +677,7 @@ export function CommunityResultsContent() {
       try {
         const [feedRes, leaderboardRes, songsStatsRes] = await Promise.all([
           fetch("/api/community-results"),
-          fetch("/api/leaderboard?limit=10"),
+          fetch("/api/leaderboard?limit=5"),
           fetch("/api/songs-stats"),
         ]);
 
@@ -703,15 +791,15 @@ export function CommunityResultsContent() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {leaderboard && leaderboard.length > 0 ? (
-                  leaderboard.slice(0, 10).map((result, i) => (
+                  leaderboard.slice(0, 5).map((result, i) => (
                     <LeaderboardItem
-                      key={result.id || `${result.userId}-${result.playedAt}-${i}`}
+                      key={result.id || `leaderboard-${i}`}
                       result={result}
                       rank={i + 1}
                     />
                   ))
                 ) : (
-                  <p className="text-gray-400 text-center">No rankings yet.</p>
+                  <p className="text-gray-400 text-center">Nenhum ranking ainda.</p>
                 )}
               </CardContent>
             </Card>

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { MusicService } from "@/lib/services/music-service";
+// MusicService not needed for this endpoint
 import { getMusicsCollection } from "@/lib/database/collections";
 
 export async function GET() {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const R2_DOMAIN = "pub-910b3da1cdd44fafb3542c1f1d652333.r2.dev";
+const R2_DOMAIN = "rhyffy.com";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);

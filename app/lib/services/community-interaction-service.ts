@@ -309,7 +309,7 @@ export class CommunityInteractionService {
     return result.modifiedCount > 0;
   }
 
-  static async rejectComment(commentId: string, reason?: string): Promise<boolean> {
+  static async rejectComment(commentId: string, _reason?: string): Promise<boolean> {
     const commentsCollection = await getGameResultCommentsCollection();
     const result = await commentsCollection.deleteOne({ id: commentId });
     return result.deletedCount > 0;
