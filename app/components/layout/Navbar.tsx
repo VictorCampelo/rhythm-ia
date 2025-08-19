@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X, Play, BarChart3, Zap, Users, User, Music } from "lucide-react";
+import { Menu, X, Play, BarChart3, Zap, Users, User, Music, ShoppingBag } from "lucide-react";
 import { LoginButton } from "@/components/auth/LoginButton";
 import { UserPointsDisplay } from "@/components/user-points/UserPointsDisplay";
+import { SubscriptionStatus } from "@/components/premium/SubscriptionStatus";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -73,6 +74,17 @@ export default function Navbar() {
                 <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-green-400 to-blue-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
               </Link>
               <Link
+                href="/store"
+                className="group flex items-center gap-2 text-gray-300 hover:text-white transition-all duration-300 relative px-3 py-2 rounded-lg hover:bg-white/5"
+              >
+                <ShoppingBag
+                  className="w-4 h-4 group-hover:scale-110 transition-transform duration-300"
+                  suppressHydrationWarning
+                />
+                <span className="font-semibold">Loja</span>
+                <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-yellow-400 to-orange-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
+              </Link>
+              <Link
                 href="/profile"
                 className="group flex items-center gap-2 text-gray-300 hover:text-white transition-all duration-300 relative px-3 py-2 rounded-lg hover:bg-white/5"
               >
@@ -84,6 +96,7 @@ export default function Navbar() {
                 <span className="absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-blue-500 to-cyan-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></span>
               </Link>
               <UserPointsDisplay />
+              <SubscriptionStatus />
               <LoginButton />
             </div>
 
@@ -164,6 +177,17 @@ export default function Navbar() {
               </Link>
 
               <Link
+                href="/store"
+                onClick={() => setIsOpen(false)}
+                className="group flex items-center gap-3 text-gray-300 hover:text-white transition-all duration-300 px-3 py-3 rounded-lg hover:bg-gradient-to-r hover:from-yellow-600/20 hover:to-orange-600/20"
+              >
+                <div className="w-8 h-8 bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                  <ShoppingBag className="w-4 h-4" suppressHydrationWarning />
+                </div>
+                <span className="font-semibold">Loja</span>
+              </Link>
+
+              <Link
                 href="/profile"
                 onClick={() => setIsOpen(false)}
                 className="group flex items-center gap-3 text-gray-300 hover:text-white transition-all duration-300 px-3 py-3 rounded-lg hover:bg-gradient-to-r hover:from-blue-600/20 hover:to-cyan-600/20"
@@ -179,6 +203,7 @@ export default function Navbar() {
                   <span className="text-sm text-gray-400">Seus Pontos</span>
                   <UserPointsDisplay />
                 </div>
+                <SubscriptionStatus />
                 <LoginButton />
               </div>
             </div>

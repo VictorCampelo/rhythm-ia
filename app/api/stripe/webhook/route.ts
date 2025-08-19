@@ -1,0 +1,120 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { stripe } from '@/lib/stripe-server'
+import { headers } from 'next/headers'
+import { addUserPoints } from '@/lib/services/user-service'
+import clientPromise from '@/lib/database/mongodb'
+import Stripe from 'stripe'
+
+export async function POST(request: NextRequest) {
+  const body = await request.text()
+  const headersList = await headers()
+  const signature = headersList.get('stripe-signature')
+
+  if (!signature) {
+    return NextResponse.json({ error: 'Missing signature' }, { status: 400 })
+  }
+
+  let event: Stripe.Event
+
+  try {
+    event = stripe.webhooks.constructEvent(
+      body,
+      signature,
+      process.env.STRIPE_WEBHOOK_SECRET!
+    )
+  } catch (err) {
+    console.error('Webhook signature verification failed:', err)
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
+  }
+
+  try {
+    const client = await clientPromise
+    const db = client.db()
+
+    switch (event.type) {
+      case 'checkout.session.completed': {
+        const session = event.data.object as Stripe.Checkout.Session
+        const { type, userId, userEmail, amount, planId } = session.metadata || {}
+
+        if (type === 'points' && userId && userEmail && amount) {
+          // Add points to user account
+          const pointsToAdd = parseInt(amount)
+          await addUserPoints(userId, pointsToAdd, 'Points Purchase')
+
+          // Log the transaction
+          await db.collection('point_transactions').insertOne({
+            userId,
+            userEmail,
+            points: pointsToAdd,
+            reason: 'Points Purchase',
+            timestamp: new Date(),
+            type: 'purchase',
+            stripeSessionId: session.id,
+          })
+        } else if (type === 'subscription' && userEmail && planId) {
+          // Handle subscription activation
+          const subscription = await stripe.subscriptions.retrieve(session.subscription as string)
+          
+          await db.collection('users').updateOne(
+            { email: userEmail },
+            {
+              $set: {
+                hasActiveSubscription: true,
+                subscriptionType: planId,
+                subscriptionId: subscription.id,
+                subscriptionStatus: subscription.status,
+                subscriptionPurchasedAt: new Date(),
+                isYearlySubscription: planId.includes('yearly'),
+                updatedAt: new Date()
+              }
+            },
+            { upsert: true }
+          )
+
+          // Log subscription purchase
+          await db.collection('purchases').insertOne({
+            userEmail,
+            itemId: planId,
+            cost: 0, // Subscription cost handled by Stripe
+            purchasedAt: new Date(),
+            type: 'subscription',
+            stripeSubscriptionId: subscription.id,
+            stripeSessionId: session.id,
+          })
+        }
+        break
+      }
+
+      case 'invoice.payment_succeeded': {
+        // Handle subscription renewal - simplified for now
+        console.log('Invoice payment succeeded:', event.data.object.id)
+        break
+      }
+
+      case 'customer.subscription.deleted': {
+        const subscription = event.data.object as Stripe.Subscription
+        const userEmail = subscription.metadata?.userEmail
+
+        if (userEmail) {
+          await db.collection('users').updateOne(
+            { email: userEmail },
+            {
+              $set: {
+                hasActiveSubscription: false,
+                subscriptionStatus: 'canceled',
+                subscriptionCanceledAt: new Date(),
+                updatedAt: new Date()
+              }
+            }
+          )
+        }
+        break
+      }
+    }
+
+    return NextResponse.json({ received: true })
+  } catch (error) {
+    console.error('Error processing webhook:', error)
+    return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 })
+  }
+}

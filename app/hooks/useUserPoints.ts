@@ -21,10 +21,10 @@ export function useUserPoints(): UseUserPointsReturn {
 
     setLoading(true)
     try {
-      const response = await fetch('/api/user-achievements')
+      const response = await fetch('/api/user-points')
       if (response.ok) {
         const data = await response.json()
-        setPoints(data.points?.totalPoints || 0)
+        setPoints(data.points || 0)
       }
     } catch (error) {
       console.error('Error fetching user points:', error)

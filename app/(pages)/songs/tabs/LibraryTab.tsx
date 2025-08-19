@@ -260,7 +260,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
               alt="Song artwork background"
               className="w-full h-full object-cover scale-110"
               loading="lazy"
-              onError={() => handleImageError(detailedSong.songId)}
+              onError={() => handleImageError(detailedSong.songId || detailedSong._id?.toString() || '')}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/90 to-slate-900/60" />
           </motion.div>
@@ -438,7 +438,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                 ))
               : filteredSongs.map((song) => (
                   <motion.div
-                    key={song.songId}
+                    key={song._id?.toString() || song.songId || `song-${Math.random()}`}
                     variants={itemVariants}
                     whileHover={shouldReduceMotion ? {} : "hover"}
                     whileTap={shouldReduceMotion ? {} : "tap"}
@@ -451,7 +451,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                     >
                       <div className="relative w-full aspect-square max-w-[220px] mx-auto">
                         <div className="absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300">
-                          {imageErrors.has(song.songId) ? (
+                          {imageErrors.has(song.songId || song._id?.toString() || '') ? (
                             <div className="w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center">
                               <Music className="w-8 h-8 sm:w-12 sm:h-12 text-slate-400" />
                             </div>
@@ -463,7 +463,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                               width="256"
                               height="256"
                               className="w-full h-full object-cover rounded-full border-2 sm:border-4 border-slate-600/50 group-hover:border-indigo-400/60 transition-all duration-300 group-hover:scale-105"
-                              onError={() => handleImageError(song.songId)}
+                              onError={() => handleImageError(song.songId || song._id?.toString() || '')}
                             />
                           )}
                           <div className="absolute inset-0 rounded-full bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -589,7 +589,7 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                         alt={detailedSong.title}
                         loading="lazy"
                         className="w-full h-full object-cover"
-                        onError={() => handleImageError(detailedSong.songId)}
+                        onError={() => handleImageError(detailedSong.songId || detailedSong._id?.toString() || '')}
                       />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent" />

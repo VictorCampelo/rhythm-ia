@@ -7,7 +7,7 @@ import { useSession } from 'next-auth/react'
 import { useEffect, useState } from 'react'
 import { UserStats as UserStatsType } from '@/lib/types/collections'
 import { AchievementsDisplay } from '@/components/achievements/AchievementsDisplay'
-import { PremiumFeaturesDisplay } from '@/components/premium/PremiumFeaturesDisplay'
+import { SubscriptionProfileCard } from '@/components/premium/SubscriptionProfileCard'
 
 export default function ProfilePage() {
   return (
@@ -22,6 +22,8 @@ export default function ProfilePage() {
               <ProfileInfo />
             </CardContent>
           </Card>
+
+          <SubscriptionProfileCard />
 
           <Card>
             <CardHeader>
@@ -39,32 +41,14 @@ export default function ProfilePage() {
       </div>
 
       <div className="mt-8">
-        <Tabs defaultValue="achievements" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="achievements">Conquistas</TabsTrigger>
-            <TabsTrigger value="premium">Features Premium</TabsTrigger>
-          </TabsList>
-          <TabsContent value="achievements" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Suas Conquistas</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <AchievementsDisplay />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="premium" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Features Premium</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <PremiumFeaturesDisplay />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+        <Card>
+          <CardHeader>
+            <CardTitle>Suas Conquistas</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <AchievementsDisplay />
+          </CardContent>
+        </Card>
       </div>
     </div>
   )
