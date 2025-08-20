@@ -12,6 +12,7 @@ import { GameResult } from '@/lib/types/collections';
 import ShareCard from './ShareCard';
 import { Check, Copy, Twitter, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface ShareDialogProps {
   open: boolean;
@@ -26,6 +27,7 @@ export function ShareDialog({
   result,
   rank,
 }: ShareDialogProps) {
+  const { t } = useIntl();
   const [copied, setCopied] = useState(false);
 
   if (!result) return null;
@@ -60,10 +62,10 @@ export function ShareDialog({
       <DialogContent className='bg-slate-900/90 backdrop-blur-lg border-purple-500/30 text-white max-w-md'>
         <DialogHeader>
           <DialogTitle className='text-2xl font-bold text-center bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent'>
-            Compartilhe seu Resultado
+            {t('shareDialog.shareYourResult', 'shareDialog')}
           </DialogTitle>
           <DialogDescription className='text-center text-slate-400'>
-            Mostre aos seus amigos sua incrível pontuação!
+            {t('shareDialog.showFriendsScore', 'shareDialog')}
           </DialogDescription>
         </DialogHeader>
 
@@ -102,14 +104,16 @@ export function ShareDialog({
               variant='outline'
               className='w-full border-sky-400/50 text-sky-300 hover:bg-sky-400/10 hover:text-sky-200'
             >
-              <Twitter className='w-4 h-4 mr-2' /> Twitter
+              <Twitter className='w-4 h-4 mr-2' />{' '}
+              {t('shareDialog.shareOnTwitter', 'shareDialog')}
             </Button>
             <Button
               onClick={shareOnWhatsApp}
               variant='outline'
               className='w-full border-green-400/50 text-green-300 hover:bg-green-400/10 hover:text-green-200'
             >
-              <MessageCircle className='w-4 h-4 mr-2' /> WhatsApp
+              <MessageCircle className='w-4 h-4 mr-2' />{' '}
+              {t('shareDialog.shareOnWhatsApp', 'shareDialog')}
             </Button>
           </div>
         </div>

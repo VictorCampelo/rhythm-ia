@@ -1,0 +1,25 @@
+{
+  "score": "Puntuación",
+  "accuracy": "Precisión",
+  "perfect": "Perfecto",
+  "good": "Bueno",
+  "missed": "Fallado",
+  "maxCombo": "Max Combo",
+  "shareResult": "Compartir Resultado",
+  "share": "Compartir",
+  "shareResultVia": "Comparte este resultado via",
+  "copyLink": "Copiar Enlace",
+  "copied": "¡Copiado!",
+  "copy": "Copiar",
+  "rankMessages": {
+    "sPlus": "¡Perfección Absoluta!",
+    "s": "¡Desempeño Estelar!",
+    "a": "¡Increíble!",
+    "b": "¡Muy Bueno!",
+    "c": "¡Buen Trabajo!",
+    "d": "¡Sigue Practicando!",
+    "e": "¡Casi Ahí!"
+  },
+  "shareText": "¡Obtuve {score} puntos con {accuracy}% de precisión en {songName}!",
+  "socialShare": "¿Puedes superarme? #Rhyffy"
+}

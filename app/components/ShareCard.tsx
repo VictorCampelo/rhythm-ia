@@ -2,6 +2,7 @@
 
 import { Flame, Target, Trophy } from 'lucide-react';
 import Image from 'next/image';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface ShareCardProps {
   songName: string;
@@ -39,6 +40,8 @@ export default function ShareCard({
   maxCombo,
   accuracy,
 }: ShareCardProps) {
+  const { t } = useIntl();
+
   return (
     <div
       id='share-card'
@@ -55,7 +58,9 @@ export default function ShareCard({
             {songName}
           </h1>
         </div>
-        <div className='text-sm font-semibold text-yellow-400'>Resultados</div>
+        <div className='text-sm font-semibold text-yellow-400'>
+          {t('shareCard.results', 'shareCard')}
+        </div>
       </div>
 
       <div className='grid grid-cols-3 gap-4 my-4'>
@@ -80,7 +85,7 @@ export default function ShareCard({
       </div>
 
       <div className='text-center text-xs text-gray-400 mt-auto'>
-        Jogue Rhyffy agora!
+        {t('shareCard.playRhyffyNow', 'shareCard')}
       </div>
     </div>
   );

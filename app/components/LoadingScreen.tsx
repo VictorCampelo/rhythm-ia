@@ -1,6 +1,7 @@
 'use client';
 
 import { Music, Headphones, Zap, Sparkles } from 'lucide-react';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface LoadingScreenProps {
   analysis: string;
@@ -47,6 +48,8 @@ export default function LoadingScreen({
   analysis,
   progress,
 }: LoadingScreenProps) {
+  const { t } = useIntl();
+
   return (
     <div className='min-h-screen bg-gradient-to-br from-slate-900 to-gray-900 text-white flex items-center justify-center relative overflow-hidden'>
       <div className='absolute inset-0 bg-gradient-to-br from-purple-900/20 via-pink-900/10 to-blue-900/20 animate-pulse'></div>
@@ -72,7 +75,7 @@ export default function LoadingScreen({
               suppressHydrationWarning
             />
             <p className='text-3xl font-bold bg-gradient-to-r from-pink-400 via-purple-400 to-blue-400 bg-clip-text text-transparent'>
-              {analysis || 'Detectando batidas...'}
+              {analysis || t('loadingScreen.detectingBeats', 'loadingScreen')}
             </p>
             <Music
               className='w-7 h-7 text-purple-400 animate-spin'
@@ -81,7 +84,7 @@ export default function LoadingScreen({
             />
           </div>
           <p className='text-lg text-gray-300 animate-pulse font-medium'>
-            Preparando o palco para você arrasar! 🎵✨
+            {t('loadingScreen.preparingStage', 'loadingScreen')}
           </p>
         </div>
 
@@ -105,10 +108,10 @@ export default function LoadingScreen({
             </div>
             <span className='text-gray-300 font-medium'>
               {progress < 30
-                ? '🎵 Processando áudio...'
+                ? t('loadingScreen.processingAudio', 'loadingScreen')
                 : progress < 70
-                  ? '🎼 Analisando ritmo...'
-                  : '🚀 Quase pronto!'}
+                  ? t('loadingScreen.analyzingRhythm', 'loadingScreen')
+                  : t('loadingScreen.almostReady', 'loadingScreen')}
             </span>
           </div>
 

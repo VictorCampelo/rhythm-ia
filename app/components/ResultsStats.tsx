@@ -14,6 +14,7 @@ import {
   Check,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface ResultsStatsProps {
   score: string | null;
@@ -30,33 +31,50 @@ interface ResultsStatsProps {
 
 const getRank = (
   score: number,
-  accuracy: number
+  accuracy: number,
+  t: any
 ): { rank: string; color: string; message: string } => {
   if (accuracy === 100 && score > 100000)
     return {
       rank: 'S+',
       color: 'text-yellow-400',
-      message: 'Perfeição Absoluta!',
+      message: t('resultsStats.rankMessages.sPlus', 'resultsStats'),
     };
   if (accuracy > 98 && score > 90000)
     return {
       rank: 'S',
       color: 'text-yellow-400',
-      message: 'Desempenho Estelar!',
+      message: t('resultsStats.rankMessages.s', 'resultsStats'),
     };
   if (accuracy > 95 && score > 75000)
-    return { rank: 'A', color: 'text-green-400', message: 'Incrível!' };
+    return {
+      rank: 'A',
+      color: 'text-green-400',
+      message: t('resultsStats.rankMessages.a', 'resultsStats'),
+    };
   if (accuracy > 90 && score > 50000)
-    return { rank: 'B', color: 'text-blue-400', message: 'Muito Bom!' };
+    return {
+      rank: 'B',
+      color: 'text-blue-400',
+      message: t('resultsStats.rankMessages.b', 'resultsStats'),
+    };
   if (accuracy > 80 && score > 25000)
-    return { rank: 'C', color: 'text-orange-400', message: 'Bom Trabalho!' };
+    return {
+      rank: 'C',
+      color: 'text-orange-400',
+      message: t('resultsStats.rankMessages.c', 'resultsStats'),
+    };
   if (accuracy > 70)
     return {
       rank: 'D',
       color: 'text-gray-400',
-      message: 'Continue Praticando!',
+      message: t('resultsStats.rankMessages.d', 'resultsStats'),
     };
-  return { rank: 'E', color: 'text-red-500', message: 'Quase lá!' };
+  return {
+    rank: 'E',
+    color: 'text-red-500',
+    message: t('resultsStats.rankMessages.e', 'resultsStats'),
+  };
 };
 
 export default function ResultsStats({
@@ -69,11 +87,12 @@ export default function ResultsStats({
   missedHits,
   songName,
 }: ResultsStatsProps) {
+  const { t } = useIntl();
   const [showShareModal, setShowShareModal] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const scoreNum = parseInt(score || '0', 10);
-  const rankInfo = getRank(scoreNum, accuracyNum);
+  const rankInfo = getRank(scoreNum, accuracyNum, t);
 
   const getShareUrl = () => {
     return window.location.href;
@@ -126,22 +145,22 @@ export default function ResultsStats({
   const statItems = [
     {
       icon: <CheckCircle className='text-teal-400' />,
-      label: 'Perfect',
+      label: t('resultsStats.perfect', 'resultsStats'),
       value: perfectHits || '0',
     },
     {
       icon: <ThumbsUp className='text-green-400' />,
-      label: 'Good',
+      label: t('resultsStats.good', 'resultsStats'),
       value: goodHits || '0',
     },
     {
       icon: <XCircle className='text-red-500' />,
-      label: 'Missed',
+      label: t('resultsStats.missed', 'resultsStats'),
       value: missedHits || '0',
     },
     {
       icon: <Flame className='text-orange-400' />,
-      label: 'Max Combo',
+      label: t('resultsStats.maxCombo', 'resultsStats'),
       value: `${maxCombo || 0}x`,
     },
   ];
@@ -165,13 +184,17 @@ export default function ResultsStats({
         {/* Score and Accuracy */}
         <div className='flex gap-2 text-center'>
           <div className='p-3 bg-black/20 rounded-lg flex-1'>
-            <p className='text-xs text-gray-400'>Pontuação</p>
+            <p className='text-xs text-gray-400'>
+              {t('resultsStats.score', 'resultsStats')}
+            </p>
             <p className='text-2xl font-bold text-white'>
               {parseInt(score || '0').toLocaleString()}
             </p>
           </div>
           <div className='p-3 bg-black/20 rounded-lg flex-1'>
-            <p className='text-xs text-gray-400'>Precisão</p>
+            <p className='text-xs text-gray-400'>
+              {t('resultsStats.accuracy', 'resultsStats')}
+            </p>
             <p className='text-2xl font-bold text-white'>{accuracy}%</p>
           </div>
         </div>
@@ -199,7 +222,7 @@ export default function ResultsStats({
           className='group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-full overflow-hidden transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300'
         >
           <Share2 className='w-5 h-5 mr-2 transition-transform duration-300 group-hover:rotate-12' />
-          Compartilhar Resultado
+          {t('resultsStats.shareResult', 'resultsStats')}
         </Button>
       </div>
 
@@ -208,7 +231,7 @@ export default function ResultsStats({
           <div className='bg-white rounded-2xl p-6 w-full max-w-sm mx-4'>
             <div className='flex items-center justify-between mb-6'>
               <h3 className='text-lg font-semibold text-gray-900'>
-                Compartilhar
+                {t('resultsStats.share', 'resultsStats')}
               </h3>
               <Button
                 variant='ghost'
@@ -221,7 +244,7 @@ export default function ResultsStats({
             </div>
 
             <p className='text-sm text-gray-500 mb-4'>
-              Compartilhe este resultado via
+              {t('resultsStats.shareResultVia', 'resultsStats')}
             </p>
 
             <div className='flex justify-center gap-4 mb-6'>
@@ -268,7 +291,9 @@ export default function ResultsStats({
             </div>
 
             <div className='space-y-3'>
-              <p className='text-sm text-gray-500'>Copiar Link</p>
+              <p className='text-sm text-gray-500'>
+                {t('resultsStats.copyLink', 'resultsStats')}
+              </p>
               <div className='flex items-center gap-2 p-3 bg-gray-100 rounded-lg'>
                 <svg
                   className='h-5 w-5 text-purple-600'
@@ -297,10 +322,10 @@ export default function ResultsStats({
                 {copied ? (
                   <>
                     <Check className='mr-2 h-4 w-4' />
-                    Copiado!
+                    {t('resultsStats.copied', 'resultsStats')}
                   </>
                 ) : (
-                  'Copiar'
+                  t('resultsStats.copy', 'resultsStats')
                 )}
               </Button>
             </div>

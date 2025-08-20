@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/select';
 import { useSession } from 'next-auth/react';
 import { useState, useRef } from 'react';
+import { useIntl } from '@/providers/IntlProvider';
 import {
   Upload,
   Music,
@@ -48,6 +49,7 @@ interface UserUpload {
 
 export function MusicUploadInterface() {
   const { data: session } = useSession();
+  const { t } = useIntl();
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [dragActive, setDragActive] = useState(false);
@@ -113,7 +115,7 @@ export function MusicUploadInterface() {
 
   const handleFileUpload = async (file: File) => {
     if (!session?.user?.email) {
-      toast.error('Please sign in to upload music');
+      toast.error(t('musicUpload.pleaseSignIn', 'musicUpload'));
       return;
     }
 
@@ -128,18 +130,18 @@ export function MusicUploadInterface() {
     ];
 
     if (file.size > maxSize) {
-      toast.error('File too large. Maximum size is 25MB.');
+      toast.error(t('musicUpload.fileTooLarge', 'musicUpload'));
       return;
     }
 
     if (!allowedTypes.includes(file.type)) {
-      toast.error('Invalid file type. Please use MP3, WAV, OGG, M4A, or WebM.');
+      toast.error(t('musicUpload.invalidFileType', 'musicUpload'));
       return;
     }
 
     // Check if form is complete
     if (!formData.title || !formData.artist || !formData.genre) {
-      toast.error('Please fill in all required fields before uploading.');
+      toast.error(t('musicUpload.fillRequiredFields', 'musicUpload'));
       return;
     }
 
@@ -170,9 +172,7 @@ export function MusicUploadInterface() {
 
       if (response.ok) {
         await response.json();
-        toast.success(
-          'Music uploaded successfully! Processing will begin shortly.'
-        );
+        toast.success(t('musicUpload.uploadSuccess', 'musicUpload'));
 
         // Reset form
         setFormData({
@@ -188,11 +188,13 @@ export function MusicUploadInterface() {
         fetchUploads();
       } else {
         const error = await response.json();
-        toast.error(error.error || 'Upload failed');
+        toast.error(
+          error.error || t('musicUpload.uploadFailed', 'musicUpload')
+        );
       }
     } catch (error) {
       console.error('Upload error:', error);
-      toast.error('Upload failed. Please try again.');
+      toast.error(t('musicUpload.uploadError', 'musicUpload'));
     } finally {
       setUploading(false);
       setUploadProgress(0);
@@ -221,21 +223,21 @@ export function MusicUploadInterface() {
         return (
           <Badge variant='outline' className='text-blue-400'>
             <Clock className='w-3 h-3 mr-1' />
-            Processing
+            {t('musicUpload.status.processing', 'musicUpload')}
           </Badge>
         );
       case 'completed':
         return (
           <Badge className='bg-green-500/20 text-green-400'>
             <CheckCircle className='w-3 h-3 mr-1' />
-            Ready
+            {t('musicUpload.status.ready', 'musicUpload')}
           </Badge>
         );
       case 'failed':
         return (
           <Badge variant='destructive'>
             <AlertCircle className='w-3 h-3 mr-1' />
-            Failed
+            {t('musicUpload.status.failed', 'musicUpload')}
           </Badge>
         );
       default:
@@ -256,17 +258,21 @@ export function MusicUploadInterface() {
           <CardContent className='p-4'>
             <div className='flex items-center justify-between'>
               <div>
-                <h4 className='font-medium'>Upload Limits</h4>
+                <h4 className='font-medium'>
+                  {t('musicUpload.uploadLimits', 'musicUpload')}
+                </h4>
                 <p className='text-sm text-muted-foreground'>
-                  {limits.currentMonthUploads} / {limits.maxUploads} uploads
-                  used this month
+                  {limits.currentMonthUploads} / {limits.maxUploads}{' '}
+                  {t('musicUpload.uploadsUsedThisMonth', 'musicUpload')}
                 </p>
               </div>
               <div className='text-right'>
                 <span className='text-2xl font-bold text-green-400'>
                   {limits.remaining}
                 </span>
-                <p className='text-sm text-muted-foreground'>remaining</p>
+                <p className='text-sm text-muted-foreground'>
+                  {t('musicUpload.remaining', 'musicUpload')}
+                </p>
               </div>
             </div>
             <Progress
@@ -282,33 +288,37 @@ export function MusicUploadInterface() {
         <CardHeader>
           <CardTitle className='flex items-center'>
             <Upload className='w-5 h-5 mr-2' />
-            Upload Music
+            {t('musicUpload.uploadMusic', 'musicUpload')}
           </CardTitle>
         </CardHeader>
         <CardContent className='space-y-4'>
           {/* Form Fields */}
           <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
             <div>
-              <Label htmlFor='title'>Title *</Label>
+              <Label htmlFor='title'>
+                {t('musicUpload.title', 'musicUpload')}
+              </Label>
               <Input
                 id='title'
                 value={formData.title}
                 onChange={e =>
                   setFormData(prev => ({ ...prev, title: e.target.value }))
                 }
-                placeholder='Song title'
+                placeholder={t('musicUpload.songTitle', 'musicUpload')}
                 disabled={uploading}
               />
             </div>
             <div>
-              <Label htmlFor='artist'>Artist *</Label>
+              <Label htmlFor='artist'>
+                {t('musicUpload.artist', 'musicUpload')}
+              </Label>
               <Input
                 id='artist'
                 value={formData.artist}
                 onChange={e =>
                   setFormData(prev => ({ ...prev, artist: e.target.value }))
                 }
-                placeholder='Artist name'
+                placeholder={t('musicUpload.artistName', 'musicUpload')}
                 disabled={uploading}
               />
             </div>
@@ -316,7 +326,9 @@ export function MusicUploadInterface() {
 
           <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
             <div>
-              <Label htmlFor='genre'>Genre *</Label>
+              <Label htmlFor='genre'>
+                {t('musicUpload.genre', 'musicUpload')}
+              </Label>
               <Select
                 value={formData.genre}
                 onValueChange={value =>
@@ -325,27 +337,30 @@ export function MusicUploadInterface() {
                 disabled={uploading}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder='Select genre' />
+                  <SelectValue
+                    placeholder={t('musicUpload.selectGenre', 'musicUpload')}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {genres.map(genre => (
                     <SelectItem key={genre} value={genre}>
-                      {genre.charAt(0).toUpperCase() +
-                        genre.slice(1).replace('_', ' ')}
+                      {t(`musicUpload.genres.${genre}`, 'musicUpload')}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label htmlFor='tags'>Tags</Label>
+              <Label htmlFor='tags'>
+                {t('musicUpload.tags', 'musicUpload')}
+              </Label>
               <Input
                 id='tags'
                 value={formData.tags}
                 onChange={e =>
                   setFormData(prev => ({ ...prev, tags: e.target.value }))
                 }
-                placeholder='electronic, bass, energetic'
+                placeholder={t('musicUpload.tagsPlaceholder', 'musicUpload')}
                 disabled={uploading}
               />
             </div>
@@ -361,7 +376,7 @@ export function MusicUploadInterface() {
               disabled={uploading}
             />
             <Label htmlFor='isPublic'>
-              Make public (visible to other players)
+              {t('musicUpload.makePublic', 'musicUpload')}
             </Label>
           </div>
 
@@ -391,18 +406,18 @@ export function MusicUploadInterface() {
               <div>
                 <p className='text-lg font-medium'>
                   {dragActive
-                    ? 'Drop your audio file here'
-                    : 'Drag & drop your audio file here'}
+                    ? t('musicUpload.dropAudioHere', 'musicUpload')
+                    : t('musicUpload.dragDropAudio', 'musicUpload')}
                 </p>
                 <p className='text-sm text-muted-foreground'>
-                  or click to browse • MP3, WAV, OGG, M4A, WebM • Max 25MB
+                  {t('musicUpload.orClickToBrowse', 'musicUpload')}
                 </p>
               </div>
 
               {!uploading && (
                 <Button variant='outline' className='mt-4'>
                   <Upload className='w-4 h-4 mr-2' />
-                  Choose File
+                  {t('musicUpload.chooseFile', 'musicUpload')}
                 </Button>
               )}
             </div>
@@ -412,7 +427,8 @@ export function MusicUploadInterface() {
                 <div className='text-center space-y-3'>
                   <Progress value={uploadProgress} className='w-64' />
                   <p className='text-sm font-medium'>
-                    Uploading... {uploadProgress}%
+                    {t('musicUpload.uploading', 'musicUpload')} {uploadProgress}
+                    %
                   </p>
                 </div>
               </div>
@@ -422,12 +438,14 @@ export function MusicUploadInterface() {
           <div className='flex items-start space-x-2 p-4 bg-blue-500/10 rounded-lg'>
             <Info className='w-5 h-5 text-blue-400 mt-0.5' />
             <div className='text-sm'>
-              <p className='font-medium text-blue-400'>Upload Guidelines</p>
+              <p className='font-medium text-blue-400'>
+                {t('musicUpload.uploadGuidelines', 'musicUpload')}
+              </p>
               <ul className='mt-1 space-y-1 text-blue-300/80'>
-                <li>• Your music will be processed for rhythm detection</li>
-                <li>• Processing usually takes 5-10 minutes</li>
-                <li>• Public uploads can be played by other users</li>
-                <li>• Make sure you have rights to upload the music</li>
+                <li>{t('musicUpload.guideline1', 'musicUpload')}</li>
+                <li>{t('musicUpload.guideline2', 'musicUpload')}</li>
+                <li>{t('musicUpload.guideline3', 'musicUpload')}</li>
+                <li>{t('musicUpload.guideline4', 'musicUpload')}</li>
               </ul>
             </div>
           </div>
@@ -440,7 +458,7 @@ export function MusicUploadInterface() {
           <CardHeader>
             <CardTitle className='flex items-center'>
               <Music className='w-5 h-5 mr-2' />
-              Your Uploads ({uploads.length})
+              {t('musicUpload.yourUploads', 'musicUpload')} ({uploads.length})
             </CardTitle>
           </CardHeader>
           <CardContent>

@@ -52,6 +52,14 @@ export function IntlProvider({
         exclusiveMusic,
         points,
         subscription,
+        imagePreloader,
+        languageSelector,
+        loadingScreen,
+        musicUpload,
+        resultsStats,
+        shareCard,
+        shareDialog,
+        studioPreview,
       ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
@@ -72,6 +80,14 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/exclusive-music.json`),
         import(`../../messages/${newLocale}/points.json`),
         import(`../../messages/${newLocale}/subscription.json`),
+        import(`../../messages/${newLocale}/components/image-preloader.json`),
+        import(`../../messages/${newLocale}/components/language-selector.json`),
+        import(`../../messages/${newLocale}/components/loading-screen.json`),
+        import(`../../messages/${newLocale}/components/music-upload.json`),
+        import(`../../messages/${newLocale}/components/results-stats.json`),
+        import(`../../messages/${newLocale}/components/share-card.json`),
+        import(`../../messages/${newLocale}/components/share-dialog.json`),
+        import(`../../messages/${newLocale}/components/studio-preview.json`),
       ]);
 
       const combinedMessages = {
@@ -94,6 +110,14 @@ export function IntlProvider({
         exclusiveMusic: exclusiveMusic.default,
         points: points.default,
         subscription: subscription.default,
+        imagePreloader: imagePreloader.default,
+        languageSelector: languageSelector.default,
+        loadingScreen: loadingScreen.default,
+        musicUpload: musicUpload.default,
+        resultsStats: resultsStats.default,
+        shareCard: shareCard.default,
+        shareDialog: shareDialog.default,
+        studioPreview: studioPreview.default,
       };
 
       setMessages(combinedMessages);
@@ -153,6 +177,14 @@ export function IntlProvider({
       import(`../../messages/${locale}/exclusive-music.json`),
       import(`../../messages/${locale}/points.json`),
       import(`../../messages/${locale}/subscription.json`),
+      import(`../../messages/${locale}/components/image-preloader.json`),
+      import(`../../messages/${locale}/components/language-selector.json`),
+      import(`../../messages/${locale}/components/loading-screen.json`),
+      import(`../../messages/${locale}/components/music-upload.json`),
+      import(`../../messages/${locale}/components/results-stats.json`),
+      import(`../../messages/${locale}/components/share-card.json`),
+      import(`../../messages/${locale}/components/share-dialog.json`),
+      import(`../../messages/${locale}/components/studio-preview.json`),
     ])
       .then(
         ([
@@ -175,6 +207,14 @@ export function IntlProvider({
           exclusiveMusic,
           points,
           subscription,
+          imagePreloader,
+          languageSelector,
+          loadingScreen,
+          musicUpload,
+          resultsStats,
+          shareCard,
+          shareDialog,
+          studioPreview,
         ]) => {
           const combinedMessages = {
             common: common.default,
@@ -196,6 +236,14 @@ export function IntlProvider({
             exclusiveMusic: exclusiveMusic.default,
             points: points.default,
             subscription: subscription.default,
+            imagePreloader: imagePreloader.default,
+            languageSelector: languageSelector.default,
+            loadingScreen: loadingScreen.default,
+            musicUpload: musicUpload.default,
+            resultsStats: resultsStats.default,
+            shareCard: shareCard.default,
+            shareDialog: shareDialog.default,
+            studioPreview: studioPreview.default,
           };
           setMessages(combinedMessages);
         }

@@ -1,0 +1,25 @@
+{
+  "score": "Score",
+  "accuracy": "Accuracy",
+  "perfect": "Perfect",
+  "good": "Good",
+  "missed": "Missed",
+  "maxCombo": "Max Combo",
+  "shareResult": "Share Result",
+  "share": "Share",
+  "shareResultVia": "Share this result via",
+  "copyLink": "Copy Link",
+  "copied": "Copied!",
+  "copy": "Copy",
+  "rankMessages": {
+    "sPlus": "Absolute Perfection!",
+    "s": "Stellar Performance!",
+    "a": "Incredible!",
+    "b": "Very Good!",
+    "c": "Good Work!",
+    "d": "Keep Practicing!",
+    "e": "Almost There!"
+  },
+  "shareText": "I scored {score} points with {accuracy}% accuracy on {songName}!",
+  "socialShare": "Can you beat me? #Rhyffy"
+}

@@ -1,0 +1,25 @@
+{
+  "score": "スコア",
+  "accuracy": "精度",
+  "perfect": "パーフェクト",
+  "good": "グッド",
+  "missed": "ミス",
+  "maxCombo": "最大コンボ",
+  "shareResult": "結果を共有",
+  "share": "共有",
+  "shareResultVia": "この結果を以下で共有",
+  "copyLink": "リンクをコピー",
+  "copied": "コピーしました！",
+  "copy": "コピー",
+  "rankMessages": {
+    "sPlus": "絶対的な完璧！",
+    "s": "素晴らしいパフォーマンス！",
+    "a": "信じられない！",
+    "b": "とても良い！",
+    "c": "良い仕事！",
+    "d": "練習を続けよう！",
+    "e": "もう少し！"
+  },
+  "shareText": "{songName}で{score}ポイントを{accuracy}%の精度で獲得しました！",
+  "socialShare": "私を超えられますか？#Rhyffy"
+}
