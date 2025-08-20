@@ -49,8 +49,10 @@ import {
   EyeOff,
   Layout,
 } from 'lucide-react';
+import { useIntl } from '@/providers/IntlProvider';
 
 export default function StudioClient() {
+  const { t } = useIntl();
   const [audioSrc, setAudioSrc] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string>('');
   const [timestamps, setTimestamps] = useState<number[]>([]);
@@ -383,11 +385,13 @@ export default function StudioClient() {
           <Card>
             <CardHeader>
               {' '}
-              <CardTitle>Rhythm Studio</CardTitle>{' '}
+              <CardTitle>{t('studio.title', 'studio')}</CardTitle>{' '}
             </CardHeader>
             <CardContent className='space-y-4'>
               <div className='space-y-2'>
-                <Label htmlFor='audio-file'>Audio File</Label>
+                <Label htmlFor='audio-file'>
+                  {t('studio.audioFile', 'studio')}
+                </Label>
                 <div className='flex items-center gap-2'>
                   <Input
                     id='audio-file'
@@ -407,20 +411,20 @@ export default function StudioClient() {
                 </div>
               </div>
               <div className='space-y-2'>
-                <Label>Timestamp Recording</Label>
+                <Label>{t('studio.timestampRecording', 'studio')}</Label>
                 <Button
                   onClick={recordTimestamp}
                   className='w-full'
                   variant='outline'
                 >
                   {' '}
-                  Record Timestamp (Spacebar){' '}
+                  {t('studio.recordTimestamp', 'studio')}{' '}
                 </Button>
               </div>
               {audioSrc && (
                 <div className='space-y-2 pt-2'>
                   <div className='space-y-2'>
-                    <Label>Difficulty</Label>
+                    <Label>{t('studio.difficulty', 'studio')}</Label>
                     <RadioGroup
                       value={difficulty}
                       onValueChange={value =>
@@ -438,7 +442,7 @@ export default function StudioClient() {
                           htmlFor='easy'
                           className='flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary text-xs'
                         >
-                          Easy
+                          {t('studio.easy', 'studio')}
                         </Label>
                       </div>
                       <div>
@@ -451,7 +455,7 @@ export default function StudioClient() {
                           htmlFor='medium'
                           className='flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary text-xs'
                         >
-                          Medium
+                          {t('studio.medium', 'studio')}
                         </Label>
                       </div>
                       <div>
@@ -464,7 +468,7 @@ export default function StudioClient() {
                           htmlFor='hard'
                           className='flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary text-xs'
                         >
-                          Hard
+                          {t('studio.hard', 'studio')}
                         </Label>
                       </div>
                     </RadioGroup>
@@ -477,7 +481,9 @@ export default function StudioClient() {
                         className='w-full'
                       >
                         <Wand2 className='h-4 w-4 mr-2' />{' '}
-                        {isProcessing ? 'Processing...' : 'Auto Generate'}
+                        {isProcessing
+                          ? t('studio.processing', 'studio')
+                          : t('studio.autoGenerate', 'studio')}
                       </Button>
                       {isProcessing && (
                         <Progress
@@ -493,7 +499,7 @@ export default function StudioClient() {
                       variant='outline'
                     >
                       {' '}
-                      Manual Generate{' '}
+                      {t('studio.manualGenerate', 'studio')}{' '}
                     </Button>
                   </div>
                   {generationResult && (
@@ -503,7 +509,8 @@ export default function StudioClient() {
                       variant='outline'
                     >
                       {' '}
-                      <Layout className='w-4 h-4 mr-2' /> Fix Layout{' '}
+                      <Layout className='w-4 h-4 mr-2' />{' '}
+                      {t('studio.fixLayout', 'studio')}{' '}
                     </Button>
                   )}
                 </div>
@@ -515,7 +522,7 @@ export default function StudioClient() {
             <Card>
               <CardContent className='p-3 space-y-2'>
                 <div>
-                  <Label>Edit Tools</Label>
+                  <Label>{t('studio.editTools', 'studio')}</Label>
                   <div className='flex gap-1 w-full'>
                     <Button
                       variant={editMode === 'view' ? 'default' : 'outline'}
@@ -524,7 +531,7 @@ export default function StudioClient() {
                       className='flex-1'
                     >
                       {' '}
-                      View{' '}
+                      {t('studio.view', 'studio')}{' '}
                     </Button>
                     <Button
                       variant={editMode === 'add' ? 'default' : 'outline'}
@@ -533,7 +540,8 @@ export default function StudioClient() {
                       className='flex-1'
                     >
                       {' '}
-                      <Plus className='h-4 w-4' /> Add{' '}
+                      <Plus className='h-4 w-4' />{' '}
+                      {t('studio.add', 'studio')}{' '}
                     </Button>
                     <Button
                       variant={editMode === 'remove' ? 'default' : 'outline'}
@@ -542,12 +550,13 @@ export default function StudioClient() {
                       className='flex-1'
                     >
                       {' '}
-                      <Minus className='h-4 w-4' /> Remove{' '}
+                      <Minus className='h-4 w-4' />{' '}
+                      {t('studio.remove', 'studio')}{' '}
                     </Button>
                   </div>
                 </div>
                 <div>
-                  <Label>View Options</Label>
+                  <Label>{t('studio.viewOptions', 'studio')}</Label>
                   <div className='flex gap-1 w-full'>
                     <Button
                       variant={viewMode === 'all' ? 'default' : 'outline'}
@@ -556,7 +565,8 @@ export default function StudioClient() {
                       className='flex-1'
                     >
                       {' '}
-                      <Eye className='h-4 w-4 mr-1' /> All Groups{' '}
+                      <Eye className='h-4 w-4 mr-1' />{' '}
+                      {t('studio.allGroups', 'studio')}{' '}
                     </Button>
                     <Button
                       variant={viewMode === 'group' ? 'default' : 'outline'}
@@ -565,13 +575,14 @@ export default function StudioClient() {
                       className='flex-1'
                     >
                       {' '}
-                      <EyeOff className='h-4 w-4 mr-1' /> Single Group{' '}
+                      <EyeOff className='h-4 w-4 mr-1' />{' '}
+                      {t('studio.singleGroup', 'studio')}{' '}
                     </Button>
                   </div>
                 </div>
                 {viewMode === 'group' && (
                   <div>
-                    <Label>Group Navigation</Label>
+                    <Label>{t('studio.groupNavigation', 'studio')}</Label>
                     <div className='flex gap-1 w-full items-center'>
                       <Button
                         size='icon'
@@ -583,7 +594,8 @@ export default function StudioClient() {
                       </Button>
                       <div className='flex-1 text-center text-sm font-medium p-2 bg-muted rounded-md'>
                         {' '}
-                        Group {(selectedGroupIndex ?? 0) + 1} /{' '}
+                        {t('studio.group', 'studio')}{' '}
+                        {(selectedGroupIndex ?? 0) + 1} /{' '}
                         {generationResult.groups.length}{' '}
                       </div>
                       <Button
@@ -612,13 +624,14 @@ export default function StudioClient() {
           <Accordion type='single' collapsible className='w-full'>
             <AccordionItem value='item-1'>
               <AccordionTrigger className='text-base font-semibold px-4'>
-                Details & Data
+                {t('studio.detailsAndData', 'studio')}
               </AccordionTrigger>
               <AccordionContent className='p-0'>
                 <Accordion type='single' collapsible className='w-full'>
                   <AccordionItem value='sub-item-1'>
                     <AccordionTrigger className='text-sm px-4'>
-                      Recorded Timestamps ({timestamps.length})
+                      {t('studio.recordedTimestamps', 'studio')} (
+                      {timestamps.length})
                     </AccordionTrigger>
                     <AccordionContent className='p-2'>
                       <div className='h-48 overflow-y-auto rounded-md border p-2 space-y-1'>
@@ -640,7 +653,8 @@ export default function StudioClient() {
                   {generationResult && (
                     <AccordionItem value='sub-item-2'>
                       <AccordionTrigger className='text-sm px-4'>
-                        Generated Points ({generationResult.points.length})
+                        {t('studio.generatedPoints', 'studio')} (
+                        {generationResult.points.length})
                       </AccordionTrigger>
                       <AccordionContent className='p-2'>
                         <div className='h-48 overflow-y-auto rounded-md border p-2 space-y-1'>
@@ -654,7 +668,15 @@ export default function StudioClient() {
                               <div className='font-medium flex justify-between items-center'>
                                 {' '}
                                 <span>
-                                  Group {groupIndex + 1} ({group.length} points)
+                                  {t('studio.groupInfo', 'studio')
+                                    .replace(
+                                      '{index}',
+                                      (groupIndex + 1).toString()
+                                    )
+                                    .replace(
+                                      '{count}',
+                                      group.length.toString()
+                                    )}
                                 </span>{' '}
                                 <span className='text-xs text-muted-foreground'>
                                   {(group[0]?.time / 1000).toFixed(1)}s
@@ -673,7 +695,10 @@ export default function StudioClient() {
                               {group.length > 3 && (
                                 <div className='ml-2 text-muted-foreground'>
                                   {' '}
-                                  ... and {group.length - 3} more points{' '}
+                                  {t('studio.andMore', 'studio').replace(
+                                    '{count}',
+                                    (group.length - 3).toString()
+                                  )}{' '}
                                 </div>
                               )}
                             </div>
@@ -687,17 +712,17 @@ export default function StudioClient() {
             </AccordionItem>
             <AccordionItem value='item-2'>
               <AccordionTrigger className='text-base font-semibold px-4'>
-                Generation Settings
+                {t('studio.generationSettings', 'studio')}
               </AccordionTrigger>
               <AccordionContent className='space-y-4 p-4'>
                 <AccessGate feature='STUDIO_ADVANCED'>
                   <div className='space-y-4'>
                     <div className='flex items-center justify-between rounded-lg border p-3 shadow-sm'>
                       <div className='space-y-0.5'>
-                        <Label>Mobile Layout</Label>
+                        <Label>{t('studio.mobileLayout', 'studio')}</Label>
                         <CardDescription>
                           {' '}
-                          Toggles mobile-specific generation logic.{' '}
+                          {t('studio.mobileLayoutDesc', 'studio')}{' '}
                         </CardDescription>
                       </div>
                       <Switch
@@ -708,10 +733,12 @@ export default function StudioClient() {
                     </div>
                     <div className='flex items-center justify-between rounded-lg border p-3 shadow-sm'>
                       <div className='space-y-0.5'>
-                        <Label>High-Quality Preview</Label>
+                        <Label>
+                          {t('studio.highQualityPreview', 'studio')}
+                        </Label>
                         <CardDescription>
                           {' '}
-                          Enables glow & particle effects (heavier).{' '}
+                          {t('studio.highQualityPreviewDesc', 'studio')}{' '}
                         </CardDescription>
                       </div>
                       <Switch
@@ -722,10 +749,10 @@ export default function StudioClient() {
                     </div>
                     <div className='flex items-center justify-between rounded-lg border p-3 shadow-sm'>
                       <div className='space-y-0.5'>
-                        <Label>Show Grid</Label>
+                        <Label>{t('studio.showGrid', 'studio')}</Label>
                         <CardDescription>
                           {' '}
-                          Display grid lines for better positioning.{' '}
+                          {t('studio.showGridDesc', 'studio')}{' '}
                         </CardDescription>
                       </div>
                       <Switch
@@ -740,7 +767,12 @@ export default function StudioClient() {
                 <AccessGate feature='STUDIO_CREATOR_TOOLS'>
                   <div className='space-y-4'>
                     <div>
-                      <Label>Min Group Size: {settings.minGroupSize}</Label>
+                      <Label>
+                        {t('studio.minGroupSize', 'studio').replace(
+                          '{value}',
+                          settings.minGroupSize.toString()
+                        )}
+                      </Label>
                       <Slider
                         value={[settings.minGroupSize]}
                         onValueChange={([val]) =>
@@ -752,7 +784,12 @@ export default function StudioClient() {
                       />
                     </div>
                     <div>
-                      <Label>Max Group Size: {settings.maxGroupSize}</Label>
+                      <Label>
+                        {t('studio.maxGroupSize', 'studio').replace(
+                          '{value}',
+                          settings.maxGroupSize.toString()
+                        )}
+                      </Label>
                       <Slider
                         value={[settings.maxGroupSize]}
                         onValueChange={([val]) =>
@@ -764,7 +801,12 @@ export default function StudioClient() {
                       />
                     </div>
                     <div>
-                      <Label>Max Time Gap (ms): {settings.maxTimeGapMs}</Label>
+                      <Label>
+                        {t('studio.maxTimeGapMs', 'studio').replace(
+                          '{value}',
+                          settings.maxTimeGapMs.toString()
+                        )}
+                      </Label>
                       <Slider
                         value={[settings.maxTimeGapMs]}
                         onValueChange={([val]) =>
@@ -777,7 +819,10 @@ export default function StudioClient() {
                     </div>
                     <div>
                       <Label>
-                        Min Spacing: {settings.minSpacing.toFixed(2)}
+                        {t('studio.minSpacing', 'studio').replace(
+                          '{value}',
+                          settings.minSpacing.toFixed(2)
+                        )}
                       </Label>
                       <Slider
                         value={[settings.minSpacing]}
@@ -791,7 +836,10 @@ export default function StudioClient() {
                     </div>
                     <div>
                       <Label>
-                        Group Spacing: {settings.groupSpacing.toFixed(2)}
+                        {t('studio.groupSpacing', 'studio').replace(
+                          '{value}',
+                          settings.groupSpacing.toFixed(2)
+                        )}
                       </Label>
                       <Slider
                         value={[settings.groupSpacing]}
@@ -804,7 +852,12 @@ export default function StudioClient() {
                       />
                     </div>
                     <div>
-                      <Label>Min Distance: {settings.minDist.toFixed(2)}</Label>
+                      <Label>
+                        {t('studio.minDist', 'studio').replace(
+                          '{value}',
+                          settings.minDist.toFixed(2)
+                        )}
+                      </Label>
                       <Slider
                         value={[settings.minDist]}
                         onValueChange={([val]) =>
@@ -816,7 +869,12 @@ export default function StudioClient() {
                       />
                     </div>
                     <div>
-                      <Label>Radius: {settings.radius.toFixed(2)}</Label>
+                      <Label>
+                        {t('studio.radius', 'studio').replace(
+                          '{value}',
+                          settings.radius.toFixed(2)
+                        )}
+                      </Label>
                       <Slider
                         value={[settings.radius]}
                         onValueChange={([val]) =>
@@ -829,7 +887,10 @@ export default function StudioClient() {
                     </div>
                     <div>
                       <Label>
-                        Flow Strength: {settings.flowStrength.toFixed(2)}
+                        {t('studio.flowStrength', 'studio').replace(
+                          '{value}',
+                          settings.flowStrength.toFixed(2)
+                        )}
                       </Label>
                       <Slider
                         value={[settings.flowStrength]}
@@ -843,7 +904,10 @@ export default function StudioClient() {
                     </div>
                     <div>
                       <Label>
-                        Flow Damping: {settings.flowDamping.toFixed(2)}
+                        {t('studio.flowDamping', 'studio').replace(
+                          '{value}',
+                          settings.flowDamping.toFixed(2)
+                        )}
                       </Label>
                       <Slider
                         value={[settings.flowDamping]}
@@ -857,7 +921,10 @@ export default function StudioClient() {
                     </div>
                     <div>
                       <Label>
-                        Min Angle (degrees): {settings.angleMinDegrees}
+                        {t('studio.angleMinDegrees', 'studio').replace(
+                          '{value}',
+                          settings.angleMinDegrees.toString()
+                        )}
                       </Label>
                       <Slider
                         value={[settings.angleMinDegrees]}
@@ -871,8 +938,10 @@ export default function StudioClient() {
                     </div>
                     <div>
                       <Label>
-                        Group Angle Cosine:{' '}
-                        {settings.groupAngleCosineThreshold.toFixed(2)}
+                        {t('studio.groupAngleCosine', 'studio').replace(
+                          '{value}',
+                          settings.groupAngleCosineThreshold.toFixed(2)
+                        )}
                       </Label>
                       <Slider
                         value={[settings.groupAngleCosineThreshold]}
@@ -902,7 +971,7 @@ export default function StudioClient() {
                   variant='secondary'
                 >
                   {' '}
-                  Download JSON{' '}
+                  {t('studio.downloadJson', 'studio')}{' '}
                 </Button>
                 <Button
                   onClick={clearAll}
@@ -910,7 +979,8 @@ export default function StudioClient() {
                   className='w-full'
                 >
                   {' '}
-                  <XCircle className='w-4 h-4 mr-2' /> Clear All{' '}
+                  <XCircle className='w-4 h-4 mr-2' />{' '}
+                  {t('studio.clearAll', 'studio')}{' '}
                 </Button>
               </div>
             </CardContent>
@@ -920,14 +990,13 @@ export default function StudioClient() {
         <div className='lg:col-span-2 flex flex-col'>
           <Card className='h-full flex flex-col min-h-[500px]'>
             <CardHeader className='flex-shrink-0'>
-              <CardTitle>Interactive Preview</CardTitle>
+              <CardTitle>{t('studio.interactivePreview', 'studio')}</CardTitle>
               <CardDescription>
-                Use modes to edit points. Click groups in the data panel to
-                select.
+                {t('studio.previewDescription', 'studio')}
               </CardDescription>
               <div className='text-xs text-muted-foreground mt-2'>
-                <strong>Shortcuts:</strong> Space (record), A (all groups), G
-                (group mode), ←→ (navigate), Enter (play group)
+                <strong>{t('studio.shortcuts', 'studio')}</strong>{' '}
+                {t('studio.shortcutsList', 'studio')}
               </div>
             </CardHeader>
             <CardContent className='flex-grow relative min-h-0'>
@@ -953,11 +1022,11 @@ export default function StudioClient() {
                     <div className='absolute inset-0 flex items-center justify-center bg-background/50 rounded-lg'>
                       <div className='text-center p-4'>
                         <p className='font-semibold'>
-                          No points generated yet.
+                          {t('studio.noPointsGenerated', 'studio')}
                         </p>
                         <p className='text-sm text-muted-foreground'>
                           {' '}
-                          Record timestamps or use Auto Generate.{' '}
+                          {t('studio.noPointsDesc', 'studio')}{' '}
                         </p>
                       </div>
                     </div>
@@ -968,11 +1037,11 @@ export default function StudioClient() {
                   <div className='text-center'>
                     <Music2 className='mx-auto h-12 w-12 text-muted-foreground' />
                     <h3 className='mt-4 text-lg font-medium'>
-                      No audio file selected
+                      {t('studio.noAudioFile', 'studio')}
                     </h3>
                     <p className='mt-1 text-sm text-muted-foreground'>
                       {' '}
-                      Please select an audio file to begin.{' '}
+                      {t('studio.noAudioFileDesc', 'studio')}{' '}
                     </p>
                   </div>
                 </div>

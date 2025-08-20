@@ -1,36 +1,34 @@
 {
-  "page": {
-    "loading": "Carregando temporadas...",
-    "title": "Temporadas"
-  },
-  "search": {
-    "placeholder": "Buscar temporadas, temas...",
-    "clear": "Limpar"
-  },
-  "filters": {
-    "allSeasons": "Todas as Temporadas",
-    "active": "Ativas",
-    "completed": "Concluídas",
-    "activeFilters": "Filtros ativos"
-  },
-  "stats": {
-    "season": "temporada",
-    "seasons": "temporadas",
-    "found": "encontrada",
-    "foundPlural": "encontradas"
-  },
-  "season": {
-    "active": "🔥 ATIVA",
-    "completed": "✅ CONCLUÍDA",
-    "progress": "Progresso da Temporada",
-    "complete": "Temporada completa! 🎉",
-    "remaining": "músicas restantes",
-    "seasonMusic": "Músicas da Temporada",
-    "moreMusic": "músicas mais",
-    "rewards": "Recompensas da Temporada"
-  },
-  "actions": {
-    "playSeason": "🎮 Jogar Temporada",
-    "viewResults": "📊 Ver Resultados"
+  "seasons": {
+    "seasonNotFound": "Temporada Não Encontrada",
+    "seasonNotFoundDesc": "A temporada que você está procurando não existe ou não foi iniciada.",
+    "viewOtherSeasons": "Ver outras temporadas",
+    "theme": "Tema",
+    "seasonPeriod": "Período da temporada",
+    "completed": "Completadas",
+    "loginRequired": "Login Necessário",
+    "loginRequiredDesc": "Faça login para acessar as músicas da temporada e salvar seu progresso!",
+    "login": "Fazer Login",
+    "noSongsFound": "Nenhuma música encontrada",
+    "noSongsDesc": "Esta temporada ainda não possui músicas disponíveis.",
+    "difficulty": "Dificuldade",
+    "best": "Melhor",
+    "playAgain": "Jogar Novamente",
+    "play": "Jogar",
+    "repeat": "Repetir",
+    "seasonRewards": "Recompensas da Temporada",
+    "noRewards": "Nenhuma recompensa disponível",
+    "seasonStats": "Estatísticas da Temporada",
+    "completedSongs": "Músicas Completadas",
+    "progress": "Progresso",
+    "totalPlays": "Total de Jogadas",
+    "totalScore": "Pontuação Total",
+    "avgAccuracy": "Precisão Média",
+    "status": "Status",
+    "active": "ATIVA",
+    "comingSoon": "EM BREVE",
+    "nextSteps": "Próximos Passos",
+    "nextStepsDesc": "Complete todas as músicas para desbloquear a recompensa final e provar sua maestria!",
+    "viewOtherSeasons": "Ver Outras Temporadas"
   }
 }

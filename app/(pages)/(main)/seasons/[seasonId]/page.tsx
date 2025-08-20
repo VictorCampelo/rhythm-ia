@@ -28,6 +28,7 @@ import {
   Music as MusicType,
   GameResult,
 } from '@/lib/types/collections';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface SeasonData extends Season {
   musics: MusicType[];
@@ -51,6 +52,7 @@ interface SeasonSong {
 }
 
 export default function SeasonPage() {
+  const { t } = useIntl();
   const params = useParams();
   const router = useRouter();
   const { data: session } = useSession();
@@ -170,16 +172,16 @@ export default function SeasonPage() {
       <div className='flex items-center justify-center p-4 sm:p-6 md:p-8 min-h-screen'>
         <div className='text-center max-w-md mx-auto'>
           <h1 className='text-2xl sm:text-3xl md:text-4xl font-bold text-red-400 mb-4'>
-            Temporada Não Encontrada
+            {t('seasons.seasonNotFound', 'seasons')}
           </h1>
           <p className='text-sm sm:text-base text-gray-400 mb-6 sm:mb-8'>
-            A temporada que você está procurando não existe ou não foi iniciada.
+            {t('seasons.seasonNotFoundDesc', 'seasons')}
           </p>
           <Button
             onClick={() => router.push('/songs')}
             className='w-full sm:w-auto'
           >
-            Ver outras temporadas
+            {t('seasons.viewOtherSeasons', 'seasons')}
           </Button>
         </div>
       </div>
@@ -213,7 +215,9 @@ export default function SeasonPage() {
             <div className='flex flex-col sm:flex-row flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 text-xs sm:text-sm text-gray-400'>
               <div className='flex items-center gap-1 sm:gap-2'>
                 <Target className='w-3 h-3 sm:w-4 sm:h-4 animate-pulse' />
-                <span>Tema: {seasonData.theme || 'N/A'}</span>
+                <span>
+                  {t('seasons.theme', 'seasons')}: {seasonData.theme || 'N/A'}
+                </span>
               </div>
               <div className='flex items-center gap-1 sm:gap-2'>
                 <Calendar className='w-3 h-3 sm:w-4 sm:h-4' />
@@ -226,13 +230,16 @@ export default function SeasonPage() {
                     ? new Date(seasonData.endDate).toLocaleDateString()
                     : 'N/A'}
                 </span>
-                <span className='sm:hidden'>Período da temporada</span>
+                <span className='sm:hidden'>
+                  {t('seasons.seasonPeriod', 'seasons')}
+                </span>
               </div>
               <div className='flex items-center gap-1 sm:gap-2'>
                 <Trophy className='w-3 h-3 sm:w-4 sm:h-4' />
                 <span>
                   {seasonData.userStats?.completedSongs || 0}/
-                  {seasonData.totalSongs || 0} Completadas
+                  {seasonData.totalSongs || 0}{' '}
+                  {t('seasons.completed', 'seasons')}
                 </span>
               </div>
             </div>
@@ -244,11 +251,10 @@ export default function SeasonPage() {
                 <Lock className='w-6 h-6 sm:w-8 sm:h-8 text-yellow-400 animate-pulse flex-shrink-0' />
                 <div className='flex-1 text-center sm:text-left'>
                   <h3 className='text-base sm:text-lg font-bold text-yellow-300 mb-1'>
-                    Login Necessário
+                    {t('seasons.loginRequired', 'seasons')}
                   </h3>
                   <p className='text-gray-400 text-xs sm:text-sm'>
-                    Faça login para acessar as músicas da temporada e salvar seu
-                    progresso!
+                    {t('seasons.loginRequiredDesc', 'seasons')}
                   </p>
                 </div>
                 <Button
@@ -256,7 +262,7 @@ export default function SeasonPage() {
                   className='bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 w-full sm:w-auto'
                   size='sm'
                 >
-                  Fazer Login
+                  {t('seasons.login', 'seasons')}
                 </Button>
               </CardContent>
             </Card>
@@ -271,7 +277,7 @@ export default function SeasonPage() {
                   {seasonSongs.length > 0 ? (
                     seasonSongs.map((seasonSong, index) => {
                       const { music } = seasonSong;
-                      const isPlayable = canPlaySong(seasonSong);
+                      const isPlayable = canPlaySong();
                       return (
                         <div
                           key={music.songId}
@@ -323,7 +329,8 @@ export default function SeasonPage() {
                                       <div className='flex items-center gap-1 sm:gap-1.5'>
                                         <Star className='h-3 w-3 sm:h-4 sm:w-4 text-yellow-400' />
                                         <span>
-                                          Dificuldade {music.difficulty}
+                                          {t('seasons.difficulty', 'seasons')}{' '}
+                                          {music.difficulty}
                                         </span>
                                       </div>
                                       <div className='flex items-center gap-1 sm:gap-1.5'>
@@ -338,7 +345,7 @@ export default function SeasonPage() {
                                           <div className='flex items-center gap-1'>
                                             <Trophy className='h-3 w-3 text-yellow-400' />
                                             <span>
-                                              Melhor:{' '}
+                                              {t('seasons.best', 'seasons')}:{' '}
                                               {seasonSong.bestScore.toLocaleString()}
                                             </span>
                                           </div>
@@ -382,13 +389,13 @@ export default function SeasonPage() {
                                 >
                                   <span className='hidden sm:inline'>
                                     {seasonSong.isCompleted
-                                      ? 'Jogar Novamente'
-                                      : 'Jogar'}
+                                      ? t('seasons.playAgain', 'seasons')
+                                      : t('seasons.play', 'seasons')}
                                   </span>
                                   <span className='sm:hidden'>
                                     {seasonSong.isCompleted
-                                      ? 'Repetir'
-                                      : 'Jogar'}
+                                      ? t('seasons.repeat', 'seasons')
+                                      : t('seasons.play', 'seasons')}
                                   </span>
                                   <ArrowRight className='ml-1 sm:ml-2 h-3 w-3 sm:h-4 sm:w-4' />
                                 </Button>
@@ -402,10 +409,10 @@ export default function SeasonPage() {
                     <div className='text-center py-12'>
                       <Music className='w-16 h-16 text-gray-500 mx-auto mb-4' />
                       <h3 className='text-lg font-semibold text-gray-400 mb-2'>
-                        Nenhuma música encontrada
+                        {t('seasons.noSongsFound', 'seasons')}
                       </h3>
                       <p className='text-sm text-gray-500'>
-                        Esta temporada ainda não possui músicas disponíveis.
+                        {t('seasons.noSongsDesc', 'seasons')}
                       </p>
                     </div>
                   )}
@@ -418,7 +425,7 @@ export default function SeasonPage() {
                 <CardHeader className='pb-3 sm:pb-4'>
                   <CardTitle className='flex items-center gap-2 text-sm sm:text-base'>
                     <Award className='text-yellow-400 animate-pulse w-4 h-4 sm:w-5 sm:h-5' />
-                    Recompensas da Temporada
+                    {t('seasons.seasonRewards', 'seasons')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className='space-y-2 sm:space-y-3'>
@@ -436,7 +443,7 @@ export default function SeasonPage() {
                     </div>
                   )) || (
                     <div className='text-center text-gray-400 text-xs sm:text-sm py-4'>
-                      Nenhuma recompensa disponível
+                      {t('seasons.noRewards', 'seasons')}
                     </div>
                   )}
                 </CardContent>
@@ -446,13 +453,13 @@ export default function SeasonPage() {
                 <CardHeader className='pb-3 sm:pb-4'>
                   <CardTitle className='flex items-center gap-2 text-sm sm:text-base'>
                     <Users className='text-blue-400 w-4 h-4 sm:w-5 sm:h-5' />
-                    Estatísticas da Temporada
+                    {t('seasons.seasonStats', 'seasons')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className='space-y-2 sm:space-y-3'>
                   <div className='flex justify-between'>
                     <span className='text-xs sm:text-sm text-gray-400'>
-                      Músicas Completadas
+                      {t('seasons.completedSongs', 'seasons')}
                     </span>
                     <span className='text-xs sm:text-sm font-medium'>
                       {seasonData.userStats?.completedSongs || 0}/
@@ -461,7 +468,7 @@ export default function SeasonPage() {
                   </div>
                   <div className='flex justify-between'>
                     <span className='text-xs sm:text-sm text-gray-400'>
-                      Progresso
+                      {t('seasons.progress', 'seasons')}
                     </span>
                     <span className='text-xs sm:text-sm font-medium'>
                       {seasonData.userStats?.progress || 0}%
@@ -475,7 +482,7 @@ export default function SeasonPage() {
                     <>
                       <div className='flex justify-between'>
                         <span className='text-xs sm:text-sm text-gray-400'>
-                          Total de Jogadas
+                          {t('seasons.totalPlays', 'seasons')}
                         </span>
                         <span className='text-xs sm:text-sm font-medium'>
                           {seasonData.userStats.totalPlays}
@@ -483,7 +490,7 @@ export default function SeasonPage() {
                       </div>
                       <div className='flex justify-between'>
                         <span className='text-xs sm:text-sm text-gray-400'>
-                          Pontuação Total
+                          {t('seasons.totalScore', 'seasons')}
                         </span>
                         <span className='text-xs sm:text-sm font-medium'>
                           {seasonData.userStats.totalScore?.toLocaleString() ||
@@ -492,9 +499,9 @@ export default function SeasonPage() {
                       </div>
                       <div className='flex justify-between'>
                         <span className='text-xs sm:text-sm text-gray-400'>
-                          Precisão Média
+                          {t('seasons.avgAccuracy', 'seasons')}
                         </span>
-                        <span className='text-xs sm:text-sm font-medium'>
+                        <span className='text-xs sm:text-sm text-gray-400'>
                           {seasonData.userStats.avgAccuracy?.toFixed(1) || 0}%
                         </span>
                       </div>
@@ -502,13 +509,15 @@ export default function SeasonPage() {
                   )}
                   <div className='flex justify-between'>
                     <span className='text-xs sm:text-sm text-gray-400'>
-                      Status
+                      {t('seasons.status', 'seasons')}
                     </span>
                     <Badge
                       variant={seasonData.isActive ? 'default' : 'secondary'}
                       className='text-xs'
                     >
-                      {seasonData.isActive ? 'ATIVA' : 'EM BREVE'}
+                      {seasonData.isActive
+                        ? t('seasons.active', 'seasons')
+                        : t('seasons.comingSoon', 'seasons')}
                     </Badge>
                   </div>
                 </CardContent>
@@ -518,13 +527,12 @@ export default function SeasonPage() {
                 <CardHeader className='pb-3 sm:pb-4'>
                   <CardTitle className='flex items-center gap-2 text-sm sm:text-base'>
                     <Sparkles className='text-purple-400 w-4 h-4 sm:w-5 sm:h-5' />
-                    Próximos Passos
+                    {t('seasons.nextSteps', 'seasons')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className='space-y-2'>
                   <p className='text-xs sm:text-sm text-gray-400'>
-                    Complete todas as músicas para desbloquear a recompensa
-                    final e provar sua maestria!
+                    {t('seasons.nextStepsDesc', 'seasons')}
                   </p>
                   <Button
                     variant='outline'
@@ -532,7 +540,7 @@ export default function SeasonPage() {
                     onClick={() => router.push('/songs')}
                     size='sm'
                   >
-                    Ver Outras Temporadas
+                    {t('seasons.viewOtherSeasons', 'seasons')}
                   </Button>
                 </CardContent>
               </Card>

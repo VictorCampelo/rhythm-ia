@@ -1,36 +1,34 @@
 {
-  "page": {
-    "loading": "シーズンを読み込み中...",
-    "title": "シーズン"
-  },
-  "search": {
-    "placeholder": "シーズン、テーマを検索...",
-    "clear": "クリア"
-  },
-  "filters": {
-    "allSeasons": "すべてのシーズン",
-    "active": "アクティブ",
+  "seasons": {
+    "seasonNotFound": "シーズンが見つかりません",
+    "seasonNotFoundDesc": "お探しのシーズンは存在しないか、まだ開始されていません。",
+    "viewOtherSeasons": "他のシーズンを見る",
+    "theme": "テーマ",
+    "seasonPeriod": "シーズン期間",
     "completed": "完了",
-    "activeFilters": "アクティブフィルター"
-  },
-  "stats": {
-    "season": "シーズン",
-    "seasons": "シーズン",
-    "found": "見つかりました",
-    "foundPlural": "見つかりました"
-  },
-  "season": {
-    "active": "🔥 アクティブ",
-    "completed": "✅ 完了",
-    "progress": "シーズンの進捗",
-    "complete": "シーズン完了！🎉",
-    "remaining": "曲が残っています",
-    "seasonMusic": "シーズンの音楽",
-    "moreMusic": "曲以上",
-    "rewards": "シーズンの報酬"
-  },
-  "actions": {
-    "playSeason": "🎮 シーズンをプレイ",
-    "viewResults": "📊 結果を見る"
+    "loginRequired": "ログインが必要",
+    "loginRequiredDesc": "シーズン楽曲にアクセスして進捗を保存するにはログインしてください！",
+    "login": "ログイン",
+    "noSongsFound": "楽曲が見つかりません",
+    "noSongsDesc": "このシーズンにはまだ楽曲がありません。",
+    "difficulty": "難易度",
+    "best": "最高",
+    "playAgain": "もう一度プレイ",
+    "play": "プレイ",
+    "repeat": "リピート",
+    "seasonRewards": "シーズン報酬",
+    "noRewards": "報酬がありません",
+    "seasonStats": "シーズン統計",
+    "completedSongs": "完了した楽曲",
+    "progress": "進捗",
+    "totalPlays": "総プレイ数",
+    "totalScore": "総スコア",
+    "avgAccuracy": "平均精度",
+    "status": "ステータス",
+    "active": "アクティブ",
+    "comingSoon": "近日公開",
+    "nextSteps": "次のステップ",
+    "nextStepsDesc": "すべての楽曲を完了して最終報酬をアンロックし、あなたの熟練度を証明しましょう！",
+    "viewOtherSeasons": "他のシーズンを見る"
   }
 }

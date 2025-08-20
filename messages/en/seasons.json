@@ -1,36 +1,34 @@
 {
-  "page": {
-    "loading": "Loading seasons...",
-    "title": "Seasons"
-  },
-  "search": {
-    "placeholder": "Search seasons, themes...",
-    "clear": "Clear"
-  },
-  "filters": {
-    "allSeasons": "All Seasons",
-    "active": "Active",
+  "seasons": {
+    "seasonNotFound": "Season Not Found",
+    "seasonNotFoundDesc": "The season you are looking for does not exist or has not started.",
+    "viewOtherSeasons": "View other seasons",
+    "theme": "Theme",
+    "seasonPeriod": "Season period",
     "completed": "Completed",
-    "activeFilters": "Active filters"
-  },
-  "stats": {
-    "season": "season",
-    "seasons": "seasons",
-    "found": "found",
-    "foundPlural": "found"
-  },
-  "season": {
-    "active": "🔥 ACTIVE",
-    "completed": "✅ COMPLETED",
-    "progress": "Season Progress",
-    "complete": "Season complete! 🎉",
-    "remaining": "songs remaining",
-    "seasonMusic": "Season Music",
-    "moreMusic": "more songs",
-    "rewards": "Season Rewards"
-  },
-  "actions": {
-    "playSeason": "🎮 Play Season",
-    "viewResults": "📊 View Results"
+    "loginRequired": "Login Required",
+    "loginRequiredDesc": "Login to access season songs and save your progress!",
+    "login": "Login",
+    "noSongsFound": "No songs found",
+    "noSongsDesc": "This season doesn't have any songs available yet.",
+    "difficulty": "Difficulty",
+    "best": "Best",
+    "playAgain": "Play Again",
+    "play": "Play",
+    "repeat": "Repeat",
+    "seasonRewards": "Season Rewards",
+    "noRewards": "No rewards available",
+    "seasonStats": "Season Statistics",
+    "completedSongs": "Completed Songs",
+    "progress": "Progress",
+    "totalPlays": "Total Plays",
+    "totalScore": "Total Score",
+    "avgAccuracy": "Avg Accuracy",
+    "status": "Status",
+    "active": "ACTIVE",
+    "comingSoon": "COMING SOON",
+    "nextSteps": "Next Steps",
+    "nextStepsDesc": "Complete all songs to unlock the final reward and prove your mastery!",
+    "viewOtherSeasons": "View Other Seasons"
   }
 }
