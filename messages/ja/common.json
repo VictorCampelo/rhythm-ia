@@ -1,0 +1,23 @@
+{
+  "loading": "読み込み中...",
+  "error": "エラー",
+  "success": "成功",
+  "cancel": "キャンセル",
+  "save": "保存",
+  "delete": "削除",
+  "edit": "編集",
+  "close": "閉じる",
+  "back": "戻る",
+  "next": "次へ",
+  "previous": "前へ",
+  "search": "検索",
+  "filter": "フィルター",
+  "sort": "並び替え",
+  "language": "言語",
+  "theme": "テーマ",
+  "settings": "設定",
+  "profile": "プロフィール",
+  "logout": "ログアウト",
+  "login": "ログイン",
+  "register": "登録"
+}

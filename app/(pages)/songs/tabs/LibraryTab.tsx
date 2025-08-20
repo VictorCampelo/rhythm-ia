@@ -33,6 +33,7 @@ import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useAccessControl } from '@/hooks/useAccessControl';
 import { AccessGate } from '@/components/premium/AccessGate';
 import Image from 'next/image';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface LibraryTabProps {
   onStartPreloaded: (music: MusicType, difficulty: Difficulty) => void;
@@ -167,9 +168,18 @@ export default function LibraryTab({
   onStartPreloaded,
   isLoggedIn,
 }: LibraryTabProps) {
+  const { t } = useIntl();
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
   const { isPremium, isPremiumPlus } = useAccessControl();
+
+  const getDifficultyText = (difficulty: number) => {
+    if (difficulty <= 1) return t('difficulty.easy', 'songs.tabs.library');
+    if (difficulty <= 2) return t('difficulty.normal', 'songs.tabs.library');
+    if (difficulty <= 3) return t('difficulty.hard', 'songs.tabs.library');
+    if (difficulty <= 4) return t('difficulty.expert', 'songs.tabs.library');
+    return t('difficulty.master', 'songs.tabs.library');
+  };
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGenre, setSelectedGenre] = useState('all');
@@ -388,7 +398,7 @@ export default function LibraryTab({
               <Search className='absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4 sm:w-5 sm:h-5' />
               <input
                 type='text'
-                placeholder='Buscar músicas, artistas...'
+                placeholder={t('search', 'songs.tabs.library')}
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 className='w-full pl-10 sm:pl-12 pr-12 sm:pr-16 py-2.5 sm:py-3 bg-slate-800/60 backdrop-blur-xl border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-400/20 transition-all duration-200 text-sm'
@@ -428,7 +438,9 @@ export default function LibraryTab({
                             value={genre}
                             className='bg-slate-800'
                           >
-                            {genre === 'all' ? 'Todos os Gêneros' : genre}
+                            {genre === 'all'
+                              ? t('filters.allGenres', 'songs.tabs.library')
+                              : genre}
                           </option>
                         ))}
                       </select>
@@ -443,7 +455,9 @@ export default function LibraryTab({
                             value={season}
                             className='bg-slate-800'
                           >
-                            {season === 'all' ? 'Todas as Temporadas' : season}
+                            {season === 'all'
+                              ? t('filters.allSeasons', 'songs.tabs.library')
+                              : season}
                           </option>
                         ))}
                       </select>
@@ -453,22 +467,22 @@ export default function LibraryTab({
                         className='w-full px-2.5 sm:px-3 py-2 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white focus:outline-none focus:border-indigo-400/60 transition-all duration-200 text-sm'
                       >
                         <option value='all' className='bg-slate-800'>
-                          Todas as Dificuldades
+                          {t('filters.allDifficulties', 'songs.tabs.library')}
                         </option>
                         <option value='easy' className='bg-slate-800'>
-                          Easy
+                          {t('difficulty.easy', 'songs.tabs.library')}
                         </option>
                         <option value='normal' className='bg-slate-800'>
-                          Normal
+                          {t('difficulty.normal', 'songs.tabs.library')}
                         </option>
                         <option value='hard' className='bg-slate-800'>
-                          Hard
+                          {t('difficulty.hard', 'songs.tabs.library')}
                         </option>
                         <option value='expert' className='bg-slate-800'>
-                          Expert
+                          {t('difficulty.expert', 'songs.tabs.library')}
                         </option>
                         <option value='master' className='bg-slate-800'>
-                          Master
+                          {t('difficulty.master', 'songs.tabs.library')}
                         </option>
                       </select>
                       {hasActiveFilters && (
@@ -479,7 +493,7 @@ export default function LibraryTab({
                           className='px-2.5 sm:px-3 py-2 border-slate-600/50 hover:bg-slate-700/50 text-slate-300 hover:text-white text-sm transition-colors duration-200'
                         >
                           <X className='w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2' />
-                          Limpar
+                          {t('filters.clear', 'songs.tabs.library')}
                         </Button>
                       )}
                     </div>
@@ -498,9 +512,12 @@ export default function LibraryTab({
                 <span className='font-medium text-white'>
                   {filteredSongs.length}
                 </span>{' '}
-                música
-                {filteredSongs.length !== 1 ? 's' : ''} encontrada
-                {filteredSongs.length !== 1 ? 's' : ''}
+                {filteredSongs.length === 1
+                  ? t('stats.music', 'songs.tabs.library')
+                  : t('stats.musicPlural', 'songs.tabs.library')}{' '}
+                {filteredSongs.length === 1
+                  ? t('stats.found', 'songs.tabs.library')
+                  : t('stats.foundPlural', 'songs.tabs.library')}
               </div>
               {hasActiveFilters && (
                 <div className='flex items-center gap-1.5 sm:gap-2'>
@@ -514,7 +531,7 @@ export default function LibraryTab({
                     }}
                   />
                   <span className='text-xs text-indigo-300'>
-                    Filtros ativos
+                    {t('filters.activeFilters', 'songs.tabs.library')}
                   </span>
                 </div>
               )}
@@ -596,7 +613,10 @@ export default function LibraryTab({
                                   <div className='text-center'>
                                     <Lock className='w-8 h-8 text-white mx-auto mb-2' />
                                     <p className='text-xs text-white font-medium'>
-                                      Premium
+                                      {t(
+                                        'premium.locked',
+                                        'songs.tabs.library'
+                                      )}
                                     </p>
                                   </div>
                                 </div>
@@ -680,13 +700,14 @@ export default function LibraryTab({
                             )}
                             {isLoggedIn && song.userStats?.hasPlayed && (
                               <div className='text-xs text-indigo-300 font-medium'>
-                                Melhor:{' '}
-                                {song.userStats.bestScore.toLocaleString()} pts
+                                {t('stats.best', 'songs.tabs.library')}:{' '}
+                                {song.userStats.bestScore.toLocaleString()}{' '}
+                                {t('stats.points', 'songs.tabs.library')}
                               </div>
                             )}
                             {isLoggedIn && !song.userStats?.hasPlayed && (
                               <div className='text-xs text-slate-400 font-medium'>
-                                Jogue para ver estatísticas
+                                {t('stats.playToSee', 'songs.tabs.library')}
                               </div>
                             )}
                           </div>
@@ -759,13 +780,14 @@ export default function LibraryTab({
                           )}
                           {isLoggedIn && song.userStats?.hasPlayed && (
                             <div className='text-xs text-indigo-300 font-medium'>
-                              Melhor:{' '}
-                              {song.userStats.bestScore.toLocaleString()} pts
+                              {t('stats.best', 'songs.tabs.library')}:{' '}
+                              {song.userStats.bestScore.toLocaleString()}{' '}
+                              {t('stats.points', 'songs.tabs.library')}
                             </div>
                           )}
                           {isLoggedIn && !song.userStats?.hasPlayed && (
                             <div className='text-xs text-slate-400 font-medium'>
-                              Jogue para ver estatísticas
+                              {t('stats.playToSee', 'songs.tabs.library')}
                             </div>
                           )}
                         </div>
@@ -800,17 +822,17 @@ export default function LibraryTab({
                 <Crown className='h-5 w-5 sm:h-6 sm:w-6 text-indigo-300' />
               </motion.div>
               <h4 className='text-sm sm:text-base font-bold text-indigo-200 mb-1.5 sm:mb-2'>
-                Biblioteca Completa
+                {t('premium.title', 'songs.tabs.library')}
               </h4>
               <p className='text-xs sm:text-sm text-slate-300 mb-3 sm:mb-4'>
-                Faça login para acessar todas as músicas
+                {t('premium.description', 'songs.tabs.library')}
               </p>
               <Button
                 onClick={() => router.push('/auth/signin')}
                 size='sm'
                 className='w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-400 hover:via-purple-400 hover:to-pink-400 text-white font-bold py-2 text-xs sm:text-sm transition-all duration-300'
               >
-                Fazer Login
+                {t('premium.loginButton', 'songs.tabs.library')}
               </Button>
             </Card>
           </motion.div>
@@ -836,7 +858,8 @@ export default function LibraryTab({
               >
                 <div className='relative flex-shrink-0'>
                   <div className='relative w-full aspect-[4/3]'>
-                    {imageErrors.has(detailedSong.songId) || !detailedSong.imageUrl ? (
+                    {imageErrors.has(detailedSong.songId) ||
+                    !detailedSong.imageUrl ? (
                       <div className='w-full h-full bg-slate-700 flex items-center justify-center'>
                         <Music className='w-12 h-12 text-slate-400' />
                       </div>
@@ -902,7 +925,7 @@ export default function LibraryTab({
                     <div className='space-y-1.5'>
                       <Label className='text-xs font-bold text-white flex items-center gap-1'>
                         <Target className='w-3 h-3 text-indigo-400' />
-                        Dificuldade
+                        {t('play.difficulty', 'songs.tabs.library')}
                       </Label>
                       <div className='grid grid-cols-3 gap-1'>
                         <Button
@@ -919,7 +942,7 @@ export default function LibraryTab({
                               : 'bg-slate-800/50 border-slate-600/50 text-emerald-300 hover:bg-emerald-600/20'
                           }`}
                         >
-                          Easy
+                          {t('difficulty.easy', 'songs.tabs.library')}
                         </Button>
                         <Button
                           variant={
@@ -935,7 +958,7 @@ export default function LibraryTab({
                               : 'bg-slate-800/50 border-slate-600/50 text-blue-300 hover:bg-blue-600/20'
                           }`}
                         >
-                          Medium
+                          {t('difficulty.medium', 'songs.tabs.library')}
                         </Button>
                         <Button
                           variant={
@@ -951,7 +974,7 @@ export default function LibraryTab({
                               : 'bg-slate-800/50 border-slate-600/50 text-red-300 hover:bg-red-600/20'
                           }`}
                         >
-                          Hard
+                          {t('difficulty.hard', 'songs.tabs.library')}
                         </Button>
                       </div>
                     </div>
@@ -961,8 +984,8 @@ export default function LibraryTab({
                         <h3 className='text-xs font-bold text-white flex items-center gap-1'>
                           <Trophy className='w-3 h-3 text-yellow-400' />
                           {detailedSong.userStats?.hasPlayed
-                            ? 'Seus Resultados'
-                            : 'Faça Login para Jogar'}
+                            ? t('stats.yourResults', 'songs.tabs.library')
+                            : t('play.loginRequired', 'songs.tabs.library')}
                         </h3>
                         <div className='space-y-2'>
                           <div className='text-center p-2 bg-slate-700/40 rounded'>
@@ -973,17 +996,20 @@ export default function LibraryTab({
                                     selectedGameDifficulty
                                   ];
                                 if (stats?.hasPlayed) {
-                                  return `${stats.bestScore.toLocaleString()} pts`;
+                                  return `${stats.bestScore.toLocaleString()} ${t('stats.points', 'songs.tabs.library')}`;
                                 }
-                                return 'Nunca jogou';
+                                return t(
+                                  'stats.neverPlayed',
+                                  'songs.tabs.library'
+                                );
                               })()}
                             </div>
                             <div className='text-xs text-slate-400'>
                               {selectedGameDifficulty === 'easy'
-                                ? 'Fácil'
+                                ? t('difficulty.easy', 'songs.tabs.library')
                                 : selectedGameDifficulty === 'medium'
-                                  ? 'Médio'
-                                  : 'Difícil'}
+                                  ? t('difficulty.medium', 'songs.tabs.library')
+                                  : t('difficulty.hard', 'songs.tabs.library')}
                             </div>
                           </div>
 
@@ -1000,7 +1026,10 @@ export default function LibraryTab({
                                       {stats.bestAccuracy.toFixed(1)}%
                                     </div>
                                     <div className='text-xs text-slate-400'>
-                                      Precisão
+                                      {t(
+                                        'stats.accuracy',
+                                        'songs.tabs.library'
+                                      )}
                                     </div>
                                   </div>
                                   <div className='text-center p-1 bg-slate-700/30 rounded'>
@@ -1008,7 +1037,7 @@ export default function LibraryTab({
                                       {stats.bestRank}
                                     </div>
                                     <div className='text-xs text-slate-400'>
-                                      Rank
+                                      {t('stats.rank', 'songs.tabs.library')}
                                     </div>
                                   </div>
                                 </div>
@@ -1021,7 +1050,8 @@ export default function LibraryTab({
                         {detailedSong.userStats?.hasPlayed && (
                           <div className='mt-2 pt-2 border-t border-slate-600/30'>
                             <div className='text-xs text-slate-400 mb-1'>
-                              Todas as dificuldades:
+                              {t('stats.allDifficulties', 'songs.tabs.library')}
+                              :
                             </div>
                             <div className='flex gap-1'>
                               {Object.entries(
@@ -1036,10 +1066,16 @@ export default function LibraryTab({
                                   }`}
                                 >
                                   {difficulty === 'easy'
-                                    ? 'Fácil'
+                                    ? t('difficulty.easy', 'songs.tabs.library')
                                     : difficulty === 'medium'
-                                      ? 'Médio'
-                                      : 'Difícil'}
+                                      ? t(
+                                          'difficulty.medium',
+                                          'songs.tabs.library'
+                                        )
+                                      : t(
+                                          'difficulty.hard',
+                                          'songs.tabs.library'
+                                        )}
                                   :{' '}
                                   {stats.hasPlayed
                                     ? stats.bestScore.toLocaleString()
@@ -1054,7 +1090,8 @@ export default function LibraryTab({
 
                     {isLoggedIn && detailedSong.userStats?.hasPlayed && (
                       <div className='text-xs text-slate-400 mt-2'>
-                        Total de jogadas: {detailedSong.userStats.totalPlays}
+                        {t('stats.totalPlays', 'songs.tabs.library')}:{' '}
+                        {detailedSong.userStats.totalPlays}
                       </div>
                     )}
 
@@ -1073,12 +1110,12 @@ export default function LibraryTab({
                       className='w-full h-8 sm:h-9 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-400 hover:via-purple-400 hover:to-pink-400 transition-all duration-300 text-sm font-bold rounded-lg'
                     >
                       <Play className='mr-2 h-4 w-4 fill-white' />
-                      JOGAR
+                      {t('play.button', 'songs.tabs.library')}
                     </Button>
 
                     {!isLoggedIn && DEBUG_MODE && (
                       <p className='text-center text-red-300 text-xs bg-red-500/10 border border-red-500/20 rounded-lg p-2'>
-                        Faça login para jogar esta música
+                        {t('play.loginRequired', 'songs.tabs.library')}
                       </p>
                     )}
 

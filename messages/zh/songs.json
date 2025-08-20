@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "歌曲",
+    "loading": "加载中...",
+    "loginRequired": "请登录以上传音乐！",
+    "loginRequiredPlay": "请登录以播放自定义音乐！"
+  },
+  "tabs": {
+    "library": {
+      "label": "音乐库",
+      "description": "访问您的音乐库",
+      "search": "搜索歌曲、艺术家...",
+      "filters": {
+        "allGenres": "所有类型",
+        "allSeasons": "所有赛季",
+        "allDifficulties": "所有难度",
+        "clear": "清除",
+        "activeFilters": "活动筛选器"
+      },
+      "difficulty": {
+        "easy": "简单",
+        "normal": "普通",
+        "medium": "中等",
+        "hard": "困难",
+        "expert": "专家",
+        "master": "大师"
+      },
+      "stats": {
+        "found": "找到",
+        "foundPlural": "找到",
+        "music": "首歌曲",
+        "musicPlural": "首歌曲",
+        "best": "最佳",
+        "points": "分",
+        "playToSee": "播放以查看统计",
+        "yourResults": "您的结果",
+        "neverPlayed": "从未播放",
+        "accuracy": "准确度",
+        "rank": "排名",
+        "totalPlays": "总播放次数",
+        "allDifficulties": "所有难度"
+      },
+      "premium": {
+        "title": "完整音乐库",
+        "description": "登录以访问所有歌曲",
+        "loginButton": "登录",
+        "locked": "高级版"
+      },
+      "play": {
+        "button": "播放",
+        "difficulty": "难度",
+        "loginRequired": "请登录以播放此歌曲"
+      }
+    },
+    "challenges": {
+      "label": "挑战",
+      "description": "每日和每周挑战"
+    },
+    "seasons": {
+      "label": "赛季",
+      "description": "按赛季组织的音乐"
+    },
+    "weekly": {
+      "label": "每周",
+      "description": "每周音乐"
+    },
+    "uploads": {
+      "label": "上传",
+      "description": "您的自定义音乐"
+    }
+  },
+  "access": {
+    "noAccess": "无访问权限",
+    "premiumRequired": "需要高级版"
+  }
+}

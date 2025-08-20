@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "楽曲",
+    "loading": "読み込み中...",
+    "loginRequired": "音楽をアップロードするにはログインしてください！",
+    "loginRequiredPlay": "カスタム音楽を再生するにはログインしてください！"
+  },
+  "tabs": {
+    "library": {
+      "label": "ライブラリ",
+      "description": "音楽ライブラリにアクセス",
+      "search": "楽曲、アーティストを検索...",
+      "filters": {
+        "allGenres": "すべてのジャンル",
+        "allSeasons": "すべてのシーズン",
+        "allDifficulties": "すべての難易度",
+        "clear": "クリア",
+        "activeFilters": "アクティブフィルター"
+      },
+      "difficulty": {
+        "easy": "簡単",
+        "normal": "普通",
+        "medium": "中級",
+        "hard": "難しい",
+        "expert": "エキスパート",
+        "master": "マスター"
+      },
+      "stats": {
+        "found": "見つかりました",
+        "foundPlural": "見つかりました",
+        "music": "楽曲",
+        "musicPlural": "楽曲",
+        "best": "ベスト",
+        "points": "ポイント",
+        "playToSee": "統計を見るにはプレイしてください",
+        "yourResults": "あなたの結果",
+        "neverPlayed": "未プレイ",
+        "accuracy": "正確性",
+        "rank": "ランク",
+        "totalPlays": "総プレイ数",
+        "allDifficulties": "すべての難易度"
+      },
+      "premium": {
+        "title": "完全ライブラリ",
+        "description": "すべての楽曲にアクセスするにはログインしてください",
+        "loginButton": "ログイン",
+        "locked": "プレミアム"
+      },
+      "play": {
+        "button": "プレイ",
+        "difficulty": "難易度",
+        "loginRequired": "この楽曲をプレイするにはログインしてください"
+      }
+    },
+    "challenges": {
+      "label": "チャレンジ",
+      "description": "デイリー・ウィークリーチャレンジ"
+    },
+    "seasons": {
+      "label": "シーズン",
+      "description": "シーズン別に整理された音楽"
+    },
+    "weekly": {
+      "label": "ウィークリー",
+      "description": "今週の音楽"
+    },
+    "uploads": {
+      "label": "アップロード",
+      "description": "あなたのカスタム音楽"
+    }
+  },
+  "access": {
+    "noAccess": "アクセス不可",
+    "premiumRequired": "プレミアムが必要"
+  }
+}

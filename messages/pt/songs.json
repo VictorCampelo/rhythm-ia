@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "Músicas",
+    "loading": "Carregando...",
+    "loginRequired": "Faça login para fazer upload de músicas!",
+    "loginRequiredPlay": "Faça login para jogar músicas personalizadas!"
+  },
+  "tabs": {
+    "library": {
+      "label": "Biblioteca",
+      "description": "Acesse sua biblioteca de músicas",
+      "search": "Buscar músicas, artistas...",
+      "filters": {
+        "allGenres": "Todos os Gêneros",
+        "allSeasons": "Todas as Temporadas",
+        "allDifficulties": "Todas as Dificuldades",
+        "clear": "Limpar",
+        "activeFilters": "Filtros ativos"
+      },
+      "difficulty": {
+        "easy": "Fácil",
+        "normal": "Normal",
+        "medium": "Médio",
+        "hard": "Difícil",
+        "expert": "Expert",
+        "master": "Master"
+      },
+      "stats": {
+        "found": "encontrada",
+        "foundPlural": "encontradas",
+        "music": "música",
+        "musicPlural": "músicas",
+        "best": "Melhor",
+        "points": "pts",
+        "playToSee": "Jogue para ver estatísticas",
+        "yourResults": "Seus Resultados",
+        "neverPlayed": "Nunca jogou",
+        "accuracy": "Precisão",
+        "rank": "Rank",
+        "totalPlays": "Total de jogadas",
+        "allDifficulties": "Todas as dificuldades"
+      },
+      "premium": {
+        "title": "Biblioteca Completa",
+        "description": "Faça login para acessar todas as músicas",
+        "loginButton": "Fazer Login",
+        "locked": "Premium"
+      },
+      "play": {
+        "button": "JOGAR",
+        "difficulty": "Dificuldade",
+        "loginRequired": "Faça login para jogar esta música"
+      }
+    },
+    "challenges": {
+      "label": "Desafios",
+      "description": "Desafios diários e semanais"
+    },
+    "seasons": {
+      "label": "Temporadas",
+      "description": "Músicas organizadas por temporadas"
+    },
+    "weekly": {
+      "label": "Semanais",
+      "description": "Músicas da semana"
+    },
+    "uploads": {
+      "label": "Uploads",
+      "description": "Suas músicas personalizadas"
+    }
+  },
+  "access": {
+    "noAccess": "Sem acesso",
+    "premiumRequired": "Requer premium"
+  }
+}

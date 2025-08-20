@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "Canciones",
+    "loading": "Cargando...",
+    "loginRequired": "¡Por favor inicia sesión para subir música!",
+    "loginRequiredPlay": "¡Por favor inicia sesión para reproducir música personalizada!"
+  },
+  "tabs": {
+    "library": {
+      "label": "Biblioteca",
+      "description": "Accede a tu biblioteca de música",
+      "search": "Buscar canciones, artistas...",
+      "filters": {
+        "allGenres": "Todos los Géneros",
+        "allSeasons": "Todas las Temporadas",
+        "allDifficulties": "Todas las Dificultades",
+        "clear": "Limpiar",
+        "activeFilters": "Filtros activos"
+      },
+      "difficulty": {
+        "easy": "Fácil",
+        "normal": "Normal",
+        "medium": "Medio",
+        "hard": "Difícil",
+        "expert": "Experto",
+        "master": "Maestro"
+      },
+      "stats": {
+        "found": "encontrada",
+        "foundPlural": "encontradas",
+        "music": "canción",
+        "musicPlural": "canciones",
+        "best": "Mejor",
+        "points": "pts",
+        "playToSee": "Juega para ver estadísticas",
+        "yourResults": "Tus Resultados",
+        "neverPlayed": "Nunca jugado",
+        "accuracy": "Precisión",
+        "rank": "Rango",
+        "totalPlays": "Total de jugadas",
+        "allDifficulties": "Todas las dificultades"
+      },
+      "premium": {
+        "title": "Biblioteca Completa",
+        "description": "Inicia sesión para acceder a todas las canciones",
+        "loginButton": "Iniciar Sesión",
+        "locked": "Premium"
+      },
+      "play": {
+        "button": "JUGAR",
+        "difficulty": "Dificultad",
+        "loginRequired": "Por favor inicia sesión para jugar esta canción"
+      }
+    },
+    "challenges": {
+      "label": "Desafíos",
+      "description": "Desafíos diarios y semanales"
+    },
+    "seasons": {
+      "label": "Temporadas",
+      "description": "Música organizada por temporadas"
+    },
+    "weekly": {
+      "label": "Semanal",
+      "description": "Música de la semana"
+    },
+    "uploads": {
+      "label": "Subidas",
+      "description": "Tu música personalizada"
+    }
+  },
+  "access": {
+    "noAccess": "Sin acceso",
+    "premiumRequired": "Premium requerido"
+  }
+}

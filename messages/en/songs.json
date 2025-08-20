@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "Songs",
+    "loading": "Loading...",
+    "loginRequired": "Please login to upload music!",
+    "loginRequiredPlay": "Please login to play custom music!"
+  },
+  "tabs": {
+    "library": {
+      "label": "Library",
+      "description": "Access your music library",
+      "search": "Search songs, artists...",
+      "filters": {
+        "allGenres": "All Genres",
+        "allSeasons": "All Seasons",
+        "allDifficulties": "All Difficulties",
+        "clear": "Clear",
+        "activeFilters": "Active filters"
+      },
+      "difficulty": {
+        "easy": "Easy",
+        "normal": "Normal",
+        "medium": "Medium",
+        "hard": "Hard",
+        "expert": "Expert",
+        "master": "Master"
+      },
+      "stats": {
+        "found": "found",
+        "foundPlural": "found",
+        "music": "song",
+        "musicPlural": "songs",
+        "best": "Best",
+        "points": "pts",
+        "playToSee": "Play to see statistics",
+        "yourResults": "Your Results",
+        "neverPlayed": "Never played",
+        "accuracy": "Accuracy",
+        "rank": "Rank",
+        "totalPlays": "Total plays",
+        "allDifficulties": "All difficulties"
+      },
+      "premium": {
+        "title": "Complete Library",
+        "description": "Login to access all songs",
+        "loginButton": "Login",
+        "locked": "Premium"
+      },
+      "play": {
+        "button": "PLAY",
+        "difficulty": "Difficulty",
+        "loginRequired": "Please login to play this song"
+      }
+    },
+    "challenges": {
+      "label": "Challenges",
+      "description": "Daily and weekly challenges"
+    },
+    "seasons": {
+      "label": "Seasons",
+      "description": "Music organized by seasons"
+    },
+    "weekly": {
+      "label": "Weekly",
+      "description": "Weekly music"
+    },
+    "uploads": {
+      "label": "Uploads",
+      "description": "Your custom music"
+    }
+  },
+  "access": {
+    "noAccess": "No access",
+    "premiumRequired": "Premium required"
+  }
+}

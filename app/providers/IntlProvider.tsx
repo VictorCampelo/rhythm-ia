@@ -25,8 +25,19 @@ export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderPro
 
   const setLocale = async (newLocale: Locale) => {
     try {
-      const newMessages = await import(`../../messages/${newLocale}.json`);
-      setMessages(newMessages.default);
+      // Carregar todos os arquivos de tradução para o idioma
+      const [common, songs] = await Promise.all([
+        import(`../../messages/${newLocale}/common.json`),
+        import(`../../messages/${newLocale}/songs.json`)
+      ]);
+
+      // Combinar as traduções em um objeto único
+      const combinedMessages = {
+        common: common.default,
+        songs: songs.default
+      };
+
+      setMessages(combinedMessages);
       setLocaleState(newLocale);
       
       // Salvar preferência no localStorage
@@ -66,8 +77,17 @@ export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderPro
     }
     
     // Carregar mensagens iniciais
-    import(`../../messages/${locale}.json`)
-      .then((module) => setMessages(module.default))
+    Promise.all([
+      import(`../../messages/${locale}/common.json`),
+      import(`../../messages/${locale}/songs.json`)
+    ])
+      .then(([common, songs]) => {
+        const combinedMessages = {
+          common: common.default,
+          songs: songs.default
+        };
+        setMessages(combinedMessages);
+      })
       .catch((error) => console.error('Failed to load initial messages:', error));
   }, [locale]);
 
