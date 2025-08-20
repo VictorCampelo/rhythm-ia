@@ -1,5 +1,5 @@
-import { MutableRefObject } from "react";
-import { HitEffectResult, VisualEffects } from "../utils/types";
+import { MutableRefObject } from 'react';
+import { HitEffectResult, VisualEffects } from '../utils/types';
 
 const TEXT_LIFE_BASE = 30;
 const TEXT_FADE_SPEED = 0.03;
@@ -15,10 +15,10 @@ const shockwavePool: any[] = [];
 const getTextFromPool = () => {
   return (
     textPool.pop() || {
-      text: "",
+      text: '',
       x: 0,
       y: 0,
-      color: "#FFFFFF",
+      color: '#FFFFFF',
       size: 16,
       opacity: 1,
       life: TEXT_LIFE_BASE,
@@ -33,7 +33,7 @@ const getShockwaveFromPool = () => {
       y: 0,
       radius: 0,
       maxRadius: 80,
-      color: "#FFFFFF",
+      color: '#FFFFFF',
       life: SHOCKWAVE_LIFE_BASE,
     }
   );
@@ -59,7 +59,7 @@ export const showHitEffect = (
   performanceMode: boolean,
   canvas: HTMLCanvasElement
 ) => {
-  const { texts, shockwaves, flash } = visualEffectsRef.current;
+  const { texts, shockwaves } = visualEffectsRef.current;
 
   const text = getTextFromPool();
   text.text = hitEffect.accuracy.toUpperCase();
@@ -98,21 +98,21 @@ export const showHitEffect = (
 
 export const updateVisualEffects = (
   ctx: CanvasRenderingContext2D,
-  visualEffects: VisualEffects,
+  visualEffectsRef: MutableRefObject<VisualEffects>,
   isMobile: boolean
 ) => {
-  const { texts, shockwaves, flash } = visualEffects;
+  const { texts, shockwaves, flash } = visualEffectsRef.current;
 
   if (flash && flash.life > 0) {
     flash.life--;
     if (flash.life <= 0) {
-      visualEffects.flash = null;
+      flash.life = 0;
     } else {
       const flashOpacity = (flash.life / flash.maxLife) * flash.opacity;
       ctx.save();
       ctx.globalAlpha = flashOpacity;
       ctx.fillStyle = flash.color;
-      ctx.globalCompositeOperation = "overlay";
+      ctx.globalCompositeOperation = 'overlay';
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       ctx.restore();
     }
@@ -132,10 +132,10 @@ export const updateVisualEffects = (
       const scaledSize = Math.floor(fontSize * (text.size / 16));
       ctx.font = `bold ${scaledSize}px Arial, sans-serif`;
       ctx.fillStyle = text.color;
-      ctx.strokeStyle = "#000000";
+      ctx.strokeStyle = '#000000';
       ctx.lineWidth = 1;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.strokeText(text.text, text.x | 0, text.y | 0);
       ctx.fillText(text.text, text.x | 0, text.y | 0);
       ctx.restore();
@@ -176,7 +176,7 @@ export const updateVisualEffects = (
   }
   shockwaves.length = shockwaveWriteIndex;
 
-  visualEffects.particles.length = 0;
-  visualEffects.ambientParticles.length = 0;
-  visualEffects.travelingParticles.length = 0;
+  visualEffectsRef.current.particles.length = 0;
+  visualEffectsRef.current.ambientParticles.length = 0;
+  visualEffectsRef.current.travelingParticles.length = 0;
 };

@@ -1,2 +1,2 @@
-export { default } from "./GameCanvas";
-export * from "./types";
+export { default } from './GameCanvas';
+export * from './types';

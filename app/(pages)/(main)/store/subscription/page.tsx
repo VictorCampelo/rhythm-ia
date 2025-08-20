@@ -1,6 +1,5 @@
-import { SubscriptionClient } from './client'
+import { SubscriptionClient } from './client';
 
 export default function SubscriptionPage() {
-  return <SubscriptionClient />
+  return <SubscriptionClient />;
 }
-

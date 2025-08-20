@@ -1,13 +1,13 @@
-import { ObjectId } from "mongodb";
+import { ObjectId } from 'mongodb';
 
 export interface User {
-  id: string
-  email: string
-  name: string
-  image?: string
-  provider: string
-  createdAt: Date
-  updatedAt: Date
+  id: string;
+  email: string;
+  name: string;
+  image?: string;
+  provider: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface Season {
@@ -94,19 +94,19 @@ export interface ContentModerationRule {
 }
 
 export interface UserStats {
-  userId: string
-  totalGamesPlayed: number
-  totalScore: number
-  bestScore: number
-  avgAccuracy: number
-  totalAccuracy: number
-  maxCombo: number
-  mobileGames: number
-  webGames: number
-  favoriteDevice: string
-  createdAt: Date
-  updatedAt: Date
-  totalPlayTimeInSeconds: number
+  userId: string;
+  totalGamesPlayed: number;
+  totalScore: number;
+  bestScore: number;
+  avgAccuracy: number;
+  totalAccuracy: number;
+  maxCombo: number;
+  mobileGames: number;
+  webGames: number;
+  favoriteDevice: string;
+  createdAt: Date;
+  updatedAt: Date;
+  totalPlayTimeInSeconds: number;
 }
 
 export interface Achievement {
@@ -115,11 +115,37 @@ export interface Achievement {
   name: string;
   description: string;
   icon: string;
-  category: 'score' | 'accuracy' | 'combo' | 'games' | 'time' | 'seasonal' | 'special' | 'music_specific' | 'daily_challenge' | 'season_challenge';
+  category:
+    | 'score'
+    | 'accuracy'
+    | 'combo'
+    | 'games'
+    | 'time'
+    | 'seasonal'
+    | 'special'
+    | 'music_specific'
+    | 'daily_challenge'
+    | 'season_challenge';
   rarity: 'common' | 'rare' | 'epic' | 'legendary';
   pointsReward: number;
   requirements: {
-    type: 'score' | 'accuracy' | 'combo' | 'games_played' | 'play_time' | 'perfect_songs' | 'season_completion' | 'rank_achievement' | 'consecutive_wins' | 'music_mastery' | 'daily_goal' | 'season_goal' | 'perfect_song' | 'song_combo' | 'song_accuracy' | 'song_rank';
+    type:
+      | 'score'
+      | 'accuracy'
+      | 'combo'
+      | 'games_played'
+      | 'play_time'
+      | 'perfect_songs'
+      | 'season_completion'
+      | 'rank_achievement'
+      | 'consecutive_wins'
+      | 'music_mastery'
+      | 'daily_goal'
+      | 'season_goal'
+      | 'perfect_song'
+      | 'song_combo'
+      | 'song_accuracy'
+      | 'song_rank';
     value: number;
     difficulty?: string;
     timeFrame?: 'daily' | 'weekly' | 'monthly' | 'all_time';
@@ -157,7 +183,14 @@ export interface UserPoints {
   pointsHistory: {
     amount: number;
     reason: string;
-    source: 'achievement' | 'game_completion' | 'season_reward' | 'purchase' | 'bonus' | 'daily_challenge' | 'music_mastery';
+    source:
+      | 'achievement'
+      | 'game_completion'
+      | 'season_reward'
+      | 'purchase'
+      | 'bonus'
+      | 'daily_challenge'
+      | 'music_mastery';
     createdAt: Date;
   }[];
   createdAt: Date;
@@ -170,7 +203,13 @@ export interface DailyChallenge {
   date: Date;
   title: string;
   description: string;
-  type: 'score' | 'accuracy' | 'combo' | 'perfect_songs' | 'play_time' | 'rank_achievement';
+  type:
+    | 'score'
+    | 'accuracy'
+    | 'combo'
+    | 'perfect_songs'
+    | 'play_time'
+    | 'rank_achievement';
   target: number;
   difficulty?: string;
   songId?: string;
@@ -253,18 +292,18 @@ export interface Music {
   lastPlayed?: Date;
   createdAt?: Date;
   updatedAt?: Date;
-  
+
   // Premium fields
   isPremium?: boolean;
   premiumLevel?: 'basic' | 'premium' | 'premium_plus';
   requiresSubscription?: boolean;
   premiumFeatures?: string[];
-  
+
   // Access control
   accessLevel?: 'free' | 'premium' | 'premium_plus';
   isExclusive?: boolean;
   exclusiveUntil?: Date;
-  
+
   userStats?: {
     hasPlayed: boolean;
     bestScore: number;
@@ -273,20 +312,34 @@ export interface Music {
     totalPlays: number;
     lastPlayed: Date | null;
     difficultyStats: {
-      easy: { hasPlayed: boolean; bestScore: number; bestAccuracy: number; bestRank: string | null; totalPlays: number };
-      medium: { hasPlayed: boolean; bestScore: number; bestAccuracy: number; bestRank: string | null; totalPlays: number };
-      hard: { hasPlayed: boolean; bestScore: number; bestAccuracy: number; bestRank: string | null; totalPlays: number };
+      easy: {
+        hasPlayed: boolean;
+        bestScore: number;
+        bestAccuracy: number;
+        bestRank: string | null;
+        totalPlays: number;
+      };
+      medium: {
+        hasPlayed: boolean;
+        bestScore: number;
+        bestAccuracy: number;
+        bestRank: string | null;
+        totalPlays: number;
+      };
+      hard: {
+        hasPlayed: boolean;
+        bestScore: number;
+        bestAccuracy: number;
+        bestRank: string | null;
+        totalPlays: number;
+      };
     };
   };
 }
 
 export interface AuthSession {
-  user: User
-  expires: string
+  user: User;
+  expires: string;
 }
 
-export interface UserProfile {
-  // ... (o resto do arquivo)
-}
-
-export type GameMode = 'easy' | 'normal' | 'hard' | 'custom'
+export type GameMode = 'easy' | 'normal' | 'hard' | 'custom';

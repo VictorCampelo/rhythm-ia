@@ -20,9 +20,9 @@ const FEVER_PULSE_AMOUNT = 0.04;
 const BACKGROUND_BLUR_VALUE = 1;
 
 const BACKGROUND_COLORS = [
-  { inner: "40, 20, 60", mid: "35, 25, 70", outer: "20, 10, 40" },
-  { inner: "60, 20, 80", mid: "50, 25, 90", outer: "30, 15, 50" },
-  { inner: "50, 10, 70", mid: "40, 15, 80", outer: "25, 5, 45" }
+  { inner: '40, 20, 60', mid: '35, 25, 70', outer: '20, 10, 40' },
+  { inner: '60, 20, 80', mid: '50, 25, 90', outer: '30, 15, 50' },
+  { inner: '50, 10, 70', mid: '40, 15, 80', outer: '25, 5, 45' },
 ];
 
 const COLOR_TRANSITION_SPEED = 0.0002;
@@ -51,19 +51,20 @@ const loadImage = (url: string) => {
   backgroundImage = null;
 
   const img = new Image();
-  img.crossOrigin = "Anonymous";
+  img.crossOrigin = 'Anonymous';
   img.src = url;
   img.onload = () => {
     backgroundImage = img;
   };
   img.onerror = () => {
-    console.error("Failed to load background image:", url);
+    console.error('Failed to load background image:', url);
     lastArtworkUrl = null;
   };
 };
 
 const initializeStars = (width: number, height: number) => {
-  if (canvasWidth === width && canvasHeight === height && stars.length > 0) return;
+  if (canvasWidth === width && canvasHeight === height && stars.length > 0)
+    return;
 
   canvasWidth = width;
   canvasHeight = height;
@@ -95,7 +96,11 @@ const updateStars = (combo: number) => {
   }
 };
 
-const createGradient = (ctx: CanvasRenderingContext2D, currentTime: number, combo: number) => {
+const createGradient = (
+  ctx: CanvasRenderingContext2D,
+  currentTime: number,
+  combo: number
+) => {
   const timeDiff = Math.abs(currentTime - lastGradientTime);
   if (cachedGradient && timeDiff < 200 && combo === lastCombo) {
     return cachedGradient;
@@ -108,18 +113,22 @@ const createGradient = (ctx: CanvasRenderingContext2D, currentTime: number, comb
   }
 
   const currentColor = BACKGROUND_COLORS[colorIndex];
-  const nextColor = BACKGROUND_COLORS[(colorIndex + 1) % BACKGROUND_COLORS.length];
+  const nextColor =
+    BACKGROUND_COLORS[(colorIndex + 1) % BACKGROUND_COLORS.length];
 
   const lerpColor = (color1: string, color2: string, t: number) => {
-    const [r1, g1, b1] = color1.split(", ").map(Number);
-    const [r2, g2, b2] = color2.split(", ").map(Number);
+    const [r1, g1, b1] = color1.split(', ').map(Number);
+    const [r2, g2, b2] = color2.split(', ').map(Number);
     return `${Math.round(r1 + (r2 - r1) * t)}, ${Math.round(g1 + (g2 - g1) * t)}, ${Math.round(b1 + (b2 - b1) * t)}`;
   };
 
-  const pulse = Math.sin(currentTime * TIME_PULSE_FREQUENCY) * TIME_PULSE_AMPLITUDE + TIME_PULSE_BASE;
+  const pulse =
+    Math.sin(currentTime * TIME_PULSE_FREQUENCY) * TIME_PULSE_AMPLITUDE +
+    TIME_PULSE_BASE;
   const comboEffect = Math.min(combo / COMBO_PULSE_DIVISOR, 1) * 0.15;
 
-  const radius = Math.max(canvasWidth, canvasHeight) * (0.75 + pulse * 0.25 + comboEffect);
+  const radius =
+    Math.max(canvasWidth, canvasHeight) * (0.75 + pulse * 0.25 + comboEffect);
 
   const gradient = ctx.createRadialGradient(
     canvasWidth / 2,
@@ -130,13 +139,30 @@ const createGradient = (ctx: CanvasRenderingContext2D, currentTime: number, comb
     radius
   );
 
-  const innerColor = lerpColor(currentColor.inner, nextColor.inner, colorTransition);
+  const innerColor = lerpColor(
+    currentColor.inner,
+    nextColor.inner,
+    colorTransition
+  );
   const midColor = lerpColor(currentColor.mid, nextColor.mid, colorTransition);
-  const outerColor = lerpColor(currentColor.outer, nextColor.outer, colorTransition);
+  const outerColor = lerpColor(
+    currentColor.outer,
+    nextColor.outer,
+    colorTransition
+  );
 
-  gradient.addColorStop(GRADIENT_STOP_INNER, `rgba(${innerColor}, ${GRADIENT_INNER_ALPHA_FACTOR})`);
-  gradient.addColorStop(GRADIENT_STOP_MID, `rgba(${midColor}, ${GRADIENT_MID_ALPHA_FACTOR})`);
-  gradient.addColorStop(GRADIENT_STOP_OUTER, `rgba(${outerColor}, ${GRADIENT_OUTER_ALPHA_FACTOR})`);
+  gradient.addColorStop(
+    GRADIENT_STOP_INNER,
+    `rgba(${innerColor}, ${GRADIENT_INNER_ALPHA_FACTOR})`
+  );
+  gradient.addColorStop(
+    GRADIENT_STOP_MID,
+    `rgba(${midColor}, ${GRADIENT_MID_ALPHA_FACTOR})`
+  );
+  gradient.addColorStop(
+    GRADIENT_STOP_OUTER,
+    `rgba(${outerColor}, ${GRADIENT_OUTER_ALPHA_FACTOR})`
+  );
 
   cachedGradient = gradient;
   lastGradientTime = currentTime;
@@ -156,7 +182,7 @@ export const drawBackground = (
   const canvas = ctx.canvas;
 
   if (performanceMode) {
-    ctx.fillStyle = "#1A0D1A";
+    ctx.fillStyle = '#1A0D1A';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     return;
   }
@@ -167,7 +193,7 @@ export const drawBackground = (
     if (backgroundImage) {
       ctx.save();
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "low";
+      ctx.imageSmoothingQuality = 'low';
 
       const canvasAspect = canvas.width / canvas.height;
       const imageAspect = backgroundImage.width / backgroundImage.height;
@@ -198,7 +224,7 @@ export const drawBackground = (
       );
       ctx.restore();
     } else {
-      ctx.fillStyle = "#1A0D1A";
+      ctx.fillStyle = '#1A0D1A';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
   } else {
@@ -223,7 +249,7 @@ export const drawBackground = (
       if (Math.abs(x) < halfWidth && Math.abs(y) < halfHeight) {
         const size = Math.max(1, (1 - star.z / canvas.width) * 1.5);
         ctx.globalAlpha = star.alpha * (1 - star.z / canvas.width);
-        ctx.fillStyle = "#E8D8FF";
+        ctx.fillStyle = '#E8D8FF';
         ctx.fillRect(x - size / 2, y - size / 2, size, size);
       }
     }
@@ -248,8 +274,8 @@ export const drawFeverEffect = (
 
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = "#7A00FF";
-  ctx.globalCompositeOperation = "screen";
+  ctx.fillStyle = '#7A00FF';
+  ctx.globalCompositeOperation = 'screen';
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.restore();
 };

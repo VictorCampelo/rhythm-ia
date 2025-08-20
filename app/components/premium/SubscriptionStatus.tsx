@@ -1,11 +1,17 @@
-"use client";
+'use client';
 
-import { Crown, Sparkles, Star } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { useUserData } from "@/contexts/UserDataContext";
+import { Sparkles, Star } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { useUserData } from '@/contexts/UserDataContext';
 
 export function SubscriptionStatus() {
-  const { hasActiveSubscription, subscriptionType, isYearlySubscription, loading, isAuthenticated } = useUserData();
+  const {
+    hasActiveSubscription,
+    subscriptionType,
+    isYearlySubscription,
+    loading,
+    isAuthenticated,
+  } = useUserData();
 
   if (!isAuthenticated || loading || !hasActiveSubscription) {
     return null;
@@ -13,14 +19,16 @@ export function SubscriptionStatus() {
 
   const getSubscriptionIcon = () => {
     if (subscriptionType?.includes('plus')) {
-      return <Sparkles className="w-4 h-4" />;
+      return <Sparkles className='w-4 h-4' />;
     }
-    return <Star className="w-4 h-4" />;
+    return <Star className='w-4 h-4' />;
   };
 
   const getSubscriptionName = () => {
     if (subscriptionType?.includes('plus')) {
-      return isYearlySubscription ? 'Premium Plus Yearly' : 'Premium Plus Monthly';
+      return isYearlySubscription
+        ? 'Premium Plus Yearly'
+        : 'Premium Plus Monthly';
     }
     return isYearlySubscription ? 'Premium Yearly' : 'Premium Monthly';
   };
@@ -33,10 +41,12 @@ export function SubscriptionStatus() {
   };
 
   return (
-    <Badge className={`${getBadgeColor()} flex items-center gap-2 px-3 py-1.5 text-xs font-medium`}>
+    <Badge
+      className={`${getBadgeColor()} flex items-center gap-2 px-3 py-1.5 text-xs font-medium`}
+    >
       {getSubscriptionIcon()}
-      <span className="hidden sm:inline">{getSubscriptionName()}</span>
-      <span className="sm:hidden">Premium</span>
+      <span className='hidden sm:inline'>{getSubscriptionName()}</span>
+      <span className='sm:hidden'>Premium</span>
     </Badge>
   );
 }

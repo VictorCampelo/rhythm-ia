@@ -1,6 +1,7 @@
-"use client";
+'use client';
 
-import { Flame, Target, Trophy } from "lucide-react";
+import { Flame, Target, Trophy } from 'lucide-react';
+import Image from 'next/image';
 
 interface ShareCardProps {
   songName: string;
@@ -20,12 +21,15 @@ const StatItem = ({
   value: string | null;
   color: string;
 }) => (
-  <div className="flex flex-col items-center justify-center p-3 bg-white/5 rounded-lg text-center">
-    <div className="flex items-center justify-center w-10 h-10 mb-2" style={{ color }}>
+  <div className='flex flex-col items-center justify-center p-3 bg-white/5 rounded-lg text-center'>
+    <div
+      className='flex items-center justify-center w-10 h-10 mb-2'
+      style={{ color }}
+    >
       {icon}
     </div>
-    <div className="text-xs text-gray-300 font-medium">{label}</div>
-    <div className="text-xl font-bold text-white">{value || "0"}</div>
+    <div className='text-xs text-gray-300 font-medium'>{label}</div>
+    <div className='text-xl font-bold text-white'>{value || '0'}</div>
   </div>
 );
 
@@ -37,45 +41,45 @@ export default function ShareCard({
 }: ShareCardProps) {
   return (
     <div
-      id="share-card"
-      className="w-full bg-gradient-to-br from-gray-900 via-slate-900 to-purple-900/80 p-6 flex flex-col justify-between text-white font-sans rounded-2xl border border-purple-500/20 shadow-2xl"
+      id='share-card'
+      className='w-full bg-gradient-to-br from-gray-900 via-slate-900 to-purple-900/80 p-6 flex flex-col justify-between text-white font-sans rounded-2xl border border-purple-500/20 shadow-2xl'
     >
-      <div className="flex items-center justify-between border-b border-white/10 pb-3">
-        <div className="flex items-center gap-3">
-          <img
-            src="/rhyffy.jpeg"
-            alt="Rhyffy Logo"
-            className="w-8 h-8 rounded-md"
+      <div className='flex items-center justify-between border-b border-white/10 pb-3'>
+        <div className='flex items-center gap-3'>
+          <Image
+            src='/rhyffy.jpeg'
+            alt='Rhyffy Logo'
+            className='w-8 h-8 rounded-md'
           />
-          <h1 className="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+          <h1 className='text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent'>
             {songName}
           </h1>
         </div>
-        <div className="text-sm font-semibold text-yellow-400">Resultados</div>
+        <div className='text-sm font-semibold text-yellow-400'>Resultados</div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 my-4">
+      <div className='grid grid-cols-3 gap-4 my-4'>
         <StatItem
           icon={<Trophy size={28} />}
-          label="Pontuação"
+          label='Pontuação'
           value={score}
-          color="#facc15"
+          color='#facc15'
         />
         <StatItem
           icon={<Flame size={28} />}
-          label="Max Combo"
-          value={maxCombo ? `${maxCombo}x` : "0x"}
-          color="#fb923c"
+          label='Max Combo'
+          value={maxCombo ? `${maxCombo}x` : '0x'}
+          color='#fb923c'
         />
         <StatItem
           icon={<Target size={28} />}
-          label="Precisão"
-          value={accuracy ? `${accuracy}%` : "0%"}
-          color="#4ade80"
+          label='Precisão'
+          value={accuracy ? `${accuracy}%` : '0%'}
+          color='#4ade80'
         />
       </div>
 
-      <div className="text-center text-xs text-gray-400 mt-auto">
+      <div className='text-center text-xs text-gray-400 mt-auto'>
         Jogue Rhyffy agora!
       </div>
     </div>

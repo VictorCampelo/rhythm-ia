@@ -1,19 +1,21 @@
-import { SongResultsContent, SongResultsLoading } from "./client";
-import { Suspense } from "react";
-import { notFound } from "next/navigation";
-import { MusicService } from "@/lib/services/music-service";
-import { Music } from "@/lib/types/collections";
-import { Metadata } from "next";
+import { SongResultsContent, SongResultsLoading } from './client';
+import { Suspense } from 'react';
+import { notFound } from 'next/navigation';
+import { MusicService } from '@/lib/services/music-service';
+import { Music } from '@/lib/types/collections';
+import { Metadata } from 'next';
 
 export async function generateMetadata({
   params,
 }: {
   params: { songId: string };
 }): Promise<Metadata> {
-  const song = await MusicService.getMusicById(decodeURIComponent(params.songId));
+  const song = await MusicService.getMusicById(
+    decodeURIComponent(params.songId)
+  );
   if (!song) {
     return {
-      title: "Song Not Found",
+      title: 'Song Not Found',
     };
   }
   return {
@@ -25,7 +27,7 @@ export async function generateMetadata({
 export default async function SongResultsPage({
   params,
 }: {
-  params: { songId:string };
+  params: { songId: string };
 }) {
   const { songId } = params;
   const song: Music | null = await MusicService.getMusicById(

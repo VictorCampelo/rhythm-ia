@@ -1,4 +1,4 @@
-import { OnsetData } from "../shared/types";
+import { OnsetData } from '../shared/types';
 
 const MIN_MOBILE_GROUP_SIZE = 1;
 const MAX_MOBILE_GROUP_SIZE = 10;
@@ -15,12 +15,12 @@ const MIN_STREAM_SIZE = 3;
 const STRENGTH_THRESHOLD = 0.35;
 const ADAPTIVE_GAP_MULTIPLIER = 1.3;
 const GROUP_MERGE_THRESHOLD = 1.5;
-const GEOMETRIC_SHAPES = ["triangle", "square", "pentagon"];
+const GEOMETRIC_SHAPES = ['triangle', 'square', 'pentagon'];
 const OPTIMAL_SHAPE_SIZES = {
   triangle: 3,
   square: 4,
   pentagon: 5,
-  hexagon: 6
+  hexagon: 6,
 };
 
 const getMinMax = (isMobile: boolean) => ({
@@ -68,10 +68,11 @@ function detectStreams(onsets: OnsetData[]): OnsetData[] {
     }
     if (streamGroup.length >= MIN_STREAM_SIZE) {
       const avgStrength =
-        streamGroup.reduce((sum, o) => sum + o.strength, 0) / streamGroup.length;
+        streamGroup.reduce((sum, o) => sum + o.strength, 0) /
+        streamGroup.length;
       result.push({
         ...streamGroup[0],
-        noteStyle: "stream",
+        noteStyle: 'stream',
         strength: Math.max(avgStrength, STRENGTH_THRESHOLD),
         subOnsets: streamGroup,
       });
@@ -84,7 +85,10 @@ function detectStreams(onsets: OnsetData[]): OnsetData[] {
 }
 
 // Ajusta tamanhos de grupos para formar padrões geométricos ideais
-function optimizeForGeometricShapes(groups: OnsetData[][], maxSize: number): OnsetData[][] {
+function optimizeForGeometricShapes(
+  groups: OnsetData[][],
+  maxSize: number
+): OnsetData[][] {
   const optimized: OnsetData[][] = [];
 
   for (let i = 0; i < groups.length; i++) {
@@ -108,13 +112,13 @@ function optimizeForGeometricShapes(groups: OnsetData[][], maxSize: number): Ons
         let optimalSize: number;
 
         if (remaining.length >= 6) {
-          optimalSize = 6;  // hexagon
+          optimalSize = 6; // hexagon
         } else if (remaining.length >= 5) {
-          optimalSize = 5;  // pentagon
+          optimalSize = 5; // pentagon
         } else if (remaining.length >= 4) {
-          optimalSize = 4;  // square
+          optimalSize = 4; // square
         } else {
-          optimalSize = 3;  // triangle
+          optimalSize = 3; // triangle
         }
 
         optimized.push(remaining.slice(0, optimalSize));
@@ -123,8 +127,10 @@ function optimizeForGeometricShapes(groups: OnsetData[][], maxSize: number): Ons
 
       // Add any remaining notes to the last group if possible
       if (remaining.length > 0) {
-        if (optimized.length > 0 &&
-            optimized[optimized.length - 1].length + remaining.length <= maxSize) {
+        if (
+          optimized.length > 0 &&
+          optimized[optimized.length - 1].length + remaining.length <= maxSize
+        ) {
           optimized[optimized.length - 1].push(...remaining);
         } else {
           optimized.push(remaining);
@@ -132,9 +138,14 @@ function optimizeForGeometricShapes(groups: OnsetData[][], maxSize: number): Ons
       }
     } else {
       // For smaller groups, try to adjust to closest optimal shape
-      const optimalSizes = Object.values(OPTIMAL_SHAPE_SIZES).filter(size => size <= maxSize);
+      const optimalSizes = Object.values(OPTIMAL_SHAPE_SIZES).filter(
+        size => size <= maxSize
+      );
       const closest = optimalSizes.reduce((prev, curr) =>
-        Math.abs(curr - currentGroup.length) < Math.abs(prev - currentGroup.length) ? curr : prev
+        Math.abs(curr - currentGroup.length) <
+        Math.abs(prev - currentGroup.length)
+          ? curr
+          : prev
       );
 
       // If we need more notes and there's another group coming up
@@ -191,16 +202,10 @@ function balanceGroups(
       const nextGroup = groups[i + 1];
 
       const mergeWithPrevCost = prevGroup
-        ? calculateDistance(
-            prevGroup[prevGroup.length - 1],
-            currentGroup[0]
-          )
+        ? calculateDistance(prevGroup[prevGroup.length - 1], currentGroup[0])
         : Infinity;
       const mergeWithNextCost = nextGroup
-        ? calculateDistance(
-            currentGroup[currentGroup.length - 1],
-            nextGroup[0]
-          )
+        ? calculateDistance(currentGroup[currentGroup.length - 1], nextGroup[0])
         : Infinity;
 
       if (
@@ -233,7 +238,7 @@ function balanceGroups(
     }
     i++;
   }
-  return balanced.filter((g) => g.length > 0);
+  return balanced.filter(g => g.length > 0);
 }
 
 // Algoritmo principal de agrupamento de onsets para notas jogáveis
@@ -270,7 +275,7 @@ export const createGroups = (
       const effectiveGap = adaptiveGap * strengthFactor;
 
       if (
-        (timeDiff <= effectiveGap || onset.noteStyle === "stream") &&
+        (timeDiff <= effectiveGap || onset.noteStyle === 'stream') &&
         currentGroup.length < MAX_GROUP_SIZE
       ) {
         currentGroup.push(onset);
@@ -287,7 +292,11 @@ export const createGroups = (
   }
 
   // 4. Balanceia grupos para evitar grupos muito pequenos
-  const balancedGroups = balanceGroups(initialGroups, MIN_GROUP_SIZE, MAX_GROUP_SIZE);
+  const balancedGroups = balanceGroups(
+    initialGroups,
+    MIN_GROUP_SIZE,
+    MAX_GROUP_SIZE
+  );
 
   // 5. Otimiza para formar padrões geométricos
   return optimizeForGeometricShapes(balancedGroups, MAX_GROUP_SIZE);

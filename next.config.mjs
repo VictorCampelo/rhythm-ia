@@ -10,22 +10,22 @@ const nextConfig = {
     unoptimized: true,
     remotePatterns: [
       {
-        protocol: "https",
-        hostname: "**.googleusercontent.com",
-        port: "",
-        pathname: "**",
+        protocol: 'https',
+        hostname: '**.googleusercontent.com',
+        port: '',
+        pathname: '**',
       },
       {
-        protocol: "https",
-        hostname: "rhyffy.com",
-        port: "",
-        pathname: "**",
+        protocol: 'https',
+        hostname: 'rhyffy.com',
+        port: '',
+        pathname: '**',
       },
       {
-        protocol: "https",
-        hostname: "data.rhyffy.com",
-        port: "",
-        pathname: "**",
+        protocol: 'https',
+        hostname: 'data.rhyffy.com',
+        port: '',
+        pathname: '**',
       },
     ],
   },
@@ -41,7 +41,7 @@ const nextConfig = {
           },
         ],
       },
-    ]
+    ];
   },
   // Suprimir warnings de hidratação causados por extensões do navegador
   reactStrictMode: false,
@@ -49,6 +49,6 @@ const nextConfig = {
     MONGODB_URI: process.env.MONGODB_URI,
     MONGODB_DB: process.env.MONGODB_DB,
   },
-}
+};
 
-export default nextConfig
+export default nextConfig;

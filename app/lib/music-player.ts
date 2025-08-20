@@ -5,9 +5,9 @@ export class MusicPlayer {
 
   constructor(audioUrl: string, onEnded: () => void) {
     this.audioElement = new Audio(audioUrl);
-    this.audioElement.crossOrigin = "anonymous";
+    this.audioElement.crossOrigin = 'anonymous';
     this.onEnded = onEnded;
-    this.audioElement.addEventListener("ended", this._handleEnded);
+    this.audioElement.addEventListener('ended', this._handleEnded);
   }
 
   private _handleEnded = () => {
@@ -22,12 +22,12 @@ export class MusicPlayer {
         return;
       }
 
-      this.audioElement.addEventListener("loadeddata", () => {
+      this.audioElement.addEventListener('loadeddata', () => {
         resolve();
       });
 
-      this.audioElement.addEventListener("error", () => {
-        reject(new Error("Failed to load audio file."));
+      this.audioElement.addEventListener('error', () => {
+        reject(new Error('Failed to load audio file.'));
       });
     });
   }
@@ -37,7 +37,7 @@ export class MusicPlayer {
     const promise = this.audioElement.play();
     if (promise !== undefined) {
       promise.catch(error => {
-        console.error("Audio play failed:", error);
+        console.error('Audio play failed:', error);
       });
     }
     this.isPlaying = true;
@@ -67,8 +67,8 @@ export class MusicPlayer {
   }
 
   dispose() {
-    this.audioElement.removeEventListener("ended", this._handleEnded);
+    this.audioElement.removeEventListener('ended', this._handleEnded);
     this.stop();
-    this.audioElement.src = "";
+    this.audioElement.src = '';
   }
 }

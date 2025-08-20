@@ -1,23 +1,20 @@
-"use client";
-import CountdownScreen from "@/components/rhythm-game/components/CountdownScreen";
-import GameLoadingScreen from "@/components/rhythm-game/components/GameLoadingScreen";
-import RhythmGameLayout from "@/components/rhythm-game/components/RhythmGameLayout";
-import { useGameLogic } from "@/components/rhythm-game/hooks/useGameLogic";
-import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+'use client';
+import CountdownScreen from '@/components/rhythm-game/components/CountdownScreen';
+import GameLoadingScreen from '@/components/rhythm-game/components/GameLoadingScreen';
+import RhythmGameLayout from '@/components/rhythm-game/components/RhythmGameLayout';
+import { useGameLogic } from '@/components/rhythm-game/hooks/useGameLogic';
+import { Suspense, useEffect, useState } from 'react';
 
 function GamePageContent() {
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const checkIsMobile = () =>
-      setIsMobile(window.innerWidth < 768 || "ontouchstart" in window);
+      setIsMobile(window.innerWidth < 768 || 'ontouchstart' in window);
     checkIsMobile();
-    window.addEventListener("resize", checkIsMobile);
-    return () => window.removeEventListener("resize", checkIsMobile);
+    window.addEventListener('resize', checkIsMobile);
+    return () => window.removeEventListener('resize', checkIsMobile);
   }, []);
-
-  const searchParams = useSearchParams();
 
   const {
     state,
@@ -38,11 +35,17 @@ function GamePageContent() {
     artworkUrl,
   } = useGameLogic({ isMobile });
 
-  if (state === "loading") {
-    return <GameLoadingScreen analysis={analysis} progress={progress} artworkUrl={artworkUrl} />;
+  if (state === 'loading') {
+    return (
+      <GameLoadingScreen
+        analysis={analysis}
+        progress={progress}
+        artworkUrl={artworkUrl}
+      />
+    );
   }
 
-  if (state === "countdown") {
+  if (state === 'countdown') {
     return <CountdownScreen countdown={countdown} />;
   }
 
@@ -64,7 +67,7 @@ function GamePageContent() {
   };
 
   return (
-    <div className="h-full bg-gradient-to-br from-slate-900 to-gray-900 text-white overflow-hidden">
+    <div className='h-full bg-gradient-to-br from-slate-900 to-gray-900 text-white overflow-hidden'>
       <RhythmGameLayout {...layoutProps} />
     </div>
   );
@@ -72,10 +75,10 @@ function GamePageContent() {
 
 export default function GamePage() {
   return (
-    <div className="h-full">
+    <div className='h-full'>
       <Suspense
         fallback={
-          <div className="flex h-full items-center justify-center bg-gradient-to-br from-slate-900 to-gray-900 text-white">
+          <div className='flex h-full items-center justify-center bg-gradient-to-br from-slate-900 to-gray-900 text-white'>
             Carregando...
           </div>
         }

@@ -1,15 +1,14 @@
-"use client";
+'use client';
 
-import { signIn, signOut, useSession } from "next-auth/react";
-import { Button } from "../ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { signIn, signOut, useSession } from 'next-auth/react';
+import { Button } from '../ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import { useEffect } from "react";
+} from '../ui/dropdown-menu';
 
 export function LoginButton() {
   const { data: session, status, update } = useSession();
@@ -26,7 +25,7 @@ export function LoginButton() {
     update();
   };
 
-  if (status === "loading") {
+  if (status === 'loading') {
     return <Button disabled>Loading...</Button>;
   }
 
@@ -34,19 +33,19 @@ export function LoginButton() {
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-            <Avatar className="h-8 w-8">
+          <Button variant='ghost' className='relative h-8 w-8 rounded-full'>
+            <Avatar className='h-8 w-8'>
               <AvatarImage
-                src={session.user?.image || ""}
-                alt={session.user?.name || ""}
+                src={session.user?.image || ''}
+                alt={session.user?.name || ''}
               />
               <AvatarFallback>
-                {session.user?.name?.charAt(0) || "U"}
+                {session.user?.name?.charAt(0) || 'U'}
               </AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56" align="end" forceMount>
+        <DropdownMenuContent className='w-56' align='end' forceMount>
           <DropdownMenuItem onClick={handleUpdateSession}>
             Refresh Session
           </DropdownMenuItem>

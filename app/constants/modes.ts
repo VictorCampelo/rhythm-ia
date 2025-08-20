@@ -24,50 +24,50 @@ export interface WeeklyMusic {
 
 export const SEASONS: Season[] = [
   {
-    id: "season-1",
-    name: "Temporada 1: Início da Jornada",
-    theme: "Rock Clássico",
-    startDate: "2024-01-01",
-    endDate: "2024-03-31",
+    id: 'season-1',
+    name: 'Temporada 1: Início da Jornada',
+    theme: 'Rock Clássico',
+    startDate: '2024-01-01',
+    endDate: '2024-03-31',
     isActive: true,
     progress: 75,
     totalSongs: 12,
     completedSongs: 9,
-    rewards: ["Tema Dourado", "Avatar Exclusivo", "1000 Pontos"]
+    rewards: ['Tema Dourado', 'Avatar Exclusivo', '1000 Pontos'],
   },
   {
-    id: "season-2",
-    name: "Temporada 2: Era Digital",
-    theme: "Synthwave",
-    startDate: "2024-04-01",
-    endDate: "2024-06-30",
+    id: 'season-2',
+    name: 'Temporada 2: Era Digital',
+    theme: 'Synthwave',
+    startDate: '2024-04-01',
+    endDate: '2024-06-30',
     isActive: false,
     progress: 0,
     totalSongs: 15,
     completedSongs: 0,
-    rewards: ["Efeitos Neon", "Título 'Digital Master'", "2000 Pontos"]
-  }
+    rewards: ['Efeitos Neon', "Título 'Digital Master'", '2000 Pontos'],
+  },
 ];
 
 export const WEEKLY_MUSIC: WeeklyMusic[] = [
   {
-    id: "weekly-1",
-    name: "Are You Ready for Me Baby",
-    artist: "Funky Giraffe",
+    id: 'weekly-1',
+    name: 'Are You Ready for Me Baby',
+    artist: 'Funky Giraffe',
     difficulty: 4,
     bonus: 50,
-    expiresAt: "2024-12-31",
+    expiresAt: '2024-12-31',
     plays: 1247,
-    artwork: "/musics/Funky Giraffe - Are You Ready for Me Baby.png"
+    artwork: '/musics/Funky Giraffe - Are You Ready for Me Baby.png',
   },
   {
-    id: "weekly-2",
-    name: "Break It Down",
-    artist: "Ikoliks",
+    id: 'weekly-2',
+    name: 'Break It Down',
+    artist: 'Ikoliks',
     difficulty: 5,
     bonus: 75,
-    expiresAt: "2024-12-31",
+    expiresAt: '2024-12-31',
     plays: 892,
-    artwork: "/musics/Ikoliks - Break It Down.png"
-  }
+    artwork: '/musics/Ikoliks - Break It Down.png',
+  },
 ];

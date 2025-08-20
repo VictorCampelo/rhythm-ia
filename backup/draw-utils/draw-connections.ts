@@ -1,7 +1,7 @@
-import { MutableRefObject } from "react";
-import type { ClickablePoint } from "../../../lib/shared/types";
-import { adjustColor } from "../color-utils";
-import { VisualEffects } from "../types";
+import { MutableRefObject } from 'react';
+import type { ClickablePoint } from '../../../lib/shared/types';
+import { adjustColor } from '../color-utils';
+import { VisualEffects } from '../types';
 
 const PULSE_FREQUENCY = 0.02;
 const PULSE_BASE = 0.85;
@@ -11,7 +11,7 @@ const DESKTOP_LINE_WIDTH_NEXT = 6;
 const MOBILE_LINE_WIDTH_NORMAL = 2;
 const DESKTOP_LINE_WIDTH_NORMAL = 4;
 const NORMAL_GROUP_OPACITY = 0.15;
-const NORMAL_GROUP_OPACITY_SUFFIX = "33";
+const NORMAL_GROUP_OPACITY_SUFFIX = '33';
 
 const FADE_OUT_MISS_DURATION = 800;
 
@@ -74,12 +74,12 @@ export const drawGroupConnections = (
 
     const sortedGroup = group.sort((a, b) => a.number - b.number);
     const groupColor = sortedGroup[0].color;
-    const isNextGroup = sortedGroup.some((p) => p.isNextInSequence);
+    const isNextGroup = sortedGroup.some(p => p.isNextInSequence);
 
     if (isHighQuality && isNextGroup) {
       ctx.shadowColor = groupColor;
       ctx.shadowBlur = SHADOW_BLUR;
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = 'lighter';
     }
 
     for (let i = 0; i < sortedGroup.length - 1; i++) {
@@ -108,33 +108,53 @@ export const drawGroupConnections = (
         const totalDuration = next.time - current.time;
         let linearProgress = 0;
         if (totalDuration > 0) {
-          linearProgress = Math.max(0, Math.min(1, (currentTime - current.time) / totalDuration));
+          linearProgress = Math.max(
+            0,
+            Math.min(1, (currentTime - current.time) / totalDuration)
+          );
         }
 
         ctx.beginPath();
         ctx.moveTo(currentPx.x, currentPx.y);
         ctx.quadraticCurveTo(controlX, controlY, nextPx.x, nextPx.y);
         ctx.strokeStyle = groupColor;
-        ctx.lineWidth = isMobile ? MOBILE_LINE_WIDTH_NORMAL : DESKTOP_LINE_WIDTH_NORMAL;
+        ctx.lineWidth = isMobile
+          ? MOBILE_LINE_WIDTH_NORMAL
+          : DESKTOP_LINE_WIDTH_NORMAL;
         ctx.globalAlpha = UNBURNT_FUSE_OPACITY;
         ctx.stroke();
 
         if (linearProgress > 0 && linearProgress < 1) {
           const t = linearProgress;
           const tInv = 1 - t;
-          const fuseHeadX = tInv * tInv * currentPx.x + 2 * tInv * t * controlX + t * t * nextPx.x;
-          const fuseHeadY = tInv * tInv * currentPx.y + 2 * tInv * t * controlY + t * t * nextPx.y;
+          const fuseHeadX =
+            tInv * tInv * currentPx.x +
+            2 * tInv * t * controlX +
+            t * t * nextPx.x;
+          const fuseHeadY =
+            tInv * tInv * currentPx.y +
+            2 * tInv * t * controlY +
+            t * t * nextPx.y;
 
           ctx.beginPath();
           ctx.moveTo(currentPx.x, currentPx.y);
-          ctx.quadraticCurveTo(tInv * currentPx.x + t * controlX, tInv * currentPx.y + t * controlY, fuseHeadX, fuseHeadY);
+          ctx.quadraticCurveTo(
+            tInv * currentPx.x + t * controlX,
+            tInv * currentPx.y + t * controlY,
+            fuseHeadX,
+            fuseHeadY
+          );
           ctx.strokeStyle = adjustColor(groupColor, { brightness: 30 });
-          ctx.lineWidth = isMobile ? MOBILE_LINE_WIDTH_NEXT : DESKTOP_LINE_WIDTH_NEXT;
+          ctx.lineWidth = isMobile
+            ? MOBILE_LINE_WIDTH_NEXT
+            : DESKTOP_LINE_WIDTH_NEXT;
           ctx.globalAlpha = BURNT_FUSE_OPACITY + pulse * 0.15;
           ctx.stroke();
 
-          const sparkRadius = FUSE_SPARK_MIN_RADIUS + (FUSE_SPARK_MAX_RADIUS - FUSE_SPARK_MIN_RADIUS) * pulse * 0.7;
-          ctx.fillStyle = "#FFFFFF";
+          const sparkRadius =
+            FUSE_SPARK_MIN_RADIUS +
+            (FUSE_SPARK_MAX_RADIUS - FUSE_SPARK_MIN_RADIUS) * pulse * 0.7;
+          ctx.fillStyle = '#FFFFFF';
           ctx.globalAlpha = 0.8;
           ctx.beginPath();
           ctx.arc(fuseHeadX, fuseHeadY, sparkRadius, 0, Math.PI * 2);
@@ -145,14 +165,16 @@ export const drawGroupConnections = (
         ctx.moveTo(currentPx.x, currentPx.y);
         ctx.quadraticCurveTo(controlX, controlY, nextPx.x, nextPx.y);
         ctx.strokeStyle = `${groupColor}${NORMAL_GROUP_OPACITY_SUFFIX}`;
-        ctx.lineWidth = isMobile ? MOBILE_LINE_WIDTH_NORMAL : DESKTOP_LINE_WIDTH_NORMAL;
+        ctx.lineWidth = isMobile
+          ? MOBILE_LINE_WIDTH_NORMAL
+          : DESKTOP_LINE_WIDTH_NORMAL;
         ctx.globalAlpha = NORMAL_GROUP_OPACITY;
         ctx.stroke();
       }
     }
 
     if (isHighQuality) {
-      ctx.globalCompositeOperation = "source-over";
+      ctx.globalCompositeOperation = 'source-over';
       ctx.shadowBlur = 0;
     }
   }

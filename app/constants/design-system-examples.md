@@ -46,8 +46,16 @@ This document provides examples of how to use the design system constants and ut
 ## TypeScript Constants Usage
 
 ```tsx
-import { DESIGN_SYSTEM, SPACING, TYPOGRAPHY } from '@/app/constants/design-system';
-import { getSpacing, touchFriendlyButton, cardSpacing } from '@/app/lib/utils/design-system';
+import {
+  DESIGN_SYSTEM,
+  SPACING,
+  TYPOGRAPHY,
+} from '@/app/constants/design-system';
+import {
+  getSpacing,
+  touchFriendlyButton,
+  cardSpacing,
+} from '@/app/lib/utils/design-system';
 
 // Using constants directly
 const MyComponent = () => (
@@ -65,9 +73,7 @@ const ButtonComponent = () => (
 
 // Using card spacing utility
 const CardComponent = () => (
-  <div className={cardSpacing()}>
-    Card content with consistent spacing
-  </div>
+  <div className={cardSpacing()}>Card content with consistent spacing</div>
 );
 ```
 
@@ -95,6 +101,7 @@ import { responsiveSpacing, responsiveTypography } from '@/app/lib/utils/design-
 ## Common Patterns
 
 ### Cards
+
 ```tsx
 // Method 1: Using utility class
 <div className="card-spacing">
@@ -110,6 +117,7 @@ import { responsiveSpacing, responsiveTypography } from '@/app/lib/utils/design-
 ```
 
 ### Buttons
+
 ```tsx
 // Touch-friendly button
 <button className="touch-target-md button-spacing">
@@ -123,17 +131,19 @@ import { responsiveSpacing, responsiveTypography } from '@/app/lib/utils/design-
 ```
 
 ### Navigation
+
 ```tsx
-<nav className="nav-spacing">
-  <a href="/">Home</a>
-  <a href="/about">About</a>
+<nav className='nav-spacing'>
+  <a href='/'>Home</a>
+  <a href='/about'>About</a>
 </nav>
 ```
 
 ### Page Layout
+
 ```tsx
-<div className="page-container">
-  <div className="section-spacing">
+<div className='page-container'>
+  <div className='section-spacing'>
     <section>Section 1</section>
     <section>Section 2</section>
     <section>Section 3</section>
@@ -152,14 +162,14 @@ const isMobile = !matchesBreakpoint('md');
 // In useEffect or event handlers
 useEffect(() => {
   const mediaQuery = window.matchMedia(mediaQueries.md);
-  const handleChange = (e) => {
+  const handleChange = e => {
     if (e.matches) {
       // Desktop layout
     } else {
       // Mobile layout
     }
   };
-  
+
   mediaQuery.addEventListener('change', handleChange);
   return () => mediaQuery.removeEventListener('change', handleChange);
 }, []);
@@ -168,30 +178,33 @@ useEffect(() => {
 ## Best Practices
 
 1. **Prefer design system tokens over arbitrary values**
+
    ```tsx
    // Good
    <div className="p-ds-lg">
-   
+
    // Avoid
    <div className="p-4">
    ```
 
 2. **Use utility functions for complex patterns**
+
    ```tsx
    // Good
    <button className={touchFriendlyButton('large')}>
-   
+
    // Avoid
    <button className="h-14 px-4 min-h-11">
    ```
 
 3. **Use CSS custom properties for dynamic styling**
+
    ```css
    /* Good */
    .dynamic-component {
      padding: var(--space-4);
    }
-   
+
    /* Avoid hardcoded values */
    .dynamic-component {
      padding: 16px;
@@ -199,10 +212,11 @@ useEffect(() => {
    ```
 
 4. **Leverage responsive utilities**
+
    ```tsx
    // Good - responsive with design tokens
    <div className="p-ds-sm md:p-ds-lg lg:p-ds-xl">
-   
+
    // Good - using utility function
    <div className={responsiveSpacing('sm', 'lg', 'xl')}>
    ```

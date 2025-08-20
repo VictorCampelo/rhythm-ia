@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState, useEffect, useRef } from 'react';
 
@@ -44,7 +44,7 @@ class ImageCache {
 
   private addToCache(src: string, cachedImage: CachedImage) {
     if (this.cache.size >= this.maxSize) {
-      const firstKey = this.cache.keys().next().value;
+      const firstKey = this.cache.keys().next().value || '';
       this.cache.delete(firstKey);
     }
     this.cache.set(src, cachedImage);
@@ -102,7 +102,7 @@ export function useImageCache(src: string | null | undefined) {
         if (mountedRef.current) {
           setLoaded(true);
         }
-      } catch (err) {
+      } catch {
         if (mountedRef.current) {
           setError(true);
         }
@@ -120,7 +120,9 @@ export function useImageCache(src: string | null | undefined) {
   };
 }
 
-export function preloadImages(urls: (string | null | undefined)[]): Promise<void[]> {
+export function preloadImages(
+  urls: (string | null | undefined)[]
+): Promise<void[]> {
   return Promise.all(
     urls
       .filter((url): url is string => Boolean(url))

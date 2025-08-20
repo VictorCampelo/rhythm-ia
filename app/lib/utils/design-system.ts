@@ -1,12 +1,18 @@
 /**
  * Design System Utilities
- * 
+ *
  * Helper functions and utilities for working with the design system constants.
  * These utilities make it easier to apply consistent spacing, typography, and
  * responsive behavior throughout the application.
  */
 
-import { DESIGN_SYSTEM, type SpacingKey, type TypographySize, type TouchTargetSize, type BreakpointKey } from '@/constants/design-system';
+import {
+  DESIGN_SYSTEM,
+  type SpacingKey,
+  type TypographySize,
+  type TouchTargetSize,
+  type BreakpointKey,
+} from '@/constants/design-system';
 
 /**
  * Get spacing value by key
@@ -45,15 +51,15 @@ export function responsiveSpacing(
   desktop?: SpacingKey
 ): string {
   let classes = `p-[${getSpacing(mobile)}]`;
-  
+
   if (tablet) {
     classes += ` md:p-[${getSpacing(tablet)}]`;
   }
-  
+
   if (desktop) {
     classes += ` lg:p-[${getSpacing(desktop)}]`;
   }
-  
+
   return classes;
 }
 
@@ -66,15 +72,15 @@ export function responsiveGap(
   desktop?: SpacingKey
 ): string {
   let classes = `gap-[${getSpacing(mobile)}]`;
-  
+
   if (tablet) {
     classes += ` md:gap-[${getSpacing(tablet)}]`;
   }
-  
+
   if (desktop) {
     classes += ` lg:gap-[${getSpacing(desktop)}]`;
   }
-  
+
   return classes;
 }
 
@@ -87,15 +93,15 @@ export function responsiveTypography(
   desktop?: TypographySize
 ): string {
   let classes = `text-[${getTypographySize(mobile)}]`;
-  
+
   if (tablet) {
     classes += ` md:text-[${getTypographySize(tablet)}]`;
   }
-  
+
   if (desktop) {
     classes += ` lg:text-[${getTypographySize(desktop)}]`;
   }
-  
+
   return classes;
 }
 
@@ -105,7 +111,7 @@ export function responsiveTypography(
 export function touchFriendlyButton(size: TouchTargetSize = 'medium'): string {
   const height = getTouchTargetSize(size);
   const padding = getSpacing('lg');
-  
+
   return `h-[${height}] px-[${padding}] min-h-[${DESIGN_SYSTEM.TOUCH_TARGETS.minSize}] touch-manipulation`;
 }
 
@@ -154,10 +160,12 @@ export function responsiveGrid(): string {
 /**
  * Generate animation classes with design system timing
  */
-export function smoothTransition(duration: 'fast' | 'normal' | 'slow' = 'normal'): string {
+export function smoothTransition(
+  duration: 'fast' | 'normal' | 'slow' = 'normal'
+): string {
   const durationValue = DESIGN_SYSTEM.ANIMATIONS.duration[duration];
   const easing = DESIGN_SYSTEM.ANIMATIONS.easing.easeOut;
-  
+
   return `transition-all duration-[${durationValue}] ease-[${easing}]`;
 }
 

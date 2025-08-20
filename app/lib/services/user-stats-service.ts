@@ -1,5 +1,5 @@
-import { getUserStatsCollection, getGameResultsCollection } from "../database/collections";
-import { UserStats, GameResult } from "../types/collections";
+import { getUserStatsCollection } from '../database/collections';
+import { GameResult } from '../types/collections';
 
 export const UserStatsService = {
   async getStats(userId: string) {
@@ -29,9 +29,10 @@ export const UserStatsService = {
             maxCombo: Math.max(existingStats.maxCombo, gameResult.maxCombo),
             mobileGames:
               existingStats.mobileGames +
-              (gameResult.deviceInfo?.platform === "mobile" ? 1 : 0),
+              (gameResult.deviceInfo?.platform === 'mobile' ? 1 : 0),
             webGames:
-              existingStats.webGames + (gameResult.deviceInfo?.platform === "web" ? 1 : 0),
+              existingStats.webGames +
+              (gameResult.deviceInfo?.platform === 'web' ? 1 : 0),
             updatedAt: new Date(),
           },
         }
@@ -45,12 +46,12 @@ export const UserStatsService = {
         avgAccuracy: gameResult.accuracy,
         totalAccuracy: gameResult.accuracy,
         maxCombo: gameResult.maxCombo,
-        mobileGames: gameResult.deviceInfo?.platform === "mobile" ? 1 : 0,
-        webGames: gameResult.deviceInfo?.platform === "web" ? 1 : 0,
+        mobileGames: gameResult.deviceInfo?.platform === 'mobile' ? 1 : 0,
+        webGames: gameResult.deviceInfo?.platform === 'web' ? 1 : 0,
         favoriteDevice: gameResult.deviceInfo?.userAgent ?? 'unknown',
         createdAt: new Date(),
         updatedAt: new Date(),
       });
     }
-  }
-}
+  },
+};

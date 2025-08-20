@@ -1,4 +1,4 @@
-import { GenerationSettings } from "../types/game-canvas-types";
+import { GenerationSettings } from '../types/game-canvas-types';
 
 /**
  * Enhanced Global Position Manager for rhythm game notes.
@@ -113,20 +113,25 @@ export class GlobalPositionManager {
 
     // Melhorar cálculo de distância baseado em beats
     const beatDiff = Math.abs(time1 - time2) / this.beatInterval;
-    const totalBeats = this.totalMusicTime > 0 ? this.totalMusicTime / this.beatInterval : 100;
+    const totalBeats =
+      this.totalMusicTime > 0 ? this.totalMusicTime / this.beatInterval : 100;
     const normalizedBeatDiff = beatDiff / totalBeats;
 
     // Combinar distâncias com pesos adaptativos
     const timeWeight = 0.7; // Maior peso para tempo normalizado
     const beatWeight = 0.3;
-    const combinedDistance = (timeDiff * timeWeight + normalizedBeatDiff * beatWeight);
+    const combinedDistance =
+      timeDiff * timeWeight + normalizedBeatDiff * beatWeight;
 
     // Aplicar escala adaptativa baseada na duração da música
-    const adaptiveScale = this.totalMusicTime > 0
-      ? Math.min(1.5, Math.max(0.3, this.totalMusicTime / 240000)) // 4 minutos como referência
-      : 1.0;
+    const adaptiveScale =
+      this.totalMusicTime > 0
+        ? Math.min(1.5, Math.max(0.3, this.totalMusicTime / 240000)) // 4 minutos como referência
+        : 1.0;
 
-    const scaledDistance = Math.max(combinedDistance, this.MIN_DISTANCE_MULTIPLIER * 0.1) * adaptiveScale;
+    const scaledDistance =
+      Math.max(combinedDistance, this.MIN_DISTANCE_MULTIPLIER * 0.1) *
+      adaptiveScale;
 
     return scaledDistance * this.TIME_DISTANCE_RATIO * 100; // Multiplicar por 100 para manter escala adequada
   }
@@ -135,28 +140,33 @@ export class GlobalPositionManager {
     const timeDiffMs = Math.abs(time1 - time2);
 
     // Normalizar pela duração total da música (0-100%)
-    const musicProgressDiff = this.totalMusicTime > 0
-      ? timeDiffMs / this.totalMusicTime
-      : timeDiffMs / this.TIME_NORMALIZATION_FACTOR;
+    const musicProgressDiff =
+      this.totalMusicTime > 0
+        ? timeDiffMs / this.totalMusicTime
+        : timeDiffMs / this.TIME_NORMALIZATION_FACTOR;
 
     // Calcular diferença em beats normalizados
     const beatDiff = timeDiffMs / this.beatInterval;
     const totalBeats = this.totalMusicTime / this.beatInterval;
-    const normalizedBeatDiff = totalBeats > 0 ? beatDiff / totalBeats : beatDiff / 100;
+    const normalizedBeatDiff =
+      totalBeats > 0 ? beatDiff / totalBeats : beatDiff / 100;
 
     // Componente baseado no progresso da música (0-100%)
     const progressComponent = musicProgressDiff * this.TIME_DISTANCE_WEIGHT;
-    const beatComponent = Math.min(normalizedBeatDiff, 0.2) * this.BEAT_DISTANCE_WEIGHT;
+    const beatComponent =
+      Math.min(normalizedBeatDiff, 0.2) * this.BEAT_DISTANCE_WEIGHT;
 
     // Fator combinado proporcional ao tempo total
     const combinedFactor = progressComponent + beatComponent;
 
     // Escala de distância adaptativa baseada na duração da música
-    const adaptiveScale = this.totalMusicTime > 0
-      ? Math.min(2.0, Math.max(0.5, this.totalMusicTime / 180000)) // 3 minutos como referência
-      : 1.0;
+    const adaptiveScale =
+      this.totalMusicTime > 0
+        ? Math.min(2.0, Math.max(0.5, this.totalMusicTime / 180000)) // 3 minutos como referência
+        : 1.0;
 
-    const scaledDistance = this.BASE_MIN_DISTANCE * adaptiveScale * (1 + combinedFactor * 2);
+    const scaledDistance =
+      this.BASE_MIN_DISTANCE * adaptiveScale * (1 + combinedFactor * 2);
 
     return Math.max(scaledDistance, this.MIN_SPACING);
   }
@@ -207,12 +217,15 @@ export class GlobalPositionManager {
     if (isNewGroup) {
       this.lastGroupTime = time;
     }
-    return this.positions.some((p) => {
+    return this.positions.some(p => {
       const timeDiff = Math.abs(time - p.time);
       if (timeDiff >= this.TIME_WINDOW) return false;
       const distance = Math.hypot(x - p.x, y - p.y);
 
-      const normalizedMinDistance = this.calculateNormalizedMinDistance(time, p.time);
+      const normalizedMinDistance = this.calculateNormalizedMinDistance(
+        time,
+        p.time
+      );
       const timeRatio = 1 - timeDiff / this.TIME_WINDOW;
 
       const requiredDistance = isNewGroup
@@ -231,7 +244,12 @@ export class GlobalPositionManager {
     if (this.patternTimer > this.patternDuration) {
       this.patternTimer = 0;
       this.transitionProgress = 0;
-      const patterns: Array<'flow' | 'spiral' | 'wave' | 'orbit'> = ['flow', 'spiral', 'wave', 'orbit'];
+      const patterns: Array<'flow' | 'spiral' | 'wave' | 'orbit'> = [
+        'flow',
+        'spiral',
+        'wave',
+        'orbit',
+      ];
       const oldPattern = this.currentPattern;
       this.currentPattern = patterns[Math.floor(this.rng() * patterns.length)];
 
@@ -252,13 +270,20 @@ export class GlobalPositionManager {
       case 'flow':
         if (this.rng() < this.flowChangeRate) {
           const angleChange = (this.rng() - 0.5) * 0.3;
-          const currentAngle = Math.atan2(this.currentFlow.y, this.currentFlow.x);
+          const currentAngle = Math.atan2(
+            this.currentFlow.y,
+            this.currentFlow.x
+          );
           const newAngle = currentAngle + angleChange;
           const newFlowX = Math.cos(newAngle) * this.flowStrength;
           const newFlowY = Math.sin(newAngle) * this.flowStrength;
 
-          this.currentFlow.x = this.currentFlow.x * this.flowMomentum + newFlowX * (1 - this.flowMomentum);
-          this.currentFlow.y = this.currentFlow.y * this.flowMomentum + newFlowY * (1 - this.flowMomentum);
+          this.currentFlow.x =
+            this.currentFlow.x * this.flowMomentum +
+            newFlowX * (1 - this.flowMomentum);
+          this.currentFlow.y =
+            this.currentFlow.y * this.flowMomentum +
+            newFlowY * (1 - this.flowMomentum);
         }
         break;
 
@@ -292,15 +317,23 @@ export class GlobalPositionManager {
     switch (this.currentPattern) {
       case 'spiral':
         const spiralPos = {
-          x: this.spiralCenter.x + Math.cos(this.spiralAngle) * this.spiralRadius,
-          y: this.spiralCenter.y + Math.sin(this.spiralAngle) * this.spiralRadius
+          x:
+            this.spiralCenter.x +
+            Math.cos(this.spiralAngle) * this.spiralRadius,
+          y:
+            this.spiralCenter.y +
+            Math.sin(this.spiralAngle) * this.spiralRadius,
         };
         return this.blendPositions(basePos, spiralPos, this.transitionProgress);
 
       case 'orbit':
         const orbitPos = {
-          x: this.spiralCenter.x + Math.cos(this.spiralAngle) * this.spiralRadius,
-          y: this.spiralCenter.y + Math.sin(this.spiralAngle) * this.spiralRadius
+          x:
+            this.spiralCenter.x +
+            Math.cos(this.spiralAngle) * this.spiralRadius,
+          y:
+            this.spiralCenter.y +
+            Math.sin(this.spiralAngle) * this.spiralRadius,
         };
         return this.blendPositions(basePos, orbitPos, this.transitionProgress);
 
@@ -309,13 +342,13 @@ export class GlobalPositionManager {
       default:
         const flowPos = {
           x: basePos.x + this.currentFlow.x,
-          y: basePos.y + this.currentFlow.y
+          y: basePos.y + this.currentFlow.y,
         };
 
         const randomOffset = 0.04;
         const finalPos = {
           x: flowPos.x + (this.rng() - 0.5) * randomOffset,
-          y: flowPos.y + (this.rng() - 0.5) * randomOffset
+          y: flowPos.y + (this.rng() - 0.5) * randomOffset,
         };
 
         return finalPos;
@@ -330,7 +363,7 @@ export class GlobalPositionManager {
     const t = this.smoothStep(blend);
     return {
       x: pos1.x * (1 - t) + pos2.x * t,
-      y: pos1.y * (1 - t) + pos2.y * t
+      y: pos1.y * (1 - t) + pos2.y * t,
     };
   }
 
@@ -346,8 +379,10 @@ export class GlobalPositionManager {
     this.t += this.t_step;
 
     for (let i = 0; i < maxTries; i++) {
-      const x = 0.5 + this.x_amp * Math.sin(this.x_freq * this.t + this.x_phase);
-      const y = 0.5 + this.y_amp * Math.sin(this.y_freq * this.t + this.y_phase);
+      const x =
+        0.5 + this.x_amp * Math.sin(this.x_freq * this.t + this.x_phase);
+      const y =
+        0.5 + this.y_amp * Math.sin(this.y_freq * this.t + this.y_phase);
 
       const pos = { x, y };
 
@@ -364,7 +399,7 @@ export class GlobalPositionManager {
   private calculateMinSpacing(x: number, y: number, time: number): number {
     if (this.positions.length === 0) return Infinity;
     return Math.min(
-      ...this.positions.map((p) => {
+      ...this.positions.map(p => {
         const timeDiff = Math.abs(time - p.time);
         if (timeDiff >= this.TIME_WINDOW) return Infinity;
         return Math.hypot(x - p.x, y - p.y);

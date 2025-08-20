@@ -22,6 +22,7 @@ GITHUB_CLIENT_SECRET=your-github-client-secret
 ## Setting up OAuth Providers
 
 ### Google OAuth
+
 1. Go to [Google Cloud Console](https://console.cloud.google.com/)
 2. Create a new project or select existing one
 3. Enable Google+ API
@@ -30,6 +31,7 @@ GITHUB_CLIENT_SECRET=your-github-client-secret
 6. Copy Client ID and Client Secret to your `.env.local`
 
 ### GitHub OAuth
+
 1. Go to [GitHub Developer Settings](https://github.com/settings/developers)
 2. Click "New OAuth App"
 3. Set Homepage URL: `http://localhost:3000`

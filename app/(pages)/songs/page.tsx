@@ -1,52 +1,50 @@
-"use client";
-import { SeasonsTab } from "@/(pages)/songs/tabs/SeasonsTab";
-import { UploadsTab } from "@/(pages)/songs/tabs/UploadsTab";
-import { WeeklyTab } from "@/(pages)/songs/tabs/WeeklyTab";
-import { DailyChallengesTab } from "@/(pages)/songs/tabs/DailyChallengesTab";
-import { AnimatedBackground } from "@/components/layout/AnimatedBackground";
-import { Button } from "@/components/ui/button";
-import { DEBUG_MODE } from "@/constants/debug";
-import { SPACING, TYPOGRAPHY, TOUCH_TARGETS, COMPONENT_SPACING } from "@/constants/design-system";
-import { Music as MusicType } from "@/lib/types/collections";
-import { Calendar, Crown, Music, UploadCloud, Target } from "lucide-react";
-import { useSession } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { RefObject, Suspense, useEffect, useRef, useState } from "react";
-import { Difficulty } from "@/lib/types/game-canvas-types";
-import { useAccessControl } from "@/hooks/useAccessControl";
-import { AccessGate } from "@/components/premium/AccessGate";
-import { FEATURE_ACCESS } from "@/constants/access-control";
-import LibraryTab from "./tabs/LibraryTab";
+'use client';
+import { SeasonsTab } from '@/(pages)/songs/tabs/SeasonsTab';
+import { UploadsTab } from '@/(pages)/songs/tabs/UploadsTab';
+import { WeeklyTab } from '@/(pages)/songs/tabs/WeeklyTab';
+import { DailyChallengesTab } from '@/(pages)/songs/tabs/DailyChallengesTab';
+import { AnimatedBackground } from '@/components/layout/AnimatedBackground';
+import { Button } from '@/components/ui/button';
+import { DEBUG_MODE } from '@/constants/debug';
+import { SPACING, TYPOGRAPHY, TOUCH_TARGETS } from '@/constants/design-system';
+import { Music as MusicType } from '@/lib/types/collections';
+import { Calendar, Crown, Music, UploadCloud, Target } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { RefObject, Suspense, useEffect, useRef, useState } from 'react';
+import { Difficulty } from '@/lib/types/game-canvas-types';
+import { useAccessControl } from '@/hooks/useAccessControl';
+import { AccessGate } from '@/components/premium/AccessGate';
+import { FEATURE_ACCESS } from '@/constants/access-control';
+import LibraryTab from './tabs/LibraryTab';
 
 function SongsPageContent() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<
-    "seasons" | "weekly" | "library" | "uploads" | "challenges"
-  >("library");
+    'seasons' | 'weekly' | 'library' | 'uploads' | 'challenges'
+  >('library');
   const router = useRouter();
   const searchParams = useSearchParams();
   const fileInput = useRef<HTMLInputElement | null>(null);
-  const { data: session, status } = useSession();
-  const { canAccess, isPremium, isPremiumPlus } = useAccessControl();
+  const { data: session } = useSession();
+  const { canAccess } = useAccessControl();
 
   const isLoggedIn = !!session?.user;
 
   useEffect(() => {
-    const err = searchParams.get("error");
+    const err = searchParams.get('error');
     if (err) {
-      setError(err);
-      router.replace("/songs", { scroll: false });
+      router.replace('/songs', { scroll: false });
     }
   }, [searchParams, router]);
 
   const onFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!isLoggedIn && !DEBUG_MODE) {
-      alert("Faça login para fazer upload de músicas!");
+      alert('Faça login para fazer upload de músicas!');
       return;
     }
     const f = e.target.files?.[0];
-    if (f && f.type.startsWith("audio/")) {
+    if (f && f.type.startsWith('audio/')) {
       setAudioFile(f);
     } else {
       setAudioFile(null);
@@ -71,7 +69,7 @@ function SongsPageContent() {
 
   const startUploaded = async (difficulty: string) => {
     if (!isLoggedIn && !DEBUG_MODE) {
-      alert("Faça login para jogar músicas personalizadas!");
+      alert('Faça login para jogar músicas personalizadas!');
       return;
     }
     if (audioFile && (isLoggedIn || DEBUG_MODE)) {
@@ -86,61 +84,61 @@ function SongsPageContent() {
 
   const tabs = [
     {
-      id: "library",
-      label: "Biblioteca",
+      id: 'library',
+      label: 'Biblioteca',
       icon: Music,
-      gradient: "from-indigo-600 to-purple-600",
-      shadowColor: "shadow-indigo-500/25",
-      requiredFeature: "MUSIC_LIBRARY_BASIC" as keyof typeof FEATURE_ACCESS
+      gradient: 'from-indigo-600 to-purple-600',
+      shadowColor: 'shadow-indigo-500/25',
+      requiredFeature: 'MUSIC_LIBRARY_BASIC' as keyof typeof FEATURE_ACCESS,
     },
     {
-      id: "challenges",
-      label: "Desafios",
+      id: 'challenges',
+      label: 'Desafios',
       icon: Target,
-      gradient: "from-orange-600 to-red-600",
-      shadowColor: "shadow-orange-500/25",
-      requiredFeature: "GAME_BASIC" as keyof typeof FEATURE_ACCESS
+      gradient: 'from-orange-600 to-red-600',
+      shadowColor: 'shadow-orange-500/25',
+      requiredFeature: 'GAME_BASIC' as keyof typeof FEATURE_ACCESS,
     },
     {
-      id: "seasons",
-      label: "Temporadas",
+      id: 'seasons',
+      label: 'Temporadas',
       icon: Crown,
-      gradient: "from-purple-600 to-pink-600",
-      shadowColor: "shadow-purple-500/25",
-      requiredFeature: "MUSIC_LIBRARY_FULL" as keyof typeof FEATURE_ACCESS
+      gradient: 'from-purple-600 to-pink-600',
+      shadowColor: 'shadow-purple-500/25',
+      requiredFeature: 'MUSIC_LIBRARY_FULL' as keyof typeof FEATURE_ACCESS,
     },
     {
-      id: "weekly",
-      label: "Semanais",
+      id: 'weekly',
+      label: 'Semanais',
       icon: Calendar,
-      gradient: "from-yellow-600 to-orange-600",
-      shadowColor: "shadow-yellow-500/25",
-      requiredFeature: "MUSIC_LIBRARY_FULL" as keyof typeof FEATURE_ACCESS
+      gradient: 'from-yellow-600 to-orange-600',
+      shadowColor: 'shadow-yellow-500/25',
+      requiredFeature: 'MUSIC_LIBRARY_FULL' as keyof typeof FEATURE_ACCESS,
     },
     {
-      id: "uploads",
-      label: "Uploads",
+      id: 'uploads',
+      label: 'Uploads',
       icon: UploadCloud,
-      gradient: "from-emerald-600 to-teal-600",
-      shadowColor: "shadow-emerald-500/25",
-      requiredFeature: "UPLOAD_BASIC" as keyof typeof FEATURE_ACCESS
+      gradient: 'from-emerald-600 to-teal-600',
+      shadowColor: 'shadow-emerald-500/25',
+      requiredFeature: 'UPLOAD_BASIC' as keyof typeof FEATURE_ACCESS,
     },
   ];
 
   return (
-    <div className="h-full flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative overflow-hidden">
+    <div className='h-full flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative overflow-hidden'>
       <AnimatedBackground />
 
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(120,119,198,0.12),transparent_60%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,119,198,0.08),transparent_60%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_40%_40%,rgba(59,130,246,0.06),transparent_60%)]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-slate-950/10" />
+      <div className='absolute inset-0'>
+        <div className='absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(120,119,198,0.12),transparent_60%)]' />
+        <div className='absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,119,198,0.08),transparent_60%)]' />
+        <div className='absolute inset-0 bg-[radial-gradient(circle_at_40%_40%,rgba(59,130,246,0.06),transparent_60%)]' />
+        <div className='absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-slate-950/10' />
       </div>
 
-      <div className="relative z-10 flex-1 flex flex-col min-h-0">
+      <div className='relative z-10 flex-1 flex flex-col min-h-0'>
         <header
-          className="flex-shrink-0"
+          className='flex-shrink-0'
           style={{
             paddingTop: SPACING['2xl'],
             paddingBottom: SPACING.lg,
@@ -148,17 +146,17 @@ function SongsPageContent() {
             paddingRight: SPACING.lg,
           }}
         >
-          <div className="text-center mx-auto">
-            <div className="flex justify-center">
+          <div className='text-center mx-auto'>
+            <div className='flex justify-center'>
               <nav
-                className="bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50"
+                className='bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50'
                 style={{ padding: SPACING.xs }}
               >
                 <div
-                  className="flex flex-wrap justify-center"
+                  className='flex flex-wrap justify-center'
                   style={{ gap: SPACING.xs }}
                 >
-                  {tabs.map((tab) => {
+                  {tabs.map(tab => {
                     const Icon = tab.icon;
                     const isActive = activeTab === tab.id;
                     const hasAccess = canAccess(tab.requiredFeature);
@@ -166,16 +164,17 @@ function SongsPageContent() {
                     return (
                       <Button
                         key={tab.id}
-                        variant="ghost"
+                        variant='ghost'
                         onClick={() => setActiveTab(tab.id as any)}
                         disabled={!hasAccess}
                         className={`
                           relative flex items-center justify-center rounded-lg transition-all duration-300 font-medium
-                          ${isActive
-                            ? `bg-gradient-to-r ${tab.gradient} text-white shadow-lg ${tab.shadowColor}`
-                            : hasAccess
-                              ? "text-slate-400 hover:text-white hover:bg-slate-800/60"
-                              : "text-slate-500 opacity-50 cursor-not-allowed"
+                          ${
+                            isActive
+                              ? `bg-gradient-to-r ${tab.gradient} text-white shadow-lg ${tab.shadowColor}`
+                              : hasAccess
+                                ? 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                                : 'text-slate-500 opacity-50 cursor-not-allowed'
                           }
                         `}
                         style={{
@@ -188,10 +187,12 @@ function SongsPageContent() {
                           fontSize: TYPOGRAPHY.fontSize.sm,
                         }}
                       >
-                        <Icon className="w-4 h-4 flex-shrink-0" />
-                        <span className="hidden sm:inline whitespace-nowrap">{tab.label}</span>
+                        <Icon className='w-4 h-4 flex-shrink-0' />
+                        <span className='hidden sm:inline whitespace-nowrap'>
+                          {tab.label}
+                        </span>
                         {!hasAccess && (
-                          <Crown className="w-3 h-3 text-yellow-400 ml-1" />
+                          <Crown className='w-3 h-3 text-yellow-400 ml-1' />
                         )}
                       </Button>
                     );
@@ -203,45 +204,40 @@ function SongsPageContent() {
         </header>
 
         <main
-          className="flex-1 min-h-0 flex flex-col"
+          className='flex-1 min-h-0 flex flex-col'
           style={{
             paddingLeft: SPACING.lg,
             paddingRight: SPACING.lg,
-            paddingBottom: SPACING.lg
+            paddingBottom: SPACING.lg,
           }}
         >
-          <div
-            className="w-full h-full bg-slate-900/40 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden"
-          >
-            <div
-              className="h-full"
-              style={{ padding: SPACING['md'] }}
-            >
-              {activeTab === "library" && (
-                <AccessGate feature="MUSIC_LIBRARY_BASIC">
+          <div className='w-full h-full bg-slate-900/40 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden'>
+            <div className='h-full' style={{ padding: SPACING['md'] }}>
+              {activeTab === 'library' && (
+                <AccessGate feature='MUSIC_LIBRARY_BASIC'>
                   <LibraryTab
                     onStartPreloaded={handleStartPreloaded}
                     isLoggedIn={isLoggedIn}
                   />
                 </AccessGate>
               )}
-              {activeTab === "challenges" && (
-                <AccessGate feature="GAME_BASIC">
+              {activeTab === 'challenges' && (
+                <AccessGate feature='GAME_BASIC'>
                   <DailyChallengesTab onStartPreloaded={handleStartPreloaded} />
                 </AccessGate>
               )}
-              {activeTab === "seasons" && (
-                <AccessGate feature="MUSIC_LIBRARY_FULL">
+              {activeTab === 'seasons' && (
+                <AccessGate feature='MUSIC_LIBRARY_FULL'>
                   <SeasonsTab onStartPreloaded={handleStartPreloaded} />
                 </AccessGate>
               )}
-              {activeTab === "weekly" && (
-                <AccessGate feature="MUSIC_LIBRARY_FULL">
+              {activeTab === 'weekly' && (
+                <AccessGate feature='MUSIC_LIBRARY_FULL'>
                   <WeeklyTab onStartPreloaded={handleStartPreloaded} />
                 </AccessGate>
               )}
-              {activeTab === "uploads" && (
-                <AccessGate feature="UPLOAD_BASIC">
+              {activeTab === 'uploads' && (
+                <AccessGate feature='UPLOAD_BASIC'>
                   <UploadsTab
                     fileInput={fileInput as RefObject<HTMLInputElement>}
                     isLoggedIn={isLoggedIn}
@@ -263,8 +259,8 @@ export default function SongsPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center">
-          <div className="text-white text-xl">Carregando...</div>
+        <div className='h-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center'>
+          <div className='text-white text-xl'>Carregando...</div>
         </div>
       }
     >

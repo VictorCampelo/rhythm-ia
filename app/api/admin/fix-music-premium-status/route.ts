@@ -1,67 +1,74 @@
-import { NextRequest, NextResponse } from 'next/server'
-import clientPromise from '@/lib/database/mongodb'
+import { NextResponse } from 'next/server';
+import clientPromise from '@/lib/database/mongodb';
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
-    const client = await clientPromise
-    const db = client.db()
+    const client = await clientPromise;
+    const db = client.db();
 
     // Get all musics
-    const musics = await db.collection('musics').find({}).toArray()
-    
-    let updatedCount = 0
-    const updates = []
+    const musics = await db.collection('musics').find({}).toArray();
+
+    let updatedCount = 0;
+    const updates = [];
 
     for (const music of musics) {
-      let needsUpdate = false
-      const updateData: any = {}
+      let needsUpdate = false;
+      const updateData: any = {};
 
       // Fix songs that are marked as premium but shouldn't be
       if (music.isPremium && !music.isExclusive) {
         // Only keep premium for songs that are actually premium content
         // For now, let's mark most songs as free unless they're truly premium
-        if (music.genre === 'exclusive' || music.title.includes('Premium') || music.artist.includes('Premium')) {
+        if (
+          music.genre === 'exclusive' ||
+          music.title.includes('Premium') ||
+          music.artist.includes('Premium')
+        ) {
           // Keep as premium
         } else {
-          updateData.isPremium = false
-          needsUpdate = true
+          updateData.isPremium = false;
+          needsUpdate = true;
         }
       }
 
       // Fix songs that are marked as exclusive but shouldn't be
       if (music.isExclusive && !music.isPremium) {
         // Only keep exclusive for songs that are actually exclusive content
-        if (music.genre === 'exclusive' || music.title.includes('Exclusive') || music.artist.includes('Exclusive')) {
+        if (
+          music.genre === 'exclusive' ||
+          music.title.includes('Exclusive') ||
+          music.artist.includes('Exclusive')
+        ) {
           // Keep as exclusive
         } else {
-          updateData.isExclusive = false
-          needsUpdate = true
+          updateData.isExclusive = false;
+          needsUpdate = true;
         }
       }
 
       // Set proper accessLevel for premium songs
       if (music.isPremium && !music.accessLevel) {
-        updateData.accessLevel = 'premium'
-        needsUpdate = true
+        updateData.accessLevel = 'premium';
+        needsUpdate = true;
       }
 
       // Set proper accessLevel for exclusive songs
       if (music.isExclusive && !music.accessLevel) {
-        updateData.accessLevel = 'premium_plus'
-        needsUpdate = true
+        updateData.accessLevel = 'premium_plus';
+        needsUpdate = true;
       }
 
       if (needsUpdate) {
         updates.push({
           songId: music.songId,
-          updates: updateData
-        })
-        
-        await db.collection('musics').updateOne(
-          { songId: music.songId },
-          { $set: updateData }
-        )
-        updatedCount++
+          updates: updateData,
+        });
+
+        await db
+          .collection('musics')
+          .updateOne({ songId: music.songId }, { $set: updateData });
+        updatedCount++;
       }
     }
 
@@ -69,15 +76,13 @@ export async function POST(request: NextRequest) {
       message: 'Music premium status updated successfully',
       totalSongs: musics.length,
       updatedSongs: updatedCount,
-      updates: updates
-    })
-
+      updates: updates,
+    });
   } catch (error) {
-    console.error('Error updating music premium status:', error)
+    console.error('Error updating music premium status:', error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
-    )
+    );
   }
 }
-

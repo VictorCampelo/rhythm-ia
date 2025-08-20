@@ -1,14 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from 'next/server';
 
-const R2_DOMAIN = "data.rhyffy.com";
+const R2_DOMAIN = 'data.rhyffy.com';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const fileUrl = searchParams.get("url");
+  const fileUrl = searchParams.get('url');
 
   if (!fileUrl) {
     return NextResponse.json(
-      { error: "URL do arquivo é obrigatória" },
+      { error: 'URL do arquivo é obrigatória' },
       { status: 400 }
     );
   }
@@ -17,14 +17,14 @@ export async function GET(request: NextRequest) {
     const url = new URL(fileUrl);
     if (url.hostname !== R2_DOMAIN) {
       return NextResponse.json(
-        { error: "URL inválida. Apenas domínios R2 permitidos." },
+        { error: 'URL inválida. Apenas domínios R2 permitidos.' },
         { status: 400 }
       );
     }
 
     const response = await fetch(fileUrl, {
       headers: {
-        "User-Agent": "Rhyffy-Proxy/1.0",
+        'User-Agent': 'Rhyffy-Proxy/1.0',
       },
     });
 
@@ -39,14 +39,13 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(data, {
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
     });
-
   } catch (error) {
-    console.error("Erro no proxy R2:", error);
+    console.error('Erro no proxy R2:', error);
     return NextResponse.json(
-      { error: "Erro interno do servidor no proxy" },
+      { error: 'Erro interno do servidor no proxy' },
       { status: 500 }
     );
   }

@@ -1,7 +1,7 @@
-import { MutableRefObject } from "react";
-import type { ClickablePoint } from "../../../lib/types/game-canvas-types";
-import { adjustColor } from "../utils/color-utils";
-import { VisualEffects } from "../utils/types";
+import { MutableRefObject } from 'react';
+import type { ClickablePoint } from '../../../lib/types/game-canvas-types';
+import { adjustColor } from '../utils/color-utils';
+import { VisualEffects } from '../utils/types';
 
 const PULSE_FREQUENCY = 0.015;
 const PULSE_BASE = 0.9;
@@ -18,12 +18,16 @@ const getResponsiveValues = (canvas: HTMLCanvasElement, isMobile: boolean) => {
 
   return {
     shadowBlur: Math.max(8, Math.min(30, 20 * scaleFactor)),
-    lineWidthNext: isMobile ? Math.max(3, 4 * scaleFactor) : Math.max(4, 5 * scaleFactor),
-    lineWidthNormal: isMobile ? Math.max(1.5, 2 * scaleFactor) : Math.max(2, 3 * scaleFactor),
+    lineWidthNext: isMobile
+      ? Math.max(3, 4 * scaleFactor)
+      : Math.max(4, 5 * scaleFactor),
+    lineWidthNormal: isMobile
+      ? Math.max(1.5, 2 * scaleFactor)
+      : Math.max(2, 3 * scaleFactor),
     sparkRadius: {
       min: Math.max(3, 4 * scaleFactor),
-      max: Math.max(6, 10 * scaleFactor)
-    }
+      max: Math.max(6, 10 * scaleFactor),
+    },
   };
 };
 
@@ -74,7 +78,7 @@ const calculateQuadraticPoint = (
   const tInv = 1 - t;
   return {
     x: tInv * tInv * start.x + 2 * tInv * t * control.x + t * t * end.x,
-    y: tInv * tInv * start.y + 2 * tInv * t * control.y + t * t * end.y
+    y: tInv * tInv * start.y + 2 * tInv * t * control.y + t * t * end.y,
   };
 };
 
@@ -112,7 +116,13 @@ export const drawGroupConnections = (
   const responsive = getResponsiveValues(canvas, isMobile);
   const groups: { [key: string]: ClickablePoint[] } = {};
 
-  const visiblePoints = getGroupVisibility(points, currentTime, appearTime, hitWindow, isEditing || false);
+  const visiblePoints = getGroupVisibility(
+    points,
+    currentTime,
+    appearTime,
+    hitWindow,
+    isEditing || false
+  );
 
   for (const point of visiblePoints) {
     if (!groups[point.groupId]) {
@@ -133,12 +143,12 @@ export const drawGroupConnections = (
 
     const sortedGroup = group.sort((a, b) => a.number - b.number);
     const groupColor = sortedGroup[0].color;
-    const isNextGroup = sortedGroup.some((p) => p.isNextInSequence);
+    const isNextGroup = sortedGroup.some(p => p.isNextInSequence);
 
     if (isHighQuality && isNextGroup) {
       ctx.shadowColor = groupColor;
       ctx.shadowBlur = responsive.shadowBlur;
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = 'lighter';
     }
 
     for (let i = 0; i < sortedGroup.length - 1; i++) {
@@ -162,7 +172,7 @@ export const drawGroupConnections = (
 
       const controlPoint = {
         x: currentPx.x + dx * 0.5 - dy * FUSE_CURVE_AMPLITUDE,
-        y: currentPx.y + dy * 0.5 + dx * FUSE_CURVE_AMPLITUDE
+        y: currentPx.y + dy * 0.5 + dx * FUSE_CURVE_AMPLITUDE,
       };
 
       if (isHighQuality && isNextGroup) {
@@ -170,7 +180,10 @@ export const drawGroupConnections = (
         let progress = 0;
 
         if (totalDuration > 0) {
-          progress = Math.max(0, Math.min(1, (currentTime - current.time) / totalDuration));
+          progress = Math.max(
+            0,
+            Math.min(1, (currentTime - current.time) / totalDuration)
+          );
         }
 
         drawFuseLine(
@@ -185,10 +198,15 @@ export const drawGroupConnections = (
         );
 
         if (progress > 0 && progress < 1) {
-          const fuseHead = calculateQuadraticPoint(progress, currentPx, controlPoint, nextPx);
+          const fuseHead = calculateQuadraticPoint(
+            progress,
+            currentPx,
+            controlPoint,
+            nextPx
+          );
           const partialControl = {
             x: (1 - progress) * currentPx.x + progress * controlPoint.x,
-            y: (1 - progress) * currentPx.y + progress * controlPoint.y
+            y: (1 - progress) * currentPx.y + progress * controlPoint.y,
           };
 
           drawFuseLine(
@@ -204,11 +222,19 @@ export const drawGroupConnections = (
           );
 
           const sparkIntensity = 0.7 + pulse * 0.3;
-          const sparkRadius = responsive.sparkRadius.min +
-            (responsive.sparkRadius.max - responsive.sparkRadius.min) * sparkIntensity;
+          const sparkRadius =
+            responsive.sparkRadius.min +
+            (responsive.sparkRadius.max - responsive.sparkRadius.min) *
+              sparkIntensity;
 
           ctx.globalAlpha = 0.8 * sparkIntensity;
-          drawFuseSpark(ctx, fuseHead.x, fuseHead.y, sparkRadius, sparkIntensity);
+          drawFuseSpark(
+            ctx,
+            fuseHead.x,
+            fuseHead.y,
+            sparkRadius,
+            sparkIntensity
+          );
         }
       } else {
         drawFuseLine(
@@ -225,7 +251,7 @@ export const drawGroupConnections = (
     }
 
     if (isHighQuality) {
-      ctx.globalCompositeOperation = "source-over";
+      ctx.globalCompositeOperation = 'source-over';
       ctx.shadowBlur = 0;
     }
   }

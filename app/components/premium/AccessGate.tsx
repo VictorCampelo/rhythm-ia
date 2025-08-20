@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { ReactNode } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,7 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Crown, Star, Lock, ExternalLink } from 'lucide-react';
 import { useAccessControl } from '@/hooks/useAccessControl';
-import { FEATURE_ACCESS, ACCESS_LEVELS, ACCESS_MESSAGES } from '@/constants/access-control';
+import {
+  FEATURE_ACCESS,
+  ACCESS_LEVELS,
+  ACCESS_MESSAGES,
+} from '@/constants/access-control';
 import Link from 'next/link';
 
 interface AccessGateProps {
@@ -17,19 +21,20 @@ interface AccessGateProps {
   className?: string;
 }
 
-export function AccessGate({ 
-  feature, 
-  children, 
-  fallback, 
+export function AccessGate({
+  feature,
+  children,
+  fallback,
   showUpgradeButton = true,
-  className = ""
+  className = '',
 }: AccessGateProps) {
-  const { canAccess, getUpgradeMessage, getUserAccessLevel, loading } = useAccessControl();
+  const { canAccess, getUpgradeMessage, getUserAccessLevel, loading } =
+    useAccessControl();
 
   if (loading) {
     return (
       <div className={`animate-pulse ${className}`}>
-        <div className="h-32 bg-muted/50 rounded-lg"></div>
+        <div className='h-32 bg-muted/50 rounded-lg'></div>
       </div>
     );
   }
@@ -49,11 +54,14 @@ export function AccessGate({
   const getUpgradeButton = () => {
     if (!showUpgradeButton) return null;
 
-    if (requiredLevel === ACCESS_LEVELS.PREMIUM && userLevel === ACCESS_LEVELS.FREE) {
+    if (
+      requiredLevel === ACCESS_LEVELS.PREMIUM &&
+      userLevel === ACCESS_LEVELS.FREE
+    ) {
       return (
-        <Link href="/store">
-          <Button className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white">
-            <Star className="w-4 h-4 mr-2" />
+        <Link href='/store'>
+          <Button className='bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white'>
+            <Star className='w-4 h-4 mr-2' />
             Assinar Premium
           </Button>
         </Link>
@@ -63,9 +71,9 @@ export function AccessGate({
     if (requiredLevel === ACCESS_LEVELS.PREMIUM_PLUS) {
       if (userLevel === ACCESS_LEVELS.FREE) {
         return (
-          <Link href="/store">
-            <Button className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white">
-              <Crown className="w-4 h-4 mr-2" />
+          <Link href='/store'>
+            <Button className='bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white'>
+              <Crown className='w-4 h-4 mr-2' />
               Assinar Premium Plus
             </Button>
           </Link>
@@ -73,9 +81,9 @@ export function AccessGate({
       }
       if (userLevel === ACCESS_LEVELS.PREMIUM) {
         return (
-          <Link href="/store">
-            <Button className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white">
-              <Crown className="w-4 h-4 mr-2" />
+          <Link href='/store'>
+            <Button className='bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white'>
+              <Crown className='w-4 h-4 mr-2' />
               Fazer Upgrade
             </Button>
           </Link>
@@ -84,9 +92,9 @@ export function AccessGate({
     }
 
     return (
-      <Link href="/store">
-        <Button variant="outline">
-          <ExternalLink className="w-4 h-4 mr-2" />
+      <Link href='/store'>
+        <Button variant='outline'>
+          <ExternalLink className='w-4 h-4 mr-2' />
           Ver Planos
         </Button>
       </Link>
@@ -95,26 +103,30 @@ export function AccessGate({
 
   return (
     <Card className={`border-dashed border-2 ${className}`}>
-      <CardHeader className="text-center pb-4">
-        <div className="mx-auto w-16 h-16 bg-muted/50 rounded-full flex items-center justify-center mb-4">
+      <CardHeader className='text-center pb-4'>
+        <div className='mx-auto w-16 h-16 bg-muted/50 rounded-full flex items-center justify-center mb-4'>
           {requiredLevel === ACCESS_LEVELS.PREMIUM ? (
-            <Star className="w-8 h-8 text-yellow-500" />
+            <Star className='w-8 h-8 text-yellow-500' />
           ) : (
-            <Crown className="w-8 h-8 text-purple-500" />
+            <Crown className='w-8 h-8 text-purple-500' />
           )}
         </div>
-        <CardTitle className="text-lg">{accessMessage.title}</CardTitle>
-        <p className="text-sm text-muted-foreground">{accessMessage.description}</p>
+        <CardTitle className='text-lg'>{accessMessage.title}</CardTitle>
+        <p className='text-sm text-muted-foreground'>
+          {accessMessage.description}
+        </p>
       </CardHeader>
-      <CardContent className="text-center space-y-4">
-        <div className="flex justify-center">
-          <Badge variant="outline" className="text-xs">
-            {requiredLevel === ACCESS_LEVELS.PREMIUM ? '⭐ Premium' : '👑 Premium Plus'}
+      <CardContent className='text-center space-y-4'>
+        <div className='flex justify-center'>
+          <Badge variant='outline' className='text-xs'>
+            {requiredLevel === ACCESS_LEVELS.PREMIUM
+              ? '⭐ Premium'
+              : '👑 Premium Plus'}
           </Badge>
         </div>
-        
+
         {getUpgradeMessage(feature) && (
-          <p className="text-sm text-muted-foreground px-4">
+          <p className='text-sm text-muted-foreground px-4'>
             {getUpgradeMessage(feature)}
           </p>
         )}
@@ -125,15 +137,15 @@ export function AccessGate({
   );
 }
 
-export function AccessGateInline({ 
-  feature, 
-  children, 
-  fallback 
+export function AccessGateInline({
+  feature,
+  children,
+  fallback,
 }: AccessGateProps) {
   const { canAccess, loading } = useAccessControl();
 
   if (loading) {
-    return <div className="animate-pulse bg-muted/50 h-4 w-20 rounded"></div>;
+    return <div className='animate-pulse bg-muted/50 h-4 w-20 rounded'></div>;
   }
 
   if (canAccess(feature)) {
@@ -145,9 +157,9 @@ export function AccessGateInline({
   }
 
   return (
-    <div className="inline-flex items-center gap-2 text-muted-foreground">
-      <Lock className="w-3 h-3" />
-      <span className="text-xs">Recurso Premium</span>
+    <div className='inline-flex items-center gap-2 text-muted-foreground'>
+      <Lock className='w-3 h-3' />
+      <span className='text-xs'>Recurso Premium</span>
     </div>
   );
 }

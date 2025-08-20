@@ -1,10 +1,10 @@
-import { User } from "../types/collections";
-import { getUsersCollection } from "../database/collections";
-import { v4 as uuidv4 } from "uuid";
+import { User } from '../types/collections';
+import { getUsersCollection } from '../database/collections';
+import { v4 as uuidv4 } from 'uuid';
 
 export class AuthService {
   static async createUser(
-    userData: Omit<User, "id" | "createdAt" | "updatedAt">
+    userData: Omit<User, 'id' | 'createdAt' | 'updatedAt'>
   ): Promise<User> {
     const usersCollection = await getUsersCollection();
 

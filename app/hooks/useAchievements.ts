@@ -1,72 +1,78 @@
-import { useSession } from 'next-auth/react'
-import { useState, useEffect } from 'react'
-import { Achievement, UserAchievement, UserPoints } from '@/lib/types/collections'
+import { useSession } from 'next-auth/react';
+import { useState, useEffect, useCallback } from 'react';
+import {
+  Achievement,
+  UserAchievement,
+  UserPoints,
+} from '@/lib/types/collections';
 
 interface UseAchievementsReturn {
-  achievements: Achievement[]
-  userAchievements: UserAchievement[]
-  userPoints: UserPoints | null
-  loading: boolean
-  isAuthenticated: boolean
-  refreshAchievements: () => Promise<void>
+  achievements: Achievement[];
+  userAchievements: UserAchievement[];
+  userPoints: UserPoints | null;
+  loading: boolean;
+  isAuthenticated: boolean;
+  refreshAchievements: () => Promise<void>;
 }
 
 export function useAchievements(): UseAchievementsReturn {
-  const { data: session } = useSession()
-  const [achievements, setAchievements] = useState<Achievement[]>([])
-  const [userAchievements, setUserAchievements] = useState<UserAchievement[]>([])
-  const [userPoints, setUserPoints] = useState<UserPoints | null>(null)
-  const [loading, setLoading] = useState(false)
+  const { data: session } = useSession();
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [userAchievements, setUserAchievements] = useState<UserAchievement[]>(
+    []
+  );
+  const [userPoints, setUserPoints] = useState<UserPoints | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const fetchAchievements = async () => {
-    setLoading(true)
+    setLoading(true);
     try {
-      const response = await fetch('/api/achievements')
+      const response = await fetch('/api/achievements');
       if (response.ok) {
-        const data = await response.json()
-        setAchievements(data)
+        const data = await response.json();
+        setAchievements(data);
       }
     } catch (error) {
-      console.error('Error fetching achievements:', error)
+      console.error('Error fetching achievements:', error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  const fetchUserAchievements = async () => {
-    if (!session?.user) return
+  const fetchUserAchievements = useCallback(async () => {
+    if (!session?.user) return;
 
-    setLoading(true)
+    setLoading(true);
     try {
-      const response = await fetch('/api/user-achievements')
+      const response = await fetch('/api/user-achievements');
       if (response.ok) {
-        const data = await response.json()
-        setUserAchievements(data.achievements || [])
-        setUserPoints(data.points)
+        const data = await response.json();
+        setUserAchievements(data.achievements || []);
+        setUserPoints(data.points);
       }
     } catch (error) {
-      console.error('Error fetching user achievements:', error)
+      console.error('Error fetching user achievements:', error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  }, [session]);
 
   const refreshAchievements = async () => {
-    await Promise.all([fetchAchievements(), fetchUserAchievements()])
-  }
+    await Promise.all([fetchAchievements(), fetchUserAchievements()]);
+  };
 
   useEffect(() => {
-    fetchAchievements()
-  }, [])
+    fetchAchievements();
+  }, []);
 
   useEffect(() => {
     if (session?.user) {
-      fetchUserAchievements()
+      fetchUserAchievements();
     } else {
-      setUserAchievements([])
-      setUserPoints(null)
+      setUserAchievements([]);
+      setUserPoints(null);
     }
-  }, [session?.user])
+  }, [session?.user, fetchUserAchievements]);
 
   return {
     achievements,
@@ -74,6 +80,6 @@ export function useAchievements(): UseAchievementsReturn {
     userPoints,
     loading,
     isAuthenticated: !!session?.user,
-    refreshAchievements
-  }
+    refreshAchievements,
+  };
 }

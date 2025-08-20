@@ -1,12 +1,11 @@
-import { useState, useEffect, useRef } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useSession } from "next-auth/react";
-import CoreAudioProcessor from "../../../lib/processing/audio-processing";
-import { GameState } from "../../../lib/processing/game-processing/game-state";
-import { MusicPlayer } from "../../../lib/music-player";
-import { useGameResults } from "../../../hooks/useGameResults";
-import { getDeviceInfo } from "../../../lib/utils/device-detection";
-import { OnsetData, Difficulty } from "@/lib/types/game-canvas-types";
+import { useState, useEffect, useRef } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import CoreAudioProcessor from '../../../lib/processing/audio-processing';
+import { GameState } from '../../../lib/processing/game-processing/game-state';
+import { MusicPlayer } from '../../../lib/music-player';
+import { useGameResults } from '../../../hooks/useGameResults';
+import { getDeviceInfo } from '../../../lib/utils/device-detection';
+import { OnsetData, Difficulty } from '@/lib/types/game-canvas-types';
 
 interface GameSession {
   file: File | null;
@@ -21,11 +20,11 @@ export const gameSession: GameSession = {
 };
 
 export type GameStatus =
-  | "loading"
-  | "countdown"
-  | "playing"
-  | "paused"
-  | "finished";
+  | 'loading'
+  | 'countdown'
+  | 'playing'
+  | 'paused'
+  | 'finished';
 
 interface useGameLogicProps {
   isMobile: boolean;
@@ -40,20 +39,19 @@ interface useGameLogicProps {
 export function useGameLogic({ isMobile }: useGameLogicProps) {
   const router = useRouter();
   const params = useSearchParams();
-  const { data: session } = useSession();
   const { saveGameResult } = useGameResults();
 
-  const songId = params.get("songId");
-  const musicUrl = params.get("musicUrl");
-  const jsonUrl = params.get("jsonUrl");
-  const artworkUrl = params.get("imageUrl");
-  const songTitle = params.get("title");
-  const uploadedUrl = params.get("uploadedUrl");
-  const fileName = params.get("fileName");
-  const difficulty = (params.get("difficulty") as Difficulty) || "medium";
-  const seasonId = params.get("seasonId");
+  const songId = params.get('songId');
+  const musicUrl = params.get('musicUrl');
+  const jsonUrl = params.get('jsonUrl');
+  const artworkUrl = params.get('imageUrl');
+  const songTitle = params.get('title');
+  const uploadedUrl = params.get('uploadedUrl');
+  const fileName = params.get('fileName');
+  const difficulty = (params.get('difficulty') as Difficulty) || 'medium';
+  const seasonId = params.get('seasonId');
 
-  const [state, setState] = useState<GameStatus>("loading");
+  const [state, setState] = useState<GameStatus>('loading');
   const [performanceMode, setPerformanceMode] = useState(false);
   const [progress, setProgress] = useState(0);
   const [score, setScore] = useState(0);
@@ -61,7 +59,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const [maxCombo, setMaxCombo] = useState(0);
   const [accuracy, setAccuracy] = useState(100);
   const [countdown, setCountdown] = useState(3);
-  const [analysis, setAnalysis] = useState("");
+  const [analysis, setAnalysis] = useState('');
   const lastFileName = useRef<string | null>(null);
 
   const audioProc = useRef<CoreAudioProcessor | null>(null);
@@ -100,13 +98,13 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     } else if (gameSession.file && gameSession.noteData) {
       startFromSession();
     } else {
-      router.push("/songs");
+      router.push('/songs');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [songId, musicUrl, jsonUrl, artworkUrl, uploadedUrl, fileName]);
 
   useEffect(() => {
-    if (state === "finished") {
+    if (state === 'finished') {
       const gameStats = game.current?.getHitStats() || {
         perfect: 0,
         good: 0,
@@ -123,9 +121,9 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       });
 
       if (songTitle) {
-        params.set("songName", songTitle);
+        params.set('songName', songTitle);
       } else if (lastFileName.current) {
-        params.set("uploaded", "true");
+        params.set('uploaded', 'true');
       }
 
       router.push(`/results?${params.toString()}`);
@@ -133,54 +131,54 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   }, [state, score, combo, maxCombo, accuracy, router, songTitle]);
 
   const startFromSession = async () => {
-    setState("loading");
+    setState('loading');
     setProgress(0);
     if (!gameSession.file || !gameSession.noteData) {
-      router.push("/songs?error=No session data found. Please select a song.");
+      router.push('/songs?error=No session data found. Please select a song.');
       return;
     }
 
     try {
       setAnalysis(`Recarregando ${gameSession.file.name}...`);
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      await new Promise(resolve => setTimeout(resolve, 100));
       setProgress(20);
-      setAnalysis("Preparando dados...");
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      setAnalysis('Preparando dados...');
+      await new Promise(resolve => setTimeout(resolve, 100));
 
       lastFileName.current = gameSession.file.name;
 
       setProgress(40);
-      setAnalysis("Preparando jogo...");
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      setAnalysis('Preparando jogo...');
+      await new Promise(resolve => setTimeout(resolve, 100));
 
       game.current = new GameState(gameSession.noteData, isMobile, difficulty);
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
         setCombo(c);
-        setMaxCombo((m) => Math.max(m, c));
+        setMaxCombo(m => Math.max(m, c));
         setAccuracy(a);
       };
 
       setProgress(70);
-      setAnalysis("Carregando áudio...");
+      setAnalysis('Carregando áudio...');
       const url = URL.createObjectURL(gameSession.file);
       player.current = new MusicPlayer(url, handleSongEnd);
       await player.current.load();
 
       setProgress(100);
-      setAnalysis("Pronto!");
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      setAnalysis('Pronto!');
+      await new Promise(resolve => setTimeout(resolve, 200));
 
       startCountdown();
     } catch (e) {
-      console.error("Error processing from session:", e);
+      console.error('Error processing from session:', e);
       const errorMessage = e instanceof Error ? e.message : String(e);
       router.push(`/songs?error=${encodeURIComponent(errorMessage)}`);
     }
   };
 
   const startUploaded = async (url: string, name: string) => {
-    setState("loading");
+    setState('loading');
     setProgress(0);
     try {
       setAnalysis(`Baixando ${name}...`);
@@ -222,7 +220,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
         setCombo(c);
-        setMaxCombo((m) => Math.max(m, c));
+        setMaxCombo(m => Math.max(m, c));
         setAccuracy(a);
       };
 
@@ -234,11 +232,11 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
 
       setProgress(100);
       setAnalysis(`Pronto!`);
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      await new Promise(resolve => setTimeout(resolve, 200));
 
       startCountdown();
     } catch (e) {
-      console.error("Error processing uploaded file:", e);
+      console.error('Error processing uploaded file:', e);
       const errorMessage = e instanceof Error ? e.message : String(e);
       router.push(`/songs?error=${encodeURIComponent(errorMessage)}`);
     }
@@ -246,22 +244,22 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
 
   const handleSongEnd = async () => {
     if (!game.current || !player.current) {
-      router.push('/songs?error=Game state not found.')
-      setState('finished')
-      return
+      router.push('/songs?error=Game state not found.');
+      setState('finished');
+      return;
     }
 
     try {
-      const gameStats = game.current.getHitStats()
-      const duration = player.current.getDuration()
-      const deviceInfo = getDeviceInfo()
+      const gameStats = game.current.getHitStats();
+      const duration = player.current.getDuration();
+      const deviceInfo = getDeviceInfo();
       const {
         score: finalScore,
         accuracy: finalAccuracy,
         maxCombo: finalMaxCombo,
-      } = game.current.getFinalStats()
+      } = game.current.getFinalStats();
       const currentSongName =
-        songTitle || lastFileName.current || 'Unknown Song'
+        songTitle || lastFileName.current || 'Unknown Song';
 
       const gameResultData = {
         songId: songId || `uploaded-${Date.now()}`,
@@ -285,12 +283,12 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
           ...deviceInfo,
           isMobile: isMobile,
         },
-      }
+      };
 
-      const savedResult = await saveGameResult(gameResultData)
+      const savedResult = await saveGameResult(gameResultData);
 
       if (savedResult && savedResult.id) {
-        router.push(`/results?resultId=${savedResult.id}`)
+        router.push(`/results?resultId=${savedResult.id}`);
       } else {
         const params = new URLSearchParams({
           score: finalScore.toString(),
@@ -300,29 +298,29 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
           perfect: gameStats.perfect.toString(),
           good: gameStats.good.toString(),
           miss: gameStats.miss.toString(),
-        })
+        });
 
         if (songTitle) {
-          params.set('songName', songTitle)
+          params.set('songName', songTitle);
         } else if (lastFileName.current) {
-          params.set('uploaded', 'true')
+          params.set('uploaded', 'true');
         }
-        router.push(`/results?${params.toString()}`)
+        router.push(`/results?${params.toString()}`);
       }
     } catch (error) {
-      console.error('Error saving game result:', error)
+      console.error('Error saving game result:', error);
       const params = new URLSearchParams({
         score: score.toString(),
         combo: combo.toString(),
         maxCombo: maxCombo.toString(),
         accuracy: accuracy.toFixed(1),
-      })
-      if (songTitle) params.set('songName', songTitle)
-      router.push(`/results?${params.toString()}&error=true`)
+      });
+      if (songTitle) params.set('songName', songTitle);
+      router.push(`/results?${params.toString()}&error=true`);
     } finally {
-      setState('finished')
+      setState('finished');
     }
-  }
+  };
 
   const startPreloaded = async (
     songId: string,
@@ -330,14 +328,14 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     jsonUrl: string,
     artworkUrl: string | null
   ) => {
-    setState("loading");
+    setState('loading');
     setProgress(0);
     try {
       setAnalysis(`Carregando ${songTitle}...`);
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      await new Promise(resolve => setTimeout(resolve, 200));
       setProgress(15);
 
-      setAnalysis("Baixando dados da música...");
+      setAnalysis('Baixando dados da música...');
       const res = await fetch(jsonUrl);
       if (!res.ok) {
         throw new Error(
@@ -347,15 +345,15 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       setProgress(35);
       const data = await res.json();
       setProgress(50);
-      setAnalysis("Processando dados...");
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      setAnalysis('Processando dados...');
+      await new Promise(resolve => setTimeout(resolve, 100));
 
       const noteData = isMobile ? data.mobile : data.desktop;
 
       if (!noteData || !Array.isArray(noteData) || noteData.length === 0) {
         throw new Error(
           `No valid note data found for ${
-            isMobile ? "mobile" : "desktop"
+            isMobile ? 'mobile' : 'desktop'
           } in ${songTitle}.json`
         );
       }
@@ -365,33 +363,33 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       gameSession.artworkUrl = artworkUrl;
 
       setProgress(70);
-      setAnalysis("Preparando jogo...");
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      setAnalysis('Preparando jogo...');
+      await new Promise(resolve => setTimeout(resolve, 100));
 
       game.current = new GameState(noteData, isMobile, difficulty);
       game.current.onScoreUpdate = (s, c, a) => {
         setScore(s);
         setCombo(c);
-        setMaxCombo((m) => Math.max(m, c));
+        setMaxCombo(m => Math.max(m, c));
         setAccuracy(a);
       };
       setProgress(85);
-      setAnalysis("Carregando áudio...");
+      setAnalysis('Carregando áudio...');
       player.current = new MusicPlayer(musicUrl, handleSongEnd);
       await player.current.load();
       setProgress(100);
-      setAnalysis("Pronto!");
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      setAnalysis('Pronto!');
+      await new Promise(resolve => setTimeout(resolve, 200));
       startCountdown();
     } catch (e) {
-      console.error("Error processing preloaded file:", e);
+      console.error('Error processing preloaded file:', e);
       const errorMessage = e instanceof Error ? e.message : String(e);
       router.push(`/songs?error=${encodeURIComponent(errorMessage)}`);
     }
   };
 
   const startCountdown = () => {
-    setState("countdown");
+    setState('countdown');
     setCountdown(3);
     const startTime = performance.now();
 
@@ -407,7 +405,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       } else {
         (async () => {
           await player.current?.play();
-          setState("playing");
+          setState('playing');
         })();
       }
     };
@@ -416,15 +414,15 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   };
 
   const togglePause = () => {
-    if (!player.current || !game.current || state === "finished") return;
-    if (state === "playing") {
+    if (!player.current || !game.current || state === 'finished') return;
+    if (state === 'playing') {
       player.current.pause();
       game.current.pause();
-      setState("paused");
-    } else if (state === "paused") {
+      setState('paused');
+    } else if (state === 'paused') {
       player.current.play();
       game.current.resume();
-      setState("playing");
+      setState('playing');
     }
   };
 
@@ -436,14 +434,14 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     setScore(0);
     setCombo(0);
     setAccuracy(100);
-    setState("playing");
+    setState('playing');
   };
 
   const resetGame = () => {
     player.current?.dispose();
     player.current?.stop();
     game.current?.reset();
-    router.push("/songs");
+    router.push('/songs');
     setScore(0);
     setCombo(0);
     setMaxCombo(0);

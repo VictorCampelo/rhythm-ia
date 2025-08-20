@@ -1,15 +1,15 @@
-import seedrandom from "seedrandom";
+import seedrandom from 'seedrandom';
 import {
   ClickablePoint,
   ClickResult,
   OnsetData,
   GenerationSettings,
   Difficulty,
-} from "@/lib/types/game-canvas-types";
-import { groupColor } from "./colors";
-import { GlobalPositionManager } from "./position-manager";
-import { createGroups } from "./create-groups";
-import { generatePositions } from "./positions";
+} from '@/lib/types/game-canvas-types';
+import { groupColor } from './colors';
+import { GlobalPositionManager } from './position-manager';
+import { createGroups } from './create-groups';
+import { generatePositions } from './positions';
 
 const AUDIO_SYNC_OFFSET_MS = 0;
 
@@ -27,7 +27,10 @@ export const defaultSettings: GenerationSettings = {
   groupAngleCosineThreshold: -0.4,
 };
 
-const difficultyMultipliers: Record<Difficulty, Partial<Record<keyof GenerationSettings, number>>> = {
+const difficultyMultipliers: Record<
+  Difficulty,
+  Partial<Record<keyof GenerationSettings, number>>
+> = {
   easy: {
     minGroupSize: 0.7,
     maxGroupSize: 0.7,
@@ -52,7 +55,10 @@ const difficultyMultipliers: Record<Difficulty, Partial<Record<keyof GenerationS
 };
 
 // Multiplicadores para janelas de timing baseados na dificuldade
-const timingMultipliers: Record<Difficulty, { perfect: number; good: number; ok: number; appear: number }> = {
+const timingMultipliers: Record<
+  Difficulty,
+  { perfect: number; good: number; ok: number; appear: number }
+> = {
   easy: { perfect: 1.3, good: 1.2, ok: 1.1, appear: 1.1 },
   medium: { perfect: 1.0, good: 1.0, ok: 1.0, appear: 1.0 },
   hard: { perfect: 0.8, good: 0.85, ok: 0.9, appear: 0.95 },
@@ -94,9 +100,9 @@ export class GameState {
   constructor(
     data: OnsetData[] | ClickablePoint[],
     isMobile = false,
-    difficulty: Difficulty = "medium"
+    difficulty: Difficulty = 'medium'
   ) {
-    this.rng = seedrandom("rhythm-game-seed");
+    this.rng = seedrandom('rhythm-game-seed');
     this.isMobile = isMobile;
     this.settings = this.getSettingsForDifficulty(difficulty);
 
@@ -115,7 +121,7 @@ export class GameState {
       this.APPEAR_WINDOW = Math.round(1200 * timing.appear);
     }
 
-    if (data.length > 0 && "x" in data[0] && "y" in data[0]) {
+    if (data.length > 0 && 'x' in data[0] && 'y' in data[0]) {
       this.points = data as ClickablePoint[];
 
       const groupsMap: Map<string, ClickablePoint[]> = new Map();
@@ -127,7 +133,7 @@ export class GameState {
         groupsMap.get(point.groupId)!.push(point);
       }
 
-      this.groups = Array.from(groupsMap.values()).map((group) =>
+      this.groups = Array.from(groupsMap.values()).map(group =>
         group.sort((a, b) => a.number - b.number)
       );
 
@@ -151,7 +157,8 @@ export class GameState {
       if (key in settings) {
         const settingKey = key as keyof GenerationSettings;
         const multiplier = multipliers[settingKey] as number;
-        (settings as any)[settingKey] = (settings as any)[settingKey] * multiplier;
+        (settings as any)[settingKey] =
+          (settings as any)[settingKey] * multiplier;
       }
     }
 
@@ -163,7 +170,7 @@ export class GameState {
 
   private generatePoints(onsetData: OnsetData[]) {
     this.patternLayouts.clear();
-    this.rng = seedrandom("rhythm-game-position-seed");
+    this.rng = seedrandom('rhythm-game-position-seed');
 
     const margin = this.isMobile ? 0.12 : 0.1;
     const soundGroups = createGroups(onsetData, this.isMobile, this.settings);
@@ -192,7 +199,7 @@ export class GameState {
 
       const groupPoints = groupOnsets.map((onset, localIndex) => {
         const position = groupPositions[localIndex];
-        const isStream = onset.noteStyle === "stream";
+        const isStream = onset.noteStyle === 'stream';
 
         return {
           id: `point-${globalIndex++}`,
@@ -204,9 +211,9 @@ export class GameState {
           number: localIndex + 1,
           groupNumber: groupIndex + 1,
           groupId: `group-${groupIndex}`,
-          type: "circle" as const,
+          type: 'circle' as const,
           noteType: onset.type,
-          noteStyle: onset.noteStyle || "single",
+          noteStyle: onset.noteStyle || 'single',
           requiredHits: isStream ? onset.subOnsets?.length : undefined,
           hits: isStream ? 0 : undefined,
           color: groupCurrentColor,
@@ -230,7 +237,7 @@ export class GameState {
     if (this.isPaused) return;
 
     const nextInSequence = this.getNextInSequence();
-    this.points.forEach((point) => {
+    this.points.forEach(point => {
       const timeDiff = point.time - currentTime;
       const isPotentiallyActive =
         timeDiff <= this.APPEAR_WINDOW && timeDiff >= -this.OK_WINDOW;
@@ -238,16 +245,16 @@ export class GameState {
       point.isNextInSequence = point === nextInSequence && point.isClickable;
     });
 
-    this.groups.forEach((group) => {
-      const allClicked = group.every((point) => point.wasClicked);
+    this.groups.forEach(group => {
+      const allClicked = group.every(point => point.wasClicked);
       if (allClicked) {
-        group.forEach((point) => {
+        group.forEach(point => {
           point.isGroupComplete = true;
         });
       }
     });
 
-    this.points.forEach((point) => {
+    this.points.forEach(point => {
       if (!point.wasClicked && currentTime > point.time + this.OK_WINDOW) {
         point.wasClicked = true;
         this.combo = 0;
@@ -259,7 +266,7 @@ export class GameState {
   }
 
   private getNextInSequence(): ClickablePoint | null {
-    return this.points.find((point) => !point.wasClicked) || null;
+    return this.points.find(point => !point.wasClicked) || null;
   }
 
   handleClick(
@@ -274,7 +281,7 @@ export class GameState {
     const normX = x / canvasWidth;
     const normY = y / canvasHeight;
 
-    const clickablePoints = this.points.filter((p) => p.isClickable);
+    const clickablePoints = this.points.filter(p => p.isClickable);
 
     let closestPoint: ClickablePoint | null = null;
     let closestDistance = Number.POSITIVE_INFINITY;
@@ -299,10 +306,10 @@ export class GameState {
       this.hitStats.miss++;
       this.updateScore();
       return {
-        accuracy: "miss",
+        accuracy: 'miss',
         points: 0,
         combo: false,
-        noteType: "miss",
+        noteType: 'miss',
         position: { x, y },
       };
     }
@@ -311,7 +318,7 @@ export class GameState {
       return null;
     }
 
-    if (closestPoint.noteStyle === "stream") {
+    if (closestPoint.noteStyle === 'stream') {
       closestPoint.hits = (closestPoint.hits ?? 0) + 1;
 
       if (closestPoint.hits >= (closestPoint.requiredHits ?? 0)) {
@@ -320,10 +327,10 @@ export class GameState {
       }
 
       return {
-        accuracy: "perfect",
+        accuracy: 'perfect',
         points: 100,
         combo: true,
-        noteType: "stream_hit",
+        noteType: 'stream_hit',
         position: {
           x: closestPoint.x * canvasWidth,
           y: closestPoint.y * canvasHeight,
@@ -343,37 +350,35 @@ export class GameState {
     closestPoint.clickTime = currentTime;
     closestPoint.isClickable = false;
 
-    const group = this.groups.find((g) =>
-      g.some((p) => p.id === closestPoint.id)
-    );
-    const isGroupComplete = group ? group.every((p) => p.wasClicked) : false;
+    const group = this.groups.find(g => g.some(p => p.id === closestPoint.id));
+    const isGroupComplete = group ? group.every(p => p.wasClicked) : false;
 
-    let accuracy: "perfect" | "good" | "ok" | "early" | "miss";
+    let accuracy: 'perfect' | 'good' | 'ok' | 'early' | 'miss';
     let basePoints: number;
 
     const absTimeDiff = Math.abs(timeDiff);
 
     if (absTimeDiff <= this.PERFECT_WINDOW) {
-      accuracy = "perfect";
+      accuracy = 'perfect';
       basePoints = 1000;
     } else if (absTimeDiff <= this.GOOD_WINDOW) {
-      accuracy = "good";
+      accuracy = 'good';
       basePoints = 600;
     } else if (absTimeDiff <= this.OK_WINDOW) {
-      accuracy = "ok";
+      accuracy = 'ok';
       basePoints = 300;
     } else {
-      accuracy = "early";
+      accuracy = 'early';
       basePoints = 150;
     }
 
     if (isOutOfSequence) {
       basePoints = Math.floor(basePoints * 0.4);
-      accuracy = "early";
+      accuracy = 'early';
       this.combo = Math.floor(this.combo * 0.7);
     }
 
-    const typeMultiplier: Record<"bass" | "mid" | "treble" | "full", number> = {
+    const typeMultiplier: Record<'bass' | 'mid' | 'treble' | 'full', number> = {
       bass: 1.0,
       mid: 1.1,
       treble: 1.2,
@@ -385,10 +390,10 @@ export class GameState {
     );
 
     if (
-      accuracy === "perfect" ||
-      accuracy === "good" ||
-      accuracy === "ok" ||
-      accuracy === "early"
+      accuracy === 'perfect' ||
+      accuracy === 'good' ||
+      accuracy === 'ok' ||
+      accuracy === 'early'
     ) {
       if (!isOutOfSequence) {
         this.combo++;
@@ -405,7 +410,7 @@ export class GameState {
       this.combo = 0;
     }
 
-    if (accuracy !== "early") {
+    if (accuracy !== 'early') {
       this.hitStats[accuracy]++;
     }
 
@@ -439,7 +444,7 @@ export class GameState {
   getActivePoints(currentTime: number): ClickablePoint[] {
     const missFadeDuration = 1000;
 
-    return this.points.filter((point) => {
+    return this.points.filter(point => {
       const timeDiff = point.time - currentTime;
       return (
         timeDiff <= this.APPEAR_WINDOW &&
@@ -449,7 +454,7 @@ export class GameState {
   }
 
   getNextPoint(): ClickablePoint | null {
-    return this.points.find((point) => !point.wasClicked) || null;
+    return this.points.find(point => !point.wasClicked) || null;
   }
 
   pause() {
@@ -475,7 +480,7 @@ export class GameState {
       miss: 0,
     };
 
-    this.points.forEach((point) => {
+    this.points.forEach(point => {
       point.wasClicked = false;
       point.isGroupComplete = false;
       point.clickTime = undefined;
@@ -529,7 +534,7 @@ export class GameState {
   }
 
   public updatePointPosition(id: string, x: number, y: number) {
-    const point = this.points.find((p) => p.id === id);
+    const point = this.points.find(p => p.id === id);
     if (point) {
       point.x = x;
       point.y = y;

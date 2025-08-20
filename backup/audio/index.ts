@@ -1,16 +1,17 @@
-import type { OnsetData } from "../shared/types";
-import { detectOnsets } from "./onset-detector-new";
+import type { OnsetData } from '../shared/types';
+import { detectOnsets } from './onset-detector-new';
 
-export type { FrequencyAnalysis, NoteType, OnsetData } from "../shared/types";
+export type { FrequencyAnalysis, NoteType, OnsetData } from '../shared/types';
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export default class CoreAudioProcessor {
   private audioContext: AudioContext | null = null;
 
   constructor() {
     if (typeof window !== 'undefined') {
-      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      this.audioContext = new (window.AudioContext ||
+        (window as any).webkitAudioContext)();
     }
   }
 
@@ -20,9 +21,11 @@ export default class CoreAudioProcessor {
     }
   }
 
-  private async decodeAudioData(arrayBuffer: ArrayBuffer): Promise<AudioBuffer> {
+  private async decodeAudioData(
+    arrayBuffer: ArrayBuffer
+  ): Promise<AudioBuffer> {
     if (!this.audioContext) {
-      throw new Error("AudioContext not available");
+      throw new Error('AudioContext not available');
     }
 
     await this.resumeAudioContext();
@@ -30,8 +33,13 @@ export default class CoreAudioProcessor {
     try {
       return await this.audioContext.decodeAudioData(arrayBuffer);
     } catch (error) {
-      if (error instanceof Error && error.message.includes('Unable to decode audio data')) {
-        throw new Error("Formato de áudio não suportado. Tente converter para MP3 ou WAV.");
+      if (
+        error instanceof Error &&
+        error.message.includes('Unable to decode audio data')
+      ) {
+        throw new Error(
+          'Formato de áudio não suportado. Tente converter para MP3 ou WAV.'
+        );
       }
       throw error;
     }
@@ -42,19 +50,32 @@ export default class CoreAudioProcessor {
     onProgress?: (p: number) => void
   ): Promise<OnsetData[]> {
     if (!this.audioContext) {
-      throw new Error("Contexto de áudio não disponível. Tente recarregar a página.");
+      throw new Error(
+        'Contexto de áudio não disponível. Tente recarregar a página.'
+      );
     }
 
     try {
       onProgress?.(5);
 
       if (file.size > 50 * 1024 * 1024) {
-        throw new Error("Arquivo muito grande. Máximo de 50MB.");
+        throw new Error('Arquivo muito grande. Máximo de 50MB.');
       }
 
-      const allowedTypes = ['audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/mp4', 'audio/webm'];
-      if (!allowedTypes.includes(file.type) && !file.name.match(/\.(mp3|wav|ogg|m4a|webm)$/i)) {
-        throw new Error("Formato não suportado. Use MP3, WAV, OGG, M4A ou WebM.");
+      const allowedTypes = [
+        'audio/mpeg',
+        'audio/wav',
+        'audio/ogg',
+        'audio/mp4',
+        'audio/webm',
+      ];
+      if (
+        !allowedTypes.includes(file.type) &&
+        !file.name.match(/\.(mp3|wav|ogg|m4a|webm)$/i)
+      ) {
+        throw new Error(
+          'Formato não suportado. Use MP3, WAV, OGG, M4A ou WebM.'
+        );
       }
 
       onProgress?.(15);
@@ -66,7 +87,7 @@ export default class CoreAudioProcessor {
       onProgress?.(55);
 
       if (audioBuffer.duration > 600) {
-        throw new Error("Música muito longa. Máximo de 10 minutos.");
+        throw new Error('Música muito longa. Máximo de 10 minutos.');
       }
 
       const audioData = audioBuffer.getChannelData(0);
@@ -79,25 +100,28 @@ export default class CoreAudioProcessor {
       onProgress?.(90);
 
       if (onsets.length === 0) {
-        throw new Error("Nenhum onset detectado. Tente um arquivo com mais ritmo definido.");
+        throw new Error(
+          'Nenhum onset detectado. Tente um arquivo com mais ritmo definido.'
+        );
       }
 
       await sleep(300);
       onProgress?.(100);
 
       return onsets;
-
     } catch (error) {
-      console.error("Erro no processamento de áudio:", error);
+      console.error('Erro no processamento de áudio:', error);
 
       if (error instanceof Error) {
         if (error.message.includes('decodeAudioData')) {
-          throw new Error("Não foi possível decodificar o arquivo de áudio. Verifique se o arquivo não está corrompido.");
+          throw new Error(
+            'Não foi possível decodificar o arquivo de áudio. Verifique se o arquivo não está corrompido.'
+          );
         }
         throw error;
       }
 
-      throw new Error("Erro desconhecido durante o processamento do áudio.");
+      throw new Error('Erro desconhecido durante o processamento do áudio.');
     }
   }
 

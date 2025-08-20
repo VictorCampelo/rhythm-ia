@@ -1,13 +1,18 @@
-"use client";
+'use client';
 
-import Navbar from "@/components/layout/Navbar";
+import Navbar from '@/components/layout/Navbar';
 
-
-export default function SongsLayout({ children }: { children: React.ReactNode }) {
+export default function SongsLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex h-screen flex-col">
+    <div className='flex h-screen flex-col'>
       <Navbar />
-      <main className="relative z-10 flex-1 overflow-y-auto lg:overflow-hidden">{children}</main>
+      <main className='relative z-10 flex-1 overflow-y-auto lg:overflow-hidden'>
+        {children}
+      </main>
     </div>
   );
 }

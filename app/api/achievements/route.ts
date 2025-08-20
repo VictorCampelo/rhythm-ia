@@ -1,15 +1,15 @@
-import { NextRequest, NextResponse } from "next/server"
-import { AchievementService } from "@/lib/services/achievement-service"
+import { NextResponse } from 'next/server';
+import { AchievementService } from '@/lib/services/achievement-service';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const achievements = await AchievementService.getAllAchievements()
-    return NextResponse.json(achievements)
+    const achievements = await AchievementService.getAllAchievements();
+    return NextResponse.json(achievements);
   } catch (error) {
-    console.error("Error fetching achievements:", error)
+    console.error('Error fetching achievements:', error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: 'Internal server error' },
       { status: 500 }
-    )
+    );
   }
 }

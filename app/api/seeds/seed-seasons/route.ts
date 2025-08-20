@@ -1,29 +1,39 @@
-import { NextResponse } from "next/server";
-import { SeasonService } from "@/lib/services/season-service";
+import { NextResponse } from 'next/server';
+import { SeasonService } from '@/lib/services/season-service';
 
 export async function GET() {
   try {
     const seasons = [
       {
-        id: "season-1",
-        name: "Temporada 1: Início da Jornada",
-        theme: "Rock Clássico",
-        startDate: new Date("2024-01-01"),
-        endDate: new Date("2024-12-31"),
+        id: 'season-1',
+        name: 'Temporada 1: Início da Jornada',
+        theme: 'Rock Clássico',
+        startDate: new Date('2024-01-01'),
+        endDate: new Date('2024-12-31'),
         isActive: true,
         totalSongs: 8,
-        rewards: ["Tema Dourado", "Avatar Exclusivo", "1000 Pontos", "Título 'Rock Master'"]
+        rewards: [
+          'Tema Dourado',
+          'Avatar Exclusivo',
+          '1000 Pontos',
+          "Título 'Rock Master'",
+        ],
       },
       {
-        id: "season-2",
-        name: "Temporada 2: Era Digital",
-        theme: "Synthwave",
-        startDate: new Date("2024-04-01"),
-        endDate: new Date("2024-06-30"),
+        id: 'season-2',
+        name: 'Temporada 2: Era Digital',
+        theme: 'Synthwave',
+        startDate: new Date('2024-04-01'),
+        endDate: new Date('2024-06-30'),
         isActive: false,
         totalSongs: 6,
-        rewards: ["Efeitos Neon", "Título 'Digital Master'", "2000 Pontos", "Avatar Cyberpunk"]
-      }
+        rewards: [
+          'Efeitos Neon',
+          "Título 'Digital Master'",
+          '2000 Pontos',
+          'Avatar Cyberpunk',
+        ],
+      },
     ];
 
     const createdSeasons = [];
@@ -47,7 +57,7 @@ export async function GET() {
     console.error('Erro ao criar seasons:', error);
     return NextResponse.json(
       { message: 'Falha ao criar seasons.' },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

@@ -1,10 +1,10 @@
-import { MutableRefObject } from "react";
-import { GameState } from "../../lib/game-state";
-import { MusicPlayer } from "../../lib/music-player";
-import { drawCircle, drawGroupConnections } from "./draw-utils";
-import { drawBackground, drawFeverEffect } from "./draw-utils/background";
-import { VisualEffects } from "./types";
-import { updateVisualEffects } from "./visual-effects";
+import { MutableRefObject } from 'react';
+import { GameState } from '../../lib/game-state';
+import { MusicPlayer } from '../../lib/music-player';
+import { drawCircle, drawGroupConnections } from './draw-utils';
+import { drawBackground, drawFeverEffect } from './draw-utils/background';
+import { VisualEffects } from './types';
+import { updateVisualEffects } from './visual-effects';
 
 const TARGET_FPS = 60;
 const FRAME_TIME = 1000 / TARGET_FPS;
@@ -33,7 +33,7 @@ export const runGameLoop = (
   if (!gameState || !musicPlayer || !isPlaying) return;
 
   const canvas = canvasRef.current;
-  const ctx = canvas?.getContext("2d");
+  const ctx = canvas?.getContext('2d');
   if (!canvas || !ctx) return;
 
   const gameLoop = (currentTimestamp: number) => {
@@ -70,7 +70,14 @@ export const runGameLoop = (
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      drawBackground(ctx, musicCurrentTime, combo, isMobile, performanceMode, artworkUrl);
+      drawBackground(
+        ctx,
+        musicCurrentTime,
+        combo,
+        isMobile,
+        performanceMode,
+        artworkUrl
+      );
 
       gameState.update(musicCurrentTime);
 

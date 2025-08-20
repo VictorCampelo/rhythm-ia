@@ -1,14 +1,19 @@
 import { useUserData } from '@/contexts/UserDataContext';
-import { 
-  ACCESS_LEVELS, 
-  FEATURE_ACCESS, 
+import {
+  ACCESS_LEVELS,
+  FEATURE_ACCESS,
   SUBSCRIPTION_FEATURES,
   type AccessLevel,
-  type SubscriptionType 
 } from '@/constants/access-control';
 
 export function useAccessControl() {
-  const { hasActiveSubscription, subscriptionType, isYearlySubscription, subscriptionStatus, loading } = useUserData();
+  const {
+    hasActiveSubscription,
+    subscriptionType,
+    isYearlySubscription,
+    subscriptionStatus,
+    loading,
+  } = useUserData();
 
   const getUserAccessLevel = (): AccessLevel => {
     if (!hasActiveSubscription) {
@@ -30,7 +35,10 @@ export function useAccessControl() {
       case ACCESS_LEVELS.FREE:
         return true;
       case ACCESS_LEVELS.PREMIUM:
-        return userLevel === ACCESS_LEVELS.PREMIUM || userLevel === ACCESS_LEVELS.PREMIUM_PLUS;
+        return (
+          userLevel === ACCESS_LEVELS.PREMIUM ||
+          userLevel === ACCESS_LEVELS.PREMIUM_PLUS
+        );
       case ACCESS_LEVELS.PREMIUM_PLUS:
         return userLevel === ACCESS_LEVELS.PREMIUM_PLUS;
       default:
@@ -38,18 +46,25 @@ export function useAccessControl() {
     }
   };
 
-  const getFeatureAccessLevel = (feature: keyof typeof FEATURE_ACCESS): AccessLevel => {
+  const getFeatureAccessLevel = (
+    feature: keyof typeof FEATURE_ACCESS
+  ): AccessLevel => {
     return FEATURE_ACCESS[feature];
   };
 
   const getAvailableFeatures = (): string[] => {
     if (!subscriptionType) {
-      return Object.keys(FEATURE_ACCESS).filter(feature => 
-        FEATURE_ACCESS[feature as keyof typeof FEATURE_ACCESS] === ACCESS_LEVELS.FREE
+      return Object.keys(FEATURE_ACCESS).filter(
+        feature =>
+          FEATURE_ACCESS[feature as keyof typeof FEATURE_ACCESS] ===
+          ACCESS_LEVELS.FREE
       );
     }
 
-    const features = SUBSCRIPTION_FEATURES[subscriptionType as keyof typeof SUBSCRIPTION_FEATURES];
+    const features =
+      SUBSCRIPTION_FEATURES[
+        subscriptionType as keyof typeof SUBSCRIPTION_FEATURES
+      ];
     return features ? [...features] : [];
   };
 
@@ -92,7 +107,7 @@ export function useAccessControl() {
       hasActiveSubscription,
       subscriptionType,
       isYearlySubscription,
-      subscriptionStatus
-    }
+      subscriptionStatus,
+    },
   };
 }

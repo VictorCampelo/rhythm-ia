@@ -28,9 +28,7 @@ export const imageCacheUtils = {
   preloadUserImages: async (imageUrls: string[]) => {
     try {
       await Promise.all(
-        imageUrls
-          .filter(Boolean)
-          .map(url => imageCache.preloadImage(url))
+        imageUrls.filter(Boolean).map(url => imageCache.preloadImage(url))
       );
     } catch (error) {
       console.warn('Failed to preload some user images:', error);
@@ -40,9 +38,7 @@ export const imageCacheUtils = {
   preloadMusicImages: async (imageUrls: string[]) => {
     try {
       await Promise.all(
-        imageUrls
-          .filter(Boolean)
-          .map(url => imageCache.preloadImage(url))
+        imageUrls.filter(Boolean).map(url => imageCache.preloadImage(url))
       );
     } catch (error) {
       console.warn('Failed to preload some music images:', error);

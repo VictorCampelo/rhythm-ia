@@ -1,5 +1,5 @@
-import { GenerationSettings, OnsetData } from "../types/game-canvas-types";
-import { GlobalPositionManager } from "./position-manager";
+import { GenerationSettings, OnsetData } from '../types/game-canvas-types';
+import { GlobalPositionManager } from './position-manager';
 
 const MAX_TRIES = 250;
 const PI2 = Math.PI * 2;
@@ -15,7 +15,13 @@ const GROUP_INTERSECTION_CHECK = true;
 const TIME_DISTANCE_SCALE = 0.00015;
 
 type Point = { x: number; y: number };
-type ShapeType = "line" | "circle" | "triangle" | "square" | "zigzag" | "spiral";
+type ShapeType =
+  | 'line'
+  | 'circle'
+  | 'triangle'
+  | 'square'
+  | 'zigzag'
+  | 'spiral';
 
 function angleCosine(a: Point, b: Point, c: Point): number {
   const v1x = a.x - b.x,
@@ -28,7 +34,12 @@ function angleCosine(a: Point, b: Point, c: Point): number {
   return (v1x * v2x + v1y * v2y) / (mag1 * mag2);
 }
 
-function isAnglePlayable(a: Point, b: Point, c: Point, angleMinDegrees: number): boolean {
+function isAnglePlayable(
+  a: Point,
+  b: Point,
+  c: Point,
+  angleMinDegrees: number
+): boolean {
   return angleCosine(a, b, c) <= Math.cos(angleMinDegrees * DEG2RAD);
 }
 
@@ -65,7 +76,11 @@ function segmentsIntersect(
   return false;
 }
 
-function groupAngleOk(positions: Point[], next: Point, groupAngleCosineThreshold: number): boolean {
+function groupAngleOk(
+  positions: Point[],
+  next: Point,
+  groupAngleCosineThreshold: number
+): boolean {
   const n = positions.length;
   if (n < 2) return true;
   const start = positions[0];
@@ -106,11 +121,11 @@ function optimize(
 }
 
 function getShapeForGroup(groupSize: number, rng: () => number): ShapeType {
-  if (groupSize <= 2) return "line";
-  if (groupSize === 3) return "triangle";
-  if (groupSize === 4) return rng() < 0.5 ? "square" : "zigzag";
+  if (groupSize <= 2) return 'line';
+  if (groupSize === 3) return 'triangle';
+  if (groupSize === 4) return rng() < 0.5 ? 'square' : 'zigzag';
 
-  const shapes: ShapeType[] = ["circle", "spiral", "zigzag"];
+  const shapes: ShapeType[] = ['circle', 'spiral', 'zigzag'];
   return shapes[Math.floor(rng() * shapes.length)];
 }
 
@@ -125,7 +140,7 @@ function generateGeometricPositions(
   const baseRadius = radius * 0.6;
 
   switch (shape) {
-    case "circle":
+    case 'circle':
       for (let i = 0; i < group.length; i++) {
         const angle = (i / group.length) * PI2;
         positions.push({
@@ -135,7 +150,7 @@ function generateGeometricPositions(
       }
       break;
 
-    case "triangle":
+    case 'triangle':
       for (let i = 0; i < group.length; i++) {
         const angle = (i / group.length) * PI2 + Math.PI / 6;
         const pointRadius = baseRadius * (i === 0 ? 1 : 0.9 + rng() * 0.2);
@@ -146,7 +161,7 @@ function generateGeometricPositions(
       }
       break;
 
-    case "square":
+    case 'square':
       const halfSide = baseRadius * 0.7;
       const points = [
         { x: center.x - halfSide, y: center.y - halfSide },
@@ -161,7 +176,7 @@ function generateGeometricPositions(
       }
       break;
 
-    case "zigzag":
+    case 'zigzag':
       for (let i = 0; i < group.length; i++) {
         const t = i / (group.length - 1);
         const x = center.x + baseRadius * (2 * t - 1);
@@ -170,7 +185,7 @@ function generateGeometricPositions(
       }
       break;
 
-    case "spiral":
+    case 'spiral':
       for (let i = 0; i < group.length; i++) {
         const t = i / (group.length - 1);
         const spiralRadius = baseRadius * t;
@@ -259,11 +274,17 @@ export const generatePositions = (
   rng: () => number,
   settings: GenerationSettings
 ) => {
-  const { minDist, radius, angleMinDegrees, groupAngleCosineThreshold } = settings;
+  const { minDist, radius, angleMinDegrees, groupAngleCosineThreshold } =
+    settings;
   const centerTime = group[0].time * TIME_SCALE;
   const center = global.find(centerTime, minDist);
 
-  let geometricPositions = generateGeometricPositions(group, center, radius, rng);
+  let geometricPositions = generateGeometricPositions(
+    group,
+    center,
+    radius,
+    rng
+  );
   geometricPositions = adjustPositionsByTime(geometricPositions, group);
 
   const positions: Point[] = [];
@@ -289,9 +310,22 @@ export const generatePositions = (
       valid = global.valid(pos.x, pos.y, time, minDist);
 
       if (valid && i > 0) {
-        if (i >= 2 && !isAnglePlayable(positions[i - 2], positions[i - 1], pos, angleMinDegrees))
+        if (
+          i >= 2 &&
+          !isAnglePlayable(
+            positions[i - 2],
+            positions[i - 1],
+            pos,
+            angleMinDegrees
+          )
+        )
           valid = false;
-        if (valid && i >= 1 && !groupAngleOk(positions, pos, groupAngleCosineThreshold)) valid = false;
+        if (
+          valid &&
+          i >= 1 &&
+          !groupAngleOk(positions, pos, groupAngleCosineThreshold)
+        )
+          valid = false;
         if (valid && GROUP_INTERSECTION_CHECK) {
           for (
             let j = Math.max(0, i - SEGMENT_INTERSECT_LOOKBACK - 1);

@@ -1,17 +1,20 @@
-"use client";
-import { useEffect } from "react";
+'use client';
+import { useEffect } from 'react';
 
 interface GameLayoutWrapperProps {
   children: React.ReactNode;
 }
 
-export default function GameLayoutWrapper({ children }: GameLayoutWrapperProps) {
+export default function GameLayoutWrapper({
+  children,
+}: GameLayoutWrapperProps) {
   useEffect(() => {
     const originalBodyOverflow = document.body.style.overflow;
     const originalHtmlOverflow = document.documentElement.style.overflow;
     const originalBodyHeight = document.body.style.height;
     const originalHtmlHeight = document.documentElement.style.height;
-    const originalBackgroundAttachment = document.body.style.backgroundAttachment;
+    const originalBackgroundAttachment =
+      document.body.style.backgroundAttachment;
 
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';

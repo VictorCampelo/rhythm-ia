@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import StudioCanvas from "@/components/studio/StudioCanvas";
-import { GenerationResult } from "@/lib/types/game-canvas-types";
+import StudioCanvas from '@/components/studio/StudioCanvas';
+import { GenerationResult } from '@/lib/types/game-canvas-types';
 
 interface Props {
   generationResult: GenerationResult;
@@ -30,7 +30,7 @@ export default function StudioPreviewCanvas({
   onPointRemove,
 }: Props) {
   return (
-    <div className="w-full h-full max-h-[600px] min-h-[400px] flex flex-col">
+    <div className='w-full h-full max-h-[600px] min-h-[400px] flex flex-col'>
       <StudioCanvas
         generationResult={generationResult}
         audioRef={audioRef}

@@ -1,5 +1,5 @@
-import { getContentModerationRulesCollection } from "../database/collections";
-import { ContentModerationRule } from "../types/collections";
+import { getContentModerationRulesCollection } from '../database/collections';
+import { ContentModerationRule } from '../types/collections';
 
 export class ContentModerationService {
   // Common profanity patterns in Portuguese and English
@@ -28,14 +28,14 @@ export class ContentModerationService {
     action: 'allow' | 'flag' | 'block';
   }> {
     const trimmedContent = content.trim();
-    
+
     // Check for empty or too short content
     if (trimmedContent.length < 2) {
       return {
         isAllowed: false,
         reason: 'Conteúdo muito curto',
         severity: 'low',
-        action: 'block'
+        action: 'block',
       };
     }
 
@@ -45,7 +45,7 @@ export class ContentModerationService {
         isAllowed: false,
         reason: 'Conteúdo muito longo',
         severity: 'medium',
-        action: 'block'
+        action: 'block',
       };
     }
 
@@ -56,7 +56,7 @@ export class ContentModerationService {
           isAllowed: false,
           reason: 'Linguagem inapropriada detectada',
           severity: 'high',
-          action: 'block'
+          action: 'block',
         };
       }
     }
@@ -68,7 +68,7 @@ export class ContentModerationService {
           isAllowed: false,
           reason: 'Possível spam detectado',
           severity: 'medium',
-          action: 'flag'
+          action: 'flag',
         };
       }
     }
@@ -76,7 +76,9 @@ export class ContentModerationService {
     // Check against custom moderation rules from database
     try {
       const rulesCollection = await getContentModerationRulesCollection();
-      const activeRules = await rulesCollection.find({ isActive: true }).toArray();
+      const activeRules = await rulesCollection
+        .find({ isActive: true })
+        .toArray();
 
       for (const rule of activeRules) {
         const regex = new RegExp(rule.pattern, 'gi');
@@ -85,7 +87,7 @@ export class ContentModerationService {
             isAllowed: rule.action !== 'block' && rule.action !== 'auto_delete',
             reason: `Violação de regra: ${rule.type}`,
             severity: rule.severity,
-            action: rule.action === 'auto_delete' ? 'block' : rule.action
+            action: rule.action === 'auto_delete' ? 'block' : rule.action,
           };
         }
       }
@@ -96,17 +98,19 @@ export class ContentModerationService {
     return {
       isAllowed: true,
       severity: 'low',
-      action: 'allow'
+      action: 'allow',
     };
   }
 
-  static async addModerationRule(rule: Omit<ContentModerationRule, 'id' | 'createdAt'>): Promise<ContentModerationRule> {
+  static async addModerationRule(
+    rule: Omit<ContentModerationRule, 'id' | 'createdAt'>
+  ): Promise<ContentModerationRule> {
     const rulesCollection = await getContentModerationRulesCollection();
-    
+
     const newRule: ContentModerationRule = {
       id: `rule-${Date.now()}`,
       ...rule,
-      createdAt: new Date()
+      createdAt: new Date(),
     };
 
     await rulesCollection.insertOne(newRule);
@@ -118,7 +122,10 @@ export class ContentModerationService {
     return await rulesCollection.find({ isActive: true }).toArray();
   }
 
-  static async updateModerationRule(ruleId: string, updates: Partial<ContentModerationRule>): Promise<boolean> {
+  static async updateModerationRule(
+    ruleId: string,
+    updates: Partial<ContentModerationRule>
+  ): Promise<boolean> {
     const rulesCollection = await getContentModerationRulesCollection();
     const result = await rulesCollection.updateOne(
       { id: ruleId },

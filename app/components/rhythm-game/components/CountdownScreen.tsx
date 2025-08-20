@@ -9,15 +9,15 @@ interface CountdownScreenProps {
  */
 export default function CountdownScreen({ countdown }: CountdownScreenProps) {
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-slate-900 to-gray-900 text-white flex items-center justify-center">
-      <div className="text-center">
+    <div className='fixed inset-0 bg-gradient-to-br from-slate-900 to-gray-900 text-white flex items-center justify-center'>
+      <div className='text-center'>
         <div
           key={countdown}
-          className="mb-4 text-8xl md:text-9xl font-bold text-white animate-in fade-in zoom-in-50 duration-500 drop-shadow-2xl"
+          className='mb-4 text-8xl md:text-9xl font-bold text-white animate-in fade-in zoom-in-50 duration-500 drop-shadow-2xl'
         >
           {countdown}
         </div>
-        <p className="text-xl md:text-2xl text-gray-300 animate-pulse font-semibold">
+        <p className='text-xl md:text-2xl text-gray-300 animate-pulse font-semibold'>
           Prepare-se... ⚡
         </p>
       </div>

@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from 'next/server';
 import {
   GameResultService,
   LeaderboardFilters,
-} from "@/lib/services/game-result-service";
+} from '@/lib/services/game-result-service';
 
 export async function GET(
   request: NextRequest,
@@ -13,13 +13,13 @@ export async function GET(
     const { searchParams } = new URL(request.url);
     const filters: LeaderboardFilters = {
       period:
-        (searchParams.get("period") as LeaderboardFilters["period"]) ||
-        "all_time",
+        (searchParams.get('period') as LeaderboardFilters['period']) ||
+        'all_time',
       platform:
-        (searchParams.get("platform") as LeaderboardFilters["platform"]) ||
-        "all",
-      page: parseInt(searchParams.get("page") || "1"),
-      limit: parseInt(searchParams.get("limit") || "10"),
+        (searchParams.get('platform') as LeaderboardFilters['platform']) ||
+        'all',
+      page: parseInt(searchParams.get('page') || '1'),
+      limit: parseInt(searchParams.get('limit') || '10'),
     };
 
     const leaderboard = await GameResultService.getLeaderboardForSong(
@@ -31,7 +31,7 @@ export async function GET(
   } catch (error) {
     console.error(`Error fetching leaderboard for song:`, error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: 'Internal server error' },
       { status: 500 }
     );
   }

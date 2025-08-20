@@ -1,25 +1,28 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { UserStatsService } from "@/lib/services/user-stats-service";
-import { authOptions } from "@/lib/auth";
+import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth/next';
+import { UserStatsService } from '@/lib/services/user-stats-service';
+import { authOptions } from '@/lib/auth';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const stats = await UserStatsService.getStats(session.user.id);
     if (!stats) {
-      return NextResponse.json({ error: "No stats found for user" }, { status: 404 });
+      return NextResponse.json(
+        { error: 'No stats found for user' },
+        { status: 404 }
+      );
     }
 
     return NextResponse.json(stats);
   } catch (error) {
-    console.error("Error fetching user stats:", error);
+    console.error('Error fetching user stats:', error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: 'Internal server error' },
       { status: 500 }
     );
   }

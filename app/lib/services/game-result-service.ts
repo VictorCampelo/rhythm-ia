@@ -1,20 +1,20 @@
 import {
   getGameResultsCollection,
   getUsersCollection,
-} from "../database/collections";
-import { GameResult, GameResultWithUser } from "../types/collections";
-import { Document } from "mongodb";
+} from '../database/collections';
+import { GameResult, GameResultWithUser } from '../types/collections';
+import { Document } from 'mongodb';
 
 export type LeaderboardFilters = {
-  period?: "daily" | "weekly" | "monthly" | "yearly" | "all_time";
-  platform?: "all" | "web" | "mobile";
+  period?: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'all_time';
+  platform?: 'all' | 'web' | 'mobile';
   page?: number;
   limit?: number;
 };
 
 export class GameResultService {
   static async saveGameResult(
-    resultData: Omit<GameResult, "id" | "createdAt">
+    resultData: Omit<GameResult, 'id' | 'createdAt'>
   ): Promise<GameResult> {
     const gameResultsCollection = await getGameResultsCollection();
 
@@ -53,8 +53,8 @@ export class GameResultService {
       .aggregate<GameResult>([
         { $match: { userId } },
         { $sort: { score: -1 } },
-        { $group: { _id: "$songId", bestScore: { $first: "$$ROOT" } } },
-        { $replaceRoot: { newRoot: "$bestScore" } },
+        { $group: { _id: '$songId', bestScore: { $first: '$$ROOT' } } },
+        { $replaceRoot: { newRoot: '$bestScore' } },
         { $sort: { score: -1 } },
         { $limit: 10 },
       ])
@@ -65,8 +65,8 @@ export class GameResultService {
 
   static async getLeaderboard(filters: LeaderboardFilters = {}) {
     const {
-      period = "all_time",
-      platform = "all",
+      period = 'all_time',
+      platform = 'all',
       page = 1,
       limit = 10,
     } = filters;
@@ -77,17 +77,19 @@ export class GameResultService {
     const dateFilter = this.getDateRange(period);
 
     const platformFilter =
-      platform !== "all" ? { "deviceInfo.isMobile": platform === "mobile" } : {};
+      platform !== 'all'
+        ? { 'deviceInfo.isMobile': platform === 'mobile' }
+        : {};
 
     const pipeline: Document[] = [
       { $match: { ...dateFilter, ...platformFilter } },
       {
         $group: {
-          _id: "$userId",
-          score: { $sum: "$score" },
+          _id: '$userId',
+          score: { $sum: '$score' },
           totalGames: { $sum: 1 },
-          avgAccuracy: { $avg: "$accuracy" },
-          lastPlayed: { $max: "$playedAt" },
+          avgAccuracy: { $avg: '$accuracy' },
+          lastPlayed: { $max: '$playedAt' },
         },
       },
       { $sort: { score: -1 } },
@@ -102,19 +104,19 @@ export class GameResultService {
         },
       },
       {
-        $unwind: { path: "$user", preserveNullAndEmptyArrays: true },
+        $unwind: { path: '$user', preserveNullAndEmptyArrays: true },
       },
       {
         $project: {
           score: 1,
           totalGames: 1,
-          accuracy: "$avgAccuracy",
+          accuracy: '$avgAccuracy',
           lastPlayed: 1,
-          userId: "$user.id",
+          userId: '$user.id',
           user: {
-            id: "$user.id",
-            name: "$user.name",
-            image: "$user.image",
+            id: '$user.id',
+            name: '$user.name',
+            image: '$user.image',
           },
         },
       },
@@ -137,8 +139,8 @@ export class GameResultService {
     const dateFilter = this.getDateRange(filters.period);
 
     const platformFilter =
-      filters.platform && filters.platform !== "all"
-        ? { "deviceInfo.isMobile": filters.platform === "mobile" }
+      filters.platform && filters.platform !== 'all'
+        ? { 'deviceInfo.isMobile': filters.platform === 'mobile' }
         : {};
 
     const query: any = { songId, ...dateFilter, ...platformFilter };
@@ -151,8 +153,8 @@ export class GameResultService {
       .aggregate<GameResult>([
         { $match: query },
         { $sort: { score: -1 } },
-        { $group: { _id: "$userId", bestScore: { $first: "$$ROOT" } } },
-        { $replaceRoot: { newRoot: "$bestScore" } },
+        { $group: { _id: '$userId', bestScore: { $first: '$$ROOT' } } },
+        { $replaceRoot: { newRoot: '$bestScore' } },
         { $sort: { score: -1 } },
         { $skip: skip },
         { $limit: limit },
@@ -164,7 +166,7 @@ export class GameResultService {
             as: 'user',
           },
         },
-        { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
+        { $unwind: { path: '$user', preserveNullAndEmptyArrays: true } },
         {
           $project: {
             id: 1,
@@ -179,11 +181,11 @@ export class GameResultService {
             duration: 1,
             deviceInfo: 1,
             createdAt: 1,
-            userId: "$user.id",
+            userId: '$user.id',
             user: {
-              id: "$user.id",
-              name: "$user.name",
-              image: "$user.image",
+              id: '$user.id',
+              name: '$user.name',
+              image: '$user.image',
             },
           },
         },
@@ -204,43 +206,46 @@ export class GameResultService {
     return result;
   }
 
-  static async getCommunityFeed(limit = 20, userId?: string): Promise<GameResultWithUser[]> {
+  static async getCommunityFeed(
+    limit = 20,
+    userId?: string
+  ): Promise<GameResultWithUser[]> {
     const gameResultsCollection = await getGameResultsCollection();
-    
+
     // Single aggregation pipeline to get all data efficiently
     const pipeline: Document[] = [
       { $sort: { playedAt: -1 } },
       { $limit: limit },
       {
         $lookup: {
-          from: "users",
-          localField: "userId",
-          foreignField: "id",
-          as: "user",
+          from: 'users',
+          localField: 'userId',
+          foreignField: 'id',
+          as: 'user',
         },
       },
-      { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
+      { $unwind: { path: '$user', preserveNullAndEmptyArrays: true } },
       {
         $lookup: {
-          from: "gameResultLikes",
-          localField: "id",
-          foreignField: "resultId",
-          as: "likes",
+          from: 'gameResultLikes',
+          localField: 'id',
+          foreignField: 'resultId',
+          as: 'likes',
         },
       },
       {
         $lookup: {
-          from: "gameResultComments",
-          let: { resultId: "$id" },
+          from: 'gameResultComments',
+          let: { resultId: '$id' },
           pipeline: [
-            { 
-              $match: { 
-                $expr: { $eq: ["$resultId", "$$resultId"] },
-                isModerated: { $ne: true }
-              } 
-            }
+            {
+              $match: {
+                $expr: { $eq: ['$resultId', '$$resultId'] },
+                isModerated: { $ne: true },
+              },
+            },
           ],
-          as: "comments",
+          as: 'comments',
         },
       },
       {
@@ -258,26 +263,28 @@ export class GameResultService {
           duration: 1,
           deviceInfo: 1,
           createdAt: 1,
-          userId: "$user.id",
+          userId: '$user.id',
           user: {
-            id: "$user.id",
-            name: "$user.name",
-            image: "$user.image",
+            id: '$user.id',
+            name: '$user.name',
+            image: '$user.image',
           },
-          likes: { $size: "$likes" },
+          likes: { $size: '$likes' },
           isLiked: {
             $cond: {
               if: { $ne: [userId, null] },
-              then: { $in: [userId, "$likes.userId"] },
-              else: false
-            }
+              then: { $in: [userId, '$likes.userId'] },
+              else: false,
+            },
           },
-          comments: { $size: "$comments" },
+          comments: { $size: '$comments' },
         },
       },
     ];
 
-    const results = await gameResultsCollection.aggregate<GameResultWithUser>(pipeline).toArray();
+    const results = await gameResultsCollection
+      .aggregate<GameResultWithUser>(pipeline)
+      .toArray();
     return results;
   }
 
@@ -287,17 +294,17 @@ export class GameResultService {
       .aggregate([
         {
           $group: {
-            _id: "$songId",
+            _id: '$songId',
             totalPlays: { $sum: 1 },
-            avgScore: { $avg: "$score" },
-            avgAccuracy: { $avg: "$accuracy" },
+            avgScore: { $avg: '$score' },
+            avgAccuracy: { $avg: '$accuracy' },
             sRanks: {
               $sum: {
                 $cond: [
                   {
                     $and: [
-                      { $gte: ["$accuracy", 98] },
-                      { $gte: ["$score", 90000] },
+                      { $gte: ['$accuracy', 98] },
+                      { $gte: ['$score', 90000] },
                     ],
                   },
                   1,
@@ -340,13 +347,13 @@ export class GameResultService {
     const lastPlayed = userResults[userResults.length - 1].playedAt;
 
     const getRank = (score: number, accuracy: number): string => {
-      if (accuracy === 100 && score > 100000) return "S+";
-      if (accuracy > 98 && score > 90000) return "S";
-      if (accuracy > 95 && score > 75000) return "A";
-      if (accuracy > 90 && score > 50000) return "B";
-      if (accuracy > 80 && score > 25000) return "C";
-      if (accuracy > 70) return "D";
-      return "E";
+      if (accuracy === 100 && score > 100000) return 'S+';
+      if (accuracy > 98 && score > 90000) return 'S';
+      if (accuracy > 95 && score > 75000) return 'A';
+      if (accuracy > 90 && score > 50000) return 'B';
+      if (accuracy > 80 && score > 25000) return 'C';
+      if (accuracy > 70) return 'D';
+      return 'E';
     };
 
     return {
@@ -363,7 +370,7 @@ export class GameResultService {
     try {
       const gameResultsCollection = await getGameResultsCollection();
       const usersCollection = await getUsersCollection();
-      
+
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const tomorrow = new Date(today);
@@ -374,45 +381,58 @@ export class GameResultService {
         totalUsersResult,
         todayGamesResult,
         avgAccuracyResult,
-        todaySRanksResult
+        todaySRanksResult,
       ] = await Promise.allSettled([
         // Total unique users (lightweight query)
         usersCollection.countDocuments(),
-        
+
         // Games played today (with timeout)
         gameResultsCollection.countDocuments({
-          playedAt: { $gte: today, $lt: tomorrow }
+          playedAt: { $gte: today, $lt: tomorrow },
         }),
-        
+
         // Average accuracy (sample recent games to avoid heavy computation)
-        gameResultsCollection.aggregate([
-          { $match: { playedAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } } }, // Last 7 days
-          { $sample: { size: 1000 } }, // Sample to avoid heavy computation
-          { $group: { _id: null, avgAccuracy: { $avg: "$accuracy" } } }
-        ]).toArray(),
-        
+        gameResultsCollection
+          .aggregate([
+            {
+              $match: {
+                playedAt: {
+                  $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+                },
+              },
+            }, // Last 7 days
+            { $sample: { size: 1000 } }, // Sample to avoid heavy computation
+            { $group: { _id: null, avgAccuracy: { $avg: '$accuracy' } } },
+          ])
+          .toArray(),
+
         // S-Ranks today (with conditions)
         gameResultsCollection.countDocuments({
           playedAt: { $gte: today, $lt: tomorrow },
           accuracy: { $gte: 98 },
-          score: { $gte: 90000 }
-        })
+          score: { $gte: 90000 },
+        }),
       ]);
 
       // Process results, using fallbacks for failed queries
-      const totalUsers = totalUsersResult.status === 'fulfilled' ? totalUsersResult.value : 0;
-      const todayGames = todayGamesResult.status === 'fulfilled' ? todayGamesResult.value : 0;
-      const avgAccuracy = avgAccuracyResult.status === 'fulfilled' && avgAccuracyResult.value.length > 0 
-        ? avgAccuracyResult.value[0].avgAccuracy 
-        : 0;
-      const todaySRanks = todaySRanksResult.status === 'fulfilled' ? todaySRanksResult.value : 0;
+      const totalUsers =
+        totalUsersResult.status === 'fulfilled' ? totalUsersResult.value : 0;
+      const todayGames =
+        todayGamesResult.status === 'fulfilled' ? todayGamesResult.value : 0;
+      const avgAccuracy =
+        avgAccuracyResult.status === 'fulfilled' &&
+        avgAccuracyResult.value.length > 0
+          ? avgAccuracyResult.value[0].avgAccuracy
+          : 0;
+      const todaySRanks =
+        todaySRanksResult.status === 'fulfilled' ? todaySRanksResult.value : 0;
 
       return {
         totalUsers,
         todayGames,
         avgAccuracy: Math.round(avgAccuracy * 10) / 10, // Round to 1 decimal
         todaySRanks,
-        hasData: totalUsers > 0 // Flag to show if we have any data
+        hasData: totalUsers > 0, // Flag to show if we have any data
       };
     } catch (error) {
       console.error('Error fetching community stats:', error);
@@ -421,23 +441,23 @@ export class GameResultService {
         todayGames: 0,
         avgAccuracy: 0,
         todaySRanks: 0,
-        hasData: false
+        hasData: false,
       };
     }
   }
 
-  static getDateRange(period: LeaderboardFilters["period"]) {
+  static getDateRange(period: LeaderboardFilters['period']) {
     const now = new Date();
     switch (period) {
-      case "daily":
+      case 'daily':
         return { playedAt: { $gte: new Date(now.setDate(now.getDate() - 1)) } };
-      case "weekly":
+      case 'weekly':
         return { playedAt: { $gte: new Date(now.setDate(now.getDate() - 7)) } };
-      case "monthly":
+      case 'monthly':
         return {
           playedAt: { $gte: new Date(now.setMonth(now.getMonth() - 1)) },
         };
-      case "yearly":
+      case 'yearly':
         return {
           playedAt: { $gte: new Date(now.setFullYear(now.getFullYear() - 1)) },
         };

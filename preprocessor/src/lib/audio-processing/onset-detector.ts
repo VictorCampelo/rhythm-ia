@@ -1,5 +1,5 @@
-import { NoteType, OnsetData, Difficulty } from "../types/game-canvas-types";
-import { calculateBandEnergy } from "./band-energy";
+import { NoteType, OnsetData, Difficulty } from '../types/game-canvas-types';
+import { calculateBandEnergy } from './band-energy';
 
 /**
  * Onset Detector (auto-ajuste)
@@ -130,22 +130,22 @@ function decideNoteType(
     br > BASS_THRESHOLD * fluxFactor &&
     centroidNorm < CENTROID_BASS_THRESHOLD
   )
-    return "bass";
+    return 'bass';
   if (
     tr > TREBLE_THRESHOLD * fluxFactor &&
     centroidNorm > CENTROID_TREBLE_THRESHOLD
   )
-    return "treble";
+    return 'treble';
   if (
     mr > MID_THRESHOLD * fluxFactor &&
     centroidNorm > CENTROID_MID_LOW_THRESHOLD &&
     centroidNorm < CENTROID_MID_HIGH_THRESHOLD
   )
-    return "mid";
-  if (br > mr && br > tr) return "bass";
-  if (tr > mr && tr > br) return "treble";
-  if (mr > br && mr > tr) return "mid";
-  return "full";
+    return 'mid';
+  if (br > mr && br > tr) return 'bass';
+  if (tr > mr && tr > br) return 'treble';
+  if (mr > br && mr > tr) return 'mid';
+  return 'full';
 }
 
 // Merge otimizado: menos objetos temporários, sem reduce
@@ -160,10 +160,10 @@ function mergeCloseOnsets(
     n = onsets.length;
 
   function getDominantType(types: NoteType[]): NoteType {
-    if (types.includes("full")) return "full";
-    if (types.includes("bass")) return "bass";
-    if (types.includes("mid")) return "mid";
-    if (types.includes("treble")) return "treble";
+    if (types.includes('full')) return 'full';
+    if (types.includes('bass')) return 'bass';
+    if (types.includes('mid')) return 'mid';
+    if (types.includes('treble')) return 'treble';
     return types[0];
   }
 
@@ -264,21 +264,21 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
       max: Math.max(...fluxes),
       mean: mean(fluxes),
       median: median(fluxes),
-      std: Math.sqrt(mean(fluxes.map((f) => (f - mean(fluxes)) ** 2))),
+      std: Math.sqrt(mean(fluxes.map(f => (f - mean(fluxes)) ** 2))),
     },
     rms: {
       min: Math.min(...rmsVals),
       max: Math.max(...rmsVals),
       mean: mean(rmsVals),
       median: median(rmsVals),
-      std: Math.sqrt(mean(rmsVals.map((f) => (f - mean(rmsVals)) ** 2))),
+      std: Math.sqrt(mean(rmsVals.map(f => (f - mean(rmsVals)) ** 2))),
     },
     centroid: {
       min: Math.min(...centroids),
       max: Math.max(...centroids),
       mean: mean(centroids),
       median: median(centroids),
-      std: Math.sqrt(mean(centroids.map((f) => (f - mean(centroids)) ** 2))),
+      std: Math.sqrt(mean(centroids.map(f => (f - mean(centroids)) ** 2))),
     },
     bass: {
       min: Math.min(...bassVals),
@@ -302,7 +302,10 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
   };
 }
 
-const difficultyMultipliers: Record<Difficulty, { onsetSensitivity: number; minHumanIntervalMultiplier: number }> = {
+const difficultyMultipliers: Record<
+  Difficulty,
+  { onsetSensitivity: number; minHumanIntervalMultiplier: number }
+> = {
   easy: { onsetSensitivity: 0.7, minHumanIntervalMultiplier: 1.2 },
   medium: { onsetSensitivity: 1.0, minHumanIntervalMultiplier: 1.0 },
   hard: { onsetSensitivity: 1.2, minHumanIntervalMultiplier: 0.8 },
@@ -312,11 +315,12 @@ const difficultyMultipliers: Record<Difficulty, { onsetSensitivity: number; minH
 export const detectOnsets = (
   audio: Float32Array,
   sr: number,
-  difficulty: Difficulty = "medium"
+  difficulty: Difficulty = 'medium'
 ): OnsetData[] => {
   if (!audio || audio.length < FRAME_SIZE || sr <= 0) return [];
 
-  const { onsetSensitivity, minHumanIntervalMultiplier } = difficultyMultipliers[difficulty];
+  const { onsetSensitivity, minHumanIntervalMultiplier } =
+    difficultyMultipliers[difficulty];
   const stats = analyzeAudioStats(audio, sr);
 
   // Aplicar multiplicadores de dificuldade nas constantes
@@ -329,7 +333,9 @@ export const detectOnsets = (
     Math.max(0.04, Math.min(0.15, 0.08 + (stats.rms.std < 0.05 ? 0.03 : 0))) *
     onsetSensitivity;
   const MIN_HUMAN_ONSET_INTERVAL_SEC =
-    (Math.max(0.09, Math.min(0.18, 0.13 + (stats.rms.mean < 0.08 ? 0.03 : 0))) * onsetSensitivity) * minHumanIntervalMultiplier;
+    Math.max(0.09, Math.min(0.18, 0.13 + (stats.rms.mean < 0.08 ? 0.03 : 0))) *
+    onsetSensitivity *
+    minHumanIntervalMultiplier;
   const MIN_STRENGTH_FILTER =
     Math.max(0.001, Math.min(0.01, stats.rms.mean * 0.1)) / onsetSensitivity;
   const DEFAULT_AVG_STRENGTH = Math.max(0.1, Math.min(0.7, stats.rms.mean));

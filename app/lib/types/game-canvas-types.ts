@@ -1,17 +1,22 @@
-export interface FrequencyAnalysis { bass:number; mid:number; treble:number; energy:number }
+export interface FrequencyAnalysis {
+  bass: number;
+  mid: number;
+  treble: number;
+  energy: number;
+}
 
-export type NoteType = 'bass' | 'mid' | 'treble' | 'full'
-export type Difficulty = "easy" | "medium" | "hard";
+export type NoteType = 'bass' | 'mid' | 'treble' | 'full';
+export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export interface OnsetData {
-  time:number
-  frequency:FrequencyAnalysis
-  strength:number
-  type:NoteType
-  patternId?:string
-  flux:number
-  noteStyle?: 'single' | 'stream'
-  subOnsets?: OnsetData[]
+  time: number;
+  frequency: FrequencyAnalysis;
+  strength: number;
+  type: NoteType;
+  patternId?: string;
+  flux: number;
+  noteStyle?: 'single' | 'stream';
+  subOnsets?: OnsetData[];
 }
 
 export interface ClickablePoint {
@@ -24,9 +29,9 @@ export interface ClickablePoint {
   number: number;
   groupNumber: number;
   groupId: string;
-  type: "circle";
-  noteType: "bass" | "mid" | "treble" | "full";
-  noteStyle: "single" | "stream";
+  type: 'circle';
+  noteType: 'bass' | 'mid' | 'treble' | 'full';
+  noteStyle: 'single' | 'stream';
   requiredHits?: number;
   hits?: number;
   color: string;
@@ -39,7 +44,7 @@ export interface ClickablePoint {
 }
 
 export interface ClickResult {
-  accuracy: "perfect" | "good" | "ok" | "early" | "miss";
+  accuracy: 'perfect' | 'good' | 'ok' | 'early' | 'miss';
   points: number;
   combo: boolean;
   noteType: string;

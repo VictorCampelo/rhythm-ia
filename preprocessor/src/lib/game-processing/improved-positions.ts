@@ -1,4 +1,4 @@
-import { ClickablePoint } from "../types/game-canvas-types";
+import { ClickablePoint } from '../types/game-canvas-types';
 
 interface Point2D {
   x: number;
@@ -11,7 +11,10 @@ export function improvePointPositions(
   canvasHeight: number = 1,
   minDistance: number = 0.08
 ): ClickablePoint[][] {
-  const allPoints: (ClickablePoint & { groupIndex: number; pointIndex: number })[] = [];
+  const allPoints: (ClickablePoint & {
+    groupIndex: number;
+    pointIndex: number;
+  })[] = [];
 
   groups.forEach((group, groupIndex) => {
     group.forEach((point, pointIndex) => {
@@ -60,7 +63,16 @@ function findBestPosition(
   usableWidth: number,
   usableHeight: number
 ): Point2D {
-  if (isPositionValid(preferredPos, occupiedPositions, minDistance, margin, usableWidth, usableHeight)) {
+  if (
+    isPositionValid(
+      preferredPos,
+      occupiedPositions,
+      minDistance,
+      margin,
+      usableWidth,
+      usableHeight
+    )
+  ) {
     return preferredPos;
   }
 
@@ -68,20 +80,39 @@ function findBestPosition(
   const maxSearchRadius = Math.min(usableWidth, usableHeight) * 0.3;
   const angleStep = Math.PI / 8; // 16 directions
 
-  for (let radius = searchRadius; radius <= maxSearchRadius; radius += minDistance * 0.5) {
+  for (
+    let radius = searchRadius;
+    radius <= maxSearchRadius;
+    radius += minDistance * 0.5
+  ) {
     for (let angle = 0; angle < Math.PI * 2; angle += angleStep) {
       const candidate = {
         x: preferredPos.x + Math.cos(angle) * radius,
-        y: preferredPos.y + Math.sin(angle) * radius
+        y: preferredPos.y + Math.sin(angle) * radius,
       };
 
-      if (isPositionValid(candidate, occupiedPositions, minDistance, margin, usableWidth, usableHeight)) {
+      if (
+        isPositionValid(
+          candidate,
+          occupiedPositions,
+          minDistance,
+          margin,
+          usableWidth,
+          usableHeight
+        )
+      ) {
         return candidate;
       }
     }
   }
 
-  return findRandomValidPosition(occupiedPositions, minDistance, margin, usableWidth, usableHeight);
+  return findRandomValidPosition(
+    occupiedPositions,
+    minDistance,
+    margin,
+    usableWidth,
+    usableHeight
+  );
 }
 
 function isPositionValid(
@@ -92,13 +123,19 @@ function isPositionValid(
   usableWidth: number,
   usableHeight: number
 ): boolean {
-  if (pos.x < margin || pos.x > margin + usableWidth ||
-      pos.y < margin || pos.y > margin + usableHeight) {
+  if (
+    pos.x < margin ||
+    pos.x > margin + usableWidth ||
+    pos.y < margin ||
+    pos.y > margin + usableHeight
+  ) {
     return false;
   }
 
   for (const occupied of occupiedPositions) {
-    const distance = Math.sqrt((pos.x - occupied.x) ** 2 + (pos.y - occupied.y) ** 2);
+    const distance = Math.sqrt(
+      (pos.x - occupied.x) ** 2 + (pos.y - occupied.y) ** 2
+    );
     if (distance < minDistance) {
       return false;
     }
@@ -118,16 +155,25 @@ function findRandomValidPosition(
   for (let i = 0; i < maxAttempts; i++) {
     const candidate = {
       x: margin + Math.random() * usableWidth,
-      y: margin + Math.random() * usableHeight
+      y: margin + Math.random() * usableHeight,
     };
 
-    if (isPositionValid(candidate, occupiedPositions, minDistance, margin, usableWidth, usableHeight)) {
+    if (
+      isPositionValid(
+        candidate,
+        occupiedPositions,
+        minDistance,
+        margin,
+        usableWidth,
+        usableHeight
+      )
+    ) {
       return candidate;
     }
   }
 
   return {
     x: margin + Math.random() * usableWidth,
-    y: margin + Math.random() * usableHeight
+    y: margin + Math.random() * usableHeight,
   };
 }

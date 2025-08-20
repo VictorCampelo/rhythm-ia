@@ -1,22 +1,22 @@
-"use client";
+'use client';
 
-import { useImageCache } from "@/hooks/useImageCache";
-import { cn } from "@/lib/utils/tw-merge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useImageCache } from '@/hooks/useImageCache';
+import { cn } from '@/lib/utils/tw-merge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface CachedAvatarProps {
   src?: string | null;
   alt?: string;
   fallback?: string;
   className?: string;
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
 const sizeClasses = {
-  sm: "w-8 h-8",
-  md: "w-12 h-12",
-  lg: "w-16 h-16",
-  xl: "w-20 h-20",
+  sm: 'w-8 h-8',
+  md: 'w-12 h-12',
+  lg: 'w-16 h-16',
+  xl: 'w-20 h-20',
 };
 
 export function CachedAvatar({
@@ -24,14 +24,14 @@ export function CachedAvatar({
   alt,
   fallback,
   className,
-  size = "md",
+  size = 'md',
 }: CachedAvatarProps) {
   const { loaded, error, isCached } = useImageCache(src);
 
   const getFallbackText = () => {
     if (fallback) return fallback;
     if (alt) return alt.charAt(0).toUpperCase();
-    return "?";
+    return '?';
   };
 
   return (
@@ -40,10 +40,10 @@ export function CachedAvatar({
         <AvatarImage
           src={src}
           alt={alt}
-          className={cn(isCached && "opacity-90")}
+          className={cn(isCached && 'opacity-90')}
         />
       )}
-      <AvatarFallback className="text-sm font-medium">
+      <AvatarFallback className='text-sm font-medium'>
         {getFallbackText()}
       </AvatarFallback>
     </Avatar>

@@ -19,7 +19,7 @@ export const adjustColor = (
   options: { brightness?: number; desaturation?: number }
 ): string => {
   const { brightness = 0, desaturation = 0 } = options;
-  const hex = hexColor.replace("#", "");
+  const hex = hexColor.replace('#', '');
   const clamp = (val: number) =>
     Math.max(MIN_COLOR_VALUE, Math.min(MAX_COLOR_VALUE, val));
 
@@ -45,6 +45,6 @@ export const adjustColor = (
   }
 
   const toHex = (val: number) =>
-    Math.round(val).toString(HEX_BASE).padStart(HEX_PADDING, "0");
+    Math.round(val).toString(HEX_BASE).padStart(HEX_PADDING, '0');
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 };

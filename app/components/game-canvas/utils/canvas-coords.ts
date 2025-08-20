@@ -1,4 +1,4 @@
-import { MousePosition } from "./types";
+import { MousePosition } from './types';
 
 export const getCanvasCoordinates = (
   clientX: number,

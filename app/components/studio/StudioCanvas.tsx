@@ -1,12 +1,15 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useCallback, useState } from "react";
-import { ClickablePoint, GenerationResult } from "@/lib/types/game-canvas-types";
-import { getCanvasCoordinates } from "@/components/game-canvas/utils/canvas-coords";
-import { drawCircle } from "@/components/game-canvas/draw-utils/draw-circle";
-import { drawGroupConnections } from "@/components/game-canvas/draw-utils/draw-connections";
-import { updateVisualEffects } from "@/components/game-canvas/draw-utils/draw-visual-effects";
-import { VisualEffects } from "@/components/game-canvas/utils/types";
+import { useEffect, useRef, useCallback, useState } from 'react';
+import {
+  ClickablePoint,
+  GenerationResult,
+} from '@/lib/types/game-canvas-types';
+import { getCanvasCoordinates } from '@/components/game-canvas/utils/canvas-coords';
+import { drawCircle } from '@/components/game-canvas/draw-utils/draw-circle';
+import { drawGroupConnections } from '@/components/game-canvas/draw-utils/draw-connections';
+import { updateVisualEffects } from '@/components/game-canvas/draw-utils/draw-visual-effects';
+import { VisualEffects } from '@/components/game-canvas/utils/types';
 
 interface StudioCanvasProps {
   generationResult: GenerationResult;
@@ -74,8 +77,8 @@ export default function StudioCanvas({
 
   useEffect(() => {
     resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-    return () => window.removeEventListener("resize", resizeCanvas);
+    window.addEventListener('resize', resizeCanvas);
+    return () => window.removeEventListener('resize', resizeCanvas);
   }, [resizeCanvas]);
 
   useEffect(() => {
@@ -86,16 +89,16 @@ export default function StudioCanvas({
     const onPause = () => setIsPlaying(false);
     const onTimeUpdate = () => setCurrentTime(audio.currentTime * 1000);
 
-    audio.addEventListener("play", onPlay);
-    audio.addEventListener("pause", onPause);
-    audio.addEventListener("ended", onPause);
-    audio.addEventListener("timeupdate", onTimeUpdate);
+    audio.addEventListener('play', onPlay);
+    audio.addEventListener('pause', onPause);
+    audio.addEventListener('ended', onPause);
+    audio.addEventListener('timeupdate', onTimeUpdate);
 
     return () => {
-      audio.removeEventListener("play", onPlay);
-      audio.removeEventListener("pause", onPause);
-      audio.removeEventListener("ended", onPause);
-      audio.removeEventListener("timeupdate", onTimeUpdate);
+      audio.removeEventListener('play', onPlay);
+      audio.removeEventListener('pause', onPause);
+      audio.removeEventListener('ended', onPause);
+      audio.removeEventListener('timeupdate', onTimeUpdate);
     };
   }, [audioRef]);
 
@@ -112,7 +115,9 @@ export default function StudioCanvas({
       let closestDistance = Infinity;
 
       for (const point of generationResult.points) {
-        const distance = Math.sqrt((normX - point.x) ** 2 + (normY - point.y) ** 2);
+        const distance = Math.sqrt(
+          (normX - point.x) ** 2 + (normY - point.y) ** 2
+        );
         if (distance < hitRadius && distance < closestDistance) {
           closestDistance = distance;
           closestPoint = point;
@@ -213,7 +218,8 @@ export default function StudioCanvas({
     (event: React.TouchEvent<HTMLCanvasElement>) => {
       event.preventDefault();
       const canvas = canvasRef.current;
-      if (!canvas || !dragState.draggedPoint || event.touches.length !== 1) return;
+      if (!canvas || !dragState.draggedPoint || event.touches.length !== 1)
+        return;
 
       const touch = event.touches[0];
       const coords = getCanvasCoordinates(touch.clientX, touch.clientY, canvas);
@@ -238,18 +244,27 @@ export default function StudioCanvas({
     });
   }, []);
 
-  const drawBackground = (ctx: CanvasRenderingContext2D) => {
+  const drawBackground = useCallback((ctx: CanvasRenderingContext2D) => {
     const canvas = ctx.canvas;
-    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    gradient.addColorStop(0, "#0f0f23");
-    gradient.addColorStop(1, "#1a1a2e");
+    if (!canvas) return;
+
+    const gradient = ctx.createLinearGradient(
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+    gradient.addColorStop(0, '#0f0f23');
+    gradient.addColorStop(1, '#1a1a2e');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-  };
+  }, []);
 
-  const drawGridLines = (ctx: CanvasRenderingContext2D) => {
+  const drawGridLines = useCallback((ctx: CanvasRenderingContext2D) => {
     const canvas = ctx.canvas;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+    if (!canvas) return;
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
     ctx.lineWidth = 1;
 
     const gridSize = 50;
@@ -266,34 +281,17 @@ export default function StudioCanvas({
       ctx.lineTo(canvas.width, y);
       ctx.stroke();
     }
-  };
+  }, []);
 
-  const drawStudioConnections = (ctx: CanvasRenderingContext2D) => {
-    const pointsToDraw = getActivePoints();
-    const APPEAR_WINDOW = 1200;
-    const OK_WINDOW = 900;
-
-    if (pointsToDraw.length > 1) {
-      drawGroupConnections(
-        ctx,
-        pointsToDraw,
-        currentTime,
-        APPEAR_WINDOW,
-        OK_WINDOW,
-        isMobile,
-        false,
-        nextEffectId,
-        visualEffectsRef,
-        !isPlaying
-      );
-    }
-  };
-
-    const getActivePoints = useCallback((): ClickablePoint[] => {
+  const getActivePoints = useCallback((): ClickablePoint[] => {
     let pointsToShow = generationResult.points;
 
     // Filter by group if in group view mode
-    if (viewMode === 'group' && selectedGroupIndex !== null && generationResult.groups[selectedGroupIndex]) {
+    if (
+      viewMode === 'group' &&
+      selectedGroupIndex !== null &&
+      generationResult.groups[selectedGroupIndex]
+    ) {
       pointsToShow = generationResult.groups[selectedGroupIndex];
     }
 
@@ -305,80 +303,135 @@ export default function StudioCanvas({
     const OK_WINDOW = 900;
     const missFadeDuration = 1000;
 
-    return pointsToShow.filter((point) => {
+    return pointsToShow.filter(point => {
       const timeDiff = point.time - currentTime;
       return (
-        timeDiff <= APPEAR_WINDOW &&
-        timeDiff >= -(OK_WINDOW + missFadeDuration)
+        timeDiff <= APPEAR_WINDOW && timeDiff >= -(OK_WINDOW + missFadeDuration)
       );
     });
-  }, [generationResult.points, generationResult.groups, currentTime, isPlaying, viewMode, selectedGroupIndex]);
+  }, [
+    generationResult.points,
+    generationResult.groups,
+    currentTime,
+    isPlaying,
+    viewMode,
+    selectedGroupIndex,
+  ]);
+
+  const drawStudioConnections = useCallback(
+    (ctx: CanvasRenderingContext2D) => {
+      const pointsToDraw = getActivePoints();
+      if (!pointsToDraw) return;
+
+      const APPEAR_WINDOW = 1200;
+      const OK_WINDOW = 900;
+
+      if (pointsToDraw.length > 1) {
+        drawGroupConnections(
+          ctx,
+          pointsToDraw,
+          currentTime,
+          APPEAR_WINDOW,
+          OK_WINDOW,
+          isMobile,
+          false,
+          nextEffectId,
+          visualEffectsRef,
+          !isPlaying
+        );
+      }
+    },
+    [
+      currentTime,
+      isMobile,
+      isPlaying,
+      nextEffectId,
+      visualEffectsRef,
+      getActivePoints,
+    ]
+  );
 
   const getNextPoint = useCallback((): ClickablePoint | null => {
-    return generationResult.points.find((point) => !point.wasClicked) || null;
+    return generationResult.points.find(point => !point.wasClicked) || null;
   }, [generationResult.points]);
 
-  const drawPoints = (ctx: CanvasRenderingContext2D) => {
-    const pointsToDraw = getActivePoints();
-    const nextPoint = getNextPoint();
-    const nextGroupId = nextPoint?.groupId;
-    const nextGroupNumber = nextPoint?.groupNumber;
+  const drawPoints = useCallback(
+    (ctx: CanvasRenderingContext2D) => {
+      const pointsToDraw = getActivePoints();
+      if (!pointsToDraw) return;
 
-    const APPEAR_WINDOW = 1200;
-    const OK_WINDOW = 900;
+      const nextPoint = getNextPoint();
+      const nextGroupId = nextPoint?.groupId;
+      // const nextGroupNumber = nextPoint?.groupNumber;
 
-    for (const point of pointsToDraw) {
-      drawCircle(
-        ctx,
-        point,
-        currentTime,
-        nextPoint,
-        APPEAR_WINDOW,
-        OK_WINDOW,
-        nextGroupId,
-        nextGroupNumber,
-        isMobile,
-        false,
-        nextEffectId,
-        visualEffectsRef,
-        !isPlaying
-      );
-    }
-  };
+      const APPEAR_WINDOW = 1200;
+      const OK_WINDOW = 900;
 
-    const drawTimeIndicator = (ctx: CanvasRenderingContext2D) => {
-    ctx.save();
-    ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
-    ctx.font = "16px Arial";
-    ctx.textAlign = "left";
+      for (const point of pointsToDraw) {
+        drawCircle(
+          ctx,
+          point,
+          currentTime,
+          APPEAR_WINDOW,
+          OK_WINDOW,
+          nextGroupId,
+          isMobile,
+          false,
+          !isPlaying
+        );
+      }
+    },
+    [currentTime, isMobile, isPlaying, getActivePoints, getNextPoint]
+  );
 
-    let yOffset = 30;
+  const drawTimeIndicator = useCallback(
+    (ctx: CanvasRenderingContext2D) => {
+      ctx.save();
+      if (!ctx.canvas) return;
 
-    if (isPlaying) {
-      ctx.fillText(`Time: ${(currentTime / 1000).toFixed(2)}s`, 10, yOffset);
-      yOffset += 25;
-    }
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.font = '16px Arial';
+      ctx.textAlign = 'left';
 
-    if (viewMode === 'group' && selectedGroupIndex !== null) {
-      ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-      ctx.font = "15px Arial";
-      const groupInfo = `Group ${selectedGroupIndex + 1} / ${generationResult.groups.length}`;
-      ctx.fillText(groupInfo, 10, yOffset);
-      yOffset += 20;
-    }
+      let yOffset = 30;
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
-    ctx.font = "14px Arial";
-    const modeText = editMode === 'add' ? 'ADD MODE - Click to add point' :
-                     editMode === 'remove' ? 'REMOVE MODE - Click point to delete' :
-                     'VIEW MODE - Drag to move points';
-    ctx.fillText(modeText, 10, yOffset);
-    ctx.restore();
-  };
+      if (isPlaying) {
+        ctx.fillText(`Time: ${(currentTime / 1000).toFixed(2)}s`, 10, yOffset);
+        yOffset += 25;
+      }
+
+      if (viewMode === 'group' && selectedGroupIndex !== null) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.font = '15px Arial';
+        const groupInfo = `Group ${selectedGroupIndex + 1} / ${generationResult.groups.length}`;
+        ctx.fillText(groupInfo, 10, yOffset);
+        yOffset += 20;
+      }
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.font = '14px Arial';
+      const modeText =
+        editMode === 'add'
+          ? 'ADD MODE - Click to add point'
+          : editMode === 'remove'
+            ? 'REMOVE MODE - Click point to delete'
+            : 'VIEW MODE - Drag to move points';
+      ctx.fillText(modeText, 10, yOffset);
+      ctx.restore();
+    },
+    [
+      currentTime,
+      isPlaying,
+      viewMode,
+      selectedGroupIndex,
+      editMode,
+      generationResult.groups.length,
+    ]
+  );
 
   const render = useCallback(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
+    const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -389,11 +442,20 @@ export default function StudioCanvas({
     }
     drawStudioConnections(ctx);
     drawPoints(ctx);
-    updateVisualEffects(ctx, visualEffectsRef.current, isMobile);
+    updateVisualEffects(ctx, visualEffectsRef, isMobile);
     drawTimeIndicator(ctx);
 
     animationFrameRef.current = requestAnimationFrame(render);
-  }, [generationResult, dragState, currentTime, isPlaying, isMobile, showGrid, getActivePoints, getNextPoint]);
+  }, [
+    isMobile,
+    showGrid,
+    drawBackground,
+    drawGridLines,
+    drawStudioConnections,
+    drawPoints,
+    drawTimeIndicator,
+    visualEffectsRef,
+  ]);
 
   useEffect(() => {
     if (animationFrameRef.current) {
@@ -410,9 +472,12 @@ export default function StudioCanvas({
 
   const getCursorStyle = () => {
     switch (editMode) {
-      case 'add': return 'cursor-crosshair';
-      case 'remove': return 'cursor-not-allowed';
-      default: return 'cursor-pointer';
+      case 'add':
+        return 'cursor-crosshair';
+      case 'remove':
+        return 'cursor-not-allowed';
+      default:
+        return 'cursor-pointer';
     }
   };
 
@@ -420,7 +485,7 @@ export default function StudioCanvas({
     <canvas
       ref={canvasRef}
       className={`w-full h-full border rounded-lg touch-none ${getCursorStyle()}`}
-      style={{ backgroundColor: "#0f0f23" }}
+      style={{ backgroundColor: '#0f0f23' }}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}

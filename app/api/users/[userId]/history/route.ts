@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
-import { GameResultService } from "@/lib/services/game-result-service";
+import { NextRequest, NextResponse } from 'next/server';
+import { GameResultService } from '@/lib/services/game-result-service';
 
 export async function GET(
   request: NextRequest,
@@ -7,8 +7,8 @@ export async function GET(
 ) {
   try {
     const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get("limit") || "10");
-    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get('limit') || '10');
+    const page = parseInt(searchParams.get('page') || '1');
 
     const { userId } = await params;
     const paginatedResults = await GameResultService.getUserGameHistory(
@@ -19,9 +19,9 @@ export async function GET(
 
     return NextResponse.json(paginatedResults);
   } catch (error) {
-    console.error("Error fetching user game history:", error);
+    console.error('Error fetching user game history:', error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: 'Internal server error' },
       { status: 500 }
     );
   }

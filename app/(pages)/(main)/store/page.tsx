@@ -1,5 +1,5 @@
-import { StoreClient } from './client'
+import { StoreClient } from './client';
 
 export default function StorePage() {
-  return <StoreClient />
+  return <StoreClient />;
 }

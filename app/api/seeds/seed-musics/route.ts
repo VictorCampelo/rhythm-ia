@@ -1,39 +1,39 @@
-import { NextResponse } from "next/server";
-import { getMusicsCollection } from "@/lib/database/collections";
-import { Music } from "@/lib/types/collections";
+import { NextResponse } from 'next/server';
+import { getMusicsCollection } from '@/lib/database/collections';
+import { Music } from '@/lib/types/collections';
 
 const songs = [
   {
     title: 'Funky Giraffe - Are You Ready for Me Baby',
-    seasonId: 'season-1'
+    seasonId: 'season-1',
   },
   {
     title: 'Gil Felix - Abraços e Beijo',
-    seasonId: 'season-1'
+    seasonId: 'season-1',
   },
   {
     title: 'Ikoliks - Break It Down',
-    seasonId: 'season-1'
+    seasonId: 'season-1',
   },
   {
     title: 'Itamar Haluts - Black Hole Blues',
-    seasonId: 'season-1'
+    seasonId: 'season-1',
   },
   {
     title: 'MooveKa - Time to Move',
-    seasonId: 'season-2'
+    seasonId: 'season-2',
   },
   {
     title: 'Noa Mazar - Sweatshirts',
-    seasonId: 'season-2'
+    seasonId: 'season-2',
   },
   {
     title: 'Skygaze - Kissing the Moon',
-    seasonId: 'season-2'
+    seasonId: 'season-2',
   },
   {
     title: 'WEARETHEGOOD - Bad Girls',
-    seasonId: 'season-2'
+    seasonId: 'season-2',
   },
 ];
 
@@ -48,7 +48,7 @@ function slugify(text: string) {
     .replace(/-+$/, ''); // Trim - from end of text
 }
 
-const R2_PUBLIC_URL = 'https://data.rhyffy.com'
+const R2_PUBLIC_URL = 'https://data.rhyffy.com';
 
 export async function GET() {
   try {
@@ -100,7 +100,7 @@ export async function GET() {
     console.error('Seeding failed:', error);
     return NextResponse.json(
       { message: 'Failed to seed music library.' },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

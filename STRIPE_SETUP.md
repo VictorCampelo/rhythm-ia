@@ -28,7 +28,7 @@ The Stripe integration is split into two files to prevent server-side code from 
 
 1. **Create a Stripe Account**: Sign up at [stripe.com](https://stripe.com)
 
-2. **Get API Keys**: 
+2. **Get API Keys**:
    - Go to Developers > API keys
    - Copy your publishable key and secret key
 
@@ -41,17 +41,20 @@ The Stripe integration is split into two files to prevent server-side code from 
 ## Features Added
 
 ### 1. Points Purchase
+
 - **100 Points**: R$ 10,00
 - **500 Points**: R$ 45,00 (10% discount from R$ 50,00)
 - **1000 Points**: R$ 80,00 (20% discount from R$ 100,00)
 
 ### 2. Subscription Plans
+
 - **Premium Monthly**: R$ 29,90/month
 - **Premium Yearly**: R$ 239,20/year (20% discount from R$ 299,00)
 - **Premium Plus Monthly**: R$ 49,90/month
 - **Premium Plus Yearly**: R$ 374,20/year (25% discount from R$ 499,00)
 
 ### 3. Store Integration
+
 - New "Buy Points" tab
 - New "Subscriptions" tab
 - Stripe checkout integration
@@ -65,6 +68,7 @@ The Stripe integration is split into two files to prevent server-side code from 
    - Decline: `4000 0000 0000 0002`
 
 2. **Webhook Testing**: Use Stripe CLI for local testing
+
    ```bash
    stripe listen --forward-to localhost:3000/api/stripe/webhook
    ```

@@ -1,20 +1,20 @@
-"use client";
+'use client';
 
-import { signIn, getSession } from "next-auth/react";
-import { useEffect, useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Github, Chrome } from "lucide-react";
+import { signIn, getSession } from 'next-auth/react';
+import { useEffect, useState, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Github, Chrome } from 'lucide-react';
 
 function SignInContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const callbackUrl = searchParams.get('callbackUrl') || '/';
 
   useEffect(() => {
-    getSession().then((session) => {
+    getSession().then(session => {
       if (session) {
         router.push(callbackUrl);
       }
@@ -33,51 +33,51 @@ function SignInContent() {
       if (result?.ok) {
         router.push(callbackUrl);
       } else {
-        console.error("Login error:", result?.error);
+        console.error('Login error:', result?.error);
       }
     } catch (error) {
-      console.error("Login error:", error);
+      console.error('Login error:', error);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-950 via-slate-950 to-gray-900">
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent pointer-events-none" />
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-pink-900/20 via-transparent to-transparent pointer-events-none" />
+    <div className='min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-950 via-slate-950 to-gray-900'>
+      <div className='fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent pointer-events-none' />
+      <div className='fixed inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-pink-900/20 via-transparent to-transparent pointer-events-none' />
 
-      <Card className="w-full max-w-md relative z-10 bg-black/50 backdrop-blur-xl border-gray-700/50">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold bg-gradient-to-r from-blue-400 via-pink-500 to-purple-500 bg-clip-text text-transparent">
+      <Card className='w-full max-w-md relative z-10 bg-black/50 backdrop-blur-xl border-gray-700/50'>
+        <CardHeader className='text-center'>
+          <CardTitle className='text-2xl font-bold bg-gradient-to-r from-blue-400 via-pink-500 to-purple-500 bg-clip-text text-transparent'>
             Welcome to Rhyffy
           </CardTitle>
-          <p className="text-gray-400">Sign in to save your game progress</p>
+          <p className='text-gray-400'>Sign in to save your game progress</p>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className='space-y-4'>
           <Button
-            onClick={() => handleSignIn("google")}
+            onClick={() => handleSignIn('google')}
             disabled={loading}
-            className="w-full bg-white text-black hover:bg-gray-100 transition-colors"
+            className='w-full bg-white text-black hover:bg-gray-100 transition-colors'
           >
-            <Chrome className="w-4 h-4 mr-2" />
+            <Chrome className='w-4 h-4 mr-2' />
             Continue with Google
           </Button>
 
           <Button
-            onClick={() => handleSignIn("github")}
+            onClick={() => handleSignIn('github')}
             disabled={loading}
-            className="w-full bg-gray-800 text-white hover:bg-gray-700 transition-colors"
+            className='w-full bg-gray-800 text-white hover:bg-gray-700 transition-colors'
           >
-            <Github className="w-4 h-4 mr-2" />
+            <Github className='w-4 h-4 mr-2' />
             Continue with GitHub
           </Button>
 
-          <div className="text-center">
+          <div className='text-center'>
             <Button
-              variant="ghost"
-              onClick={() => router.push("/")}
-              className="text-gray-400 hover:text-white"
+              variant='ghost'
+              onClick={() => router.push('/')}
+              className='text-gray-400 hover:text-white'
             >
               Continue without account
             </Button>

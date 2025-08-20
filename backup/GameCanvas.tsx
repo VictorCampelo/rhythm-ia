@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useCallback, useState } from "react";
-import { GameCanvasProps, VisualEffects, MousePosition } from "./types";
-import { runGameLoop } from "./game-loop";
+import { useEffect, useRef, useCallback, useState } from 'react';
+import { GameCanvasProps, VisualEffects, MousePosition } from './types';
+import { runGameLoop } from './game-loop';
 import {
   handleClick,
   handleTouch,
   handleMouseMove,
   triggerSpaceClick,
-} from "./event-handlers";
+} from './event-handlers';
 
 export default function GameCanvas({
   gameState,
@@ -53,10 +53,10 @@ export default function GameCanvas({
     };
 
     resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener('resize', resizeCanvas);
 
     return () => {
-      window.removeEventListener("resize", resizeCanvas);
+      window.removeEventListener('resize', resizeCanvas);
     };
   }, [performanceMode, autoPerformanceMode]);
 
@@ -65,7 +65,7 @@ export default function GameCanvas({
     if (isMobile) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === "Space") {
+      if (e.code === 'Space') {
         e.preventDefault();
         triggerSpaceClick(
           mousePosRef,
@@ -85,12 +85,12 @@ export default function GameCanvas({
       handleMouseMove(e, canvasRef, mousePosRef);
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("mousemove", handleMouseMoveEvent);
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('mousemove', handleMouseMoveEvent);
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("mousemove", handleMouseMoveEvent);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('mousemove', handleMouseMoveEvent);
     };
   }, [isMobile, gameState, musicPlayer, isPlaying, effectivePerformanceMode]);
 
@@ -124,7 +124,16 @@ export default function GameCanvas({
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [isPlaying, gameState, musicPlayer, isMobile, combo, performanceMode, autoPerformanceMode, artworkUrl]);
+  }, [
+    isPlaying,
+    gameState,
+    musicPlayer,
+    isMobile,
+    combo,
+    performanceMode,
+    autoPerformanceMode,
+    artworkUrl,
+  ]);
 
   // Handle click/touch events
   const handleClickEvent = useCallback(
@@ -169,46 +178,46 @@ export default function GameCanvas({
     <div
       className={`relative w-full h-full ${
         !effectivePerformanceMode
-          ? "bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm"
-          : "bg-gray-900"
+          ? 'bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/40 border-2 border-gradient-to-r from-purple-500/30 to-blue-500/30 shadow-2xl backdrop-blur-sm'
+          : 'bg-gray-900'
       } rounded-2xl overflow-hidden`}
       style={
         !effectivePerformanceMode
           ? {
               boxShadow:
-                "0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+                '0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
             }
           : {}
       }
     >
       {!effectivePerformanceMode && (
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none"></div>
+        <div className='absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none'></div>
       )}
       <canvas
         ref={canvasRef}
-        className="w-full h-full cursor-pointer touch-none relative z-10"
-        style={{ display: "block" }}
+        className='w-full h-full cursor-pointer touch-none relative z-10'
+        style={{ display: 'block' }}
         {...eventHandlers}
       />
       {autoPerformanceMode && (
-        <div className="absolute top-2 right-2 bg-yellow-500/80 text-black text-xs px-2 py-1 rounded">
+        <div className='absolute top-2 right-2 bg-yellow-500/80 text-black text-xs px-2 py-1 rounded'>
           Auto Performance Mode
         </div>
       )}
       {!effectivePerformanceMode && (
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-4 left-4 w-2 h-2 bg-green-400 rounded-full animate-pulse opacity-60"></div>
+        <div className='absolute inset-0 pointer-events-none'>
+          <div className='absolute top-4 left-4 w-2 h-2 bg-green-400 rounded-full animate-pulse opacity-60'></div>
           <div
-            className="absolute top-4 right-4 w-2 h-2 bg-blue-400 rounded-full animate-pulse opacity-60"
-            style={{ animationDelay: "0.5s" }}
+            className='absolute top-4 right-4 w-2 h-2 bg-blue-400 rounded-full animate-pulse opacity-60'
+            style={{ animationDelay: '0.5s' }}
           ></div>
           <div
-            className="absolute bottom-4 left-4 w-2 h-2 bg-purple-400 rounded-full animate-pulse opacity-60"
-            style={{ animationDelay: "1s" }}
+            className='absolute bottom-4 left-4 w-2 h-2 bg-purple-400 rounded-full animate-pulse opacity-60'
+            style={{ animationDelay: '1s' }}
           ></div>
           <div
-            className="absolute bottom-4 right-4 w-2 h-2 bg-pink-400 rounded-full animate-pulse opacity-60"
-            style={{ animationDelay: "1.5s" }}
+            className='absolute bottom-4 right-4 w-2 h-2 bg-pink-400 rounded-full animate-pulse opacity-60'
+            style={{ animationDelay: '1.5s' }}
           ></div>
         </div>
       )}

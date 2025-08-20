@@ -1,24 +1,24 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { connectToDatabase } from '@/lib/database/connection'
+import { NextResponse } from 'next/server';
+import { connectToDatabase } from '@/lib/database/connection';
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
-    const { db } = await connectToDatabase()
+    const { db } = await connectToDatabase();
 
     const exclusiveMusic = [
       {
-        title: "Cyber Dreams",
-        artist: "DigitalWave",
+        title: 'Cyber Dreams',
+        artist: 'DigitalWave',
         duration: 180,
-        difficulty: "hard",
+        difficulty: 'hard',
         bpm: 140,
-        genre: "Electronic",
+        genre: 'Electronic',
         isExclusive: true,
         isPremium: true,
         price: 250,
-        requiredFeature: "exclusive_music_access",
-        previewUrl: "/previews/cyber-dreams.mp3",
-        coverArt: "/covers/cyber-dreams.jpg",
+        requiredFeature: 'exclusive_music_access',
+        previewUrl: '/previews/cyber-dreams.mp3',
+        coverArt: '/covers/cyber-dreams.jpg',
         notes: {
           easy: [],
           medium: [],
@@ -26,51 +26,51 @@ export async function POST(request: NextRequest) {
             { time: 1000, position: 0, type: 'tap' },
             { time: 1500, position: 1, type: 'tap' },
             { time: 2000, position: 2, type: 'hold', duration: 500 },
-            { time: 3000, position: 3, type: 'tap' }
-          ]
+            { time: 3000, position: 3, type: 'tap' },
+          ],
         },
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
       },
       {
-        title: "Neon Nights",
-        artist: "Synthwave",
+        title: 'Neon Nights',
+        artist: 'Synthwave',
         duration: 200,
-        difficulty: "medium",
+        difficulty: 'medium',
         bpm: 128,
-        genre: "Synthwave",
+        genre: 'Synthwave',
         isExclusive: true,
         isPremium: true,
         price: 180,
-        requiredFeature: "exclusive_music_access",
-        previewUrl: "/previews/neon-nights.mp3",
-        coverArt: "/covers/neon-nights.jpg",
+        requiredFeature: 'exclusive_music_access',
+        previewUrl: '/previews/neon-nights.mp3',
+        coverArt: '/covers/neon-nights.jpg',
         notes: {
           easy: [],
           medium: [
             { time: 1000, position: 0, type: 'tap' },
             { time: 1400, position: 1, type: 'tap' },
             { time: 1800, position: 2, type: 'tap' },
-            { time: 2200, position: 3, type: 'tap' }
+            { time: 2200, position: 3, type: 'tap' },
           ],
-          hard: []
+          hard: [],
         },
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
       },
       {
-        title: "Quantum Leap",
-        artist: "FutureBeats",
+        title: 'Quantum Leap',
+        artist: 'FutureBeats',
         duration: 220,
-        difficulty: "hard",
+        difficulty: 'hard',
         bpm: 160,
-        genre: "Drum & Bass",
+        genre: 'Drum & Bass',
         isExclusive: true,
         isPremium: true,
         price: 300,
-        requiredFeature: "exclusive_music_access",
-        previewUrl: "/previews/quantum-leap.mp3",
-        coverArt: "/covers/quantum-leap.jpg",
+        requiredFeature: 'exclusive_music_access',
+        previewUrl: '/previews/quantum-leap.mp3',
+        coverArt: '/covers/quantum-leap.jpg',
         notes: {
           easy: [],
           medium: [],
@@ -79,51 +79,51 @@ export async function POST(request: NextRequest) {
             { time: 750, position: 1, type: 'tap' },
             { time: 1000, position: 2, type: 'hold', duration: 750 },
             { time: 1500, position: 3, type: 'tap' },
-            { time: 1750, position: 0, type: 'tap' }
-          ]
+            { time: 1750, position: 0, type: 'tap' },
+          ],
         },
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
       },
       {
-        title: "Starlight Serenade",
-        artist: "Celestial Harmonies",
+        title: 'Starlight Serenade',
+        artist: 'Celestial Harmonies',
         duration: 195,
-        difficulty: "easy",
+        difficulty: 'easy',
         bpm: 110,
-        genre: "Ambient",
+        genre: 'Ambient',
         isExclusive: true,
         isPremium: true,
         price: 120,
-        requiredFeature: "exclusive_music_access",
-        previewUrl: "/previews/starlight-serenade.mp3",
-        coverArt: "/covers/starlight-serenade.jpg",
+        requiredFeature: 'exclusive_music_access',
+        previewUrl: '/previews/starlight-serenade.mp3',
+        coverArt: '/covers/starlight-serenade.jpg',
         notes: {
           easy: [
             { time: 2000, position: 0, type: 'tap' },
             { time: 3000, position: 1, type: 'tap' },
             { time: 4000, position: 2, type: 'tap' },
-            { time: 5000, position: 3, type: 'tap' }
+            { time: 5000, position: 3, type: 'tap' },
           ],
           medium: [],
-          hard: []
+          hard: [],
         },
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
       },
       {
-        title: "Bass Revolution",
-        artist: "SubWoofer Collective",
+        title: 'Bass Revolution',
+        artist: 'SubWoofer Collective',
         duration: 210,
-        difficulty: "hard",
+        difficulty: 'hard',
         bpm: 174,
-        genre: "Dubstep",
+        genre: 'Dubstep',
         isExclusive: true,
         isPremium: true,
         price: 280,
-        requiredFeature: "exclusive_music_access",
-        previewUrl: "/previews/bass-revolution.mp3",
-        coverArt: "/covers/bass-revolution.jpg",
+        requiredFeature: 'exclusive_music_access',
+        previewUrl: '/previews/bass-revolution.mp3',
+        coverArt: '/covers/bass-revolution.jpg',
         notes: {
           easy: [],
           medium: [],
@@ -132,58 +132,59 @@ export async function POST(request: NextRequest) {
             { time: 1000, position: 1, type: 'tap' },
             { time: 1200, position: 2, type: 'hold', duration: 600 },
             { time: 1800, position: 3, type: 'tap' },
-            { time: 2000, position: 0, type: 'tap' }
-          ]
+            { time: 2000, position: 0, type: 'tap' },
+          ],
         },
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
       },
       {
-        title: "Retro Fusion",
-        artist: "TimeWarp Studio",
+        title: 'Retro Fusion',
+        artist: 'TimeWarp Studio',
         duration: 175,
-        difficulty: "medium",
+        difficulty: 'medium',
         bpm: 132,
-        genre: "Retrowave",
+        genre: 'Retrowave',
         isExclusive: true,
         isPremium: true,
         price: 200,
-        requiredFeature: "exclusive_music_access",
-        previewUrl: "/previews/retro-fusion.mp3",
-        coverArt: "/covers/retro-fusion.jpg",
+        requiredFeature: 'exclusive_music_access',
+        previewUrl: '/previews/retro-fusion.mp3',
+        coverArt: '/covers/retro-fusion.jpg',
         notes: {
           easy: [],
           medium: [
             { time: 1200, position: 0, type: 'tap' },
             { time: 1600, position: 1, type: 'tap' },
             { time: 2000, position: 2, type: 'hold', duration: 400 },
-            { time: 2800, position: 3, type: 'tap' }
+            { time: 2800, position: 3, type: 'tap' },
           ],
-          hard: []
+          hard: [],
         },
         createdAt: new Date(),
-        updatedAt: new Date()
-      }
-    ]
+        updatedAt: new Date(),
+      },
+    ];
 
     // Clear existing exclusive music
-    await db.collection('musics').deleteMany({ 
-      $or: [{ isExclusive: true }, { isPremium: true }] 
-    })
+    await db.collection('musics').deleteMany({
+      $or: [{ isExclusive: true }, { isPremium: true }],
+    });
 
     // Insert new exclusive music
-    await db.collection('musics').insertMany(exclusiveMusic)
+    await db.collection('musics').insertMany(exclusiveMusic);
 
     // Create premium features if they don't exist
     const premiumFeatures = [
       {
         id: 'exclusive_music_access',
         name: 'Acesso a Músicas Exclusivas',
-        description: 'Desbloqueie acesso a toda nossa coleção de músicas premium',
+        description:
+          'Desbloqueie acesso a toda nossa coleção de músicas premium',
         cost: 750,
         category: 'exclusive',
         features: ['access_to_exclusive_music', 'premium_content'],
-        createdAt: new Date()
+        createdAt: new Date(),
       },
       {
         id: 'premium_monthly',
@@ -191,8 +192,13 @@ export async function POST(request: NextRequest) {
         description: 'Acesso completo por 30 dias',
         cost: 500,
         category: 'subscription',
-        features: ['exclusive_music_access', 'practice_mode', 'custom_theme', 'early_access'],
-        createdAt: new Date()
+        features: [
+          'exclusive_music_access',
+          'practice_mode',
+          'custom_theme',
+          'early_access',
+        ],
+        createdAt: new Date(),
       },
       {
         id: 'premium_plus',
@@ -200,21 +206,31 @@ export async function POST(request: NextRequest) {
         description: 'Acesso completo + recursos de criador',
         cost: 800,
         category: 'subscription',
-        features: ['exclusive_music_access', 'practice_mode', 'custom_theme', 'early_access', 'music_upload', 'studio_access'],
-        createdAt: new Date()
-      }
-    ]
+        features: [
+          'exclusive_music_access',
+          'practice_mode',
+          'custom_theme',
+          'early_access',
+          'music_upload',
+          'studio_access',
+        ],
+        createdAt: new Date(),
+      },
+    ];
 
-    await db.collection('premiumFeatures').deleteMany({})
-    await db.collection('premiumFeatures').insertMany(premiumFeatures)
+    await db.collection('premiumFeatures').deleteMany({});
+    await db.collection('premiumFeatures').insertMany(premiumFeatures);
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       message: 'Exclusive music and premium features seeded successfully',
       musicCount: exclusiveMusic.length,
-      featureCount: premiumFeatures.length
-    })
+      featureCount: premiumFeatures.length,
+    });
   } catch (error) {
-    console.error('Error seeding exclusive music:', error)
-    return NextResponse.json({ error: 'Failed to seed exclusive music' }, { status: 500 })
+    console.error('Error seeding exclusive music:', error);
+    return NextResponse.json(
+      { error: 'Failed to seed exclusive music' },
+      { status: 500 }
+    );
   }
 }

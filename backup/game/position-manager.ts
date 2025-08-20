@@ -114,7 +114,7 @@ export class GlobalPositionManager {
     if (isNewGroup) {
       this.lastGroupTime = time;
     }
-    return this.positions.some((p) => {
+    return this.positions.some(p => {
       const timeDiff = Math.abs(time - p.time);
       if (timeDiff >= this.TIME_WINDOW) return false;
       const distance = Math.hypot(x - p.x, y - p.y);
@@ -142,17 +142,19 @@ export class GlobalPositionManager {
     this.t += this.t_step;
 
     for (let i = 0; i < maxTries; i++) {
-        const x = 0.5 + this.x_amp * Math.sin(this.x_freq * this.t + this.x_phase);
-        const y = 0.5 + this.y_amp * Math.sin(this.y_freq * this.t + this.y_phase);
+      const x =
+        0.5 + this.x_amp * Math.sin(this.x_freq * this.t + this.x_phase);
+      const y =
+        0.5 + this.y_amp * Math.sin(this.y_freq * this.t + this.y_phase);
 
-        const pos = { x, y };
+      const pos = { x, y };
 
-        if (this.valid(pos.x, pos.y, time, minDist)) {
-            return pos;
-        }
+      if (this.valid(pos.x, pos.y, time, minDist)) {
+        return pos;
+      }
 
-        // If invalid, slightly advance time to find a new spot
-        this.t += 0.05;
+      // If invalid, slightly advance time to find a new spot
+      this.t += 0.05;
     }
 
     // Absolute fallback
@@ -165,7 +167,7 @@ export class GlobalPositionManager {
   private calculateMinSpacing(x: number, y: number, time: number): number {
     if (this.positions.length === 0) return Infinity;
     return Math.min(
-      ...this.positions.map((p) => {
+      ...this.positions.map(p => {
         const timeDiff = Math.abs(time - p.time);
         if (timeDiff >= this.TIME_WINDOW) return Infinity;
         return Math.hypot(x - p.x, y - p.y);

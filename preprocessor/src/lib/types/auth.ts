@@ -1,13 +1,13 @@
-import { ObjectId } from "mongodb";
+import { ObjectId } from 'mongodb';
 
 export interface User {
-  id: string
-  email: string
-  name: string
-  image?: string
-  provider: string
-  createdAt: Date
-  updatedAt: Date
+  id: string;
+  email: string;
+  name: string;
+  image?: string;
+  provider: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface GameResultDevice {
@@ -47,19 +47,19 @@ export interface GameResultWithUser extends GameResult {
 }
 
 export interface UserStats {
-  userId: string
-  totalGamesPlayed: number
-  totalScore: number
-  bestScore: number
-  avgAccuracy: number
-  totalAccuracy: number
-  maxCombo: number
-  mobileGames: number
-  webGames: number
-  favoriteDevice: string
-  createdAt: Date
-  updatedAt: Date
-  totalPlayTimeInSeconds: number
+  userId: string;
+  totalGamesPlayed: number;
+  totalScore: number;
+  bestScore: number;
+  avgAccuracy: number;
+  totalAccuracy: number;
+  maxCombo: number;
+  mobileGames: number;
+  webGames: number;
+  favoriteDevice: string;
+  createdAt: Date;
+  updatedAt: Date;
+  totalPlayTimeInSeconds: number;
 }
 
 export interface Music {
@@ -79,12 +79,12 @@ export interface Music {
 }
 
 export interface AuthSession {
-  user: User
-  expires: string
+  user: User;
+  expires: string;
 }
 
 export interface UserProfile {
   // ... (o resto do arquivo)
 }
 
-export type GameMode = 'easy' | 'normal' | 'hard' | 'custom'
+export type GameMode = 'easy' | 'normal' | 'hard' | 'custom';

@@ -3,7 +3,7 @@ export const adjustColor = (
   options: { brightness?: number; desaturation?: number }
 ) => {
   const { brightness = 0, desaturation = 0 } = options;
-  const hex = hexColor.replace("#", "");
+  const hex = hexColor.replace('#', '');
   const clamp = (val: number) => Math.max(0, Math.min(255, val));
 
   let r = clamp(Number.parseInt(hex.slice(0, 2), 16) + brightness);
@@ -18,7 +18,6 @@ export const adjustColor = (
     b = clamp(b * (1 - desat) + gray * desat);
   }
 
-  const toHex = (val: number) =>
-    Math.round(val).toString(16).padStart(2, "0");
+  const toHex = (val: number) => Math.round(val).toString(16).padStart(2, '0');
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 };

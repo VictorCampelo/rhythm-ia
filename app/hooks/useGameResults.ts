@@ -1,17 +1,19 @@
-import { useSession } from 'next-auth/react'
-import { useState } from 'react'
-import { GameResult } from '../lib/types/collections'
+import { useSession } from 'next-auth/react';
+import { useState } from 'react';
+import { GameResult } from '../lib/types/collections';
 
 export function useGameResults() {
-  const { data: session } = useSession()
-  const [loading, setLoading] = useState(false)
+  const { data: session } = useSession();
+  const [loading, setLoading] = useState(false);
 
-  const saveGameResult = async (gameData: Omit<GameResult, 'id' | 'userId' | 'createdAt'>) => {
+  const saveGameResult = async (
+    gameData: Omit<GameResult, 'id' | 'userId' | 'createdAt'>
+  ) => {
     if (!session?.user?.email) {
-      throw new Error('User not authenticated')
+      throw new Error('User not authenticated');
     }
 
-    setLoading(true)
+    setLoading(true);
     try {
       const response = await fetch('/api/game-results', {
         method: 'POST',
@@ -19,25 +21,25 @@ export function useGameResults() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(gameData),
-      })
+      });
 
       if (!response.ok) {
-        throw new Error('Failed to save game result')
+        throw new Error('Failed to save game result');
       }
 
-      return await response.json()
+      return await response.json();
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const fetchGameHistory = async (
-    type: "history" | "best" = "history",
+    type: 'history' | 'best' = 'history',
     page = 1,
     limit = 5
   ) => {
     if (!session?.user?.email) {
-      throw new Error("User not authenticated");
+      throw new Error('User not authenticated');
     }
 
     setLoading(true);
@@ -46,7 +48,7 @@ export function useGameResults() {
         `/api/game-results?type=${type}&limit=${limit}&page=${page}`
       );
       if (!response.ok) {
-        throw new Error("Failed to fetch game history");
+        throw new Error('Failed to fetch game history');
       }
 
       return await response.json();
@@ -56,18 +58,18 @@ export function useGameResults() {
   };
 
   const fetchLeaderboard = async (limit = 10) => {
-    setLoading(true)
+    setLoading(true);
     try {
-      const response = await fetch(`/api/leaderboard?limit=${limit}`)
+      const response = await fetch(`/api/leaderboard?limit=${limit}`);
       if (!response.ok) {
-        throw new Error('Failed to fetch leaderboard')
+        throw new Error('Failed to fetch leaderboard');
       }
 
-      return await response.json()
+      return await response.json();
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return {
     saveGameResult,
@@ -75,5 +77,5 @@ export function useGameResults() {
     fetchLeaderboard,
     loading,
     isAuthenticated: !!session?.user,
-  }
+  };
 }

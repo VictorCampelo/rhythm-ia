@@ -1,6 +1,6 @@
-import FFT from "fft.js";
-import { OnsetData, NoteType } from "../shared/types";
-import { calculateBandEnergy } from "./band-energy";
+import FFT from 'fft.js';
+import { OnsetData, NoteType } from '../shared/types';
+import { calculateBandEnergy } from './band-energy';
 
 /**
  * Onset Detector (auto-ajuste)
@@ -146,22 +146,22 @@ function decideNoteType(
   const centroidNorm = Math.min(1, centroid / CENTROID_NORMALIZATION_FACTOR);
 
   if (tr > TREBLE_THRESHOLD * fluxFactor && hfc > HFC_TREBLE_THRESHOLD)
-    return "treble";
+    return 'treble';
   if (
     br > BASS_THRESHOLD * fluxFactor &&
     centroidNorm < CENTROID_BASS_THRESHOLD
   )
-    return "bass";
+    return 'bass';
   if (
     tr > TREBLE_THRESHOLD * fluxFactor &&
     centroidNorm > CENTROID_TREBLE_THRESHOLD
   )
-    return "treble";
+    return 'treble';
 
-  if (br > mr && br > tr) return "bass";
-  if (tr > mr && tr > br) return "treble";
-  if (mr > br && mr > tr) return "mid";
-  return "full";
+  if (br > mr && br > tr) return 'bass';
+  if (tr > mr && tr > br) return 'treble';
+  if (mr > br && mr > tr) return 'mid';
+  return 'full';
 }
 
 // Merge otimizado: menos objetos temporários, sem reduce
@@ -175,10 +175,10 @@ function mergeCloseOnsets(
     n = onsets.length;
 
   function getDominantType(types: NoteType[]): NoteType {
-    if (types.includes("full")) return "full";
-    if (types.includes("bass")) return "bass";
-    if (types.includes("mid")) return "mid";
-    if (types.includes("treble")) return "treble";
+    if (types.includes('full')) return 'full';
+    if (types.includes('bass')) return 'bass';
+    if (types.includes('mid')) return 'mid';
+    if (types.includes('treble')) return 'treble';
     return types[0];
   }
 
@@ -267,7 +267,7 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
     const sorted = [...arr].sort((a, b) => a - b);
     const median = sorted[Math.floor(sorted.length / 2)];
     const std = Math.sqrt(
-      arr.map((x) => Math.pow(x - mean, 2)).reduce((a, b) => a + b, 0) /
+      arr.map(x => Math.pow(x - mean, 2)).reduce((a, b) => a + b, 0) /
         arr.length
     );
     return { mean, median, std };
@@ -294,7 +294,7 @@ function analyzeAudioStats(audio: Float32Array, sr: number) {
 
 export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
   if (!audio || audio.length < FRAME_SIZE || sr <= 0) {
-    console.warn("[OnsetDetector] Invalid audio or sample rate.");
+    console.warn('[OnsetDetector] Invalid audio or sample rate.');
     return [];
   }
 
@@ -429,7 +429,7 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
   const mergedOnsets = mergeCloseOnsets(onsets, MIN_HUMAN_ONSET_INTERVAL_SEC);
 
   const finalOnsets = mergedOnsets.filter(
-    (o) =>
+    o =>
       o.time >= MIN_TIME &&
       o.time <= duration &&
       o.strength > MIN_STRENGTH_FILTER

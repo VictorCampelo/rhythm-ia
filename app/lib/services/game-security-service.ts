@@ -33,12 +33,16 @@ interface SecureGameResult {
 export class GameSecurityService {
   private static challengeCache = new Map<string, GameChallengeResponse>();
 
-  static async createGameChallenge(songId: string, difficulty: string = "desktop"): Promise<GameChallengeResponse> {
+  static async createGameChallenge(
+    songId: string,
+    difficulty: string = 'desktop'
+  ): Promise<GameChallengeResponse> {
     const cacheKey = `${songId}-${difficulty}`;
 
     if (this.challengeCache.has(cacheKey)) {
       const cached = this.challengeCache.get(cacheKey)!;
-      const timeLeft = cached.expiresIn - (Date.now() - this.getCacheTime(cacheKey));
+      const timeLeft =
+        cached.expiresIn - (Date.now() - this.getCacheTime(cacheKey));
 
       if (timeLeft > 60000) {
         return cached;
@@ -48,17 +52,17 @@ export class GameSecurityService {
     }
 
     try {
-      const response = await fetch("/api/game-challenge", {
-        method: "POST",
+      const response = await fetch('/api/game-challenge', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({ songId, difficulty }),
       });
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || "Failed to create game challenge");
+        throw new Error(error.error || 'Failed to create game challenge');
       }
 
       const challenge: GameChallengeResponse = await response.json();
@@ -73,24 +77,26 @@ export class GameSecurityService {
 
       return challenge;
     } catch (error) {
-      console.error("Error creating game challenge:", error);
+      console.error('Error creating game challenge:', error);
       throw error;
     }
   }
 
-  static async submitSecureGameResult(gameResult: SecureGameResult): Promise<any> {
+  static async submitSecureGameResult(
+    gameResult: SecureGameResult
+  ): Promise<any> {
     try {
-      const response = await fetch("/api/game-results", {
-        method: "POST",
+      const response = await fetch('/api/game-results', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify(gameResult),
       });
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || "Failed to submit game result");
+        throw new Error(error.error || 'Failed to submit game result');
       }
 
       const result = await response.json();
@@ -101,29 +107,32 @@ export class GameSecurityService {
 
       return result;
     } catch (error) {
-      console.error("Error submitting game result:", error);
+      console.error('Error submitting game result:', error);
       throw error;
     }
   }
 
   static validateClientResult(
-    gameResult: Omit<SecureGameResult, "challengeToken" | "playedAt">,
+    gameResult: Omit<SecureGameResult, 'challengeToken' | 'playedAt'>,
     challenge: GameChallengeResponse
   ): boolean {
-    const totalNotes = Object.values(gameResult.notes).reduce((a, b) => a + b, 0);
+    const totalNotes = Object.values(gameResult.notes).reduce(
+      (a, b) => a + b,
+      0
+    );
 
     if (Math.abs(totalNotes - challenge.songMetadata.noteCount) > 3) {
-      console.warn("Note count validation failed");
+      console.warn('Note count validation failed');
       return false;
     }
 
     if (gameResult.accuracy > 100 || gameResult.accuracy < 0) {
-      console.warn("Invalid accuracy range");
+      console.warn('Invalid accuracy range');
       return false;
     }
 
     if (gameResult.maxCombo > totalNotes) {
-      console.warn("Max combo exceeds total notes");
+      console.warn('Max combo exceeds total notes');
       return false;
     }
 
@@ -131,15 +140,16 @@ export class GameSecurityService {
     const totalHits = perfect + good + ok;
     const totalAttempts = perfect + good + ok + early + miss;
 
-    const calculatedAccuracy = totalAttempts > 0 ? (totalHits / totalAttempts) * 100 : 100;
+    const calculatedAccuracy =
+      totalAttempts > 0 ? (totalHits / totalAttempts) * 100 : 100;
     if (Math.abs(calculatedAccuracy - gameResult.accuracy) > 2) {
-      console.warn("Accuracy calculation mismatch");
+      console.warn('Accuracy calculation mismatch');
       return false;
     }
 
     const maxPossibleScore = challenge.songMetadata.expectedScoreRange.max;
     if (gameResult.score > maxPossibleScore * 1.2) {
-      console.warn("Score exceeds reasonable maximum");
+      console.warn('Score exceeds reasonable maximum');
       return false;
     }
 
@@ -180,7 +190,10 @@ export class GameSecurityService {
     this.cacheTimeMap.clear();
   }
 
-  static getChallengeInfo(songId: string, difficulty: string): GameChallengeResponse | null {
+  static getChallengeInfo(
+    songId: string,
+    difficulty: string
+  ): GameChallengeResponse | null {
     const cacheKey = `${songId}-${difficulty}`;
     return this.challengeCache.get(cacheKey) || null;
   }

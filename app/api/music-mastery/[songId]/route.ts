@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { DailyChallengeService } from "@/lib/services/daily-challenge-service";
-import { authOptions } from "@/lib/auth";
+import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth/next';
+import { DailyChallengeService } from '@/lib/services/daily-challenge-service';
+import { authOptions } from '@/lib/auth';
 
 export async function GET(
   request: NextRequest,
@@ -36,9 +36,9 @@ export async function GET(
       });
     }
   } catch (error) {
-    console.error("Error fetching music mastery:", error);
+    console.error('Error fetching music mastery:', error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: 'Internal server error' },
       { status: 500 }
     );
   }

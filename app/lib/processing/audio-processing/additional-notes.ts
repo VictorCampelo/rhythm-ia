@@ -18,16 +18,16 @@
  * - https://www.music-ir.org/mirex/wiki/2019:Audio_Onset_Detection
  */
 
-import { OnsetData, NoteType } from "../../types/game-canvas-types";
-import { randomInt } from "../../utils/random";
+import { OnsetData, NoteType } from '../../types/game-canvas-types';
+import { randomInt } from '../../utils/random';
 
 const NOTE_TYPES: NoteType[] = [
-  "bass",
-  "bass",
-  "bass",
-  "mid",
-  "treble",
-  "full",
+  'bass',
+  'bass',
+  'bass',
+  'mid',
+  'treble',
+  'full',
 ];
 
 const MAX_STRENGTH = 0.85;
@@ -195,7 +195,10 @@ function createNote(
   contextStrength?: number
 ): OnsetData {
   const baseStrength = contextStrength || avg;
-  const base = Math.min(MAX_STRENGTH, Math.max(MIN_STRENGTH, baseStrength + STRENGTH_BOOST));
+  const base = Math.min(
+    MAX_STRENGTH,
+    Math.max(MIN_STRENGTH, baseStrength + STRENGTH_BOOST)
+  );
   const phase = t * PHASE_MULTIPLIER;
   const harmonicFactor =
     Math.sin(phase) * HARMONIC_SIN_FACTOR +
@@ -220,7 +223,10 @@ function createNote(
       treble: Math.max(0, mod.treble + varc * FREQUENCY_VARIANCE_MULTIPLIER),
       energy: Math.max(0, base + varc * ENERGY_VARIANCE_MULTIPLIER),
     },
-    strength: Math.max(MIN_STRENGTH, Math.min(MAX_STRENGTH, base + varc * STRENGTH_VARIANCE_MULTIPLIER)),
+    strength: Math.max(
+      MIN_STRENGTH,
+      Math.min(MAX_STRENGTH, base + varc * STRENGTH_VARIANCE_MULTIPLIER)
+    ),
     type,
     flux: Math.max(0, avgFlux * FLUX_MULTIPLIER),
   };
@@ -240,7 +246,9 @@ function getContextualStrength(
 ): number {
   const nearby = notes
     .filter(n => Math.abs(n.time - targetTime) <= windowSize)
-    .sort((a, b) => Math.abs(a.time - targetTime) - Math.abs(b.time - targetTime));
+    .sort(
+      (a, b) => Math.abs(a.time - targetTime) - Math.abs(b.time - targetTime)
+    );
 
   if (nearby.length === 0) return DEFAULT_AVG;
 
@@ -268,9 +276,19 @@ function findOptimalGaps(
   notes: OnsetData[],
   duration: number,
   count: number
-): Array<{ time: number; priority: number; prev?: OnsetData; next?: OnsetData }> {
+): Array<{
+  time: number;
+  priority: number;
+  prev?: OnsetData;
+  next?: OnsetData;
+}> {
   const sorted = [...notes].sort((a, b) => a.time - b.time);
-  const gaps: Array<{ time: number; priority: number; prev?: OnsetData; next?: OnsetData }> = [];
+  const gaps: Array<{
+    time: number;
+    priority: number;
+    prev?: OnsetData;
+    next?: OnsetData;
+  }> = [];
 
   if (sorted.length === 0) {
     for (let i = 0; i < count; i++) {
@@ -322,7 +340,9 @@ function findOptimalGaps(
  */
 function selectNoteType(prev?: OnsetData, next?: OnsetData): NoteType {
   if (prev && next) {
-    return prev.type === next.type ? prev.type : NOTE_TYPES[randomInt(NOTE_TYPES.length)];
+    return prev.type === next.type
+      ? prev.type
+      : NOTE_TYPES[randomInt(NOTE_TYPES.length)];
   }
   if (prev) return prev.type;
   if (next) return next.type;
@@ -351,19 +371,32 @@ export function generateAdditionalNotes(
   const addedNotes: OnsetData[] = [];
 
   for (const gap of gaps) {
-    const contextStrength = getContextualStrength(existing.concat(addedNotes), gap.time);
-    const interpolatedStrength = gap.prev && gap.next
-      ? (gap.prev.strength + gap.next.strength) / STRENGTH_DIVISOR
-      : contextStrength;
+    const contextStrength = getContextualStrength(
+      existing.concat(addedNotes),
+      gap.time
+    );
+    const interpolatedStrength =
+      gap.prev && gap.next
+        ? (gap.prev.strength + gap.next.strength) / STRENGTH_DIVISOR
+        : contextStrength;
 
-    const smoothedStrength = interpolatedStrength * (1 - STRENGTH_SMOOTHING) + avg * STRENGTH_SMOOTHING;
+    const smoothedStrength =
+      interpolatedStrength * (1 - STRENGTH_SMOOTHING) +
+      avg * STRENGTH_SMOOTHING;
 
-    const interpolatedFlux = gap.prev && gap.next
-      ? (gap.prev.flux + gap.next.flux) / FLUX_DIVISOR
-      : avgFlux;
+    const interpolatedFlux =
+      gap.prev && gap.next
+        ? (gap.prev.flux + gap.next.flux) / FLUX_DIVISOR
+        : avgFlux;
 
     const type = selectNoteType(gap.prev, gap.next);
-    const newNote = createNote(gap.time, type, smoothedStrength, interpolatedFlux, contextStrength);
+    const newNote = createNote(
+      gap.time,
+      type,
+      smoothedStrength,
+      interpolatedFlux,
+      contextStrength
+    );
 
     addedNotes.push(newNote);
   }

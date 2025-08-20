@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { connectToDatabase } from '@/lib/database/connection'
+import { NextResponse } from 'next/server';
+import { connectToDatabase } from '@/lib/database/connection';
 
 const premiumMusic = [
   {
@@ -17,7 +17,7 @@ const premiumMusic = [
     season: null,
     audioUrl: '/audio/premium/neon-dreams.mp3',
     previewUrl: '/audio/previews/neon-dreams-preview.mp3',
-    coverArt: '/images/covers/neon-dreams.jpg'
+    coverArt: '/images/covers/neon-dreams.jpg',
   },
   {
     title: 'Digital Fortress',
@@ -34,7 +34,7 @@ const premiumMusic = [
     season: null,
     audioUrl: '/audio/premium/digital-fortress.mp3',
     previewUrl: '/audio/previews/digital-fortress-preview.mp3',
-    coverArt: '/images/covers/digital-fortress.jpg'
+    coverArt: '/images/covers/digital-fortress.jpg',
   },
   {
     title: 'Quantum Leap',
@@ -51,7 +51,7 @@ const premiumMusic = [
     season: null,
     audioUrl: '/audio/premium/quantum-leap.mp3',
     previewUrl: '/audio/previews/quantum-leap-preview.mp3',
-    coverArt: '/images/covers/quantum-leap.jpg'
+    coverArt: '/images/covers/quantum-leap.jpg',
   },
   {
     title: 'Midnight Runner',
@@ -68,7 +68,7 @@ const premiumMusic = [
     season: null,
     audioUrl: '/audio/premium/midnight-runner.mp3',
     previewUrl: '/audio/previews/midnight-runner-preview.mp3',
-    coverArt: '/images/covers/midnight-runner.jpg'
+    coverArt: '/images/covers/midnight-runner.jpg',
   },
   {
     title: 'Cosmic Journey',
@@ -85,7 +85,7 @@ const premiumMusic = [
     season: null,
     audioUrl: '/audio/premium/cosmic-journey.mp3',
     previewUrl: '/audio/previews/cosmic-journey-preview.mp3',
-    coverArt: '/images/covers/cosmic-journey.jpg'
+    coverArt: '/images/covers/cosmic-journey.jpg',
   },
   {
     title: 'Bass Drop Revolution',
@@ -102,14 +102,14 @@ const premiumMusic = [
     season: null,
     audioUrl: '/audio/premium/bass-drop-revolution.mp3',
     previewUrl: '/audio/previews/bass-drop-revolution-preview.mp3',
-    coverArt: '/images/covers/bass-drop-revolution.jpg'
-  }
-]
+    coverArt: '/images/covers/bass-drop-revolution.jpg',
+  },
+];
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
-    const { db } = await connectToDatabase()
-    
+    const { db } = await connectToDatabase();
+
     // Add exclusive music to the musics collection
     const musicDocuments = premiumMusic.map(music => ({
       ...music,
@@ -118,36 +118,44 @@ export async function POST(request: NextRequest) {
       notes: {
         easy: [],
         medium: [],
-        hard: []
+        hard: [],
       },
       playCount: 0,
       averageScore: 0,
-      isProcessed: false // Will need to be processed by the audio pipeline
-    }))
-    
+      isProcessed: false, // Will need to be processed by the audio pipeline
+    }));
+
     // Check if exclusive music already exists
-    const existingMusic = await db.collection('musics').find({ isExclusive: true }).toArray()
-    
+    const existingMusic = await db
+      .collection('musics')
+      .find({ isExclusive: true })
+      .toArray();
+
     if (existingMusic.length > 0) {
       // Update existing exclusive music
       for (const music of musicDocuments) {
-        await db.collection('musics').updateOne(
-          { title: music.title, artist: music.artist },
-          { $set: { ...music, updatedAt: new Date() } },
-          { upsert: true }
-        )
+        await db
+          .collection('musics')
+          .updateOne(
+            { title: music.title, artist: music.artist },
+            { $set: { ...music, updatedAt: new Date() } },
+            { upsert: true }
+          );
       }
     } else {
       // Insert new exclusive music
-      await db.collection('musics').insertMany(musicDocuments)
+      await db.collection('musics').insertMany(musicDocuments);
     }
-    
-    return NextResponse.json({ 
+
+    return NextResponse.json({
       message: 'Premium music seeded successfully',
-      musicCount: premiumMusic.length
-    })
+      musicCount: premiumMusic.length,
+    });
   } catch (error) {
-    console.error('Error seeding premium music:', error)
-    return NextResponse.json({ error: 'Failed to seed premium music' }, { status: 500 })
+    console.error('Error seeding premium music:', error);
+    return NextResponse.json(
+      { error: 'Failed to seed premium music' },
+      { status: 500 }
+    );
   }
 }

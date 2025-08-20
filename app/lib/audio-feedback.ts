@@ -14,7 +14,8 @@ class AudioFeedbackManager {
     if (typeof window === 'undefined') return;
 
     try {
-      this.context = new (window.AudioContext || (window as any).webkitAudioContext)();
+      this.context = new (window.AudioContext ||
+        (window as any).webkitAudioContext)();
       this.gainNode = this.context.createGain();
       this.gainNode.connect(this.context.destination);
       this.gainNode.gain.value = this.volume;
@@ -41,17 +42,26 @@ class AudioFeedbackManager {
 
     oscillator.type = 'sine';
     oscillator.frequency.setValueAtTime(300, this.context.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(50, this.context.currentTime + 0.15);
+    oscillator.frequency.exponentialRampToValueAtTime(
+      50,
+      this.context.currentTime + 0.15
+    );
 
     clickGain.gain.setValueAtTime(0, this.context.currentTime);
-    clickGain.gain.linearRampToValueAtTime(0.7, this.context.currentTime + 0.01);
-    clickGain.gain.exponentialRampToValueAtTime(0.001, this.context.currentTime + 0.15);
+    clickGain.gain.linearRampToValueAtTime(
+      0.7,
+      this.context.currentTime + 0.01
+    );
+    clickGain.gain.exponentialRampToValueAtTime(
+      0.001,
+      this.context.currentTime + 0.15
+    );
 
     oscillator.start(this.context.currentTime);
     oscillator.stop(this.context.currentTime + 0.15);
   }
 
-  public async playClickSound(accuracy?: string) {
+  public async playClickSound() {
     if (typeof window === 'undefined') return;
 
     if (!this.context) {

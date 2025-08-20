@@ -1,45 +1,46 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { stripe } from '@/lib/stripe-server'
-import { headers } from 'next/headers'
-import { addUserPoints } from '@/lib/services/user-service'
-import clientPromise from '@/lib/database/mongodb'
-import Stripe from 'stripe'
+import { NextRequest, NextResponse } from 'next/server';
+import { stripe } from '@/lib/stripe-server';
+import { headers } from 'next/headers';
+import { addUserPoints } from '@/lib/services/user-service';
+import clientPromise from '@/lib/database/mongodb';
+import Stripe from 'stripe';
 
 export async function POST(request: NextRequest) {
-  const body = await request.text()
-  const headersList = await headers()
-  const signature = headersList.get('stripe-signature')
+  const body = await request.text();
+  const headersList = await headers();
+  const signature = headersList.get('stripe-signature');
 
   if (!signature) {
-    return NextResponse.json({ error: 'Missing signature' }, { status: 400 })
+    return NextResponse.json({ error: 'Missing signature' }, { status: 400 });
   }
 
-  let event: Stripe.Event
+  let event: Stripe.Event;
 
   try {
     event = stripe.webhooks.constructEvent(
       body,
       signature,
       process.env.STRIPE_WEBHOOK_SECRET!
-    )
+    );
   } catch (err) {
-    console.error('Webhook signature verification failed:', err)
-    return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
+    console.error('Webhook signature verification failed:', err);
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
   }
 
   try {
-    const client = await clientPromise
-    const db = client.db()
+    const client = await clientPromise;
+    const db = client.db();
 
     switch (event.type) {
       case 'checkout.session.completed': {
-        const session = event.data.object as Stripe.Checkout.Session
-        const { type, userId, userEmail, amount, planId } = session.metadata || {}
+        const session = event.data.object as Stripe.Checkout.Session;
+        const { type, userId, userEmail, amount, planId } =
+          session.metadata || {};
 
         if (type === 'points' && userId && userEmail && amount) {
           // Add points to user account
-          const pointsToAdd = parseInt(amount)
-          await addUserPoints(userId, pointsToAdd, 'Points Purchase')
+          const pointsToAdd = parseInt(amount);
+          await addUserPoints(userId, pointsToAdd, 'Points Purchase');
 
           // Log the transaction
           await db.collection('point_transactions').insertOne({
@@ -50,11 +51,13 @@ export async function POST(request: NextRequest) {
             timestamp: new Date(),
             type: 'purchase',
             stripeSessionId: session.id,
-          })
+          });
         } else if (type === 'subscription' && userEmail && planId) {
           // Handle subscription activation
-          const subscription = await stripe.subscriptions.retrieve(session.subscription as string)
-          
+          const subscription = await stripe.subscriptions.retrieve(
+            session.subscription as string
+          );
+
           await db.collection('users').updateOne(
             { email: userEmail },
             {
@@ -65,11 +68,11 @@ export async function POST(request: NextRequest) {
                 subscriptionStatus: subscription.status,
                 subscriptionPurchasedAt: new Date(),
                 isYearlySubscription: planId.includes('yearly'),
-                updatedAt: new Date()
-              }
+                updatedAt: new Date(),
+              },
             },
             { upsert: true }
-          )
+          );
 
           // Log subscription purchase
           await db.collection('purchases').insertOne({
@@ -80,20 +83,20 @@ export async function POST(request: NextRequest) {
             type: 'subscription',
             stripeSubscriptionId: subscription.id,
             stripeSessionId: session.id,
-          })
+          });
         }
-        break
+        break;
       }
 
       case 'invoice.payment_succeeded': {
         // Handle subscription renewal - simplified for now
-        console.log('Invoice payment succeeded:', event.data.object.id)
-        break
+        console.log('Invoice payment succeeded:', event.data.object.id);
+        break;
       }
 
       case 'customer.subscription.deleted': {
-        const subscription = event.data.object as Stripe.Subscription
-        const userEmail = subscription.metadata?.userEmail
+        const subscription = event.data.object as Stripe.Subscription;
+        const userEmail = subscription.metadata?.userEmail;
 
         if (userEmail) {
           await db.collection('users').updateOne(
@@ -103,18 +106,21 @@ export async function POST(request: NextRequest) {
                 hasActiveSubscription: false,
                 subscriptionStatus: 'canceled',
                 subscriptionCanceledAt: new Date(),
-                updatedAt: new Date()
-              }
+                updatedAt: new Date(),
+              },
             }
-          )
+          );
         }
-        break
+        break;
       }
     }
 
-    return NextResponse.json({ received: true })
+    return NextResponse.json({ received: true });
   } catch (error) {
-    console.error('Error processing webhook:', error)
-    return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 })
+    console.error('Error processing webhook:', error);
+    return NextResponse.json(
+      { error: 'Webhook processing failed' },
+      { status: 500 }
+    );
   }
 }

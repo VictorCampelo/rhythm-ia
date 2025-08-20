@@ -1,21 +1,20 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useCallback, useState, useMemo } from "react";
-import { GameCanvasProps, VisualEffects, MousePosition } from "./utils/types";
-import { runGameLoop } from "./game-loop";
+import { useEffect, useRef, useCallback, useState, useMemo } from 'react';
+import { GameCanvasProps, VisualEffects, MousePosition } from './utils/types';
+import { runGameLoop } from './game-loop';
 import {
   handleClick,
   handleTouch,
   handleMouseMove as handleGlobalMouseMove,
   triggerSpaceClick,
-} from "./utils/event-handlers";
+} from './utils/event-handlers';
 import {
   getResponsiveScale,
   MOBILE_BASE_RADIUS,
   DESKTOP_BASE_RADIUS,
-} from "./draw-utils/draw-circle";
-import { preloadBackgroundImage } from "./draw-utils/draw-background";
-import { getCanvasCoordinates } from "./utils/canvas-coords";
+} from './draw-utils/draw-circle';
+import { getCanvasCoordinates } from './utils/canvas-coords';
 
 export default function GameCanvas({
   gameState,
@@ -41,7 +40,7 @@ export default function GameCanvas({
   });
   const nextEffectId = useRef(0);
   const frameTimeRef = useRef<number[]>([]);
-  const [autoPerformanceMode, setAutoPerformanceMode] = useState(false);
+  const [autoPerformanceMode] = useState(false);
   const effectivePerformanceMode = performanceMode || autoPerformanceMode;
 
   const draggedPointRef = useRef<any>(null);
@@ -64,11 +63,20 @@ export default function GameCanvas({
     artworkUrlRef.current = artworkUrl;
     isStudioModeRef.current = isStudioMode;
     comboRef.current = combo;
-  }, [gameState, musicPlayer, isPlaying, effectivePerformanceMode, artworkUrl, isStudioMode, combo]);
+  }, [
+    gameState,
+    musicPlayer,
+    isPlaying,
+    effectivePerformanceMode,
+    artworkUrl,
+    isStudioMode,
+    combo,
+  ]);
 
   const handleStudioMouseDown = useCallback(
     (event: React.MouseEvent<HTMLCanvasElement>) => {
-      if (!isStudioMode || isPlaying || !gameState || !canvasRef.current) return;
+      if (!isStudioMode || isPlaying || !gameState || !canvasRef.current)
+        return;
 
       const canvas = canvasRef.current;
       const coords = getCanvasCoordinates(event.clientX, event.clientY, canvas);
@@ -76,7 +84,8 @@ export default function GameCanvas({
       const { x: canvasX, y: canvasY } = coords;
 
       const responsiveScale = getResponsiveScale(canvas.width, isMobile);
-      const baseRadius = (isMobile ? MOBILE_BASE_RADIUS : DESKTOP_BASE_RADIUS) * responsiveScale;
+      const baseRadius =
+        (isMobile ? MOBILE_BASE_RADIUS : DESKTOP_BASE_RADIUS) * responsiveScale;
       const hitRadius = baseRadius * 1.2;
 
       let closestPoint = null;
@@ -103,7 +112,13 @@ export default function GameCanvas({
 
   const handleStudioMouseMove = useCallback(
     (event: React.MouseEvent<HTMLCanvasElement>) => {
-      if (!isStudioMode || !draggedPointRef.current || !gameState || !canvasRef.current) return;
+      if (
+        !isStudioMode ||
+        !draggedPointRef.current ||
+        !gameState ||
+        !canvasRef.current
+      )
+        return;
 
       isDraggingRef.current = true;
       const canvas = canvasRef.current;
@@ -139,7 +154,11 @@ export default function GameCanvas({
   const handleStudioMouseUp = useCallback(
     (event: React.MouseEvent<HTMLCanvasElement>) => {
       if (isDraggingRef.current && draggedPointRef.current) {
-        onPointUpdate?.(draggedPointRef.current.id, draggedPointRef.current.x, draggedPointRef.current.y);
+        onPointUpdate?.(
+          draggedPointRef.current.id,
+          draggedPointRef.current.x,
+          draggedPointRef.current.y
+        );
       } else if (!isDraggingRef.current) {
         handleClickEvent(event);
       }
@@ -162,8 +181,8 @@ export default function GameCanvas({
 
   useEffect(() => {
     resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-    return () => window.removeEventListener("resize", resizeCanvas);
+    window.addEventListener('resize', resizeCanvas);
+    return () => window.removeEventListener('resize', resizeCanvas);
   }, [resizeCanvas]);
 
   useEffect(() => {
@@ -171,7 +190,7 @@ export default function GameCanvas({
     if (!canvas || isMobile) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === "Space") {
+      if (e.code === 'Space') {
         e.preventDefault();
         triggerSpaceClick(
           mousePosRef,
@@ -187,20 +206,28 @@ export default function GameCanvas({
       }
     };
 
-    const handleMouseMove = (e: MouseEvent) => handleGlobalMouseMove(e, canvasRef, mousePosRef);
+    const handleMouseMove = (e: MouseEvent) =>
+      handleGlobalMouseMove(e, canvasRef, mousePosRef);
 
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
     if (!isStudioMode) {
-      window.addEventListener("mousemove", handleMouseMove);
+      window.addEventListener('mousemove', handleMouseMove);
     }
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener('keydown', handleKeyDown);
       if (!isStudioMode) {
-        window.removeEventListener("mousemove", handleMouseMove);
+        window.removeEventListener('mousemove', handleMouseMove);
       }
     };
-  }, [isMobile, gameState, musicPlayer, isPlaying, effectivePerformanceMode, isStudioMode]);
+  }, [
+    isMobile,
+    gameState,
+    musicPlayer,
+    isPlaying,
+    effectivePerformanceMode,
+    isStudioMode,
+  ]);
 
   useEffect(() => {
     const shouldLoop = isPlaying || isStudioMode;
@@ -287,14 +314,22 @@ export default function GameCanvas({
       };
     }
     return { onClick: handleClickEvent };
-  }, [isMobile, isStudioMode, handleTouchEvent, handleStudioMouseDown, handleStudioMouseMove, handleStudioMouseUp, handleClickEvent]);
+  }, [
+    isMobile,
+    isStudioMode,
+    handleTouchEvent,
+    handleStudioMouseDown,
+    handleStudioMouseMove,
+    handleStudioMouseUp,
+    handleClickEvent,
+  ]);
 
   return (
-    <div className="relative w-full h-full rounded-2xl overflow-hidden">
+    <div className='relative w-full h-full rounded-2xl overflow-hidden'>
       <canvas
         ref={canvasRef}
-        className="w-full h-full cursor-pointer touch-none relative z-10"
-        style={{ display: "block", backgroundColor: "transparent" }}
+        className='w-full h-full cursor-pointer touch-none relative z-10'
+        style={{ display: 'block', backgroundColor: 'transparent' }}
         {...eventHandlers}
       />
     </div>

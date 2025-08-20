@@ -1,6 +1,6 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
-import { ResultsContent, ResultsLoading } from "./client";
+import { Suspense } from 'react';
+import type { Metadata } from 'next';
+import { ResultsContent, ResultsLoading } from './client';
 
 type Props = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -10,8 +10,8 @@ export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
   const resolvedSearchParams = await searchParams;
-  const score = resolvedSearchParams.score || "0";
-  const accuracy = resolvedSearchParams.accuracy || "0";
+  const score = resolvedSearchParams.score || '0';
+  const accuracy = resolvedSearchParams.accuracy || '0';
 
   const title = `Rhyffy Results: ${score} points!`;
   const description = `I scored ${score} with ${accuracy}% accuracy in Rhyffy. Can you beat me?`;
@@ -28,12 +28,12 @@ export async function generateMetadata({
           url: imageUrl,
           width: 1200,
           height: 630,
-          alt: "Rhyffy Results",
+          alt: 'Rhyffy Results',
         },
       ],
     },
     twitter: {
-      card: "summary_large_image",
+      card: 'summary_large_image',
       title,
       description,
       images: [imageUrl],
@@ -41,9 +41,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ResultsPage({ searchParams }: Props) {
-  const resolvedSearchParams = await searchParams;
-
+export default async function ResultsPage() {
   return (
     <Suspense fallback={<ResultsLoading />}>
       <ResultsContent />

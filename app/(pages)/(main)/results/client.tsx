@@ -1,14 +1,24 @@
-"use client";
+'use client';
 
-import { useSearchParams } from "next/navigation";
-import { useState, useEffect, Suspense } from "react";
-import { GameResult, Achievement } from "@/lib/types/collections";
-import ResultsStats from "@/components/ResultsStats";
-import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, Home, RotateCw, Share2, Copy, Check, X, Facebook, Instagram, MessageCircle, Linkedin } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { AchievementNotifications } from "@/components/achievements/AchievementNotifications";
+import { useSearchParams } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { GameResult, Achievement } from '@/lib/types/collections';
+import ResultsStats from '@/components/ResultsStats';
+import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
+import {
+  ArrowLeft,
+  Home,
+  RotateCw,
+  Check,
+  X,
+  Facebook,
+  Instagram,
+  MessageCircle,
+  Linkedin,
+} from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { AchievementNotifications } from '@/components/achievements/AchievementNotifications';
 
 function ResultsContentComponent() {
   const params = useSearchParams();
@@ -16,13 +26,15 @@ function ResultsContentComponent() {
   const [result, setResult] = useState<GameResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [unlockedAchievements, setUnlockedAchievements] = useState<string[]>([]);
+  const [unlockedAchievements, setUnlockedAchievements] = useState<string[]>(
+    []
+  );
   const [allAchievements, setAllAchievements] = useState<Achievement[]>([]);
   const [showShareModal, setShowShareModal] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const resultId = params.get("resultId");
-  const songName = result?.songName || params.get("songName");
+  const resultId = params.get('resultId');
+  const songName = result?.songName || params.get('songName');
 
   useEffect(() => {
     const fetchAchievements = async () => {
@@ -48,7 +60,7 @@ function ResultsContentComponent() {
           const response = await fetch(`/api/game-results/${resultId}`);
           if (!response.ok) {
             const errorData = await response.json();
-            throw new Error(errorData.error || "Failed to fetch results");
+            throw new Error(errorData.error || 'Failed to fetch results');
           }
           const data = await response.json();
           setResult(data);
@@ -63,26 +75,26 @@ function ResultsContentComponent() {
       };
       fetchResult();
     } else {
-      const score = parseInt(params.get("score") || "0", 10);
-      const maxCombo = parseInt(params.get("maxCombo") || "0", 10);
-      const accuracy = parseFloat(params.get("accuracy") || "0");
-      const perfect = parseInt(params.get("perfect") || "0", 10);
-      const good = parseInt(params.get("good") || "0", 10);
-      const miss = parseInt(params.get("miss") || "0", 10);
-      const ok = parseInt(params.get("ok") || "0", 10);
-      const early = parseInt(params.get("early") || "0", 10);
+      const score = parseInt(params.get('score') || '0', 10);
+      const maxCombo = parseInt(params.get('maxCombo') || '0', 10);
+      const accuracy = parseFloat(params.get('accuracy') || '0');
+      const perfect = parseInt(params.get('perfect') || '0', 10);
+      const good = parseInt(params.get('good') || '0', 10);
+      const miss = parseInt(params.get('miss') || '0', 10);
+      const ok = parseInt(params.get('ok') || '0', 10);
+      const early = parseInt(params.get('early') || '0', 10);
 
       setResult({
-        id: "local",
-        userId: "local",
-        songId: params.get("songName") || "unknown",
-        songName: params.get("songName") || "Unknown Song",
+        id: 'local',
+        userId: 'local',
+        songId: params.get('songName') || 'unknown',
+        songName: params.get('songName') || 'Unknown Song',
         score,
         accuracy,
         maxCombo,
         notes: { total: perfect + good + miss, perfect, good, miss, ok, early },
         playedAt: new Date(),
-        difficulty: "local",
+        difficulty: 'local',
         duration: 0,
         createdAt: new Date(),
       });
@@ -96,10 +108,10 @@ function ResultsContentComponent() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-slate-900 to-purple-950">
-        <div className="text-center text-red-400 p-6">
-          <p className="mb-4">Error loading results: {error}</p>
-          <Button onClick={() => router.push("/songs")} size="sm">
+      <div className='flex items-center justify-center min-h-screen bg-gradient-to-b from-slate-900 to-purple-950'>
+        <div className='text-center text-red-400 p-6'>
+          <p className='mb-4'>Error loading results: {error}</p>
+          <Button onClick={() => router.push('/songs')} size='sm'>
             Back to Songs
           </Button>
         </div>
@@ -109,10 +121,10 @@ function ResultsContentComponent() {
 
   if (!result) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-slate-900 to-purple-950">
-        <div className="text-center text-gray-400 p-6">
-          <p className="mb-4">No results to display.</p>
-          <Button onClick={() => router.push("/songs")} size="sm">
+      <div className='flex items-center justify-center min-h-screen bg-gradient-to-b from-slate-900 to-purple-950'>
+        <div className='text-center text-gray-400 p-6'>
+          <p className='mb-4'>No results to display.</p>
+          <Button onClick={() => router.push('/songs')} size='sm'>
             Back to Songs
           </Button>
         </div>
@@ -147,9 +159,9 @@ function ResultsContentComponent() {
   const shareToSocial = (platform: string) => {
     const url = encodeURIComponent(getShareUrl());
     const text = encodeURIComponent(getShareText());
-    
+
     let shareUrl = '';
-    
+
     switch (platform) {
       case 'facebook':
         shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`;
@@ -168,28 +180,30 @@ function ResultsContentComponent() {
         shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`;
         break;
     }
-    
+
     if (shareUrl) {
       window.open(shareUrl, '_blank', 'width=600,height=400');
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 to-purple-950 text-white flex flex-col relative">
+    <div className='min-h-screen bg-gradient-to-b from-slate-900 to-purple-950 text-white flex flex-col relative'>
       <AchievementNotifications
         unlockedAchievements={unlockedAchievements}
         allAchievements={allAchievements}
       />
-      
-      <div className="flex-1 flex flex-col pt-10 pb-10 px-4 max-w-lg mx-auto w-full h-[calc(100vh-100px)]">
-        <div className="text-center mb-6">
-          <h1 className="text-3xl md:text-4xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 mb-2">
+
+      <div className='flex-1 flex flex-col pt-10 pb-10 px-4 max-w-lg mx-auto w-full h-[calc(100vh-100px)]'>
+        <div className='text-center mb-6'>
+          <h1 className='text-3xl md:text-4xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 mb-2'>
             Results
           </h1>
-          <p className="text-base md:text-lg text-slate-300 truncate">{songName}</p>
+          <p className='text-base md:text-lg text-slate-300 truncate'>
+            {songName}
+          </p>
         </div>
 
-        <div className="space-y-4">
+        <div className='space-y-4'>
           <ResultsStats
             score={score.toString()}
             combo={null}
@@ -197,130 +211,148 @@ function ResultsContentComponent() {
             accuracy={accuracy.toFixed(1)}
             accuracyNum={accuracy}
             isExcellentPerformance={accuracy >= 95}
-            perfectHits={notes?.perfect?.toString() || "0"}
-            goodHits={notes?.good?.toString() || "0"}
-            missedHits={notes?.miss?.toString() || "0"}
-            songName={songName || ""}
+            perfectHits={notes?.perfect?.toString() || '0'}
+            goodHits={notes?.good?.toString() || '0'}
+            missedHits={notes?.miss?.toString() || '0'}
+            songName={songName || ''}
           />
 
-          <div className="grid grid-cols-3 gap-3 mt-10">
+          <div className='grid grid-cols-3 gap-3 mt-10'>
             <Button
               onClick={handleReplay}
-              variant="outline"
-              size="sm"
-              className="bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white"
+              variant='outline'
+              size='sm'
+              className='bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white'
             >
-              <RotateCw className="mr-1 h-4 w-4" />
-              <span className="hidden sm:inline">Replay</span>
+              <RotateCw className='mr-1 h-4 w-4' />
+              <span className='hidden sm:inline'>Replay</span>
             </Button>
-            
+
             <Button
               onClick={() => {
                 if (result?.songId && result.songId !== 'local') {
-                  router.push(`/leaderboards?song=${encodeURIComponent(result.songId)}`);
+                  router.push(
+                    `/leaderboards?song=${encodeURIComponent(result.songId)}`
+                  );
                 } else {
                   router.push(`/leaderboards`);
                 }
               }}
-              variant="outline"
-              size="sm"
-              className="bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white"
+              variant='outline'
+              size='sm'
+              className='bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white'
             >
-              <Home className="mr-1 h-4 w-4" />
-              <span className="hidden sm:inline">Board</span>
+              <Home className='mr-1 h-4 w-4' />
+              <span className='hidden sm:inline'>Board</span>
             </Button>
             <Button
-              onClick={() => router.push("/songs")}
-              size="sm"
-              className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500"
+              onClick={() => router.push('/songs')}
+              size='sm'
+              className='bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500'
             >
-              <ArrowLeft className="mr-1 h-4 w-4" />
-              <span className="hidden sm:inline">Songs</span>
+              <ArrowLeft className='mr-1 h-4 w-4' />
+              <span className='hidden sm:inline'>Songs</span>
             </Button>
           </div>
         </div>
       </div>
 
       {showShareModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-sm mx-4">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-semibold text-gray-900">Social Share</h3>
+        <div className='fixed inset-0 bg-black/50 flex items-center justify-center z-50'>
+          <div className='bg-white rounded-2xl p-6 w-full max-w-sm mx-4'>
+            <div className='flex items-center justify-between mb-6'>
+              <h3 className='text-lg font-semibold text-gray-900'>
+                Social Share
+              </h3>
               <Button
-                variant="ghost"
-                size="sm"
+                variant='ghost'
+                size='sm'
                 onClick={() => setShowShareModal(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className='text-gray-400 hover:text-gray-600'
               >
-                <X className="h-4 w-4" />
+                <X className='h-4 w-4' />
               </Button>
             </div>
-            
-            <p className="text-sm text-gray-500 mb-4">Share this link via</p>
-            
-            <div className="flex justify-center gap-4 mb-6">
+
+            <p className='text-sm text-gray-500 mb-4'>Share this link via</p>
+
+            <div className='flex justify-center gap-4 mb-6'>
               <button
                 onClick={() => shareToSocial('facebook')}
-                className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center hover:bg-blue-700 transition-colors"
+                className='w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center hover:bg-blue-700 transition-colors'
               >
-                <Facebook className="h-6 w-6 text-white" />
+                <Facebook className='h-6 w-6 text-white' />
               </button>
-              
+
               <button
                 onClick={() => shareToSocial('twitter')}
-                className="w-12 h-12 bg-sky-500 rounded-full flex items-center justify-center hover:bg-sky-600 transition-colors"
+                className='w-12 h-12 bg-sky-500 rounded-full flex items-center justify-center hover:bg-sky-600 transition-colors'
               >
-                <svg className="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                <svg
+                  className='h-6 w-6 text-white'
+                  fill='currentColor'
+                  viewBox='0 0 24 24'
+                >
+                  <path d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z' />
                 </svg>
               </button>
-              
+
               <button
                 onClick={() => shareToSocial('instagram')}
-                className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center hover:from-purple-600 hover:to-pink-600 transition-colors"
+                className='w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center hover:from-purple-600 hover:to-pink-600 transition-colors'
               >
-                <Instagram className="h-6 w-6 text-white" />
+                <Instagram className='h-6 w-6 text-white' />
               </button>
-              
+
               <button
                 onClick={() => shareToSocial('whatsapp')}
-                className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center hover:bg-green-600 transition-colors"
+                className='w-12 h-12 bg-green-500 rounded-full flex items-center justify-center hover:bg-green-600 transition-colors'
               >
-                <MessageCircle className="h-6 w-6 text-white" />
+                <MessageCircle className='h-6 w-6 text-white' />
               </button>
-              
+
               <button
                 onClick={() => shareToSocial('linkedin')}
-                className="w-12 h-12 bg-blue-700 rounded-full flex items-center justify-center hover:bg-blue-800 transition-colors"
+                className='w-12 h-12 bg-blue-700 rounded-full flex items-center justify-center hover:bg-blue-800 transition-colors'
               >
-                <Linkedin className="h-6 w-6 text-white" />
+                <Linkedin className='h-6 w-6 text-white' />
               </button>
             </div>
-            
-            <div className="space-y-3">
-              <p className="text-sm text-gray-500">Copy Link</p>
-              <div className="flex items-center gap-2 p-3 bg-gray-100 rounded-lg">
-                <svg className="h-5 w-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+
+            <div className='space-y-3'>
+              <p className='text-sm text-gray-500'>Copy Link</p>
+              <div className='flex items-center gap-2 p-3 bg-gray-100 rounded-lg'>
+                <svg
+                  className='h-5 w-5 text-purple-600'
+                  fill='none'
+                  stroke='currentColor'
+                  viewBox='0 0 24 24'
+                >
+                  <path
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    strokeWidth='2'
+                    d='M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1'
+                  />
                 </svg>
                 <input
-                  type="text"
+                  type='text'
                   value={getShareUrl()}
                   readOnly
-                  className="flex-1 bg-transparent text-sm text-gray-700 outline-none"
+                  className='flex-1 bg-transparent text-sm text-gray-700 outline-none'
                 />
               </div>
               <Button
                 onClick={handleCopyLink}
-                className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-medium"
+                className='w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-medium'
               >
                 {copied ? (
                   <>
-                    <Check className="mr-2 h-4 w-4" />
+                    <Check className='mr-2 h-4 w-4' />
                     Copied!
                   </>
                 ) : (
-                  "Copy"
+                  'Copy'
                 )}
               </Button>
             </div>
@@ -341,43 +373,43 @@ export function ResultsContent() {
 
 export function ResultsLoading() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 to-purple-950 text-white flex flex-col">
-      <div className="flex-1 flex flex-col justify-center p-4 max-w-lg mx-auto w-full">
-        <div className="text-center mb-6">
-          <Skeleton className="h-8 w-32 mx-auto mb-2" />
-          <Skeleton className="h-5 w-40 mx-auto" />
+    <div className='min-h-screen bg-gradient-to-b from-slate-900 to-purple-950 text-white flex flex-col'>
+      <div className='flex-1 flex flex-col justify-center p-4 max-w-lg mx-auto w-full'>
+        <div className='text-center mb-6'>
+          <Skeleton className='h-8 w-32 mx-auto mb-2' />
+          <Skeleton className='h-5 w-40 mx-auto' />
         </div>
 
-        <div className="space-y-4">
-          <div className="bg-slate-800/50 p-4 rounded-2xl">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center mb-4">
+        <div className='space-y-4'>
+          <div className='bg-slate-800/50 p-4 rounded-2xl'>
+            <div className='grid grid-cols-2 md:grid-cols-4 gap-3 text-center mb-4'>
               {[...Array(4)].map((_, i) => (
                 <div key={i}>
-                  <Skeleton className="h-6 w-16 mx-auto mb-1" />
-                  <Skeleton className="h-3 w-12 mx-auto" />
+                  <Skeleton className='h-6 w-16 mx-auto mb-1' />
+                  <Skeleton className='h-3 w-12 mx-auto' />
                 </div>
               ))}
             </div>
-            <div className="border-t border-slate-700 pt-3">
-              <div className="grid grid-cols-3 gap-3 text-center">
+            <div className='border-t border-slate-700 pt-3'>
+              <div className='grid grid-cols-3 gap-3 text-center'>
                 {[...Array(3)].map((_, i) => (
                   <div key={i}>
-                    <Skeleton className="h-6 w-14 mx-auto mb-1" />
-                    <Skeleton className="h-3 w-10 mx-auto" />
+                    <Skeleton className='h-6 w-14 mx-auto mb-1' />
+                    <Skeleton className='h-3 w-10 mx-auto' />
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-9 w-full" />
+          <div className='grid grid-cols-2 gap-3'>
+            <Skeleton className='h-9 w-full' />
+            <Skeleton className='h-9 w-full' />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-9 w-full" />
+          <div className='grid grid-cols-2 gap-3'>
+            <Skeleton className='h-9 w-full' />
+            <Skeleton className='h-9 w-full' />
           </div>
         </div>
       </div>

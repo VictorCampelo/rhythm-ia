@@ -1,15 +1,16 @@
-"use client";
+'use client';
 
-import { useImageCache } from "@/hooks/useImageCache";
-import { cn } from "@/lib/utils/tw-merge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useImageCache } from '@/hooks/useImageCache';
+import { cn } from '@/lib/utils/tw-merge';
+import { Skeleton } from '@/components/ui/skeleton';
+import Image from 'next/image';
 
 interface CachedImageProps {
   src?: string | null;
   alt?: string;
   className?: string;
   fallback?: React.ReactNode;
-  loading?: "lazy" | "eager";
+  loading?: 'lazy' | 'eager';
   onLoad?: () => void;
   onError?: () => void;
 }
@@ -19,7 +20,7 @@ export function CachedImage({
   alt,
   className,
   fallback,
-  loading = "lazy",
+  loading = 'lazy',
   onLoad,
   onError,
 }: CachedImageProps) {
@@ -30,9 +31,16 @@ export function CachedImage({
   }
 
   if (error) {
-    return fallback ? <>{fallback}</> : (
-      <div className={cn("bg-gray-200 flex items-center justify-center", className)}>
-        <span className="text-gray-500 text-sm">Failed to load</span>
+    return fallback ? (
+      <>{fallback}</>
+    ) : (
+      <div
+        className={cn(
+          'bg-gray-200 flex items-center justify-center',
+          className
+        )}
+      >
+        <span className='text-gray-500 text-sm'>Failed to load</span>
       </div>
     );
   }
@@ -42,13 +50,14 @@ export function CachedImage({
   }
 
   return (
-    <img
+    <Image
       src={src}
-      alt={alt}
+      alt={alt || ''}
       loading={loading}
+      fill
       className={cn(
-        "transition-opacity duration-200",
-        isCached && "opacity-90",
+        'transition-opacity duration-200',
+        isCached && 'opacity-90',
         className
       )}
       onLoad={onLoad}

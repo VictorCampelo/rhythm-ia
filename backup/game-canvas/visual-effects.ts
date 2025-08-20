@@ -1,5 +1,5 @@
-import { MutableRefObject } from "react";
-import { HitEffectResult, VisualEffects } from "./types";
+import { MutableRefObject } from 'react';
+import { HitEffectResult, VisualEffects } from './types';
 
 const TEXT_LIFE_BASE = 30;
 const TEXT_FADE_SPEED = 0.03;
@@ -15,10 +15,10 @@ const shockwavePool: any[] = [];
 const getTextFromPool = () => {
   return (
     textPool.pop() || {
-      text: "",
+      text: '',
       x: 0,
       y: 0,
-      color: "#FFFFFF",
+      color: '#FFFFFF',
       size: 16,
       opacity: 1,
       life: TEXT_LIFE_BASE,
@@ -33,7 +33,7 @@ const getShockwaveFromPool = () => {
       y: 0,
       radius: 0,
       maxRadius: 80,
-      color: "#FFFFFF",
+      color: '#FFFFFF',
       life: SHOCKWAVE_LIFE_BASE,
     }
   );
@@ -112,7 +112,7 @@ export const updateVisualEffects = (
       ctx.save();
       ctx.globalAlpha = flashOpacity * 0.3;
       ctx.fillStyle = flash.color;
-      ctx.globalCompositeOperation = "screen";
+      ctx.globalCompositeOperation = 'screen';
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       ctx.restore();
     }
@@ -132,10 +132,10 @@ export const updateVisualEffects = (
       const scaledSize = Math.floor(fontSize * (text.size / 16));
       ctx.font = `bold ${scaledSize}px Arial, sans-serif`;
       ctx.fillStyle = text.color;
-      ctx.strokeStyle = "#000000";
+      ctx.strokeStyle = '#000000';
       ctx.lineWidth = 1;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.strokeText(text.text, text.x | 0, text.y | 0);
       ctx.fillText(text.text, text.x | 0, text.y | 0);
       ctx.restore();

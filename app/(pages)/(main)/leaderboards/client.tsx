@@ -1,31 +1,31 @@
-"use client";
+'use client';
 
-import { useState, useEffect, useMemo } from "react";
-import { GameResultWithUser, Music } from "@/lib/types/collections";
-import { TopPlayersCards } from "./components/TopPlayersCards";
-import { LeaderboardFilters } from "./components/LeaderboardFilters";
-import { LeaderboardTable } from "./components/LeaderboardTable";
-import { usePreloadUserImages } from "@/hooks/usePreloadUserImages";
-import { useMusicImageCache } from "@/hooks/useMusicImageCache";
+import { useState, useEffect, useMemo } from 'react';
+import { GameResultWithUser, Music } from '@/lib/types/collections';
+import { TopPlayersCards } from './components/TopPlayersCards';
+import { LeaderboardFilters } from './components/LeaderboardFilters';
+import { LeaderboardTable } from './components/LeaderboardTable';
+import { usePreloadUserImages } from '@/hooks/usePreloadUserImages';
+import { useMusicImageCache } from '@/hooks/useMusicImageCache';
 
 export function LeaderboardClient() {
   const [songs, setSongs] = useState<Music[]>([]);
-  const [selectedSong, setSelectedSong] = useState("global");
+  const [selectedSong, setSelectedSong] = useState('global');
   const [leaderboard, setLeaderboard] = useState<GameResultWithUser[]>([]);
   const [loading, setLoading] = useState(true);
-  const [period, setPeriod] = useState<string>("all_time");
-  const [platform, setPlatform] = useState<string>("all");
+  const [period, setPeriod] = useState<string>('all_time');
+  const [platform, setPlatform] = useState<string>('all');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
   useEffect(() => {
     const fetchMusic = async () => {
       try {
-        const response = await fetch("/api/musics");
+        const response = await fetch('/api/musics');
         const data = await response.json();
         setSongs(data);
       } catch (error) {
-        console.error("Failed to fetch music:", error);
+        console.error('Failed to fetch music:', error);
       }
     };
     fetchMusic();
@@ -35,7 +35,7 @@ export function LeaderboardClient() {
     const fetchLeaderboard = async () => {
       setLoading(true);
       const url =
-        selectedSong === "global"
+        selectedSong === 'global'
           ? `/api/leaderboard?period=${period}&platform=${platform}&page=${page}`
           : `/api/leaderboard/${selectedSong}?period=${period}&platform=${platform}&page=${page}`;
 
@@ -48,7 +48,7 @@ export function LeaderboardClient() {
         setLeaderboard(data.leaderboard || []);
         setTotalPages(data.totalPages || 1);
       } catch (error) {
-        console.error("Failed to fetch leaderboard:", error);
+        console.error('Failed to fetch leaderboard:', error);
         setLeaderboard([]);
         setTotalPages(1);
       } finally {
@@ -60,7 +60,7 @@ export function LeaderboardClient() {
   }, [selectedSong, period, platform, page]);
 
   const currentSong = useMemo(
-    () => songs.find((s) => s.songId === selectedSong),
+    () => songs.find(s => s.songId === selectedSong),
     [songs, selectedSong]
   );
 
@@ -87,20 +87,20 @@ export function LeaderboardClient() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-4xl font-bold">Leaderboards</h1>
+    <div className='w-full max-w-4xl mx-auto p-4'>
+      <div className='flex justify-between items-center mb-6'>
+        <h1 className='text-4xl font-bold'>Leaderboards</h1>
         {currentSong && (
-          <div className="text-right">
-            <h2 className="text-2xl font-semibold">{currentSong.title}</h2>
-            <p className="text-lg text-gray-400">{currentSong.artist}</p>
+          <div className='text-right'>
+            <h2 className='text-2xl font-semibold'>{currentSong.title}</h2>
+            <p className='text-lg text-gray-400'>{currentSong.artist}</p>
           </div>
         )}
       </div>
 
       <TopPlayersCards leaderboard={leaderboard} loading={loading} />
 
-      <div className="mt-8">
+      <div className='mt-8'>
         <LeaderboardFilters
           songs={songs}
           selectedSong={selectedSong}

@@ -1,6 +1,5 @@
-import { PointsClient } from './client'
+import { PointsClient } from './client';
 
 export default function PointsPage() {
-  return <PointsClient />
+  return <PointsClient />;
 }
-

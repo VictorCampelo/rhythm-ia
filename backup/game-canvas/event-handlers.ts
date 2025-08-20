@@ -1,20 +1,20 @@
-import { MutableRefObject } from "react";
-import { GameState } from "../../lib/game-state";
-import { MusicPlayer } from "../../lib/music-player";
-import { MousePosition, HitEffectResult, VisualEffects } from "./types";
-import { showHitEffect } from "./visual-effects";
-import { audioFeedback } from "../../lib/audio-feedback";
+import { MutableRefObject } from 'react';
+import { GameState } from '../../lib/game-state';
+import { MusicPlayer } from '../../lib/music-player';
+import { MousePosition, HitEffectResult, VisualEffects } from './types';
+import { showHitEffect } from './visual-effects';
+import { audioFeedback } from '../../lib/audio-feedback';
 
 const getHitColor = (accuracy: string): string => {
   switch (accuracy.toLowerCase()) {
-    case "perfect":
-      return "#FFD700";
-    case "good":
-      return "#32CD32";
-    case "ok":
-      return "#1E90FF";
+    case 'perfect':
+      return '#FFD700';
+    case 'good':
+      return '#32CD32';
+    case 'ok':
+      return '#1E90FF';
     default:
-      return "#FFFFFF";
+      return '#FFFFFF';
   }
 };
 
@@ -66,7 +66,7 @@ export const handleCanvasClick = (
       color: getHitColor(result.accuracy),
       x,
       y,
-      isPerfect: result.accuracy === "perfect",
+      isPerfect: result.accuracy === 'perfect',
     };
 
     showHitEffect(

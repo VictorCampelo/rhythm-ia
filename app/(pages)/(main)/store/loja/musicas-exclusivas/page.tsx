@@ -1,5 +1,5 @@
-import { ExclusiveMusicClient } from './client'
+import { ExclusiveMusicClient } from './client';
 
 export default function ExclusiveMusicPage() {
-  return <ExclusiveMusicClient />
+  return <ExclusiveMusicClient />;
 }

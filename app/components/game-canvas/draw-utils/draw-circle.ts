@@ -1,7 +1,5 @@
-import { MutableRefObject } from "react";
-import type { ClickablePoint } from "../../../lib/types/game-canvas-types";
-import { adjustColor } from "../utils/color-utils";
-import { VisualEffects } from "../utils/types";
+import type { ClickablePoint } from '../../../lib/types/game-canvas-types';
+import { adjustColor } from '../utils/color-utils';
 
 const DESATURATION_NON_FOCUS = 0.4;
 const BRIGHTNESS_REDUCTION_NON_FOCUS = -15;
@@ -92,13 +90,13 @@ function getCachedGradient(
   y: number,
   radius: number,
   color: string,
-  type: "main" | "inner"
+  type: 'main' | 'inner'
 ): CanvasGradient {
   const cacheKey = `${key}_${x}_${y}_${radius}_${color}_${type}`;
   if (!gradientCache.has(cacheKey)) {
     let gradient: CanvasGradient;
 
-    if (type === "main") {
+    if (type === 'main') {
       gradient = ctx.createRadialGradient(
         x - radius * GRADIENT_OFFSET_MULTIPLIER,
         y - radius * GRADIENT_OFFSET_MULTIPLIER,
@@ -181,7 +179,7 @@ function getCachedPath(
 
 const MOBILE_BASE_FONT_SIZE = 22;
 const DESKTOP_BASE_FONT_SIZE = 28;
-const FONT_FAMILY = "Arial, sans-serif";
+const FONT_FAMILY = 'Arial, sans-serif';
 const TEXT_OPACITY_MULTIPLIER = 1.5;
 const DISC_RADIUS_MULTIPLIER = 0.7;
 
@@ -199,20 +197,15 @@ let lastCanvasHeight = 0;
 let cachedResponsiveScale = 1;
 let cachedIsMobile = false;
 
-
 export const drawCircle = (
   ctx: CanvasRenderingContext2D,
   point: ClickablePoint,
   currentTime: number,
-  nextPoint: ClickablePoint | null,
   appearTime: number,
   hitWindow: number,
   nextGroupId: string | undefined,
-  nextGroupNumber: number | undefined,
   isMobile: boolean,
   performanceMode: boolean,
-  nextEffectId: MutableRefObject<number>,
-  visualEffectsRef: MutableRefObject<VisualEffects>,
   isEditing?: boolean
 ) => {
   const {
@@ -221,7 +214,6 @@ export const drawCircle = (
     groupNumber,
     wasClicked,
     color,
-    isClickable,
     isNextInSequence,
     groupId,
     clickTime,
@@ -380,17 +372,17 @@ export const drawCircle = (
         : APPROACH_CIRCLE_NORMAL_OPACITY);
 
     const approachPath = getCachedPath(shape, x, y, approachRadius);
-    ctx.strokeStyle = isNextInSequence ? "#ffd700" : adjustedColor;
+    ctx.strokeStyle = isNextInSequence ? '#ffd700' : adjustedColor;
     ctx.lineWidth = isNextInSequence
       ? isMobile
         ? MOBILE_APPROACH_LINE_WIDTH
         : DESKTOP_APPROACH_LINE_WIDTH
       : isMobile
-      ? MOBILE_NORMAL_LINE_WIDTH
-      : DESKTOP_NORMAL_LINE_WIDTH;
+        ? MOBILE_NORMAL_LINE_WIDTH
+        : DESKTOP_NORMAL_LINE_WIDTH;
 
     if (!performanceMode && isNextInSequence) {
-      ctx.shadowColor = "#ffd700";
+      ctx.shadowColor = '#ffd700';
       ctx.shadowBlur = APPROACH_SHADOW_BLUR;
     }
     ctx.stroke(approachPath);
@@ -405,12 +397,12 @@ export const drawCircle = (
   if (!performanceMode) {
     ctx.fillStyle = getCachedGradient(
       ctx,
-      "main",
+      'main',
       x,
       y,
       hitRadius,
       adjustedColor,
-      "main"
+      'main'
     );
   } else {
     ctx.fillStyle = adjustedColor;
@@ -429,11 +421,11 @@ export const drawCircle = (
     const flashProgress = hitAnimationProgress / 0.6;
     ctx.save();
     ctx.globalAlpha = opacity * (1 - flashProgress) * 0.8;
-    ctx.strokeStyle = "#FFFFFF";
+    ctx.strokeStyle = '#FFFFFF';
     ctx.lineWidth = 2 + 6 * (1 - flashProgress);
-    ctx.shadowColor = "#FFFFFF";
+    ctx.shadowColor = '#FFFFFF';
     ctx.shadowBlur = 15;
-    ctx.globalCompositeOperation = "lighter";
+    ctx.globalCompositeOperation = 'lighter';
     ctx.stroke(mainPath);
     ctx.restore();
   }
@@ -442,9 +434,9 @@ export const drawCircle = (
 
   // Draw border with optimized styling
   if (!performanceMode && isNextInSequence && opacity > 0.5) {
-    ctx.strokeStyle = "#FFFFFF";
+    ctx.strokeStyle = '#FFFFFF';
     ctx.lineWidth = NEXT_SEQUENCE_BORDER_WIDTH;
-    ctx.shadowColor = "#FFFFFF";
+    ctx.shadowColor = '#FFFFFF';
     ctx.shadowBlur = 20;
     ctx.stroke(mainPath);
 
@@ -452,7 +444,7 @@ export const drawCircle = (
       opacity * (BORDER_OPACITY_BASE + pulse * BORDER_PULSE_MULTIPLIER);
     ctx.globalAlpha = Math.min(1, pulseOpacity);
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
     ctx.lineWidth = 2;
     const outerPath = getCachedPath(shape, x, y, hitRadius * 1.1);
     ctx.stroke(outerPath);
@@ -479,12 +471,12 @@ export const drawCircle = (
   if (!performanceMode) {
     ctx.fillStyle = getCachedGradient(
       ctx,
-      "inner",
+      'inner',
       x,
       y,
       innerRadius,
       adjustedColor,
-      "inner"
+      'inner'
     );
   } else {
     ctx.fillStyle = getCachedColor(adjustedColor, INNER_FALLBACK_BRIGHTNESS, 0);
@@ -501,21 +493,21 @@ export const drawCircle = (
     const fontSize = Math.floor(baseFontSize * scale * cachedResponsiveScale);
 
     ctx.font = `bold ${fontSize}px ${FONT_FAMILY}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
 
     const textOpacity = Math.min(1, opacity * TEXT_OPACITY_MULTIPLIER);
     const discRadius = fontSize * DISC_RADIUS_MULTIPLIER;
 
     if (isNextInSequence) {
       ctx.globalAlpha = textOpacity * NEXT_SEQUENCE_DISC_OPACITY;
-      ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
       ctx.beginPath();
       ctx.arc(x, y, discRadius, 0, PI2);
       ctx.fill();
 
       ctx.globalAlpha = textOpacity * NEXT_SEQUENCE_TEXT_OPACITY;
-      ctx.fillStyle = "#000000";
+      ctx.fillStyle = '#000000';
       ctx.fillText(number.toString(), x, y);
     } else {
       const discOpacity = belongsToNextGroup
@@ -532,7 +524,7 @@ export const drawCircle = (
         ? FOCUS_GROUP_TEXT_OPACITY
         : NON_FOCUS_GROUP_TEXT_OPACITY;
       ctx.globalAlpha = textOpacity * numberOpacity;
-      ctx.fillStyle = "#000000";
+      ctx.fillStyle = '#000000';
       ctx.fillText(number.toString(), x, y);
     }
   }
@@ -540,15 +532,18 @@ export const drawCircle = (
   ctx.restore();
 };
 
-export function getResponsiveScale(canvasWidth: number, isMobile: boolean): number {
+export function getResponsiveScale(
+  canvasWidth: number,
+  isMobile: boolean
+): number {
   if (isMobile) {
     return (
       0.8 +
-      (Math.min(Math.max(canvasWidth, 300), 600) - 300) / (600 - 300) * 0.4
+      ((Math.min(Math.max(canvasWidth, 300), 600) - 300) / (600 - 300)) * 0.4
     );
   }
   return (
     0.7 +
-    (Math.min(Math.max(canvasWidth, 800), 1600) - 800) / (1600 - 800) * 0.8
+    ((Math.min(Math.max(canvasWidth, 800), 1600) - 800) / (1600 - 800)) * 0.8
   );
 }

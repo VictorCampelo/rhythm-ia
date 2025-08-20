@@ -1,4 +1,4 @@
-import { GenerationSettings, OnsetData } from "@/lib/types/game-canvas-types";
+import { GenerationSettings, OnsetData } from '@/lib/types/game-canvas-types';
 
 const TIME_WEIGHT = 0.7;
 const STRENGTH_WEIGHT = 0.3;
@@ -42,16 +42,25 @@ function calculateAdaptiveGap(
 
   // Aplicar multiplicador baseado na dificuldade
   const difficultyMultiplier = settings.maxTimeGapMs / 500; // 500 é o valor base (medium)
-  return Math.min(settings.maxTimeGapMs, q3 * ADAPTIVE_GAP_MULTIPLIER * difficultyMultiplier);
+  return Math.min(
+    settings.maxTimeGapMs,
+    q3 * ADAPTIVE_GAP_MULTIPLIER * difficultyMultiplier
+  );
 }
 
-function detectStreams(onsets: OnsetData[], settings: GenerationSettings): OnsetData[] {
+function detectStreams(
+  onsets: OnsetData[],
+  settings: GenerationSettings
+): OnsetData[] {
   const result: OnsetData[] = [];
   let i = 0;
 
   // Ajustar constantes baseado na dificuldade
   const streamTimeGap = STREAM_TIME_GAP_MS * (settings.maxTimeGapMs / 500);
-  const minStreamSize = Math.max(2, Math.round(MIN_STREAM_SIZE * (settings.minGroupSize / 3)));
+  const minStreamSize = Math.max(
+    2,
+    Math.round(MIN_STREAM_SIZE * (settings.minGroupSize / 3))
+  );
   const strengthThreshold = STRENGTH_THRESHOLD * (settings.maxTimeGapMs / 500);
 
   while (i < onsets.length) {
@@ -71,7 +80,7 @@ function detectStreams(onsets: OnsetData[], settings: GenerationSettings): Onset
         streamGroup.length;
       result.push({
         ...streamGroup[0],
-        noteStyle: "stream",
+        noteStyle: 'stream',
         strength: Math.max(avgStrength, strengthThreshold),
         subOnsets: streamGroup,
       });
@@ -99,9 +108,7 @@ function optimizeForGeometricShapes(
       continue;
     }
 
-    if (
-      currentGroup.length > Math.max(...Object.values(OPTIMAL_SHAPE_SIZES))
-    ) {
+    if (currentGroup.length > Math.max(...Object.values(OPTIMAL_SHAPE_SIZES))) {
       let remaining = [...currentGroup];
 
       while (remaining.length >= 3) {
@@ -133,7 +140,7 @@ function optimizeForGeometricShapes(
       }
     } else {
       const optimalSizes = Object.values(OPTIMAL_SHAPE_SIZES).filter(
-        (size) => size <= maxSize
+        size => size <= maxSize
       );
       const closest = optimalSizes.reduce((prev, curr) =>
         Math.abs(curr - currentGroup.length) <
@@ -223,7 +230,7 @@ function balanceGroups(
     }
     i++;
   }
-  return balanced.filter((g) => g.length > 0);
+  return balanced.filter(g => g.length > 0);
 }
 
 export const createGroups = (
@@ -256,7 +263,7 @@ export const createGroups = (
       const effectiveGap = adaptiveGap * strengthFactor;
 
       if (
-        (timeDiff <= effectiveGap || onset.noteStyle === "stream") &&
+        (timeDiff <= effectiveGap || onset.noteStyle === 'stream') &&
         currentGroup.length < maxGroupSize
       ) {
         currentGroup.push(onset);

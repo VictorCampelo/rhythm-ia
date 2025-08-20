@@ -1,5 +1,5 @@
-import { OnsetData } from "../shared/types";
-import { GlobalPositionManager } from "./position-manager";
+import { OnsetData } from '../shared/types';
+import { GlobalPositionManager } from './position-manager';
 
 const MOBILE_MIN_DIST = 0.25;
 const DESKTOP_MIN_DIST = 0.22;
@@ -23,8 +23,14 @@ const TIME_DISTANCE_SCALE = 0.00015;
 const MAX_STRENGTH_HISTORY = 10;
 
 type Point = { x: number; y: number };
-type ShapeType = "line" | "circle" | "triangle" | "square" | "zigzag" | "spiral";
-type PatternType = "line" | "circle" | "arc" | "cluster" | "zigzag";
+type ShapeType =
+  | 'line'
+  | 'circle'
+  | 'triangle'
+  | 'square'
+  | 'zigzag'
+  | 'spiral';
+type PatternType = 'line' | 'circle' | 'arc' | 'cluster' | 'zigzag';
 
 function angleCosine(a: Point, b: Point, c: Point): number {
   const v1x = a.x - b.x,
@@ -115,11 +121,11 @@ function optimize(
 }
 
 function getShapeForGroup(groupSize: number, rng: () => number): ShapeType {
-  if (groupSize <= 2) return "line";
-  if (groupSize === 3) return "triangle";
-  if (groupSize === 4) return rng() < 0.5 ? "square" : "zigzag";
+  if (groupSize <= 2) return 'line';
+  if (groupSize === 3) return 'triangle';
+  if (groupSize === 4) return rng() < 0.5 ? 'square' : 'zigzag';
 
-  const shapes: ShapeType[] = ["circle", "spiral", "zigzag"];
+  const shapes: ShapeType[] = ['circle', 'spiral', 'zigzag'];
   return shapes[Math.floor(rng() * shapes.length)];
 }
 
@@ -134,34 +140,34 @@ function generateGeometricPositions(
   const baseRadius = radius * 0.6;
 
   switch (shape) {
-    case "circle":
+    case 'circle':
       for (let i = 0; i < group.length; i++) {
         const angle = (i / group.length) * PI2;
         positions.push({
           x: center.x + Math.cos(angle) * baseRadius,
-          y: center.y + Math.sin(angle) * baseRadius
+          y: center.y + Math.sin(angle) * baseRadius,
         });
       }
       break;
 
-    case "triangle":
+    case 'triangle':
       for (let i = 0; i < group.length; i++) {
-        const angle = (i / group.length) * PI2 + Math.PI/6;
+        const angle = (i / group.length) * PI2 + Math.PI / 6;
         const pointRadius = baseRadius * (i === 0 ? 1 : 0.9 + rng() * 0.2);
         positions.push({
           x: center.x + Math.cos(angle) * pointRadius,
-          y: center.y + Math.sin(angle) * pointRadius
+          y: center.y + Math.sin(angle) * pointRadius,
         });
       }
       break;
 
-    case "square":
+    case 'square':
       const halfSide = baseRadius * 0.7;
       const points = [
         { x: center.x - halfSide, y: center.y - halfSide },
         { x: center.x + halfSide, y: center.y - halfSide },
         { x: center.x + halfSide, y: center.y + halfSide },
-        { x: center.x - halfSide, y: center.y + halfSide }
+        { x: center.x - halfSide, y: center.y + halfSide },
       ];
 
       for (let i = 0; i < group.length; i++) {
@@ -170,7 +176,7 @@ function generateGeometricPositions(
       }
       break;
 
-    case "zigzag":
+    case 'zigzag':
       for (let i = 0; i < group.length; i++) {
         const t = i / (group.length - 1);
         const x = center.x + baseRadius * (2 * t - 1);
@@ -179,14 +185,14 @@ function generateGeometricPositions(
       }
       break;
 
-    case "spiral":
+    case 'spiral':
       for (let i = 0; i < group.length; i++) {
         const t = i / (group.length - 1);
         const spiralRadius = baseRadius * t;
         const angle = t * 4 * Math.PI;
         positions.push({
           x: center.x + Math.cos(angle) * spiralRadius,
-          y: center.y + Math.sin(angle) * spiralRadius
+          y: center.y + Math.sin(angle) * spiralRadius,
         });
       }
       break;
@@ -196,7 +202,7 @@ function generateGeometricPositions(
         const angle = rng() * PI2;
         positions.push({
           x: center.x + Math.cos(angle) * baseRadius,
-          y: center.y + Math.sin(angle) * baseRadius
+          y: center.y + Math.sin(angle) * baseRadius,
         });
       }
   }
@@ -235,7 +241,7 @@ function adjustPositionsByTime(
 
     adjusted.push({
       x: prev.x + nx * scaledDistance,
-      y: prev.y + ny * scaledDistance
+      y: prev.y + ny * scaledDistance,
     });
   }
 
@@ -268,15 +274,15 @@ function getPatternType(
   isMobile: boolean
 ): PatternType {
   if (numOnsets <= 3) {
-    return rng() > 0.5 ? "line" : "arc";
+    return rng() > 0.5 ? 'line' : 'arc';
   }
   if (numOnsets <= 6) {
     const r = rng();
-    if (r < 0.4) return "line";
-    if (r < 0.7) return "arc";
-    return "zigzag";
+    if (r < 0.4) return 'line';
+    if (r < 0.7) return 'arc';
+    return 'zigzag';
   }
-  return rng() > 0.5 ? "circle" : "cluster";
+  return rng() > 0.5 ? 'circle' : 'cluster';
 }
 
 function generateLine(
@@ -405,15 +411,15 @@ function generatePattern(
   rng: () => number
 ): { x: number; y: number }[] {
   switch (patternType) {
-    case "line":
+    case 'line':
       return generateLine(numOnsets, center, radius, rng);
-    case "zigzag":
+    case 'zigzag':
       return generateZigzag(numOnsets, center, radius, rng);
-    case "arc":
+    case 'arc':
       return generateArc(numOnsets, center, radius, rng);
-    case "cluster":
+    case 'cluster':
       return generateCluster(numOnsets, center, radius, rng);
-    case "circle":
+    case 'circle':
     default:
       return generateCircle(numOnsets, center, radius, rng);
   }
@@ -434,7 +440,12 @@ export const generatePositions = (
   const center = global.find(centerTime, minDist);
 
   // Generate geometric pattern positions
-  let geometricPositions = generateGeometricPositions(group, center, radius, rng);
+  let geometricPositions = generateGeometricPositions(
+    group,
+    center,
+    radius,
+    rng
+  );
 
   // Adjust distances based on time differences
   geometricPositions = adjustPositionsByTime(geometricPositions, group);
@@ -492,7 +503,7 @@ export const generatePositions = (
         // Slightly modify position and try again
         pos = {
           x: pos.x + (rng() - 0.5) * minDist * 0.4,
-          y: pos.y + (rng() - 0.5) * minDist * 0.4
+          y: pos.y + (rng() - 0.5) * minDist * 0.4,
         };
       }
     }
