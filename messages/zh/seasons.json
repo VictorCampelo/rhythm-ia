@@ -1,0 +1,36 @@
+{
+  "page": {
+    "loading": "加载赛季中...",
+    "title": "赛季"
+  },
+  "search": {
+    "placeholder": "搜索赛季、主题...",
+    "clear": "清除"
+  },
+  "filters": {
+    "allSeasons": "所有赛季",
+    "active": "进行中",
+    "completed": "已完成",
+    "activeFilters": "活动筛选器"
+  },
+  "stats": {
+    "season": "赛季",
+    "seasons": "赛季",
+    "found": "找到",
+    "foundPlural": "找到"
+  },
+  "season": {
+    "active": "🔥 进行中",
+    "completed": "✅ 已完成",
+    "progress": "赛季进度",
+    "complete": "赛季完成！🎉",
+    "remaining": "首歌曲剩余",
+    "seasonMusic": "赛季音乐",
+    "moreMusic": "首歌曲更多",
+    "rewards": "赛季奖励"
+  },
+  "actions": {
+    "playSeason": "🎮 游戏赛季",
+    "viewResults": "📊 查看结果"
+  }
+}

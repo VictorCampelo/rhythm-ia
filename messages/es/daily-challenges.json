@@ -1,0 +1,65 @@
+{
+  "page": {
+    "title": "Desafíos Diarios",
+    "subtitle": "Completa desafíos únicos y gana recompensas especiales",
+    "loginRequired": "¡Por favor inicia sesión para acceder a los desafíos diarios y ganar recompensas especiales!",
+    "loginButton": "Iniciar Sesión"
+  },
+  "challenge": {
+    "progress": "Progreso",
+    "completed": "¡Desafío Completado!",
+    "percentageComplete": "% Completado",
+    "resetsIn": "Se renueva en",
+    "tips": "Consejos para Desafíos"
+  },
+  "types": {
+    "score": {
+      "description": "Alcanza {target} puntos",
+      "tip": "Mantén combos largos y acierta notas en tiempo perfecto"
+    },
+    "accuracy": {
+      "description": "Mantén {target}% de precisión",
+      "tip": "Enfócate en la calidad de los aciertos, no en la velocidad"
+    },
+    "combo": {
+      "description": "Haz un combo de {target} notas",
+      "tip": "Practica canciones más lentas primero para desarrollar ritmo"
+    },
+    "perfect_songs": {
+      "description": "Completa {target} canción(es) con 100% de precisión"
+    },
+    "play_time": {
+      "description": "Juega por {minutes} minutos"
+    },
+    "rank_achievement": {
+      "description": "Alcanza rango {target} o superior",
+      "tip": "Combina alta puntuación con precisión para mejores rangos"
+    }
+  },
+  "difficulty": {
+    "easy": "Fácil",
+    "medium": "Medio",
+    "hard": "Difícil",
+    "label": "Dificultad"
+  },
+  "recommended": {
+    "title": "Música Recomendada"
+  },
+  "play": {
+    "button": "Jugar Ahora"
+  },
+  "tips": {
+    "score": {
+      "title": "🎯 Para Puntuación"
+    },
+    "accuracy": {
+      "title": "⭐ Para Precisión"
+    },
+    "combo": {
+      "title": "⚡ Para Combos"
+    },
+    "rank": {
+      "title": "🏆 Para Rangos"
+    }
+  }
+}

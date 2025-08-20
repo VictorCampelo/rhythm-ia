@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { AccessGate } from '@/components/premium/AccessGate';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface UploadsTabProps {
   fileInput: React.RefObject<HTMLInputElement>;
@@ -27,6 +28,7 @@ export function UploadsTab({
 }: UploadsTabProps) {
   const router = useRouter();
   const [difficulty, setDifficulty] = useState('medium');
+  const { t } = useIntl();
 
   return (
     <div className='h-full overflow-y-auto'>
@@ -35,10 +37,10 @@ export function UploadsTab({
           <Card className='bg-slate-800/50 border-slate-700'>
             <CardHeader className='pb-3'>
               <CardTitle className='text-lg font-bold text-white mb-2'>
-                Upload de Músicas
+                {t('page.title', 'uploads')}
               </CardTitle>
               <p className='text-sm text-slate-400'>
-                Faça upload das suas músicas favoritas para jogar
+                {t('page.description', 'uploads')}
               </p>
             </CardHeader>
 
@@ -53,7 +55,7 @@ export function UploadsTab({
                     className='w-full bg-gradient-to-r from-purple-600/20 to-pink-600/20 border-purple-500/50 hover:from-purple-600/30 hover:to-pink-600/30 text-sm'
                   >
                     <UploadCloud className='mr-2 h-5 w-5' />
-                    Selecionar Arquivo
+                    {t('actions.selectFile', 'uploads')}
                   </Button>
                   <input
                     type='file'
@@ -82,7 +84,7 @@ export function UploadsTab({
                         htmlFor='easy'
                         className='flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary'
                       >
-                        Fácil
+                        {t('difficulty.easy', 'uploads')}
                       </Label>
                     </div>
                     <div>
@@ -95,7 +97,7 @@ export function UploadsTab({
                         htmlFor='medium'
                         className='flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary'
                       >
-                        Médio
+                        {t('difficulty.medium', 'uploads')}
                       </Label>
                     </div>
                     <div>
@@ -108,7 +110,7 @@ export function UploadsTab({
                         htmlFor='hard'
                         className='flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary'
                       >
-                        Difícil
+                        {t('difficulty.hard', 'uploads')}
                       </Label>
                     </div>
                   </RadioGroup>
@@ -119,7 +121,7 @@ export function UploadsTab({
                       className='w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white'
                     >
                       <Play className='mr-2 h-5 w-5' />
-                      Jogar Música
+                      {t('actions.playMusic', 'uploads')}
                     </Button>
                   </AccessGate>
                 </div>
@@ -130,11 +132,11 @@ export function UploadsTab({
                   <div className='flex items-center gap-2 mb-2'>
                     <Crown className='w-4 h-4 text-purple-500' />
                     <span className='text-sm font-medium text-purple-400'>
-                      Processamento Prioritário
+                      {t('features.priorityProcessing', 'uploads')}
                     </span>
                   </div>
                   <p className='text-xs text-muted-foreground'>
-                    Seus uploads são processados com prioridade máxima
+                    {t('features.priorityDescription', 'uploads')}
                   </p>
                 </div>
               </AccessGate>
@@ -149,17 +151,17 @@ export function UploadsTab({
                 <Lock className='h-5 w-5 text-yellow-400' />
               </div>
               <h3 className='mb-2 text-base font-bold text-yellow-300'>
-                Upload Bloqueado
+                {t('access.blocked', 'uploads')}
               </h3>
               <p className='mb-4 text-sm text-slate-400'>
-                Faça login para poder enviar suas próprias músicas.
+                {t('access.blockedDescription', 'uploads')}
               </p>
               <Button
                 onClick={() => router.push('/auth/signin')}
                 size='sm'
                 className='w-full bg-gradient-to-r from-yellow-500 to-orange-500 font-bold text-white shadow-lg hover:shadow-yellow-500/20 text-sm'
               >
-                Fazer Login
+                {t('actions.login', 'uploads')}
               </Button>
             </Card>
           ) : (
@@ -171,25 +173,25 @@ export function UploadsTab({
                   </div>
                   <div>
                     <h3 className='font-bold text-blue-300 text-sm'>
-                      Dicas para Upload
+                      {t('access.tips', 'uploads')}
                     </h3>
                     <p className='text-xs text-slate-400'>
-                      Para melhor experiência:
+                      {t('access.tipsDescription', 'uploads')}
                     </p>
                   </div>
                 </div>
                 <ul className='space-y-2 text-xs text-slate-400'>
                   <li className='flex items-center gap-2'>
                     <Check className='h-3 w-3 text-green-400' />
-                    Use arquivos MP3 de alta qualidade
+                    {t('tips.highQuality', 'uploads')}
                   </li>
                   <li className='flex items-center gap-2'>
                     <Check className='h-3 w-3 text-green-400' />
-                    Tamanho máximo: 15MB
+                    {t('tips.maxSize', 'uploads')}
                   </li>
                   <li className='flex items-center gap-2'>
                     <Check className='h-3 w-3 text-green-400' />
-                    Evite músicas muito curtas
+                    {t('tips.avoidShort', 'uploads')}
                   </li>
                 </ul>
               </div>

@@ -1,0 +1,36 @@
+{
+  "page": {
+    "loading": "Loading seasons...",
+    "title": "Seasons"
+  },
+  "search": {
+    "placeholder": "Search seasons, themes...",
+    "clear": "Clear"
+  },
+  "filters": {
+    "allSeasons": "All Seasons",
+    "active": "Active",
+    "completed": "Completed",
+    "activeFilters": "Active filters"
+  },
+  "stats": {
+    "season": "season",
+    "seasons": "seasons",
+    "found": "found",
+    "foundPlural": "found"
+  },
+  "season": {
+    "active": "🔥 ACTIVE",
+    "completed": "✅ COMPLETED",
+    "progress": "Season Progress",
+    "complete": "Season complete! 🎉",
+    "remaining": "songs remaining",
+    "seasonMusic": "Season Music",
+    "moreMusic": "more songs",
+    "rewards": "Season Rewards"
+  },
+  "actions": {
+    "playSeason": "🎮 Play Season",
+    "viewResults": "📊 View Results"
+  }
+}

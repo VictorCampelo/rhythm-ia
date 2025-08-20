@@ -1,0 +1,40 @@
+{
+  "page": {
+    "search": "今週の音楽を検索...",
+    "clear": "クリア",
+    "activeFilters": "アクティブフィルター"
+  },
+  "stats": {
+    "music": "曲",
+    "musics": "曲",
+    "found": "今週見つかりました",
+    "foundPlural": "今週見つかりました"
+  },
+  "music": {
+    "by": "アーティスト:",
+    "season": "シーズン:",
+    "difficulty": "難易度:"
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard"
+  },
+  "bonus": {
+    "title": "今週のボーナス:",
+    "xpBonus": "+50% XP ボーナス"
+  },
+  "results": {
+    "title": "あなたの結果:",
+    "score": "スコア",
+    "accuracy": "正確性",
+    "rank": "ランク"
+  },
+  "playInfo": {
+    "playedMany": "何度もプレイ済み",
+    "playedTimes": "{times}回プレイ済み"
+  },
+  "actions": {
+    "playNow": "今すぐプレイ"
+  }
+}

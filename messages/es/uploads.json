@@ -1,0 +1,31 @@
+{
+  "page": {
+    "title": "Subida de Música",
+    "description": "Sube tu música favorita para jugar"
+  },
+  "actions": {
+    "selectFile": "Seleccionar Archivo",
+    "playMusic": "Jugar Música",
+    "login": "Iniciar Sesión"
+  },
+  "difficulty": {
+    "easy": "Fácil",
+    "medium": "Medio",
+    "hard": "Difícil"
+  },
+  "features": {
+    "priorityProcessing": "Procesamiento Prioritario",
+    "priorityDescription": "Tus subidas se procesan con prioridad máxima"
+  },
+  "access": {
+    "blocked": "Subida Bloqueada",
+    "blockedDescription": "Por favor inicia sesión para enviar tu propia música.",
+    "tips": "Consejos para Subida",
+    "tipsDescription": "Para mejor experiencia:"
+  },
+  "tips": {
+    "highQuality": "Usa archivos MP3 de alta calidad",
+    "maxSize": "Tamaño máximo: 15MB",
+    "avoidShort": "Evita canciones muy cortas"
+  }
+}

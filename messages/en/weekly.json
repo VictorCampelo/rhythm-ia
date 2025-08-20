@@ -1,0 +1,40 @@
+{
+  "page": {
+    "search": "Search weekly music...",
+    "clear": "Clear",
+    "activeFilters": "Active filters"
+  },
+  "stats": {
+    "music": "song",
+    "musics": "songs",
+    "found": "of the week found",
+    "foundPlural": "of the week found"
+  },
+  "music": {
+    "by": "By:",
+    "season": "Season:",
+    "difficulty": "Difficulty:"
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard"
+  },
+  "bonus": {
+    "title": "This week's bonus:",
+    "xpBonus": "+50% XP Bonus"
+  },
+  "results": {
+    "title": "Your Results:",
+    "score": "Score",
+    "accuracy": "Accuracy",
+    "rank": "Rank"
+  },
+  "playInfo": {
+    "playedMany": "Played many times",
+    "playedTimes": "Played {times} times"
+  },
+  "actions": {
+    "playNow": "Play Now"
+  }
+}

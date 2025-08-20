@@ -1,0 +1,65 @@
+{
+  "page": {
+    "title": "デイリーチャレンジ",
+    "subtitle": "ユニークなチャレンジを完了して特別な報酬を獲得",
+    "loginRequired": "デイリーチャレンジにアクセスして特別な報酬を獲得するにはログインしてください！",
+    "loginButton": "ログイン"
+  },
+  "challenge": {
+    "progress": "進捗",
+    "completed": "チャレンジ完了！",
+    "percentageComplete": "% 完了",
+    "resetsIn": "リセットまで",
+    "tips": "チャレンジのヒント"
+  },
+  "types": {
+    "score": {
+      "description": "{target}ポイントを達成",
+      "tip": "長いコンボを維持し、完璧なタイミングでノートをヒット"
+    },
+    "accuracy": {
+      "description": "{target}%の精度を維持",
+      "tip": "速度ではなく、ヒットの質に集中"
+    },
+    "combo": {
+      "description": "{target}ノートのコンボを作成",
+      "tip": "リズムを発達させるために、まず遅い曲を練習"
+    },
+    "perfect_songs": {
+      "description": "100%の精度で{target}曲を完了"
+    },
+    "play_time": {
+      "description": "{minutes}分間プレイ"
+    },
+    "rank_achievement": {
+      "description": "ランク{target}以上を達成",
+      "tip": "より良いランクのために高スコアと精度を組み合わせ"
+    }
+  },
+  "difficulty": {
+    "easy": "簡単",
+    "medium": "中級",
+    "hard": "難しい",
+    "label": "難易度"
+  },
+  "recommended": {
+    "title": "おすすめ音楽"
+  },
+  "play": {
+    "button": "今すぐプレイ"
+  },
+  "tips": {
+    "score": {
+      "title": "🎯 スコア用"
+    },
+    "accuracy": {
+      "title": "⭐ 精度用"
+    },
+    "combo": {
+      "title": "⚡ コンボ用"
+    },
+    "rank": {
+      "title": "�� ランク用"
+    }
+  }
+}

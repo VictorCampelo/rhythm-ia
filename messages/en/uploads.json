@@ -1,0 +1,31 @@
+{
+  "page": {
+    "title": "Music Upload",
+    "description": "Upload your favorite music to play"
+  },
+  "actions": {
+    "selectFile": "Select File",
+    "playMusic": "Play Music",
+    "login": "Login"
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard"
+  },
+  "features": {
+    "priorityProcessing": "Priority Processing",
+    "priorityDescription": "Your uploads are processed with maximum priority"
+  },
+  "access": {
+    "blocked": "Upload Blocked",
+    "blockedDescription": "Please login to send your own music.",
+    "tips": "Upload Tips",
+    "tipsDescription": "For better experience:"
+  },
+  "tips": {
+    "highQuality": "Use high quality MP3 files",
+    "maxSize": "Maximum size: 15MB",
+    "avoidShort": "Avoid very short songs"
+  }
+}

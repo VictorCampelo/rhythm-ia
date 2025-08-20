@@ -1,0 +1,65 @@
+{
+  "page": {
+    "title": "每日挑战",
+    "subtitle": "完成独特挑战并获得特殊奖励",
+    "loginRequired": "请登录以访问每日挑战并获得特殊奖励！",
+    "loginButton": "登录"
+  },
+  "challenge": {
+    "progress": "进度",
+    "completed": "挑战完成！",
+    "percentageComplete": "% 完成",
+    "resetsIn": "重置于",
+    "tips": "挑战提示"
+  },
+  "types": {
+    "score": {
+      "description": "达到 {target} 分",
+      "tip": "保持长连击并在完美时机击中音符"
+    },
+    "accuracy": {
+      "description": "保持 {target}% 准确度",
+      "tip": "专注于击中质量，而不是速度"
+    },
+    "combo": {
+      "description": "制作 {target} 音符连击",
+      "tip": "首先练习较慢的歌曲以发展节奏感"
+    },
+    "perfect_songs": {
+      "description": "以100%准确度完成 {target} 首歌曲"
+    },
+    "play_time": {
+      "description": "游戏 {minutes} 分钟"
+    },
+    "rank_achievement": {
+      "description": "达到 {target} 等级或更高",
+      "tip": "结合高分和准确度以获得更好的等级"
+    }
+  },
+  "difficulty": {
+    "easy": "简单",
+    "medium": "中等",
+    "hard": "困难",
+    "label": "难度"
+  },
+  "recommended": {
+    "title": "推荐音乐"
+  },
+  "play": {
+    "button": "立即游戏"
+  },
+  "tips": {
+    "score": {
+      "title": "🎯 得分技巧"
+    },
+    "accuracy": {
+      "title": "⭐ 准确度技巧"
+    },
+    "combo": {
+      "title": "⚡ 连击技巧"
+    },
+    "rank": {
+      "title": "�� 等级技巧"
+    }
+  }
+}

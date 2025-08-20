@@ -1,0 +1,65 @@
+{
+  "page": {
+    "title": "Daily Challenges",
+    "subtitle": "Complete unique challenges and earn special rewards",
+    "loginRequired": "Please login to access daily challenges and earn special rewards!",
+    "loginButton": "Login"
+  },
+  "challenge": {
+    "progress": "Progress",
+    "completed": "Challenge Completed!",
+    "percentageComplete": "% Complete",
+    "resetsIn": "Resets in",
+    "tips": "Challenge Tips"
+  },
+  "types": {
+    "score": {
+      "description": "Reach {target} points",
+      "tip": "Keep long combos and hit notes at perfect timing"
+    },
+    "accuracy": {
+      "description": "Maintain {target}% accuracy",
+      "tip": "Focus on hit quality, not speed"
+    },
+    "combo": {
+      "description": "Make a combo of {target} notes",
+      "tip": "Practice slower songs first to develop rhythm"
+    },
+    "perfect_songs": {
+      "description": "Complete {target} song(s) with 100% accuracy"
+    },
+    "play_time": {
+      "description": "Play for {minutes} minutes"
+    },
+    "rank_achievement": {
+      "description": "Reach rank {target} or higher",
+      "tip": "Combine high score with accuracy for better ranks"
+    }
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "label": "Difficulty"
+  },
+  "recommended": {
+    "title": "Recommended Music"
+  },
+  "play": {
+    "button": "Play Now"
+  },
+  "tips": {
+    "score": {
+      "title": "🎯 For Score"
+    },
+    "accuracy": {
+      "title": "⭐ For Accuracy"
+    },
+    "combo": {
+      "title": "⚡ For Combos"
+    },
+    "rank": {
+      "title": "🏆 For Ranks"
+    }
+  }
+}

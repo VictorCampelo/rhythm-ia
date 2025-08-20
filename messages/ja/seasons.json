@@ -1,0 +1,36 @@
+{
+  "page": {
+    "loading": "シーズンを読み込み中...",
+    "title": "シーズン"
+  },
+  "search": {
+    "placeholder": "シーズン、テーマを検索...",
+    "clear": "クリア"
+  },
+  "filters": {
+    "allSeasons": "すべてのシーズン",
+    "active": "アクティブ",
+    "completed": "完了",
+    "activeFilters": "アクティブフィルター"
+  },
+  "stats": {
+    "season": "シーズン",
+    "seasons": "シーズン",
+    "found": "見つかりました",
+    "foundPlural": "見つかりました"
+  },
+  "season": {
+    "active": "🔥 アクティブ",
+    "completed": "✅ 完了",
+    "progress": "シーズンの進捗",
+    "complete": "シーズン完了！🎉",
+    "remaining": "曲が残っています",
+    "seasonMusic": "シーズンの音楽",
+    "moreMusic": "曲以上",
+    "rewards": "シーズンの報酬"
+  },
+  "actions": {
+    "playSeason": "🎮 シーズンをプレイ",
+    "viewResults": "📊 結果を見る"
+  }
+}

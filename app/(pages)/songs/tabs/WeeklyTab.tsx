@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useSession } from 'next-auth/react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface WeeklyTabProps {
   onStartPreloaded: (music: Music, difficulty: Difficulty) => void;
@@ -68,6 +69,7 @@ const hoverVariants = {
 export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
   const { data: session } = useSession();
   const shouldReduceMotion = useReducedMotion();
+  const { t } = useIntl();
   const [weeklyMusic, setWeeklyMusic] = useState<Music[]>([]);
   const [loading, setLoading] = useState(true);
   const [difficulties, setDifficulties] = useState<Map<string, Difficulty>>(
@@ -201,7 +203,7 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
               <Search className='absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4 sm:w-5 sm:h-5' />
               <input
                 type='text'
-                placeholder='Buscar músicas da semana...'
+                placeholder={t('page.search', 'weekly')}
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 className='w-full pl-10 sm:pl-12 pr-12 sm:pr-16 py-2.5 sm:py-3 bg-slate-800/60 backdrop-blur-xl border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-400/20 transition-all duration-200 text-sm'
@@ -238,7 +240,7 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                           className='px-2.5 sm:px-3 py-2 border-slate-600/50 hover:bg-slate-700/50 text-slate-300 hover:text-white text-sm transition-colors duration-200'
                         >
                           <X className='w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2' />
-                          Limpar
+                          {t('page.clear', 'weekly')}
                         </Button>
                       )}
                     </div>
@@ -257,9 +259,14 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                 <span className='font-medium text-white'>
                   {filteredMusic.length}
                 </span>{' '}
-                música
-                {filteredMusic.length !== 1 ? 's' : ''} da semana encontrada
-                {filteredMusic.length !== 1 ? 's' : ''}
+                {filteredMusic.length === 1 
+                  ? t('stats.music', 'weekly')
+                  : t('stats.musics', 'weekly')
+                }{' '}
+                {filteredMusic.length === 1 
+                  ? t('stats.found', 'weekly')
+                  : t('stats.foundPlural', 'weekly')
+                }
               </div>
               {hasActiveFilters && (
                 <div className='flex items-center gap-1.5 sm:gap-2'>
@@ -273,7 +280,7 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                     }}
                   />
                   <span className='text-xs text-indigo-300'>
-                    Filtros ativos
+                    {t('page.activeFilters', 'weekly')}
                   </span>
                 </div>
               )}
@@ -309,11 +316,11 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                         </Badge>
                       </div>
                       <p className='text-xs text-slate-400 mt-1'>
-                        Por: {music.artist}
+                        {t('music.by', 'weekly')} {music.artist}
                       </p>
                       {music.season && (
                         <p className='text-xs text-purple-300 mt-1'>
-                          Temporada: {music.season.name}
+                          {t('music.season', 'weekly')} {music.season.name}
                         </p>
                       )}
                     </CardHeader>
@@ -322,7 +329,7 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                       <div className='space-y-3'>
                         <Label className='text-sm font-medium text-orange-300 flex items-center gap-2'>
                           <Target className='w-4 h-4' />
-                          Dificuldade:
+                          {t('music.difficulty', 'weekly')}
                         </Label>
                         <div className='grid grid-cols-3 gap-2'>
                           <Button
@@ -399,20 +406,20 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
 
                       <div className='space-y-2'>
                         <p className='text-xs font-medium text-orange-300'>
-                          Bônus desta semana:
+                          {t('bonus.title', 'weekly')}
                         </p>
                         <Badge
                           variant='outline'
                           className='text-xs border-orange-500/30 bg-orange-950/30 text-orange-300'
                         >
-                          +50% XP Bônus
+                          {t('bonus.xpBonus', 'weekly')}
                         </Badge>
                       </div>
 
                       {session?.user && songStats[music.songId]?.hasPlayed && (
                         <div className='space-y-2'>
                           <p className='text-xs font-medium text-orange-300'>
-                            Seus Resultados:
+                            {t('results.title', 'weekly')}
                           </p>
                           <div className='grid grid-cols-3 gap-1'>
                             <div className='text-center p-1 bg-slate-700/40 rounded text-xs'>
@@ -422,7 +429,7 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                                 ).toFixed(0)}
                                 k
                               </div>
-                              <div className='text-slate-400'>Score</div>
+                              <div className='text-slate-400'>{t('results.score', 'weekly')}</div>
                             </div>
                             <div className='text-center p-1 bg-slate-700/40 rounded text-xs'>
                               <div className='font-bold text-green-300'>
@@ -431,13 +438,13 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                                 )}
                                 %
                               </div>
-                              <div className='text-slate-400'>Precisão</div>
+                              <div className='text-slate-400'>{t('results.accuracy', 'weekly')}</div>
                             </div>
                             <div className='text-center p-1 bg-slate-700/40 rounded text-xs'>
                               <div className='font-bold text-yellow-300'>
                                 {songStats[music.songId].bestRank}
                               </div>
-                              <div className='text-slate-400'>Rank</div>
+                              <div className='text-slate-400'>{t('results.rank', 'weekly')}</div>
                             </div>
                           </div>
                         </div>
@@ -447,8 +454,8 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                         <Clock className='w-4 h-4' />
                         <span>
                           {session?.user && songStats[music.songId]?.hasPlayed
-                            ? `Jogado ${songStats[music.songId].totalPlays} vezes`
-                            : 'Jogado muitas vezes'}
+                            ? t('playInfo.playedTimes', 'weekly').replace('{times}', songStats[music.songId].totalPlays.toString())
+                            : t('playInfo.playedMany', 'weekly')}
                         </span>
                       </div>
 
@@ -462,7 +469,7 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                         className='w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white transition-all duration-300 text-sm'
                       >
                         <Play className='mr-2 h-4 w-4' />
-                        Jogar Agora
+                        {t('actions.playNow', 'weekly')}
                       </Button>
                     </CardContent>
                   </Card>

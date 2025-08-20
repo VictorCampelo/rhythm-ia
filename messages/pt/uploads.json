@@ -1,0 +1,31 @@
+{
+  "page": {
+    "title": "Upload de Músicas",
+    "description": "Faça upload das suas músicas favoritas para jogar"
+  },
+  "actions": {
+    "selectFile": "Selecionar Arquivo",
+    "playMusic": "Jogar Música",
+    "login": "Fazer Login"
+  },
+  "difficulty": {
+    "easy": "Fácil",
+    "medium": "Médio",
+    "hard": "Difícil"
+  },
+  "features": {
+    "priorityProcessing": "Processamento Prioritário",
+    "priorityDescription": "Seus uploads são processados com prioridade máxima"
+  },
+  "access": {
+    "blocked": "Upload Bloqueado",
+    "blockedDescription": "Faça login para poder enviar suas próprias músicas.",
+    "tips": "Dicas para Upload",
+    "tipsDescription": "Para melhor experiência:"
+  },
+  "tips": {
+    "highQuality": "Use arquivos MP3 de alta qualidade",
+    "maxSize": "Tamanho máximo: 15MB",
+    "avoidShort": "Evite músicas muito curtas"
+  }
+}

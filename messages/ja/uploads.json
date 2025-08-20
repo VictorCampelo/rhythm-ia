@@ -1,0 +1,31 @@
+{
+  "page": {
+    "title": "音楽アップロード",
+    "description": "お気に入りの音楽をアップロードしてプレイ"
+  },
+  "actions": {
+    "selectFile": "ファイル選択",
+    "playMusic": "音楽をプレイ",
+    "login": "ログイン"
+  },
+  "difficulty": {
+    "easy": "簡単",
+    "medium": "中級",
+    "hard": "難しい"
+  },
+  "features": {
+    "priorityProcessing": "優先処理",
+    "priorityDescription": "あなたのアップロードは最優先で処理されます"
+  },
+  "access": {
+    "blocked": "アップロードブロック",
+    "blockedDescription": "自分の音楽を送信するにはログインしてください。",
+    "tips": "アップロードのヒント",
+    "tipsDescription": "より良い体験のために："
+  },
+  "tips": {
+    "highQuality": "高品質なMP3ファイルを使用",
+    "maxSize": "最大サイズ：15MB",
+    "avoidShort": "非常に短い曲は避ける"
+  }
+}

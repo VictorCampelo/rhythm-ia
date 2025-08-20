@@ -22,6 +22,7 @@ import {
   UserDailyChallenge,
   Music,
 } from '@/lib/types/collections';
+import { useIntl } from '@/providers/IntlProvider';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from 'next-auth/react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -99,44 +100,6 @@ const getChallengeTypeColor = (type: string) => {
   }
 };
 
-const getChallengeDescription = (challenge: DailyChallenge) => {
-  switch (challenge.type) {
-    case 'score':
-      return `Alcance ${challenge.target.toLocaleString()} pontos`;
-    case 'accuracy':
-      return `Mantenha ${challenge.target}% de precisão`;
-    case 'combo':
-      return `Faça um combo de ${challenge.target} notas`;
-    case 'perfect_songs':
-      return `Complete ${challenge.target} música(s) com 100% de precisão`;
-    case 'play_time':
-      return `Jogue por ${Math.floor(challenge.target / 60)} minutos`;
-    case 'rank_achievement':
-      return `Alcance rank ${challenge.target} ou superior`;
-    default:
-      return challenge.description;
-  }
-};
-
-const getDifficultyLabel = (difficulty: number | string): string => {
-  if (typeof difficulty === 'string') {
-    switch (difficulty) {
-      case 'easy':
-        return 'Fácil';
-      case 'medium':
-        return 'Médio';
-      case 'hard':
-        return 'Difícil';
-      default:
-        return 'Médio';
-    }
-  } else {
-    if (difficulty <= 2) return 'Fácil';
-    if (difficulty <= 4) return 'Médio';
-    return 'Difícil';
-  }
-};
-
 const getDifficultyValue = (difficulty: number | string): Difficulty => {
   if (typeof difficulty === 'string') {
     return difficulty as Difficulty;
@@ -178,6 +141,63 @@ export function DailyChallengesTab({
 }: DailyChallengesTabProps) {
   const { data: session } = useSession();
   const shouldReduceMotion = useReducedMotion();
+  const { t } = useIntl();
+
+  const getDifficultyLabel = (difficulty: number | string): string => {
+    if (typeof difficulty === 'string') {
+      switch (difficulty) {
+        case 'easy':
+          return t('difficulty.easy', 'dailyChallenges');
+        case 'medium':
+          return t('difficulty.medium', 'dailyChallenges');
+        case 'hard':
+          return t('difficulty.hard', 'dailyChallenges');
+        default:
+          return t('difficulty.medium', 'dailyChallenges');
+      }
+    } else {
+      if (difficulty <= 2) return t('difficulty.easy', 'dailyChallenges');
+      if (difficulty <= 4) return t('difficulty.medium', 'dailyChallenges');
+      return t('difficulty.hard', 'dailyChallenges');
+    }
+  };
+
+  const getChallengeDescription = (challenge: DailyChallenge) => {
+    switch (challenge.type) {
+      case 'score':
+        return t('types.score.description', 'dailyChallenges').replace(
+          '{target}',
+          challenge.target.toLocaleString()
+        );
+      case 'accuracy':
+        return t('types.accuracy.description', 'dailyChallenges').replace(
+          '{target}',
+          challenge.target.toString()
+        );
+      case 'combo':
+        return t('types.combo.description', 'dailyChallenges').replace(
+          '{target}',
+          challenge.target.toString()
+        );
+      case 'perfect_songs':
+        return t('types.perfect_songs.description', 'dailyChallenges').replace(
+          '{target}',
+          challenge.target.toString()
+        );
+      case 'play_time':
+        return t('types.play_time.description', 'dailyChallenges').replace(
+          '{minutes}',
+          Math.floor(challenge.target / 60).toString()
+        );
+      case 'rank_achievement':
+        return t(
+          'types.rank_achievement.description',
+          'dailyChallenges'
+        ).replace('{target}', challenge.target.toString());
+      default:
+        return challenge.description;
+    }
+  };
   const [todayChallenge, setTodayChallenge] = useState<DailyChallenge | null>(
     null
   );
@@ -263,16 +283,17 @@ export function DailyChallengesTab({
               <div className='w-16 h-16 mx-auto bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center'>
                 <Calendar className='w-8 h-8 text-white' />
               </div>
-              <h3 className='text-xl font-bold text-white'>Desafios Diários</h3>
+              <h3 className='text-xl font-bold text-white'>
+                {t('page.title', 'dailyChallenges')}
+              </h3>
               <p className='text-slate-400'>
-                Faça login para acessar os desafios diários e ganhar recompensas
-                especiais!
+                {t('page.loginRequired', 'dailyChallenges')}
               </p>
               <Button
                 onClick={() => (window.location.href = '/auth/signin')}
                 className='w-full bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700'
               >
-                Fazer Login
+                {t('page.loginButton', 'dailyChallenges')}
               </Button>
             </CardContent>
           </Card>
@@ -317,10 +338,10 @@ export function DailyChallengesTab({
         >
           <div className='text-center space-y-2'>
             <h2 className='text-xl font-bold bg-gradient-to-r from-orange-300 via-red-300 to-orange-300 bg-clip-text text-transparent'>
-              Desafios Diários
+              {t('page.title', 'dailyChallenges')}
             </h2>
             <p className='text-slate-400 text-sm'>
-              Complete desafios únicos e ganhe recompensas especiais
+              {t('page.subtitle', 'dailyChallenges')}
             </p>
           </div>
         </motion.div>
@@ -374,7 +395,8 @@ export function DailyChallengesTab({
                         </div>
                         <div className='text-xs text-slate-400 flex items-center gap-1 mt-1'>
                           <Clock className='w-3 h-3' />
-                          Renova em {getTimeUntilReset()}
+                          {t('challenge.resetsIn', 'dailyChallenges')}{' '}
+                          {getTimeUntilReset()}
                         </div>
                       </div>
                     </div>
@@ -383,7 +405,9 @@ export function DailyChallengesTab({
                   <CardContent className='space-y-4'>
                     <div className='space-y-2'>
                       <div className='flex items-center justify-between text-sm'>
-                        <span className='text-slate-400'>Progresso</span>
+                        <span className='text-slate-400'>
+                          {t('challenge.progress', 'dailyChallenges')}
+                        </span>
                         <span className='text-white font-medium'>
                           {userChallenge?.progress || 0} /{' '}
                           {todayChallenge.target}
@@ -399,14 +423,15 @@ export function DailyChallengesTab({
                       <div className='flex items-center justify-center gap-2 p-3 bg-green-500/20 border border-green-500/30 rounded-lg'>
                         <CheckCircle className='w-5 h-5 text-green-400' />
                         <span className='text-green-300 font-medium'>
-                          Desafio Concluído!
+                          {t('challenge.completed', 'dailyChallenges')}
                         </span>
                       </div>
                     ) : (
                       <div className='flex items-center justify-center gap-2 p-3 bg-orange-500/20 border border-orange-500/30 rounded-lg'>
                         <Flame className='w-5 h-5 text-orange-400' />
                         <span className='text-orange-300 font-medium'>
-                          {getProgressPercentage().toFixed(0)}% Completo
+                          {getProgressPercentage().toFixed(0)}
+                          {t('challenge.percentageComplete', 'dailyChallenges')}
                         </span>
                       </div>
                     )}
@@ -420,7 +445,7 @@ export function DailyChallengesTab({
               <div className='space-y-4'>
                 <h3 className='text-lg font-bold text-white flex items-center gap-2'>
                   <Star className='w-5 h-5 text-yellow-400' />
-                  Músicas Recomendadas
+                  {t('recommended.title', 'dailyChallenges')}
                 </h3>
 
                 <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
@@ -463,7 +488,7 @@ export function DailyChallengesTab({
 
                           <div className='space-y-2'>
                             <div className='text-xs text-slate-400'>
-                              Dificuldade:{' '}
+                              {t('difficulty.label', 'dailyChallenges')}:{' '}
                               <span className='text-white font-medium'>
                                 {getDifficultyLabel(music.difficulty)}
                               </span>
@@ -493,10 +518,16 @@ export function DailyChallengesTab({
                                 `}
                                   >
                                     {diff === 'easy'
-                                      ? 'Fácil'
+                                      ? t('difficulty.easy', 'dailyChallenges')
                                       : diff === 'medium'
-                                        ? 'Médio'
-                                        : 'Difícil'}
+                                        ? t(
+                                            'difficulty.medium',
+                                            'dailyChallenges'
+                                          )
+                                        : t(
+                                            'difficulty.hard',
+                                            'dailyChallenges'
+                                          )}
                                   </Button>
                                 )
                               )}
@@ -513,7 +544,7 @@ export function DailyChallengesTab({
                             className='w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white transition-all duration-300 text-sm'
                           >
                             <Play className='mr-2 h-4 w-4' />
-                            Jogar Agora
+                            {t('play.button', 'dailyChallenges')}
                           </Button>
                         </CardContent>
                       </Card>
@@ -529,42 +560,41 @@ export function DailyChallengesTab({
                 <CardHeader>
                   <CardTitle className='text-lg text-white flex items-center gap-2'>
                     <Trophy className='w-5 h-5 text-yellow-400' />
-                    Dicas para Desafios
+                    {t('challenge.tips', 'dailyChallenges')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className='space-y-3'>
                   <div className='grid grid-cols-1 md:grid-cols-2 gap-4 text-sm'>
                     <div className='space-y-2'>
                       <h4 className='font-medium text-orange-300'>
-                        🎯 Para Pontuação
+                        {t('tips.score.title', 'dailyChallenges')}
                       </h4>
                       <p className='text-slate-400'>
-                        Mantenha combos longos e acerte notas no tempo perfeito
+                        {t('types.score.tip', 'dailyChallenges')}
                       </p>
                     </div>
                     <div className='space-y-2'>
                       <h4 className='font-medium text-green-300'>
-                        ⭐ Para Precisão
+                        {t('tips.accuracy.title', 'dailyChallenges')}
                       </h4>
                       <p className='text-slate-400'>
-                        Foque na qualidade dos acertos, não na velocidade
+                        {t('types.accuracy.tip', 'dailyChallenges')}
                       </p>
                     </div>
                     <div className='space-y-2'>
                       <h4 className='font-medium text-yellow-300'>
-                        ⚡ Para Combos
+                        {t('tips.combo.title', 'dailyChallenges')}
                       </h4>
                       <p className='text-slate-400'>
-                        Pratique músicas mais lentas primeiro para desenvolver
-                        ritmo
+                        {t('types.combo.tip', 'dailyChallenges')}
                       </p>
                     </div>
                     <div className='space-y-2'>
                       <h4 className='font-medium text-purple-300'>
-                        🏆 Para Ranks
+                        {t('tips.rank.title', 'dailyChallenges')}
                       </h4>
                       <p className='text-slate-400'>
-                        Combine alta pontuação com precisão para melhores ranks
+                        {t('types.rank_achievement.tip', 'dailyChallenges')}
                       </p>
                     </div>
                   </div>

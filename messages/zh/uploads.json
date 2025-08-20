@@ -1,0 +1,31 @@
+{
+  "page": {
+    "title": "音乐上传",
+    "description": "上传您喜爱的音乐进行游戏"
+  },
+  "actions": {
+    "selectFile": "选择文件",
+    "playMusic": "播放音乐",
+    "login": "登录"
+  },
+  "difficulty": {
+    "easy": "简单",
+    "medium": "中等",
+    "hard": "困难"
+  },
+  "features": {
+    "priorityProcessing": "优先处理",
+    "priorityDescription": "您的上传将以最高优先级处理"
+  },
+  "access": {
+    "blocked": "上传被阻止",
+    "blockedDescription": "请登录以发送您自己的音乐。",
+    "tips": "上传提示",
+    "tipsDescription": "为了更好的体验："
+  },
+  "tips": {
+    "highQuality": "使用高质量MP3文件",
+    "maxSize": "最大大小：15MB",
+    "avoidShort": "避免非常短的歌曲"
+  }
+}

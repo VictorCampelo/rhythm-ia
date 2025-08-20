@@ -1,0 +1,36 @@
+{
+  "page": {
+    "loading": "Cargando temporadas...",
+    "title": "Temporadas"
+  },
+  "search": {
+    "placeholder": "Buscar temporadas, temas...",
+    "clear": "Limpiar"
+  },
+  "filters": {
+    "allSeasons": "Todas las Temporadas",
+    "active": "Activas",
+    "completed": "Completadas",
+    "activeFilters": "Filtros activos"
+  },
+  "stats": {
+    "season": "temporada",
+    "seasons": "temporadas",
+    "found": "encontrada",
+    "foundPlural": "encontradas"
+  },
+  "season": {
+    "active": "🔥 ACTIVA",
+    "completed": "✅ COMPLETADA",
+    "progress": "Progreso de la Temporada",
+    "complete": "¡Temporada completa! 🎉",
+    "remaining": "canciones restantes",
+    "seasonMusic": "Música de la Temporada",
+    "moreMusic": "canciones más",
+    "rewards": "Recompensas de la Temporada"
+  },
+  "actions": {
+    "playSeason": "🎮 Jugar Temporada",
+    "viewResults": "📊 Ver Resultados"
+  }
+}

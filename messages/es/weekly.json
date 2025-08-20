@@ -1,0 +1,40 @@
+{
+  "page": {
+    "search": "Buscar música de la semana...",
+    "clear": "Limpiar",
+    "activeFilters": "Filtros activos"
+  },
+  "stats": {
+    "music": "canción",
+    "musics": "canciones",
+    "found": "de la semana encontrada",
+    "foundPlural": "de la semana encontradas"
+  },
+  "music": {
+    "by": "Por:",
+    "season": "Temporada:",
+    "difficulty": "Dificultad:"
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard"
+  },
+  "bonus": {
+    "title": "Bono de esta semana:",
+    "xpBonus": "+50% XP Bono"
+  },
+  "results": {
+    "title": "Tus Resultados:",
+    "score": "Score",
+    "accuracy": "Precisión",
+    "rank": "Rango"
+  },
+  "playInfo": {
+    "playedMany": "Jugado muchas veces",
+    "playedTimes": "Jugado {times} veces"
+  },
+  "actions": {
+    "playNow": "Jugar Ahora"
+  }
+}

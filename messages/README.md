@@ -8,19 +8,29 @@ Esta pasta contém todas as traduções do projeto organizadas por idioma e pág
 messages/
 ├── pt/                 # Português (Brasil)
 │   ├── common.json     # Traduções comuns
-│   └── songs.json      # Página de músicas
+│   ├── songs.json      # Página de músicas
+│   ├── daily-challenges.json  # Desafios diários
+│   └── seasons.json    # Temporadas
 ├── en/                 # English
 │   ├── common.json
-│   └── songs.json
+│   ├── songs.json
+│   ├── daily-challenges.json  # Daily challenges
+│   └── seasons.json    # Seasons
 ├── es/                 # Español
 │   ├── common.json
-│   └── songs.json
+│   ├── songs.json
+│   ├── daily-challenges.json  # Desafíos diarios
+│   └── seasons.json    # Temporadas
 ├── ja/                 # 日本語 (Japonês)
 │   ├── common.json
-│   └── songs.json
+│   ├── songs.json
+│   ├── daily-challenges.json  # デイリーチャレンジ
+│   └── seasons.json    # シーズン
 ├── zh/                 # 中文 (Chinês)
 │   ├── common.json
-│   └── songs.json
+│   ├── songs.json
+│   ├── daily-challenges.json  # 每日挑战
+│   └── seasons.json    # 赛季
 └── README.md          # Este arquivo
 ```
 
@@ -30,6 +40,8 @@ Cada arquivo JSON representa uma seção ou página específica:
 
 - **`common.json`** - Elementos compartilhados (botões, labels, etc.)
 - **`songs.json`** - Página de músicas e seus componentes
+- **`daily-challenges.json`** - Página de desafios diários
+- **`seasons.json`** - Página de temporadas
 - **`game.json`** - Página do jogo (futuro)
 - **`profile.json`** - Página de perfil (futuro)
 - **`leaderboards.json`** - Rankings (futuro)
@@ -90,6 +102,15 @@ t('title', 'nova-pagina')  // "Título da Página"
 
 // Uso aninhado
 t('sections.header.title', 'nova-pagina')  // "Cabeçalho"
+
+// Desafios Diários
+t('page.title', 'dailyChallenges')  // "Desafios Diários" / "Daily Challenges"
+t('types.score.description', 'dailyChallenges')  // "Alcance X pontos"
+t('difficulty.easy', 'dailyChallenges')  // "Fácil" / "Easy"
+
+// Temporadas
+t('page.title', 'seasons')  // "Temporadas" / "Seasons"
+t('filters.allSeasons', 'seasons')  // "Todas as Temporadas" / "All Seasons"
 ```
 
 ## 🌍 Idiomas Suportados
@@ -168,6 +189,27 @@ done
 }
 ```
 
+### Exemplo de Desafios Diários:
+```json
+{
+  "page": {
+    "title": "Desafios Diários",
+    "subtitle": "Complete desafios únicos e ganhe recompensas especiais"
+  },
+  "types": {
+    "score": {
+      "description": "Alcance {target} pontos",
+      "tip": "Mantenha combos longos e acerte notas no tempo perfeito"
+    }
+  },
+  "difficulty": {
+    "easy": "Fácil",
+    "medium": "Médio",
+    "hard": "Difícil"
+  }
+}
+```
+
 ### Uso no componente:
 ```typescript
 function ExamplePage() {
@@ -178,6 +220,30 @@ function ExamplePage() {
       <h1>{t('page.title', 'example')}</h1>
       <button>{t('actions.save', 'example')}</button>
       <p>{t('messages.success', 'example')}</p>
+    </div>
+  );
+}
+```
+
+### Uso em Desafios Diários:
+```typescript
+function DailyChallengesTab() {
+  const { t } = useIntl();
+  
+  const getDifficultyLabel = (difficulty: string) => {
+    return t(`difficulty.${difficulty}`, 'dailyChallenges');
+  };
+  
+  const getChallengeDescription = (challenge: DailyChallenge) => {
+    return t(`types.${challenge.type}.description`, 'dailyChallenges')
+      .replace('{target}', challenge.target.toString());
+  };
+  
+  return (
+    <div>
+      <h1>{t('page.title', 'dailyChallenges')}</h1>
+      <p>{t('page.subtitle', 'dailyChallenges')}</p>
+      <span>{getDifficultyLabel('easy')}</span>
     </div>
   );
 }
