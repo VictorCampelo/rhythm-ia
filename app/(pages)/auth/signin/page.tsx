@@ -6,11 +6,13 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Github, Chrome } from 'lucide-react';
+import { useIntl } from '@/providers/IntlProvider';
 
 function SignInContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
+  const { t } = useIntl();
   const callbackUrl = searchParams.get('callbackUrl') || '/';
 
   useEffect(() => {
@@ -50,9 +52,9 @@ function SignInContent() {
       <Card className='w-full max-w-md relative z-10 bg-black/50 backdrop-blur-xl border-gray-700/50'>
         <CardHeader className='text-center'>
           <CardTitle className='text-2xl font-bold bg-gradient-to-r from-blue-400 via-pink-500 to-purple-500 bg-clip-text text-transparent'>
-            Welcome to Rhyffy
+            {t('signin.title', 'auth')}
           </CardTitle>
-          <p className='text-gray-400'>Sign in to save your game progress</p>
+          <p className='text-gray-400'>{t('signin.subtitle', 'auth')}</p>
         </CardHeader>
         <CardContent className='space-y-4'>
           <Button
@@ -61,7 +63,7 @@ function SignInContent() {
             className='w-full bg-white text-black hover:bg-gray-100 transition-colors'
           >
             <Chrome className='w-4 h-4 mr-2' />
-            Continue with Google
+            {t('signin.googleButton', 'auth')}
           </Button>
 
           <Button
@@ -70,7 +72,7 @@ function SignInContent() {
             className='w-full bg-gray-800 text-white hover:bg-gray-700 transition-colors'
           >
             <Github className='w-4 h-4 mr-2' />
-            Continue with GitHub
+            {t('signin.githubButton', 'auth')}
           </Button>
 
           <div className='text-center'>
@@ -79,7 +81,7 @@ function SignInContent() {
               onClick={() => router.push('/')}
               className='text-gray-400 hover:text-white'
             >
-              Continue without account
+              {t('signin.continueWithoutAccount', 'auth')}
             </Button>
           </div>
         </CardContent>
@@ -89,8 +91,10 @@ function SignInContent() {
 }
 
 export default function SignInPage() {
+  const { t } = useIntl();
+  
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div>{t('signin.loading', 'auth')}</div>}>
       <SignInContent />
     </Suspense>
   );

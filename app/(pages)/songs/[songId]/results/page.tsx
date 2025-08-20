@@ -18,6 +18,9 @@ export async function generateMetadata({
       title: 'Song Not Found',
     };
   }
+  
+  // Para metadata, vamos usar inglês como padrão
+  // As traduções serão aplicadas no componente cliente
   return {
     title: `Results for ${song.title}`,
     description: `Leaderboard for ${song.title} by ${song.artist}.`,

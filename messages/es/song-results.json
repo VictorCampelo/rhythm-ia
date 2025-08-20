@@ -1,0 +1,30 @@
+{
+  "page": {
+    "title": "Resultados para {title}",
+    "description": "Tabla de clasificación para {title} por {artist}.",
+    "notFound": "Canción no encontrada"
+  },
+  "header": {
+    "ranking": "Ranking de la Música"
+  },
+  "userScore": {
+    "title": "Tu Mejor Puntuación",
+    "share": "Compartir",
+    "score": "Score",
+    "rank": "Rango",
+    "classification": "Clasificación",
+    "nextTarget": "Próximo Objetivo",
+    "youAreTop": "¡Estás en la cima!",
+    "rank1": "#1 en el Ranking"
+  },
+  "leaderboard": {
+    "title": "Tabla de Clasificación",
+    "unknownUser": "Usuario Desconocido"
+  },
+  "stats": {
+    "combo": "x",
+    "accuracy": "%",
+    "goodNotes": "",
+    "missNotes": ""
+  }
+}

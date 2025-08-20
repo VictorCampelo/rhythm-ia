@@ -1,0 +1,30 @@
+{
+  "page": {
+    "title": "Resultados para {title}",
+    "description": "Leaderboard para {title} por {artist}.",
+    "notFound": "Música não encontrada"
+  },
+  "header": {
+    "ranking": "Ranking da Música"
+  },
+  "userScore": {
+    "title": "Sua Melhor Pontuação",
+    "share": "Compartilhar",
+    "score": "Score",
+    "rank": "Rank",
+    "classification": "Classificação",
+    "nextTarget": "Próximo Alvo",
+    "youAreTop": "Você está no topo!",
+    "rank1": "#1 no Ranking"
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "unknownUser": "Usuário Desconhecido"
+  },
+  "stats": {
+    "combo": "x",
+    "accuracy": "%",
+    "goodNotes": "",
+    "missNotes": ""
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "page": {
+    "title": "{title}的结果",
+    "description": "{title}的排行榜，由{artist}创作。",
+    "notFound": "未找到歌曲"
+  },
+  "header": {
+    "ranking": "音乐排行榜"
+  },
+  "userScore": {
+    "title": "您的最佳分数",
+    "share": "分享",
+    "score": "分数",
+    "rank": "排名",
+    "classification": "分类",
+    "nextTarget": "下一个目标",
+    "youAreTop": "您是第一名！",
+    "rank1": "排行榜#1"
+  },
+  "leaderboard": {
+    "title": "排行榜",
+    "unknownUser": "未知用户"
+  },
+  "stats": {
+    "combo": "x",
+    "accuracy": "%",
+    "goodNotes": "",
+    "missNotes": ""
+  }
+}

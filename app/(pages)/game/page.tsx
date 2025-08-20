@@ -4,6 +4,7 @@ import GameLoadingScreen from '@/components/rhythm-game/components/GameLoadingSc
 import RhythmGameLayout from '@/components/rhythm-game/components/RhythmGameLayout';
 import { useGameLogic } from '@/components/rhythm-game/hooks/useGameLogic';
 import { Suspense, useEffect, useState } from 'react';
+import { useIntl } from '@/providers/IntlProvider';
 
 function GamePageContent() {
   const [isMobile, setIsMobile] = useState(false);
@@ -74,12 +75,14 @@ function GamePageContent() {
 }
 
 export default function GamePage() {
+  const { t } = useIntl();
+  
   return (
     <div className='h-full'>
       <Suspense
         fallback={
           <div className='flex h-full items-center justify-center bg-gradient-to-br from-slate-900 to-gray-900 text-white'>
-            Carregando...
+            {t('game.loading', 'game')}
           </div>
         }
       >

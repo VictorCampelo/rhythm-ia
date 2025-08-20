@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { ShareDialog } from '@/components/ShareDialog';
 import { MusicMasteryDisplay } from '@/components/music-mastery/MusicMasteryDisplay';
 import Image from 'next/image';
+import { useIntl } from '@/providers/IntlProvider';
 
 const getRank = (
   score: number,
@@ -37,9 +38,11 @@ const getRank = (
 const LeaderboardItem = ({
   result,
   rank,
+  t,
 }: {
   result: GameResultWithUser;
   rank: number;
+  t: (key: string, namespace?: string) => string;
 }) => {
   const rankInfo = getRank(result.score, result.accuracy);
   const { data: session } = useSession();
@@ -85,7 +88,7 @@ const LeaderboardItem = ({
             isCurrentUser ? 'text-white' : 'text-slate-200'
           }`}
         >
-          {result.user?.name || 'Usuário Desconhecido'}
+          {result.user?.name || t('leaderboard.unknownUser', 'songResults')}
         </p>
         <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 mt-1'>
           <div className='flex items-center gap-1'>
@@ -116,9 +119,11 @@ const LeaderboardItem = ({
 const Leaderboard = ({
   leaderboard,
   loading,
+  t,
 }: {
   leaderboard: GameResultWithUser[];
   loading: boolean;
+  t: (key: string, namespace?: string) => string;
 }) => {
   if (loading) {
     return (
@@ -136,7 +141,7 @@ const Leaderboard = ({
   return (
     <div className='space-y-3'>
       {leaderboard.map((result, i) => (
-        <LeaderboardItem key={result.id} result={result} rank={i + 1} />
+        <LeaderboardItem key={result.id} result={result} rank={i + 1} t={t} />
       ))}
     </div>
   );
@@ -147,6 +152,7 @@ export function SongResultsContent({ song }: { song: Music }) {
   const [loading, setLoading] = useState(true);
   const [isShareDialogOpen, setShareDialogOpen] = useState(false);
   const { data: session } = useSession();
+  const { t } = useIntl();
 
   useEffect(() => {
     const fetchLeaderboard = async () => {
@@ -206,7 +212,7 @@ export function SongResultsContent({ song }: { song: Music }) {
               />
               <div className='text-center md:text-left'>
                 <p className='text-sm font-semibold text-purple-300'>
-                  Ranking da Música
+                  {t('header.ranking', 'songResults')}
                 </p>
                 <h1 className='text-4xl lg:text-5xl font-black bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mt-1'>
                   {song.title}
@@ -222,7 +228,7 @@ export function SongResultsContent({ song }: { song: Music }) {
                 <div className='flex items-center gap-3'>
                   <User size={20} className='text-purple-300' />
                   <CardTitle className='text-lg text-white'>
-                    Sua Melhor Pontuação
+                    {t('userScore.title', 'songResults')}
                   </CardTitle>
                 </div>
                 <Button
@@ -232,7 +238,7 @@ export function SongResultsContent({ song }: { song: Music }) {
                   onClick={() => setShareDialogOpen(true)}
                 >
                   <Share2 size={16} className='mr-2' />
-                  Compartilhar
+                  {t('userScore.share', 'songResults')}
                 </Button>
               </CardHeader>
               <CardContent className='grid grid-cols-2 md:grid-cols-4 gap-4 items-center pt-4'>
@@ -240,22 +246,22 @@ export function SongResultsContent({ song }: { song: Music }) {
                   <p className='text-3xl font-bold text-white'>
                     {userBest.score.toLocaleString()}
                   </p>
-                  <p className='text-sm text-slate-300'>Score</p>
+                  <p className='text-sm text-slate-300'>{t('userScore.score', 'songResults')}</p>
                 </div>
                 <div className='text-center'>
                   <p className='text-3xl font-bold text-white'>#{userRank}</p>
-                  <p className='text-sm text-slate-300'>Rank</p>
+                  <p className='text-sm text-slate-300'>{t('userScore.rank', 'songResults')}</p>
                 </div>
                 <div className='text-center'>
                   <p className='text-3xl font-bold text-white'>
                     {getRank(userBest.score, userBest.accuracy).rank}
                   </p>
-                  <p className='text-sm text-slate-300'>Classificação</p>
+                  <p className='text-sm text-slate-300'>{t('userScore.classification', 'songResults')}</p>
                 </div>
 
                 {scoreToBeat ? (
                   <div className='text-center bg-slate-900/50 p-3 rounded-lg'>
-                    <p className='text-sm text-slate-300'>Próximo Alvo</p>
+                    <p className='text-sm text-slate-300'>{t('userScore.nextTarget', 'songResults')}</p>
                     <div className='flex items-center justify-center gap-2 font-bold text-xl text-yellow-300'>
                       <ChevronUp size={20} /> {scoreToBeat.toLocaleString()}
                     </div>
@@ -263,9 +269,9 @@ export function SongResultsContent({ song }: { song: Music }) {
                 ) : (
                   <div className='text-center bg-slate-900/50 p-3 rounded-lg'>
                     <p className='text-lg font-bold text-yellow-300'>
-                      Você está no topo!
+                      {t('userScore.youAreTop', 'songResults')}
                     </p>
-                    <p className='text-xs text-slate-400'>#1 no Ranking</p>
+                    <p className='text-xs text-slate-400'>{t('userScore.rank1', 'songResults')}</p>
                   </div>
                 )}
               </CardContent>
@@ -275,9 +281,9 @@ export function SongResultsContent({ song }: { song: Music }) {
           <div className='grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8'>
             <div>
               <h2 className='text-2xl font-bold mb-4 text-white'>
-                Leaderboard
+                {t('leaderboard.title', 'songResults')}
               </h2>
-              <Leaderboard leaderboard={leaderboard} loading={loading} />
+              <Leaderboard leaderboard={leaderboard} loading={loading} t={t} />
             </div>
             <div>
               <MusicMasteryDisplay songId={song.songId} songName={song.title} />

@@ -26,13 +26,16 @@ export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderPro
   const setLocale = async (newLocale: Locale) => {
     try {
       // Carregar todos os arquivos de tradução para o idioma
-      const [common, songs, dailyChallenges, seasons, uploads, weekly] = await Promise.all([
+      const [common, songs, dailyChallenges, seasons, uploads, weekly, songResults, auth, game] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
         import(`../../messages/${newLocale}/daily-challenges.json`),
         import(`../../messages/${newLocale}/seasons.json`),
         import(`../../messages/${newLocale}/uploads.json`),
-        import(`../../messages/${newLocale}/weekly.json`)
+        import(`../../messages/${newLocale}/weekly.json`),
+        import(`../../messages/${newLocale}/song-results.json`),
+        import(`../../messages/${newLocale}/auth.json`),
+        import(`../../messages/${newLocale}/game.json`)
       ]);
 
       // Combinar as traduções em um objeto único
@@ -42,7 +45,10 @@ export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderPro
         dailyChallenges: dailyChallenges.default,
         seasons: seasons.default,
         uploads: uploads.default,
-        weekly: weekly.default
+        weekly: weekly.default,
+        songResults: songResults.default,
+        auth: auth.default,
+        game: game.default
       };
 
       setMessages(combinedMessages);
@@ -91,16 +97,22 @@ export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderPro
       import(`../../messages/${locale}/daily-challenges.json`),
       import(`../../messages/${locale}/seasons.json`),
       import(`../../messages/${locale}/uploads.json`),
-      import(`../../messages/${locale}/weekly.json`)
+      import(`../../messages/${locale}/weekly.json`),
+      import(`../../messages/${locale}/song-results.json`),
+      import(`../../messages/${locale}/auth.json`),
+      import(`../../messages/${locale}/game.json`)
     ])
-      .then(([common, songs, dailyChallenges, seasons, uploads, weekly]) => {
+      .then(([common, songs, dailyChallenges, seasons, uploads, weekly, songResults, auth, game]) => {
         const combinedMessages = {
           common: common.default,
           songs: songs.default,
           dailyChallenges: dailyChallenges.default,
           seasons: seasons.default,
           uploads: uploads.default,
-          weekly: weekly.default
+          weekly: weekly.default,
+          songResults: songResults.default,
+          auth: auth.default,
+          game: game.default
         };
         setMessages(combinedMessages);
       })

@@ -1,0 +1,30 @@
+{
+  "page": {
+    "title": "{title}の結果",
+    "description": "{artist}の{title}のリーダーボード。",
+    "notFound": "楽曲が見つかりません"
+  },
+  "header": {
+    "ranking": "楽曲ランキング"
+  },
+  "userScore": {
+    "title": "あなたの最高スコア",
+    "share": "シェア",
+    "score": "スコア",
+    "rank": "ランク",
+    "classification": "クラス",
+    "nextTarget": "次の目標",
+    "youAreTop": "あなたがトップです！",
+    "rank1": "ランキング#1"
+  },
+  "leaderboard": {
+    "title": "リーダーボード",
+    "unknownUser": "不明なユーザー"
+  },
+  "stats": {
+    "combo": "x",
+    "accuracy": "%",
+    "goodNotes": "",
+    "missNotes": ""
+  }
+}
