@@ -1,0 +1,91 @@
+{
+  "store": {
+    "title": "高级商店",
+    "loginRequired": "请登录以访问商店",
+    "loading": "正在加载商店...",
+    "yourPoints": "您的积分",
+    "usePointsDescription": "使用您的积分解锁独家功能",
+    "earnPointsDescription": "通过玩游戏和完成成就获得积分",
+    "premiumActive": "高级版激活",
+    "premiumPlusActive": "高级版Plus激活",
+    "premiumActive": "高级版激活",
+    "annualPlan": "年度计划",
+    "monthlyPlan": "月度计划",
+    "allFeaturesUnlocked": "所有功能已解锁",
+    "enjoyUnlimitedAccess": "享受高级内容的无限访问",
+    "buyPoints": "购买积分",
+    "purchasePointsPackages": "购买积分包",
+    "premiumPlans": "高级计划",
+    "subscribeForUnlimitedAccess": "订阅以获得无限访问",
+    "all": "全部",
+    "game": "游戏",
+    "cosmetic": "装饰",
+    "exclusive": "独家",
+    "early": "早期",
+    "creator": "创作者",
+    "unlockFeatures": "解锁{category}功能",
+    "explore": "探索",
+    "owned": "已拥有",
+    "viewDetails": "查看详情",
+    "comingSoon": "即将推出",
+    "processing": "处理中...",
+    "insufficientPoints": "积分不足",
+    "purchase": "购买",
+    "availableOn": "在{date}可用",
+    "pleaseLoginToPurchase": "请登录以购买物品",
+    "insufficientPointsError": "积分不足",
+    "alreadyOwned": "您已拥有此物品",
+    "purchasedSuccessfully": "{itemName}购买成功！",
+    "errorPurchasingItem": "购买物品时出错",
+    "errorProcessingPurchase": "处理购买时出错",
+    "storeItems": {
+      "exclusiveMusicAccess": {
+        "name": "独家音乐",
+        "description": "访问我们的高级音乐收藏"
+      },
+      "doublePoints": {
+        "name": "双倍积分",
+        "description": "24小时内获得双倍积分"
+      },
+      "practiceMode": {
+        "name": "练习模式",
+        "description": "练习歌曲而不影响您的官方分数"
+      },
+      "replaySystem": {
+        "name": "重播系统",
+        "description": "保存并观看您最佳表演的重播"
+      },
+      "advancedStats": {
+        "name": "高级统计",
+        "description": "详细分析和性能跟踪"
+      },
+      "customTheme": {
+        "name": "自定义主题",
+        "description": "解锁独家视觉主题和自定义"
+      },
+      "exclusiveMusic": {
+        "name": "独家音乐访问",
+        "description": "完全访问高级独家歌曲库"
+      },
+      "earlyAccess": {
+        "name": "早期访问",
+        "description": "在官方发布前玩新歌曲"
+      },
+      "musicUpload": {
+        "name": "音乐上传",
+        "description": "上传您自己的音乐曲目（每月10首）"
+      },
+      "studioAccess": {
+        "name": "工作室访问",
+        "description": "使用工作室创建和提交音乐"
+      }
+    },
+    "categories": {
+      "gameplay": "游戏玩法",
+      "cosmetic": "装饰",
+      "exclusive": "独家",
+      "early_access": "早期访问",
+      "creator": "创作者"
+    }
+  }
+}

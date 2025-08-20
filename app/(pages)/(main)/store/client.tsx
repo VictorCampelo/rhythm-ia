@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface UserPoints {
   points: number;
@@ -50,18 +51,18 @@ interface StoreItem {
 const storeItems: StoreItem[] = [
   {
     id: 'exclusive_music_access',
-    name: 'Músicas Exclusivas',
-    description: 'Acesse nossa coleção de músicas premium',
+    name: 'exclusiveMusicAccess',
+    description: 'exclusiveMusicAccess',
     cost: 0,
     category: 'exclusive',
     icon: <Music className='w-6 h-6' />,
-    badge: 'exclusivo',
+    badge: 'exclusive',
     link: '/store/exclusive-music',
   },
   {
     id: 'double_points',
-    name: 'Double Points',
-    description: 'Earn double points for 24 hours',
+    name: 'doublePoints',
+    description: 'doublePoints',
     cost: 300,
     category: 'gameplay',
     icon: <Zap className='w-6 h-6' />,
@@ -69,8 +70,8 @@ const storeItems: StoreItem[] = [
   },
   {
     id: 'practice_mode',
-    name: 'Practice Mode',
-    description: 'Practice songs without affecting your official score',
+    name: 'practiceMode',
+    description: 'practiceMode',
     cost: 400,
     category: 'gameplay',
     icon: <Target className='w-6 h-6' />,
@@ -78,8 +79,8 @@ const storeItems: StoreItem[] = [
   },
   {
     id: 'replay_system',
-    name: 'Replay System',
-    description: 'Save and watch replays of your best performances',
+    name: 'replaySystem',
+    description: 'replaySystem',
     cost: 600,
     category: 'gameplay',
     icon: <Repeat className='w-6 h-6' />,
@@ -87,8 +88,8 @@ const storeItems: StoreItem[] = [
   },
   {
     id: 'advanced_stats',
-    name: 'Advanced Statistics',
-    description: 'Detailed analytics and performance tracking',
+    name: 'advancedStats',
+    description: 'advancedStats',
     cost: 800,
     category: 'gameplay',
     icon: <BarChart3 className='w-6 h-6' />,
@@ -96,8 +97,8 @@ const storeItems: StoreItem[] = [
   },
   {
     id: 'custom_theme',
-    name: 'Custom Themes',
-    description: 'Unlock exclusive visual themes and customization',
+    name: 'customTheme',
+    description: 'customTheme',
     cost: 500,
     category: 'cosmetic',
     icon: <Palette className='w-6 h-6' />,
@@ -105,8 +106,8 @@ const storeItems: StoreItem[] = [
   },
   {
     id: 'exclusive_music',
-    name: 'Exclusive Music Access',
-    description: 'Full access to premium exclusive song library',
+    name: 'exclusiveMusic',
+    description: 'exclusiveMusic',
     cost: 750,
     category: 'exclusive',
     icon: <Music className='w-6 h-6' />,
@@ -115,17 +116,18 @@ const storeItems: StoreItem[] = [
   },
   {
     id: 'early_access',
-    name: 'Early Access',
-    description: 'Play new songs before official release',
+    name: 'earlyAccess',
+    description: 'earlyAccess',
     cost: 1000,
     category: 'early_access',
     icon: <Rocket className='w-6 h-6' />,
     badge: 'early_access',
+    link: '/store/exclusive-music',
   },
   {
     id: 'music_upload',
-    name: 'Music Upload',
-    description: 'Upload your own music tracks (10 per month)',
+    name: 'musicUpload',
+    description: 'musicUpload',
     cost: 1500,
     category: 'creator',
     icon: <Upload className='w-6 h-6' />,
@@ -133,8 +135,8 @@ const storeItems: StoreItem[] = [
   },
   {
     id: 'studio_access',
-    name: 'Studio Access',
-    description: 'Use the studio to create and submit music',
+    name: 'studioAccess',
+    description: 'studioAccess',
     cost: 2000,
     category: 'creator',
     icon: <Mic className='w-6 h-6' />,
@@ -143,6 +145,7 @@ const storeItems: StoreItem[] = [
 ];
 
 export function StoreClient() {
+  const { t } = useIntl();
   const { data: session } = useSession();
   const [userPoints, setUserPoints] = useState<UserPoints>({
     points: 0,
@@ -174,17 +177,17 @@ export function StoreClient() {
 
   const purchaseItem = async (item: StoreItem) => {
     if (!session?.user?.email) {
-      toast.error('Please login to purchase items');
+      toast.error(t('store.pleaseLoginToPurchase', 'store'));
       return;
     }
 
     if (userPoints.points < item.cost) {
-      toast.error('Insufficient points');
+      toast.error(t('store.insufficientPointsError', 'store'));
       return;
     }
 
     if (userPoints.premiumFeatures.includes(item.id)) {
-      toast.error('You already own this item');
+      toast.error(t('store.alreadyOwned', 'store'));
       return;
     }
 
@@ -197,14 +200,19 @@ export function StoreClient() {
       });
 
       if (response.ok) {
-        toast.success(`${item.name} purchased successfully!`);
+        toast.success(
+          t('store.purchasedSuccessfully', 'store').replace(
+            '{itemName}',
+            t(`store.storeItems.${item.name}.name`, 'store')
+          )
+        );
         fetchUserPoints();
       } else {
         const errorData = await response.json();
-        toast.error(errorData.error || 'Error purchasing item');
+        toast.error(errorData.error || t('store.errorPurchasingItem', 'store'));
       }
     } catch {
-      toast.error('Error processing purchase');
+      toast.error(t('store.errorProcessingPurchase', 'store'));
     } finally {
       setPurchasing(null);
     }
@@ -231,8 +239,12 @@ export function StoreClient() {
     return (
       <div className='container mx-auto px-4 py-8 max-w-4xl'>
         <div className='text-center'>
-          <h1 className='text-3xl font-bold mb-4'>Premium Store</h1>
-          <p className='text-muted-foreground'>Login to access the store</p>
+          <h1 className='text-3xl font-bold mb-4'>
+            {t('store.title', 'store')}
+          </h1>
+          <p className='text-muted-foreground'>
+            {t('store.loginRequired', 'store')}
+          </p>
         </div>
       </div>
     );
@@ -244,7 +256,9 @@ export function StoreClient() {
         <div className='flex items-center justify-center min-h-[50vh]'>
           <div className='text-center'>
             <Loader2 className='w-8 h-8 sm:w-12 sm:h-12 animate-spin mx-auto mb-4' />
-            <p className='text-muted-foreground'>Loading store...</p>
+            <p className='text-muted-foreground'>
+              {t('store.loading', 'store')}
+            </p>
           </div>
         </div>
       </div>
@@ -254,7 +268,9 @@ export function StoreClient() {
   return (
     <div className='container mx-auto px-4 py-6 sm:py-8 max-w-6xl'>
       <div className='mb-6 sm:mb-8'>
-        <h1 className='text-2xl sm:text-3xl font-bold mb-4'>Premium Store</h1>
+        <h1 className='text-2xl sm:text-3xl font-bold mb-4'>
+          {t('store.title', 'store')}
+        </h1>
 
         <Card className='mb-4 sm:mb-6'>
           <CardContent className='p-4 sm:p-6'>
@@ -266,21 +282,21 @@ export function StoreClient() {
                     {userPoints.points}
                   </h3>
                   <p className='text-xs sm:text-sm text-muted-foreground'>
-                    Your Points
+                    {t('store.yourPoints', 'store')}
                   </p>
                 </div>
               </div>
               <div className='text-left sm:text-right'>
                 <p className='text-xs sm:text-sm text-muted-foreground mb-2'>
-                  Use your points to unlock exclusive features
+                  {t('store.usePointsDescription', 'store')}
                 </p>
                 <p className='text-xs text-muted-foreground'>
-                  Earn points by playing songs and completing achievements
+                  {t('store.earnPointsDescription', 'store')}
                 </p>
                 {userPoints.hasActiveSubscription && (
                   <Badge className='bg-green-500/20 text-green-400 border-green-500/30 mt-2'>
                     <Crown className='w-3 h-3 mr-1' />
-                    Premium Active
+                    {t('store.premiumActive', 'store')}
                   </Badge>
                 )}
               </div>
@@ -299,24 +315,23 @@ export function StoreClient() {
                   <div>
                     <h3 className='text-base sm:text-lg font-bold text-green-400'>
                       {userPoints.subscriptionType?.includes('plus')
-                        ? 'Premium Plus'
-                        : 'Premium'}{' '}
-                      Active
+                        ? t('store.premiumPlusActive', 'store')
+                        : t('store.premiumActive', 'store')}
                     </h3>
                     <p className='text-xs sm:text-sm text-muted-foreground'>
                       {userPoints.subscriptionType?.includes('yearly')
-                        ? 'Annual Plan'
-                        : 'Monthly Plan'}
+                        ? t('store.annualPlan', 'store')
+                        : t('store.monthlyPlan', 'store')}
                     </p>
                   </div>
                 </div>
                 <div className='text-left sm:text-right'>
                   <Badge className='bg-green-500/20 text-green-400 border-green-500/30'>
                     <CheckCircle className='w-3 h-3 mr-1' />
-                    All Features Unlocked
+                    {t('store.allFeaturesUnlocked', 'store')}
                   </Badge>
                   <p className='text-xs text-muted-foreground mt-1'>
-                    Enjoy unlimited access to premium content
+                    {t('store.enjoyUnlimitedAccess', 'store')}
                   </p>
                 </div>
               </div>
@@ -336,10 +351,10 @@ export function StoreClient() {
                     </div>
                     <div>
                       <h3 className='text-base sm:text-lg font-bold text-yellow-400'>
-                        Buy Points
+                        {t('store.buyPoints', 'store')}
                       </h3>
                       <p className='text-xs sm:text-sm text-muted-foreground'>
-                        Purchase points packages
+                        {t('store.purchasePointsPackages', 'store')}
                       </p>
                     </div>
                   </div>
@@ -359,10 +374,10 @@ export function StoreClient() {
                     </div>
                     <div>
                       <h3 className='text-base sm:text-lg font-bold text-purple-400'>
-                        Premium Plans
+                        {t('store.premiumPlans', 'store')}
                       </h3>
                       <p className='text-xs sm:text-sm text-muted-foreground'>
-                        Subscribe for unlimited access
+                        {t('store.subscribeForUnlimitedAccess', 'store')}
                       </p>
                     </div>
                   </div>
@@ -378,37 +393,37 @@ export function StoreClient() {
         <div className='overflow-x-auto scrollbar-hide'>
           <TabsList className='grid w-full grid-cols-6 min-w-[320px] gap-1 p-1'>
             <TabsTrigger value='all' className='text-xs px-2 py-1.5 min-w-0'>
-              All
+              {t('store.all', 'store')}
             </TabsTrigger>
             <TabsTrigger
               value='gameplay'
               className='text-xs px-2 py-1.5 min-w-0'
             >
-              Game
+              {t('store.game', 'store')}
             </TabsTrigger>
             <TabsTrigger
               value='cosmetic'
               className='text-xs px-2 py-1.5 min-w-0'
             >
-              Cosmetic
+              {t('store.cosmetic', 'store')}
             </TabsTrigger>
             <TabsTrigger
               value='exclusive'
               className='text-xs px-2 py-1.5 min-w-0'
             >
-              Exclusive
+              {t('store.exclusive', 'store')}
             </TabsTrigger>
             <TabsTrigger
               value='early_access'
               className='text-xs px-2 py-1.5 min-w-0'
             >
-              Early
+              {t('store.early', 'store')}
             </TabsTrigger>
             <TabsTrigger
               value='creator'
               className='text-xs px-2 py-1.5 min-w-0'
             >
-              Creator
+              {t('store.creator', 'store')}
             </TabsTrigger>
           </TabsList>
         </div>
@@ -423,6 +438,7 @@ export function StoreClient() {
                 onPurchase={purchaseItem}
                 purchasing={purchasing === item.id}
                 getBadgeColor={getBadgeColor}
+                t={t}
               />
             ))}
           </div>
@@ -440,7 +456,10 @@ export function StoreClient() {
                   {category.replace('_', ' ')}
                 </h2>
                 <p className='text-sm text-muted-foreground'>
-                  Unlock {category.replace('_', ' ')} features
+                  {t('store.unlockFeatures', 'store').replace(
+                    '{category}',
+                    t(`store.categories.${category}`, 'store')
+                  )}
                 </p>
               </div>
               <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6'>
@@ -454,6 +473,7 @@ export function StoreClient() {
                       onPurchase={purchaseItem}
                       purchasing={purchasing === item.id}
                       getBadgeColor={getBadgeColor}
+                      t={t}
                     />
                   ))}
               </div>
@@ -479,7 +499,8 @@ function StoreItemCard({
   onPurchase,
   purchasing,
   getBadgeColor,
-}: StoreItemCardProps) {
+  t,
+}: StoreItemCardProps & { t: any }) {
   const hasItem = userPoints.premiumFeatures.includes(item.id);
   const canAfford = userPoints.points >= item.cost;
   const isAvailable = item.available !== false;
@@ -494,13 +515,13 @@ function StoreItemCard({
             </div>
             <div className='min-w-0 flex-1'>
               <CardTitle className='text-base sm:text-lg truncate'>
-                {item.name}
+                {t(`store.storeItems.${item.name}.name`, 'store')}
               </CardTitle>
               {item.badge && (
                 <Badge
                   className={`mt-1 text-xs ${getBadgeColor(item.category)}`}
                 >
-                  {item.badge}
+                  {t(`store.categories.${item.category}`, 'store')}
                 </Badge>
               )}
             </div>
@@ -510,7 +531,7 @@ function StoreItemCard({
 
       <CardContent className='pt-0'>
         <p className='text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4 line-clamp-2'>
-          {item.description}
+          {t(`store.storeItems.${item.name}.description`, 'store')}
         </p>
 
         {/* Show points cost for regular items */}
@@ -530,14 +551,14 @@ function StoreItemCard({
             <Link href={item.link} className='w-full'>
               <Button size='sm' className='w-full text-xs sm:text-sm'>
                 <ExternalLink className='w-3 h-3 sm:w-4 sm:h-4 mr-1' />
-                Explorar
+                {t('store.explore', 'store')}
               </Button>
             </Link>
           ) : hasItem ? (
             <div className='w-full space-y-2'>
               <Badge className='bg-green-500/20 text-green-400 border-green-500/30 w-full justify-center text-xs'>
                 <Crown className='w-3 h-3 mr-1' />
-                Owned
+                {t('store.owned', 'store')}
               </Badge>
               {item.link && (
                 <Link href={item.link} className='w-full'>
@@ -547,7 +568,7 @@ function StoreItemCard({
                     className='w-full text-xs sm:text-sm'
                   >
                     <ExternalLink className='w-3 h-3 sm:w-4 sm:h-4 mr-1' />
-                    Ver Detalhes
+                    {t('store.viewDetails', 'store')}
                   </Button>
                 </Link>
               )}
@@ -557,7 +578,7 @@ function StoreItemCard({
               variant='outline'
               className='text-muted-foreground w-full justify-center text-xs'
             >
-              Coming Soon
+              {t('store.comingSoon', 'store')}
             </Badge>
           ) : (
             <Button
@@ -569,14 +590,14 @@ function StoreItemCard({
               {purchasing ? (
                 <>
                   <Loader2 className='w-3 h-3 sm:w-4 sm:h-4 mr-1 animate-spin' />
-                  Processing...
+                  {t('store.processing', 'store')}
                 </>
               ) : !canAfford ? (
-                'Insufficient Points'
+                t('store.insufficientPoints', 'store')
               ) : (
                 <>
                   <ShoppingCart className='w-3 h-3 sm:w-4 sm:h-4 mr-1' />
-                  Purchase
+                  {t('store.purchase', 'store')}
                 </>
               )}
             </Button>
@@ -585,7 +606,10 @@ function StoreItemCard({
 
         {item.availableDate && !isAvailable && (
           <p className='text-xs text-muted-foreground mt-2 text-center'>
-            Available on {item.availableDate}
+            {t('store.availableOn', 'store').replace(
+              '{date}',
+              item.availableDate
+            )}
           </p>
         )}
       </CardContent>
