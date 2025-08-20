@@ -7,15 +7,18 @@ import { useEffect, useState } from 'react';
 import { UserStats as UserStatsType } from '@/lib/types/collections';
 import { AchievementsDisplay } from '@/components/achievements/AchievementsDisplay';
 import { SubscriptionProfileCard } from '@/components/premium/SubscriptionProfileCard';
+import { useIntl } from '@/providers/IntlProvider';
 
 export default function ProfilePage() {
+  const { t } = useIntl();
+
   return (
     <div className='container mx-auto px-4 py-8 max-w-6xl'>
       <div className='grid grid-cols-1 lg:grid-cols-2 gap-8'>
         <div className='space-y-6'>
           <Card>
             <CardHeader>
-              <CardTitle>Profile</CardTitle>
+              <CardTitle>{t('profile.title', 'profile')}</CardTitle>
             </CardHeader>
             <CardContent>
               <ProfileInfo />
@@ -26,7 +29,7 @@ export default function ProfilePage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Statistics</CardTitle>
+              <CardTitle>{t('profile.statistics', 'profile')}</CardTitle>
             </CardHeader>
             <CardContent>
               <UserStats />
@@ -42,7 +45,7 @@ export default function ProfilePage() {
       <div className='mt-8'>
         <Card>
           <CardHeader>
-            <CardTitle>Suas Conquistas</CardTitle>
+            <CardTitle>{t('profile.achievements', 'profile')}</CardTitle>
           </CardHeader>
           <CardContent>
             <AchievementsDisplay />
@@ -54,12 +57,13 @@ export default function ProfilePage() {
 }
 
 function ProfileInfo() {
+  const { t } = useIntl();
   const { data: session } = useSession();
 
   if (!session?.user) {
     return (
       <p className='text-muted-foreground'>
-        Please sign in to view your profile
+        {t('profile.signInToView', 'profile')}
       </p>
     );
   }
@@ -80,6 +84,7 @@ function ProfileInfo() {
 }
 
 function UserStats() {
+  const { t } = useIntl();
   const { data: session } = useSession();
   const [stats, setStats] = useState<UserStatsType | null>(null);
   const [loading, setLoading] = useState(true);
@@ -112,7 +117,7 @@ function UserStats() {
   if (!session?.user) {
     return (
       <p className='text-muted-foreground'>
-        Please sign in to view your statistics
+        {t('profile.signInToViewStats', 'profile')}
       </p>
     );
   }
@@ -135,7 +140,7 @@ function UserStats() {
     return (
       <div className='text-center p-8 bg-muted/50 rounded-lg'>
         <p className='text-muted-foreground'>
-          Jogue uma partida para ver suas estatísticas!
+          {t('profile.playGameForStats', 'profile')}
         </p>
       </div>
     );
@@ -148,25 +153,33 @@ function UserStats() {
           <div className='text-2xl font-bold text-purple-400'>
             {stats.totalGamesPlayed}
           </div>
-          <div className='text-sm text-muted-foreground'>Games Played</div>
+          <div className='text-sm text-muted-foreground'>
+            {t('profile.gamesPlayed', 'profile')}
+          </div>
         </div>
         <div className='text-center p-4 bg-gradient-to-br from-pink-500/10 to-orange-500/10 rounded-lg'>
           <div className='text-2xl font-bold text-pink-400'>
             {stats.bestScore.toLocaleString()}
           </div>
-          <div className='text-sm text-muted-foreground'>Best Score</div>
+          <div className='text-sm text-muted-foreground'>
+            {t('profile.bestScore', 'profile')}
+          </div>
         </div>
         <div className='text-center p-4 bg-gradient-to-br from-orange-500/10 to-yellow-500/10 rounded-lg'>
           <div className='text-2xl font-bold text-orange-400'>
             {stats.avgAccuracy.toFixed(1)}%
           </div>
-          <div className='text-sm text-muted-foreground'>Avg Accuracy</div>
+          <div className='text-sm text-muted-foreground'>
+            {t('profile.avgAccuracy', 'profile')}
+          </div>
         </div>
         <div className='text-center p-4 bg-gradient-to-br from-yellow-500/10 to-green-500/10 rounded-lg'>
           <div className='text-2xl font-bold text-yellow-400'>
             {stats.maxCombo}
           </div>
-          <div className='text-sm text-muted-foreground'>Max Combo</div>
+          <div className='text-sm text-muted-foreground'>
+            {t('profile.maxCombo', 'profile')}
+          </div>
         </div>
       </div>
 
@@ -176,13 +189,17 @@ function UserStats() {
             <div className='text-lg font-bold text-blue-400'>
               {stats.webGames}
             </div>
-            <div className='text-xs text-muted-foreground'>Web Games</div>
+            <div className='text-xs text-muted-foreground'>
+              {t('profile.webGames', 'profile')}
+            </div>
           </div>
           <div className='text-center p-3 bg-gradient-to-br from-green-500/10 to-blue-500/10 rounded-lg'>
             <div className='text-lg font-bold text-green-400'>
               {stats.mobileGames}
             </div>
-            <div className='text-xs text-muted-foreground'>Mobile Games</div>
+            <div className='text-xs text-muted-foreground'>
+              {t('profile.mobileGames', 'profile')}
+            </div>
           </div>
         </div>
       )}
@@ -190,7 +207,7 @@ function UserStats() {
       {stats.favoriteDevice && (
         <div className='text-center p-3 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 rounded-lg'>
           <div className='text-sm font-medium text-indigo-400'>
-            Favorite Device
+            {t('profile.favoriteDevice', 'profile')}
           </div>
           <div className='text-xs text-muted-foreground'>
             {stats.favoriteDevice}

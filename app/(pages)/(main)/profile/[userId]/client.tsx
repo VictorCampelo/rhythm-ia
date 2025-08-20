@@ -23,12 +23,14 @@ import {
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import { Trophy, Coins, Star } from 'lucide-react';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface UserProfileClientProps {
   userId: string;
 }
 
 export function UserProfileClient({ userId }: UserProfileClientProps) {
+  const { t } = useIntl();
   const [user, setUser] = useState<User | null>(null);
   const [stats, setStats] = useState<UserStats | null>(null);
   const [bestScores, setBestScores] = useState<GameResult[]>([]);
@@ -94,7 +96,11 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
   }
 
   if (!user) {
-    return <div className='text-center p-8'>User not found.</div>;
+    return (
+      <div className='text-center p-8'>
+        {t('profile.userNotFound', 'profile')}
+      </div>
+    );
   }
 
   return (
@@ -110,7 +116,7 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
       <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mt-8'>
         <Card>
           <CardHeader>
-            <CardTitle>Total Score</CardTitle>
+            <CardTitle>{t('profile.totalScore', 'profile')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className='text-3xl font-bold'>
@@ -120,7 +126,7 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Games Played</CardTitle>
+            <CardTitle>{t('profile.gamesPlayed', 'profile')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className='text-3xl font-bold'>{stats?.totalGamesPlayed ?? 0}</p>
@@ -128,7 +134,7 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Avg. Accuracy</CardTitle>
+            <CardTitle>{t('profile.avgAccuracy', 'profile')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className='text-3xl font-bold'>
@@ -138,7 +144,7 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Time Played</CardTitle>
+            <CardTitle>{t('profile.timePlayed', 'profile')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className='text-3xl font-bold'>
@@ -150,12 +156,14 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
               <Trophy className='w-4 h-4 text-yellow-500' />
-              Conquistas
+              {t('profile.achievements', 'profile')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className='text-3xl font-bold'>{userAchievements.length}</p>
-            <p className='text-sm text-muted-foreground'>Desbloqueadas</p>
+            <p className='text-sm text-muted-foreground'>
+              {t('profile.unlocked', 'profile')}
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -165,21 +173,23 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
               <Coins className='w-4 h-4 text-yellow-500' />
-              Pontos
+              {t('profile.points', 'profile')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className='text-3xl font-bold text-yellow-500'>
               {userPoints?.totalPoints.toLocaleString() ?? 0}
             </p>
-            <p className='text-sm text-muted-foreground'>Total acumulado</p>
+            <p className='text-sm text-muted-foreground'>
+              {t('profile.totalAccumulated', 'profile')}
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
               <Star className='w-4 h-4 text-yellow-500' />
-              Progresso
+              {t('profile.progress', 'profile')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -190,7 +200,7 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
               %
             </p>
             <p className='text-sm text-muted-foreground'>
-              Conquistas completadas
+              {t('profile.achievementsCompleted', 'profile')}
             </p>
           </CardContent>
         </Card>
@@ -199,9 +209,15 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
       <div className='mt-8'>
         <Tabs defaultValue='achievements' className='w-full'>
           <TabsList className='grid w-full grid-cols-3'>
-            <TabsTrigger value='achievements'>Conquistas</TabsTrigger>
-            <TabsTrigger value='best-scores'>Melhores Pontuações</TabsTrigger>
-            <TabsTrigger value='recent-games'>Jogadas Recentes</TabsTrigger>
+            <TabsTrigger value='achievements'>
+              {t('profile.achievements', 'profile')}
+            </TabsTrigger>
+            <TabsTrigger value='best-scores'>
+              {t('profile.bestScores', 'profile')}
+            </TabsTrigger>
+            <TabsTrigger value='recent-games'>
+              {t('profile.recentGames', 'profile')}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value='achievements' className='mt-6'>
@@ -209,7 +225,7 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
               <CardHeader>
                 <CardTitle className='flex items-center gap-2'>
                   <Trophy className='w-5 h-5 text-yellow-500' />
-                  Conquistas Desbloqueadas
+                  {t('profile.unlockedAchievements', 'profile')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -228,14 +244,17 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
                             <div>
                               <h3 className='font-semibold'>
                                 {userAchievement.achievement?.name ||
-                                  'Conquista'}
+                                  t('profile.achievement', 'profile')}
                               </h3>
                               <p className='text-sm text-muted-foreground'>
                                 {userAchievement.achievement?.description ||
-                                  'Descrição não disponível'}
+                                  t(
+                                    'profile.descriptionNotAvailable',
+                                    'profile'
+                                  )}
                               </p>
                               <p className='text-xs text-muted-foreground mt-1'>
-                                Desbloqueado em{' '}
+                                {t('profile.unlockedOn', 'profile')}{' '}
                                 {new Date(
                                   userAchievement.unlockedAt
                                 ).toLocaleDateString()}
@@ -250,7 +269,7 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
                   <div className='text-center p-8'>
                     <Trophy className='w-12 h-12 mx-auto text-muted-foreground mb-4' />
                     <p className='text-muted-foreground'>
-                      Nenhuma conquista desbloqueada ainda
+                      {t('profile.noAchievements', 'profile')}
                     </p>
                   </div>
                 )}
@@ -261,16 +280,16 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
           <TabsContent value='best-scores' className='mt-6'>
             <Card>
               <CardHeader>
-                <CardTitle>Melhores Pontuações</CardTitle>
+                <CardTitle>{t('profile.bestScores', 'profile')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Música</TableHead>
-                      <TableHead>Pontuação</TableHead>
-                      <TableHead>Precisão</TableHead>
-                      <TableHead>Data</TableHead>
+                      <TableHead>{t('profile.music', 'profile')}</TableHead>
+                      <TableHead>{t('profile.score', 'profile')}</TableHead>
+                      <TableHead>{t('profile.accuracy', 'profile')}</TableHead>
+                      <TableHead>{t('profile.date', 'profile')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -287,7 +306,8 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
                         <TableCell>{result.score.toLocaleString()}</TableCell>
                         <TableCell>{result.accuracy.toFixed(2)}%</TableCell>
                         <TableCell>
-                          {formatDistanceToNow(new Date(result.playedAt))} atrás
+                          {formatDistanceToNow(new Date(result.playedAt))}{' '}
+                          {t('profile.ago', 'profile')}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -300,16 +320,16 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
           <TabsContent value='recent-games' className='mt-6'>
             <Card>
               <CardHeader>
-                <CardTitle>Jogadas Recentes</CardTitle>
+                <CardTitle>{t('profile.recentGames', 'profile')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Música</TableHead>
-                      <TableHead>Pontuação</TableHead>
-                      <TableHead>Precisão</TableHead>
-                      <TableHead>Data</TableHead>
+                      <TableHead>{t('profile.music', 'profile')}</TableHead>
+                      <TableHead>{t('profile.score', 'profile')}</TableHead>
+                      <TableHead>{t('profile.accuracy', 'profile')}</TableHead>
+                      <TableHead>{t('profile.date', 'profile')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -326,7 +346,8 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
                         <TableCell>{result.score.toLocaleString()}</TableCell>
                         <TableCell>{result.accuracy.toFixed(2)}%</TableCell>
                         <TableCell>
-                          {formatDistanceToNow(new Date(result.playedAt))} atrás
+                          {formatDistanceToNow(new Date(result.playedAt))}{' '}
+                          {t('profile.ago', 'profile')}
                         </TableCell>
                       </TableRow>
                     ))}
