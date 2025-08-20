@@ -1,0 +1,30 @@
+{
+  "leaderboards": {
+    "title": "排行榜",
+    "noTopPlayers": "未找到顶级玩家。",
+    "beFirst": "成为第一个游戏并创造记录的人！",
+    "noResults": "未找到符合所选筛选条件的结果。",
+    "adjustFilters": "请尝试调整筛选条件或稍后再试。",
+    "rank": "排名",
+    "player": "玩家",
+    "score": "分数",
+    "accuracy": "准确率",
+    "maxCombo": "最大连击",
+    "previous": "上一页",
+    "next": "下一页",
+    "page": "页",
+    "of": "共",
+    "selectSong": "选择歌曲",
+    "overallLeaderboard": "总排行榜",
+    "timePeriod": "时间段",
+    "allTime": "全部时间",
+    "today": "今天",
+    "thisWeek": "本周",
+    "thisMonth": "本月",
+    "thisYear": "今年",
+    "platform": "平台",
+    "allPlatforms": "所有平台",
+    "web": "网页",
+    "mobile": "移动端"
+  }
+}

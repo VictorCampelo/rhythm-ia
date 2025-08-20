@@ -1,0 +1,30 @@
+{
+  "leaderboards": {
+    "title": "Classificações",
+    "noTopPlayers": "Nenhum top player encontrado.",
+    "beFirst": "Seja o primeiro a jogar e estabelecer um recorde!",
+    "noResults": "Nenhum resultado encontrado para os filtros selecionados.",
+    "adjustFilters": "Tente ajustar seus filtros ou volte mais tarde.",
+    "rank": "Posição",
+    "player": "Jogador",
+    "score": "Pontuação",
+    "accuracy": "Precisão",
+    "maxCombo": "Max Combo",
+    "previous": "Anterior",
+    "next": "Próximo",
+    "page": "Página",
+    "of": "de",
+    "selectSong": "Selecione uma música",
+    "overallLeaderboard": "Classificação Geral",
+    "timePeriod": "Período de tempo",
+    "allTime": "Todos os Tempos",
+    "today": "Hoje",
+    "thisWeek": "Esta Semana",
+    "thisMonth": "Este Mês",
+    "thisYear": "Este Ano",
+    "platform": "Plataforma",
+    "allPlatforms": "Todas as Plataformas",
+    "web": "Web",
+    "mobile": "Mobile"
+  }
+}

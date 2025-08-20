@@ -1,0 +1,30 @@
+{
+  "leaderboards": {
+    "title": "Leaderboards",
+    "noTopPlayers": "No top players found.",
+    "beFirst": "Be the first to play and set a record!",
+    "noResults": "No results found for the selected filters.",
+    "adjustFilters": "Try adjusting your filters or check back later.",
+    "rank": "Rank",
+    "player": "Player",
+    "score": "Score",
+    "accuracy": "Accuracy",
+    "maxCombo": "Max Combo",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page",
+    "of": "of",
+    "selectSong": "Select a song",
+    "overallLeaderboard": "Overall Leaderboard",
+    "timePeriod": "Time period",
+    "allTime": "All Time",
+    "today": "Today",
+    "thisWeek": "This Week",
+    "thisMonth": "This Month",
+    "thisYear": "This Year",
+    "platform": "Platform",
+    "allPlatforms": "All Platforms",
+    "web": "Web",
+    "mobile": "Mobile"
+  }
+}

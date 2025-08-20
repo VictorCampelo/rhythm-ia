@@ -44,6 +44,7 @@ export function IntlProvider({
         game,
         main,
         community,
+        leaderboards,
       ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
@@ -56,6 +57,7 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/game.json`),
         import(`../../messages/${newLocale}/main.json`),
         import(`../../messages/${newLocale}/community.json`),
+        import(`../../messages/${newLocale}/leaderboards.json`),
       ]);
 
       const combinedMessages = {
@@ -70,6 +72,7 @@ export function IntlProvider({
         game: game.default,
         main: main.default,
         community: community.default,
+        leaderboards: leaderboards.default,
       };
 
       setMessages(combinedMessages);
@@ -121,6 +124,7 @@ export function IntlProvider({
       import(`../../messages/${locale}/game.json`),
       import(`../../messages/${locale}/main.json`),
       import(`../../messages/${locale}/community.json`),
+      import(`../../messages/${locale}/leaderboards.json`),
     ])
       .then(
         ([
@@ -135,6 +139,7 @@ export function IntlProvider({
           game,
           main,
           community,
+          leaderboards,
         ]) => {
           const combinedMessages = {
             common: common.default,
@@ -148,6 +153,7 @@ export function IntlProvider({
             game: game.default,
             main: main.default,
             community: community.default,
+            leaderboards: leaderboards.default,
           };
           setMessages(combinedMessages);
         }

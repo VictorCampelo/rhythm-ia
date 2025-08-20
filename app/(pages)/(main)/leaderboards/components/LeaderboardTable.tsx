@@ -11,6 +11,7 @@ import { CachedAvatar } from '@/components/ui/cached-avatar';
 import { Crown, Medal, Award } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface LeaderboardTableProps {
   leaderboard: GameResultWithUser[];
@@ -27,6 +28,7 @@ export function LeaderboardTable({
   totalPages,
   onPageChange,
 }: LeaderboardTableProps) {
+  const { t } = useIntl();
   const getRankIcon = (rank: number) => {
     if (rank === 0) return <Crown className='w-5 h-5 text-yellow-400' />;
     if (rank === 1) return <Medal className='w-5 h-5 text-gray-300' />;
@@ -48,10 +50,10 @@ export function LeaderboardTable({
     return (
       <div className='text-center py-8'>
         <p className='text-gray-400 text-lg'>
-          No results found for the selected filters.
+          {t('leaderboards.noResults', 'leaderboards')}
         </p>
         <p className='text-gray-500 text-sm mt-2'>
-          Try adjusting your filters or check back later.
+          {t('leaderboards.adjustFilters', 'leaderboards')}
         </p>
       </div>
     );
@@ -62,11 +64,11 @@ export function LeaderboardTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Rank</TableHead>
-            <TableHead>Player</TableHead>
-            <TableHead>Score</TableHead>
-            <TableHead>Accuracy</TableHead>
-            <TableHead>Max Combo</TableHead>
+            <TableHead>{t('leaderboards.rank', 'leaderboards')}</TableHead>
+            <TableHead>{t('leaderboards.player', 'leaderboards')}</TableHead>
+            <TableHead>{t('leaderboards.score', 'leaderboards')}</TableHead>
+            <TableHead>{t('leaderboards.accuracy', 'leaderboards')}</TableHead>
+            <TableHead>{t('leaderboards.maxCombo', 'leaderboards')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -104,17 +106,18 @@ export function LeaderboardTable({
           disabled={page === 1}
           className='px-4 py-2 rounded-md bg-gray-700 disabled:opacity-50'
         >
-          Previous
+          {t('leaderboards.previous', 'leaderboards')}
         </button>
         <span className='px-4 py-2'>
-          Page {page} of {totalPages}
+          {t('leaderboards.page', 'leaderboards')} {page}{' '}
+          {t('leaderboards.of', 'leaderboards')} {totalPages}
         </span>
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page === totalPages}
           className='px-4 py-2 rounded-md bg-gray-700 disabled:opacity-50'
         >
-          Next
+          {t('leaderboards.next', 'leaderboards')}
         </button>
       </div>
     </>

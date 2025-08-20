@@ -6,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface LeaderboardFiltersProps {
   songs: Music[];
@@ -26,14 +27,19 @@ export function LeaderboardFilters({
   onPeriodChange,
   onPlatformChange,
 }: LeaderboardFiltersProps) {
+  const { t } = useIntl();
   return (
     <div className='flex flex-col sm:flex-row gap-4 mb-6'>
       <Select value={selectedSong} onValueChange={onSongChange}>
         <SelectTrigger className='w-full sm:w-[280px]'>
-          <SelectValue placeholder='Select a song' />
+          <SelectValue
+            placeholder={t('leaderboards.selectSong', 'leaderboards')}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value='global'>Overall Leaderboard</SelectItem>
+          <SelectItem value='global'>
+            {t('leaderboards.overallLeaderboard', 'leaderboards')}
+          </SelectItem>
           {songs.map(song => (
             <SelectItem key={song.songId} value={song.songId}>
               {song.title} - {song.artist}
@@ -44,25 +50,45 @@ export function LeaderboardFilters({
 
       <Select value={period} onValueChange={onPeriodChange}>
         <SelectTrigger className='w-full sm:w-[180px]'>
-          <SelectValue placeholder='Time period' />
+          <SelectValue
+            placeholder={t('leaderboards.timePeriod', 'leaderboards')}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value='all_time'>All Time</SelectItem>
-          <SelectItem value='daily'>Today</SelectItem>
-          <SelectItem value='weekly'>This Week</SelectItem>
-          <SelectItem value='monthly'>This Month</SelectItem>
-          <SelectItem value='yearly'>This Year</SelectItem>
+          <SelectItem value='all_time'>
+            {t('leaderboards.allTime', 'leaderboards')}
+          </SelectItem>
+          <SelectItem value='daily'>
+            {t('leaderboards.today', 'leaderboards')}
+          </SelectItem>
+          <SelectItem value='weekly'>
+            {t('leaderboards.thisWeek', 'leaderboards')}
+          </SelectItem>
+          <SelectItem value='monthly'>
+            {t('leaderboards.thisMonth', 'leaderboards')}
+          </SelectItem>
+          <SelectItem value='yearly'>
+            {t('leaderboards.thisYear', 'leaderboards')}
+          </SelectItem>
         </SelectContent>
       </Select>
 
       <Select value={platform} onValueChange={onPlatformChange}>
         <SelectTrigger className='w-full sm:w-[150px]'>
-          <SelectValue placeholder='Platform' />
+          <SelectValue
+            placeholder={t('leaderboards.platform', 'leaderboards')}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value='all'>All Platforms</SelectItem>
-          <SelectItem value='web'>Web</SelectItem>
-          <SelectItem value='mobile'>Mobile</SelectItem>
+          <SelectItem value='all'>
+            {t('leaderboards.allPlatforms', 'leaderboards')}
+          </SelectItem>
+          <SelectItem value='web'>
+            {t('leaderboards.web', 'leaderboards')}
+          </SelectItem>
+          <SelectItem value='mobile'>
+            {t('leaderboards.mobile', 'leaderboards')}
+          </SelectItem>
         </SelectContent>
       </Select>
     </div>

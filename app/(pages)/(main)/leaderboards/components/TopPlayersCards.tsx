@@ -3,6 +3,7 @@ import { CachedAvatar } from '@/components/ui/cached-avatar';
 import { Crown, Medal, Award } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface TopPlayersCardsProps {
   leaderboard: GameResultWithUser[];
@@ -13,6 +14,7 @@ export function TopPlayersCards({
   leaderboard,
   loading,
 }: TopPlayersCardsProps) {
+  const { t } = useIntl();
   const topThree = leaderboard.slice(0, 3);
 
   const getTrophyIcon = (rank: number) => {
@@ -36,9 +38,11 @@ export function TopPlayersCards({
   if (topThree.length === 0) {
     return (
       <div className='text-center py-8 mb-8'>
-        <p className='text-gray-400 text-lg'>No top players found.</p>
+        <p className='text-gray-400 text-lg'>
+          {t('leaderboards.noTopPlayers', 'leaderboards')}
+        </p>
         <p className='text-gray-500 text-sm mt-2'>
-          Be the first to play and set a record!
+          {t('leaderboards.beFirst', 'leaderboards')}
         </p>
       </div>
     );

@@ -7,8 +7,10 @@ import { LeaderboardFilters } from './components/LeaderboardFilters';
 import { LeaderboardTable } from './components/LeaderboardTable';
 import { usePreloadUserImages } from '@/hooks/usePreloadUserImages';
 import { useMusicImageCache } from '@/hooks/useMusicImageCache';
+import { useIntl } from '@/providers/IntlProvider';
 
 export function LeaderboardClient() {
+  const { t } = useIntl();
   const [songs, setSongs] = useState<Music[]>([]);
   const [selectedSong, setSelectedSong] = useState('global');
   const [leaderboard, setLeaderboard] = useState<GameResultWithUser[]>([]);
@@ -89,7 +91,9 @@ export function LeaderboardClient() {
   return (
     <div className='w-full max-w-4xl mx-auto p-4'>
       <div className='flex justify-between items-center mb-6'>
-        <h1 className='text-4xl font-bold'>Leaderboards</h1>
+        <h1 className='text-4xl font-bold'>
+          {t('leaderboards.title', 'leaderboards')}
+        </h1>
         {currentSong && (
           <div className='text-right'>
             <h2 className='text-2xl font-semibold'>{currentSong.title}</h2>
