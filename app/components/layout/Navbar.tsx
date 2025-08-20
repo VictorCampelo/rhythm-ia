@@ -15,6 +15,7 @@ import {
 import { LoginButton } from '@/components/auth/LoginButton';
 import { UserPointsDisplay } from '@/components/user-points/UserPointsDisplay';
 import { SubscriptionStatus } from '@/components/premium/SubscriptionStatus';
+import { LanguageSelector } from '@/components/LanguageSelector';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -110,6 +111,7 @@ export default function Navbar() {
               </Link>
               <UserPointsDisplay />
               <SubscriptionStatus />
+              <LanguageSelector />
               <LoginButton />
             </div>
 
@@ -221,6 +223,9 @@ export default function Navbar() {
                 </div>
                 <div className='mb-3'>
                   <SubscriptionStatus />
+                </div>
+                <div className='mb-3'>
+                  <LanguageSelector />
                 </div>
                 <LoginButton />
               </div>

@@ -17,8 +17,10 @@ import { useAccessControl } from '@/hooks/useAccessControl';
 import { AccessGate } from '@/components/premium/AccessGate';
 import { FEATURE_ACCESS } from '@/constants/access-control';
 import LibraryTab from './tabs/LibraryTab';
+import { useIntl } from '@/providers/IntlProvider';
 
 function SongsPageContent() {
+  const { t } = useIntl();
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [activeTab, setActiveTab] = useState<
     'seasons' | 'weekly' | 'library' | 'uploads' | 'challenges'
@@ -40,7 +42,7 @@ function SongsPageContent() {
 
   const onFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!isLoggedIn && !DEBUG_MODE) {
-      alert('Faça login para fazer upload de músicas!');
+      alert(t('page.loginRequired', 'songs'));
       return;
     }
     const f = e.target.files?.[0];
@@ -69,7 +71,7 @@ function SongsPageContent() {
 
   const startUploaded = async (difficulty: string) => {
     if (!isLoggedIn && !DEBUG_MODE) {
-      alert('Faça login para jogar músicas personalizadas!');
+      alert(t('page.loginRequiredPlay', 'songs'));
       return;
     }
     if (audioFile && (isLoggedIn || DEBUG_MODE)) {
@@ -85,7 +87,7 @@ function SongsPageContent() {
   const tabs = [
     {
       id: 'library',
-      label: 'Biblioteca',
+      label: t('tabs.library.label', 'songs'),
       icon: Music,
       gradient: 'from-indigo-600 to-purple-600',
       shadowColor: 'shadow-indigo-500/25',
@@ -93,7 +95,7 @@ function SongsPageContent() {
     },
     {
       id: 'challenges',
-      label: 'Desafios',
+      label: t('tabs.challenges.label', 'songs'),
       icon: Target,
       gradient: 'from-orange-600 to-red-600',
       shadowColor: 'shadow-orange-500/25',
@@ -101,7 +103,7 @@ function SongsPageContent() {
     },
     {
       id: 'seasons',
-      label: 'Temporadas',
+      label: t('tabs.seasons.label', 'songs'),
       icon: Crown,
       gradient: 'from-purple-600 to-pink-600',
       shadowColor: 'shadow-purple-500/25',
@@ -109,7 +111,7 @@ function SongsPageContent() {
     },
     {
       id: 'weekly',
-      label: 'Semanais',
+      label: t('tabs.weekly.label', 'songs'),
       icon: Calendar,
       gradient: 'from-yellow-600 to-orange-600',
       shadowColor: 'shadow-yellow-500/25',
@@ -117,7 +119,7 @@ function SongsPageContent() {
     },
     {
       id: 'uploads',
-      label: 'Uploads',
+      label: t('tabs.uploads.label', 'songs'),
       icon: UploadCloud,
       gradient: 'from-emerald-600 to-teal-600',
       shadowColor: 'shadow-emerald-500/25',
@@ -256,11 +258,13 @@ function SongsPageContent() {
 }
 
 export default function SongsPage() {
+  const { t } = useIntl();
+  
   return (
     <Suspense
       fallback={
         <div className='h-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center'>
-          <div className='text-white text-xl'>Carregando...</div>
+          <div className='text-white text-xl'>{t('page.loading', 'songs')}</div>
         </div>
       }
     >

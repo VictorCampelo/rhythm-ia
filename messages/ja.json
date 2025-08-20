@@ -1,0 +1,36 @@
+{
+  "songs": {
+    "page": {
+      "title": "楽曲",
+      "loading": "読み込み中...",
+      "loginRequired": "音楽をアップロードするにはログインしてください！",
+      "loginRequiredPlay": "カスタム音楽を再生するにはログインしてください！"
+    },
+    "tabs": {
+      "library": {
+        "label": "ライブラリ",
+        "description": "音楽ライブラリにアクセス"
+      },
+      "challenges": {
+        "label": "チャレンジ",
+        "description": "デイリー・ウィークリーチャレンジ"
+      },
+      "seasons": {
+        "label": "シーズン",
+        "description": "シーズン別に整理された音楽"
+      },
+      "weekly": {
+        "label": "ウィークリー",
+        "description": "今週の音楽"
+      },
+      "uploads": {
+        "label": "アップロード",
+        "description": "あなたのカスタム音楽"
+      }
+    },
+    "access": {
+      "noAccess": "アクセス不可",
+      "premiumRequired": "プレミアムが必要"
+    }
+  }
+}

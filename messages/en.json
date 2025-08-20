@@ -1,0 +1,59 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "search": "Search",
+    "filter": "Filter",
+    "sort": "Sort",
+    "language": "Language",
+    "theme": "Theme",
+    "settings": "Settings",
+    "profile": "Profile",
+    "logout": "Logout",
+    "login": "Login",
+    "register": "Register"
+  },
+  "songs": {
+    "page": {
+      "title": "Songs",
+      "loading": "Loading...",
+      "loginRequired": "Please login to upload music!",
+      "loginRequiredPlay": "Please login to play custom music!"
+    },
+    "tabs": {
+      "library": {
+        "label": "Library",
+        "description": "Access your music library"
+      },
+      "challenges": {
+        "label": "Challenges",
+        "description": "Daily and weekly challenges"
+      },
+      "seasons": {
+        "label": "Seasons",
+        "description": "Music organized by seasons"
+      },
+      "weekly": {
+        "label": "Weekly",
+        "description": "Weekly music"
+      },
+      "uploads": {
+        "label": "Uploads",
+        "description": "Your custom music"
+      }
+    },
+    "access": {
+      "noAccess": "No access",
+      "premiumRequired": "Premium required"
+    }
+  }
+}
