@@ -19,8 +19,10 @@ import {
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AchievementNotifications } from '@/components/achievements/AchievementNotifications';
+import { useIntl } from '@/providers/IntlProvider';
 
 function ResultsContentComponent() {
+  const { t } = useIntl();
   const params = useSearchParams();
   const router = useRouter();
   const [result, setResult] = useState<GameResult | null>(null);
@@ -88,7 +90,7 @@ function ResultsContentComponent() {
         id: 'local',
         userId: 'local',
         songId: params.get('songName') || 'unknown',
-        songName: params.get('songName') || 'Unknown Song',
+        songName: params.get('songName') || t('results.unknownSong', 'results'),
         score,
         accuracy,
         maxCombo,
@@ -100,7 +102,7 @@ function ResultsContentComponent() {
       });
       setLoading(false);
     }
-  }, [resultId, params]);
+  }, [resultId, params, t]);
 
   if (loading) {
     return <ResultsLoading />;
@@ -110,9 +112,11 @@ function ResultsContentComponent() {
     return (
       <div className='flex items-center justify-center min-h-screen bg-gradient-to-b from-slate-900 to-purple-950'>
         <div className='text-center text-red-400 p-6'>
-          <p className='mb-4'>Error loading results: {error}</p>
+          <p className='mb-4'>
+            {t('results.errorLoading', 'results')} {error}
+          </p>
           <Button onClick={() => router.push('/songs')} size='sm'>
-            Back to Songs
+            {t('results.backToSongs', 'results')}
           </Button>
         </div>
       </div>
@@ -123,9 +127,9 @@ function ResultsContentComponent() {
     return (
       <div className='flex items-center justify-center min-h-screen bg-gradient-to-b from-slate-900 to-purple-950'>
         <div className='text-center text-gray-400 p-6'>
-          <p className='mb-4'>No results to display.</p>
+          <p className='mb-4'>{t('results.noResults', 'results')}</p>
           <Button onClick={() => router.push('/songs')} size='sm'>
-            Back to Songs
+            {t('results.backToSongs', 'results')}
           </Button>
         </div>
       </div>
@@ -196,7 +200,7 @@ function ResultsContentComponent() {
       <div className='flex-1 flex flex-col pt-10 pb-10 px-4 max-w-lg mx-auto w-full h-[calc(100vh-100px)]'>
         <div className='text-center mb-6'>
           <h1 className='text-3xl md:text-4xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 mb-2'>
-            Results
+            {t('results.title', 'results')}
           </h1>
           <p className='text-base md:text-lg text-slate-300 truncate'>
             {songName}
@@ -225,7 +229,9 @@ function ResultsContentComponent() {
               className='bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white'
             >
               <RotateCw className='mr-1 h-4 w-4' />
-              <span className='hidden sm:inline'>Replay</span>
+              <span className='hidden sm:inline'>
+                {t('results.replay', 'results')}
+              </span>
             </Button>
 
             <Button
@@ -243,7 +249,9 @@ function ResultsContentComponent() {
               className='bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white'
             >
               <Home className='mr-1 h-4 w-4' />
-              <span className='hidden sm:inline'>Board</span>
+              <span className='hidden sm:inline'>
+                {t('results.board', 'results')}
+              </span>
             </Button>
             <Button
               onClick={() => router.push('/songs')}
@@ -251,7 +259,9 @@ function ResultsContentComponent() {
               className='bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500'
             >
               <ArrowLeft className='mr-1 h-4 w-4' />
-              <span className='hidden sm:inline'>Songs</span>
+              <span className='hidden sm:inline'>
+                {t('results.songs', 'results')}
+              </span>
             </Button>
           </div>
         </div>
@@ -262,7 +272,7 @@ function ResultsContentComponent() {
           <div className='bg-white rounded-2xl p-6 w-full max-w-sm mx-4'>
             <div className='flex items-center justify-between mb-6'>
               <h3 className='text-lg font-semibold text-gray-900'>
-                Social Share
+                {t('results.socialShare', 'results')}
               </h3>
               <Button
                 variant='ghost'
@@ -274,7 +284,9 @@ function ResultsContentComponent() {
               </Button>
             </div>
 
-            <p className='text-sm text-gray-500 mb-4'>Share this link via</p>
+            <p className='text-sm text-gray-500 mb-4'>
+              {t('results.shareLinkVia', 'results')}
+            </p>
 
             <div className='flex justify-center gap-4 mb-6'>
               <button
@@ -320,7 +332,9 @@ function ResultsContentComponent() {
             </div>
 
             <div className='space-y-3'>
-              <p className='text-sm text-gray-500'>Copy Link</p>
+              <p className='text-sm text-gray-500'>
+                {t('results.copyLink', 'results')}
+              </p>
               <div className='flex items-center gap-2 p-3 bg-gray-100 rounded-lg'>
                 <svg
                   className='h-5 w-5 text-purple-600'
@@ -349,10 +363,10 @@ function ResultsContentComponent() {
                 {copied ? (
                   <>
                     <Check className='mr-2 h-4 w-4' />
-                    Copied!
+                    {t('results.copied', 'results')}
                   </>
                 ) : (
-                  'Copy'
+                  t('results.copy', 'results')
                 )}
               </Button>
             </div>

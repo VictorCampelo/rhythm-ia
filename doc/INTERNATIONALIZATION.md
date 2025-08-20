@@ -24,11 +24,13 @@ messages/
 ## 🔧 Configuração
 
 ### 1. **Arquivos de Configuração**
+
 - `i18n.ts` - Configuração principal do next-intl
 - `middleware.ts` - Middleware para roteamento de idiomas
 - `next.config.mjs` - Configuração do Next.js com plugin next-intl
 
 ### 2. **Estrutura de Traduções**
+
 ```json
 {
   "common": {
@@ -52,12 +54,13 @@ messages/
 ## 💻 Como Usar
 
 ### 1. **Hook useTranslations**
+
 ```tsx
 import { useTranslations } from 'next-intl';
 
 function MyComponent() {
   const t = useTranslations('songs');
-  
+
   return (
     <div>
       <h1>{t('page.title')}</h1>
@@ -68,12 +71,13 @@ function MyComponent() {
 ```
 
 ### 2. **Hook useLocale**
+
 ```tsx
 import { useLocale } from 'next-intl';
 
 function MyComponent() {
   const locale = useLocale();
-  
+
   return (
     <div>
       <p>Idioma atual: {locale}</p>
@@ -83,6 +87,7 @@ function MyComponent() {
 ```
 
 ### 3. **Componente LanguageSelector**
+
 ```tsx
 import { LanguageSelector } from '@/components/LanguageSelector';
 
@@ -98,6 +103,7 @@ function Header() {
 ## 🌐 URLs e Roteamento
 
 ### **Estrutura de URLs**
+
 - `/pt/songs` - Português
 - `/en/songs` - Inglês
 - `/es/songs` - Espanhol
@@ -105,6 +111,7 @@ function Header() {
 - `/zh/songs` - Chinês
 
 ### **Detecção Automática**
+
 - O middleware detecta automaticamente o idioma preferido do usuário
 - Redireciona para o idioma padrão (pt) se nenhum for especificado
 - URLs sem prefixo de idioma são tratadas como português
@@ -112,6 +119,7 @@ function Header() {
 ## 📝 Adicionando Novas Traduções
 
 ### 1. **Adicionar chave ao arquivo de idioma**
+
 ```json
 // messages/pt.json
 {
@@ -125,6 +133,7 @@ function Header() {
 ```
 
 ### 2. **Traduzir para outros idiomas**
+
 ```json
 // messages/en.json
 {
@@ -138,6 +147,7 @@ function Header() {
 ```
 
 ### 3. **Usar no componente**
+
 ```tsx
 const t = useTranslations('songs');
 
@@ -152,16 +162,19 @@ return (
 ## 🎯 Boas Práticas
 
 ### 1. **Organização das Chaves**
+
 - Use estrutura hierárquica: `section.subsection.element`
 - Agrupe por funcionalidade ou página
 - Mantenha consistência entre idiomas
 
 ### 2. **Nomenclatura**
+
 - Use nomes descritivos e consistentes
 - Evite abreviações
 - Use camelCase para chaves
 
 ### 3. **Contexto**
+
 - Inclua contexto suficiente para tradutores
 - Use comentários quando necessário
 - Mantenha chaves organizadas logicamente
@@ -169,18 +182,21 @@ return (
 ## 🔍 Debugging
 
 ### 1. **Verificar idioma atual**
+
 ```tsx
 const locale = useLocale();
 console.log('Idioma atual:', locale);
 ```
 
 ### 2. **Verificar traduções carregadas**
+
 ```tsx
 const t = useTranslations('songs');
 console.log('Traduções disponíveis:', t.raw('page'));
 ```
 
 ### 3. **Fallback para chaves ausentes**
+
 ```tsx
 // Se a chave não existir, retorna a chave como fallback
 const title = t('page.title') || 'Título Padrão';
@@ -189,16 +205,19 @@ const title = t('page.title') || 'Título Padrão';
 ## 🚀 Próximos Passos
 
 ### 1. **Traduzir outras páginas**
+
 - Implementar traduções página por página
 - Começar pelas páginas principais
 - Adicionar traduções para componentes compartilhados
 
 ### 2. **Melhorar UX**
+
 - Adicionar indicador de idioma no header
 - Implementar persistência de preferência de idioma
 - Adicionar animações de transição
 
 ### 3. **Testes**
+
 - Testar todos os idiomas
 - Verificar responsividade
 - Validar acessibilidade

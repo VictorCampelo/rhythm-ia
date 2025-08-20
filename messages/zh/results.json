@@ -1,0 +1,17 @@
+{
+  "results": {
+    "title": "结果",
+    "errorLoading": "加载结果时出错:",
+    "backToSongs": "返回歌曲",
+    "noResults": "没有结果可显示。",
+    "replay": "重玩",
+    "board": "排行榜",
+    "songs": "歌曲",
+    "socialShare": "社交分享",
+    "shareLinkVia": "通过以下方式分享此链接",
+    "copyLink": "复制链接",
+    "copy": "复制",
+    "copied": "已复制！",
+    "unknownSong": "未知歌曲"
+  }
+}

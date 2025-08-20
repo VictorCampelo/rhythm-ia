@@ -1,0 +1,17 @@
+{
+  "results": {
+    "title": "Results",
+    "errorLoading": "Error loading results:",
+    "backToSongs": "Back to Songs",
+    "noResults": "No results to display.",
+    "replay": "Replay",
+    "board": "Board",
+    "songs": "Songs",
+    "socialShare": "Social Share",
+    "shareLinkVia": "Share this link via",
+    "copyLink": "Copy Link",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "unknownSong": "Unknown Song"
+  }
+}

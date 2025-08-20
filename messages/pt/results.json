@@ -1,0 +1,17 @@
+{
+  "results": {
+    "title": "Resultados",
+    "errorLoading": "Erro ao carregar resultados:",
+    "backToSongs": "Voltar para Músicas",
+    "noResults": "Nenhum resultado para exibir.",
+    "replay": "Rejogar",
+    "board": "Ranking",
+    "songs": "Músicas",
+    "socialShare": "Compartilhar",
+    "shareLinkVia": "Compartilhe este link via",
+    "copyLink": "Copiar Link",
+    "copy": "Copiar",
+    "copied": "Copiado!",
+    "unknownSong": "Música Desconhecida"
+  }
+}

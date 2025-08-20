@@ -1,0 +1,17 @@
+{
+  "results": {
+    "title": "結果",
+    "errorLoading": "結果の読み込みエラー:",
+    "backToSongs": "曲に戻る",
+    "noResults": "表示する結果がありません。",
+    "replay": "リプレイ",
+    "board": "ボード",
+    "songs": "曲",
+    "socialShare": "ソーシャルシェア",
+    "shareLinkVia": "このリンクを以下でシェア",
+    "copyLink": "リンクをコピー",
+    "copy": "コピー",
+    "copied": "コピーしました！",
+    "unknownSong": "不明な曲"
+  }
+}

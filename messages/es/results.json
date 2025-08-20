@@ -1,0 +1,17 @@
+{
+  "results": {
+    "title": "Resultados",
+    "errorLoading": "Error al cargar resultados:",
+    "backToSongs": "Volver a Canciones",
+    "noResults": "No hay resultados para mostrar.",
+    "replay": "Reproducir",
+    "board": "Tabla",
+    "songs": "Canciones",
+    "socialShare": "Compartir",
+    "shareLinkVia": "Comparte este enlace via",
+    "copyLink": "Copiar Enlace",
+    "copy": "Copiar",
+    "copied": "¡Copiado!",
+    "unknownSong": "Canción Desconocida"
+  }
+}
