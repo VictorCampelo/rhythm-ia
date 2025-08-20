@@ -246,22 +246,30 @@ export function SongResultsContent({ song }: { song: Music }) {
                   <p className='text-3xl font-bold text-white'>
                     {userBest.score.toLocaleString()}
                   </p>
-                  <p className='text-sm text-slate-300'>{t('userScore.score', 'songResults')}</p>
+                  <p className='text-sm text-slate-300'>
+                    {t('userScore.score', 'songResults')}
+                  </p>
                 </div>
                 <div className='text-center'>
                   <p className='text-3xl font-bold text-white'>#{userRank}</p>
-                  <p className='text-sm text-slate-300'>{t('userScore.rank', 'songResults')}</p>
+                  <p className='text-sm text-slate-300'>
+                    {t('userScore.rank', 'songResults')}
+                  </p>
                 </div>
                 <div className='text-center'>
                   <p className='text-3xl font-bold text-white'>
                     {getRank(userBest.score, userBest.accuracy).rank}
                   </p>
-                  <p className='text-sm text-slate-300'>{t('userScore.classification', 'songResults')}</p>
+                  <p className='text-sm text-slate-300'>
+                    {t('userScore.classification', 'songResults')}
+                  </p>
                 </div>
 
                 {scoreToBeat ? (
                   <div className='text-center bg-slate-900/50 p-3 rounded-lg'>
-                    <p className='text-sm text-slate-300'>{t('userScore.nextTarget', 'songResults')}</p>
+                    <p className='text-sm text-slate-300'>
+                      {t('userScore.nextTarget', 'songResults')}
+                    </p>
                     <div className='flex items-center justify-center gap-2 font-bold text-xl text-yellow-300'>
                       <ChevronUp size={20} /> {scoreToBeat.toLocaleString()}
                     </div>
@@ -271,7 +279,9 @@ export function SongResultsContent({ song }: { song: Music }) {
                     <p className='text-lg font-bold text-yellow-300'>
                       {t('userScore.youAreTop', 'songResults')}
                     </p>
-                    <p className='text-xs text-slate-400'>{t('userScore.rank1', 'songResults')}</p>
+                    <p className='text-xs text-slate-400'>
+                      {t('userScore.rank1', 'songResults')}
+                    </p>
                   </div>
                 )}
               </CardContent>

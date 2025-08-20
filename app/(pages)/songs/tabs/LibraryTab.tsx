@@ -40,14 +40,6 @@ interface LibraryTabProps {
   isLoggedIn: boolean;
 }
 
-const getDifficultyText = (difficulty: number) => {
-  if (difficulty <= 1) return 'Easy';
-  if (difficulty <= 2) return 'Normal';
-  if (difficulty <= 3) return 'Hard';
-  if (difficulty <= 4) return 'Expert';
-  return 'Master';
-};
-
 const getDifficultyColor = (difficulty: number) => {
   if (difficulty <= 1)
     return 'bg-emerald-500/30 text-emerald-200 border-emerald-400/50';

@@ -51,6 +51,7 @@ Cada arquivo JSON representa uma seção ou página específica:
 ### Adicionando uma Nova Página
 
 1. **Crie o arquivo JSON** para cada idioma:
+
    ```bash
    touch messages/pt/nova-pagina.json
    touch messages/en/nova-pagina.json
@@ -60,6 +61,7 @@ Cada arquivo JSON representa uma seção ou página específica:
    ```
 
 2. **Estruture as traduções**:
+
    ```json
    {
      "title": "Título da Página",
@@ -77,17 +79,18 @@ Cada arquivo JSON representa uma seção ou página específica:
    ```
 
 3. **Atualize o IntlProvider** para carregar o novo arquivo:
+
    ```typescript
    const [common, songs, novaPagina] = await Promise.all([
      import(`../../messages/${newLocale}/common.json`),
      import(`../../messages/${newLocale}/songs.json`),
-     import(`../../messages/${newLocale}/nova-pagina.json`)
+     import(`../../messages/${newLocale}/nova-pagina.json`),
    ]);
 
    const combinedMessages = {
      common: common.default,
      songs: songs.default,
-     novaPagina: novaPagina.default
+     novaPagina: novaPagina.default,
    };
    ```
 
@@ -98,30 +101,30 @@ Cada arquivo JSON representa uma seção ou página específica:
 const { t } = useIntl();
 
 // Uso básico
-t('title', 'nova-pagina')  // "Título da Página"
+t('title', 'nova-pagina'); // "Título da Página"
 
 // Uso aninhado
-t('sections.header.title', 'nova-pagina')  // "Cabeçalho"
+t('sections.header.title', 'nova-pagina'); // "Cabeçalho"
 
 // Desafios Diários
-t('page.title', 'dailyChallenges')  // "Desafios Diários" / "Daily Challenges"
-t('types.score.description', 'dailyChallenges')  // "Alcance X pontos"
-t('difficulty.easy', 'dailyChallenges')  // "Fácil" / "Easy"
+t('page.title', 'dailyChallenges'); // "Desafios Diários" / "Daily Challenges"
+t('types.score.description', 'dailyChallenges'); // "Alcance X pontos"
+t('difficulty.easy', 'dailyChallenges'); // "Fácil" / "Easy"
 
 // Temporadas
-t('page.title', 'seasons')  // "Temporadas" / "Seasons"
-t('filters.allSeasons', 'seasons')  // "Todas as Temporadas" / "All Seasons"
+t('page.title', 'seasons'); // "Temporadas" / "Seasons"
+t('filters.allSeasons', 'seasons'); // "Todas as Temporadas" / "All Seasons"
 ```
 
 ## 🌍 Idiomas Suportados
 
-| Código | Idioma | Status |
-|--------|--------|--------|
-| `pt` | Português (Brasil) | ✅ Completo |
-| `en` | English | ✅ Completo |
-| `es` | Español | ✅ Completo |
-| `ja` | 日本語 | ✅ Completo |
-| `zh` | 中文 | ✅ Completo |
+| Código | Idioma             | Status      |
+| ------ | ------------------ | ----------- |
+| `pt`   | Português (Brasil) | ✅ Completo |
+| `en`   | English            | ✅ Completo |
+| `es`   | Español            | ✅ Completo |
+| `ja`   | 日本語             | ✅ Completo |
+| `zh`   | 中文               | ✅ Completo |
 
 ## 📋 Checklist para Novas Traduções
 
@@ -136,16 +139,19 @@ Ao adicionar uma nova página ou funcionalidade:
 ## 🎨 Boas Práticas
 
 ### Nomenclatura de Chaves
+
 - Use camelCase: `loginButton`, `searchPlaceholder`
 - Seja descritivo: `stats.totalPlays` em vez de `stats.total`
 - Agrupe logicamente: `tabs.library.filters.allGenres`
 
 ### Organização
+
 - Mantenha estrutura consistente entre idiomas
 - Use hierarquia clara: página → seção → elemento
 - Evite chaves muito profundas (máximo 3-4 níveis)
 
 ### Tradução
+
 - Adapte para cultura local, não apenas literal
 - Mantenha consistência de tom
 - Considere diferenças de tamanho de texto
@@ -172,6 +178,7 @@ done
 ## 📝 Exemplo Completo
 
 ### Estrutura de arquivo:
+
 ```json
 {
   "page": {
@@ -190,6 +197,7 @@ done
 ```
 
 ### Exemplo de Desafios Diários:
+
 ```json
 {
   "page": {
@@ -211,10 +219,11 @@ done
 ```
 
 ### Uso no componente:
+
 ```typescript
 function ExamplePage() {
   const { t } = useIntl();
-  
+
   return (
     <div>
       <h1>{t('page.title', 'example')}</h1>
@@ -226,19 +235,20 @@ function ExamplePage() {
 ```
 
 ### Uso em Desafios Diários:
+
 ```typescript
 function DailyChallengesTab() {
   const { t } = useIntl();
-  
+
   const getDifficultyLabel = (difficulty: string) => {
     return t(`difficulty.${difficulty}`, 'dailyChallenges');
   };
-  
+
   const getChallengeDescription = (challenge: DailyChallenge) => {
     return t(`types.${challenge.type}.description`, 'dailyChallenges')
       .replace('{target}', challenge.target.toString());
   };
-  
+
   return (
     <div>
       <h1>{t('page.title', 'dailyChallenges')}</h1>
@@ -252,7 +262,8 @@ function DailyChallengesTab() {
 ---
 
 Essa estrutura modular permite:
+
 - ✅ **Escalabilidade** - Fácil adicionar novas páginas
-- ✅ **Manutenibilidade** - Arquivos menores e organizados  
+- ✅ **Manutenibilidade** - Arquivos menores e organizados
 - ✅ **Performance** - Carregamento otimizado
 - ✅ **Colaboração** - Tradutores focam em áreas específicas

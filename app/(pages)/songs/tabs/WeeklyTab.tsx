@@ -259,14 +259,12 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                 <span className='font-medium text-white'>
                   {filteredMusic.length}
                 </span>{' '}
-                {filteredMusic.length === 1 
+                {filteredMusic.length === 1
                   ? t('stats.music', 'weekly')
-                  : t('stats.musics', 'weekly')
-                }{' '}
-                {filteredMusic.length === 1 
+                  : t('stats.musics', 'weekly')}{' '}
+                {filteredMusic.length === 1
                   ? t('stats.found', 'weekly')
-                  : t('stats.foundPlural', 'weekly')
-                }
+                  : t('stats.foundPlural', 'weekly')}
               </div>
               {hasActiveFilters && (
                 <div className='flex items-center gap-1.5 sm:gap-2'>
@@ -429,7 +427,9 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                                 ).toFixed(0)}
                                 k
                               </div>
-                              <div className='text-slate-400'>{t('results.score', 'weekly')}</div>
+                              <div className='text-slate-400'>
+                                {t('results.score', 'weekly')}
+                              </div>
                             </div>
                             <div className='text-center p-1 bg-slate-700/40 rounded text-xs'>
                               <div className='font-bold text-green-300'>
@@ -438,13 +438,17 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                                 )}
                                 %
                               </div>
-                              <div className='text-slate-400'>{t('results.accuracy', 'weekly')}</div>
+                              <div className='text-slate-400'>
+                                {t('results.accuracy', 'weekly')}
+                              </div>
                             </div>
                             <div className='text-center p-1 bg-slate-700/40 rounded text-xs'>
                               <div className='font-bold text-yellow-300'>
                                 {songStats[music.songId].bestRank}
                               </div>
-                              <div className='text-slate-400'>{t('results.rank', 'weekly')}</div>
+                              <div className='text-slate-400'>
+                                {t('results.rank', 'weekly')}
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -454,7 +458,10 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                         <Clock className='w-4 h-4' />
                         <span>
                           {session?.user && songStats[music.songId]?.hasPlayed
-                            ? t('playInfo.playedTimes', 'weekly').replace('{times}', songStats[music.songId].totalPlays.toString())
+                            ? t('playInfo.playedTimes', 'weekly').replace(
+                                '{times}',
+                                songStats[music.songId].totalPlays.toString()
+                              )
                             : t('playInfo.playedMany', 'weekly')}
                         </span>
                       </div>

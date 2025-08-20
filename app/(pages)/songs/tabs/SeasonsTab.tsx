@@ -172,7 +172,9 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
             >
               <Loader2 className='w-8 h-8 text-indigo-400' />
             </motion.div>
-            <p className='text-slate-300 text-sm'>{t('page.loading', 'seasons')}</p>
+            <p className='text-slate-300 text-sm'>
+              {t('page.loading', 'seasons')}
+            </p>
           </motion.div>
         </div>
       </div>
@@ -269,14 +271,12 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                 <span className='font-medium text-white'>
                   {filteredSeasons.length}
                 </span>{' '}
-                {filteredSeasons.length === 1 
+                {filteredSeasons.length === 1
                   ? t('stats.season', 'seasons')
-                  : t('stats.seasons', 'seasons')
-                }{' '}
-                {filteredSeasons.length === 1 
+                  : t('stats.seasons', 'seasons')}{' '}
+                {filteredSeasons.length === 1
                   ? t('stats.found', 'seasons')
-                  : t('stats.foundPlural', 'seasons')
-                }
+                  : t('stats.foundPlural', 'seasons')}
               </div>
               {hasActiveFilters && (
                 <div className='flex items-center gap-1.5 sm:gap-2'>
@@ -348,7 +348,9 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                                 : 'bg-slate-700 text-slate-300 border-slate-600'
                             }`}
                           >
-                            {season.isActive ? t('season.active', 'seasons') : t('season.completed', 'seasons')}
+                            {season.isActive
+                              ? t('season.active', 'seasons')
+                              : t('season.completed', 'seasons')}
                           </Badge>
                         </div>
                         <p className='text-sm text-slate-300 font-medium'>
@@ -405,7 +407,8 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                               ))}
                               {seasonMusic.length > 3 && (
                                 <div className='text-xs text-slate-400 text-center p-2 bg-slate-700/30 rounded'>
-                                  +{seasonMusic.length - 3} {t('season.moreMusic', 'seasons')}
+                                  +{seasonMusic.length - 3}{' '}
+                                  {t('season.moreMusic', 'seasons')}
                                 </div>
                               )}
                             </div>

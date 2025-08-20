@@ -1,14 +1,8 @@
 'use client';
 
+import { useIntl } from '@/providers/IntlProvider';
 import { Button } from '@/components/ui/button';
 import { Globe } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { useIntl } from '../providers/IntlProvider';
 
 const languages = [
   { code: 'pt', name: 'Português', flag: '🇧🇷' },
@@ -21,35 +15,25 @@ const languages = [
 export function LanguageSelector() {
   const { locale, setLocale } = useIntl();
 
-  const handleLanguageChange = (newLocale: string) => {
-    setLocale(newLocale as any);
-  };
-
-  const currentLanguage = languages.find(lang => lang.code === locale);
-
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2">
-          <Globe className="w-4 h-4" />
-          <span className="hidden sm:inline">{currentLanguage?.flag}</span>
-          <span className="hidden md:inline">{currentLanguage?.name}</span>
+    <div className='flex items-center gap-2'>
+      <Globe className='w-4 h-4 text-gray-400' />
+      {languages.map(lang => (
+        <Button
+          key={lang.code}
+          variant={locale === lang.code ? 'default' : 'ghost'}
+          size='sm'
+          onClick={() => setLocale(lang.code as any)}
+          className={`h-8 px-2 ${
+            locale === lang.code
+              ? 'bg-purple-600 hover:bg-purple-700'
+              : 'hover:bg-gray-100 dark:hover:bg-gray-800'
+          }`}
+        >
+          <span className='mr-1'>{lang.flag}</span>
+          <span className='text-xs'>{lang.name}</span>
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {languages.map((language) => (
-          <DropdownMenuItem
-            key={language.code}
-            onClick={() => handleLanguageChange(language.code)}
-            className={`cursor-pointer ${
-              locale === language.code ? 'bg-accent' : ''
-            }`}
-          >
-            <span className="mr-2">{language.flag}</span>
-            <span>{language.name}</span>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      ))}
+    </div>
   );
 }

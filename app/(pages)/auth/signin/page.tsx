@@ -92,7 +92,7 @@ function SignInContent() {
 
 export default function SignInPage() {
   const { t } = useIntl();
-  
+
   return (
     <Suspense fallback={<div>{t('signin.loading', 'auth')}</div>}>
       <SignInContent />

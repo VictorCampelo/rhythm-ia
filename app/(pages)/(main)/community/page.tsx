@@ -3,9 +3,8 @@ import type { Metadata } from 'next';
 import { CommunityResultsContent, CommunityResultsLoading } from './client';
 
 export const metadata: Metadata = {
-  title: 'Resultados da Comunidade | Rhyffy',
-  description:
-    'Veja os resultados e recordes mais recentes da comunidade do Rhyffy.',
+  title: 'Community Results | Rhyffy',
+  description: 'See the latest results and records from the Rhyffy community.',
 };
 
 export default function CommunityResultsPage() {

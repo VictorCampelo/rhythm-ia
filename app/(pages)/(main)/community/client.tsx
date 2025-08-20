@@ -24,6 +24,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useIntl } from '@/providers/IntlProvider';
 
 const CommentsSection = ({
   resultId,
@@ -32,6 +33,7 @@ const CommentsSection = ({
   resultId: string;
   refreshTrigger?: number;
 }) => {
+  const { t } = useIntl();
   const [comments, setComments] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
@@ -75,12 +77,12 @@ const CommentsSection = ({
   return (
     <div className='space-y-3'>
       <h4 className='text-sm font-bold text-purple-300 mb-3'>
-        Comentários ({comments.length})
+        {t('community.comments', 'community')} ({comments.length})
       </h4>
 
       {comments.length === 0 && !loading ? (
         <p className='text-gray-500 text-sm text-center py-4'>
-          Nenhum comentário ainda. Seja o primeiro a comentar!
+          {t('community.noComments', 'community')}
         </p>
       ) : (
         <div className='space-y-3'>
@@ -99,7 +101,7 @@ const CommentsSection = ({
                     </span>
                   </div>
                   <span className='text-sm font-medium text-purple-300'>
-                    {comment.user?.name || 'Usuário'}
+                    {comment.user?.name || t('community.user', 'community')}
                   </span>
                   <span className='text-xs text-gray-500'>
                     {new Date(comment.createdAt).toLocaleDateString('pt-BR')}
@@ -125,7 +127,7 @@ const CommentsSection = ({
           onClick={loadMore}
           className='w-full py-2 text-sm text-purple-400 hover:text-purple-300 transition-colors'
         >
-          Carregar mais comentários
+          {t('community.loadMoreComments', 'community')}
         </button>
       )}
     </div>
@@ -179,28 +181,28 @@ const getRank = (
   };
 };
 
-const getAchievementBadge = (score: number, accuracy: number) => {
+const getAchievementBadge = (score: number, accuracy: number, t: any) => {
   if (accuracy === 100)
     return {
-      text: 'PERFEITO!',
+      text: t('community.perfect', 'community'),
       color: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/50',
       icon: <Crown className='w-3 h-3' />,
     };
   if (accuracy > 98)
     return {
-      text: 'LENDÁRIO',
+      text: t('community.legendary', 'community'),
       color: 'bg-purple-500/20 text-purple-300 border-purple-500/50',
       icon: <Star className='w-3 h-3' />,
     };
   if (accuracy > 95)
     return {
-      text: 'ÉPICO',
+      text: t('community.epic', 'community'),
       color: 'bg-blue-500/20 text-blue-300 border-blue-500/50',
       icon: <Zap className='w-3 h-3' />,
     };
   if (score > 100000)
     return {
-      text: 'MESTRE',
+      text: t('community.master', 'community'),
       color: 'bg-green-500/20 text-green-300 border-green-500/50',
       icon: <Target className='w-3 h-3' />,
     };
@@ -208,8 +210,9 @@ const getAchievementBadge = (score: number, accuracy: number) => {
 };
 
 const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
+  const { t } = useIntl();
   const { rank, color, bgColor } = getRank(result.score, result.accuracy);
-  const achievement = getAchievementBadge(result.score, result.accuracy);
+  const achievement = getAchievementBadge(result.score, result.accuracy, t);
   const [liked, setLiked] = useState(result.isLiked || false);
   const [likes, setLikes] = useState(result.likes || 0);
   const [comments, setComments] = useState(result.comments || 0);
@@ -221,12 +224,16 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
   const platformIcon = result.deviceInfo?.isMobile ? (
     <div className='flex items-center gap-1 px-2 py-1 rounded-full bg-blue-500/20 border border-blue-400/50'>
       <Smartphone className='w-3 h-3 text-blue-400' />
-      <span className='text-xs text-blue-300 font-medium'>Mobile</span>
+      <span className='text-xs text-blue-300 font-medium'>
+        {t('community.mobile', 'community')}
+      </span>
     </div>
   ) : (
     <div className='flex items-center gap-1 px-2 py-1 rounded-full bg-green-500/20 border border-green-400/50'>
       <Laptop className='w-3 h-3 text-green-400' />
-      <span className='text-xs text-green-300 font-medium'>Desktop</span>
+      <span className='text-xs text-green-300 font-medium'>
+        {t('community.desktop', 'community')}
+      </span>
     </div>
   );
 
@@ -237,7 +244,6 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
     const previousLiked = liked;
     const previousLikes = likes;
 
-    // Optimistic update
     setLiked(!liked);
     setLikes(prev => (liked ? prev - 1 : prev + 1));
 
@@ -254,13 +260,11 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
         setLiked(data.isLiked);
         setLikes(data.totalLikes);
       } else {
-        // Revert on error
         setLiked(previousLiked);
         setLikes(previousLikes);
       }
     } catch (error) {
       console.error('Error toggling like:', error);
-      // Revert on error
       setLiked(previousLiked);
       setLikes(previousLikes);
     } finally {
@@ -284,14 +288,13 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
       if (response.ok) {
         setNewComment('');
         setComments(prev => prev + 1);
-        // Optionally refresh comments here
       } else {
         const error = await response.json();
-        alert(error.error || 'Erro ao adicionar comentário');
+        alert(error.error || t('community.errorAddingComment', 'community'));
       }
     } catch (error) {
       console.error('Error adding comment:', error);
-      alert('Erro ao adicionar comentário');
+      alert(t('community.errorComment', 'community'));
     } finally {
       setIsSubmittingComment(false);
     }
@@ -313,7 +316,8 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
               <div>
                 <div className='flex items-center gap-2'>
                   <p className='font-bold text-purple-300'>
-                    {result.user?.name || 'Usuário Desconhecido'}
+                    {result.user?.name ||
+                      t('community.unknownUser', 'community')}
                   </p>
                   {platformIcon}
                 </div>
@@ -350,7 +354,7 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
                 <div className='flex items-center justify-center gap-1 mb-1'>
                   <Flame className='w-4 h-4 text-yellow-400' />
                   <span className='text-xs text-yellow-300 font-medium'>
-                    PONTUAÇÃO
+                    {t('community.score', 'community')}
                   </span>
                 </div>
                 <p className='text-xl font-black text-yellow-400'>
@@ -361,7 +365,7 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
                 <div className='flex items-center justify-center gap-1 mb-1'>
                   <Target className='w-4 h-4 text-blue-400' />
                   <span className='text-xs text-blue-300 font-medium'>
-                    PRECISÃO
+                    {t('community.accuracy', 'community')}
                   </span>
                 </div>
                 <p className='text-xl font-black text-blue-400'>
@@ -417,14 +421,15 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
                   <textarea
                     value={newComment}
                     onChange={e => setNewComment(e.target.value)}
-                    placeholder='Adicione um comentário...'
+                    placeholder={t('community.addComment', 'community')}
                     className='w-full p-3 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white placeholder-gray-400 resize-none focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50'
                     rows={3}
                     maxLength={500}
                   />
                   <div className='flex justify-between items-center mt-2'>
                     <span className='text-xs text-gray-500'>
-                      {newComment.length}/500 caracteres
+                      {newComment.length}/500{' '}
+                      {t('community.characters', 'community')}
                     </span>
                     <Button
                       onClick={handleComment}
@@ -432,7 +437,9 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
                       size='sm'
                       className='bg-purple-600 hover:bg-purple-700 text-white disabled:opacity-50'
                     >
-                      {isSubmittingComment ? 'Enviando...' : 'Comentar'}
+                      {isSubmittingComment
+                        ? t('community.sending', 'community')
+                        : t('community.comment', 'community')}
                     </Button>
                   </div>
                 </div>
@@ -447,13 +454,8 @@ const CommunityResultCard = ({ result }: { result: GameResultWithUser }) => {
   );
 };
 
-const LeaderboardItem = ({
-  result,
-  rank,
-}: {
-  result: any; // Leaderboard data structure is different from GameResultWithUser
-  rank: number;
-}) => {
+const LeaderboardItem = ({ result, rank }: { result: any; rank: number }) => {
+  const { t } = useIntl();
   const getRankIcon = () => {
     if (rank === 1) return <Crown className='w-5 h-5 text-yellow-400' />;
     if (rank === 2) return <Medal className='w-5 h-5 text-gray-400' />;
@@ -469,21 +471,22 @@ const LeaderboardItem = ({
       <div className='flex-1'>
         <div className='flex items-center gap-2'>
           <p className='font-bold text-sm text-purple-300 group-hover:text-purple-200'>
-            {result.user?.name || 'Usuário Desconhecido'}
+            {result.user?.name || t('community.unknownUser', 'community')}
           </p>
           <Badge className='bg-slate-700/50 text-gray-300 text-xs px-2 py-0.5'>
-            {result.totalGames} jogos
+            {result.totalGames} {t('community.games', 'community')}
           </Badge>
         </div>
         <div className='flex items-center gap-3 mt-1'>
           <span className='text-xs text-gray-400'>
-            {result.accuracy ? result.accuracy.toFixed(1) : '0.0'}% precisão
+            {result.accuracy ? result.accuracy.toFixed(1) : '0.0'}%{' '}
+            {t('community.accuracyLabel', 'community')}
           </span>
           <span className='text-xs text-gray-500'>•</span>
           <span className='text-xs text-gray-400'>
             {result.lastPlayed
               ? new Date(result.lastPlayed).toLocaleDateString('pt-BR')
-              : 'Nunca jogou'}
+              : t('community.neverPlayed', 'community')}
           </span>
         </div>
       </div>
@@ -491,7 +494,9 @@ const LeaderboardItem = ({
         <div className='text-lg font-bold text-yellow-400'>
           {result.score ? result.score.toLocaleString() : '0'}
         </div>
-        <div className='text-xs text-gray-500'>pontos</div>
+        <div className='text-xs text-gray-500'>
+          {t('community.points', 'community')}
+        </div>
       </div>
     </div>
   );
@@ -505,52 +510,56 @@ interface SongStat {
   sRanks: number;
 }
 
-const SongStatsCard = ({ stats }: { stats: SongStat[] }) => (
-  <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50'>
-    <CardHeader>
-      <CardTitle className='flex items-center gap-2 text-purple-300'>
-        <TrendingUp className='text-green-400' />
-        Músicas em Alta
-      </CardTitle>
-    </CardHeader>
-    <CardContent className='space-y-3'>
-      {stats.slice(0, 5).map((stat, index) => (
-        <div
-          key={stat._id}
-          className='p-3 rounded-lg bg-slate-700/30 hover:bg-slate-700/50 transition-all duration-200 border border-slate-600/30'
-        >
-          <div className='flex items-center justify-between mb-2'>
-            <div className='flex items-center gap-2'>
-              <div className='w-6 h-6 rounded-full bg-gradient-to-br from-green-500/30 to-blue-500/30 flex items-center justify-center text-xs font-bold text-green-300'>
-                {index + 1}
+const SongStatsCard = ({ stats }: { stats: SongStat[] }) => {
+  const { t } = useIntl();
+  return (
+    <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50'>
+      <CardHeader>
+        <CardTitle className='flex items-center gap-2 text-purple-300'>
+          <TrendingUp className='text-green-400' />
+          {t('community.trendingSongs', 'community')}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className='space-y-3'>
+        {stats.slice(0, 5).map((stat, index) => (
+          <div
+            key={stat._id}
+            className='p-3 rounded-lg bg-slate-700/30 hover:bg-slate-700/50 transition-all duration-200 border border-slate-600/30'
+          >
+            <div className='flex items-center justify-between mb-2'>
+              <div className='flex items-center gap-2'>
+                <div className='w-6 h-6 rounded-full bg-gradient-to-br from-green-500/30 to-blue-500/30 flex items-center justify-center text-xs font-bold text-green-300'>
+                  {index + 1}
+                </div>
+                <p className='font-bold text-sm text-green-300'>{stat._id}</p>
               </div>
-              <p className='font-bold text-sm text-green-300'>{stat._id}</p>
+              <Badge className='bg-yellow-500/20 text-yellow-300 border-yellow-500/50 text-xs'>
+                {stat.sRanks} S-Ranks
+              </Badge>
             </div>
-            <Badge className='bg-yellow-500/20 text-yellow-300 border-yellow-500/50 text-xs'>
-              {stat.sRanks} S-Ranks
-            </Badge>
+            <div className='grid grid-cols-2 gap-2 text-xs'>
+              <div className='text-gray-400'>
+                <span className='text-purple-300 font-medium'>
+                  {stat.totalPlays}
+                </span>{' '}
+                {t('community.plays', 'community')}
+              </div>
+              <div className='text-gray-400'>
+                <span className='text-blue-300 font-medium'>
+                  {stat.avgScore.toFixed(0)}
+                </span>{' '}
+                {t('community.pts (avg)', 'community')}
+              </div>
+            </div>
           </div>
-          <div className='grid grid-cols-2 gap-2 text-xs'>
-            <div className='text-gray-400'>
-              <span className='text-purple-300 font-medium'>
-                {stat.totalPlays}
-              </span>{' '}
-              jogadas
-            </div>
-            <div className='text-gray-400'>
-              <span className='text-blue-300 font-medium'>
-                {stat.avgScore.toFixed(0)}
-              </span>{' '}
-              pts (média)
-            </div>
-          </div>
-        </div>
-      ))}
-    </CardContent>
-  </Card>
-);
+        ))}
+      </CardContent>
+    </Card>
+  );
+};
 
 const CommunityStats = () => {
+  const { t } = useIntl();
   const [stats, setStats] = useState<{
     totalUsers: number;
     todayGames: number;
@@ -590,7 +599,7 @@ const CommunityStats = () => {
         <CardHeader>
           <CardTitle className='flex items-center gap-2 text-purple-300'>
             <Users className='text-purple-400' />
-            Estatísticas da Comunidade
+            {t('community.communityStats', 'community')}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -616,16 +625,16 @@ const CommunityStats = () => {
         <CardHeader>
           <CardTitle className='flex items-center gap-2 text-purple-300'>
             <Users className='text-purple-400' />
-            Estatísticas da Comunidade
+            {t('community.communityStats', 'community')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className='text-center py-8'>
             <p className='text-gray-400 text-sm'>
-              Estatísticas não disponíveis no momento
+              {t('community.statsUnavailable', 'community')}
             </p>
             <p className='text-gray-500 text-xs mt-1'>
-              Comece jogando para gerar dados da comunidade!
+              {t('community.startPlaying', 'community')}
             </p>
           </div>
         </CardContent>
@@ -638,7 +647,7 @@ const CommunityStats = () => {
       <CardHeader>
         <CardTitle className='flex items-center gap-2 text-purple-300'>
           <Users className='text-purple-400' />
-          Estatísticas da Comunidade
+          {t('community.communityStats', 'community')}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -647,25 +656,33 @@ const CommunityStats = () => {
             <div className='text-2xl font-black text-purple-400 mb-1'>
               {formatNumber(stats.totalUsers)}
             </div>
-            <div className='text-xs text-gray-400'>Jogadores Registrados</div>
+            <div className='text-xs text-gray-400'>
+              {t('community.registeredPlayers', 'community')}
+            </div>
           </div>
           <div className='text-center p-3 rounded-lg bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border border-blue-500/20'>
             <div className='text-2xl font-black text-blue-400 mb-1'>
               {formatNumber(stats.todayGames)}
             </div>
-            <div className='text-xs text-gray-400'>Partidas Hoje</div>
+            <div className='text-xs text-gray-400'>
+              {t('community.todayGames', 'community')}
+            </div>
           </div>
           <div className='text-center p-3 rounded-lg bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/20'>
             <div className='text-2xl font-black text-green-400 mb-1'>
               {stats.avgAccuracy > 0 ? `${stats.avgAccuracy}%` : '0%'}
             </div>
-            <div className='text-xs text-gray-400'>Precisão Média</div>
+            <div className='text-xs text-gray-400'>
+              {t('community.averageAccuracy', 'community')}
+            </div>
           </div>
           <div className='text-center p-3 rounded-lg bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-500/20'>
             <div className='text-2xl font-black text-yellow-400 mb-1'>
               {formatNumber(stats.todaySRanks)}
             </div>
-            <div className='text-xs text-gray-400'>S-Ranks Hoje</div>
+            <div className='text-xs text-gray-400'>
+              {t('community.todaySRanks', 'community')}
+            </div>
           </div>
         </div>
       </CardContent>
@@ -674,6 +691,7 @@ const CommunityStats = () => {
 };
 
 export function CommunityResultsContent() {
+  const { t } = useIntl();
   const [results, setResults] = useState<GameResultWithUser[]>([]);
   const [leaderboard, setLeaderboard] = useState<GameResultWithUser[]>([]);
   const [songStats, setSongStats] = useState<SongStat[]>([]);
@@ -728,15 +746,15 @@ export function CommunityResultsContent() {
             </div>
           </div>
           <h1 className='text-4xl sm:text-5xl md:text-6xl font-black bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent mb-4 drop-shadow-2xl'>
-            COMUNIDADE RHYTFY
+            {t('community.title', 'community')}
           </h1>
           <p className='text-lg sm:text-xl text-gray-300 font-medium'>
-            Conecte-se, compete e celebre suas conquistas musicais
+            {t('community.subtitle', 'community')}
           </p>
           <div className='flex items-center justify-center gap-2 mt-4'>
             <Flame className='w-5 h-5 text-orange-400' />
             <span className='text-purple-300 font-bold'>
-              Feed ao vivo da comunidade
+              {t('community.liveFeed', 'community')}
             </span>
             <Flame className='w-5 h-5 text-orange-400' />
           </div>
@@ -748,10 +766,11 @@ export function CommunityResultsContent() {
               <div className='flex items-center justify-between mb-6'>
                 <h2 className='text-2xl font-black text-white flex items-center gap-3'>
                   <div className='w-2 h-2 bg-green-400 rounded-full animate-pulse'></div>
-                  Feed da Comunidade
+                  {t('community.communityFeed', 'community')}
                 </h2>
                 <Badge className='bg-gradient-to-r from-purple-600/30 to-pink-600/30 text-purple-200 border border-purple-400/50 px-3 py-1'>
-                  {results.length} atividades recentes
+                  {results.length}{' '}
+                  {t('community.recentActivities', 'community')}
                 </Badge>
               </div>
               <div className='space-y-6'>
@@ -772,11 +791,11 @@ export function CommunityResultsContent() {
                   variant='outline'
                   className='border-2 border-purple-500/50 text-purple-300 hover:bg-purple-900/50 font-bold px-6 py-3 disabled:opacity-50'
                 >
-                  ← Anterior
+                  ← {t('community.previous', 'community')}
                 </Button>
                 <div className='flex items-center gap-2 px-4 py-2 bg-slate-700/50 rounded-full border border-slate-600'>
                   <span className='text-sm text-gray-300 font-bold'>
-                    Página
+                    {t('community.page', 'community')}
                   </span>
                   <span className='text-lg text-purple-300 font-black'>
                     {page}
@@ -787,7 +806,7 @@ export function CommunityResultsContent() {
                   variant='outline'
                   className='border-2 border-purple-500/50 text-purple-300 hover:bg-purple-900/50 font-bold px-6 py-3'
                 >
-                  Próxima →
+                  {t('community.next', 'community')} →
                 </Button>
               </div>
             </div>
@@ -800,7 +819,7 @@ export function CommunityResultsContent() {
               <CardHeader>
                 <CardTitle className='flex items-center gap-2 text-purple-300'>
                   <Trophy className='text-yellow-400' />
-                  Hall da Fama
+                  {t('community.hallOfFame', 'community')}
                 </CardTitle>
               </CardHeader>
               <CardContent className='space-y-2'>
@@ -816,7 +835,7 @@ export function CommunityResultsContent() {
                     ))
                 ) : (
                   <p className='text-gray-400 text-center'>
-                    Nenhum ranking ainda.
+                    {t('community.noRanking', 'community')}
                   </p>
                 )}
               </CardContent>

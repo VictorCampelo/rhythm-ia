@@ -1,7 +1,12 @@
 'use client';
 
-import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useEffect,
+} from 'react';
 
 type Locale = 'pt' | 'en' | 'es' | 'ja' | 'zh';
 
@@ -18,15 +23,28 @@ interface IntlProviderProps {
   initialLocale?: Locale;
 }
 
-export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderProps) {
+export function IntlProvider({
+  children,
+  initialLocale = 'pt',
+}: IntlProviderProps) {
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
   const [messages, setMessages] = useState<any>(null);
-  const router = useRouter();
 
   const setLocale = async (newLocale: Locale) => {
     try {
-      // Carregar todos os arquivos de tradução para o idioma
-      const [common, songs, dailyChallenges, seasons, uploads, weekly, songResults, auth, game, main] = await Promise.all([
+      const [
+        common,
+        songs,
+        dailyChallenges,
+        seasons,
+        uploads,
+        weekly,
+        songResults,
+        auth,
+        game,
+        main,
+        community,
+      ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
         import(`../../messages/${newLocale}/daily-challenges.json`),
@@ -36,10 +54,10 @@ export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderPro
         import(`../../messages/${newLocale}/song-results.json`),
         import(`../../messages/${newLocale}/auth.json`),
         import(`../../messages/${newLocale}/game.json`),
-        import(`../../messages/${newLocale}/main.json`)
+        import(`../../messages/${newLocale}/main.json`),
+        import(`../../messages/${newLocale}/community.json`),
       ]);
 
-      // Combinar as traduções em um objeto único
       const combinedMessages = {
         common: common.default,
         songs: songs.default,
@@ -50,13 +68,13 @@ export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderPro
         songResults: songResults.default,
         auth: auth.default,
         game: game.default,
-        main: main.default
+        main: main.default,
+        community: community.default,
       };
 
       setMessages(combinedMessages);
       setLocaleState(newLocale);
-      
-      // Salvar preferência no localStorage
+
       if (typeof window !== 'undefined') {
         localStorage.setItem('preferred-locale', newLocale);
       }
@@ -67,10 +85,10 @@ export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderPro
 
   const t = (key: string, namespace?: string): string => {
     if (!messages) return key;
-    
+
     const fullKey = namespace ? `${namespace}.${key}` : key;
     const keys = fullKey.split('.');
-    
+
     let value = messages;
     for (const k of keys) {
       if (value && typeof value === 'object' && k in value) {
@@ -79,11 +97,10 @@ export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderPro
         return key;
       }
     }
-    
+
     return typeof value === 'string' ? value : key;
   };
 
-  // Carregar mensagens quando o locale mudar
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const savedLocale = localStorage.getItem('preferred-locale') as Locale;
@@ -91,8 +108,7 @@ export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderPro
         setLocale(savedLocale);
       }
     }
-    
-    // Carregar mensagens iniciais
+
     Promise.all([
       import(`../../messages/${locale}/common.json`),
       import(`../../messages/${locale}/songs.json`),
@@ -103,24 +119,40 @@ export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderPro
       import(`../../messages/${locale}/song-results.json`),
       import(`../../messages/${locale}/auth.json`),
       import(`../../messages/${locale}/game.json`),
-      import(`../../messages/${locale}/main.json`)
+      import(`../../messages/${locale}/main.json`),
+      import(`../../messages/${locale}/community.json`),
     ])
-      .then(([common, songs, dailyChallenges, seasons, uploads, weekly, songResults, auth, game, main]) => {
-        const combinedMessages = {
-          common: common.default,
-          songs: songs.default,
-          dailyChallenges: dailyChallenges.default,
-          seasons: seasons.default,
-          uploads: uploads.default,
-          weekly: weekly.default,
-          songResults: songResults.default,
-          auth: auth.default,
-          game: game.default,
-          main: main.default
-        };
-        setMessages(combinedMessages);
-      })
-      .catch((error) => console.error('Failed to load initial messages:', error));
+      .then(
+        ([
+          common,
+          songs,
+          dailyChallenges,
+          seasons,
+          uploads,
+          weekly,
+          songResults,
+          auth,
+          game,
+          main,
+          community,
+        ]) => {
+          const combinedMessages = {
+            common: common.default,
+            songs: songs.default,
+            dailyChallenges: dailyChallenges.default,
+            seasons: seasons.default,
+            uploads: uploads.default,
+            weekly: weekly.default,
+            songResults: songResults.default,
+            auth: auth.default,
+            game: game.default,
+            main: main.default,
+            community: community.default,
+          };
+          setMessages(combinedMessages);
+        }
+      )
+      .catch(error => console.error('Failed to load initial messages:', error));
   }, [locale]);
 
   const value: IntlContextType = {
@@ -129,11 +161,7 @@ export function IntlProvider({ children, initialLocale = 'pt' }: IntlProviderPro
     t,
   };
 
-  return (
-    <IntlContext.Provider value={value}>
-      {children}
-    </IntlContext.Provider>
-  );
+  return <IntlContext.Provider value={value}>{children}</IntlContext.Provider>;
 }
 
 export function useIntl() {

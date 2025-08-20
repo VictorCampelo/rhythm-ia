@@ -259,7 +259,7 @@ function SongsPageContent() {
 
 export default function SongsPage() {
   const { t } = useIntl();
-  
+
   return (
     <Suspense
       fallback={

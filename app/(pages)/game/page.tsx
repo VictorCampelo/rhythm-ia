@@ -76,7 +76,7 @@ function GamePageContent() {
 
 export default function GamePage() {
   const { t } = useIntl();
-  
+
   return (
     <div className='h-full'>
       <Suspense

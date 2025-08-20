@@ -4,7 +4,7 @@ import { useIntl } from '@/providers/IntlProvider';
 
 export default function Home() {
   const { t } = useIntl();
-  
+
   return (
     <div className='min-h-screen bg-gradient-to-br from-slate-900 to-purple-950'>
       <Hero
