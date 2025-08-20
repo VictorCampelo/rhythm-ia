@@ -1,0 +1,25 @@
+{
+  "exclusiveMusic": {
+    "title": "Exclusive Music",
+    "loginRequired": "Login to access exclusive content",
+    "loading": "Loading exclusive music...",
+    "backToStore": "Back to Store",
+    "accessRequired": "Exclusive Music Access Required",
+    "accessRequiredDesc": "Purchase the Exclusive Music Access feature to unlock premium songs from top artists.",
+    "purchaseAccess": "Purchase Access (750 Points)",
+    "exclusiveMusicLibrary": "Exclusive Music Library",
+    "premiumTracksDesc": "Premium tracks available only to subscribers",
+    "premiumAccess": "Premium Access",
+    "noMusicAvailable": "No Exclusive Music Available",
+    "noMusicDesc": "New exclusive tracks are added regularly. Check back soon!",
+    "duration": "Duration",
+    "genre": "Genre",
+    "preview": "Preview",
+    "playing": "Playing...",
+    "play": "Play",
+    "individualPurchase": "Individual Purchase",
+    "failedToLoad": "Failed to load exclusive music",
+    "previewNotAvailable": "Preview not available"
+  }
+}
+

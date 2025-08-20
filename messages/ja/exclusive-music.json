@@ -1,0 +1,25 @@
+{
+  "exclusiveMusic": {
+    "title": "エクスクルーシブミュージック",
+    "loginRequired": "エクスクルーシブコンテンツにアクセスするにはログインしてください",
+    "loading": "エクスクルーシブミュージックを読み込み中...",
+    "backToStore": "ストアに戻る",
+    "accessRequired": "エクスクルーシブミュージックアクセスが必要",
+    "accessRequiredDesc": "エクスクルーシブミュージックアクセス機能を購入して、トップアーティストのプレミアム曲をアンロックしてください。",
+    "purchaseAccess": "アクセスを購入（750ポイント）",
+    "exclusiveMusicLibrary": "エクスクルーシブミュージックライブラリ",
+    "premiumTracksDesc": "サブスクライバーのみが利用できるプレミアムトラック",
+    "premiumAccess": "プレミアムアクセス",
+    "noMusicAvailable": "エクスクルーシブミュージックが利用できません",
+    "noMusicDesc": "新しいエクスクルーシブトラックが定期的に追加されます。また後でチェックしてください！",
+    "duration": "時間",
+    "genre": "ジャンル",
+    "preview": "プレビュー",
+    "playing": "再生中...",
+    "play": "プレイ",
+    "individualPurchase": "個別購入",
+    "failedToLoad": "エクスクルーシブミュージックの読み込みに失敗しました",
+    "previewNotAvailable": "プレビューが利用できません"
+  }
+}
+

@@ -1,0 +1,25 @@
+{
+  "exclusiveMusic": {
+    "title": "Músicas Exclusivas",
+    "loginRequired": "Faça login para acessar conteúdo exclusivo",
+    "loading": "Carregando músicas exclusivas...",
+    "backToStore": "Voltar à Loja",
+    "accessRequired": "Acesso a Músicas Exclusivas Necessário",
+    "accessRequiredDesc": "Compre o recurso de Acesso a Músicas Exclusivas para desbloquear músicas premium de artistas renomados.",
+    "purchaseAccess": "Comprar Acesso (750 Pontos)",
+    "exclusiveMusicLibrary": "Biblioteca de Músicas Exclusivas",
+    "premiumTracksDesc": "Faixas premium disponíveis apenas para assinantes",
+    "premiumAccess": "Acesso Premium",
+    "noMusicAvailable": "Nenhuma Música Exclusiva Disponível",
+    "noMusicDesc": "Novas faixas exclusivas são adicionadas regularmente. Volte em breve!",
+    "duration": "Duração",
+    "genre": "Gênero",
+    "preview": "Prévia",
+    "playing": "Reproduzindo...",
+    "play": "Jogar",
+    "individualPurchase": "Compra Individual",
+    "failedToLoad": "Falha ao carregar músicas exclusivas",
+    "previewNotAvailable": "Prévia não disponível"
+  }
+}
+

@@ -1,0 +1,25 @@
+{
+  "exclusiveMusic": {
+    "title": "独家音乐",
+    "loginRequired": "请登录以访问独家内容",
+    "loading": "正在加载独家音乐...",
+    "backToStore": "返回商店",
+    "accessRequired": "需要独家音乐访问权限",
+    "accessRequiredDesc": "购买独家音乐访问功能以解锁顶级艺术家的高级歌曲。",
+    "purchaseAccess": "购买访问权限（750积分）",
+    "exclusiveMusicLibrary": "独家音乐库",
+    "premiumTracksDesc": "仅订阅者可用的高级曲目",
+    "premiumAccess": "高级访问",
+    "noMusicAvailable": "暂无独家音乐可用",
+    "noMusicDesc": "新的独家曲目会定期添加。请稍后再来查看！",
+    "duration": "时长",
+    "genre": "流派",
+    "preview": "预览",
+    "playing": "播放中...",
+    "play": "播放",
+    "individualPurchase": "单独购买",
+    "failedToLoad": "加载独家音乐失败",
+    "previewNotAvailable": "预览不可用"
+  }
+}
+
