@@ -1,0 +1,92 @@
+{
+  "title": "プレミアムサブスクリプション",
+  "loginRequired": "サブスクリプションプランを表示するにはログインしてください",
+  "loading": "読み込み中...",
+  "premiumActive": "プレミアム有効",
+  "premiumPlusActive": "プレミアムプラス有効",
+  "annualPlan": "年間プラン",
+  "monthlyPlan": "月間プラン",
+  "allFeaturesUnlocked": "すべての機能がアンロック済み",
+  "enjoyUnlimitedAccess": "プレミアムコンテンツへの無制限アクセスをお楽しみください",
+  "backToStore": "ストアに戻る",
+  "buyPointsInstead": "代わりにポイントを購入",
+  "needHelp": "選択に困っていますか？サポートチームにお問い合わせください",
+  "alreadySubscribed": "既にサブスクライブ済み",
+  "subscribeNow": "今すぐサブスクライブ",
+  "plans": {
+    "premiumMonthly": {
+      "name": "プレミアム月間",
+      "description": "すべてのプレミアム機能を月額でアンロック"
+    },
+    "premiumYearly": {
+      "name": "プレミアム年間",
+      "description": "すべてのプレミアム機能を年額でアンロック（20%節約）"
+    },
+    "premiumPlusMonthly": {
+      "name": "プレミアムプラス月間",
+      "description": "すべて + クリエイターツール月額"
+    },
+    "premiumPlusYearly": {
+      "name": "プレミアムプラス年間",
+      "description": "すべて + クリエイターツール年額（25%節約）"
+    }
+  },
+  "features": {
+    "premiumSongs": {
+      "name": "プレミアム曲",
+      "description": "エクスクルーシブ音楽ライブラリへのアクセス"
+    },
+    "studioAccess": {
+      "name": "スタジオアクセス",
+      "description": "独自の音楽を作成して提出"
+    },
+    "advancedStats": {
+      "name": "高度な統計",
+      "description": "詳細な分析と追跡"
+    },
+    "practiceMode": {
+      "name": "練習モード",
+      "description": "スコアに影響を与えずに練習"
+    },
+    "customThemes": {
+      "name": "カスタムテーマ",
+      "description": "エクスクルーシブな視覚的カスタマイズ"
+    },
+    "earlyAccess": {
+      "name": "早期アクセス",
+      "description": "新しい曲を最初にプレイ"
+    },
+    "musicUpload": {
+      "name": "音楽アップロード",
+      "description": "月20トラックをアップロード"
+    },
+    "creatorTools": {
+      "name": "クリエイターツール",
+      "description": "高度な作成機能"
+    }
+  },
+  "benefits": {
+    "unlockAllPremium": "すべてのプレミアム機能をアンロック",
+    "accessExclusiveContent": "エクスクルーシブコンテンツへのアクセス",
+    "prioritySupport": "優先サポート",
+    "monthlyBilling": "月額請求",
+    "annualBilling": "年額請求",
+    "twentyPercentDiscount": "20%割引",
+    "twentyFivePercentDiscount": "25%割引",
+    "everythingInPremium": "プレミアムのすべて",
+    "creatorToolsAccess": "クリエイターツールへのアクセス",
+    "musicUpload20PerMonth": "音楽アップロード（月20曲）",
+    "advancedAnalytics": "高度な分析"
+  },
+  "badges": {
+    "popular": "人気",
+    "bestValue": "最高価値",
+    "save": "{discount}%節約"
+  },
+  "buttons": {
+    "subscribeNow": "今すぐサブスクライブ",
+    "processing": "処理中..."
+  },
+  "monthly": "月",
+  "yearly": "年"
+}

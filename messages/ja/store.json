@@ -1,91 +1,88 @@
 {
-  "store": {
-    "title": "プレミアムストア",
-    "loginRequired": "ストアにアクセスするにはログインしてください",
-    "loading": "ストアを読み込み中...",
-    "yourPoints": "あなたのポイント",
-    "usePointsDescription": "ポイントを使用してエクスクルーシブ機能をアンロック",
-    "earnPointsDescription": "曲をプレイして実績を達成してポイントを獲得",
-    "premiumActive": "プレミアムアクティブ",
-    "premiumPlusActive": "プレミアムプラスアクティブ",
-    "premiumActive": "プレミアムアクティブ",
-    "annualPlan": "年間プラン",
-    "monthlyPlan": "月間プラン",
-    "allFeaturesUnlocked": "すべての機能がアンロック",
-    "enjoyUnlimitedAccess": "プレミアムコンテンツへの無制限アクセスをお楽しみください",
-    "buyPoints": "ポイントを購入",
-    "purchasePointsPackages": "ポイントパッケージを購入",
-    "premiumPlans": "プレミアムプラン",
-    "subscribeForUnlimitedAccess": "無制限アクセスのためにサブスクライブ",
-    "all": "すべて",
-    "game": "ゲーム",
+  "title": "ストア",
+  "loginRequired": "ストアにアクセスするにはログインしてください",
+  "loading": "ストアを読み込み中...",
+  "yourPoints": "現在のポイント",
+  "usePointsDescription": "ポイントを使用してプレミアム機能とコンテンツをアンロック",
+  "earnPointsDescription": "曲をプレイして実績を達成することでより多くのポイントを獲得",
+  "premiumActive": "プレミアム有効",
+  "premiumPlusActive": "プレミアムプラス有効",
+  "annualPlan": "年間プラン",
+  "monthlyPlan": "月間プラン",
+  "allFeaturesUnlocked": "すべての機能がアンロック済み",
+  "enjoyUnlimitedAccess": "プレミアムコンテンツへの無制限アクセスをお楽しみください",
+  "buyPoints": "ポイントを購入",
+  "purchasePointsPackages": "ポイントパッケージを購入",
+  "premiumPlans": "プレミアムプラン",
+  "subscribeForUnlimitedAccess": "無制限アクセスのためにサブスクライブ",
+  "all": "すべて",
+  "game": "ゲーム",
+  "cosmetic": "コスメティック",
+  "exclusive": "エクスクルーシブ",
+  "early": "早期アクセス",
+  "creator": "クリエイター",
+  "unlockFeatures": "{category}機能をアンロック",
+  "explore": "探索",
+  "owned": "所有済み",
+  "viewDetails": "詳細を見る",
+  "comingSoon": "近日公開",
+  "processing": "処理中...",
+  "insufficientPoints": "ポイント不足",
+  "purchase": "購入",
+  "availableOn": "{date}に利用可能",
+  "pleaseLoginToPurchase": "アイテムを購入するにはログインしてください",
+  "insufficientPointsError": "このアイテムを購入するのに十分なポイントがありません",
+  "alreadyOwned": "このアイテムは既に所有しています",
+  "purchasedSuccessfully": "{itemName}の購入が完了しました！",
+  "errorPurchasingItem": "アイテムの購入でエラーが発生しました",
+  "errorProcessingPurchase": "購入の処理でエラーが発生しました",
+  "categories": {
+    "gameplay": "ゲームプレイ",
     "cosmetic": "コスメティック",
     "exclusive": "エクスクルーシブ",
-    "early": "早期",
-    "creator": "クリエイター",
-    "unlockFeatures": "{category}機能をアンロック",
-    "explore": "探索",
-    "owned": "所有済み",
-    "viewDetails": "詳細を表示",
-    "comingSoon": "近日公開",
-    "processing": "処理中...",
-    "insufficientPoints": "ポイント不足",
-    "purchase": "購入",
-    "availableOn": "{date}に利用可能",
-    "pleaseLoginToPurchase": "アイテムを購入するにはログインしてください",
-    "insufficientPointsError": "ポイントが不足しています",
-    "alreadyOwned": "このアイテムは既に所有しています",
-    "purchasedSuccessfully": "{itemName}が正常に購入されました！",
-    "errorPurchasingItem": "アイテムの購入エラー",
-    "errorProcessingPurchase": "購入処理エラー",
-    "storeItems": {
-      "exclusiveMusicAccess": {
-        "name": "エクスクルーシブミュージック",
-        "description": "プレミアムミュージックコレクションにアクセス"
-      },
-      "doublePoints": {
-        "name": "ダブルポイント",
-        "description": "24時間ダブルポイントを獲得"
-      },
-      "practiceMode": {
-        "name": "練習モード",
-        "description": "公式スコアに影響を与えずに曲を練習"
-      },
-      "replaySystem": {
-        "name": "リプレイシステム",
-        "description": "最高のパフォーマンスのリプレイを保存して視聴"
-      },
-      "advancedStats": {
-        "name": "高度な統計",
-        "description": "詳細な分析とパフォーマンス追跡"
-      },
-      "customTheme": {
-        "name": "カスタムテーマ",
-        "description": "エクスクルーシブなビジュアルテーマとカスタマイズをアンロック"
-      },
-      "exclusiveMusic": {
-        "name": "エクスクルーシブミュージックアクセス",
-        "description": "プレミアムエクスクルーシブ曲ライブラリへの完全アクセス"
-      },
-      "earlyAccess": {
-        "name": "早期アクセス",
-        "description": "公式リリース前に新しい曲をプレイ"
-      },
-      "musicUpload": {
-        "name": "ミュージックアップロード",
-        "description": "自分の音楽トラックをアップロード（月10曲）"
-      },
-      "studioAccess": {
-        "name": "スタジオアクセス",
-        "description": "スタジオを使用して音楽を作成・提出"
-      }
+    "early_access": "早期アクセス",
+    "creator": "クリエイター"
+  },
+  "storeItems": {
+    "exclusiveMusicAccess": {
+      "name": "エクスクルーシブ音楽アクセス",
+      "description": "エクスクルーシブ音楽ライブラリとプレミアムトラックへのアクセス"
     },
-    "categories": {
-      "gameplay": "ゲームプレイ",
-      "cosmetic": "コスメティック",
-      "exclusive": "エクスクルーシブ",
-      "early_access": "早期アクセス",
-      "creator": "クリエイター"
+    "doublePoints": {
+      "name": "ダブルポイント",
+      "description": "すべてのゲームプレイセッションでダブルポイントを獲得"
+    },
+    "practiceMode": {
+      "name": "練習モード",
+      "description": "スコアに影響を与えずに曲を練習"
+    },
+    "replaySystem": {
+      "name": "リプレイシステム",
+      "description": "最高のパフォーマンスのリプレイを視聴"
+    },
+    "advancedStats": {
+      "name": "高度な統計",
+      "description": "詳細な分析とパフォーマンス追跡"
+    },
+    "customTheme": {
+      "name": "カスタムテーマ",
+      "description": "エクスクルーシブな視覚的カスタマイズオプション"
+    },
+    "exclusiveMusic": {
+      "name": "エクスクルーシブ音楽",
+      "description": "プレミアムでエクスクルーシブな音楽トラックへのアクセス"
+    },
+    "earlyAccess": {
+      "name": "早期アクセス",
+      "description": "全員にリリースされる前に新しい曲をプレイ"
+    },
+    "musicUpload": {
+      "name": "音楽アップロード",
+      "description": "ゲームに独自の音楽トラックをアップロード"
+    },
+    "studioAccess": {
+      "name": "スタジオアクセス",
+      "description": "独自の音楽作品を作成して提出"
     }
   }
 }

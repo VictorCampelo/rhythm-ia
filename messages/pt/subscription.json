@@ -1,0 +1,92 @@
+{
+  "title": "Assinaturas Premium",
+  "loginRequired": "Faça login para ver planos de assinatura",
+  "loading": "Carregando...",
+  "premiumActive": "Premium Ativo",
+  "premiumPlusActive": "Premium Plus Ativo",
+  "annualPlan": "Plano Anual",
+  "monthlyPlan": "Plano Mensal",
+  "allFeaturesUnlocked": "Todos os Recursos Desbloqueados",
+  "enjoyUnlimitedAccess": "Aproveite acesso ilimitado ao conteúdo premium",
+  "backToStore": "Voltar para a Loja",
+  "buyPointsInstead": "Comprar Pontos em Vez Disso",
+  "needHelp": "Precisa de ajuda para escolher? Entre em contato com nossa equipe de suporte",
+  "alreadySubscribed": "Já Assinado",
+  "subscribeNow": "Assinar Agora",
+  "plans": {
+    "premiumMonthly": {
+      "name": "Premium Mensal",
+      "description": "Desbloqueie todos os recursos premium mensalmente"
+    },
+    "premiumYearly": {
+      "name": "Premium Anual",
+      "description": "Desbloqueie todos os recursos premium anualmente (Economize 20%)"
+    },
+    "premiumPlusMonthly": {
+      "name": "Premium Plus Mensal",
+      "description": "Tudo + Ferramentas de criador mensalmente"
+    },
+    "premiumPlusYearly": {
+      "name": "Premium Plus Anual",
+      "description": "Tudo + Ferramentas de criador anualmente (Economize 25%)"
+    }
+  },
+  "features": {
+    "premiumSongs": {
+      "name": "Músicas Premium",
+      "description": "Acesso à biblioteca de música exclusiva"
+    },
+    "studioAccess": {
+      "name": "Acesso ao Estúdio",
+      "description": "Crie e envie suas próprias músicas"
+    },
+    "advancedStats": {
+      "name": "Estatísticas Avançadas",
+      "description": "Análises detalhadas e rastreamento"
+    },
+    "practiceMode": {
+      "name": "Modo Prática",
+      "description": "Pratique sem afetar pontuações"
+    },
+    "customThemes": {
+      "name": "Temas Personalizados",
+      "description": "Personalização visual exclusiva"
+    },
+    "earlyAccess": {
+      "name": "Acesso Antecipado",
+      "description": "Jogue novas músicas primeiro"
+    },
+    "musicUpload": {
+      "name": "Upload de Música",
+      "description": "Faça upload de 20 faixas por mês"
+    },
+    "creatorTools": {
+      "name": "Ferramentas de Criador",
+      "description": "Recursos avançados de criação"
+    }
+  },
+  "benefits": {
+    "unlockAllPremium": "Desbloqueie todos os recursos premium",
+    "accessExclusiveContent": "Acesso ao conteúdo exclusivo",
+    "prioritySupport": "Suporte prioritário",
+    "monthlyBilling": "Cobrança mensal",
+    "annualBilling": "Cobrança anual",
+    "twentyPercentDiscount": "20% de desconto",
+    "twentyFivePercentDiscount": "25% de desconto",
+    "everythingInPremium": "Tudo no Premium",
+    "creatorToolsAccess": "Acesso às ferramentas de criador",
+    "musicUpload20PerMonth": "Upload de música (20/mês)",
+    "advancedAnalytics": "Análises avançadas"
+  },
+  "badges": {
+    "popular": "Popular",
+    "bestValue": "Melhor Valor",
+    "save": "Economize {discount}%"
+  },
+  "buttons": {
+    "subscribeNow": "Assinar Agora",
+    "processing": "Processando..."
+  },
+  "monthly": "mês",
+  "yearly": "ano"
+}

@@ -16,6 +16,7 @@ import {
 import { toast } from 'sonner';
 import Link from 'next/link';
 import { getStripe } from '@/lib/stripe';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface UserPoints {
   points: number;
@@ -39,7 +40,7 @@ interface PointsPackage {
 
 const pointsPackages: PointsPackage[] = [
   {
-    id: 'points_100',
+    id: 'points100',
     name: '100 Points',
     description: 'Perfect for getting started',
     points: 100,
@@ -51,7 +52,7 @@ const pointsPackages: PointsPackage[] = [
     ],
   },
   {
-    id: 'points_500',
+    id: 'points500',
     name: '500 Points',
     description: 'Great value for regular players',
     points: 500,
@@ -67,7 +68,7 @@ const pointsPackages: PointsPackage[] = [
     ],
   },
   {
-    id: 'points_1000',
+    id: 'points1000',
     name: '1000 Points',
     description: 'Best value for power users',
     points: 1000,
@@ -83,7 +84,7 @@ const pointsPackages: PointsPackage[] = [
     ],
   },
   {
-    id: 'points_2000',
+    id: 'points2000',
     name: '2000 Points',
     description: 'Ultimate package for creators',
     points: 2000,
@@ -101,6 +102,7 @@ const pointsPackages: PointsPackage[] = [
 ];
 
 export function PointsClient() {
+  const { t } = useIntl();
   const { data: session, status } = useSession();
   const [userPoints, setUserPoints] = useState<UserPoints>({
     points: 0,
@@ -244,8 +246,12 @@ export function PointsClient() {
     return (
       <div className='container mx-auto px-4 py-8 max-w-4xl'>
         <div className='text-center'>
-          <h1 className='text-3xl font-bold mb-4'>Buy Points</h1>
-          <p className='text-muted-foreground'>Login to purchase points</p>
+          <h1 className='text-3xl font-bold mb-4'>
+            {t('points.title', 'points')}
+          </h1>
+          <p className='text-muted-foreground'>
+            {t('points.loginRequired', 'points')}
+          </p>
         </div>
       </div>
     );
@@ -262,9 +268,11 @@ export function PointsClient() {
             <ArrowLeft className='w-5 h-5' />
           </Link>
           <div>
-            <h1 className='text-2xl sm:text-3xl font-bold'>Buy Points</h1>
+            <h1 className='text-2xl sm:text-3xl font-bold'>
+              {t('points.title', 'points')}
+            </h1>
             <p className='text-sm sm:text-base text-muted-foreground'>
-              Purchase points to unlock premium features and content
+              {t('points.usePointsDescription', 'points')}
             </p>
           </div>
         </div>
@@ -279,17 +287,16 @@ export function PointsClient() {
                     {userPoints.points}
                   </h3>
                   <p className='text-xs sm:text-sm text-muted-foreground'>
-                    Your Current Points
+                    {t('points.yourCurrentPoints', 'points')}
                   </p>
                 </div>
               </div>
               <div className='text-left sm:text-right'>
                 <p className='text-xs sm:text-sm text-muted-foreground mb-2'>
-                  Points unlock premium features, exclusive content, and creator
-                  tools
+                  {t('points.usePointsDescription', 'points')}
                 </p>
                 <p className='text-xs text-muted-foreground'>
-                  Earn more points by playing songs and completing achievements
+                  {t('points.earnPointsDescription', 'points')}
                 </p>
               </div>
             </div>
@@ -306,7 +313,7 @@ export function PointsClient() {
                 <div className='absolute top-4 right-4'>
                   <Badge className='bg-yellow-500/20 text-yellow-400 border-yellow-500/30'>
                     <Star className='w-3 h-3 mr-1' />
-                    Popular
+                    {t('points.badges.popular', 'points')}
                   </Badge>
                 </div>
               )}
@@ -314,7 +321,7 @@ export function PointsClient() {
                 <div className='absolute top-4 right-4'>
                   <Badge className='bg-green-500/20 text-green-400 border-green-500/30'>
                     <Zap className='w-3 h-3 mr-1' />
-                    Best Value
+                    {t('points.badges.bestValue', 'points')}
                   </Badge>
                 </div>
               )}
@@ -325,10 +332,10 @@ export function PointsClient() {
                     <Coins className='w-8 h-8 text-white' />
                   </div>
                   <CardTitle className='text-xl sm:text-2xl'>
-                    {package_.name}
+                    {t(`points.packages.${package_.id}.name`, 'points')}
                   </CardTitle>
                   <p className='text-sm text-muted-foreground mt-1'>
-                    {package_.description}
+                    {t(`points.packages.${package_.id}.description`, 'points')}
                   </p>
                 </div>
               </CardHeader>
@@ -347,7 +354,10 @@ export function PointsClient() {
                   </div>
                   {package_.discount && package_.discount > 0 && (
                     <Badge className='bg-green-500/20 text-green-400 border-green-500/30'>
-                      Save {package_.discount}%
+                      {t('points.badges.save', 'points').replace(
+                        '{discount}',
+                        package_.discount.toString()
+                      )}
                     </Badge>
                   )}
                   <p className='text-sm text-muted-foreground mt-1'>
@@ -371,11 +381,11 @@ export function PointsClient() {
                   size='lg'
                 >
                   {stripeLoading === package_.id ? (
-                    'Processing...'
+                    t('points.buttons.processing', 'points')
                   ) : (
                     <>
                       <CreditCard className='w-4 h-4 mr-2' />
-                      Buy Now
+                      {t('points.buttons.buyNow', 'points')}
                     </>
                   )}
                 </Button>
@@ -386,17 +396,19 @@ export function PointsClient() {
 
         <div className='mt-8 text-center'>
           <p className='text-sm text-muted-foreground mb-4'>
-            Need help? Contact our support team
+            {t('points.needHelp', 'points')}
           </p>
           <div className='flex flex-col sm:flex-row items-center justify-center gap-4'>
             <Link href='/store'>
               <Button variant='outline'>
                 <ArrowLeft className='w-4 h-4 mr-2' />
-                Back to Store
+                {t('points.backToStore', 'points')}
               </Button>
             </Link>
             <Link href='/store/subscription'>
-              <Button variant='outline'>View Subscriptions</Button>
+              <Button variant='outline'>
+                {t('points.viewSubscriptions', 'points')}
+              </Button>
             </Link>
           </div>
         </div>

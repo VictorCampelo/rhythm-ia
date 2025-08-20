@@ -1,91 +1,88 @@
 {
-  "store": {
-    "title": "Premium Store",
-    "loginRequired": "Login to access the store",
-    "loading": "Loading store...",
-    "yourPoints": "Your Points",
-    "usePointsDescription": "Use your points to unlock exclusive features",
-    "earnPointsDescription": "Earn points by playing songs and completing achievements",
-    "premiumActive": "Premium Active",
-    "premiumPlusActive": "Premium Plus Active",
-    "premiumActive": "Premium Active",
-    "annualPlan": "Annual Plan",
-    "monthlyPlan": "Monthly Plan",
-    "allFeaturesUnlocked": "All Features Unlocked",
-    "enjoyUnlimitedAccess": "Enjoy unlimited access to premium content",
-    "buyPoints": "Buy Points",
-    "purchasePointsPackages": "Purchase points packages",
-    "premiumPlans": "Premium Plans",
-    "subscribeForUnlimitedAccess": "Subscribe for unlimited access",
-    "all": "All",
-    "game": "Game",
+  "title": "Store",
+  "loginRequired": "Login to access the store",
+  "loading": "Loading store...",
+  "yourPoints": "Your Current Points",
+  "usePointsDescription": "Use points to unlock premium features and content",
+  "earnPointsDescription": "Earn more points by playing songs and completing achievements",
+  "premiumActive": "Premium Active",
+  "premiumPlusActive": "Premium Plus Active",
+  "annualPlan": "Annual Plan",
+  "monthlyPlan": "Monthly Plan",
+  "allFeaturesUnlocked": "All Features Unlocked",
+  "enjoyUnlimitedAccess": "Enjoy unlimited access to premium content",
+  "buyPoints": "Buy Points",
+  "purchasePointsPackages": "Purchase points packages",
+  "premiumPlans": "Premium Plans",
+  "subscribeForUnlimitedAccess": "Subscribe for unlimited access",
+  "all": "All",
+  "game": "Game",
+  "cosmetic": "Cosmetic",
+  "exclusive": "Exclusive",
+  "early": "Early Access",
+  "creator": "Creator",
+  "unlockFeatures": "Unlock {category} features",
+  "explore": "Explore",
+  "owned": "Owned",
+  "viewDetails": "View Details",
+  "comingSoon": "Coming Soon",
+  "processing": "Processing...",
+  "insufficientPoints": "Insufficient Points",
+  "purchase": "Purchase",
+  "availableOn": "Available on {date}",
+  "pleaseLoginToPurchase": "Please login to purchase items",
+  "insufficientPointsError": "Insufficient points to purchase this item",
+  "alreadyOwned": "You already own this item",
+  "purchasedSuccessfully": "{itemName} purchased successfully!",
+  "errorPurchasingItem": "Error purchasing item",
+  "errorProcessingPurchase": "Error processing purchase",
+  "categories": {
+    "gameplay": "Gameplay",
     "cosmetic": "Cosmetic",
     "exclusive": "Exclusive",
-    "early": "Early",
-    "creator": "Creator",
-    "unlockFeatures": "Unlock {category} features",
-    "explore": "Explore",
-    "owned": "Owned",
-    "viewDetails": "View Details",
-    "comingSoon": "Coming Soon",
-    "processing": "Processing...",
-    "insufficientPoints": "Insufficient Points",
-    "purchase": "Purchase",
-    "availableOn": "Available on {date}",
-    "pleaseLoginToPurchase": "Please login to purchase items",
-    "insufficientPointsError": "Insufficient points",
-    "alreadyOwned": "You already own this item",
-    "purchasedSuccessfully": "{itemName} purchased successfully!",
-    "errorPurchasingItem": "Error purchasing item",
-    "errorProcessingPurchase": "Error processing purchase",
-    "storeItems": {
-      "exclusiveMusicAccess": {
-        "name": "Exclusive Music",
-        "description": "Access our premium music collection"
-      },
-      "doublePoints": {
-        "name": "Double Points",
-        "description": "Earn double points for 24 hours"
-      },
-      "practiceMode": {
-        "name": "Practice Mode",
-        "description": "Practice songs without affecting your official score"
-      },
-      "replaySystem": {
-        "name": "Replay System",
-        "description": "Save and watch replays of your best performances"
-      },
-      "advancedStats": {
-        "name": "Advanced Statistics",
-        "description": "Detailed analytics and performance tracking"
-      },
-      "customTheme": {
-        "name": "Custom Themes",
-        "description": "Unlock exclusive visual themes and customization"
-      },
-      "exclusiveMusic": {
-        "name": "Exclusive Music Access",
-        "description": "Full access to premium exclusive song library"
-      },
-      "earlyAccess": {
-        "name": "Early Access",
-        "description": "Play new songs before official release"
-      },
-      "musicUpload": {
-        "name": "Music Upload",
-        "description": "Upload your own music tracks (10 per month)"
-      },
-      "studioAccess": {
-        "name": "Studio Access",
-        "description": "Use the studio to create and submit music"
-      }
+    "early_access": "Early Access",
+    "creator": "Creator"
+  },
+  "storeItems": {
+    "exclusiveMusicAccess": {
+      "name": "Exclusive Music Access",
+      "description": "Access to exclusive music library and premium tracks"
     },
-    "categories": {
-      "gameplay": "gameplay",
-      "cosmetic": "cosmetic",
-      "exclusive": "exclusive",
-      "early_access": "early access",
-      "creator": "creator"
+    "doublePoints": {
+      "name": "Double Points",
+      "description": "Earn double points for all your gameplay sessions"
+    },
+    "practiceMode": {
+      "name": "Practice Mode",
+      "description": "Practice songs without affecting your scores"
+    },
+    "replaySystem": {
+      "name": "Replay System",
+      "description": "Watch replays of your best performances"
+    },
+    "advancedStats": {
+      "name": "Advanced Stats",
+      "description": "Detailed analytics and performance tracking"
+    },
+    "customTheme": {
+      "name": "Custom Theme",
+      "description": "Exclusive visual customization options"
+    },
+    "exclusiveMusic": {
+      "name": "Exclusive Music",
+      "description": "Access to premium and exclusive music tracks"
+    },
+    "earlyAccess": {
+      "name": "Early Access",
+      "description": "Play new songs before they're released to everyone"
+    },
+    "musicUpload": {
+      "name": "Music Upload",
+      "description": "Upload your own music tracks to the game"
+    },
+    "studioAccess": {
+      "name": "Studio Access",
+      "description": "Create and submit your own music compositions"
     }
   }
 }

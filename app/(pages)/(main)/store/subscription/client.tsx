@@ -24,6 +24,7 @@ import {
 import { toast } from 'sonner';
 import Link from 'next/link';
 import { getStripe } from '@/lib/stripe';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface UserPoints {
   points: number;
@@ -53,8 +54,8 @@ interface SubscriptionPlan {
 const subscriptionPlans: SubscriptionPlan[] = [
   {
     id: 'premium_monthly',
-    name: 'Premium Monthly',
-    description: 'Unlock all premium features monthly',
+    name: 'premiumMonthly',
+    description: 'premiumMonthly',
     price: 2990,
     interval: 'monthly',
     features: [
@@ -98,8 +99,8 @@ const subscriptionPlans: SubscriptionPlan[] = [
   },
   {
     id: 'premium_yearly',
-    name: 'Premium Yearly',
-    description: 'Unlock all premium features yearly (Save 20%)',
+    name: 'premiumYearly',
+    description: 'premiumYearly',
     price: 23920,
     originalPrice: 29900,
     discount: 20,
@@ -147,8 +148,8 @@ const subscriptionPlans: SubscriptionPlan[] = [
   },
   {
     id: 'premium_plus_monthly',
-    name: 'Premium Plus Monthly',
-    description: 'Everything + Creator tools monthly',
+    name: 'premiumPlusMonthly',
+    description: 'premiumPlusMonthly',
     price: 4990,
     interval: 'monthly',
     features: [
@@ -203,8 +204,8 @@ const subscriptionPlans: SubscriptionPlan[] = [
   },
   {
     id: 'premium_plus_yearly',
-    name: 'Premium Plus Yearly',
-    description: 'Everything + Creator tools yearly (Save 25%)',
+    name: 'premiumPlusYearly',
+    description: 'premiumPlusYearly',
     price: 37420,
     originalPrice: 49900,
     discount: 25,
@@ -264,6 +265,7 @@ const subscriptionPlans: SubscriptionPlan[] = [
 ];
 
 export function SubscriptionClient() {
+  const { t } = useIntl();
   const { data: session } = useSession();
   const [userPoints, setUserPoints] = useState<UserPoints>({
     points: 0,
@@ -342,9 +344,11 @@ export function SubscriptionClient() {
     return (
       <div className='container mx-auto px-4 py-8 max-w-4xl'>
         <div className='text-center'>
-          <h1 className='text-3xl font-bold mb-4'>Premium Subscriptions</h1>
+          <h1 className='text-3xl font-bold mb-4'>
+            {t('subscription.title', 'subscription')}
+          </h1>
           <p className='text-muted-foreground'>
-            Login to view subscription plans
+            {t('subscription.loginRequired', 'subscription')}
           </p>
         </div>
       </div>
@@ -363,7 +367,7 @@ export function SubscriptionClient() {
           </Link>
           <div>
             <h1 className='text-2xl sm:text-3xl font-bold'>
-              Premium Subscriptions
+              {t('subscription.title', 'subscription')}
             </h1>
             <p className='text-sm sm:text-base text-muted-foreground'>
               Choose the perfect plan for your rhythm gaming experience
@@ -382,24 +386,23 @@ export function SubscriptionClient() {
                   <div>
                     <h3 className='text-base sm:text-lg font-bold text-green-400'>
                       {userPoints.subscriptionType?.includes('plus')
-                        ? 'Premium Plus'
-                        : 'Premium'}{' '}
-                      Active
+                        ? t('subscription.premiumPlusActive', 'subscription')
+                        : t('subscription.premiumActive', 'subscription')}
                     </h3>
                     <p className='text-xs sm:text-sm text-muted-foreground'>
                       {userPoints.subscriptionType?.includes('yearly')
-                        ? 'Annual Plan'
-                        : 'Monthly Plan'}
+                        ? t('subscription.annualPlan', 'subscription')
+                        : t('subscription.monthlyPlan', 'subscription')}
                     </p>
                   </div>
                 </div>
                 <div className='text-left sm:text-right'>
                   <Badge className='bg-green-500/20 text-green-400 border-green-500/30'>
                     <CheckCircle className='w-3 h-3 mr-1' />
-                    All Features Unlocked
+                    {t('subscription.allFeaturesUnlocked', 'subscription')}
                   </Badge>
                   <p className='text-xs text-muted-foreground mt-1'>
-                    Enjoy unlimited access to premium content
+                    {t('subscription.enjoyUnlimitedAccess', 'subscription')}
                   </p>
                 </div>
               </div>
@@ -436,10 +439,13 @@ export function SubscriptionClient() {
                     <Crown className='w-8 h-8 text-white' />
                   </div>
                   <CardTitle className='text-xl sm:text-2xl'>
-                    {plan.name}
+                    {t(`subscription.plans.${plan.name}.name`, 'subscription')}
                   </CardTitle>
                   <p className='text-sm text-muted-foreground mt-1'>
-                    {plan.description}
+                    {t(
+                      `subscription.plans.${plan.name}.description`,
+                      'subscription'
+                    )}
                   </p>
                 </div>
               </CardHeader>
@@ -458,11 +464,17 @@ export function SubscriptionClient() {
                   </div>
                   {plan.discount && plan.discount > 0 && (
                     <Badge className='bg-green-500/20 text-green-400 border-green-500/30'>
-                      Save {plan.discount}%
+                      {t('subscription.badges.save', 'subscription').replace(
+                        '{discount}',
+                        plan.discount.toString()
+                      )}
                     </Badge>
                   )}
                   <p className='text-sm text-muted-foreground mt-1'>
-                    per {plan.interval === 'monthly' ? 'month' : 'year'}
+                    per{' '}
+                    {plan.interval === 'monthly'
+                      ? t('subscription.monthly', 'subscription')
+                      : t('subscription.yearly', 'subscription')}
                   </p>
                 </div>
 
@@ -502,15 +514,15 @@ export function SubscriptionClient() {
                   size='lg'
                 >
                   {stripeLoading === plan.id ? (
-                    'Processing...'
+                    t('subscription.buttons.processing', 'subscription')
                   ) : userPoints.hasActiveSubscription ? (
-                    'Already Subscribed'
+                    t('subscription.alreadySubscribed', 'subscription')
                   ) : isLoading ? (
-                    'Loading...'
+                    t('subscription.loading', 'subscription')
                   ) : (
                     <>
                       <CreditCard className='w-4 h-4 mr-2' />
-                      Subscribe Now
+                      {t('subscription.buttons.subscribeNow', 'subscription')}
                     </>
                   )}
                 </Button>
@@ -521,17 +533,19 @@ export function SubscriptionClient() {
 
         <div className='mt-8 text-center'>
           <p className='text-sm text-muted-foreground mb-4'>
-            Need help choosing? Contact our support team
+            {t('subscription.needHelp', 'subscription')}
           </p>
           <div className='flex flex-col sm:flex-row items-center justify-center gap-4'>
             <Link href='/store'>
               <Button variant='outline'>
                 <ArrowLeft className='w-4 h-4 mr-2' />
-                Back to Store
+                {t('subscription.backToStore', 'subscription')}
               </Button>
             </Link>
             <Link href='/store/points'>
-              <Button variant='outline'>Buy Points Instead</Button>
+              <Button variant='outline'>
+                {t('subscription.buyPointsInstead', 'subscription')}
+              </Button>
             </Link>
           </div>
         </div>

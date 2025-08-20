@@ -1,91 +1,88 @@
 {
-  "store": {
-    "title": "Tienda Premium",
-    "loginRequired": "Inicia sesión para acceder a la tienda",
-    "loading": "Cargando tienda...",
-    "yourPoints": "Tus Puntos",
-    "usePointsDescription": "Usa tus puntos para desbloquear funciones exclusivas",
-    "earnPointsDescription": "Gana puntos jugando canciones y completando logros",
-    "premiumActive": "Premium Activo",
-    "premiumPlusActive": "Premium Plus Activo",
-    "premiumActive": "Premium Activo",
-    "annualPlan": "Plan Anual",
-    "monthlyPlan": "Plan Mensual",
-    "allFeaturesUnlocked": "Todas las Funciones Desbloqueadas",
-    "enjoyUnlimitedAccess": "Disfruta acceso ilimitado al contenido premium",
-    "buyPoints": "Comprar Puntos",
-    "purchasePointsPackages": "Compra paquetes de puntos",
-    "premiumPlans": "Planes Premium",
-    "subscribeForUnlimitedAccess": "Suscríbete para acceso ilimitado",
-    "all": "Todos",
-    "game": "Juego",
+  "title": "Tienda",
+  "loginRequired": "Inicia sesión para acceder a la tienda",
+  "loading": "Cargando tienda...",
+  "yourPoints": "Tus Puntos Actuales",
+  "usePointsDescription": "Usa puntos para desbloquear funciones premium y contenido",
+  "earnPointsDescription": "Gana más puntos jugando canciones y completando logros",
+  "premiumActive": "Premium Activo",
+  "premiumPlusActive": "Premium Plus Activo",
+  "annualPlan": "Plan Anual",
+  "monthlyPlan": "Plan Mensual",
+  "allFeaturesUnlocked": "Todas las Funciones Desbloqueadas",
+  "enjoyUnlimitedAccess": "Disfruta acceso ilimitado al contenido premium",
+  "buyPoints": "Comprar Puntos",
+  "purchasePointsPackages": "Comprar paquetes de puntos",
+  "premiumPlans": "Planes Premium",
+  "subscribeForUnlimitedAccess": "Suscríbete para acceso ilimitado",
+  "all": "Todos",
+  "game": "Juego",
+  "cosmetic": "Cosmético",
+  "exclusive": "Exclusivo",
+  "early": "Acceso Anticipado",
+  "creator": "Creador",
+  "unlockFeatures": "Desbloquea funciones de {category}",
+  "explore": "Explorar",
+  "owned": "Propiedad",
+  "viewDetails": "Ver Detalles",
+  "comingSoon": "Próximamente",
+  "processing": "Procesando...",
+  "insufficientPoints": "Puntos Insuficientes",
+  "purchase": "Comprar",
+  "availableOn": "Disponible el {date}",
+  "pleaseLoginToPurchase": "Inicia sesión para comprar artículos",
+  "insufficientPointsError": "Puntos insuficientes para comprar este artículo",
+  "alreadyOwned": "Ya posees este artículo",
+  "purchasedSuccessfully": "¡{itemName} comprado exitosamente!",
+  "errorPurchasingItem": "Error al comprar artículo",
+  "errorProcessingPurchase": "Error al procesar la compra",
+  "categories": {
+    "gameplay": "Jugabilidad",
     "cosmetic": "Cosmético",
     "exclusive": "Exclusivo",
-    "early": "Anticipado",
-    "creator": "Creador",
-    "unlockFeatures": "Desbloquea funciones de {category}",
-    "explore": "Explorar",
-    "owned": "Poseído",
-    "viewDetails": "Ver Detalles",
-    "comingSoon": "Próximamente",
-    "processing": "Procesando...",
-    "insufficientPoints": "Puntos Insuficientes",
-    "purchase": "Comprar",
-    "availableOn": "Disponible el {date}",
-    "pleaseLoginToPurchase": "Inicia sesión para comprar artículos",
-    "insufficientPointsError": "Puntos insuficientes",
-    "alreadyOwned": "Ya posees este artículo",
-    "purchasedSuccessfully": "¡{itemName} comprado exitosamente!",
-    "errorPurchasingItem": "Error al comprar artículo",
-    "errorProcessingPurchase": "Error al procesar compra",
-    "storeItems": {
-      "exclusiveMusicAccess": {
-        "name": "Música Exclusiva",
-        "description": "Accede a nuestra colección de música premium"
-      },
-      "doublePoints": {
-        "name": "Puntos Dobles",
-        "description": "Gana puntos dobles por 24 horas"
-      },
-      "practiceMode": {
-        "name": "Modo Práctica",
-        "description": "Practica canciones sin afectar tu puntuación oficial"
-      },
-      "replaySystem": {
-        "name": "Sistema de Repetición",
-        "description": "Guarda y mira repeticiones de tus mejores actuaciones"
-      },
-      "advancedStats": {
-        "name": "Estadísticas Avanzadas",
-        "description": "Análisis detallado y seguimiento de rendimiento"
-      },
-      "customTheme": {
-        "name": "Temas Personalizados",
-        "description": "Desbloquea temas visuales exclusivos y personalización"
-      },
-      "exclusiveMusic": {
-        "name": "Acceso a Música Exclusiva",
-        "description": "Acceso completo a la biblioteca de canciones exclusivas premium"
-      },
-      "earlyAccess": {
-        "name": "Acceso Anticipado",
-        "description": "Juega nuevas canciones antes del lanzamiento oficial"
-      },
-      "musicUpload": {
-        "name": "Subida de Música",
-        "description": "Sube tus propias pistas musicales (10 por mes)"
-      },
-      "studioAccess": {
-        "name": "Acceso al Estudio",
-        "description": "Usa el estudio para crear y enviar música"
-      }
+    "early_access": "Acceso Anticipado",
+    "creator": "Creador"
+  },
+  "storeItems": {
+    "exclusiveMusicAccess": {
+      "name": "Acceso a Música Exclusiva",
+      "description": "Acceso a biblioteca de música exclusiva y pistas premium"
     },
-    "categories": {
-      "gameplay": "jugabilidad",
-      "cosmetic": "cosmético",
-      "exclusive": "exclusivo",
-      "early_access": "acceso anticipado",
-      "creator": "creador"
+    "doublePoints": {
+      "name": "Puntos Dobles",
+      "description": "Gana puntos dobles para todas tus sesiones de juego"
+    },
+    "practiceMode": {
+      "name": "Modo Práctica",
+      "description": "Practica canciones sin afectar tus puntuaciones"
+    },
+    "replaySystem": {
+      "name": "Sistema de Repetición",
+      "description": "Mira repeticiones de tus mejores actuaciones"
+    },
+    "advancedStats": {
+      "name": "Estadísticas Avanzadas",
+      "description": "Análisis detallado y seguimiento de rendimiento"
+    },
+    "customTheme": {
+      "name": "Tema Personalizado",
+      "description": "Opciones de personalización visual exclusivas"
+    },
+    "exclusiveMusic": {
+      "name": "Música Exclusiva",
+      "description": "Acceso a pistas de música premium y exclusivas"
+    },
+    "earlyAccess": {
+      "name": "Acceso Anticipado",
+      "description": "Juega nuevas canciones antes de que se lancen para todos"
+    },
+    "musicUpload": {
+      "name": "Subida de Música",
+      "description": "Sube tus propias pistas de música al juego"
+    },
+    "studioAccess": {
+      "name": "Acceso al Estudio",
+      "description": "Crea y envía tus propias composiciones musicales"
     }
   }
 }

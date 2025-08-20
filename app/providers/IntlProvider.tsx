@@ -50,6 +50,8 @@ export function IntlProvider({
         studio,
         store,
         exclusiveMusic,
+        points,
+        subscription,
       ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
@@ -68,6 +70,8 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/studio.json`),
         import(`../../messages/${newLocale}/store.json`),
         import(`../../messages/${newLocale}/exclusive-music.json`),
+        import(`../../messages/${newLocale}/points.json`),
+        import(`../../messages/${newLocale}/subscription.json`),
       ]);
 
       const combinedMessages = {
@@ -88,6 +92,8 @@ export function IntlProvider({
         studio: studio.default,
         store: store.default,
         exclusiveMusic: exclusiveMusic.default,
+        points: points.default,
+        subscription: subscription.default,
       };
 
       setMessages(combinedMessages);
@@ -145,6 +151,8 @@ export function IntlProvider({
       import(`../../messages/${locale}/studio.json`),
       import(`../../messages/${locale}/store.json`),
       import(`../../messages/${locale}/exclusive-music.json`),
+      import(`../../messages/${locale}/points.json`),
+      import(`../../messages/${locale}/subscription.json`),
     ])
       .then(
         ([
@@ -165,6 +173,8 @@ export function IntlProvider({
           studio,
           store,
           exclusiveMusic,
+          points,
+          subscription,
         ]) => {
           const combinedMessages = {
             common: common.default,
@@ -184,6 +194,8 @@ export function IntlProvider({
             studio: studio.default,
             store: store.default,
             exclusiveMusic: exclusiveMusic.default,
+            points: points.default,
+            subscription: subscription.default,
           };
           setMessages(combinedMessages);
         }

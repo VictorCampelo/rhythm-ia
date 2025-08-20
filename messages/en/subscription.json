@@ -1,0 +1,92 @@
+{
+  "title": "Premium Subscriptions",
+  "loginRequired": "Login to view subscription plans",
+  "loading": "Loading...",
+  "premiumActive": "Premium Active",
+  "premiumPlusActive": "Premium Plus Active",
+  "annualPlan": "Annual Plan",
+  "monthlyPlan": "Monthly Plan",
+  "allFeaturesUnlocked": "All Features Unlocked",
+  "enjoyUnlimitedAccess": "Enjoy unlimited access to premium content",
+  "backToStore": "Back to Store",
+  "buyPointsInstead": "Buy Points Instead",
+  "needHelp": "Need help choosing? Contact our support team",
+  "alreadySubscribed": "Already Subscribed",
+  "subscribeNow": "Subscribe Now",
+  "plans": {
+    "premiumMonthly": {
+      "name": "Premium Monthly",
+      "description": "Unlock all premium features monthly"
+    },
+    "premiumYearly": {
+      "name": "Premium Yearly",
+      "description": "Unlock all premium features yearly (Save 20%)"
+    },
+    "premiumPlusMonthly": {
+      "name": "Premium Plus Monthly",
+      "description": "Everything + Creator tools monthly"
+    },
+    "premiumPlusYearly": {
+      "name": "Premium Plus Yearly",
+      "description": "Everything + Creator tools yearly (Save 25%)"
+    }
+  },
+  "features": {
+    "premiumSongs": {
+      "name": "Premium Songs",
+      "description": "Access to exclusive music library"
+    },
+    "studioAccess": {
+      "name": "Studio Access",
+      "description": "Create and submit your own music"
+    },
+    "advancedStats": {
+      "name": "Advanced Stats",
+      "description": "Detailed analytics and tracking"
+    },
+    "practiceMode": {
+      "name": "Practice Mode",
+      "description": "Practice without affecting scores"
+    },
+    "customThemes": {
+      "name": "Custom Themes",
+      "description": "Exclusive visual customization"
+    },
+    "earlyAccess": {
+      "name": "Early Access",
+      "description": "Play new songs first"
+    },
+    "musicUpload": {
+      "name": "Music Upload",
+      "description": "Upload 20 tracks per month"
+    },
+    "creatorTools": {
+      "name": "Creator Tools",
+      "description": "Advanced creation features"
+    }
+  },
+  "benefits": {
+    "unlockAllPremium": "Unlock all premium features",
+    "accessExclusiveContent": "Access to exclusive content",
+    "prioritySupport": "Priority support",
+    "monthlyBilling": "Monthly billing",
+    "annualBilling": "Annual billing",
+    "twentyPercentDiscount": "20% discount",
+    "twentyFivePercentDiscount": "25% discount",
+    "everythingInPremium": "Everything in Premium",
+    "creatorToolsAccess": "Creator tools access",
+    "musicUpload20PerMonth": "Music upload (20/month)",
+    "advancedAnalytics": "Advanced analytics"
+  },
+  "badges": {
+    "popular": "Popular",
+    "bestValue": "Best Value",
+    "save": "Save {discount}%"
+  },
+  "buttons": {
+    "subscribeNow": "Subscribe Now",
+    "processing": "Processing..."
+  },
+  "monthly": "month",
+  "yearly": "year"
+}

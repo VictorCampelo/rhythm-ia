@@ -1,0 +1,62 @@
+{
+  "title": "Buy Points",
+  "loginRequired": "Login to purchase points",
+  "loading": "Loading...",
+  "yourCurrentPoints": "Your Current Points",
+  "usePointsDescription": "Points unlock premium features, exclusive content, and creator tools",
+  "earnPointsDescription": "Earn more points by playing songs and completing achievements",
+  "backToStore": "Back to Store",
+  "viewSubscriptions": "View Subscriptions",
+  "needHelp": "Need help? Contact our support team",
+  "packages": {
+    "points100": {
+      "name": "100 Points",
+      "description": "Perfect for getting started",
+      "features": [
+        "Unlock basic premium features",
+        "Perfect for new players",
+        "Instant delivery"
+      ]
+    },
+    "points500": {
+      "name": "500 Points",
+      "description": "Great value for regular players",
+      "features": [
+        "Unlock most premium features",
+        "10% discount",
+        "Best seller choice",
+        "Instant delivery"
+      ]
+    },
+    "points1000": {
+      "name": "1000 Points",
+      "description": "Best value for power users",
+      "features": [
+        "Unlock all premium features",
+        "20% discount",
+        "Best value per point",
+        "Instant delivery"
+      ]
+    },
+    "points2000": {
+      "name": "2000 Points",
+      "description": "Ultimate package for creators",
+      "features": [
+        "Unlock everything",
+        "25% discount",
+        "Creator tools access",
+        "Priority support",
+        "Instant delivery"
+      ]
+    }
+  },
+  "badges": {
+    "popular": "Popular",
+    "bestValue": "Best Value",
+    "save": "Save {discount}%"
+  },
+  "buttons": {
+    "buyNow": "Buy Now",
+    "processing": "Processing..."
+  }
+}

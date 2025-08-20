@@ -1,0 +1,62 @@
+{
+  "title": "Comprar Puntos",
+  "loginRequired": "Inicia sesión para comprar puntos",
+  "loading": "Cargando...",
+  "yourCurrentPoints": "Tus Puntos Actuales",
+  "usePointsDescription": "Los puntos desbloquean funciones premium, contenido exclusivo y herramientas de creador",
+  "earnPointsDescription": "Gana más puntos jugando canciones y completando logros",
+  "backToStore": "Volver a la Tienda",
+  "viewSubscriptions": "Ver Suscripciones",
+  "needHelp": "¿Necesitas ayuda? Contacta a nuestro equipo de soporte",
+  "packages": {
+    "points100": {
+      "name": "100 Puntos",
+      "description": "Perfecto para comenzar",
+      "features": [
+        "Desbloquea funciones premium básicas",
+        "Perfecto para nuevos jugadores",
+        "Entrega instantánea"
+      ]
+    },
+    "points500": {
+      "name": "500 Puntos",
+      "description": "Excelente valor para jugadores regulares",
+      "features": [
+        "Desbloquea la mayoría de funciones premium",
+        "10% de descuento",
+        "Elección más vendida",
+        "Entrega instantánea"
+      ]
+    },
+    "points1000": {
+      "name": "1000 Puntos",
+      "description": "Mejor valor para usuarios avanzados",
+      "features": [
+        "Desbloquea todas las funciones premium",
+        "20% de descuento",
+        "Mejor valor por punto",
+        "Entrega instantánea"
+      ]
+    },
+    "points2000": {
+      "name": "2000 Puntos",
+      "description": "Paquete definitivo para creadores",
+      "features": [
+        "Desbloquea todo",
+        "25% de descuento",
+        "Acceso a herramientas de creador",
+        "Soporte prioritario",
+        "Entrega instantánea"
+      ]
+    }
+  },
+  "badges": {
+    "popular": "Popular",
+    "bestValue": "Mejor Valor",
+    "save": "Ahorra {discount}%"
+  },
+  "buttons": {
+    "buyNow": "Comprar Ahora",
+    "processing": "Procesando..."
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "title": "高级版订阅",
+  "loginRequired": "请登录以查看订阅计划",
+  "loading": "加载中...",
+  "premiumActive": "高级版已激活",
+  "premiumPlusActive": "高级版Plus已激活",
+  "annualPlan": "年度计划",
+  "monthlyPlan": "月度计划",
+  "allFeaturesUnlocked": "所有功能已解锁",
+  "enjoyUnlimitedAccess": "享受高级内容的无限访问",
+  "backToStore": "返回商店",
+  "buyPointsInstead": "改为购买积分",
+  "needHelp": "需要帮助选择？联系我们的支持团队",
+  "alreadySubscribed": "已订阅",
+  "subscribeNow": "立即订阅",
+  "plans": {
+    "premiumMonthly": {
+      "name": "高级版月度",
+      "description": "按月解锁所有高级功能"
+    },
+    "premiumYearly": {
+      "name": "高级版年度",
+      "description": "按年解锁所有高级功能（节省20%）"
+    },
+    "premiumPlusMonthly": {
+      "name": "高级版Plus月度",
+      "description": "一切 + 创作者工具月度"
+    },
+    "premiumPlusYearly": {
+      "name": "高级版Plus年度",
+      "description": "一切 + 创作者工具年度（节省25%）"
+    }
+  },
+  "features": {
+    "premiumSongs": {
+      "name": "高级歌曲",
+      "description": "访问独家音乐库"
+    },
+    "studioAccess": {
+      "name": "工作室访问",
+      "description": "创建并提交您自己的音乐"
+    },
+    "advancedStats": {
+      "name": "高级统计",
+      "description": "详细分析和跟踪"
+    },
+    "practiceMode": {
+      "name": "练习模式",
+      "description": "练习而不影响分数"
+    },
+    "customThemes": {
+      "name": "自定义主题",
+      "description": "独家视觉自定义"
+    },
+    "earlyAccess": {
+      "name": "抢先体验",
+      "description": "首先播放新歌曲"
+    },
+    "musicUpload": {
+      "name": "音乐上传",
+      "description": "每月上传20首曲目"
+    },
+    "creatorTools": {
+      "name": "创作者工具",
+      "description": "高级创作功能"
+    }
+  },
+  "benefits": {
+    "unlockAllPremium": "解锁所有高级功能",
+    "accessExclusiveContent": "访问独家内容",
+    "prioritySupport": "优先支持",
+    "monthlyBilling": "月度计费",
+    "annualBilling": "年度计费",
+    "twentyPercentDiscount": "20%折扣",
+    "twentyFivePercentDiscount": "25%折扣",
+    "everythingInPremium": "高级版的一切",
+    "creatorToolsAccess": "创作者工具访问",
+    "musicUpload20PerMonth": "音乐上传（每月20首）",
+    "advancedAnalytics": "高级分析"
+  },
+  "badges": {
+    "popular": "热门",
+    "bestValue": "最佳价值",
+    "save": "节省{discount}%"
+  },
+  "buttons": {
+    "subscribeNow": "立即订阅",
+    "processing": "处理中..."
+  },
+  "monthly": "月",
+  "yearly": "年"
+}

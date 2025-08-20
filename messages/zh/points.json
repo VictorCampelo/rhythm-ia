@@ -1,0 +1,62 @@
+{
+  "title": "购买积分",
+  "loginRequired": "请登录以购买积分",
+  "loading": "加载中...",
+  "yourCurrentPoints": "您当前的积分",
+  "usePointsDescription": "积分解锁高级功能、独家内容和创作者工具",
+  "earnPointsDescription": "通过玩游戏和完成成就获得更多积分",
+  "backToStore": "返回商店",
+  "viewSubscriptions": "查看订阅",
+  "needHelp": "需要帮助？联系我们的支持团队",
+  "packages": {
+    "points100": {
+      "name": "100积分",
+      "description": "完美适合入门",
+      "features": [
+        "解锁基本高级功能",
+        "完美适合新玩家",
+        "即时交付"
+      ]
+    },
+    "points500": {
+      "name": "500积分",
+      "description": "普通玩家的绝佳价值",
+      "features": [
+        "解锁大部分高级功能",
+        "10%折扣",
+        "最畅销选择",
+        "即时交付"
+      ]
+    },
+    "points1000": {
+      "name": "1000积分",
+      "description": "高级用户的最佳价值",
+      "features": [
+        "解锁所有高级功能",
+        "20%折扣",
+        "每积分最佳价值",
+        "即时交付"
+      ]
+    },
+    "points2000": {
+      "name": "2000积分",
+      "description": "创作者的终极套餐",
+      "features": [
+        "解锁一切",
+        "25%折扣",
+        "创作者工具访问",
+        "优先支持",
+        "即时交付"
+      ]
+    }
+  },
+  "badges": {
+    "popular": "热门",
+    "bestValue": "最佳价值",
+    "save": "节省{discount}%"
+  },
+  "buttons": {
+    "buyNow": "立即购买",
+    "processing": "处理中..."
+  }
+}
