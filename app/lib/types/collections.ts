@@ -253,6 +253,18 @@ export interface Music {
   lastPlayed?: Date;
   createdAt?: Date;
   updatedAt?: Date;
+  
+  // Premium fields
+  isPremium?: boolean;
+  premiumLevel?: 'basic' | 'premium' | 'premium_plus';
+  requiresSubscription?: boolean;
+  premiumFeatures?: string[];
+  
+  // Access control
+  accessLevel?: 'free' | 'premium' | 'premium_plus';
+  isExclusive?: boolean;
+  exclusiveUntil?: Date;
+  
   userStats?: {
     hasPlayed: boolean;
     bestScore: number;

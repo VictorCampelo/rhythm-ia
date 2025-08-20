@@ -20,6 +20,7 @@ import {
   Trophy,
   Star,
   Target,
+  Lock,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useMemo, useCallback } from "react";
@@ -30,6 +31,9 @@ import { DEBUG_MODE } from "@/constants/debug";
 import { Label } from "@/components/ui/label";
 import { Difficulty } from "@/lib/types/game-canvas-types";
 import { useSession } from "next-auth/react";
+import { useAccessControl } from "@/hooks/useAccessControl";
+import { AccessGate } from "@/components/premium/AccessGate";
+import { FEATURE_ACCESS } from "@/constants/access-control";
 
 interface LibraryTabProps {
   onStartPreloaded: (music: MusicType, difficulty: Difficulty) => void;
@@ -160,10 +164,12 @@ const dialogVariants = {
   },
 };
 
-export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
+export default function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
   const { data: session } = useSession();
+  const { canAccess, isPremium, isPremiumPlus } = useAccessControl();
+  
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
@@ -197,9 +203,99 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
     fetchMusic();
   }, []);
 
-  const handleImageError = useCallback((songId: string) => {
-    setImageErrors(prev => new Set(prev).add(songId));
-  }, []);
+  const handleImageError = (songId: string) => {
+    setImageErrors(prev => ({ ...prev, [songId]: true }));
+  };
+
+  const canAccessSong = (song: MusicType): boolean => {
+    // If song is not marked as premium or exclusive, it's free
+    if (!song.isPremium && !song.isExclusive) return true;
+    
+    // If song has explicit accessLevel, use it
+    if (song.accessLevel) {
+      if (song.accessLevel === 'free') return true;
+      if (song.accessLevel === 'premium' && (isPremium() || isPremiumPlus())) return true;
+      if (song.accessLevel === 'premium_plus' && isPremiumPlus()) return true;
+      return false;
+    }
+    
+    // If song is marked as premium but no accessLevel, check premiumLevel
+    if (song.premiumLevel) {
+      if (song.premiumLevel === 'basic') return true;
+      if (song.premiumLevel === 'premium' && (isPremium() || isPremiumPlus())) return true;
+      if (song.premiumLevel === 'premium_plus' && isPremiumPlus()) return true;
+      return false;
+    }
+    
+    // If song is marked as exclusive, require premium
+    if (song.isExclusive) {
+      return isPremium() || isPremiumPlus();
+    }
+    
+    // If song is marked as premium but no other details, require premium
+    if (song.isPremium) {
+      return isPremium() || isPremiumPlus();
+    }
+    
+    // Default: free access
+    return true;
+  };
+
+  const isPremiumSong = (song: MusicType): boolean => {
+    // Check accessLevel first
+    if (song.accessLevel === 'premium' || song.accessLevel === 'premium_plus') {
+      return true;
+    }
+    
+    // Check premiumLevel
+    if (song.premiumLevel === 'premium' || song.premiumLevel === 'premium_plus') {
+      return true;
+    }
+    
+    // Check flags
+    return song.isPremium || false;
+  };
+
+  const isExclusiveSong = (song: MusicType): boolean => {
+    // Songs with premium_plus accessLevel are exclusive
+    if (song.accessLevel === 'premium_plus') {
+      return true;
+    }
+    
+    // Songs with premium_plus premiumLevel are exclusive
+    if (song.premiumLevel === 'premium_plus') {
+      return true;
+    }
+    
+    // Check flag
+    return song.isExclusive || false;
+  };
+
+  const getPremiumBadge = (song: MusicType) => {
+    // Exclusive songs get crown badge
+    if (isExclusiveSong(song)) {
+      return (
+        <div className="absolute top-1 left-1 sm:top-2 sm:left-2">
+          <div className="bg-gradient-to-r from-purple-500/40 to-pink-500/40 backdrop-blur-sm border border-purple-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg">
+            <Crown className="w-3 h-3 sm:w-4 sm:h-4 text-purple-200" />
+          </div>
+        </div>
+      );
+    }
+    
+    // Premium songs get star badge
+    if (isPremiumSong(song)) {
+      return (
+        <div className="absolute top-1 left-1 sm:top-2 sm:left-2">
+          <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg">
+            <Star className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-200" />
+          </div>
+        </div>
+      );
+    }
+    
+    return null;
+  };
 
   const genres = useMemo(() => {
     if (musics.length === 0) return [];
@@ -214,20 +310,17 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
   }, [musics]);
 
   const filteredSongs = useMemo(() => {
-    return musics.filter((song) => {
-      const matchesSearch =
-        song.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        song.artist.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesGenre =
-        selectedGenre === "all" || song.genre === selectedGenre;
-      const matchesSeason =
-        selectedSeason === "all" || song.season?.name === selectedSeason;
-      const difficultyText = getDifficultyText(song.difficulty).toLowerCase();
-      const matchesDifficulty =
-        selectedDifficulty === "all" || difficultyText === selectedDifficulty;
-      return matchesSearch && matchesGenre && matchesSeason && matchesDifficulty;
+    let filtered = musics.filter((song) => {
+      const matchesSearch = song.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           song.artist.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesGenre = selectedGenre === "all" || song.genre === selectedGenre;
+      const hasAccess = canAccessSong(song);
+      
+      return matchesSearch && matchesGenre && hasAccess;
     });
-  }, [musics, searchTerm, selectedGenre, selectedSeason, selectedDifficulty]);
+
+    return filtered;
+  }, [musics, searchTerm, selectedGenre]);
 
   const clearFilters = useCallback(() => {
     setSearchTerm("");
@@ -444,76 +537,202 @@ export function LibraryTab({ onStartPreloaded, isLoggedIn }: LibraryTabProps) {
                     whileTap={shouldReduceMotion ? {} : "tap"}
                     className="will-change-transform"
                   >
-                    <motion.div
-                      variants={hoverVariants}
-                      onClick={() => handleSongClick(song)}
-                      className="cursor-pointer group relative"
-                    >
-                      <div className="relative w-full aspect-square max-w-[220px] mx-auto">
-                        <div className="absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300">
-                          {imageErrors.has(song.songId || song._id?.toString() || '') ? (
-                            <div className="w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center">
-                              <Music className="w-8 h-8 sm:w-12 sm:h-12 text-slate-400" />
-                            </div>
-                          ) : (
-                            <img
-                              src={song.imageUrl}
-                              alt={song.title}
-                              loading="lazy"
-                              width="256"
-                              height="256"
-                              className="w-full h-full object-cover rounded-full border-2 sm:border-4 border-slate-600/50 group-hover:border-indigo-400/60 transition-all duration-300 group-hover:scale-105"
-                              onError={() => handleImageError(song.songId || song._id?.toString() || '')}
-                            />
-                          )}
-                          <div className="absolute inset-0 rounded-full bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                          {isLoggedIn && song.userStats?.hasPlayed && (
-                            <div className="absolute top-1 left-1 sm:top-2 sm:left-2">
-                              <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg">
-                                <span className="text-xs font-bold text-yellow-200">
-                                  {song.userStats.bestRank}
-                                </span>
+                    {isPremiumSong(song) || isExclusiveSong(song) ? (
+                      <AccessGate 
+                        feature={isExclusiveSong(song) ? "MUSIC_EXCLUSIVE_SONGS" : "MUSIC_PREMIUM_SONGS"}
+                        fallback={
+                          <motion.div
+                            variants={hoverVariants}
+                            className="cursor-pointer group relative"
+                          >
+                            <div className="relative w-full aspect-square max-w-[220px] mx-auto">
+                              <div className="absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl opacity-50">
+                                {imageErrors.has(song.songId || song._id?.toString() || '') ? (
+                                  <div className="w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center">
+                                    <Music className="w-8 h-8 sm:w-12 sm:h-12 text-slate-400" />
+                                  </div>
+                                ) : (
+                                  <img
+                                    src={song.imageUrl}
+                                    alt={song.title}
+                                    loading="lazy"
+                                    width="256"
+                                    height="256"
+                                    className="w-full h-full object-cover rounded-full border-2 sm:border-4 border-slate-600/50 opacity-50"
+                                    onError={() => handleImageError(song.songId || song._id?.toString() || '')}
+                                  />
+                                )}
+                                <div className="absolute inset-0 rounded-full bg-black/60" />
+                                
+                                {getPremiumBadge(song)}
+                                
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                  <div className="text-center">
+                                    <Lock className="w-8 h-8 text-white mx-auto mb-2" />
+                                    <p className="text-xs text-white font-medium">Premium</p>
+                                  </div>
+                                </div>
                               </div>
                             </div>
-                          )}
+                            
+                            <div className="mt-1.5 sm:mt-2 text-center space-y-0.5 sm:space-y-1">
+                              <h4 className="font-semibold text-slate-400 text-xs sm:text-sm truncate">
+                                {song.title}
+                              </h4>
+                              <p className="text-xs text-slate-500 truncate">
+                                {song.artist}
+                              </p>
+                            </div>
+                          </motion.div>
+                        }
+                      >
+                        <motion.div
+                          variants={hoverVariants}
+                          onClick={() => handleSongClick(song)}
+                          className="cursor-pointer group relative"
+                        >
+                          <div className="relative w-full aspect-square max-w-[220px] mx-auto">
+                            <div className="absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300">
+                              {imageErrors.has(song.songId || song._id?.toString() || '') ? (
+                                <div className="w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center">
+                                  <Music className="w-8 h-8 sm:w-12 sm:h-12 text-slate-400" />
+                                </div>
+                              ) : (
+                                <img
+                                  src={song.imageUrl}
+                                  alt={song.title}
+                                  loading="lazy"
+                                  width="256"
+                                  height="256"
+                                  className="w-full h-full object-cover rounded-full border-2 sm:border-4 border-slate-600/50 group-hover:border-indigo-400/60 transition-all duration-300 group-hover:scale-105"
+                                  onError={() => handleImageError(song.songId || song._id?.toString() || '')}
+                                />
+                              )}
+                              <div className="absolute inset-0 rounded-full bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                          <div className="absolute top-1 right-1 sm:top-2 sm:right-2">
-                            <div
-                              className={`text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full font-bold border backdrop-blur-sm ${getDifficultyColor(
-                                song.difficulty
-                              )}`}
-                            >
-                              {getDifficultyText(song.difficulty)}
+                              {isLoggedIn && song.userStats?.hasPlayed && (
+                                <div className="absolute top-1 left-1 sm:top-2 sm:left-2">
+                                  <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg">
+                                    <span className="text-xs font-bold text-yellow-200">
+                                      {song.userStats.bestRank}
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
+
+                              {getPremiumBadge(song)}
+
+                              <div className="absolute top-1 right-1 sm:top-2 sm:right-2">
+                                <div
+                                  className={`text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full font-bold border backdrop-blur-sm ${getDifficultyColor(
+                                    song.difficulty
+                                  )}`}
+                                >
+                                  {getDifficultyText(song.difficulty)}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="mt-1.5 sm:mt-2 text-center space-y-0.5 sm:space-y-1">
+                            <h4 className="font-semibold text-white text-xs sm:text-sm truncate group-hover:text-indigo-300 transition-colors duration-200">
+                              {song.title}
+                            </h4>
+                            <p className="text-xs text-slate-400 truncate">
+                              {song.artist}
+                            </p>
+                            {song.season && (
+                              <div className="text-xs text-purple-300 font-medium">
+                                {song.season.name}
+                              </div>
+                            )}
+                            {isLoggedIn && song.userStats?.hasPlayed && (
+                              <div className="text-xs text-indigo-300 font-medium">
+                                Melhor: {song.userStats.bestScore.toLocaleString()} pts
+                              </div>
+                            )}
+                            {isLoggedIn && !song.userStats?.hasPlayed && (
+                              <div className="text-xs text-slate-400 font-medium">
+                                Jogue para ver estatísticas
+                              </div>
+                            )}
+                          </div>
+                        </motion.div>
+                      </AccessGate>
+                    ) : (
+                      <motion.div
+                        variants={hoverVariants}
+                        onClick={() => handleSongClick(song)}
+                        className="cursor-pointer group relative"
+                      >
+                        <div className="relative w-full aspect-square max-w-[220px] mx-auto">
+                          <div className="absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300">
+                            {imageErrors.has(song.songId || song._id?.toString() || '') ? (
+                              <div className="w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center">
+                                <Music className="w-8 h-8 sm:w-12 sm:h-12 text-slate-400" />
+                              </div>
+                            ) : (
+                              <img
+                                src={song.imageUrl}
+                                alt={song.title}
+                                loading="lazy"
+                                width="256"
+                                height="256"
+                                className="w-full h-full object-cover rounded-full border-2 sm:border-4 border-slate-600/50 group-hover:border-indigo-400/60 transition-all duration-300 group-hover:scale-105"
+                                onError={() => handleImageError(song.songId || song._id?.toString() || '')}
+                              />
+                            )}
+                            <div className="absolute inset-0 rounded-full bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                            {isLoggedIn && song.userStats?.hasPlayed && (
+                              <div className="absolute top-1 left-1 sm:top-2 sm:left-2">
+                                <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg">
+                                  <span className="text-xs font-bold text-yellow-200">
+                                    {song.userStats.bestRank}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+
+                            {getPremiumBadge(song)}
+
+                            <div className="absolute top-1 right-1 sm:top-2 sm:right-2">
+                              <div
+                                className={`text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full font-bold border backdrop-blur-sm ${getDifficultyColor(
+                                  song.difficulty
+                                )}`}
+                              >
+                                {getDifficultyText(song.difficulty)}
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="mt-1.5 sm:mt-2 text-center space-y-0.5 sm:space-y-1">
-                        <h4 className="font-semibold text-white text-xs sm:text-sm truncate group-hover:text-indigo-300 transition-colors duration-200">
-                          {song.title}
-                        </h4>
-                        <p className="text-xs text-slate-400 truncate">
-                          {song.artist}
-                        </p>
-                        {song.season && (
-                          <div className="text-xs text-purple-300 font-medium">
-                            {song.season.name}
-                          </div>
-                        )}
-                        {isLoggedIn && song.userStats?.hasPlayed && (
-                          <div className="text-xs text-indigo-300 font-medium">
-                            Melhor: {song.userStats.bestScore.toLocaleString()} pts
-                          </div>
-                        )}
-                        {isLoggedIn && !song.userStats?.hasPlayed && (
-                          <div className="text-xs text-slate-400 font-medium">
-                            Jogue para ver estatísticas
-                          </div>
-                        )}
-                      </div>
-                    </motion.div>
+                        <div className="mt-1.5 sm:mt-2 text-center space-y-0.5 sm:space-y-1">
+                          <h4 className="font-semibold text-white text-xs sm:text-sm truncate group-hover:text-indigo-300 transition-colors duration-200">
+                            {song.title}
+                          </h4>
+                          <p className="text-xs text-slate-400 truncate">
+                            {song.artist}
+                          </p>
+                          {song.season && (
+                            <div className="text-xs text-purple-300 font-medium">
+                              {song.season.name}
+                            </div>
+                          )}
+                          {isLoggedIn && song.userStats?.hasPlayed && (
+                            <div className="text-xs text-indigo-300 font-medium">
+                              Melhor: {song.userStats.bestScore.toLocaleString()} pts
+                            </div>
+                          )}
+                          {isLoggedIn && !song.userStats?.hasPlayed && (
+                            <div className="text-xs text-slate-400 font-medium">
+                              Jogue para ver estatísticas
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
                   </motion.div>
                 ))}
           </motion.div>

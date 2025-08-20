@@ -3,6 +3,7 @@ import { Inter as FontSans } from "next/font/google";
 import "@/globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import { UserDataProvider } from "@/contexts/UserDataContext";
 import { Toaster } from "@/components/ui/toaster";
 import { ImagePreloader } from "@/components/ImagePreloader";
 import { cn } from "@/lib/utils/tw-merge";
@@ -61,11 +62,13 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AuthProvider>
-            <ImagePreloader />
-            <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent pointer-events-none" />
-            <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-pink-900/20 via-transparent to-transparent pointer-events-none" />
-            {children}
-            <Toaster />
+            <UserDataProvider>
+              <ImagePreloader />
+              <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent pointer-events-none" />
+              <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-pink-900/20 via-transparent to-transparent pointer-events-none" />
+              {children}
+              <Toaster />
+            </UserDataProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

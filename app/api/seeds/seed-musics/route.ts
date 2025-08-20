@@ -48,7 +48,7 @@ function slugify(text: string) {
     .replace(/-+$/, ''); // Trim - from end of text
 }
 
-const R2_PUBLIC_URL = 'https://rhyffy.com'
+const R2_PUBLIC_URL = 'https://data.rhyffy.com'
 
 export async function GET() {
   try {

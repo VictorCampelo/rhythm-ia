@@ -8,6 +8,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const includeUserStats = searchParams.get("includeUserStats") === "true";
     const includeSeasons = searchParams.get("includeSeasons") === "true";
+    const excludePremium = searchParams.get("excludePremium") === "true";
     const limit = searchParams.get("limit");
     const period = searchParams.get("period");
 
@@ -19,9 +20,9 @@ export async function GET(request: NextRequest) {
 
       if (!userId) {
         if (includeSeasons) {
-          musics = await MusicService.getMusicWithSeasons();
+          musics = await MusicService.getMusicWithSeasons(excludePremium);
         } else {
-          musics = await MusicService.getAllMusic(limit, period);
+          musics = await MusicService.getAllMusic(limit, period, excludePremium);
         }
         
         const mockUserStats = {
@@ -50,9 +51,9 @@ export async function GET(request: NextRequest) {
         }
       }
     } else if (includeSeasons) {
-      musics = await MusicService.getMusicWithSeasons();
+      musics = await MusicService.getMusicWithSeasons(excludePremium);
     } else {
-      musics = await MusicService.getAllMusic(limit, period);
+      musics = await MusicService.getAllMusic(limit, period, excludePremium);
     }
 
     return NextResponse.json(musics);

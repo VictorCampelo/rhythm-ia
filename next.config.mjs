@@ -21,6 +21,12 @@ const nextConfig = {
         port: "",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "data.rhyffy.com",
+        port: "",
+        pathname: "**",
+      },
     ],
   },
   // Configurações para ngrok

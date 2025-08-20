@@ -120,9 +120,9 @@ export default function Navbar() {
       {isOpen && (
         <div className="fixed inset-0 z-40 md:hidden">
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsOpen(false)}></div>
-          <div className="fixed top-0 right-0 h-full w-80 bg-black/95 backdrop-blur-xl border-l border-gray-700/50 shadow-2xl transform transition-transform duration-300 ease-in-out">
-            <div className="p-6 space-y-4">
-              <div className="flex justify-between items-center mb-6">
+          <div className="fixed top-0 right-0 h-full w-full sm:w-80 bg-black/95 backdrop-blur-xl border-l border-gray-700/50 shadow-2xl transform transition-transform duration-300 ease-in-out">
+            <div className="p-4 sm:p-6 space-y-3 sm:space-y-4">
+              <div className="flex justify-between items-center mb-4 sm:mb-6">
                 <span className="text-lg font-bold text-white">Menu</span>
                 <button
                   onClick={() => setIsOpen(false)}
@@ -198,12 +198,14 @@ export default function Navbar() {
                 <span className="font-semibold">Profile</span>
               </Link>
 
-              <div className="px-3 py-3 border-t border-gray-700/50 mt-6 pt-6">
-                <div className="flex items-center justify-between mb-4">
+              <div className="px-3 py-3 border-t border-gray-700/50 mt-4 sm:mt-6 pt-4 sm:pt-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                   <span className="text-sm text-gray-400">Seus Pontos</span>
                   <UserPointsDisplay />
                 </div>
-                <SubscriptionStatus />
+                <div className="mb-3">
+                  <SubscriptionStatus />
+                </div>
                 <LoginButton />
               </div>
             </div>

@@ -2,10 +2,10 @@
 
 import { Coins } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { useUserPoints } from '@/hooks/useUserPoints'
+import { useUserData } from '@/contexts/UserDataContext'
 
 export function UserPointsDisplay() {
-  const { points, loading, isAuthenticated } = useUserPoints()
+  const { points, loading, isAuthenticated } = useUserData()
 
   if (!isAuthenticated) {
     return null

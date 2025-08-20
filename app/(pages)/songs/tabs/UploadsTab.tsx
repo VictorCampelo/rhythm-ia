@@ -2,12 +2,15 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Check, Info, Lock, Play, UploadCloud } from "lucide-react";
+import { Check, Info, Lock, Play, UploadCloud, Crown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { DEBUG_MODE } from "@/constants/debug";
 import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useAccessControl } from "@/hooks/useAccessControl";
+import { AccessGate } from "@/components/premium/AccessGate";
+import { FEATURE_ACCESS } from "@/constants/access-control";
 
 interface UploadsTabProps {
   fileInput: React.RefObject<HTMLInputElement>;
@@ -26,6 +29,7 @@ export function UploadsTab({
 }: UploadsTabProps) {
   const router = useRouter();
   const [difficulty, setDifficulty] = useState("medium");
+  const { canAccess, isPremium, isPremiumPlus } = useAccessControl();
 
   return (
     <div className="h-full overflow-y-auto">
@@ -42,25 +46,27 @@ export function UploadsTab({
             </CardHeader>
 
             <CardContent className="space-y-4">
-              <div className="flex items-center gap-4">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  onClick={() => fileInput.current?.click()}
-                  disabled={!isLoggedIn && !DEBUG_MODE}
-                  className="w-full bg-gradient-to-r from-purple-600/20 to-pink-600/20 border-purple-500/50 hover:from-purple-600/30 hover:to-pink-600/30 text-sm"
-                >
-                  <UploadCloud className="mr-2 h-5 w-5" />
-                  Selecionar Arquivo
-                </Button>
-                <input
-                  type="file"
-                  accept="audio/*"
-                  ref={fileInput}
-                  onChange={onFileUpload}
-                  className="hidden"
-                />
-              </div>
+              <AccessGate feature="UPLOAD_BASIC">
+                <div className="flex items-center gap-4">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={() => fileInput.current?.click()}
+                    disabled={!isLoggedIn && !DEBUG_MODE}
+                    className="w-full bg-gradient-to-r from-purple-600/20 to-pink-600/20 border-purple-500/50 hover:from-purple-600/30 hover:to-pink-600/30 text-sm"
+                  >
+                    <UploadCloud className="mr-2 h-5 w-5" />
+                    Selecionar Arquivo
+                  </Button>
+                  <input
+                    type="file"
+                    accept="audio/*"
+                    ref={fileInput}
+                    onChange={onFileUpload}
+                    className="hidden"
+                  />
+                </div>
+              </AccessGate>
 
               {audioFile && (
                 <div className="mt-4 space-y-4">
@@ -101,30 +107,30 @@ export function UploadsTab({
                       </Label>
                     </div>
                   </RadioGroup>
-                  <Card className="bg-purple-950/30 border-purple-500/30">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-semibold text-purple-300 text-sm">
-                            {audioFile.name}
-                          </h4>
-                          <p className="text-xs text-slate-400">
-                            {(audioFile.size / (1024 * 1024)).toFixed(2)} MB
-                          </p>
-                        </div>
-                        <Button
-                          onClick={() => startUploaded(difficulty)}
-                          size="sm"
-                          className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-xs"
-                        >
-                          <Play className="mr-2 h-4 w-4" />
-                          Jogar Agora
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+
+                  <AccessGate feature="UPLOAD_UNLIMITED">
+                    <Button
+                      onClick={() => startUploaded(difficulty)}
+                      className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
+                    >
+                      <Play className="mr-2 h-5 w-5" />
+                      Jogar Música
+                    </Button>
+                  </AccessGate>
                 </div>
               )}
+
+              <AccessGate feature="UPLOAD_PRIORITY" showUpgradeButton={false}>
+                <div className="mt-4 p-3 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-lg border border-purple-500/20">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Crown className="w-4 h-4 text-purple-500" />
+                    <span className="text-sm font-medium text-purple-400">Processamento Prioritário</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Seus uploads são processados com prioridade máxima
+                  </p>
+                </div>
+              </AccessGate>
             </CardContent>
           </Card>
         </div>

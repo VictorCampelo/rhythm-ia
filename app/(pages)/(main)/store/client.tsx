@@ -23,7 +23,8 @@ import {
   CreditCard,
   Star,
   Sparkles,
-  CheckCircle
+  CheckCircle,
+  ArrowRight
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
@@ -41,119 +42,13 @@ interface StoreItem {
   name: string
   description: string
   cost: number
-  category: 'gameplay' | 'cosmetic' | 'exclusive' | 'early_access' | 'creator' | 'points' | 'subscription'
+  category: 'gameplay' | 'cosmetic' | 'exclusive' | 'early_access' | 'creator'
   icon: React.ReactNode
   badge?: string
   available?: boolean
   availableDate?: string
   link?: string
-  stripeType?: 'points' | 'subscription'
-  stripeAmount?: number
-  stripePlanId?: string
-  originalPrice?: number
-  discount?: number
 }
-
-const pointsPackages: StoreItem[] = [
-  {
-    id: 'points_100',
-    name: '100 Points',
-    description: 'Perfect for getting started',
-    cost: 0,
-    category: 'points',
-    icon: <Coins className="w-6 h-6" />,
-    badge: 'points',
-    stripeType: 'points',
-    stripeAmount: 1000, // R$ 10,00 in cents
-    originalPrice: 1000, // R$ 10,00 in cents
-    discount: 0
-  },
-  {
-    id: 'points_500',
-    name: '500 Points',
-    description: 'Great value for regular players',
-    cost: 0,
-    category: 'points',
-    icon: <Coins className="w-6 h-6" />,
-    badge: 'points',
-    stripeType: 'points',
-    stripeAmount: 4500, // R$ 45,00 in cents
-    originalPrice: 5000, // R$ 50,00 in cents
-    discount: 10
-  },
-  {
-    id: 'points_1000',
-    name: '1000 Points',
-    description: 'Best value for power users',
-    cost: 0,
-    category: 'points',
-    icon: <Coins className="w-6 h-6" />,
-    badge: 'points',
-    stripeType: 'points',
-    stripeAmount: 8000, // R$ 80,00 in cents
-    originalPrice: 10000, // R$ 100,00 in cents
-    discount: 20
-  }
-]
-
-const subscriptionPlans: StoreItem[] = [
-  {
-    id: 'premium_monthly',
-    name: 'Premium Monthly',
-    description: 'Unlock all features monthly',
-    cost: 0,
-    category: 'subscription',
-    icon: <Star className="w-6 h-6" />,
-    badge: 'subscription',
-    stripeType: 'subscription',
-    stripeAmount: 2990,
-    stripePlanId: 'premium_monthly',
-    originalPrice: 2990,
-    discount: 0
-  },
-  {
-    id: 'premium_yearly',
-    name: 'Premium Yearly',
-    description: 'Unlock all features yearly (Save 20%)',
-    cost: 0,
-    category: 'subscription',
-    icon: <Star className="w-6 h-6" />,
-    badge: 'subscription',
-    stripeType: 'subscription',
-    stripeAmount: 23920,
-    stripePlanId: 'premium_yearly',
-    originalPrice: 29900,
-    discount: 20
-  },
-  {
-    id: 'premium_plus_monthly',
-    name: 'Premium Plus Monthly',
-    description: 'Everything + Creator tools monthly',
-    cost: 0,
-    category: 'subscription',
-    icon: <Sparkles className="w-6 h-6" />,
-    badge: 'subscription',
-    stripeType: 'subscription',
-    stripeAmount: 4990,
-    stripePlanId: 'premium_plus_monthly',
-    originalPrice: 4990,
-    discount: 0
-  },
-  {
-    id: 'premium_plus_yearly',
-    name: 'Premium Plus Yearly',
-    description: 'Everything + Creator tools yearly (Save 25%)',
-    cost: 0,
-    category: 'subscription',
-    icon: <Sparkles className="w-6 h-6" />,
-    badge: 'subscription',
-    stripeType: 'subscription',
-    stripeAmount: 37420,
-    stripePlanId: 'premium_plus_yearly',
-    originalPrice: 49900,
-    discount: 25
-  }
-]
 
 const storeItems: StoreItem[] = [
   {
@@ -255,7 +150,6 @@ export function StoreClient() {
   const [userPoints, setUserPoints] = useState<UserPoints>({ points: 0, premiumFeatures: [] })
   const [loading, setLoading] = useState(true)
   const [purchasing, setPurchasing] = useState<string | null>(null)
-  const [stripeLoading, setStripeLoading] = useState<string | null>(null)
 
   useEffect(() => {
     if (session?.user?.email) {
@@ -316,51 +210,6 @@ export function StoreClient() {
     }
   }
 
-  const purchaseWithStripe = async (item: StoreItem) => {
-    if (!session?.user?.email) {
-      toast.error('Please login to purchase')
-      return
-    }
-
-    if (item.stripeType === 'subscription' && userPoints.hasActiveSubscription) {
-      toast.error('You already have an active subscription')
-      return
-    }
-
-    setStripeLoading(item.id)
-    try {
-      const response = await fetch('/api/stripe/create-checkout-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: item.stripeType,
-          amount: item.stripeAmount,
-          planId: item.stripePlanId
-        })
-      })
-
-      if (response.ok) {
-        const { sessionId } = await response.json()
-        const stripe = await getStripe()
-        
-        if (stripe) {
-          const { error } = await stripe.redirectToCheckout({ sessionId })
-          if (error) {
-            toast.error(error.message)
-          }
-        }
-      } else {
-        const errorData = await response.json()
-        toast.error(errorData.error || 'Error creating checkout session')
-      }
-    } catch (error) {
-      console.error('Error:', error)
-      toast.error('Error processing purchase')
-    } finally {
-      setStripeLoading(null)
-    }
-  }
-
   const getBadgeColor = (category: string) => {
     switch (category) {
       case 'gameplay': return 'bg-blue-500/20 text-blue-400 border-blue-500/30'
@@ -368,8 +217,6 @@ export function StoreClient() {
       case 'exclusive': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
       case 'early_access': return 'bg-green-500/20 text-green-400 border-green-500/30'
       case 'creator': return 'bg-orange-500/20 text-orange-400 border-orange-500/30'
-      case 'points': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
-      case 'subscription': return 'bg-purple-500/20 text-purple-400 border-purple-500/30'
       default: return ''
     }
   }
@@ -386,22 +233,22 @@ export function StoreClient() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-4">Premium Store</h1>
+    <div className="container mx-auto px-4 py-6 sm:py-8 max-w-6xl">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-4">Premium Store</h1>
         
-        <Card className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
+        <Card className="mb-4 sm:mb-6">
+          <CardContent className="p-4 sm:p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-center space-x-3">
-                <Coins className="w-8 h-8 text-yellow-400" />
+                <Coins className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-400" />
                 <div>
-                  <h3 className="text-xl font-bold text-yellow-400">{userPoints.points}</h3>
-                  <p className="text-sm text-muted-foreground">Your Points</p>
+                  <h3 className="text-lg sm:text-xl font-bold text-yellow-400">{userPoints.points}</h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground">Your Points</p>
                 </div>
               </div>
-              <div className="text-right">
-                <p className="text-sm text-muted-foreground mb-2">
+              <div className="text-left sm:text-right">
+                <p className="text-xs sm:text-sm text-muted-foreground mb-2">
                   Use your points to unlock exclusive features
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -419,23 +266,23 @@ export function StoreClient() {
         </Card>
 
         {userPoints.hasActiveSubscription && (
-          <Card className="mb-6 border-green-500/30 bg-green-500/5">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
+          <Card className="mb-4 sm:mb-6 border-green-500/30 bg-green-500/5">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center">
-                    <Crown className="w-5 h-5 text-white" />
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center">
+                    <Crown className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-green-400">
+                    <h3 className="text-base sm:text-lg font-bold text-green-400">
                       {userPoints.subscriptionType?.includes('plus') ? 'Premium Plus' : 'Premium'} Active
                     </h3>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       {userPoints.subscriptionType?.includes('yearly') ? 'Annual Plan' : 'Monthly Plan'}
                     </p>
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="text-left sm:text-right">
                   <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
                     <CheckCircle className="w-3 h-3 mr-1" />
                     All Features Unlocked
@@ -448,22 +295,63 @@ export function StoreClient() {
             </CardContent>
           </Card>
         )}
+
+        {/* Quick Actions Section */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
+          <Link href="/store/points">
+            <Card className="hover:bg-muted/50 transition-colors cursor-pointer border-yellow-500/30 bg-yellow-500/5">
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-full flex items-center justify-center">
+                      <Coins className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-base sm:text-lg font-bold text-yellow-400">Buy Points</h3>
+                      <p className="text-xs sm:text-sm text-muted-foreground">Purchase points packages</p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400" />
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link href="/store/subscription">
+            <Card className="hover:bg-muted/50 transition-colors cursor-pointer border-purple-500/30 bg-purple-500/5">
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                      <Crown className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-base sm:text-lg font-bold text-purple-400">Premium Plans</h3>
+                      <p className="text-xs sm:text-sm text-muted-foreground">Subscribe for unlimited access</p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400" />
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+        </div>
       </div>
 
       <Tabs defaultValue="all" className="w-full">
-        <TabsList className="grid w-full grid-cols-8">
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="points">Buy Points</TabsTrigger>
-          <TabsTrigger value="subscription">Subscriptions</TabsTrigger>
-          <TabsTrigger value="gameplay">Gameplay</TabsTrigger>
-          <TabsTrigger value="cosmetic">Cosmetic</TabsTrigger>
-          <TabsTrigger value="exclusive">Exclusive</TabsTrigger>
-          <TabsTrigger value="early_access">Early Access</TabsTrigger>
-          <TabsTrigger value="creator">Creator</TabsTrigger>
-        </TabsList>
+        <div className="overflow-x-auto scrollbar-hide">
+          <TabsList className="grid w-full grid-cols-6 min-w-[320px] gap-1 p-1">
+            <TabsTrigger value="all" className="text-xs px-2 py-1.5 min-w-0">All</TabsTrigger>
+            <TabsTrigger value="gameplay" className="text-xs px-2 py-1.5 min-w-0">Game</TabsTrigger>
+            <TabsTrigger value="cosmetic" className="text-xs px-2 py-1.5 min-w-0">Cosmetic</TabsTrigger>
+            <TabsTrigger value="exclusive" className="text-xs px-2 py-1.5 min-w-0">Exclusive</TabsTrigger>
+            <TabsTrigger value="early_access" className="text-xs px-2 py-1.5 min-w-0">Early</TabsTrigger>
+            <TabsTrigger value="creator" className="text-xs px-2 py-1.5 min-w-0">Creator</TabsTrigger>
+          </TabsList>
+        </div>
 
-        <TabsContent value="all" className="mt-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <TabsContent value="all" className="mt-4 sm:mt-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
             {storeItems.map((item) => (
               <StoreItemCard
                 key={item.id}
@@ -477,49 +365,13 @@ export function StoreClient() {
           </div>
         </TabsContent>
 
-        <TabsContent value="points" className="mt-6">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold mb-2">Buy Points</h2>
-            <p className="text-muted-foreground">Purchase points to unlock premium features</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {pointsPackages.map((item) => (
-              <StoreItemCard
-                key={item.id}
-                item={item}
-                userPoints={userPoints}
-                onPurchase={purchaseWithStripe}
-                purchasing={stripeLoading === item.id}
-                getBadgeColor={getBadgeColor}
-                isStripeItem={true}
-              />
-            ))}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="subscription" className="mt-6">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold mb-2">Premium Subscriptions</h2>
-            <p className="text-muted-foreground">Unlock everything with a subscription</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {subscriptionPlans.map((item) => (
-              <StoreItemCard
-                key={item.id}
-                item={item}
-                userPoints={userPoints}
-                onPurchase={purchaseWithStripe}
-                purchasing={stripeLoading === item.id}
-                getBadgeColor={getBadgeColor}
-                isStripeItem={true}
-              />
-            ))}
-          </div>
-        </TabsContent>
-
         {['gameplay', 'cosmetic', 'exclusive', 'early_access', 'creator'].map((category) => (
-          <TabsContent key={category} value={category} className="mt-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <TabsContent key={category} value={category} className="mt-4 sm:mt-6">
+            <div className="mb-4 sm:mb-6">
+              <h2 className="text-lg sm:text-xl lg:text-2xl font-bold mb-2 capitalize">{category.replace('_', ' ')}</h2>
+              <p className="text-sm text-muted-foreground">Unlock {category.replace('_', ' ')} features</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
               {storeItems
                 .filter((item) => item.category === category)
                 .map((item) => (
@@ -546,18 +398,12 @@ interface StoreItemCardProps {
   onPurchase: (item: StoreItem) => void
   purchasing: boolean
   getBadgeColor: (category: string) => string
-  isStripeItem?: boolean
 }
 
-function StoreItemCard({ item, userPoints, onPurchase, purchasing, getBadgeColor, isStripeItem }: StoreItemCardProps) {
+function StoreItemCard({ item, userPoints, onPurchase, purchasing, getBadgeColor }: StoreItemCardProps) {
   const hasItem = userPoints.premiumFeatures.includes(item.id)
   const canAfford = userPoints.points >= item.cost
   const isAvailable = item.available !== false
-  const isSubscription = item.stripeType === 'subscription'
-  const isPoints = item.stripeType === 'points'
-
-  // For Stripe items, check if user already has subscription
-  const hasSubscription = isSubscription && userPoints.hasActiveSubscription
 
   return (
     <Card className="relative overflow-hidden">
@@ -567,10 +413,10 @@ function StoreItemCard({ item, userPoints, onPurchase, purchasing, getBadgeColor
             <div className="p-2 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-lg">
               {item.icon}
             </div>
-            <div>
-              <CardTitle className="text-lg">{item.name}</CardTitle>
+            <div className="min-w-0 flex-1">
+              <CardTitle className="text-base sm:text-lg truncate">{item.name}</CardTitle>
               {item.badge && (
-                <Badge className={`mt-1 ${getBadgeColor(item.category)}`}>
+                <Badge className={`mt-1 text-xs ${getBadgeColor(item.category)}`}>
                   {item.badge}
                 </Badge>
               )}
@@ -580,96 +426,59 @@ function StoreItemCard({ item, userPoints, onPurchase, purchasing, getBadgeColor
       </CardHeader>
       
       <CardContent className="pt-0">
-        <p className="text-sm text-muted-foreground mb-4">{item.description}</p>
-        
-        {/* Show pricing for Stripe items */}
-        {isStripeItem && item.stripeAmount && (
-          <div className="mb-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <CreditCard className="w-4 h-4 text-blue-400" />
-                <span className="font-bold text-blue-400">
-                  R$ {(item.stripeAmount / 100).toFixed(2)}
-                </span>
-              </div>
-              {item.discount && item.discount > 0 && (
-                <div className="flex items-center space-x-2">
-                  <span className="text-sm text-muted-foreground line-through">
-                    R$ {(item.originalPrice! / 100).toFixed(2)}
-                  </span>
-                  <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
-                    -{item.discount}%
-                  </Badge>
-                </div>
-              )}
-            </div>
-            {isPoints && (
-              <p className="text-xs text-muted-foreground mt-1">
-                {Math.round(item.stripeAmount / 10)} points
-              </p>
-            )}
-            {isSubscription && (
-              <p className="text-xs text-muted-foreground mt-1">
-                {item.stripePlanId?.includes('yearly') ? 'per year' : 'per month'}
-              </p>
-            )}
-          </div>
-        )}
+        <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4 line-clamp-2">{item.description}</p>
         
         {/* Show points cost for regular items */}
-        {!isStripeItem && item.cost > 0 && (
-          <div className="flex items-center justify-between mb-4">
+        {item.cost > 0 && (
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
             <div className="flex items-center space-x-2">
               <Coins className="w-4 h-4 text-yellow-400" />
-              <span className="font-bold text-yellow-400">{item.cost}</span>
+              <span className="font-bold text-yellow-400 text-sm sm:text-base">{item.cost}</span>
             </div>
           </div>
         )}
         
         <div className="flex items-center justify-center">
-          {item.link && item.cost === 0 && !isStripeItem ? (
+          {item.link && item.cost === 0 ? (
             <Link href={item.link} className="w-full">
-              <Button size="sm" className="w-full">
-                <ExternalLink className="w-4 h-4 mr-1" />
+              <Button size="sm" className="w-full text-xs sm:text-sm">
+                <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                 Explorar
               </Button>
             </Link>
-          ) : hasItem || hasSubscription ? (
+          ) : hasItem ? (
             <div className="w-full space-y-2">
-              <Badge className="bg-green-500/20 text-green-400 border-green-500/30 w-full justify-center">
+              <Badge className="bg-green-500/20 text-green-400 border-green-500/30 w-full justify-center text-xs">
                 <Crown className="w-3 h-3 mr-1" />
-                {hasSubscription ? 'Active' : 'Owned'}
+                Owned
               </Badge>
               {item.link && (
                 <Link href={item.link} className="w-full">
-                  <Button size="sm" variant="outline" className="w-full">
-                    <ExternalLink className="w-4 h-4 mr-1" />
+                  <Button size="sm" variant="outline" className="w-full text-xs sm:text-sm">
+                    <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                     Ver Detalhes
                   </Button>
                 </Link>
               )}
             </div>
           ) : !isAvailable ? (
-            <Badge variant="outline" className="text-muted-foreground w-full justify-center">
+            <Badge variant="outline" className="text-muted-foreground w-full justify-center text-xs">
               Coming Soon
             </Badge>
           ) : (
             <Button
               size="sm"
               onClick={() => onPurchase(item)}
-              disabled={purchasing}
-              className="w-full"
+              disabled={purchasing || !canAfford}
+              className="w-full text-xs sm:text-sm"
             >
               {purchasing ? (
                 'Processing...'
-              ) : isStripeItem ? (
-                <>
-                  <CreditCard className="w-4 h-4 mr-1" />
-                  {isSubscription ? 'Subscribe' : 'Buy Now'}
-                </>
+              ) : !canAfford ? (
+                'Insufficient Points'
               ) : (
                 <>
-                  <ShoppingCart className="w-4 h-4 mr-1" />
+                  <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
                   Purchase
                 </>
               )}

@@ -245,6 +245,7 @@ export class GameResultService {
       },
       {
         $project: {
+          _id: 0,
           id: 1,
           songId: 1,
           songName: 1,
@@ -264,9 +265,13 @@ export class GameResultService {
             image: "$user.image",
           },
           likes: { $size: "$likes" },
-          isLiked: userId ? {
-            $in: [userId, "$likes.userId"]
-          } : false,
+          isLiked: {
+            $cond: {
+              if: { $ne: [userId, null] },
+              then: { $in: [userId, "$likes.userId"] },
+              else: false
+            }
+          },
           comments: { $size: "$comments" },
         },
       },

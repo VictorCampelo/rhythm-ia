@@ -1,5 +1,4 @@
 "use client";
-import { LibraryTab } from "@/(pages)/songs/tabs/LibraryTab";
 import { SeasonsTab } from "@/(pages)/songs/tabs/SeasonsTab";
 import { UploadsTab } from "@/(pages)/songs/tabs/UploadsTab";
 import { WeeklyTab } from "@/(pages)/songs/tabs/WeeklyTab";
@@ -14,6 +13,10 @@ import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RefObject, Suspense, useEffect, useRef, useState } from "react";
 import { Difficulty } from "@/lib/types/game-canvas-types";
+import { useAccessControl } from "@/hooks/useAccessControl";
+import { AccessGate } from "@/components/premium/AccessGate";
+import { FEATURE_ACCESS } from "@/constants/access-control";
+import LibraryTab from "./tabs/LibraryTab";
 
 function SongsPageContent() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
@@ -25,6 +28,7 @@ function SongsPageContent() {
   const searchParams = useSearchParams();
   const fileInput = useRef<HTMLInputElement | null>(null);
   const { data: session, status } = useSession();
+  const { canAccess, isPremium, isPremiumPlus } = useAccessControl();
 
   const isLoggedIn = !!session?.user;
 
@@ -87,6 +91,7 @@ function SongsPageContent() {
       icon: Music,
       gradient: "from-indigo-600 to-purple-600",
       shadowColor: "shadow-indigo-500/25",
+      requiredFeature: "MUSIC_LIBRARY_BASIC" as keyof typeof FEATURE_ACCESS
     },
     {
       id: "challenges",
@@ -94,6 +99,7 @@ function SongsPageContent() {
       icon: Target,
       gradient: "from-orange-600 to-red-600",
       shadowColor: "shadow-orange-500/25",
+      requiredFeature: "GAME_BASIC" as keyof typeof FEATURE_ACCESS
     },
     {
       id: "seasons",
@@ -101,6 +107,7 @@ function SongsPageContent() {
       icon: Crown,
       gradient: "from-purple-600 to-pink-600",
       shadowColor: "shadow-purple-500/25",
+      requiredFeature: "MUSIC_LIBRARY_FULL" as keyof typeof FEATURE_ACCESS
     },
     {
       id: "weekly",
@@ -108,6 +115,7 @@ function SongsPageContent() {
       icon: Calendar,
       gradient: "from-yellow-600 to-orange-600",
       shadowColor: "shadow-yellow-500/25",
+      requiredFeature: "MUSIC_LIBRARY_FULL" as keyof typeof FEATURE_ACCESS
     },
     {
       id: "uploads",
@@ -115,6 +123,7 @@ function SongsPageContent() {
       icon: UploadCloud,
       gradient: "from-emerald-600 to-teal-600",
       shadowColor: "shadow-emerald-500/25",
+      requiredFeature: "UPLOAD_BASIC" as keyof typeof FEATURE_ACCESS
     },
   ];
 
@@ -122,7 +131,6 @@ function SongsPageContent() {
     <div className="h-full flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative overflow-hidden">
       <AnimatedBackground />
 
-      {/* Enhanced background with improved visual hierarchy */}
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(120,119,198,0.12),transparent_60%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,119,198,0.08),transparent_60%)]" />
@@ -131,7 +139,6 @@ function SongsPageContent() {
       </div>
 
       <div className="relative z-10 flex-1 flex flex-col min-h-0">
-        {/* Compact header section - content is the star */}
         <header
           className="flex-shrink-0"
           style={{
@@ -142,21 +149,6 @@ function SongsPageContent() {
           }}
         >
           <div className="text-center mx-auto">
-            {/* Simplified title */}
-            {/* <h1
-              className="font-bold leading-tight mb-6"
-              style={{
-                fontSize: TYPOGRAPHY.fontSize['2xl'],
-                lineHeight: TYPOGRAPHY.lineHeight.tight,
-                fontWeight: TYPOGRAPHY.fontWeight.bold
-              }}
-            >
-              <span className="bg-gradient-to-r from-purple-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">
-                Biblioteca Musical
-              </span>
-            </h1> */}
-
-            {/* Compact tab navigation */}
             <div className="flex justify-center">
               <nav
                 className="bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50"
@@ -169,17 +161,21 @@ function SongsPageContent() {
                   {tabs.map((tab) => {
                     const Icon = tab.icon;
                     const isActive = activeTab === tab.id;
+                    const hasAccess = canAccess(tab.requiredFeature);
 
                     return (
                       <Button
                         key={tab.id}
                         variant="ghost"
                         onClick={() => setActiveTab(tab.id as any)}
+                        disabled={!hasAccess}
                         className={`
                           relative flex items-center justify-center rounded-lg transition-all duration-300 font-medium
                           ${isActive
                             ? `bg-gradient-to-r ${tab.gradient} text-white shadow-lg ${tab.shadowColor}`
-                            : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+                            : hasAccess
+                              ? "text-slate-400 hover:text-white hover:bg-slate-800/60"
+                              : "text-slate-500 opacity-50 cursor-not-allowed"
                           }
                         `}
                         style={{
@@ -194,6 +190,9 @@ function SongsPageContent() {
                       >
                         <Icon className="w-4 h-4 flex-shrink-0" />
                         <span className="hidden sm:inline whitespace-nowrap">{tab.label}</span>
+                        {!hasAccess && (
+                          <Crown className="w-3 h-3 text-yellow-400 ml-1" />
+                        )}
                       </Button>
                     );
                   })}
@@ -203,7 +202,6 @@ function SongsPageContent() {
           </div>
         </header>
 
-        {/* Expanded main content area - this is the star of the show */}
         <main
           className="flex-1 min-h-0 flex flex-col"
           style={{
@@ -220,28 +218,38 @@ function SongsPageContent() {
               style={{ padding: SPACING['md'] }}
             >
               {activeTab === "library" && (
-                <LibraryTab
-                  onStartPreloaded={handleStartPreloaded}
-                  isLoggedIn={isLoggedIn}
-                />
+                <AccessGate feature="MUSIC_LIBRARY_BASIC">
+                  <LibraryTab
+                    onStartPreloaded={handleStartPreloaded}
+                    isLoggedIn={isLoggedIn}
+                  />
+                </AccessGate>
               )}
               {activeTab === "challenges" && (
-                <DailyChallengesTab onStartPreloaded={handleStartPreloaded} />
+                <AccessGate feature="GAME_BASIC">
+                  <DailyChallengesTab onStartPreloaded={handleStartPreloaded} />
+                </AccessGate>
               )}
               {activeTab === "seasons" && (
-                <SeasonsTab onStartPreloaded={handleStartPreloaded} />
+                <AccessGate feature="MUSIC_LIBRARY_FULL">
+                  <SeasonsTab onStartPreloaded={handleStartPreloaded} />
+                </AccessGate>
               )}
               {activeTab === "weekly" && (
-                <WeeklyTab onStartPreloaded={handleStartPreloaded} />
+                <AccessGate feature="MUSIC_LIBRARY_FULL">
+                  <WeeklyTab onStartPreloaded={handleStartPreloaded} />
+                </AccessGate>
               )}
               {activeTab === "uploads" && (
-                <UploadsTab
-                  fileInput={fileInput as RefObject<HTMLInputElement>}
-                  isLoggedIn={isLoggedIn}
-                  onFileUpload={onFileUpload}
-                  audioFile={audioFile}
-                  startUploaded={startUploaded}
-                />
+                <AccessGate feature="UPLOAD_BASIC">
+                  <UploadsTab
+                    fileInput={fileInput as RefObject<HTMLInputElement>}
+                    isLoggedIn={isLoggedIn}
+                    onFileUpload={onFileUpload}
+                    audioFile={audioFile}
+                    startUploaded={startUploaded}
+                  />
+                </AccessGate>
               )}
             </div>
           </div>

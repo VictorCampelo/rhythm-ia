@@ -35,6 +35,9 @@ import {
 import StudioPreviewCanvas from "@/components/StudioPreviewCanvas";
 import CoreAudioProcessor from "@/lib/processing/audio-processing";
 import { improvePointPositions } from "@/lib/processing/game-processing/improved-positions";
+import { useAccessControl } from "@/hooks/useAccessControl";
+import { AccessGate } from "@/components/premium/AccessGate";
+import { FEATURE_ACCESS } from "@/constants/access-control";
 import {
   Music2,
   XCircle,
@@ -71,6 +74,8 @@ export default function StudioClient() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const audioProcessorRef = useRef<CoreAudioProcessor | null>(null);
   const currentFileRef = useRef<File | null>(null);
+  
+  const { canAccess, isPremium, isPremiumPlus } = useAccessControl();
 
   useEffect(() => {
     audioProcessorRef.current = new CoreAudioProcessor();
@@ -410,22 +415,82 @@ export default function StudioClient() {
              <AccordionItem value="item-2">
                <AccordionTrigger className="text-base font-semibold px-4">Generation Settings</AccordionTrigger>
                <AccordionContent className="space-y-4 p-4">
-                  <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <Label>Mobile Layout</Label> <CardDescription> Toggles mobile-specific generation logic. </CardDescription> </div> <Switch id="mobile-mode" checked={isMobile} onCheckedChange={setIsMobile} /> </div>
-                  <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <Label>High-Quality Preview</Label> <CardDescription> Enables glow & particle effects (heavier). </CardDescription> </div> <Switch id="hq-preview" checked={highQualityPreview} onCheckedChange={setHighQualityPreview} /> </div>
-                  <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <Label>Show Grid</Label> <CardDescription> Display grid lines for better positioning. </CardDescription> </div> <Switch id="show-grid" checked={showGrid} onCheckedChange={setShowGrid} /> </div>
-                  <div> <Label>Min Group Size: {settings.minGroupSize}</Label> <Slider value={[settings.minGroupSize]} onValueChange={([val]) => handleSettingsChange("minGroupSize", val)} min={2} max={10} step={1} /> </div>
-                  <div> <Label>Max Group Size: {settings.maxGroupSize}</Label> <Slider value={[settings.maxGroupSize]} onValueChange={([val]) => handleSettingsChange("maxGroupSize", val)} min={3} max={15} step={1} /> </div>
-                  <div> <Label>Max Time Gap (ms): {settings.maxTimeGapMs}</Label> <Slider value={[settings.maxTimeGapMs]} onValueChange={([val]) => handleSettingsChange("maxTimeGapMs", val)} min={100} max={2000} step={50} /> </div>
-                  <div> <Label>Min Spacing: {settings.minSpacing.toFixed(2)}</Label> <Slider value={[settings.minSpacing]} onValueChange={([val]) => handleSettingsChange("minSpacing", val)} min={0.05} max={0.5} step={0.01} /> </div>
-                  <div> <Label>Group Spacing: {settings.groupSpacing.toFixed(2)}</Label> <Slider value={[settings.groupSpacing]} onValueChange={([val]) => handleSettingsChange("groupSpacing", val)} min={0.1} max={1.0} step={0.05} /> </div>
-                  <div> <Label>Min Distance: {settings.minDist.toFixed(2)}</Label> <Slider value={[settings.minDist]} onValueChange={([val]) => handleSettingsChange("minDist", val)} min={0.1} max={0.5} step={0.01} /> </div>
-                  <div> <Label>Radius: {settings.radius.toFixed(2)}</Label> <Slider value={[settings.radius]} onValueChange={([val]) => handleSettingsChange("radius", val)} min={0.1} max={0.7} step={0.01} /> </div>
-                  <div> <Label>Flow Strength: {settings.flowStrength.toFixed(2)}</Label> <Slider value={[settings.flowStrength]} onValueChange={([val]) => handleSettingsChange("flowStrength", val)} min={0.05} max={1.0} step={0.05} /> </div>
-                  <div> <Label>Flow Damping: {settings.flowDamping.toFixed(2)}</Label> <Slider value={[settings.flowDamping]} onValueChange={([val]) => handleSettingsChange("flowDamping", val)} min={0.7} max={0.99} step={0.01} /> </div>
-                  <div> <Label>Min Angle (degrees): {settings.angleMinDegrees}</Label> <Slider value={[settings.angleMinDegrees]} onValueChange={([val]) => handleSettingsChange("angleMinDegrees", val)} min={10} max={90} step={1} /> </div>
-                  <div> <Label>Group Angle Cosine: {settings.groupAngleCosineThreshold.toFixed(2)}</Label> <Slider value={[settings.groupAngleCosineThreshold]} onValueChange={([val]) => handleSettingsChange("groupAngleCosineThreshold", val)} min={-1.0} max={1.0} step={0.05} /> </div>
-                </AccordionContent>
-              </AccordionItem>
+                 <AccessGate feature="STUDIO_ADVANCED">
+                   <div className="space-y-4">
+                     <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
+                       <div className="space-y-0.5">
+                         <Label>Mobile Layout</Label>
+                         <CardDescription> Toggles mobile-specific generation logic. </CardDescription>
+                       </div>
+                       <Switch id="mobile-mode" checked={isMobile} onCheckedChange={setIsMobile} />
+                     </div>
+                     <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
+                       <div className="space-y-0.5">
+                         <Label>High-Quality Preview</Label>
+                         <CardDescription> Enables glow & particle effects (heavier). </CardDescription>
+                       </div>
+                       <Switch id="hq-preview" checked={highQualityPreview} onCheckedChange={setHighQualityPreview} />
+                     </div>
+                     <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
+                       <div className="space-y-0.5">
+                         <Label>Show Grid</Label>
+                         <CardDescription> Display grid lines for better positioning. </CardDescription>
+                       </div>
+                       <Switch id="show-grid" checked={showGrid} onCheckedChange={setShowGrid} />
+                     </div>
+                   </div>
+                 </AccessGate>
+
+                 <AccessGate feature="STUDIO_CREATOR_TOOLS">
+                   <div className="space-y-4">
+                     <div>
+                       <Label>Min Group Size: {settings.minGroupSize}</Label>
+                       <Slider value={[settings.minGroupSize]} onValueChange={([val]) => handleSettingsChange("minGroupSize", val)} min={2} max={10} step={1} />
+                     </div>
+                     <div>
+                       <Label>Max Group Size: {settings.maxGroupSize}</Label>
+                       <Slider value={[settings.maxGroupSize]} onValueChange={([val]) => handleSettingsChange("maxGroupSize", val)} min={3} max={15} step={1} />
+                     </div>
+                     <div>
+                       <Label>Max Time Gap (ms): {settings.maxTimeGapMs}</Label>
+                       <Slider value={[settings.maxTimeGapMs]} onValueChange={([val]) => handleSettingsChange("maxTimeGapMs", val)} min={100} max={2000} step={50} />
+                     </div>
+                     <div>
+                       <Label>Min Spacing: {settings.minSpacing.toFixed(2)}</Label>
+                       <Slider value={[settings.minSpacing]} onValueChange={([val]) => handleSettingsChange("minSpacing", val)} min={0.05} max={0.5} step={0.01} />
+                     </div>
+                     <div>
+                       <Label>Group Spacing: {settings.groupSpacing.toFixed(2)}</Label>
+                       <Slider value={[settings.groupSpacing]} onValueChange={([val]) => handleSettingsChange("groupSpacing", val)} min={0.1} max={1.0} step={0.05} />
+                     </div>
+                     <div>
+                       <Label>Min Distance: {settings.minDist.toFixed(2)}</Label>
+                       <Slider value={[settings.minDist]} onValueChange={([val]) => handleSettingsChange("minDist", val)} min={0.1} max={0.5} step={0.01} />
+                     </div>
+                     <div>
+                       <Label>Radius: {settings.radius.toFixed(2)}</Label>
+                       <Slider value={[settings.radius]} onValueChange={([val]) => handleSettingsChange("radius", val)} min={0.1} max={0.7} step={0.01} />
+                     </div>
+                     <div>
+                       <Label>Flow Strength: {settings.flowStrength.toFixed(2)}</Label>
+                       <Slider value={[settings.flowStrength]} onValueChange={([val]) => handleSettingsChange("flowStrength", val)} min={0.05} max={1.0} step={0.05} />
+                     </div>
+                     <div>
+                       <Label>Flow Damping: {settings.flowDamping.toFixed(2)}</Label>
+                       <Slider value={[settings.flowDamping]} onValueChange={([val]) => handleSettingsChange("flowDamping", val)} min={0.7} max={0.99} step={0.01} />
+                     </div>
+                     <div>
+                       <Label>Min Angle (degrees): {settings.angleMinDegrees}</Label>
+                       <Slider value={[settings.angleMinDegrees]} onValueChange={([val]) => handleSettingsChange("angleMinDegrees", val)} min={10} max={90} step={1} />
+                     </div>
+                     <div>
+                       <Label>Group Angle Cosine: {settings.groupAngleCosineThreshold.toFixed(2)}</Label>
+                       <Slider value={[settings.groupAngleCosineThreshold]} onValueChange={([val]) => handleSettingsChange("groupAngleCosineThreshold", val)} min={-1.0} max={1.0} step={0.05} />
+                     </div>
+                   </div>
+                 </AccessGate>
+               </AccordionContent>
+             </AccordionItem>
           </Accordion>
 
           <div className="flex-grow"></div>

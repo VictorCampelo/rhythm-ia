@@ -1,21 +1,37 @@
 import { useSession } from 'next-auth/react'
 import { useState, useEffect, useCallback } from 'react'
 
+interface UserPointsData {
+  points: number
+  premiumFeatures: string[]
+  hasActiveSubscription?: boolean
+  subscriptionType?: string
+  subscriptionStatus?: string
+  isYearlySubscription?: boolean
+  subscriptionPurchasedAt?: string
+}
+
 interface UseUserPointsReturn {
-  points: number | null
+  data: UserPointsData | null
   loading: boolean
   isAuthenticated: boolean
-  refreshPoints: () => Promise<void>
+  refreshData: () => Promise<void>
+  // Convenience getters
+  points: number
+  premiumFeatures: string[]
+  hasActiveSubscription: boolean
+  subscriptionType?: string
+  isYearlySubscription?: boolean
 }
 
 export function useUserPoints(): UseUserPointsReturn {
   const { data: session } = useSession()
-  const [points, setPoints] = useState<number | null>(null)
+  const [data, setData] = useState<UserPointsData | null>(null)
   const [loading, setLoading] = useState(false)
 
-  const fetchUserPoints = useCallback(async () => {
+  const fetchUserData = useCallback(async () => {
     if (!session?.user) {
-      setPoints(null)
+      setData(null)
       return
     }
 
@@ -23,29 +39,47 @@ export function useUserPoints(): UseUserPointsReturn {
     try {
       const response = await fetch('/api/user-points')
       if (response.ok) {
-        const data = await response.json()
-        setPoints(data.points || 0)
+        const responseData = await response.json()
+        setData({
+          points: responseData.points || 0,
+          premiumFeatures: responseData.premiumFeatures || [],
+          hasActiveSubscription: responseData.hasActiveSubscription || false,
+          subscriptionType: responseData.subscriptionType,
+          subscriptionStatus: responseData.subscriptionStatus,
+          isYearlySubscription: responseData.isYearlySubscription || false,
+          subscriptionPurchasedAt: responseData.subscriptionPurchasedAt
+        })
       }
     } catch (error) {
-      console.error('Error fetching user points:', error)
-      setPoints(0)
+      console.error('Error fetching user data:', error)
+      setData({
+        points: 0,
+        premiumFeatures: [],
+        hasActiveSubscription: false
+      })
     } finally {
       setLoading(false)
     }
   }, [session?.user])
 
-  const refreshPoints = useCallback(async () => {
-    await fetchUserPoints()
-  }, [fetchUserPoints])
+  const refreshData = useCallback(async () => {
+    await fetchUserData()
+  }, [fetchUserData])
 
   useEffect(() => {
-    fetchUserPoints()
-  }, [fetchUserPoints])
+    fetchUserData()
+  }, [fetchUserData])
 
   return {
-    points,
+    data,
     loading,
     isAuthenticated: !!session?.user,
-    refreshPoints
+    refreshData,
+    // Convenience getters
+    points: data?.points || 0,
+    premiumFeatures: data?.premiumFeatures || [],
+    hasActiveSubscription: data?.hasActiveSubscription || false,
+    subscriptionType: data?.subscriptionType,
+    isYearlySubscription: data?.isYearlySubscription
   }
 }

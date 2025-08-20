@@ -14,7 +14,8 @@ import {
   CheckCircle,
   Play,
   Gift,
-  Flame
+  Flame,
+  Crown
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DailyChallenge, UserDailyChallenge, Music } from "@/lib/types/collections";
@@ -99,6 +100,57 @@ const getChallengeDescription = (challenge: DailyChallenge) => {
   }
 };
 
+const getDifficultyLabel = (difficulty: number | string): string => {
+  if (typeof difficulty === 'string') {
+    switch (difficulty) {
+      case 'easy': return 'Fácil';
+      case 'medium': return 'Médio';
+      case 'hard': return 'Difícil';
+      default: return 'Médio';
+    }
+  } else {
+    if (difficulty <= 2) return 'Fácil';
+    if (difficulty <= 4) return 'Médio';
+    return 'Difícil';
+  }
+};
+
+const getDifficultyValue = (difficulty: number | string): Difficulty => {
+  if (typeof difficulty === 'string') {
+    return difficulty as Difficulty;
+  } else {
+    if (difficulty <= 2) return 'easy';
+    if (difficulty <= 4) return 'medium';
+    return 'hard';
+  }
+};
+
+const getPremiumBadge = (music: Music) => {
+  if (!music.isPremium && !music.isExclusive) return null;
+  
+  if (music.isExclusive) {
+    return (
+      <div className="absolute top-1 left-1">
+        <div className="bg-gradient-to-r from-purple-500/40 to-pink-500/40 backdrop-blur-sm border border-purple-400/60 rounded-full w-6 h-6 flex items-center justify-center shadow-lg">
+          <Crown className="w-3 h-3 text-purple-200" />
+        </div>
+      </div>
+    );
+  }
+  
+  if (music.isPremium) {
+    return (
+      <div className="absolute top-1 left-1">
+        <div className="bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-6 h-6 flex items-center justify-center shadow-lg">
+          <Star className="w-3 h-3 text-yellow-200" />
+        </div>
+      </div>
+    );
+  }
+  
+  return null;
+};
+
 export function DailyChallengesTab({ onStartPreloaded }: DailyChallengesTabProps) {
   const { data: session } = useSession();
   const shouldReduceMotion = useReducedMotion();
@@ -136,7 +188,7 @@ export function DailyChallengesTab({ onStartPreloaded }: DailyChallengesTabProps
   useEffect(() => {
     const fetchRecommendedMusic = async () => {
       try {
-        const response = await fetch('/api/musics?limit=3&includeSeasons=true');
+        const response = await fetch('/api/musics?limit=6&includeSeasons=true&excludePremium=true');
         if (response.ok) {
           const data = await response.json();
           setRecommendedMusic(data);
@@ -326,19 +378,24 @@ export function DailyChallengesTab({ onStartPreloaded }: DailyChallengesTabProps
                 </h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {recommendedMusic.map((music) => (
-                    <Card key={music.songId} className="bg-slate-800/50 border-slate-700 group hover:bg-slate-800/70 transition-all duration-300">
+                  {(() => {
+                    const filteredMusic = recommendedMusic.filter(music => !music.isPremium && !music.isExclusive);
+                    return filteredMusic.map((music) => (
+                    <Card key={String(music._id || music.songId)} className="bg-slate-800/50 border-slate-700 group hover:bg-slate-800/70 transition-all duration-300">
                       <CardContent className="p-4 space-y-3">
                         <div className="flex items-center gap-3">
-                          <img
-                            src={music.imageUrl}
-                            alt={music.title}
-                            className="w-12 h-12 rounded-lg object-cover"
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none';
-                            }}
-                          />
+                          <div className="relative">
+                            <img
+                              src={music.imageUrl}
+                              alt={music.title}
+                              className="w-12 h-12 rounded-lg object-cover"
+                              onError={(e) => {
+                                const target = e.target as HTMLImageElement;
+                                target.style.display = 'none';
+                              }}
+                            />
+                            {getPremiumBadge(music)}
+                          </div>
                           <div className="flex-1 min-w-0">
                             <h4 className="font-medium text-white truncate">{music.title}</h4>
                             <p className="text-sm text-slate-400 truncate">{music.artist}</p>
@@ -346,7 +403,9 @@ export function DailyChallengesTab({ onStartPreloaded }: DailyChallengesTabProps
                         </div>
 
                         <div className="space-y-2">
-                          <div className="text-xs text-slate-400">Dificuldade:</div>
+                          <div className="text-xs text-slate-400">
+                            Dificuldade: <span className="text-white font-medium">{getDifficultyLabel(music.difficulty)}</span>
+                          </div>
                           <div className="grid grid-cols-3 gap-1">
                             {(['easy', 'medium', 'hard'] as Difficulty[]).map((diff) => (
                               <Button
@@ -354,15 +413,17 @@ export function DailyChallengesTab({ onStartPreloaded }: DailyChallengesTabProps
                                 variant={selectedDifficulty === diff ? "default" : "outline"}
                                 size="sm"
                                 onClick={() => setSelectedDifficulty(diff)}
-                                className={`h-8 text-xs transition-all duration-200 ${
-                                  selectedDifficulty === diff
-                                    ? diff === 'easy' 
-                                      ? "bg-gradient-to-br from-emerald-500 to-green-600 text-white border-0"
-                                      : diff === 'medium'
-                                      ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white border-0"
-                                      : "bg-gradient-to-br from-red-500 to-pink-600 text-white border-0"
-                                    : "bg-slate-800/50 border-slate-600/50 text-slate-300 hover:bg-slate-700/50"
-                                }`}
+                                className={`
+                                  h-8 text-xs transition-all duration-200 ${
+                                    selectedDifficulty === diff
+                                      ? diff === 'easy' 
+                                        ? "bg-gradient-to-br from-emerald-500 to-green-600 text-white border-0"
+                                        : diff === 'medium'
+                                        ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white border-0"
+                                        : "bg-gradient-to-br from-red-500 to-pink-600 text-white border-0"
+                                      : "bg-slate-800/50 border-slate-600/50 text-slate-300 hover:bg-slate-700/50"
+                                  }
+                                `}
                               >
                                 {diff === 'easy' ? 'Fácil' : diff === 'medium' ? 'Médio' : 'Difícil'}
                               </Button>
@@ -371,7 +432,7 @@ export function DailyChallengesTab({ onStartPreloaded }: DailyChallengesTabProps
                         </div>
 
                         <Button
-                          onClick={() => onStartPreloaded(music, selectedDifficulty)}
+                          onClick={() => onStartPreloaded(music, getDifficultyValue(music.difficulty))}
                           className="w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white transition-all duration-300 text-sm"
                         >
                           <Play className="mr-2 h-4 w-4" />
@@ -379,7 +440,8 @@ export function DailyChallengesTab({ onStartPreloaded }: DailyChallengesTabProps
                         </Button>
                       </CardContent>
                     </Card>
-                  ))}
+                  ));
+                  })()}
                 </div>
               </div>
             </motion.div>

@@ -21,7 +21,7 @@ export interface ExclusiveMusic {
 }
 
 export class MusicService {
-  static async getAllMusic(limit?: string | null, period?: string | null): Promise<Music[]> {
+  static async getAllMusic(limit?: string | null, period?: string | null, excludePremium?: boolean): Promise<Music[]> {
     const musicsCollection = await getMusicsCollection();
 
         let query: any = {};
@@ -34,6 +34,24 @@ export class MusicService {
       sort = { createdAt: -1 };
     }
 
+    if (excludePremium) {
+      query.$and = query.$and || [];
+      query.$and.push(
+        { $or: [
+          { isPremium: { $exists: false } },
+          { isPremium: false },
+          { isPremium: null }
+        ]}
+      );
+      query.$and.push(
+        { $or: [
+          { isExclusive: { $exists: false } },
+          { isExclusive: false },
+          { isExclusive: null }
+        ]}
+      );
+    }
+
     let cursor = musicsCollection.find(query).sort(sort);
 
     if (limit) {
@@ -41,7 +59,7 @@ export class MusicService {
     }
 
     const musics = await cursor.toArray();
-
+    
     return musics.map(music => ({
       ...music,
       _id: music._id?.toString()
@@ -164,11 +182,31 @@ export class MusicService {
     }));
   }
 
-  static async getMusicWithSeasons(): Promise<(Music & { season?: Season })[]> {
+  static async getMusicWithSeasons(excludePremium?: boolean): Promise<(Music & { season?: Season })[]> {
     const musicsCollection = await getMusicsCollection();
     const seasonsCollection = await getSeasonsCollection();
 
-    const musics = await musicsCollection.find({}).sort({ title: 1 }).toArray();
+    let query: any = {};
+    
+    if (excludePremium) {
+      query.$and = query.$and || [];
+      query.$and.push(
+        { $or: [
+          { isPremium: { $exists: false } },
+          { isPremium: false },
+          { isPremium: null }
+        ]}
+      );
+      query.$and.push(
+        { $or: [
+          { isExclusive: { $exists: false } },
+          { isExclusive: false },
+          { isExclusive: null }
+        ]}
+      );
+    }
+
+    const musics = await musicsCollection.find(query).sort({ title: 1 }).toArray();
     const seasons = await seasonsCollection.find({}).toArray();
 
     const seasonMap = new Map(seasons.map(season => [season.id, season]));
