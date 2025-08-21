@@ -1,0 +1,51 @@
+{
+  "accessGate": {
+    "subscribePremium": "Assinar Premium",
+    "subscribePremiumPlus": "Assinar Premium Plus",
+    "upgrade": "Fazer Upgrade",
+    "viewPlans": "Ver Planos",
+    "premiumResource": "Recurso Premium",
+    "premium": "⭐ Premium",
+    "premiumPlus": "👑 Premium Plus"
+  },
+  "premiumFeatures": {
+    "yourPoints": "Seus Pontos",
+    "usePointsToUnlock": "Use seus pontos para desbloquear features exclusivas",
+    "loginToAccess": "Faça login para acessar features premium",
+    "cost": "Custo",
+    "insufficientPoints": "Pontos Insuficientes",
+    "buying": "Comprando...",
+    "buy": "Comprar",
+    "availableUntil": "⏰ Disponível até",
+    "category": {
+      "cosmetic": "🎨 Cosmético",
+      "gameplay": "⚡ Jogabilidade",
+      "exclusive": "💎 Exclusivo",
+      "earlyAccess": "🚀 Acesso Antecipado"
+    }
+  },
+  "subscription": {
+    "subscriptionStatus": "Status da Assinatura",
+    "noActiveSubscription": "Você ainda não tem uma assinatura ativa",
+    "subscribeToUnlock": "Assine um plano premium para desbloquear recursos exclusivos!",
+    "active": "Ativo",
+    "type": "Tipo",
+    "status": "Status",
+    "subscribedOn": "Assinado em",
+    "includedFeatures": "Recursos incluídos:",
+    "features": {
+      "allMusic": "Acesso a todas as músicas",
+      "unlimitedPractice": "Modo prática ilimitado",
+      "advancedStats": "Estatísticas avançadas",
+      "replaySystem": "Sistema de replay",
+      "creatorTools": "Ferramentas de criador",
+      "prioritySupport": "Suporte prioritário"
+    },
+    "plans": {
+      "premiumMonthly": "Premium Mensal",
+      "premiumYearly": "Premium Anual",
+      "premiumPlusMonthly": "Premium Plus Mensal",
+      "premiumPlusYearly": "Premium Plus Anual"
+    }
+  }
+}

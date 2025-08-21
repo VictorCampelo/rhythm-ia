@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { useAchievements } from '@/hooks/useAchievements';
 import { PremiumFeature } from '@/lib/types/collections';
 import { Coins, Lock, Sparkles } from 'lucide-react';
+import { useIntl } from '@/providers/IntlProvider';
 
 const categoryColors = {
   cosmetic: 'bg-purple-500 text-white',
@@ -26,6 +27,7 @@ const categoryIcons = {
 export function PremiumFeaturesDisplay() {
   const { data: session } = useSession();
   const { userPoints, refreshAchievements } = useAchievements();
+  const { t } = useIntl();
   const [features, setFeatures] = useState<PremiumFeature[]>([]);
   const [loading, setLoading] = useState(false);
   const [purchasing, setPurchasing] = useState<string | null>(null);
@@ -99,7 +101,7 @@ export function PremiumFeaturesDisplay() {
         <CardContent className='p-6 text-center'>
           <Lock className='w-12 h-12 mx-auto text-muted-foreground mb-4' />
           <p className='text-muted-foreground'>
-            Faça login para acessar features premium
+            {t('premiumFeatures.loginToAccess', 'premium')}
           </p>
         </CardContent>
       </Card>
@@ -114,7 +116,7 @@ export function PremiumFeaturesDisplay() {
         <CardHeader>
           <CardTitle className='flex items-center gap-2'>
             <Coins className='w-5 h-5 text-yellow-500' />
-            Seus Pontos
+            {t('premiumFeatures.yourPoints', 'premium')}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -122,7 +124,7 @@ export function PremiumFeaturesDisplay() {
             {totalPoints.toLocaleString()}
           </div>
           <p className='text-sm text-muted-foreground mt-1'>
-            Use seus pontos para desbloquear features exclusivas
+            {t('premiumFeatures.usePointsToUnlock', 'premium')}
           </p>
         </CardContent>
       </Card>
@@ -138,7 +140,11 @@ export function PremiumFeaturesDisplay() {
                 <div className='flex items-center justify-between'>
                   <div className='text-2xl'>{feature.icon}</div>
                   <Badge className={categoryColors[feature.category]}>
-                    {categoryIcons[feature.category]} {feature.category}
+                    {categoryIcons[feature.category]}{' '}
+                    {t(
+                      `premiumFeatures.category.${feature.category}`,
+                      'premium'
+                    )}
                   </Badge>
                 </div>
                 <CardTitle className='text-lg'>{feature.name}</CardTitle>
@@ -150,7 +156,9 @@ export function PremiumFeaturesDisplay() {
                 </p>
 
                 <div className='flex items-center justify-between mb-4'>
-                  <span className='text-sm text-muted-foreground'>Custo</span>
+                  <span className='text-sm text-muted-foreground'>
+                    {t('premiumFeatures.cost', 'premium')}
+                  </span>
                   <span className='font-medium text-yellow-500 flex items-center gap-1'>
                     <Coins className='w-4 h-4' />
                     {feature.pointsCost.toLocaleString()}
@@ -159,7 +167,7 @@ export function PremiumFeaturesDisplay() {
 
                 {feature.isLimited && feature.availableUntil && (
                   <div className='mb-4 p-2 bg-orange-500/10 rounded text-xs text-orange-600'>
-                    ⏰ Disponível até{' '}
+                    {t('premiumFeatures.availableUntil', 'premium')}{' '}
                     {new Date(feature.availableUntil).toLocaleDateString()}
                   </div>
                 )}
@@ -171,16 +179,16 @@ export function PremiumFeaturesDisplay() {
                   variant={canAfford ? 'default' : 'secondary'}
                 >
                   {isPurchasing ? (
-                    'Comprando...'
+                    t('premiumFeatures.buying', 'premium')
                   ) : canAfford ? (
                     <>
                       <Sparkles className='w-4 h-4 mr-2' />
-                      Comprar
+                      {t('premiumFeatures.buy', 'premium')}
                     </>
                   ) : (
                     <>
                       <Lock className='w-4 h-4 mr-2' />
-                      Pontos Insuficientes
+                      {t('premiumFeatures.insufficientPoints', 'premium')}
                     </>
                   )}
                 </Button>

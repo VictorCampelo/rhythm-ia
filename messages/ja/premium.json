@@ -1,0 +1,51 @@
+{
+  "accessGate": {
+    "subscribePremium": "プレミアムに登録",
+    "subscribePremiumPlus": "プレミアムプラスに登録",
+    "upgrade": "アップグレード",
+    "viewPlans": "プランを確認",
+    "premiumResource": "プレミアム機能",
+    "premium": "⭐ プレミアム",
+    "premiumPlus": "👑 プレミアムプラス"
+  },
+  "premiumFeatures": {
+    "yourPoints": "あなたのポイント",
+    "usePointsToUnlock": "ポイントを使って限定機能をアンロック",
+    "loginToAccess": "プレミアム機能にアクセスするにはログインしてください",
+    "cost": "コスト",
+    "insufficientPoints": "ポイント不足",
+    "buying": "購入中...",
+    "buy": "購入",
+    "availableUntil": "⏰ 利用可能期限",
+    "category": {
+      "cosmetic": "🎨 コスメティック",
+      "gameplay": "⚡ ゲームプレイ",
+      "exclusive": "💎 エクスクルーシブ",
+      "earlyAccess": "🚀 早期アクセス"
+    }
+  },
+  "subscription": {
+    "subscriptionStatus": "サブスクリプション状況",
+    "noActiveSubscription": "アクティブなサブスクリプションがありません",
+    "subscribeToUnlock": "プレミアムプランに登録して限定リソースをアンロックしましょう！",
+    "active": "アクティブ",
+    "type": "タイプ",
+    "status": "状況",
+    "subscribedOn": "登録日",
+    "includedFeatures": "含まれる機能:",
+    "features": {
+      "allMusic": "すべての音楽にアクセス",
+      "unlimitedPractice": "無制限の練習モード",
+      "advancedStats": "高度な統計",
+      "replaySystem": "リプレイシステム",
+      "creatorTools": "クリエイターツール",
+      "prioritySupport": "優先サポート"
+    },
+    "plans": {
+      "premiumMonthly": "プレミアム月額",
+      "premiumYearly": "プレミアム年額",
+      "premiumPlusMonthly": "プレミアムプラス月額",
+      "premiumPlusYearly": "プレミアムプラス年額"
+    }
+  }
+}

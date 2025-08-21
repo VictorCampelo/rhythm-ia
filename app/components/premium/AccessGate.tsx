@@ -11,6 +11,7 @@ import {
   ACCESS_LEVELS,
   ACCESS_MESSAGES,
 } from '@/constants/access-control';
+import { useIntl } from '@/providers/IntlProvider';
 import Link from 'next/link';
 
 interface AccessGateProps {
@@ -30,6 +31,7 @@ export function AccessGate({
 }: AccessGateProps) {
   const { canAccess, getUpgradeMessage, getUserAccessLevel, loading } =
     useAccessControl();
+  const { t } = useIntl();
 
   if (loading) {
     return (
@@ -62,7 +64,7 @@ export function AccessGate({
         <Link href='/store'>
           <Button className='bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white'>
             <Star className='w-4 h-4 mr-2' />
-            Assinar Premium
+            {t('accessGate.subscribePremium', 'premium')}
           </Button>
         </Link>
       );
@@ -74,7 +76,7 @@ export function AccessGate({
           <Link href='/store'>
             <Button className='bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white'>
               <Crown className='w-4 h-4 mr-2' />
-              Assinar Premium Plus
+              {t('accessGate.subscribePremiumPlus', 'premium')}
             </Button>
           </Link>
         );
@@ -84,7 +86,7 @@ export function AccessGate({
           <Link href='/store'>
             <Button className='bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white'>
               <Crown className='w-4 h-4 mr-2' />
-              Fazer Upgrade
+              {t('accessGate.upgrade', 'premium')}
             </Button>
           </Link>
         );
@@ -95,7 +97,7 @@ export function AccessGate({
       <Link href='/store'>
         <Button variant='outline'>
           <ExternalLink className='w-4 h-4 mr-2' />
-          Ver Planos
+          {t('accessGate.viewPlans', 'premium')}
         </Button>
       </Link>
     );
@@ -120,8 +122,8 @@ export function AccessGate({
         <div className='flex justify-center'>
           <Badge variant='outline' className='text-xs'>
             {requiredLevel === ACCESS_LEVELS.PREMIUM
-              ? '⭐ Premium'
-              : '👑 Premium Plus'}
+              ? t('accessGate.premium', 'premium')
+              : t('accessGate.premiumPlus', 'premium')}
           </Badge>
         </div>
 
@@ -143,6 +145,7 @@ export function AccessGateInline({
   fallback,
 }: AccessGateProps) {
   const { canAccess, loading } = useAccessControl();
+  const { t } = useIntl();
 
   if (loading) {
     return <div className='animate-pulse bg-muted/50 h-4 w-20 rounded'></div>;
@@ -159,7 +162,9 @@ export function AccessGateInline({
   return (
     <div className='inline-flex items-center gap-2 text-muted-foreground'>
       <Lock className='w-3 h-3' />
-      <span className='text-xs'>Recurso Premium</span>
+      <span className='text-xs'>
+        {t('accessGate.premiumResource', 'premium')}
+      </span>
     </div>
   );
 }

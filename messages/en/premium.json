@@ -1,0 +1,51 @@
+{
+  "accessGate": {
+    "subscribePremium": "Subscribe Premium",
+    "subscribePremiumPlus": "Subscribe Premium Plus",
+    "upgrade": "Upgrade",
+    "viewPlans": "View Plans",
+    "premiumResource": "Premium Resource",
+    "premium": "⭐ Premium",
+    "premiumPlus": "👑 Premium Plus"
+  },
+  "premiumFeatures": {
+    "yourPoints": "Your Points",
+    "usePointsToUnlock": "Use your points to unlock exclusive features",
+    "loginToAccess": "Login to access premium features",
+    "cost": "Cost",
+    "insufficientPoints": "Insufficient Points",
+    "buying": "Buying...",
+    "buy": "Buy",
+    "availableUntil": "⏰ Available until",
+    "category": {
+      "cosmetic": "🎨 Cosmetic",
+      "gameplay": "⚡ Gameplay",
+      "exclusive": "💎 Exclusive",
+      "earlyAccess": "🚀 Early Access"
+    }
+  },
+  "subscription": {
+    "subscriptionStatus": "Subscription Status",
+    "noActiveSubscription": "You don't have an active subscription yet",
+    "subscribeToUnlock": "Subscribe to a premium plan to unlock exclusive resources!",
+    "active": "Active",
+    "type": "Type",
+    "status": "Status",
+    "subscribedOn": "Subscribed on",
+    "includedFeatures": "Included features:",
+    "features": {
+      "allMusic": "Access to all music",
+      "unlimitedPractice": "Unlimited practice mode",
+      "advancedStats": "Advanced statistics",
+      "replaySystem": "Replay system",
+      "creatorTools": "Creator tools",
+      "prioritySupport": "Priority support"
+    },
+    "plans": {
+      "premiumMonthly": "Premium Monthly",
+      "premiumYearly": "Premium Yearly",
+      "premiumPlusMonthly": "Premium Plus Monthly",
+      "premiumPlusYearly": "Premium Plus Yearly"
+    }
+  }
+}

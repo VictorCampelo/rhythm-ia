@@ -1,0 +1,51 @@
+{
+  "accessGate": {
+    "subscribePremium": "订阅高级版",
+    "subscribePremiumPlus": "订阅高级版Plus",
+    "upgrade": "升级",
+    "viewPlans": "查看计划",
+    "premiumResource": "高级功能",
+    "premium": "⭐ 高级版",
+    "premiumPlus": "👑 高级版Plus"
+  },
+  "premiumFeatures": {
+    "yourPoints": "您的积分",
+    "usePointsToUnlock": "使用积分解锁专属功能",
+    "loginToAccess": "登录以访问高级功能",
+    "cost": "费用",
+    "insufficientPoints": "积分不足",
+    "buying": "购买中...",
+    "buy": "购买",
+    "availableUntil": "⏰ 可用至",
+    "category": {
+      "cosmetic": "🎨 装饰",
+      "gameplay": "⚡ 游戏玩法",
+      "exclusive": "💎 专属",
+      "earlyAccess": "🚀 抢先体验"
+    }
+  },
+  "subscription": {
+    "subscriptionStatus": "订阅状态",
+    "noActiveSubscription": "您还没有活跃的订阅",
+    "subscribeToUnlock": "订阅高级计划以解锁专属资源！",
+    "active": "活跃",
+    "type": "类型",
+    "status": "状态",
+    "subscribedOn": "订阅于",
+    "includedFeatures": "包含的功能:",
+    "features": {
+      "allMusic": "访问所有音乐",
+      "unlimitedPractice": "无限练习模式",
+      "advancedStats": "高级统计",
+      "replaySystem": "重播系统",
+      "creatorTools": "创作者工具",
+      "prioritySupport": "优先支持"
+    },
+    "plans": {
+      "premiumMonthly": "高级版月付",
+      "premiumYearly": "高级版年付",
+      "premiumPlusMonthly": "高级版Plus月付",
+      "premiumPlusYearly": "高级版Plus年付"
+    }
+  }
+}

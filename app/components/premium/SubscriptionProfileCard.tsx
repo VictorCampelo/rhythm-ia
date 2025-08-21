@@ -12,6 +12,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useSession } from 'next-auth/react';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface SubscriptionInfo {
   hasActiveSubscription: boolean;
@@ -23,6 +24,7 @@ interface SubscriptionInfo {
 
 export function SubscriptionProfileCard() {
   const { data: session } = useSession();
+  const { t } = useIntl();
   const [subscription, setSubscription] = useState<SubscriptionInfo | null>(
     null
   );
@@ -65,17 +67,17 @@ export function SubscriptionProfileCard() {
         <CardHeader>
           <CardTitle className='flex items-center gap-2'>
             <Crown className='w-5 h-5 text-yellow-500' />
-            Status da Assinatura
+            {t('subscription.subscriptionStatus', 'premium')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className='text-center p-6 bg-muted/50 rounded-lg'>
             <Crown className='w-12 h-12 text-muted-foreground mx-auto mb-3' />
             <p className='text-muted-foreground mb-3'>
-              Você ainda não tem uma assinatura ativa
+              {t('subscription.noActiveSubscription', 'premium')}
             </p>
             <p className='text-sm text-muted-foreground'>
-              Assine um plano premium para desbloquear recursos exclusivos!
+              {t('subscription.subscribeToUnlock', 'premium')}
             </p>
           </div>
         </CardContent>
@@ -93,12 +95,12 @@ export function SubscriptionProfileCard() {
   const getSubscriptionName = () => {
     if (subscription.subscriptionType?.includes('plus')) {
       return subscription.isYearlySubscription
-        ? 'Premium Plus Anual'
-        : 'Premium Plus Mensal';
+        ? t('subscription.plans.premiumPlusYearly', 'premium')
+        : t('subscription.plans.premiumPlusMonthly', 'premium');
     }
     return subscription.isYearlySubscription
-      ? 'Premium Anual'
-      : 'Premium Mensal';
+      ? t('subscription.plans.premiumYearly', 'premium')
+      : t('subscription.plans.premiumMonthly', 'premium');
   };
 
   const getBadgeColor = () => {
@@ -111,19 +113,19 @@ export function SubscriptionProfileCard() {
   const getFeatures = () => {
     if (subscription.subscriptionType?.includes('plus')) {
       return [
-        'Acesso a todas as músicas',
-        'Modo prática ilimitado',
-        'Estatísticas avançadas',
-        'Sistema de replay',
-        'Ferramentas de criador',
-        'Suporte prioritário',
+        t('subscription.features.allMusic', 'premium'),
+        t('subscription.features.unlimitedPractice', 'premium'),
+        t('subscription.features.advancedStats', 'premium'),
+        t('subscription.features.replaySystem', 'premium'),
+        t('subscription.features.creatorTools', 'premium'),
+        t('subscription.features.prioritySupport', 'premium'),
       ];
     }
     return [
-      'Acesso a todas as músicas',
-      'Modo prática ilimitado',
-      'Estatísticas avançadas',
-      'Sistema de replay',
+      t('subscription.features.allMusic', 'premium'),
+      t('subscription.features.unlimitedPractice', 'premium'),
+      t('subscription.features.advancedStats', 'premium'),
+      t('subscription.features.replaySystem', 'premium'),
     ];
   };
 
@@ -132,7 +134,7 @@ export function SubscriptionProfileCard() {
       <CardHeader>
         <CardTitle className='flex items-center gap-2'>
           {getSubscriptionIcon()}
-          Status da Assinatura
+          {t('subscription.subscriptionStatus', 'premium')}
         </CardTitle>
       </CardHeader>
       <CardContent className='space-y-4'>
@@ -142,7 +144,7 @@ export function SubscriptionProfileCard() {
           </Badge>
           <Badge variant='outline' className='text-green-500 border-green-500'>
             <CheckCircle className='w-3 h-3 mr-1' />
-            Ativo
+            {t('subscription.active', 'premium')}
           </Badge>
         </div>
 
@@ -150,9 +152,17 @@ export function SubscriptionProfileCard() {
           <div className='flex items-center gap-2 p-3 bg-muted/50 rounded-lg'>
             <Calendar className='w-4 h-4 text-blue-500' />
             <div>
-              <p className='text-sm font-medium'>Tipo</p>
+              <p className='text-sm font-medium'>
+                {t('subscription.type', 'premium')}
+              </p>
               <p className='text-xs text-muted-foreground'>
-                {subscription.isYearlySubscription ? 'Anual' : 'Mensal'}
+                {subscription.isYearlySubscription
+                  ? t('subscription.plans.premiumYearly', 'premium').split(
+                      ' '
+                    )[1]
+                  : t('subscription.plans.premiumMonthly', 'premium').split(
+                      ' '
+                    )[1]}
               </p>
             </div>
           </div>
@@ -160,9 +170,12 @@ export function SubscriptionProfileCard() {
           <div className='flex items-center gap-2 p-3 bg-muted/50 rounded-lg'>
             <Zap className='w-4 h-4 text-yellow-500' />
             <div>
-              <p className='text-sm font-medium'>Status</p>
+              <p className='text-sm font-medium'>
+                {t('subscription.status', 'premium')}
+              </p>
               <p className='text-xs text-muted-foreground capitalize'>
-                {subscription.subscriptionStatus || 'Ativo'}
+                {subscription.subscriptionStatus ||
+                  t('subscription.active', 'premium')}
               </p>
             </div>
           </div>
@@ -170,7 +183,9 @@ export function SubscriptionProfileCard() {
 
         {subscription.subscriptionPurchasedAt && (
           <div className='p-3 bg-muted/50 rounded-lg'>
-            <p className='text-sm font-medium mb-1'>Assinado em</p>
+            <p className='text-sm font-medium mb-1'>
+              {t('subscription.subscribedOn', 'premium')}
+            </p>
             <p className='text-xs text-muted-foreground'>
               {new Date(
                 subscription.subscriptionPurchasedAt
@@ -184,7 +199,9 @@ export function SubscriptionProfileCard() {
         )}
 
         <div>
-          <p className='text-sm font-medium mb-2'>Recursos incluídos:</p>
+          <p className='text-sm font-medium mb-2'>
+            {t('subscription.includedFeatures', 'premium')}
+          </p>
           <div className='space-y-2'>
             {getFeatures().map((feature, index) => (
               <div key={index} className='flex items-center gap-2'>

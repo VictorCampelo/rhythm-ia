@@ -3,6 +3,7 @@
 import { Sparkles, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useUserData } from '@/contexts/UserDataContext';
+import { useIntl } from '@/providers/IntlProvider';
 
 export function SubscriptionStatus() {
   const {
@@ -12,6 +13,7 @@ export function SubscriptionStatus() {
     loading,
     isAuthenticated,
   } = useUserData();
+  const { t } = useIntl();
 
   if (!isAuthenticated || loading || !hasActiveSubscription) {
     return null;
@@ -27,10 +29,12 @@ export function SubscriptionStatus() {
   const getSubscriptionName = () => {
     if (subscriptionType?.includes('plus')) {
       return isYearlySubscription
-        ? 'Premium Plus Yearly'
-        : 'Premium Plus Monthly';
+        ? t('subscription.plans.premiumPlusYearly', 'premium')
+        : t('subscription.plans.premiumPlusMonthly', 'premium');
     }
-    return isYearlySubscription ? 'Premium Yearly' : 'Premium Monthly';
+    return isYearlySubscription
+      ? t('subscription.plans.premiumYearly', 'premium')
+      : t('subscription.plans.premiumMonthly', 'premium');
   };
 
   const getBadgeColor = () => {
