@@ -32,7 +32,7 @@ import {
   GameState,
   defaultSettings,
 } from '@/lib/processing/game-processing/game-state';
-import StudioPreviewCanvas from '@/components/StudioPreviewCanvas';
+import StudioPreviewCanvas from '@/components/studio/StudioPreviewCanvas';
 import CoreAudioProcessor from '@/lib/processing/audio-processing';
 import { improvePointPositions } from '@/lib/processing/game-processing/improved-positions';
 import { AccessGate } from '@/components/premium/AccessGate';

@@ -59,9 +59,9 @@ export function IntlProvider({
         resultsStats,
         shareCard,
         shareDialog,
-        studioPreview,
         gameHistory,
         loginButton,
+        musicMasteryDisplay,
       ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
@@ -89,9 +89,11 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/components/results-stats.json`),
         import(`../../messages/${newLocale}/components/share-card.json`),
         import(`../../messages/${newLocale}/components/share-dialog.json`),
-        import(`../../messages/${newLocale}/components/studio-preview.json`),
         import(`../../messages/${newLocale}/components/auth/game-history.json`),
         import(`../../messages/${newLocale}/components/auth/login-button.json`),
+        import(
+          `../../messages/${newLocale}/components/music-mastery/music-mastery-display.json`
+        ),
       ]);
 
       const combinedMessages = {
@@ -121,9 +123,9 @@ export function IntlProvider({
         resultsStats: resultsStats.default,
         shareCard: shareCard.default,
         shareDialog: shareDialog.default,
-        studioPreview: studioPreview.default,
         gameHistory: gameHistory.default,
         loginButton: loginButton.default,
+        musicMasteryDisplay: musicMasteryDisplay.default,
       };
 
       setMessages(combinedMessages);
@@ -190,9 +192,11 @@ export function IntlProvider({
       import(`../../messages/${locale}/components/results-stats.json`),
       import(`../../messages/${locale}/components/share-card.json`),
       import(`../../messages/${locale}/components/share-dialog.json`),
-      import(`../../messages/${locale}/components/studio-preview.json`),
       import(`../../messages/${locale}/components/auth/game-history.json`),
       import(`../../messages/${locale}/components/auth/login-button.json`),
+      import(
+        `../../messages/${locale}/components/music-mastery/music-mastery-display.json`
+      ),
     ])
       .then(
         ([
@@ -222,9 +226,9 @@ export function IntlProvider({
           resultsStats,
           shareCard,
           shareDialog,
-          studioPreview,
           gameHistory,
           loginButton,
+          musicMasteryDisplay,
         ]) => {
           const combinedMessages = {
             common: common.default,
@@ -253,9 +257,9 @@ export function IntlProvider({
             resultsStats: resultsStats.default,
             shareCard: shareCard.default,
             shareDialog: shareDialog.default,
-            studioPreview: studioPreview.default,
             gameHistory: gameHistory.default,
             loginButton: loginButton.default,
+            musicMasteryDisplay: musicMasteryDisplay.default,
           };
           setMessages(combinedMessages);
         }

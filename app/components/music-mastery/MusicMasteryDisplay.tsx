@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useIntl } from '@/providers/IntlProvider';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { MusicMastery } from '@/lib/types/collections';
@@ -25,23 +26,11 @@ const masteryLevelColors = {
   10: 'bg-gradient-to-r from-yellow-400 to-orange-500 text-black',
 };
 
-const masteryLevelNames = {
-  1: 'Iniciante',
-  2: 'Aprendiz',
-  3: 'Intermediário',
-  4: 'Avançado',
-  5: 'Especialista',
-  6: 'Mestre',
-  7: 'Grande Mestre',
-  8: 'Lendário',
-  9: 'Mítico',
-  10: 'Divino',
-};
-
 export function MusicMasteryDisplay({
   songId,
   songName,
 }: MusicMasteryDisplayProps) {
+  const { t } = useIntl();
   const [userMastery, setUserMastery] = useState<MusicMastery | null>(null);
   const [topMastery, setTopMastery] = useState<MusicMastery[]>([]);
   const [loading, setLoading] = useState(false);
@@ -74,7 +63,7 @@ export function MusicMasteryDisplay({
         <CardHeader>
           <CardTitle className='flex items-center gap-2'>
             <Music className='w-5 h-5 text-purple-500' />
-            Domínio da Música
+            {t('musicMasteryDisplay.musicMastery', 'musicMasteryDisplay')}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -98,7 +87,7 @@ export function MusicMasteryDisplay({
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
               <Music className='w-5 h-5 text-purple-500' />
-              Seu Domínio
+              {t('musicMasteryDisplay.yourMastery', 'musicMasteryDisplay')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -107,12 +96,12 @@ export function MusicMasteryDisplay({
                 <div>
                   <h3 className='font-semibold'>{songName}</h3>
                   <p className='text-sm text-muted-foreground'>
-                    Nível {masteryLevel} -{' '}
-                    {
-                      masteryLevelNames[
-                        masteryLevel as keyof typeof masteryLevelNames
-                      ]
-                    }
+                    {t('musicMasteryDisplay.level', 'musicMasteryDisplay')}{' '}
+                    {masteryLevel} -{' '}
+                    {t(
+                      `musicMasteryDisplay.masteryLevels.${masteryLevel}`,
+                      'musicMasteryDisplay'
+                    )}
                   </p>
                 </div>
                 <Badge
@@ -129,23 +118,37 @@ export function MusicMasteryDisplay({
 
               <div className='grid grid-cols-2 gap-4 text-sm'>
                 <div>
-                  <p className='text-muted-foreground'>Melhor Pontuação</p>
+                  <p className='text-muted-foreground'>
+                    {t('musicMasteryDisplay.bestScore', 'musicMasteryDisplay')}
+                  </p>
                   <p className='font-semibold'>
                     {userMastery.bestScore.toLocaleString()}
                   </p>
                 </div>
                 <div>
-                  <p className='text-muted-foreground'>Melhor Precisão</p>
+                  <p className='text-muted-foreground'>
+                    {t(
+                      'musicMasteryDisplay.bestAccuracy',
+                      'musicMasteryDisplay'
+                    )}
+                  </p>
                   <p className='font-semibold'>
                     {userMastery.bestAccuracy.toFixed(1)}%
                   </p>
                 </div>
                 <div>
-                  <p className='text-muted-foreground'>Melhor Combo</p>
+                  <p className='text-muted-foreground'>
+                    {t('musicMasteryDisplay.bestCombo', 'musicMasteryDisplay')}
+                  </p>
                   <p className='font-semibold'>{userMastery.bestCombo}</p>
                 </div>
                 <div>
-                  <p className='text-muted-foreground'>Jogadas Perfeitas</p>
+                  <p className='text-muted-foreground'>
+                    {t(
+                      'musicMasteryDisplay.perfectPlays',
+                      'musicMasteryDisplay'
+                    )}
+                  </p>
                   <p className='font-semibold'>{userMastery.perfectPlays}</p>
                 </div>
               </div>
@@ -153,7 +156,10 @@ export function MusicMasteryDisplay({
               <div className='space-y-2'>
                 <div className='flex items-center justify-between text-sm'>
                   <span className='text-muted-foreground'>
-                    Progresso para próximo nível
+                    {t(
+                      'musicMasteryDisplay.nextLevelProgress',
+                      'musicMasteryDisplay'
+                    )}
                   </span>
                   <span className='font-medium'>
                     {nextLevelProgress.toFixed(1)}%
@@ -163,7 +169,9 @@ export function MusicMasteryDisplay({
               </div>
 
               <div className='text-xs text-muted-foreground'>
-                Total de jogadas: {userMastery.totalPlays} | Última jogada:{' '}
+                {t('musicMasteryDisplay.totalPlays', 'musicMasteryDisplay')}:{' '}
+                {userMastery.totalPlays} |{' '}
+                {t('musicMasteryDisplay.lastPlayed', 'musicMasteryDisplay')}:{' '}
                 {new Date(userMastery.lastPlayed).toLocaleDateString()}
               </div>
             </div>
@@ -176,7 +184,7 @@ export function MusicMasteryDisplay({
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
               <Trophy className='w-5 h-5 text-yellow-500' />
-              Top Jogadores
+              {t('musicMasteryDisplay.topPlayers', 'musicMasteryDisplay')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -193,12 +201,12 @@ export function MusicMasteryDisplay({
                     <div>
                       <p className='font-medium text-sm'>{mastery.songName}</p>
                       <p className='text-xs text-muted-foreground'>
-                        Nível {mastery.masteryLevel} -{' '}
-                        {
-                          masteryLevelNames[
-                            mastery.masteryLevel as keyof typeof masteryLevelNames
-                          ]
-                        }
+                        {t('musicMasteryDisplay.level', 'musicMasteryDisplay')}{' '}
+                        {mastery.masteryLevel} -{' '}
+                        {t(
+                          `musicMasteryDisplay.masteryLevels.${mastery.masteryLevel}`,
+                          'musicMasteryDisplay'
+                        )}
                       </p>
                     </div>
                   </div>

@@ -1,0 +1,25 @@
+{
+  "musicMastery": "Music Mastery",
+  "yourMastery": "Your Mastery",
+  "level": "Level",
+  "nextLevelProgress": "Progress to next level",
+  "bestScore": "Best Score",
+  "bestAccuracy": "Best Accuracy",
+  "bestCombo": "Best Combo",
+  "perfectPlays": "Perfect Plays",
+  "totalPlays": "Total plays",
+  "lastPlayed": "Last played",
+  "topPlayers": "Top Players",
+  "masteryLevels": {
+    "1": "Beginner",
+    "2": "Apprentice",
+    "3": "Intermediate",
+    "4": "Advanced",
+    "5": "Expert",
+    "6": "Master",
+    "7": "Grand Master",
+    "8": "Legendary",
+    "9": "Mythic",
+    "10": "Divine"
+  }
+}

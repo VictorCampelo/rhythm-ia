@@ -1,0 +1,25 @@
+{
+  "musicMastery": "音乐精通",
+  "yourMastery": "你的精通",
+  "level": "等级",
+  "nextLevelProgress": "下一级进度",
+  "bestScore": "最高分数",
+  "bestAccuracy": "最高精度",
+  "bestCombo": "最高连击",
+  "perfectPlays": "完美演奏",
+  "totalPlays": "总演奏次数",
+  "lastPlayed": "最后演奏",
+  "topPlayers": "顶级玩家",
+  "masteryLevels": {
+    "1": "初学者",
+    "2": "学徒",
+    "3": "中级",
+    "4": "高级",
+    "5": "专家",
+    "6": "大师",
+    "7": "宗师",
+    "8": "传奇",
+    "9": "神话",
+    "10": "神级"
+  }
+}
