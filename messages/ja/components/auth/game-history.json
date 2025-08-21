@@ -1,0 +1,19 @@
+{
+  "title": "ゲーム履歴",
+  "recent": "最近",
+  "best": "最高",
+  "noGamesFound": "ゲームが見つかりません。",
+  "previous": "前へ",
+  "next": "次へ",
+  "pageOf": "ページ {page} / {totalPages}",
+  "performance": "パフォーマンス",
+  "session": "セッション",
+  "device": "デバイス",
+  "perfect": "パーフェクト",
+  "good": "グッド",
+  "missed": "ミス",
+  "maxCombo": "最大コンボ",
+  "duration": "時間",
+  "difficulty": "難易度",
+  "userAgent": "ユーザーエージェント"
+}

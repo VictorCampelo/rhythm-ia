@@ -1,0 +1,19 @@
+{
+  "title": "Game History",
+  "recent": "Recent",
+  "best": "Best",
+  "noGamesFound": "No games found.",
+  "previous": "Previous",
+  "next": "Next",
+  "pageOf": "Page {page} of {totalPages}",
+  "performance": "Performance",
+  "session": "Session",
+  "device": "Device",
+  "perfect": "Perfect",
+  "good": "Good",
+  "missed": "Missed",
+  "maxCombo": "Max Combo",
+  "duration": "Duration",
+  "difficulty": "Difficulty",
+  "userAgent": "User Agent"
+}

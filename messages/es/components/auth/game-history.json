@@ -1,0 +1,19 @@
+{
+  "title": "Historial del Juego",
+  "recent": "Recientes",
+  "best": "Mejores",
+  "noGamesFound": "No se encontraron juegos.",
+  "previous": "Anterior",
+  "next": "Siguiente",
+  "pageOf": "Página {page} de {totalPages}",
+  "performance": "Rendimiento",
+  "session": "Sesión",
+  "device": "Dispositivo",
+  "perfect": "Perfecto",
+  "good": "Bueno",
+  "missed": "Fallado",
+  "maxCombo": "Max Combo",
+  "duration": "Duración",
+  "difficulty": "Dificultad",
+  "userAgent": "User Agent"
+}

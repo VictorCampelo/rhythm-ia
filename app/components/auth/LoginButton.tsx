@@ -2,6 +2,7 @@
 
 import { signIn, signOut, useSession } from 'next-auth/react';
 import { Button } from '../ui/button';
+import { useIntl } from '@/providers/IntlProvider';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import {
   DropdownMenu,
@@ -11,6 +12,7 @@ import {
 } from '../ui/dropdown-menu';
 
 export function LoginButton() {
+  const { t } = useIntl();
   const { data: session, status, update } = useSession();
 
   const handleSignIn = () => {
@@ -26,7 +28,7 @@ export function LoginButton() {
   };
 
   if (status === 'loading') {
-    return <Button disabled>Loading...</Button>;
+    return <Button disabled>{t('loginButton.loading', 'loginButton')}</Button>;
   }
 
   if (session) {
@@ -47,13 +49,19 @@ export function LoginButton() {
         </DropdownMenuTrigger>
         <DropdownMenuContent className='w-56' align='end' forceMount>
           <DropdownMenuItem onClick={handleUpdateSession}>
-            Refresh Session
+            {t('loginButton.refreshSession', 'loginButton')}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleSignOut}>Sign out</DropdownMenuItem>
+          <DropdownMenuItem onClick={handleSignOut}>
+            {t('loginButton.signOut', 'loginButton')}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     );
   }
 
-  return <Button onClick={handleSignIn}>Sign in</Button>;
+  return (
+    <Button onClick={handleSignIn}>
+      {t('loginButton.signIn', 'loginButton')}
+    </Button>
+  );
 }

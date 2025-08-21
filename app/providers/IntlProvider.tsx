@@ -60,6 +60,8 @@ export function IntlProvider({
         shareCard,
         shareDialog,
         studioPreview,
+        gameHistory,
+        loginButton,
       ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
@@ -88,6 +90,8 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/components/share-card.json`),
         import(`../../messages/${newLocale}/components/share-dialog.json`),
         import(`../../messages/${newLocale}/components/studio-preview.json`),
+        import(`../../messages/${newLocale}/components/auth/game-history.json`),
+        import(`../../messages/${newLocale}/components/auth/login-button.json`),
       ]);
 
       const combinedMessages = {
@@ -118,6 +122,8 @@ export function IntlProvider({
         shareCard: shareCard.default,
         shareDialog: shareDialog.default,
         studioPreview: studioPreview.default,
+        gameHistory: gameHistory.default,
+        loginButton: loginButton.default,
       };
 
       setMessages(combinedMessages);
@@ -185,6 +191,8 @@ export function IntlProvider({
       import(`../../messages/${locale}/components/share-card.json`),
       import(`../../messages/${locale}/components/share-dialog.json`),
       import(`../../messages/${locale}/components/studio-preview.json`),
+      import(`../../messages/${locale}/components/auth/game-history.json`),
+      import(`../../messages/${locale}/components/auth/login-button.json`),
     ])
       .then(
         ([
@@ -215,6 +223,8 @@ export function IntlProvider({
           shareCard,
           shareDialog,
           studioPreview,
+          gameHistory,
+          loginButton,
         ]) => {
           const combinedMessages = {
             common: common.default,
@@ -244,6 +254,8 @@ export function IntlProvider({
             shareCard: shareCard.default,
             shareDialog: shareDialog.default,
             studioPreview: studioPreview.default,
+            gameHistory: gameHistory.default,
+            loginButton: loginButton.default,
           };
           setMessages(combinedMessages);
         }
