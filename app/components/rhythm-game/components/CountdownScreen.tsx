@@ -1,3 +1,5 @@
+import { useIntl } from '@/providers/IntlProvider';
+
 interface CountdownScreenProps {
   countdown: number;
 }
@@ -8,6 +10,7 @@ interface CountdownScreenProps {
  * @param countdown - The current countdown number to display.
  */
 export default function CountdownScreen({ countdown }: CountdownScreenProps) {
+  const { t } = useIntl();
   return (
     <div className='fixed inset-0 bg-gradient-to-br from-slate-900 to-gray-900 text-white flex items-center justify-center'>
       <div className='text-center'>
@@ -18,7 +21,7 @@ export default function CountdownScreen({ countdown }: CountdownScreenProps) {
           {countdown}
         </div>
         <p className='text-xl md:text-2xl text-gray-300 animate-pulse font-semibold'>
-          Prepare-se... ⚡
+          {t('countdownScreen.getReady', 'rhythmGame')}
         </p>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { MusicPlayer } from '../../../lib/music-player';
 import { useGameResults } from '../../../hooks/useGameResults';
 import { getDeviceInfo } from '../../../lib/utils/device-detection';
 import { OnsetData, Difficulty } from '@/lib/types/game-canvas-types';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface GameSession {
   file: File | null;
@@ -40,6 +41,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const router = useRouter();
   const params = useSearchParams();
   const { saveGameResult } = useGameResults();
+  const { t } = useIntl();
 
   const songId = params.get('songId');
   const musicUrl = params.get('musicUrl');
@@ -142,13 +144,13 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       setAnalysis(`Recarregando ${gameSession.file.name}...`);
       await new Promise(resolve => setTimeout(resolve, 100));
       setProgress(20);
-      setAnalysis('Preparando dados...');
+      setAnalysis(t('gameLogic.preparingData', 'rhythmGame'));
       await new Promise(resolve => setTimeout(resolve, 100));
 
       lastFileName.current = gameSession.file.name;
 
       setProgress(40);
-      setAnalysis('Preparando jogo...');
+      setAnalysis(t('gameLogic.preparingGame', 'rhythmGame'));
       await new Promise(resolve => setTimeout(resolve, 100));
 
       game.current = new GameState(gameSession.noteData, isMobile, difficulty);
@@ -189,7 +191,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       const file = new File([blob], name, { type: blob.type });
 
       setProgress(15);
-      setAnalysis(`Analisando áudio...`);
+      setAnalysis(t('gameLogic.analyzingAudio', 'rhythmGame'));
 
       const noteData = await audioProc.current!.processAudio(
         file,
@@ -201,7 +203,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
           } else if (p < 70) {
             setAnalysis(`Detectando batidas...`);
           } else if (p < 95) {
-            setAnalysis(`Processando dados...`);
+            setAnalysis(t('gameLogic.processingData', 'rhythmGame'));
           } else {
             setAnalysis(`Finalizando...`);
           }
@@ -214,7 +216,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       gameSession.noteData = noteData;
 
       setProgress(80);
-      setAnalysis(`Preparando jogo...`);
+      setAnalysis(t('gameLogic.preparingGame', 'rhythmGame'));
 
       game.current = new GameState(noteData, isMobile, difficulty);
       game.current.onScoreUpdate = (s, c, a) => {
@@ -363,7 +365,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       gameSession.artworkUrl = artworkUrl;
 
       setProgress(70);
-      setAnalysis('Preparando jogo...');
+      setAnalysis(t('gameLogic.preparingGame', 'rhythmGame'));
       await new Promise(resolve => setTimeout(resolve, 100));
 
       game.current = new GameState(noteData, isMobile, difficulty);

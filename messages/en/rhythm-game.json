@@ -1,0 +1,31 @@
+{
+  "gameLoadingScreen": {
+    "analyzingMusic": "Analyzing music...",
+    "preparingStage": "Preparing the stage for you to rock! 🎵✨",
+    "processingAudio": "🎵 Processing audio...",
+    "almostReady": "🚀 Almost ready!"
+  },
+  "countdownScreen": {
+    "getReady": "Get ready... ⚡"
+  },
+  "gameLayout": {
+    "score": "Score",
+    "combo": "Combo",
+    "max": "Max",
+    "acc": "Acc",
+    "pause": "Pause",
+    "play": "Play",
+    "restart": "Restart",
+    "music": "Music",
+    "quality": "Quality",
+    "performance": "Performance",
+    "performanceModeOn": "Disable Performance Mode",
+    "performanceModeOff": "Enable Performance Mode"
+  },
+  "gameLogic": {
+    "preparingData": "Preparing data...",
+    "preparingGame": "Preparing game...",
+    "analyzingAudio": "Analyzing audio...",
+    "processingData": "Processing data..."
+  }
+}

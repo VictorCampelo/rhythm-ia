@@ -1,0 +1,31 @@
+{
+  "gameLoadingScreen": {
+    "analyzingMusic": "Analisando música...",
+    "preparingStage": "Preparando o palco para você arrasar! 🎵✨",
+    "processingAudio": "🎵 Processando áudio...",
+    "almostReady": "🚀 Quase pronto!"
+  },
+  "countdownScreen": {
+    "getReady": "Prepare-se... ⚡"
+  },
+  "gameLayout": {
+    "score": "Score",
+    "combo": "Combo",
+    "max": "Max",
+    "acc": "Acc",
+    "pause": "Pause",
+    "play": "Play",
+    "restart": "Restart",
+    "music": "Music",
+    "quality": "Quality",
+    "performance": "Performance",
+    "performanceModeOn": "Desativar Modo Performance",
+    "performanceModeOff": "Ativar Modo Performance"
+  },
+  "gameLogic": {
+    "preparingData": "Preparando dados...",
+    "preparingGame": "Preparando jogo...",
+    "analyzingAudio": "Analisando áudio...",
+    "processingData": "Processando dados..."
+  }
+}

@@ -3,6 +3,7 @@ import GameCanvas from '@/components/game-canvas/GameCanvas';
 import { GameState } from '@/lib/processing/game-processing/game-state';
 import { MusicPlayer } from '../../../lib/music-player';
 import { Music, Pause, Play, RotateCcw, Zap, ZapOff } from 'lucide-react';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface MobileLayoutProps {
   gameState: GameState | null;
@@ -37,6 +38,7 @@ export default function GameLayout({
   setPerformanceMode,
   artworkUrl,
 }: MobileLayoutProps) {
+  const { t } = useIntl();
   const backgroundStyle = artworkUrl
     ? {
         backgroundImage: `url(${artworkUrl})`,
@@ -75,7 +77,7 @@ export default function GameLayout({
               <div className='absolute -top-4 -left-4 w-16 h-16 bg-purple-500/10 rounded-full blur-xl'></div>
               <div className='px-2 py-2 sm:px-3 sm:py-3 relative z-10'>
                 <div className='text-purple-300 font-bold tracking-wider text-[10px] sm:text-xs uppercase mb-0.5'>
-                  Score
+                  {t('gameLayout.score', 'rhythmGame')}
                 </div>
                 <div className='text-white font-bold text-lg sm:text-xl lg:text-2xl leading-none drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]'>
                   {score.toLocaleString()}
@@ -88,7 +90,7 @@ export default function GameLayout({
               <div className='absolute -top-4 -left-4 w-16 h-16 bg-orange-500/10 rounded-full blur-xl'></div>
               <div className='px-2 py-2 sm:px-3 sm:py-3 relative z-10'>
                 <div className='text-orange-300 font-bold tracking-wider text-[10px] sm:text-xs uppercase mb-0.5'>
-                  Combo
+                  {t('gameLayout.combo', 'rhythmGame')}
                 </div>
                 <div className='text-white font-bold text-lg sm:text-xl lg:text-2xl leading-none drop-shadow-[0_0_8px_rgba(249,115,22,0.5)]'>
                   {combo}x
@@ -101,7 +103,7 @@ export default function GameLayout({
               <div className='absolute -top-4 -left-4 w-16 h-16 bg-pink-500/10 rounded-full blur-xl'></div>
               <div className='px-2 py-2 sm:px-3 sm:py-3 relative z-10'>
                 <div className='text-pink-300 font-bold tracking-wider text-[10px] sm:text-xs uppercase mb-0.5'>
-                  Max
+                  {t('gameLayout.max', 'rhythmGame')}
                 </div>
                 <div className='text-white font-bold text-lg sm:text-xl lg:text-2xl leading-none drop-shadow-[0_0_8px_rgba(236,72,153,0.5)]'>
                   {maxCombo}x
@@ -114,7 +116,7 @@ export default function GameLayout({
               <div className='absolute -top-4 -left-4 w-16 h-16 bg-green-500/10 rounded-full blur-xl'></div>
               <div className='px-2 py-2 sm:px-3 sm:py-3 relative z-10'>
                 <div className='text-green-300 font-bold tracking-wider text-[10px] sm:text-xs uppercase mb-0.5'>
-                  Acc
+                  {t('gameLayout.acc', 'rhythmGame')}
                 </div>
                 <div className='text-white font-bold text-lg sm:text-xl lg:text-2xl leading-none drop-shadow-[0_0_8px_rgba(74,222,128,0.5)]'>
                   {accuracy.toFixed(1)}%
@@ -165,12 +167,16 @@ export default function GameLayout({
                 {state === 'playing' ? (
                   <>
                     <Pause className='h-6 w-6' />
-                    <span className='hidden sm:inline font-medium'>Pause</span>
+                    <span className='hidden sm:inline font-medium'>
+                      {t('gameLayout.pause', 'rhythmGame')}
+                    </span>
                   </>
                 ) : (
                   <>
                     <Play className='h-6 w-6' />
-                    <span className='hidden sm:inline font-medium'>Play</span>
+                    <span className='hidden sm:inline font-medium'>
+                      {t('gameLayout.play', 'rhythmGame')}
+                    </span>
                   </>
                 )}
               </div>
@@ -181,7 +187,9 @@ export default function GameLayout({
             >
               <div className='flex items-center justify-center gap-2'>
                 <RotateCcw className='h-6 w-6' />
-                <span className='hidden sm:inline font-medium'>Restart</span>
+                <span className='hidden sm:inline font-medium'>
+                  {t('gameLayout.restart', 'rhythmGame')}
+                </span>
               </div>
             </Button>
             <Button
@@ -190,7 +198,9 @@ export default function GameLayout({
             >
               <div className='flex items-center justify-center gap-2'>
                 <Music className='h-6 w-6' />
-                <span className='hidden sm:inline font-medium'>Music</span>
+                <span className='hidden sm:inline font-medium'>
+                  {t('gameLayout.music', 'rhythmGame')}
+                </span>
               </div>
             </Button>
             <Button
@@ -198,8 +208,8 @@ export default function GameLayout({
               className='flex-1 bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 border-0 rounded-xl h-14 shadow-lg hover:shadow-amber-700/30 transition-all hover:scale-105'
               title={
                 performanceMode
-                  ? 'Desativar Modo Performance'
-                  : 'Ativar Modo Performance'
+                  ? t('gameLayout.performanceModeOn', 'rhythmGame')
+                  : t('gameLayout.performanceModeOff', 'rhythmGame')
               }
             >
               <div className='flex items-center justify-center gap-2'>
@@ -207,14 +217,14 @@ export default function GameLayout({
                   <>
                     <ZapOff className='h-6 w-6' />
                     <span className='hidden sm:inline font-medium'>
-                      Quality
+                      {t('gameLayout.quality', 'rhythmGame')}
                     </span>
                   </>
                 ) : (
                   <>
                     <Zap className='h-6 w-6' />
                     <span className='hidden sm:inline font-medium'>
-                      Performance
+                      {t('gameLayout.performance', 'rhythmGame')}
                     </span>
                   </>
                 )}

@@ -1,0 +1,31 @@
+{
+  "gameLoadingScreen": {
+    "analyzingMusic": "分析音乐中...",
+    "preparingStage": "正在为您准备闪耀的舞台！🎵✨",
+    "processingAudio": "🎵 处理音频中...",
+    "almostReady": "🚀 快准备好了！"
+  },
+  "countdownScreen": {
+    "getReady": "准备... ⚡"
+  },
+  "gameLayout": {
+    "score": "分数",
+    "combo": "连击",
+    "max": "最大",
+    "acc": "精度",
+    "pause": "暂停",
+    "play": "播放",
+    "restart": "重新开始",
+    "music": "音乐",
+    "quality": "质量",
+    "performance": "性能",
+    "performanceModeOn": "禁用性能模式",
+    "performanceModeOff": "启用性能模式"
+  },
+  "gameLogic": {
+    "preparingData": "准备数据中...",
+    "preparingGame": "准备游戏中...",
+    "analyzingAudio": "分析音频中...",
+    "processingData": "处理数据中..."
+  }
+}

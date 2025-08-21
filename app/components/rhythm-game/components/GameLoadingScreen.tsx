@@ -1,6 +1,7 @@
 import { Headphones, Music } from 'lucide-react';
 import { useEffect } from 'react';
 import { preloadBackgroundImage } from '@/components/game-canvas/draw-utils/draw-background';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface GameLoadingScreenProps {
   analysis: string;
@@ -19,6 +20,7 @@ export default function GameLoadingScreen({
   progress,
   artworkUrl,
 }: GameLoadingScreenProps) {
+  const { t } = useIntl();
   // Pré-carrega a imagem de fundo se disponível
   useEffect(() => {
     if (artworkUrl) {
@@ -89,7 +91,7 @@ export default function GameLoadingScreen({
               suppressHydrationWarning
             />
             <p className='text-3xl font-bold bg-gradient-to-r from-pink-400 via-purple-400 to-blue-400 bg-clip-text text-transparent'>
-              {analysis || 'Analisando música...'}
+              {analysis || t('gameLoadingScreen.analyzingMusic', 'rhythmGame')}
             </p>
             <Music
               className='w-7 h-7 text-purple-400 animate-spin'
@@ -97,7 +99,7 @@ export default function GameLoadingScreen({
             />
           </div>
           <p className='text-lg text-gray-300 animate-pulse font-medium'>
-            Preparando o palco para você arrasar! 🎵✨
+            {t('gameLoadingScreen.preparingStage', 'rhythmGame')}
           </p>
         </div>
 
@@ -120,7 +122,9 @@ export default function GameLoadingScreen({
               </span>
             </div>
             <span className='text-gray-300 font-medium'>
-              {progress < 50 ? '🎵 Processando áudio...' : '🚀 Quase pronto!'}
+              {progress < 50
+                ? t('gameLoadingScreen.processingAudio', 'rhythmGame')
+                : t('gameLoadingScreen.almostReady', 'rhythmGame')}
             </span>
           </div>
 

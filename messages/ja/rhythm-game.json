@@ -1,0 +1,31 @@
+{
+  "gameLoadingScreen": {
+    "analyzingMusic": "音楽を分析中...",
+    "preparingStage": "あなたが輝くステージを準備中！🎵✨",
+    "processingAudio": "🎵 オーディオ処理中...",
+    "almostReady": "🚀 ほぼ準備完了！"
+  },
+  "countdownScreen": {
+    "getReady": "準備して... ⚡"
+  },
+  "gameLayout": {
+    "score": "スコア",
+    "combo": "コンボ",
+    "max": "最大",
+    "acc": "精度",
+    "pause": "一時停止",
+    "play": "再生",
+    "restart": "再開",
+    "music": "音楽",
+    "quality": "品質",
+    "performance": "パフォーマンス",
+    "performanceModeOn": "パフォーマンスモードを無効化",
+    "performanceModeOff": "パフォーマンスモードを有効化"
+  },
+  "gameLogic": {
+    "preparingData": "データ準備中...",
+    "preparingGame": "ゲーム準備中...",
+    "analyzingAudio": "オーディオ分析中...",
+    "processingData": "データ処理中..."
+  }
+}
