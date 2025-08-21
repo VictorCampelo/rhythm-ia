@@ -57,12 +57,13 @@ export const showHitEffect = (
   nextEffectId: MutableRefObject<number>,
   isMobile: boolean,
   performanceMode: boolean,
-  canvas: HTMLCanvasElement
+  canvas: HTMLCanvasElement,
+  t: (key: string, namespace?: string) => string
 ) => {
   const { texts, shockwaves } = visualEffectsRef.current;
 
   const text = getTextFromPool();
-  text.text = hitEffect.accuracy.toUpperCase();
+  text.text = t(`accuracy.${hitEffect.accuracy.toLowerCase()}`, 'gameCanvas');
   text.x = hitEffect.x;
   text.y = hitEffect.y;
   text.color = hitEffect.color;

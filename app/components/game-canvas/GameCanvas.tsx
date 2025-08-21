@@ -15,6 +15,7 @@ import {
   DESKTOP_BASE_RADIUS,
 } from './draw-utils/draw-circle';
 import { getCanvasCoordinates } from './utils/canvas-coords';
+import { useIntl } from '@/providers/IntlProvider';
 
 export default function GameCanvas({
   gameState,
@@ -27,6 +28,7 @@ export default function GameCanvas({
   isStudioMode = false,
   onPointUpdate,
 }: GameCanvasProps) {
+  const { t } = useIntl();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number | undefined>(undefined);
   const mousePosRef = useRef<MousePosition>({ x: 0, y: 0 });
@@ -145,10 +147,11 @@ export default function GameCanvas({
         visualEffectsRef,
         nextEffectId,
         isMobile,
-        effectivePerformanceModeRef.current
+        effectivePerformanceModeRef.current,
+        t
       );
     },
-    [gameState, musicPlayer, isMobile]
+    [gameState, musicPlayer, isMobile, t]
   );
 
   const handleStudioMouseUp = useCallback(
@@ -201,7 +204,8 @@ export default function GameCanvas({
           visualEffectsRef,
           nextEffectId,
           isMobile,
-          effectivePerformanceMode
+          effectivePerformanceMode,
+          t
         );
       }
     };
@@ -227,6 +231,7 @@ export default function GameCanvas({
     isPlaying,
     effectivePerformanceMode,
     isStudioMode,
+    t,
   ]);
 
   useEffect(() => {
@@ -295,10 +300,11 @@ export default function GameCanvas({
         visualEffectsRef,
         nextEffectId,
         isMobile,
-        effectivePerformanceModeRef.current
+        effectivePerformanceModeRef.current,
+        t
       );
     },
-    [gameState, musicPlayer, isMobile]
+    [gameState, musicPlayer, isMobile, t]
   );
 
   const eventHandlers = useMemo(() => {

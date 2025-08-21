@@ -1,0 +1,10 @@
+{
+  "accuracy": {
+    "perfect": "PERFECT",
+    "good": "GOOD",
+    "ok": "OK"
+  },
+  "comments": {
+    "alreadyLoading": "Already loading, returns existing promise"
+  }
+}

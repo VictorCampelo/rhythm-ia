@@ -42,7 +42,8 @@ export const handleCanvasClick = (
   visualEffectsRef: MutableRefObject<VisualEffects>,
   nextEffectId: MutableRefObject<number>,
   isMobile: boolean,
-  performanceMode: boolean
+  performanceMode: boolean,
+  t: (key: string, namespace?: string) => string
 ) => {
   if (!gameState || !musicPlayer || !isPlaying) return;
   const canvas = canvasRef.current;
@@ -72,7 +73,8 @@ export const handleCanvasClick = (
       nextEffectId,
       isMobile,
       performanceMode,
-      canvas
+      canvas,
+      t
     );
 
     // Play audio feedback
@@ -89,7 +91,8 @@ export const handleClick = (
   visualEffectsRef: MutableRefObject<VisualEffects>,
   nextEffectId: MutableRefObject<number>,
   isMobile: boolean,
-  performanceMode: boolean
+  performanceMode: boolean,
+  t: (key: string, namespace?: string) => string
 ) => {
   const canvas = canvasRef.current;
   if (!canvas) return;
@@ -106,7 +109,8 @@ export const handleClick = (
     visualEffectsRef,
     nextEffectId,
     isMobile,
-    performanceMode
+    performanceMode,
+    t
   );
 };
 
@@ -119,7 +123,8 @@ export const handleTouch = (
   visualEffectsRef: MutableRefObject<VisualEffects>,
   nextEffectId: MutableRefObject<number>,
   isMobile: boolean,
-  performanceMode: boolean
+  performanceMode: boolean,
+  t: (key: string, namespace?: string) => string
 ) => {
   event.preventDefault();
   if (event.touches.length > 0) {
@@ -140,7 +145,8 @@ export const handleTouch = (
       visualEffectsRef,
       nextEffectId,
       isMobile,
-      performanceMode
+      performanceMode,
+      t
     );
   }
 };
@@ -154,7 +160,8 @@ export const triggerSpaceClick = (
   visualEffectsRef: MutableRefObject<VisualEffects>,
   nextEffectId: MutableRefObject<number>,
   isMobile: boolean,
-  performanceMode: boolean
+  performanceMode: boolean,
+  t: (key: string, namespace?: string) => string
 ) => {
   handleCanvasClick(
     mousePosRef.current.x,
@@ -166,6 +173,7 @@ export const triggerSpaceClick = (
     visualEffectsRef,
     nextEffectId,
     isMobile,
-    performanceMode
+    performanceMode,
+    t
   );
 };
