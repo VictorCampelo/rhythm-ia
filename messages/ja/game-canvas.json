@@ -2,7 +2,9 @@
   "accuracy": {
     "perfect": "パーフェクト",
     "good": "グッド",
-    "ok": "OK"
+    "ok": "OK",
+    "early": "早い",
+    "miss": "ミス"
   },
   "comments": {
     "alreadyLoading": "既に読み込み中、既存のプロミスを返す"

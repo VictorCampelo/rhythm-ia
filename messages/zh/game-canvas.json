@@ -2,7 +2,9 @@
   "accuracy": {
     "perfect": "完美",
     "good": "良好",
-    "ok": "OK"
+    "ok": "OK",
+    "early": "过早",
+    "miss": "失误"
   },
   "comments": {
     "alreadyLoading": "已在加载中，返回现有承诺"

@@ -2,7 +2,9 @@
   "accuracy": {
     "perfect": "PERFECTO",
     "good": "BUENO",
-    "ok": "OK"
+    "ok": "OK",
+    "early": "TEMPRANO",
+    "miss": "FALLO"
   },
   "comments": {
     "alreadyLoading": "Ya está cargando, retorna la promesa existente"

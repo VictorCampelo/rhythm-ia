@@ -2,7 +2,9 @@
   "accuracy": {
     "perfect": "PERFEITO",
     "good": "BOM",
-    "ok": "OK"
+    "ok": "OK",
+    "early": "CEDO",
+    "miss": "ERROU"
   },
   "comments": {
     "alreadyLoading": "Já está carregando, retorna a promise existente"
