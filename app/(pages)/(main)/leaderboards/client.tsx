@@ -104,6 +104,7 @@ export function LeaderboardClient() {
 
       <TopPlayersCards leaderboard={leaderboard} loading={loading} />
 
+
       <div className='mt-8'>
         <LeaderboardFilters
           songs={songs}

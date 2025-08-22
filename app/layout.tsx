@@ -45,7 +45,6 @@ export default function RootLayout({
           content='black-translucent'
         />
         <meta name='mobile-web-app-capable' content='yes' />
-        <meta name='google-adsense-account' content='ca-pub-2896676192948976' />
         <script
           async
           src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2896676192948976'

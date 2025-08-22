@@ -2,7 +2,10 @@
   "skip": "跳过",
   "waiting": "请稍等",
   "continueToGame": "继续游戏",
-  "adNotice": "广告 - 观看此广告以支持我们的游戏",
+  "adNotice": "广告 - 观看此广告支持我们的游戏",
   "loadingAd": "加载广告中...",
-  "adError": "广告加载失败。点击继续以继续。"
+  "adError": "广告加载失败。点击继续继续。",
+  "beforeGame": "游戏前...",
+  "continue": "继续",
+  "removeAdsInfo": "使用高级订阅移除广告"
 }

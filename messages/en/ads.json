@@ -4,5 +4,8 @@
   "continueToGame": "Continue to Game",
   "adNotice": "Advertisement - Support our game by watching this ad",
   "loadingAd": "Loading advertisement...",
-  "adError": "Ad failed to load. Click continue to proceed."
+  "adError": "Ad failed to load. Click continue to proceed.",
+  "beforeGame": "Before you play...",
+  "continue": "Continue",
+  "removeAdsInfo": "Remove ads with premium subscription"
 }

@@ -114,7 +114,7 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
         const statsPromises = weeklyMusic.map(async song => {
           try {
             const res = await fetch(
-              `/api/users/${encodeURIComponent(session!.user!.email!)}/song-stats/${encodeURIComponent(song.songId)}`
+              `/api/user-song-stats?songId=${encodeURIComponent(song.songId)}`
             );
             if (res.ok) {
               const data = await res.json();

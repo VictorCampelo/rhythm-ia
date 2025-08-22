@@ -2,6 +2,12 @@
   "game": {
     "loading": "Loading..."
   },
+  "ads": {
+    "beforeGame": "Advertisement",
+    "skip": "Skip",
+    "continue": "Continue",
+    "removeAdsInfo": "Remove ads with subscription or direct purchase"
+  },
   "gameHistory": {
     "title": "Game History",
     "recent": "Recent Games",

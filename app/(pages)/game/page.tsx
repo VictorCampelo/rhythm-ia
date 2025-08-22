@@ -2,12 +2,18 @@
 import CountdownScreen from '@/components/rhythm-game/components/CountdownScreen';
 import GameLoadingScreen from '@/components/rhythm-game/components/GameLoadingScreen';
 import RhythmGameLayout from '@/components/rhythm-game/components/RhythmGameLayout';
+import { PreGameAd } from '@/components/ads/PreGameAd';
 import { useGameLogic } from '@/components/rhythm-game/hooks/useGameLogic';
 import { Suspense, useEffect, useState } from 'react';
 import { useIntl } from '@/providers/IntlProvider';
+import { useSession } from 'next-auth/react';
 
 function GamePageContent() {
   const [isMobile, setIsMobile] = useState(false);
+  const [showAd, setShowAd] = useState(true);
+  const [hasAdFree, setHasAdFree] = useState(false);
+  const [adCompleted, setAdCompleted] = useState(false);
+  const { data: session } = useSession();
 
   useEffect(() => {
     const checkIsMobile = () =>
@@ -16,6 +22,27 @@ function GamePageContent() {
     window.addEventListener('resize', checkIsMobile);
     return () => window.removeEventListener('resize', checkIsMobile);
   }, []);
+
+  useEffect(() => {
+    const checkPremiumStatus = async () => {
+      if (session?.user?.email) {
+        try {
+          const response = await fetch('/api/premium-status');
+          if (response.ok) {
+            const data = await response.json();
+            setHasAdFree(data.hasAdFree);
+            if (data.hasAdFree) {
+              setShowAd(false);
+              setAdCompleted(true);
+            }
+          }
+        } catch (error) {
+          console.error('Error checking premium status:', error);
+        }
+      }
+    };
+    checkPremiumStatus();
+  }, [session]);
 
   const {
     state,
@@ -34,9 +61,26 @@ function GamePageContent() {
     handleRestart,
     resetGame,
     artworkUrl,
-  } = useGameLogic({ isMobile });
+  } = useGameLogic({ isMobile, canStartLoading: adCompleted });
 
-  if (state === 'loading') {
+  if (showAd && !hasAdFree) {
+    return (
+      <PreGameAd
+        onAdComplete={() => {
+          setShowAd(false);
+          setAdCompleted(true);
+        }}
+        onSkip={() => {
+          setShowAd(false);
+          setAdCompleted(true);
+        }}
+        canSkip={true}
+        skipDelay={5}
+      />
+    );
+  }
+
+  if (state === 'waiting' || state === 'loading') {
     return (
       <GameLoadingScreen
         analysis={analysis}

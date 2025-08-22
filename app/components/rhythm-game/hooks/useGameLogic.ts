@@ -21,6 +21,7 @@ export const gameSession: GameSession = {
 };
 
 export type GameStatus =
+  | 'waiting'
   | 'loading'
   | 'countdown'
   | 'playing'
@@ -29,6 +30,7 @@ export type GameStatus =
 
 interface useGameLogicProps {
   isMobile: boolean;
+  canStartLoading?: boolean;
 }
 
 /**
@@ -37,7 +39,10 @@ interface useGameLogicProps {
  * and navigation.
  * @returns An object containing the game state and control functions.
  */
-export function useGameLogic({ isMobile }: useGameLogicProps) {
+export function useGameLogic({
+  isMobile,
+  canStartLoading = true,
+}: useGameLogicProps) {
   const router = useRouter();
   const params = useSearchParams();
   const { saveGameResult } = useGameResults();
@@ -53,7 +58,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   const difficulty = (params.get('difficulty') as Difficulty) || 'medium';
   const seasonId = params.get('seasonId');
 
-  const [state, setState] = useState<GameStatus>('loading');
+  const [state, setState] = useState<GameStatus>('waiting');
   const [performanceMode, setPerformanceMode] = useState(false);
   const [progress, setProgress] = useState(0);
   const [score, setScore] = useState(0);
@@ -93,6 +98,11 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
   }, []);
 
   useEffect(() => {
+    if (!canStartLoading) {
+      setAnalysis(t('gameLogic.waitingForAd', 'rhythmGame'));
+      return;
+    }
+
     if (songId && musicUrl && jsonUrl) {
       startPreloaded(songId, musicUrl, jsonUrl, artworkUrl);
     } else if (uploadedUrl && fileName) {
@@ -103,7 +113,15 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       router.push('/songs');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [songId, musicUrl, jsonUrl, artworkUrl, uploadedUrl, fileName]);
+  }, [
+    songId,
+    musicUrl,
+    jsonUrl,
+    artworkUrl,
+    uploadedUrl,
+    fileName,
+    canStartLoading,
+  ]);
 
   useEffect(() => {
     if (state === 'finished') {

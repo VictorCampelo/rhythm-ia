@@ -4,5 +4,8 @@
   "continueToGame": "Continuar al Juego",
   "adNotice": "Anuncio - Apoya nuestro juego viendo este anuncio",
   "loadingAd": "Cargando anuncio...",
-  "adError": "El anuncio falló al cargar. Haz clic en continuar para proceder."
+  "adError": "El anuncio falló al cargar. Haga clic en continuar para proceder.",
+  "beforeGame": "Antes de jugar...",
+  "continue": "Continuar",
+  "removeAdsInfo": "Elimina anuncios con suscripción premium"
 }

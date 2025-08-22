@@ -35,6 +35,7 @@
     "finishing": "Finishing...",
     "loadingAudio": "Loading audio...",
     "ready": "Ready!",
-    "downloadingData": "Downloading data..."
+    "downloadingData": "Downloading data...",
+    "waitingForAd": "Waiting for advertisement..."
   }
 }

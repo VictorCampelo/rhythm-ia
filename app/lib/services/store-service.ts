@@ -163,6 +163,19 @@ async function handleSpecialFeature(
       );
       break;
 
+    case 'ad_free':
+      // Grant ad-free experience
+      await db.collection('users').updateOne(
+        { email: userEmail },
+        {
+          $set: {
+            hasAdFree: true,
+            adFreeUnlockedAt: new Date(),
+          },
+        }
+      );
+      break;
+
     // Handle individual music purchases
     default:
       if (itemId.startsWith('music_')) {
@@ -379,6 +392,7 @@ async function handleSubscriptionFeatures(
     'custom_theme',
     'double_points',
     'early_access',
+    'ad_free',
   ];
 
   const plusFeatures = [
@@ -403,6 +417,7 @@ async function handleSubscriptionFeatures(
         uploadLimit: planId.includes('plus') ? 50 : 10,
         hasPracticeMode: true,
         hasExclusiveMusicAccess: true,
+        hasAdFree: true,
       },
     }
   );
