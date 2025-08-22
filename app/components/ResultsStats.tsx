@@ -38,42 +38,42 @@ const getRank = (
     return {
       rank: 'S+',
       color: 'text-yellow-400',
-      message: t('resultsStats.rankMessages.sPlus', 'resultsStats'),
+      message: t('rankMessages.sPlus', 'resultsStats'),
     };
   if (accuracy > 98 && score > 90000)
     return {
       rank: 'S',
       color: 'text-yellow-400',
-      message: t('resultsStats.rankMessages.s', 'resultsStats'),
+      message: t('rankMessages.s', 'resultsStats'),
     };
   if (accuracy > 95 && score > 75000)
     return {
       rank: 'A',
       color: 'text-green-400',
-      message: t('resultsStats.rankMessages.a', 'resultsStats'),
+      message: t('rankMessages.a', 'resultsStats'),
     };
   if (accuracy > 90 && score > 50000)
     return {
       rank: 'B',
       color: 'text-blue-400',
-      message: t('resultsStats.rankMessages.b', 'resultsStats'),
+      message: t('rankMessages.b', 'resultsStats'),
     };
   if (accuracy > 80 && score > 25000)
     return {
       rank: 'C',
       color: 'text-orange-400',
-      message: t('resultsStats.rankMessages.c', 'resultsStats'),
+      message: t('rankMessages.c', 'resultsStats'),
     };
   if (accuracy > 70)
     return {
       rank: 'D',
       color: 'text-gray-400',
-      message: t('resultsStats.rankMessages.d', 'resultsStats'),
+      message: t('rankMessages.d', 'resultsStats'),
     };
   return {
     rank: 'E',
     color: 'text-red-500',
-    message: t('resultsStats.rankMessages.e', 'resultsStats'),
+    message: t('rankMessages.e', 'resultsStats'),
   };
 };
 
@@ -145,22 +145,22 @@ export default function ResultsStats({
   const statItems = [
     {
       icon: <CheckCircle className='text-teal-400' />,
-      label: t('resultsStats.perfect', 'resultsStats'),
+      label: t('perfect', 'resultsStats'),
       value: perfectHits || '0',
     },
     {
       icon: <ThumbsUp className='text-green-400' />,
-      label: t('resultsStats.good', 'resultsStats'),
+      label: t('good', 'resultsStats'),
       value: goodHits || '0',
     },
     {
       icon: <XCircle className='text-red-500' />,
-      label: t('resultsStats.missed', 'resultsStats'),
+      label: t('missed', 'resultsStats'),
       value: missedHits || '0',
     },
     {
       icon: <Flame className='text-orange-400' />,
-      label: t('resultsStats.maxCombo', 'resultsStats'),
+      label: t('maxCombo', 'resultsStats'),
       value: `${maxCombo || 0}x`,
     },
   ];
@@ -185,7 +185,7 @@ export default function ResultsStats({
         <div className='flex gap-2 text-center'>
           <div className='p-3 bg-black/20 rounded-lg flex-1'>
             <p className='text-xs text-gray-400'>
-              {t('resultsStats.score', 'resultsStats')}
+              {t('score', 'resultsStats')}
             </p>
             <p className='text-2xl font-bold text-white'>
               {parseInt(score || '0').toLocaleString()}
@@ -193,7 +193,7 @@ export default function ResultsStats({
           </div>
           <div className='p-3 bg-black/20 rounded-lg flex-1'>
             <p className='text-xs text-gray-400'>
-              {t('resultsStats.accuracy', 'resultsStats')}
+              {t('accuracy', 'resultsStats')}
             </p>
             <p className='text-2xl font-bold text-white'>{accuracy}%</p>
           </div>
@@ -222,7 +222,7 @@ export default function ResultsStats({
           className='group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-full overflow-hidden transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300'
         >
           <Share2 className='w-5 h-5 mr-2 transition-transform duration-300 group-hover:rotate-12' />
-          {t('resultsStats.shareResult', 'resultsStats')}
+          {t('shareResult', 'resultsStats')}
         </Button>
       </div>
 
@@ -231,7 +231,7 @@ export default function ResultsStats({
           <div className='bg-white rounded-2xl p-6 w-full max-w-sm mx-4'>
             <div className='flex items-center justify-between mb-6'>
               <h3 className='text-lg font-semibold text-gray-900'>
-                {t('resultsStats.share', 'resultsStats')}
+                {t('share', 'resultsStats')}
               </h3>
               <Button
                 variant='ghost'
@@ -244,7 +244,7 @@ export default function ResultsStats({
             </div>
 
             <p className='text-sm text-gray-500 mb-4'>
-              {t('resultsStats.shareResultVia', 'resultsStats')}
+              {t('shareResultVia', 'resultsStats')}
             </p>
 
             <div className='flex justify-center gap-4 mb-6'>
@@ -292,7 +292,7 @@ export default function ResultsStats({
 
             <div className='space-y-3'>
               <p className='text-sm text-gray-500'>
-                {t('resultsStats.copyLink', 'resultsStats')}
+                {t('copyLink', 'resultsStats')}
               </p>
               <div className='flex items-center gap-2 p-3 bg-gray-100 rounded-lg'>
                 <svg
@@ -322,10 +322,10 @@ export default function ResultsStats({
                 {copied ? (
                   <>
                     <Check className='mr-2 h-4 w-4' />
-                    {t('resultsStats.copied', 'resultsStats')}
+                    {t('copied', 'resultsStats')}
                   </>
                 ) : (
-                  t('resultsStats.copy', 'resultsStats')
+                  t('copy', 'resultsStats')
                 )}
               </Button>
             </div>

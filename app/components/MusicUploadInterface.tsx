@@ -471,7 +471,7 @@ export function MusicUploadInterface() {
                   <div className='flex-1'>
                     <h4 className='font-medium'>{upload.title}</h4>
                     <p className='text-sm text-muted-foreground'>
-                      by {upload.artist}
+                      {t('musicUpload.by', 'musicUpload')} {upload.artist}
                     </p>
                     <div className='flex items-center space-x-3 mt-1'>
                       <span className='text-xs text-muted-foreground capitalize'>

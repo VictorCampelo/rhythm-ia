@@ -10,16 +10,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-const languages = [
-  { code: 'pt', name: 'Português', flag: '🇧🇷' },
-  { code: 'en', name: 'English', flag: '🇺🇸' },
-  { code: 'es', name: 'Español', flag: '🇪🇸' },
-  { code: 'ja', name: '日本語', flag: '🇯🇵' },
-  { code: 'zh', name: '中文', flag: '🇨🇳' },
-];
-
 export function LanguageSelector() {
-  const { locale, setLocale } = useIntl();
+  const { locale, setLocale, t } = useIntl();
+
+  const languages = [
+    { code: 'pt', name: t('portuguese', 'languageSelector'), flag: '🇧🇷' },
+    { code: 'en', name: t('english', 'languageSelector'), flag: '🇺🇸' },
+    { code: 'es', name: t('spanish', 'languageSelector'), flag: '🇪🇸' },
+    { code: 'ja', name: t('japanese', 'languageSelector'), flag: '🇯🇵' },
+    { code: 'zh', name: t('chinese', 'languageSelector'), flag: '🇨🇳' },
+  ];
 
   const currentLanguage = languages.find(lang => lang.code === locale);
 

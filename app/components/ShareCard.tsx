@@ -66,19 +66,19 @@ export default function ShareCard({
       <div className='grid grid-cols-3 gap-4 my-4'>
         <StatItem
           icon={<Trophy size={28} />}
-          label='Pontuação'
+          label={t('score', 'resultsStats')}
           value={score}
           color='#facc15'
         />
         <StatItem
           icon={<Flame size={28} />}
-          label='Max Combo'
+          label={t('maxCombo', 'resultsStats')}
           value={maxCombo ? `${maxCombo}x` : '0x'}
           color='#fb923c'
         />
         <StatItem
           icon={<Target size={28} />}
-          label='Precisão'
+          label={t('accuracy', 'resultsStats')}
           value={accuracy ? `${accuracy}%` : '0%'}
           color='#4ade80'
         />

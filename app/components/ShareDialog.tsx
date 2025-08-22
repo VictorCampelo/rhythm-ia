@@ -33,9 +33,11 @@ export function ShareDialog({
   if (!result) return null;
 
   const url = window.location.href;
-  const text = `I just got rank #${rank} on ${
-    result.songName
-  } with ${result.score.toLocaleString()} points in Rhyffy! Can you beat me? #Rhyffy`;
+  const text = t('shareDialog.shareText', 'shareDialog', {
+    rank: rank,
+    songName: result.songName,
+    score: result.score.toLocaleString(),
+  });
 
   const handleCopy = () => {
     navigator.clipboard.writeText(url);
