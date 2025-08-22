@@ -5,6 +5,7 @@ import { GameResult } from '../lib/types/collections';
 export function useGameResults() {
   const { data: session } = useSession();
   const [loading, setLoading] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
 
   const saveGameResult = async (
     gameData: Omit<GameResult, 'id' | 'userId' | 'createdAt'>
@@ -42,7 +43,7 @@ export function useGameResults() {
       throw new Error('User not authenticated');
     }
 
-    setLoading(true);
+    setHistoryLoading(true);
     try {
       const response = await fetch(
         `/api/game-results?type=${type}&limit=${limit}&page=${page}`
@@ -53,7 +54,7 @@ export function useGameResults() {
 
       return await response.json();
     } finally {
-      setLoading(false);
+      setHistoryLoading(false);
     }
   };
 
@@ -76,6 +77,7 @@ export function useGameResults() {
     fetchGameHistory,
     fetchLeaderboard,
     loading,
+    historyLoading,
     isAuthenticated: !!session?.user,
   };
 }

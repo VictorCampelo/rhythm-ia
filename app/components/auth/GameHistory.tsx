@@ -12,7 +12,7 @@ import { Monitor, Smartphone, ChevronDown, Clock, Zap } from 'lucide-react';
 
 export function GameHistory() {
   const { t } = useIntl();
-  const { fetchGameHistory, loading } = useGameResults();
+  const { fetchGameHistory, historyLoading } = useGameResults();
   const [history, setHistory] = useState<GameResult[]>([]);
   const [type, setType] = useState<'history' | 'best'>('history');
   const [page, setPage] = useState(1);
@@ -26,12 +26,12 @@ export function GameHistory() {
       setTotal(data.total || 0);
       setPage(newPage);
     },
-    [type, limit, fetchGameHistory]
+    [fetchGameHistory, type, limit]
   );
 
   useEffect(() => {
     loadHistory(1);
-  }, [type, loadHistory]);
+  }, [type]);
 
   const totalPages = Math.ceil(total / limit);
 
@@ -57,31 +57,42 @@ export function GameHistory() {
     return `${minutes}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const handleTypeChange = (newType: 'history' | 'best') => {
+    setType(newType);
+    setPage(1);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      loadHistory(newPage);
+    }
+  };
+
   return (
     <Card>
       <CardHeader>
         <div className='flex justify-between items-center'>
-          <CardTitle>{t('gameHistory.title', 'gameHistory')}</CardTitle>
+          <CardTitle>{t('title', 'gameHistory')}</CardTitle>
           <div className='flex gap-1'>
             <Button
               size='sm'
               variant={type === 'history' ? 'secondary' : 'ghost'}
-              onClick={() => setType('history')}
+              onClick={() => handleTypeChange('history')}
             >
-              {t('gameHistory.recent', 'gameHistory')}
+              {t('recent', 'gameHistory')}
             </Button>
             <Button
               size='sm'
               variant={type === 'best' ? 'secondary' : 'ghost'}
-              onClick={() => setType('best')}
+              onClick={() => handleTypeChange('best')}
             >
-              {t('gameHistory.best', 'gameHistory')}
+              {t('best', 'gameHistory')}
             </Button>
           </div>
         </div>
       </CardHeader>
       <CardContent>
-        {loading ? (
+        {historyLoading ? (
           <div className='space-y-4'>
             {[...Array(limit)].map((_, i) => (
               <Skeleton key={i} className='h-20 w-full rounded-lg' />
@@ -89,7 +100,7 @@ export function GameHistory() {
           </div>
         ) : history.length === 0 ? (
           <p className='text-muted-foreground text-center py-8'>
-            {t('gameHistory.noGamesFound', 'gameHistory')}
+            {t('noGamesFound', 'gameHistory')}
           </p>
         ) : (
           <div className='space-y-3'>
@@ -110,23 +121,23 @@ export function GameHistory() {
             <Button
               size='sm'
               variant='outline'
-              onClick={() => loadHistory(page - 1)}
-              disabled={page <= 1 || loading}
+              onClick={() => handlePageChange(page - 1)}
+              disabled={page <= 1 || historyLoading}
             >
-              {t('gameHistory.previous', 'gameHistory')}
+              {t('previous', 'gameHistory')}
             </Button>
             <span className='text-sm text-muted-foreground'>
-              {t('gameHistory.pageOf', 'gameHistory')
+              {t('pageOf', 'gameHistory')
                 .replace('{page}', page.toString())
                 .replace('{totalPages}', totalPages.toString())}
             </span>
             <Button
               size='sm'
               variant='outline'
-              onClick={() => loadHistory(page + 1)}
-              disabled={page >= totalPages || loading}
+              onClick={() => handlePageChange(page + 1)}
+              disabled={page >= totalPages || historyLoading}
             >
-              {t('gameHistory.next', 'gameHistory')}
+              {t('next', 'gameHistory')}
             </Button>
           </div>
         )}
@@ -188,23 +199,23 @@ function GameResultItem({
             <div className='space-y-1'>
               <p className='font-medium flex items-center gap-1.5'>
                 <Zap className='w-4 h-4 text-yellow-400' />{' '}
-                {t('gameHistory.performance', 'gameHistory')}
+                {t('performance', 'gameHistory')}
               </p>
               <ul className='pl-5 space-y-0.5 text-muted-foreground text-xs'>
                 <li>
-                  {t('gameHistory.perfect', 'gameHistory')}:{' '}
+                  {t('perfect', 'gameHistory')}:{' '}
                   {result.notes?.perfect ?? 0}
                 </li>
                 <li>
-                  {t('gameHistory.good', 'gameHistory')}:{' '}
+                  {t('good', 'gameHistory')}:{' '}
                   {result.notes?.good ?? 0}
                 </li>
                 <li>
-                  {t('gameHistory.missed', 'gameHistory')}:{' '}
+                  {t('missed', 'gameHistory')}:{' '}
                   {result.notes?.miss ?? 0}
                 </li>
                 <li>
-                  {t('gameHistory.maxCombo', 'gameHistory')}:{' '}
+                  {t('maxCombo', 'gameHistory')}:{' '}
                   {result.maxCombo ?? 0}x
                 </li>
               </ul>
@@ -212,15 +223,15 @@ function GameResultItem({
             <div className='space-y-1'>
               <p className='font-medium flex items-center gap-1.5'>
                 <Clock className='w-4 h-4 text-sky-400' />{' '}
-                {t('gameHistory.session', 'gameHistory')}
+                {t('session', 'gameHistory')}
               </p>
               <ul className='pl-5 space-y-0.5 text-muted-foreground text-xs'>
                 <li>
-                  {t('gameHistory.duration', 'gameHistory')}:{' '}
+                  {t('duration', 'gameHistory')}:{' '}
                   {formatDuration(result.duration)}
                 </li>
                 <li>
-                  {t('gameHistory.difficulty', 'gameHistory')}:{' '}
+                  {t('difficulty', 'gameHistory')}:{' '}
                   <span className='capitalize'>{result.difficulty}</span>
                 </li>
               </ul>
@@ -230,7 +241,7 @@ function GameResultItem({
             <div className='mt-2 pt-2 border-t border-muted/50 space-y-1'>
               <p className='font-medium flex items-center gap-1.5'>
                 <Monitor className='w-4 h-4 text-slate-400' />{' '}
-                {t('gameHistory.device', 'gameHistory')}
+                {t('device', 'gameHistory')}
               </p>
               <ul className='pl-5 space-y-0.5 text-muted-foreground text-xs'>
                 <li>
@@ -241,7 +252,7 @@ function GameResultItem({
                   {result.deviceInfo.viewportSize})
                 </li>
                 <li className='truncate'>
-                  {t('gameHistory.userAgent', 'gameHistory')}:{' '}
+                  {t('userAgent', 'gameHistory')}:{' '}
                   {result.deviceInfo.userAgent}
                 </li>
               </ul>

@@ -1,5 +1,38 @@
 {
   "seasons": {
+    "page": {
+      "loading": "Cargando temporadas..."
+    },
+    "search": {
+      "placeholder": "Buscar temporadas...",
+      "clear": "Limpiar filtros"
+    },
+    "filters": {
+      "allSeasons": "Todas las Temporadas",
+      "active": "Temporadas Activas",
+      "completed": "Temporadas Completadas",
+      "activeFilters": "Filtros activos"
+    },
+    "stats": {
+      "season": "temporada",
+      "seasons": "temporadas",
+      "found": "encontrada",
+      "foundPlural": "encontradas"
+    },
+    "season": {
+      "active": "ACTIVA",
+      "completed": "COMPLETADA",
+      "progress": "Progreso",
+      "complete": "¡Completa!",
+      "remaining": "restantes",
+      "seasonMusic": "Música de la Temporada",
+      "moreMusic": "más canciones",
+      "rewards": "Recompensas"
+    },
+    "actions": {
+      "playSeason": "Jugar Temporada",
+      "viewResults": "Ver Resultados"
+    },
     "seasonNotFound": "Temporada No Encontrada",
     "seasonNotFoundDesc": "La temporada que buscas no existe o no ha comenzado.",
     "viewOtherSeasons": "Ver otras temporadas",
@@ -28,7 +61,6 @@
     "active": "ACTIVA",
     "comingSoon": "PRÓXIMAMENTE",
     "nextSteps": "Próximos Pasos",
-    "nextStepsDesc": "¡Completa todas las canciones para desbloquear la recompensa final y demostrar tu maestría!",
-    "viewOtherSeasons": "Ver Otras Temporadas"
+    "nextStepsDesc": "¡Completa todas las canciones para desbloquear la recompensa final y demostrar tu maestría!"
   }
 }

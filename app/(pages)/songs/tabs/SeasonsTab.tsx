@@ -173,7 +173,7 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
               <Loader2 className='w-8 h-8 text-indigo-400' />
             </motion.div>
             <p className='text-slate-300 text-sm'>
-              {t('page.loading', 'seasons')}
+              {t('seasons.page.loading', 'seasons')}
             </p>
           </motion.div>
         </div>
@@ -200,7 +200,7 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
               <Search className='absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4 sm:w-5 sm:h-5' />
               <input
                 type='text'
-                placeholder={t('search.placeholder', 'seasons')}
+                placeholder={t('seasons.search.placeholder', 'seasons')}
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 className='w-full pl-10 sm:pl-12 pr-12 sm:pr-16 py-2.5 sm:py-3 bg-slate-800/60 backdrop-blur-xl border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-400/20 transition-all duration-200 text-sm'
@@ -235,13 +235,13 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                         className='w-full px-2.5 sm:px-3 py-2 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white focus:outline-none focus:border-indigo-400/60 transition-all duration-200 text-sm'
                       >
                         <option value='all' className='bg-slate-800'>
-                          {t('filters.allSeasons', 'seasons')}
+                          {t('seasons.filters.allSeasons', 'seasons')}
                         </option>
                         <option value='active' className='bg-slate-800'>
-                          {t('filters.active', 'seasons')}
+                          {t('seasons.filters.active', 'seasons')}
                         </option>
                         <option value='completed' className='bg-slate-800'>
-                          {t('filters.completed', 'seasons')}
+                          {t('seasons.filters.completed', 'seasons')}
                         </option>
                       </select>
                       {hasActiveFilters && (
@@ -252,7 +252,7 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                           className='px-2.5 sm:px-3 py-2 border-slate-600/50 hover:bg-slate-700/50 text-slate-300 hover:text-white text-sm transition-colors duration-200'
                         >
                           <X className='w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2' />
-                          {t('search.clear', 'seasons')}
+                          {t('seasons.search.clear', 'seasons')}
                         </Button>
                       )}
                     </div>
@@ -272,11 +272,11 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                   {filteredSeasons.length}
                 </span>{' '}
                 {filteredSeasons.length === 1
-                  ? t('stats.season', 'seasons')
-                  : t('stats.seasons', 'seasons')}{' '}
+                  ? t('seasons.stats.season', 'seasons')
+                  : t('seasons.stats.seasons', 'seasons')}{' '}
                 {filteredSeasons.length === 1
-                  ? t('stats.found', 'seasons')
-                  : t('stats.foundPlural', 'seasons')}
+                  ? t('seasons.stats.found', 'seasons')
+                  : t('seasons.stats.foundPlural', 'seasons')}
               </div>
               {hasActiveFilters && (
                 <div className='flex items-center gap-1.5 sm:gap-2'>
@@ -290,7 +290,7 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                     }}
                   />
                   <span className='text-xs text-indigo-300'>
-                    {t('filters.activeFilters', 'seasons')}
+                    {t('seasons.filters.activeFilters', 'seasons')}
                   </span>
                 </div>
               )}
@@ -349,8 +349,8 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                             }`}
                           >
                             {season.isActive
-                              ? t('season.active', 'seasons')
-                              : t('season.completed', 'seasons')}
+                              ? t('seasons.season.active', 'seasons')
+                              : t('seasons.season.completed', 'seasons')}
                           </Badge>
                         </div>
                         <p className='text-sm text-slate-300 font-medium'>
@@ -362,7 +362,7 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                         <div className='bg-slate-800/40 rounded-lg p-3'>
                           <div className='mb-3 flex justify-between items-center'>
                             <span className='text-sm font-bold text-white'>
-                              {t('season.progress', 'seasons')}
+                              {t('seasons.season.progress', 'seasons')}
                             </span>
                             <span className='text-sm font-bold text-indigo-300'>
                               {seasonMusic.length}/{season.totalSongs}
@@ -376,8 +376,8 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                           />
                           <div className='mt-2 text-xs text-slate-400'>
                             {seasonMusic.length === season.totalSongs
-                              ? t('season.complete', 'seasons')
-                              : `${season.totalSongs - seasonMusic.length} ${t('season.remaining', 'seasons')}`}
+                              ? t('seasons.season.complete', 'seasons')
+                              : `${season.totalSongs - seasonMusic.length} ${t('seasons.season.remaining', 'seasons')}`}
                           </div>
                         </div>
 
@@ -385,7 +385,7 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                           <div className='bg-slate-800/40 rounded-lg p-3'>
                             <p className='text-sm font-bold text-purple-300 mb-3 flex items-center gap-2'>
                               <Music className='w-4 h-4' />
-                              {t('season.seasonMusic', 'seasons')}
+                              {t('seasons.season.seasonMusic', 'seasons')}
                             </p>
                             <div className='grid grid-cols-1 gap-2'>
                               {seasonMusic.slice(0, 3).map(music => (
@@ -408,7 +408,7 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                               {seasonMusic.length > 3 && (
                                 <div className='text-xs text-slate-400 text-center p-2 bg-slate-700/30 rounded'>
                                   +{seasonMusic.length - 3}{' '}
-                                  {t('season.moreMusic', 'seasons')}
+                                  {t('seasons.season.moreMusic', 'seasons')}
                                 </div>
                               )}
                             </div>
@@ -418,7 +418,7 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                         <div className='bg-slate-800/40 rounded-lg p-3'>
                           <p className='text-sm font-bold text-purple-300 mb-3 flex items-center gap-2'>
                             <Gift className='w-4 h-4' />
-                            {t('season.rewards', 'seasons')}
+                            {t('seasons.season.rewards', 'seasons')}
                           </p>
                           <div className='flex flex-wrap gap-2'>
                             {season.rewards.map((reward, index) => (
@@ -448,8 +448,8 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                         >
                           <Play className='mr-2 h-4 w-4' />
                           {season.isActive
-                            ? t('actions.playSeason', 'seasons')
-                            : t('actions.viewResults', 'seasons')}
+                            ? t('seasons.actions.playSeason', 'seasons')
+                            : t('seasons.actions.viewResults', 'seasons')}
                         </Button>
                       </CardContent>
                     </Card>

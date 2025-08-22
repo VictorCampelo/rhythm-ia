@@ -1,5 +1,38 @@
 {
   "seasons": {
+    "page": {
+      "loading": "シーズンを読み込み中..."
+    },
+    "search": {
+      "placeholder": "シーズンを検索...",
+      "clear": "フィルターをクリア"
+    },
+    "filters": {
+      "allSeasons": "すべてのシーズン",
+      "active": "アクティブなシーズン",
+      "completed": "完了したシーズン",
+      "activeFilters": "アクティブなフィルター"
+    },
+    "stats": {
+      "season": "シーズン",
+      "seasons": "シーズン",
+      "found": "見つかりました",
+      "foundPlural": "見つかりました"
+    },
+    "season": {
+      "active": "アクティブ",
+      "completed": "完了",
+      "progress": "進捗",
+      "complete": "完了！",
+      "remaining": "残り",
+      "seasonMusic": "シーズン楽曲",
+      "moreMusic": "楽曲",
+      "rewards": "報酬"
+    },
+    "actions": {
+      "playSeason": "シーズンをプレイ",
+      "viewResults": "結果を見る"
+    },
     "seasonNotFound": "シーズンが見つかりません",
     "seasonNotFoundDesc": "お探しのシーズンは存在しないか、まだ開始されていません。",
     "viewOtherSeasons": "他のシーズンを見る",
@@ -12,23 +45,22 @@
     "noSongsFound": "楽曲が見つかりません",
     "noSongsDesc": "このシーズンにはまだ楽曲がありません。",
     "difficulty": "難易度",
-    "best": "最高",
+    "best": "ベスト",
     "playAgain": "もう一度プレイ",
     "play": "プレイ",
     "repeat": "リピート",
     "seasonRewards": "シーズン報酬",
-    "noRewards": "報酬がありません",
+    "noRewards": "報酬はありません",
     "seasonStats": "シーズン統計",
     "completedSongs": "完了した楽曲",
     "progress": "進捗",
-    "totalPlays": "総プレイ数",
+    "totalPlays": "総プレイ回数",
     "totalScore": "総スコア",
     "avgAccuracy": "平均精度",
     "status": "ステータス",
     "active": "アクティブ",
     "comingSoon": "近日公開",
     "nextSteps": "次のステップ",
-    "nextStepsDesc": "すべての楽曲を完了して最終報酬をアンロックし、あなたの熟練度を証明しましょう！",
-    "viewOtherSeasons": "他のシーズンを見る"
+    "nextStepsDesc": "すべての楽曲を完了して最終報酬をアンロックし、あなたの熟練度を証明しましょう！"
   }
 }

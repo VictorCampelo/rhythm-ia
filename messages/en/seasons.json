@@ -1,5 +1,38 @@
 {
   "seasons": {
+    "page": {
+      "loading": "Loading seasons..."
+    },
+    "search": {
+      "placeholder": "Search seasons...",
+      "clear": "Clear filters"
+    },
+    "filters": {
+      "allSeasons": "All Seasons",
+      "active": "Active Seasons",
+      "completed": "Completed Seasons",
+      "activeFilters": "Active filters"
+    },
+    "stats": {
+      "season": "season",
+      "seasons": "seasons",
+      "found": "found",
+      "foundPlural": "found"
+    },
+    "season": {
+      "active": "ACTIVE",
+      "completed": "COMPLETED",
+      "progress": "Progress",
+      "complete": "Complete!",
+      "remaining": "remaining",
+      "seasonMusic": "Season Music",
+      "moreMusic": "more songs",
+      "rewards": "Rewards"
+    },
+    "actions": {
+      "playSeason": "Play Season",
+      "viewResults": "View Results"
+    },
     "seasonNotFound": "Season Not Found",
     "seasonNotFoundDesc": "The season you are looking for does not exist or has not started.",
     "viewOtherSeasons": "View other seasons",
@@ -28,7 +61,6 @@
     "active": "ACTIVE",
     "comingSoon": "COMING SOON",
     "nextSteps": "Next Steps",
-    "nextStepsDesc": "Complete all songs to unlock the final reward and prove your mastery!",
-    "viewOtherSeasons": "View Other Seasons"
+    "nextStepsDesc": "Complete all songs to unlock the final reward and prove your mastery!"
   }
 }

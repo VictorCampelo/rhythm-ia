@@ -9,11 +9,11 @@
   "performance": "Performance",
   "session": "Sessão",
   "device": "Dispositivo",
-  "perfect": "Perfect",
-  "good": "Good",
-  "missed": "Missed",
-  "maxCombo": "Max Combo",
+  "perfect": "Perfeito",
+  "good": "Bom",
+  "missed": "Perdido",
+  "maxCombo": "Combo Máximo",
   "duration": "Duração",
   "difficulty": "Dificuldade",
-  "userAgent": "User Agent"
+  "userAgent": "Agente do Usuário"
 }

@@ -11,9 +11,9 @@
   "device": "Dispositivo",
   "perfect": "Perfecto",
   "good": "Bueno",
-  "missed": "Fallado",
-  "maxCombo": "Max Combo",
+  "missed": "Perdido",
+  "maxCombo": "Combo Máximo",
   "duration": "Duración",
   "difficulty": "Dificultad",
-  "userAgent": "User Agent"
+  "userAgent": "Agente de Usuario"
 }
