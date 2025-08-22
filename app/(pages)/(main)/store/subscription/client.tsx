@@ -345,10 +345,10 @@ export function SubscriptionClient() {
       <div className='container mx-auto px-4 py-8 max-w-4xl'>
         <div className='text-center'>
           <h1 className='text-3xl font-bold mb-4'>
-            {t('subscription.title', 'subscription')}
+            {t('title', 'subscription')}
           </h1>
           <p className='text-muted-foreground'>
-            {t('subscription.loginRequired', 'subscription')}
+            {t('loginRequired', 'subscription')}
           </p>
         </div>
       </div>
@@ -367,10 +367,10 @@ export function SubscriptionClient() {
           </Link>
           <div>
             <h1 className='text-2xl sm:text-3xl font-bold'>
-              {t('subscription.title', 'subscription')}
+              {t('title', 'subscription')}
             </h1>
             <p className='text-sm sm:text-base text-muted-foreground'>
-              Choose the perfect plan for your rhythm gaming experience
+              {t('subtitle', 'subscription')}
             </p>
           </div>
         </div>
@@ -386,23 +386,23 @@ export function SubscriptionClient() {
                   <div>
                     <h3 className='text-base sm:text-lg font-bold text-green-400'>
                       {userPoints.subscriptionType?.includes('plus')
-                        ? t('subscription.premiumPlusActive', 'subscription')
-                        : t('subscription.premiumActive', 'subscription')}
+                        ? t('premiumPlusActive', 'subscription')
+                        : t('premiumActive', 'subscription')}
                     </h3>
                     <p className='text-xs sm:text-sm text-muted-foreground'>
                       {userPoints.subscriptionType?.includes('yearly')
-                        ? t('subscription.annualPlan', 'subscription')
-                        : t('subscription.monthlyPlan', 'subscription')}
+                        ? t('annualPlan', 'subscription')
+                        : t('monthlyPlan', 'subscription')}
                     </p>
                   </div>
                 </div>
                 <div className='text-left sm:text-right'>
                   <Badge className='bg-green-500/20 text-green-400 border-green-500/30'>
                     <CheckCircle className='w-3 h-3 mr-1' />
-                    {t('subscription.allFeaturesUnlocked', 'subscription')}
+                    {t('allFeaturesUnlocked', 'subscription')}
                   </Badge>
                   <p className='text-xs text-muted-foreground mt-1'>
-                    {t('subscription.enjoyUnlimitedAccess', 'subscription')}
+                    {t('enjoyUnlimitedAccess', 'subscription')}
                   </p>
                 </div>
               </div>
@@ -420,7 +420,7 @@ export function SubscriptionClient() {
                 <div className='absolute top-4 right-4'>
                   <Badge className='bg-yellow-500/20 text-yellow-400 border-yellow-500/30'>
                     <Star className='w-3 h-3 mr-1' />
-                    Popular
+                    {t('badges.popular', 'subscription')}
                   </Badge>
                 </div>
               )}
@@ -428,7 +428,7 @@ export function SubscriptionClient() {
                 <div className='absolute top-4 right-4'>
                   <Badge className='bg-green-500/20 text-green-400 border-green-500/30'>
                     <Zap className='w-3 h-3 mr-1' />
-                    Best Value
+                    {t('badges.bestValue', 'subscription')}
                   </Badge>
                 </div>
               )}
@@ -439,11 +439,11 @@ export function SubscriptionClient() {
                     <Crown className='w-8 h-8 text-white' />
                   </div>
                   <CardTitle className='text-xl sm:text-2xl'>
-                    {t(`subscription.plans.${plan.name}.name`, 'subscription')}
+                    {t(`plans.${plan.name}.name`, 'subscription')}
                   </CardTitle>
                   <p className='text-sm text-muted-foreground mt-1'>
                     {t(
-                      `subscription.plans.${plan.name}.description`,
+                      `plans.${plan.name}.description`,
                       'subscription'
                     )}
                   </p>
@@ -464,7 +464,7 @@ export function SubscriptionClient() {
                   </div>
                   {plan.discount && plan.discount > 0 && (
                     <Badge className='bg-green-500/20 text-green-400 border-green-500/30'>
-                      {t('subscription.badges.save', 'subscription').replace(
+                      {t('badges.save', 'subscription').replace(
                         '{discount}',
                         plan.discount.toString()
                       )}
@@ -473,8 +473,8 @@ export function SubscriptionClient() {
                   <p className='text-sm text-muted-foreground mt-1'>
                     per{' '}
                     {plan.interval === 'monthly'
-                      ? t('subscription.monthly', 'subscription')
-                      : t('subscription.yearly', 'subscription')}
+                      ? t('monthly', 'subscription')
+                      : t('yearly', 'subscription')}
                   </p>
                 </div>
 
@@ -514,15 +514,15 @@ export function SubscriptionClient() {
                   size='lg'
                 >
                   {stripeLoading === plan.id ? (
-                    t('subscription.buttons.processing', 'subscription')
+                    t('buttons.processing', 'subscription')
                   ) : userPoints.hasActiveSubscription ? (
-                    t('subscription.alreadySubscribed', 'subscription')
+                    t('alreadySubscribed', 'subscription')
                   ) : isLoading ? (
-                    t('subscription.loading', 'subscription')
+                    t('loading', 'subscription')
                   ) : (
                     <>
                       <CreditCard className='w-4 h-4 mr-2' />
-                      {t('subscription.buttons.subscribeNow', 'subscription')}
+                      {t('buttons.subscribeNow', 'subscription')}
                     </>
                   )}
                 </Button>
@@ -533,18 +533,18 @@ export function SubscriptionClient() {
 
         <div className='mt-8 text-center'>
           <p className='text-sm text-muted-foreground mb-4'>
-            {t('subscription.needHelp', 'subscription')}
+            {t('needHelp', 'subscription')}
           </p>
           <div className='flex flex-col sm:flex-row items-center justify-center gap-4'>
             <Link href='/store'>
               <Button variant='outline'>
                 <ArrowLeft className='w-4 h-4 mr-2' />
-                {t('subscription.backToStore', 'subscription')}
+                {t('backToStore', 'subscription')}
               </Button>
             </Link>
             <Link href='/store/points'>
               <Button variant='outline'>
-                {t('subscription.buyPointsInstead', 'subscription')}
+                {t('buyPointsInstead', 'subscription')}
               </Button>
             </Link>
           </div>

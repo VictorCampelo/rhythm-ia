@@ -1,6 +1,7 @@
 {
   "title": "Assinaturas Premium",
-  "loginRequired": "Faça login para ver planos de assinatura",
+  "subtitle": "Escolha o plano perfeito para sua experiência de jogo de ritmo",
+  "loginRequired": "Faça login para ver os planos de assinatura",
   "loading": "Carregando...",
   "premiumActive": "Premium Ativo",
   "premiumPlusActive": "Premium Plus Ativo",
@@ -62,7 +63,7 @@
     },
     "creatorTools": {
       "name": "Ferramentas de Criador",
-      "description": "Recursos avançados de criação"
+      "description": "Recursos de criação avançados"
     }
   },
   "benefits": {

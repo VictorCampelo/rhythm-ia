@@ -1,17 +1,18 @@
 {
   "title": "プレミアムサブスクリプション",
+  "subtitle": "リズムゲーム体験に最適なプランを選択してください",
   "loginRequired": "サブスクリプションプランを表示するにはログインしてください",
   "loading": "読み込み中...",
-  "premiumActive": "プレミアム有効",
-  "premiumPlusActive": "プレミアムプラス有効",
+  "premiumActive": "プレミアムアクティブ",
+  "premiumPlusActive": "プレミアムプラスアクティブ",
   "annualPlan": "年間プラン",
   "monthlyPlan": "月間プラン",
-  "allFeaturesUnlocked": "すべての機能がアンロック済み",
+  "allFeaturesUnlocked": "すべての機能がアンロックされました",
   "enjoyUnlimitedAccess": "プレミアムコンテンツへの無制限アクセスをお楽しみください",
   "backToStore": "ストアに戻る",
   "buyPointsInstead": "代わりにポイントを購入",
   "needHelp": "選択に困っていますか？サポートチームにお問い合わせください",
-  "alreadySubscribed": "既にサブスクライブ済み",
+  "alreadySubscribed": "すでにサブスクライブ済み",
   "subscribeNow": "今すぐサブスクライブ",
   "plans": {
     "premiumMonthly": {
@@ -20,7 +21,7 @@
     },
     "premiumYearly": {
       "name": "プレミアム年間",
-      "description": "すべてのプレミアム機能を年額でアンロック（20%節約）"
+      "description": "すべてのプレミアム機能を年額でアンロック（20%割引）"
     },
     "premiumPlusMonthly": {
       "name": "プレミアムプラス月間",
@@ -28,13 +29,13 @@
     },
     "premiumPlusYearly": {
       "name": "プレミアムプラス年間",
-      "description": "すべて + クリエイターツール年額（25%節約）"
+      "description": "すべて + クリエイターツール年額（25%割引）"
     }
   },
   "features": {
     "premiumSongs": {
-      "name": "プレミアム曲",
-      "description": "エクスクルーシブ音楽ライブラリへのアクセス"
+      "name": "プレミアムソング",
+      "description": "エクスクルーシブミュージックライブラリへのアクセス"
     },
     "studioAccess": {
       "name": "スタジオアクセス",
@@ -80,8 +81,8 @@
   },
   "badges": {
     "popular": "人気",
-    "bestValue": "最高価値",
-    "save": "{discount}%節約"
+    "bestValue": "最高の価値",
+    "save": "{discount}%割引"
   },
   "buttons": {
     "subscribeNow": "今すぐサブスクライブ",

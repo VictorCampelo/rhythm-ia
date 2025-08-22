@@ -59,7 +59,7 @@ export function ExclusiveMusicClient() {
       }
     } catch (error) {
       console.error('Error fetching exclusive music:', error);
-      toast.error(t('exclusiveMusic.failedToLoad', 'exclusiveMusic'));
+      toast.error(t('failedToLoad', 'exclusiveMusic'));
     }
   }, [t]);
 
@@ -89,7 +89,7 @@ export function ExclusiveMusicClient() {
 
   const playPreview = (musicId: string, previewUrl?: string) => {
     if (!previewUrl) {
-      toast.error(t('exclusiveMusic.previewNotAvailable', 'exclusiveMusic'));
+      toast.error(t('previewNotAvailable', 'exclusiveMusic'));
       return;
     }
 
@@ -121,10 +121,10 @@ export function ExclusiveMusicClient() {
       <div className='container mx-auto px-4 py-8 max-w-4xl'>
         <div className='text-center'>
           <h1 className='text-3xl font-bold mb-4'>
-            {t('exclusiveMusic.title', 'exclusiveMusic')}
+            {t('title', 'exclusiveMusic')}
           </h1>
           <p className='text-muted-foreground'>
-            {t('exclusiveMusic.loginRequired', 'exclusiveMusic')}
+            {t('loginRequired', 'exclusiveMusic')}
           </p>
         </div>
       </div>
@@ -135,7 +135,7 @@ export function ExclusiveMusicClient() {
     return (
       <div className='container mx-auto px-4 py-8 max-w-6xl'>
         <div className='text-center'>
-          <p>{t('exclusiveMusic.loading', 'exclusiveMusic')}</p>
+          <p>{t('loading', 'exclusiveMusic')}</p>
         </div>
       </div>
     );
@@ -148,7 +148,7 @@ export function ExclusiveMusicClient() {
           <Link href='/store'>
             <Button variant='outline' size='sm'>
               <ArrowLeft className='w-4 h-4 mr-2' />
-              {t('exclusiveMusic.backToStore', 'exclusiveMusic')}
+              {t('backToStore', 'exclusiveMusic')}
             </Button>
           </Link>
         </div>
@@ -157,15 +157,15 @@ export function ExclusiveMusicClient() {
           <CardContent className='p-8'>
             <Lock className='w-16 h-16 mx-auto mb-4 text-muted-foreground' />
             <h2 className='text-2xl font-bold mb-4'>
-              {t('exclusiveMusic.accessRequired', 'exclusiveMusic')}
+              {t('accessRequired', 'exclusiveMusic')}
             </h2>
             <p className='text-muted-foreground mb-6'>
-              {t('exclusiveMusic.accessRequiredDesc', 'exclusiveMusic')}
+              {t('accessRequiredDesc', 'exclusiveMusic')}
             </p>
             <Link href='/store'>
               <Button className='bg-gradient-to-r from-purple-500 to-pink-500'>
                 <Coins className='w-4 h-4 mr-2' />
-                {t('exclusiveMusic.purchaseAccess', 'exclusiveMusic')}
+                {t('purchaseAccess', 'exclusiveMusic')}
               </Button>
             </Link>
           </CardContent>
@@ -182,19 +182,19 @@ export function ExclusiveMusicClient() {
             <Link href='/store'>
               <Button variant='outline' size='sm' className='mb-4'>
                 <ArrowLeft className='w-4 h-4 mr-2' />
-                {t('exclusiveMusic.backToStore', 'exclusiveMusic')}
+                {t('backToStore', 'exclusiveMusic')}
               </Button>
             </Link>
             <h1 className='text-3xl font-bold'>
-              {t('exclusiveMusic.exclusiveMusicLibrary', 'exclusiveMusic')}
+              {t('exclusiveMusicLibrary', 'exclusiveMusic')}
             </h1>
             <p className='text-muted-foreground'>
-              {t('exclusiveMusic.premiumTracksDesc', 'exclusiveMusic')}
+              {t('premiumTracksDesc', 'exclusiveMusic')}
             </p>
           </div>
           <Badge className='bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-400 border-purple-500/30'>
             <Crown className='w-4 h-4 mr-1' />
-            {t('exclusiveMusic.premiumAccess', 'exclusiveMusic')}
+            {t('premiumAccess', 'exclusiveMusic')}
           </Badge>
         </div>
       </div>
@@ -204,10 +204,10 @@ export function ExclusiveMusicClient() {
           <CardContent className='p-8 text-center'>
             <Music className='w-16 h-16 mx-auto mb-4 text-muted-foreground' />
             <h3 className='text-xl font-bold mb-2'>
-              {t('exclusiveMusic.noMusicAvailable', 'exclusiveMusic')}
+              {t('noMusicAvailable', 'exclusiveMusic')}
             </h3>
             <p className='text-muted-foreground'>
-              {t('exclusiveMusic.noMusicDesc', 'exclusiveMusic')}
+              {t('noMusicDesc', 'exclusiveMusic')}
             </p>
           </CardContent>
         </Card>
@@ -239,7 +239,7 @@ export function ExclusiveMusicClient() {
                 <div className='space-y-2 mb-4'>
                   <div className='flex items-center justify-between text-sm'>
                     <span className='text-muted-foreground'>
-                      {t('exclusiveMusic.duration', 'exclusiveMusic')}
+                      {t('duration', 'exclusiveMusic')}
                     </span>
                     <div className='flex items-center'>
                       <Clock className='w-3 h-3 mr-1' />
@@ -252,7 +252,7 @@ export function ExclusiveMusicClient() {
                   </div>
                   <div className='flex items-center justify-between text-sm'>
                     <span className='text-muted-foreground'>
-                      {t('exclusiveMusic.genre', 'exclusiveMusic')}
+                      {t('genre', 'exclusiveMusic')}
                     </span>
                     <span>{music.genre}</span>
                   </div>
@@ -269,8 +269,8 @@ export function ExclusiveMusicClient() {
                     >
                       <Play className='w-4 h-4 mr-1' />
                       {playingPreview === music.id
-                        ? t('exclusiveMusic.playing', 'exclusiveMusic')
-                        : t('exclusiveMusic.preview', 'exclusiveMusic')}
+                        ? t('playing', 'exclusiveMusic')
+                        : t('preview', 'exclusiveMusic')}
                     </Button>
                   )}
 
@@ -280,7 +280,7 @@ export function ExclusiveMusicClient() {
                       className='w-full bg-gradient-to-r from-purple-500 to-pink-500'
                     >
                       <Star className='w-4 h-4 mr-1' />
-                      {t('exclusiveMusic.play', 'exclusiveMusic')}
+                      {t('play', 'exclusiveMusic')}
                     </Button>
                   </Link>
                 </div>
@@ -290,7 +290,7 @@ export function ExclusiveMusicClient() {
                     <div className='flex items-center justify-between'>
                       <span className='text-sm text-muted-foreground'>
                         {t(
-                          'exclusiveMusic.individualPurchase',
+                          'individualPurchase',
                           'exclusiveMusic'
                         )}
                       </span>
