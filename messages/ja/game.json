@@ -1,5 +1,24 @@
 {
   "game": {
     "loading": "読み込み中..."
+  },
+  "gameHistory": {
+    "title": "ゲーム履歴",
+    "recent": "最近のゲーム",
+    "best": "最高スコア",
+    "noGamesFound": "ゲームが見つかりません",
+    "previous": "前へ",
+    "pageOf": "{current} / {total}ページ",
+    "next": "次へ",
+    "performance": "パフォーマンス",
+    "perfect": "パーフェクト",
+    "good": "グッド",
+    "missed": "ミス",
+    "maxCombo": "最大コンボ",
+    "session": "セッション",
+    "duration": "時間",
+    "difficulty": "難易度",
+    "device": "デバイス",
+    "userAgent": "ユーザーエージェント"
   }
 }

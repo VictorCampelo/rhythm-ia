@@ -55,6 +55,7 @@ export function IntlProvider({
         premium,
         rhythmGame,
         gameCanvas,
+        ads,
         imagePreloader,
         languageSelector,
         loadingScreen,
@@ -65,6 +66,7 @@ export function IntlProvider({
         gameHistory,
         loginButton,
         musicMasteryDisplay,
+        layout,
       ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
@@ -88,6 +90,7 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/premium.json`),
         import(`../../messages/${newLocale}/rhythm-game.json`),
         import(`../../messages/${newLocale}/game-canvas.json`),
+        import(`../../messages/${newLocale}/ads.json`),
         import(`../../messages/${newLocale}/components/image-preloader.json`),
         import(`../../messages/${newLocale}/components/language-selector.json`),
         import(`../../messages/${newLocale}/components/loading-screen.json`),
@@ -100,6 +103,7 @@ export function IntlProvider({
         import(
           `../../messages/${newLocale}/components/music-mastery/music-mastery-display.json`
         ),
+        import(`../../messages/${newLocale}/layout.json`),
       ]);
 
       const combinedMessages = {
@@ -125,6 +129,7 @@ export function IntlProvider({
         premium: premium.default,
         rhythmGame: rhythmGame.default,
         gameCanvas: gameCanvas.default,
+        ads: ads.default,
         imagePreloader: imagePreloader.default,
         languageSelector: languageSelector.default,
         loadingScreen: loadingScreen.default,
@@ -135,6 +140,7 @@ export function IntlProvider({
         gameHistory: gameHistory.default,
         loginButton: loginButton.default,
         musicMasteryDisplay: musicMasteryDisplay.default,
+        layout: layout.default,
       };
 
       setMessages(combinedMessages);
@@ -197,6 +203,7 @@ export function IntlProvider({
       import(`../../messages/${locale}/premium.json`),
       import(`../../messages/${locale}/rhythm-game.json`),
       import(`../../messages/${locale}/game-canvas.json`),
+      import(`../../messages/${locale}/ads.json`),
       import(`../../messages/${locale}/components/image-preloader.json`),
       import(`../../messages/${locale}/components/language-selector.json`),
       import(`../../messages/${locale}/components/loading-screen.json`),
@@ -209,6 +216,7 @@ export function IntlProvider({
       import(
         `../../messages/${locale}/components/music-mastery/music-mastery-display.json`
       ),
+      import(`../../messages/${locale}/layout.json`),
     ])
       .then(
         ([
@@ -234,6 +242,7 @@ export function IntlProvider({
           premium,
           rhythmGame,
           gameCanvas,
+          ads,
           imagePreloader,
           languageSelector,
           loadingScreen,
@@ -244,6 +253,7 @@ export function IntlProvider({
           gameHistory,
           loginButton,
           musicMasteryDisplay,
+          layout,
         ]) => {
           const combinedMessages = {
             common: common.default,
@@ -268,6 +278,7 @@ export function IntlProvider({
             premium: premium.default,
             rhythmGame: rhythmGame.default,
             gameCanvas: gameCanvas.default,
+            ads: ads.default,
             imagePreloader: imagePreloader.default,
             languageSelector: languageSelector.default,
             loadingScreen: loadingScreen.default,
@@ -278,6 +289,7 @@ export function IntlProvider({
             gameHistory: gameHistory.default,
             loginButton: loginButton.default,
             musicMasteryDisplay: musicMasteryDisplay.default,
+            layout: layout.default,
           };
           setMessages(combinedMessages);
         }

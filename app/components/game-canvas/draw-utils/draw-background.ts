@@ -6,7 +6,7 @@ const FEVER_PULSE_AMOUNT = 0.04;
 let backgroundImage: HTMLImageElement | null = null;
 let lastSuccessfulUrl: string | null = null;
 let loadingUrl: string | null = null;
-let imageLoadPromise: Promise<HTMLImageElement> | null = null;
+let imageLoadPromise: Promise<HTMLImageElement | null> | null = null;
 
 // Versão assíncrona que retorna uma Promise para permitir preload
 export const preloadBackgroundImage = (
@@ -32,31 +32,56 @@ export const preloadBackgroundImage = (
 
   loadingUrl = url;
 
-  imageLoadPromise = new Promise((resolve, reject) => {
+  imageLoadPromise = new Promise(resolve => {
     const img = new Image();
     img.crossOrigin = 'Anonymous';
 
+    // Timeout para evitar bloqueio indefinido
+    const timeoutId = setTimeout(() => {
+      console.warn(`[draw-background] Image load timeout for: ${url}`);
+      if (loadingUrl === url) {
+        loadingUrl = null;
+        imageLoadPromise = null;
+      }
+      resolve(null); // Resolve com null em caso de timeout
+    }, 8000); // 8 segundos de timeout
+
     img.onload = () => {
+      clearTimeout(timeoutId);
       if (loadingUrl === url) {
         backgroundImage = img;
         lastSuccessfulUrl = url;
         loadingUrl = null;
+        imageLoadPromise = null;
+        console.log(`[draw-background] Successfully loaded image: ${url}`);
         resolve(img);
       }
     };
 
     img.onerror = () => {
+      clearTimeout(timeoutId);
       if (loadingUrl === url) {
         loadingUrl = null;
-        if (lastSuccessfulUrl === url) {
-          lastSuccessfulUrl = null;
-          backgroundImage = null;
-        }
-        reject(new Error(`Failed to load image: ${url}`));
+        imageLoadPromise = null;
+        console.warn(`[draw-background] Failed to load image: ${url}`);
+        // Em caso de erro, resolve com null em vez de rejeitar
+        // Isso permite que o jogo continue mesmo se a imagem falhar
+        resolve(null);
       }
     };
 
-    img.src = url;
+    // Tenta carregar a imagem
+    try {
+      img.src = url;
+    } catch (error) {
+      clearTimeout(timeoutId);
+      console.warn(`[draw-background] Error setting image src: ${url}`, error);
+      if (loadingUrl === url) {
+        loadingUrl = null;
+        imageLoadPromise = null;
+      }
+      resolve(null);
+    }
   });
 
   return imageLoadPromise;

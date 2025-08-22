@@ -1,0 +1,8 @@
+{
+  "skip": "Saltar",
+  "waiting": "Espere",
+  "continueToGame": "Continuar al Juego",
+  "adNotice": "Anuncio - Apoya nuestro juego viendo este anuncio",
+  "loadingAd": "Cargando anuncio...",
+  "adError": "El anuncio falló al cargar. Haz clic en continuar para proceder."
+}

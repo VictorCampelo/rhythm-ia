@@ -2,15 +2,25 @@
 import Link from 'next/link';
 import { Play } from 'lucide-react';
 import { AnimatedBackground } from '@/components/layout/AnimatedBackground';
+import { useIntl } from '@/providers/IntlProvider';
 
 interface HeroProps {
   title: string;
   subtitle: string;
   buttonText: string;
-  href: string;
+  href?: string;
+  onClick?: () => void;
 }
 
-export default function Hero({ title, subtitle, buttonText, href }: HeroProps) {
+export default function Hero({
+  title,
+  subtitle,
+  buttonText,
+  href,
+  onClick,
+}: HeroProps) {
+  const { t } = useIntl();
+
   return (
     <div className='min-h-screen w-full bg-gradient-to-br from-slate-950 via-purple-950 to-slate-950 text-white flex items-center justify-center text-center overflow-hidden relative'>
       <AnimatedBackground />
@@ -28,19 +38,34 @@ export default function Hero({ title, subtitle, buttonText, href }: HeroProps) {
 
         {/* Enhanced CTA button */}
         <div className='animate-fade-in-up animation-delay-600'>
-          <Link href={href}>
-            <button className='group relative inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-4 sm:py-5 text-base sm:text-lg font-bold text-white bg-gradient-to-r from-purple-600 via-pink-600 to-purple-700 rounded-2xl overflow-hidden transition-all duration-500 ease-out hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/50 transform-gpu backdrop-blur-sm border border-purple-400/20'>
+          {onClick ? (
+            <button
+              onClick={onClick}
+              className='group relative inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-4 sm:py-5 text-base sm:text-lg font-bold text-white bg-gradient-to-r from-purple-600 via-pink-600 to-purple-700 rounded-2xl overflow-hidden transition-all duration-500 ease-out hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/50 transform-gpu backdrop-blur-sm border border-purple-400/20'
+            >
               <span className='absolute inset-0 bg-gradient-to-r from-pink-600 via-purple-600 to-orange-500 opacity-0 transition-opacity duration-500 group-hover:opacity-100'></span>
               <span className='absolute inset-0 bg-white/10 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left'></span>
               <Play className='w-5 h-5 relative z-10 group-hover:scale-110 transition-transform duration-300' />
               <span className='relative z-10'>{buttonText}</span>
             </button>
-          </Link>
+          ) : (
+            <Link href={href!}>
+              <button className='group relative inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-4 sm:py-5 text-base sm:text-lg font-bold text-white bg-gradient-to-r from-purple-600 via-pink-600 to-purple-700 rounded-2xl overflow-hidden transition-all duration-500 ease-out hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/50 transform-gpu backdrop-blur-sm border border-purple-400/20'>
+                <span className='absolute inset-0 bg-gradient-to-r from-pink-600 via-purple-600 to-orange-500 opacity-0 transition-opacity duration-500 group-hover:opacity-100'></span>
+                <span className='absolute inset-0 bg-white/10 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left'></span>
+                <Play className='w-5 h-5 relative z-10 group-hover:scale-110 transition-transform duration-300' />
+                <span className='relative z-10'>{buttonText}</span>
+              </button>
+            </Link>
+          )}
         </div>
 
         {/* Pulse indicator */}
         <div className='animate-fade-in-up animation-delay-800'>
-          <div className='w-2 h-2 bg-purple-400 rounded-full animate-ping'></div>
+          <div
+            className='w-2 h-2 bg-purple-400 rounded-full animate-ping'
+            title={t('layout.hero.pulseIndicator')}
+          ></div>
         </div>
       </div>
 

@@ -16,9 +16,11 @@ import { LoginButton } from '@/components/auth/LoginButton';
 import { UserPointsDisplay } from '@/components/user-points/UserPointsDisplay';
 import { SubscriptionStatus } from '@/components/premium/SubscriptionStatus';
 import { LanguageSelector } from '@/components/LanguageSelector';
+import { useIntl } from '@/providers/IntlProvider';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useIntl();
 
   const toggleMenu = () => setIsOpen(!isOpen);
 
@@ -51,7 +53,7 @@ export default function Navbar() {
                   className='w-4 h-4 group-hover:scale-110 transition-transform duration-300'
                   suppressHydrationWarning
                 />
-                <span className='font-semibold'>Jogar</span>
+                <span className='font-semibold'>{t('layout.navbar.play')}</span>
                 <span className='absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-purple-400 to-pink-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out'></span>
               </Link>
               <Link
@@ -62,7 +64,9 @@ export default function Navbar() {
                   className='w-4 h-4 group-hover:scale-110 transition-transform duration-300'
                   suppressHydrationWarning
                 />
-                <span className='font-semibold'>Rankings</span>
+                <span className='font-semibold'>
+                  {t('layout.navbar.leaderboards')}
+                </span>
                 <span className='absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-yellow-400 to-red-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out'></span>
               </Link>
               <Link
@@ -73,7 +77,9 @@ export default function Navbar() {
                   className='w-4 h-4 group-hover:scale-110 transition-transform duration-300'
                   suppressHydrationWarning
                 />
-                <span className='font-semibold'>Studio</span>
+                <span className='font-semibold'>
+                  {t('layout.navbar.studio')}
+                </span>
                 <span className='absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-teal-400 to-blue-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out'></span>
               </Link>
               <Link
@@ -84,7 +90,9 @@ export default function Navbar() {
                   className='w-4 h-4 group-hover:scale-110 transition-transform duration-300'
                   suppressHydrationWarning
                 />
-                <span className='font-semibold'>Comunidade</span>
+                <span className='font-semibold'>
+                  {t('layout.navbar.community')}
+                </span>
                 <span className='absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-green-400 to-blue-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out'></span>
               </Link>
               <Link
@@ -95,7 +103,9 @@ export default function Navbar() {
                   className='w-4 h-4 group-hover:scale-110 transition-transform duration-300'
                   suppressHydrationWarning
                 />
-                <span className='font-semibold'>Loja</span>
+                <span className='font-semibold'>
+                  {t('layout.navbar.store')}
+                </span>
                 <span className='absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-yellow-400 to-orange-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out'></span>
               </Link>
               <Link
@@ -106,7 +116,9 @@ export default function Navbar() {
                   className='w-4 h-4 group-hover:scale-110 transition-transform duration-300'
                   suppressHydrationWarning
                 />
-                <span className='font-semibold'>Profile</span>
+                <span className='font-semibold'>
+                  {t('layout.navbar.profile')}
+                </span>
                 <span className='absolute left-0 -bottom-1 w-full h-0.5 bg-gradient-to-r from-blue-500 to-cyan-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out'></span>
               </Link>
               <UserPointsDisplay />
@@ -118,7 +130,7 @@ export default function Navbar() {
             <button
               onClick={toggleMenu}
               className='md:hidden p-2 text-white hover:text-purple-300 transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-lg'
-              aria-label='Toggle menu'
+              aria-label={t('layout.navbar.toggleMenu')}
             >
               {isOpen ? (
                 <X className='w-5 h-5' suppressHydrationWarning />
@@ -141,7 +153,9 @@ export default function Navbar() {
           <div className='fixed top-0 right-0 h-full w-full sm:w-80 bg-black/95 backdrop-blur-xl border-l border-gray-700/50 shadow-2xl transform transition-transform duration-300 ease-in-out'>
             <div className='p-4 sm:p-6 space-y-3 sm:space-y-4'>
               <div className='flex justify-between items-center mb-4 sm:mb-6'>
-                <span className='text-lg font-bold text-white'>Menu</span>
+                <span className='text-lg font-bold text-white'>
+                  {t('layout.navbar.menu')}
+                </span>
                 <button
                   onClick={() => setIsOpen(false)}
                   className='p-2 text-white hover:text-purple-300 transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-lg'
@@ -158,7 +172,7 @@ export default function Navbar() {
                 <div className='w-8 h-8 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300'>
                   <Play className='w-4 h-4' suppressHydrationWarning />
                 </div>
-                <span className='font-semibold'>Jogar</span>
+                <span className='font-semibold'>{t('layout.navbar.play')}</span>
               </Link>
 
               <Link
@@ -169,7 +183,9 @@ export default function Navbar() {
                 <div className='w-8 h-8 bg-gradient-to-br from-yellow-500/20 to-red-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300'>
                   <BarChart3 className='w-4 h-4' suppressHydrationWarning />
                 </div>
-                <span className='font-semibold'>Rankings</span>
+                <span className='font-semibold'>
+                  {t('layout.navbar.leaderboards')}
+                </span>
               </Link>
 
               <Link
@@ -180,7 +196,9 @@ export default function Navbar() {
                 <div className='w-8 h-8 bg-gradient-to-br from-teal-500/20 to-blue-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300'>
                   <Music className='w-4 h-4' suppressHydrationWarning />
                 </div>
-                <span className='font-semibold'>Studio</span>
+                <span className='font-semibold'>
+                  {t('layout.navbar.studio')}
+                </span>
               </Link>
 
               <Link
@@ -191,7 +209,9 @@ export default function Navbar() {
                 <div className='w-8 h-8 bg-gradient-to-br from-green-500/20 to-blue-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300'>
                   <Users className='w-4 h-4' suppressHydrationWarning />
                 </div>
-                <span className='font-semibold'>Comunidade</span>
+                <span className='font-semibold'>
+                  {t('layout.navbar.community')}
+                </span>
               </Link>
 
               <Link
@@ -202,7 +222,9 @@ export default function Navbar() {
                 <div className='w-8 h-8 bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300'>
                   <ShoppingBag className='w-4 h-4' suppressHydrationWarning />
                 </div>
-                <span className='font-semibold'>Loja</span>
+                <span className='font-semibold'>
+                  {t('layout.navbar.store')}
+                </span>
               </Link>
 
               <Link
@@ -213,7 +235,9 @@ export default function Navbar() {
                 <div className='w-8 h-8 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300'>
                   <User className='w-4 h-4' suppressHydrationWarning />
                 </div>
-                <span className='font-semibold'>Profile</span>
+                <span className='font-semibold'>
+                  {t('layout.navbar.profile')}
+                </span>
               </Link>
 
               <div className='px-3 py-3 border-t border-gray-700/50 mt-4 sm:mt-6 pt-4 sm:pt-6'>

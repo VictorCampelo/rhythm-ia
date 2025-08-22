@@ -1,5 +1,24 @@
 {
   "game": {
     "loading": "Loading..."
+  },
+  "gameHistory": {
+    "title": "Game History",
+    "recent": "Recent Games",
+    "best": "Best Scores",
+    "noGamesFound": "No games found",
+    "previous": "Previous",
+    "pageOf": "Page {current} of {total}",
+    "next": "Next",
+    "performance": "Performance",
+    "perfect": "Perfect",
+    "good": "Good",
+    "missed": "Missed",
+    "maxCombo": "Max Combo",
+    "session": "Session",
+    "duration": "Duration",
+    "difficulty": "Difficulty",
+    "device": "Device",
+    "userAgent": "User Agent"
   }
 }

@@ -1,5 +1,24 @@
 {
   "game": {
     "loading": "Cargando..."
+  },
+  "gameHistory": {
+    "title": "Historial del Juego",
+    "recent": "Juegos Recientes",
+    "best": "Mejores Puntuaciones",
+    "noGamesFound": "No se encontraron juegos",
+    "previous": "Anterior",
+    "pageOf": "Página {current} de {total}",
+    "next": "Siguiente",
+    "performance": "Rendimiento",
+    "perfect": "Perfecto",
+    "good": "Bueno",
+    "missed": "Perdido",
+    "maxCombo": "Combo Máximo",
+    "session": "Sesión",
+    "duration": "Duración",
+    "difficulty": "Dificultad",
+    "device": "Dispositivo",
+    "userAgent": "Agente del Usuario"
   }
 }

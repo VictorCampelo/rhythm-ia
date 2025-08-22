@@ -1,0 +1,34 @@
+{
+  "navbar": {
+    "play": "Play",
+    "leaderboards": "Leaderboards",
+    "studio": "Studio",
+    "community": "Community",
+    "store": "Store",
+    "profile": "Profile",
+    "menu": "Menu",
+    "toggleMenu": "Toggle menu"
+  },
+  "hero": {
+    "pulseIndicator": "Pulse indicator"
+  },
+  "gameSidebar": {
+    "uploadBlocked": "Upload Blocked",
+    "loginToUnlock": "Login to unlock",
+    "loginBenefits": "Login Benefits:",
+    "customMusicUpload": "Custom music upload",
+    "automaticBeatAnalysis": "Automatic beat analysis",
+    "saveGameHistory": "Save game history",
+    "participateInRankings": "Participate in rankings",
+    "accessAllMusic": "Access to all music",
+    "login": "Login",
+    "guestMode": "Guest mode: only 3 free songs",
+    "yourMusic": "Your Music",
+    "uploadFile": "Upload a file",
+    "chooseFile": "Choose File",
+    "processing": "Processing...",
+    "readyForAnalysis": "Ready for analysis",
+    "analyzeAndPlay": "Analyze and Play",
+    "support": "Support: MP3, WAV, OGG, FLAC"
+  }
+}

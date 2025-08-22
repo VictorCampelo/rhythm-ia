@@ -1,0 +1,34 @@
+{
+  "navbar": {
+    "play": "プレイ",
+    "leaderboards": "ランキング",
+    "studio": "スタジオ",
+    "community": "コミュニティ",
+    "store": "ストア",
+    "profile": "プロフィール",
+    "menu": "メニュー",
+    "toggleMenu": "メニューを切り替え"
+  },
+  "hero": {
+    "pulseIndicator": "パルスインジケーター"
+  },
+  "gameSidebar": {
+    "uploadBlocked": "アップロードブロック",
+    "loginToUnlock": "ログインしてアンロック",
+    "loginBenefits": "ログインのメリット:",
+    "customMusicUpload": "カスタム音楽のアップロード",
+    "automaticBeatAnalysis": "自動ビート分析",
+    "saveGameHistory": "ゲーム履歴の保存",
+    "participateInRankings": "ランキングへの参加",
+    "accessAllMusic": "すべての音楽へのアクセス",
+    "login": "ログイン",
+    "guestMode": "ゲストモード: 無料曲3曲のみ",
+    "yourMusic": "あなたの音楽",
+    "uploadFile": "ファイルをアップロード",
+    "chooseFile": "ファイルを選択",
+    "processing": "処理中...",
+    "readyForAnalysis": "分析準備完了",
+    "analyzeAndPlay": "分析してプレイ",
+    "support": "サポート: MP3, WAV, OGG, FLAC"
+  }
+}

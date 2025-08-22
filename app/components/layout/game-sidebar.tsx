@@ -1,6 +1,7 @@
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Upload, Music, Play, FileAudio, Zap, Lock, Crown } from 'lucide-react';
+import { useIntl } from '@/providers/IntlProvider';
 import type React from 'react';
 
 interface Props {
@@ -20,6 +21,8 @@ export default function GameSidebar({
   isProcessing = false,
   isLoggedIn = true,
 }: Props) {
+  const { t } = useIntl();
+
   if (!isLoggedIn) {
     return (
       <Card className='p-6 bg-gradient-to-br from-yellow-900/80 to-orange-900/80 border-yellow-700/50 rounded-2xl shadow-lg'>
@@ -29,23 +32,25 @@ export default function GameSidebar({
           </div>
           <div>
             <h3 className='font-bold text-yellow-300 text-lg'>
-              Upload Bloqueado
+              {t('layout.gameSidebar.uploadBlocked')}
             </h3>
-            <p className='text-xs text-gray-400'>Faça login para desbloquear</p>
+            <p className='text-xs text-gray-400'>
+              {t('layout.gameSidebar.loginToUnlock')}
+            </p>
           </div>
         </div>
 
         <div className='space-y-4'>
           <div className='p-4 bg-yellow-500/20 rounded-xl border border-yellow-500/30'>
             <h4 className='font-semibold text-yellow-300 mb-2'>
-              Benefícios do Login:
+              {t('layout.gameSidebar.loginBenefits')}
             </h4>
             <ul className='text-xs text-gray-300 space-y-1'>
-              <li>• Upload de músicas personalizadas</li>
-              <li>• Análise automática de batidas</li>
-              <li>• Salvar histórico de jogos</li>
-              <li>• Participar de rankings</li>
-              <li>• Acesso a todas as músicas</li>
+              <li>• {t('layout.gameSidebar.customMusicUpload')}</li>
+              <li>• {t('layout.gameSidebar.automaticBeatAnalysis')}</li>
+              <li>• {t('layout.gameSidebar.saveGameHistory')}</li>
+              <li>• {t('layout.gameSidebar.participateInRankings')}</li>
+              <li>• {t('layout.gameSidebar.accessAllMusic')}</li>
             </ul>
           </div>
 
@@ -55,14 +60,14 @@ export default function GameSidebar({
           >
             <div className='flex items-center justify-center gap-2'>
               <Crown className='w-4 h-4' suppressHydrationWarning />
-              <span>Fazer Login</span>
+              <span>{t('layout.gameSidebar.login')}</span>
             </div>
           </Button>
         </div>
 
         <div className='mt-4 text-center'>
           <p className='text-xs text-gray-500'>
-            Modo visitante: apenas 3 músicas gratuitas
+            {t('layout.gameSidebar.guestMode')}
           </p>
         </div>
       </Card>
@@ -76,8 +81,12 @@ export default function GameSidebar({
           <FileAudio className='w-5 h-5 text-white' suppressHydrationWarning />
         </div>
         <div>
-          <h3 className='font-bold text-white text-lg'>Sua Música</h3>
-          <p className='text-xs text-gray-400'>Faça o upload de um arquivo</p>
+          <h3 className='font-bold text-white text-lg'>
+            {t('layout.gameSidebar.yourMusic')}
+          </h3>
+          <p className='text-xs text-gray-400'>
+            {t('layout.gameSidebar.uploadFile')}
+          </p>
         </div>
       </div>
 
@@ -97,7 +106,11 @@ export default function GameSidebar({
       >
         <div className='flex items-center justify-center gap-2'>
           <Upload className='w-4 h-4' suppressHydrationWarning />
-          <span>{isProcessing ? 'Processando...' : 'Escolher Arquivo'}</span>
+          <span>
+            {isProcessing
+              ? t('layout.gameSidebar.processing')
+              : t('layout.gameSidebar.chooseFile')}
+          </span>
         </div>
       </Button>
 
@@ -112,7 +125,7 @@ export default function GameSidebar({
                 {audioFile.name}
               </p>
               <span className='text-xs text-green-400 font-medium'>
-                Pronto para análise
+                {t('layout.gameSidebar.readyForAnalysis')}
               </span>
             </div>
           </div>
@@ -131,14 +144,16 @@ export default function GameSidebar({
               ) : (
                 <Play className='w-4 h-4' suppressHydrationWarning />
               )}
-              <span>Analisar e Jogar</span>
+              <span>{t('layout.gameSidebar.analyzeAndPlay')}</span>
             </div>
           </Button>
         </div>
       )}
 
       <div className='mt-4 text-center'>
-        <p className='text-xs text-gray-500'>Suporte: MP3, WAV, OGG, FLAC</p>
+        <p className='text-xs text-gray-500'>
+          {t('layout.gameSidebar.support')}
+        </p>
       </div>
     </Card>
   );

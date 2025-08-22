@@ -1,5 +1,24 @@
 {
   "game": {
     "loading": "加载中..."
+  },
+  "gameHistory": {
+    "title": "游戏历史",
+    "recent": "最近游戏",
+    "best": "最佳分数",
+    "noGamesFound": "未找到游戏",
+    "previous": "上一页",
+    "pageOf": "第 {current} 页，共 {total} 页",
+    "next": "下一页",
+    "performance": "表现",
+    "perfect": "完美",
+    "good": "良好",
+    "missed": "错过",
+    "maxCombo": "最大连击",
+    "session": "会话",
+    "duration": "时长",
+    "difficulty": "难度",
+    "device": "设备",
+    "userAgent": "用户代理"
   }
 }

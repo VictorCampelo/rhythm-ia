@@ -28,7 +28,7 @@ export function LoginButton() {
   };
 
   if (status === 'loading') {
-    return <Button disabled>{t('loginButton.loading', 'loginButton')}</Button>;
+    return <Button disabled>{t('auth.loginButton.loading')}</Button>;
   }
 
   if (session) {
@@ -49,19 +49,15 @@ export function LoginButton() {
         </DropdownMenuTrigger>
         <DropdownMenuContent className='w-56' align='end' forceMount>
           <DropdownMenuItem onClick={handleUpdateSession}>
-            {t('loginButton.refreshSession', 'loginButton')}
+            {t('auth.loginButton.refreshSession')}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleSignOut}>
-            {t('loginButton.signOut', 'loginButton')}
+            {t('auth.loginButton.signOut')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     );
   }
 
-  return (
-    <Button onClick={handleSignIn}>
-      {t('loginButton.signIn', 'loginButton')}
-    </Button>
-  );
+  return <Button onClick={handleSignIn}>{t('auth.loginButton.signIn')}</Button>;
 }

@@ -1,0 +1,34 @@
+{
+  "navbar": {
+    "play": "游戏",
+    "leaderboards": "排行榜",
+    "studio": "工作室",
+    "community": "社区",
+    "store": "商店",
+    "profile": "个人资料",
+    "menu": "菜单",
+    "toggleMenu": "切换菜单"
+  },
+  "hero": {
+    "pulseIndicator": "脉冲指示器"
+  },
+  "gameSidebar": {
+    "uploadBlocked": "上传被阻止",
+    "loginToUnlock": "登录以解锁",
+    "loginBenefits": "登录好处:",
+    "customMusicUpload": "自定义音乐上传",
+    "automaticBeatAnalysis": "自动节拍分析",
+    "saveGameHistory": "保存游戏历史",
+    "participateInRankings": "参与排行榜",
+    "accessAllMusic": "访问所有音乐",
+    "login": "登录",
+    "guestMode": "访客模式: 仅3首免费歌曲",
+    "yourMusic": "你的音乐",
+    "uploadFile": "上传文件",
+    "chooseFile": "选择文件",
+    "processing": "处理中...",
+    "readyForAnalysis": "准备分析",
+    "analyzeAndPlay": "分析并游戏",
+    "support": "支持: MP3, WAV, OGG, FLAC"
+  }
+}
