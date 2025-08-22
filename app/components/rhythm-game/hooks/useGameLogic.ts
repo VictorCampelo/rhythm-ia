@@ -141,7 +141,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     }
 
     try {
-      setAnalysis(`Recarregando ${gameSession.file.name}...`);
+      setAnalysis(t('gameLogic.reloading', 'rhythmGame'));
       await new Promise(resolve => setTimeout(resolve, 100));
       setProgress(20);
       setAnalysis(t('gameLogic.preparingData', 'rhythmGame'));
@@ -162,13 +162,13 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       };
 
       setProgress(70);
-      setAnalysis('Carregando áudio...');
+      setAnalysis(t('gameLogic.loadingAudio', 'rhythmGame'));
       const url = URL.createObjectURL(gameSession.file);
       player.current = new MusicPlayer(url, handleSongEnd);
       await player.current.load();
 
       setProgress(100);
-      setAnalysis('Pronto!');
+      setAnalysis(t('gameLogic.ready', 'rhythmGame'));
       await new Promise(resolve => setTimeout(resolve, 200));
 
       startCountdown();
@@ -183,7 +183,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     setState('loading');
     setProgress(0);
     try {
-      setAnalysis(`Baixando ${name}...`);
+      setAnalysis(t('gameLogic.downloading', 'rhythmGame'));
       lastFileName.current = name;
 
       const response = await fetch(url);
@@ -199,13 +199,13 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
           const adjustedProgress = Math.round(15 + p * 0.6);
           setProgress(adjustedProgress);
           if (p < 30) {
-            setAnalysis(`Decodificando áudio...`);
+            setAnalysis(t('gameLogic.decodingAudio', 'rhythmGame'));
           } else if (p < 70) {
-            setAnalysis(`Detectando batidas...`);
+            setAnalysis(t('gameLogic.detectingBeats', 'rhythmGame'));
           } else if (p < 95) {
             setAnalysis(t('gameLogic.processingData', 'rhythmGame'));
           } else {
-            setAnalysis(`Finalizando...`);
+            setAnalysis(t('gameLogic.finishing', 'rhythmGame'));
           }
         },
         difficulty
@@ -227,13 +227,13 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       };
 
       setProgress(90);
-      setAnalysis(`Carregando áudio...`);
+      setAnalysis(t('gameLogic.loadingAudio', 'rhythmGame'));
 
       player.current = new MusicPlayer(url, handleSongEnd);
       await player.current.load();
 
       setProgress(100);
-      setAnalysis(`Pronto!`);
+      setAnalysis(t('gameLogic.ready', 'rhythmGame'));
       await new Promise(resolve => setTimeout(resolve, 200));
 
       startCountdown();
@@ -333,11 +333,11 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
     setState('loading');
     setProgress(0);
     try {
-      setAnalysis(`Carregando ${songTitle}...`);
+      setAnalysis(t('gameLogic.loading', 'rhythmGame'));
       await new Promise(resolve => setTimeout(resolve, 200));
       setProgress(15);
 
-      setAnalysis('Baixando dados da música...');
+      setAnalysis(t('gameLogic.downloadingData', 'rhythmGame'));
       const res = await fetch(jsonUrl);
       if (!res.ok) {
         throw new Error(
@@ -347,7 +347,7 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
       setProgress(35);
       const data = await res.json();
       setProgress(50);
-      setAnalysis('Processando dados...');
+      setAnalysis(t('gameLogic.processingData', 'rhythmGame'));
       await new Promise(resolve => setTimeout(resolve, 100));
 
       const noteData = isMobile ? data.mobile : data.desktop;
@@ -376,11 +376,11 @@ export function useGameLogic({ isMobile }: useGameLogicProps) {
         setAccuracy(a);
       };
       setProgress(85);
-      setAnalysis('Carregando áudio...');
+      setAnalysis(t('gameLogic.loadingAudio', 'rhythmGame'));
       player.current = new MusicPlayer(musicUrl, handleSongEnd);
       await player.current.load();
       setProgress(100);
-      setAnalysis('Pronto!');
+      setAnalysis(t('gameLogic.ready', 'rhythmGame'));
       await new Promise(resolve => setTimeout(resolve, 200));
       startCountdown();
     } catch (e) {

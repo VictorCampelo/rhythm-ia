@@ -1,7 +1,7 @@
 {
   "gameLoadingScreen": {
     "analyzingMusic": "音楽を分析中...",
-    "preparingStage": "あなたが輝くステージを準備中！🎵✨",
+    "preparingStage": "あなたがロックするためのステージを準備中！🎵✨",
     "processingAudio": "🎵 オーディオ処理中...",
     "almostReady": "🚀 ほぼ準備完了！"
   },
@@ -23,9 +23,18 @@
     "performanceModeOff": "パフォーマンスモードを有効化"
   },
   "gameLogic": {
+    "loading": "読み込み中...",
+    "reloading": "再読み込み中...",
     "preparingData": "データ準備中...",
     "preparingGame": "ゲーム準備中...",
+    "downloading": "ダウンロード中...",
     "analyzingAudio": "オーディオ分析中...",
-    "processingData": "データ処理中..."
+    "decodingAudio": "オーディオデコード中...",
+    "detectingBeats": "ビート検出中...",
+    "processingData": "データ処理中...",
+    "finishing": "完了中...",
+    "loadingAudio": "オーディオ読み込み中...",
+    "ready": "準備完了！",
+    "downloadingData": "データダウンロード中..."
   }
 }

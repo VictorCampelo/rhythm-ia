@@ -23,9 +23,18 @@
     "performanceModeOff": "Ativar Modo Performance"
   },
   "gameLogic": {
+    "loading": "Carregando...",
+    "reloading": "Recarregando...",
     "preparingData": "Preparando dados...",
     "preparingGame": "Preparando jogo...",
+    "downloading": "Baixando...",
     "analyzingAudio": "Analisando áudio...",
-    "processingData": "Processando dados..."
+    "decodingAudio": "Decodificando áudio...",
+    "detectingBeats": "Detectando batidas...",
+    "processingData": "Processando dados...",
+    "finishing": "Finalizando...",
+    "loadingAudio": "Carregando áudio...",
+    "ready": "Pronto!",
+    "downloadingData": "Baixando dados..."
   }
 }

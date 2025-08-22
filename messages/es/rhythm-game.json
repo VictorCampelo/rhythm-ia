@@ -6,7 +6,7 @@
     "almostReady": "🚀 ¡Casi listo!"
   },
   "countdownScreen": {
-    "getReady": "¡Prepárate... ⚡"
+    "getReady": "Prepárate... ⚡"
   },
   "gameLayout": {
     "score": "Puntuación",
@@ -14,7 +14,7 @@
     "max": "Máx",
     "acc": "Prec",
     "pause": "Pausa",
-    "play": "Play",
+    "play": "Jugar",
     "restart": "Reiniciar",
     "music": "Música",
     "quality": "Calidad",
@@ -23,9 +23,18 @@
     "performanceModeOff": "Activar Modo Rendimiento"
   },
   "gameLogic": {
+    "loading": "Cargando...",
+    "reloading": "Recargando...",
     "preparingData": "Preparando datos...",
     "preparingGame": "Preparando juego...",
+    "downloading": "Descargando...",
     "analyzingAudio": "Analizando audio...",
-    "processingData": "Procesando datos..."
+    "decodingAudio": "Decodificando audio...",
+    "detectingBeats": "Detectando ritmos...",
+    "processingData": "Procesando datos...",
+    "finishing": "Finalizando...",
+    "loadingAudio": "Cargando audio...",
+    "ready": "¡Listo!",
+    "downloadingData": "Descargando datos..."
   }
 }

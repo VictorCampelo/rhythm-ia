@@ -1,7 +1,7 @@
 {
   "gameLoadingScreen": {
     "analyzingMusic": "分析音乐中...",
-    "preparingStage": "正在为您准备闪耀的舞台！🎵✨",
+    "preparingStage": "为你准备摇滚舞台！🎵✨",
     "processingAudio": "🎵 处理音频中...",
     "almostReady": "🚀 快准备好了！"
   },
@@ -23,9 +23,18 @@
     "performanceModeOff": "启用性能模式"
   },
   "gameLogic": {
+    "loading": "加载中...",
+    "reloading": "重新加载中...",
     "preparingData": "准备数据中...",
     "preparingGame": "准备游戏中...",
+    "downloading": "下载中...",
     "analyzingAudio": "分析音频中...",
-    "processingData": "处理数据中..."
+    "decodingAudio": "解码音频中...",
+    "detectingBeats": "检测节拍中...",
+    "processingData": "处理数据中...",
+    "finishing": "完成中...",
+    "loadingAudio": "加载音频中...",
+    "ready": "准备好了！",
+    "downloadingData": "下载数据中..."
   }
 }
