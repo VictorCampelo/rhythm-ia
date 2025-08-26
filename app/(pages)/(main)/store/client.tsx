@@ -177,17 +177,17 @@ export function StoreClient() {
 
   const purchaseItem = async (item: StoreItem) => {
     if (!session?.user?.email) {
-      toast.error(t('store.pleaseLoginToPurchase', 'store'));
+      toast.error(t('pleaseLoginToPurchase', 'store'));
       return;
     }
 
     if (userPoints.points < item.cost) {
-      toast.error(t('store.insufficientPointsError', 'store'));
+      toast.error(t('insufficientPointsError', 'store'));
       return;
     }
 
     if (userPoints.premiumFeatures.includes(item.id)) {
-      toast.error(t('store.alreadyOwned', 'store'));
+      toast.error(t('alreadyOwned', 'store'));
       return;
     }
 
@@ -201,18 +201,18 @@ export function StoreClient() {
 
       if (response.ok) {
         toast.success(
-          t('store.purchasedSuccessfully', 'store').replace(
+          t('purchasedSuccessfully', 'store').replace(
             '{itemName}',
-            t(`store.storeItems.${item.name}.name`, 'store')
+            t(`storeItems.${item.name}.name`, 'store')
           )
         );
         fetchUserPoints();
       } else {
         const errorData = await response.json();
-        toast.error(errorData.error || t('store.errorPurchasingItem', 'store'));
+        toast.error(errorData.error || t('errorPurchasingItem', 'store'));
       }
     } catch {
-      toast.error(t('store.errorProcessingPurchase', 'store'));
+      toast.error(t('errorProcessingPurchase', 'store'));
     } finally {
       setPurchasing(null);
     }
@@ -240,10 +240,10 @@ export function StoreClient() {
       <div className='container mx-auto px-4 py-8 max-w-4xl'>
         <div className='text-center'>
           <h1 className='text-3xl font-bold mb-4'>
-            {t('store.title', 'store')}
+            {t('title', 'store')}
           </h1>
           <p className='text-muted-foreground'>
-            {t('store.loginRequired', 'store')}
+            {t('loginRequired', 'store')}
           </p>
         </div>
       </div>
@@ -257,7 +257,7 @@ export function StoreClient() {
           <div className='text-center'>
             <Loader2 className='w-8 h-8 sm:w-12 sm:h-12 animate-spin mx-auto mb-4' />
             <p className='text-muted-foreground'>
-              {t('store.loading', 'store')}
+              {t('loading', 'store')}
             </p>
           </div>
         </div>
@@ -269,7 +269,7 @@ export function StoreClient() {
     <div className='container mx-auto px-4 py-6 sm:py-8 max-w-6xl'>
       <div className='mb-6 sm:mb-8'>
         <h1 className='text-2xl sm:text-3xl font-bold mb-4'>
-          {t('store.title', 'store')}
+          {t('title', 'store')}
         </h1>
 
         <Card className='mb-4 sm:mb-6'>
@@ -282,21 +282,21 @@ export function StoreClient() {
                     {userPoints.points}
                   </h3>
                   <p className='text-xs sm:text-sm text-muted-foreground'>
-                    {t('store.yourPoints', 'store')}
+                    {t('yourPoints', 'store')}
                   </p>
                 </div>
               </div>
               <div className='text-left sm:text-right'>
                 <p className='text-xs sm:text-sm text-muted-foreground mb-2'>
-                  {t('store.usePointsDescription', 'store')}
+                  {t('usePointsDescription', 'store')}
                 </p>
                 <p className='text-xs text-muted-foreground'>
-                  {t('store.earnPointsDescription', 'store')}
+                  {t('earnPointsDescription', 'store')}
                 </p>
                 {userPoints.hasActiveSubscription && (
                   <Badge className='bg-green-500/20 text-green-400 border-green-500/30 mt-2'>
                     <Crown className='w-3 h-3 mr-1' />
-                    {t('store.premiumActive', 'store')}
+                    {t('premiumActive', 'store')}
                   </Badge>
                 )}
               </div>
@@ -315,23 +315,23 @@ export function StoreClient() {
                   <div>
                     <h3 className='text-base sm:text-lg font-bold text-green-400'>
                       {userPoints.subscriptionType?.includes('plus')
-                        ? t('store.premiumPlusActive', 'store')
-                        : t('store.premiumActive', 'store')}
+                        ? t('premiumPlusActive', 'store')
+                        : t('premiumActive', 'store')}
                     </h3>
                     <p className='text-xs sm:text-sm text-muted-foreground'>
                       {userPoints.subscriptionType?.includes('yearly')
-                        ? t('store.annualPlan', 'store')
-                        : t('store.monthlyPlan', 'store')}
+                        ? t('annualPlan', 'store')
+                        : t('monthlyPlan', 'store')}
                     </p>
                   </div>
                 </div>
                 <div className='text-left sm:text-right'>
                   <Badge className='bg-green-500/20 text-green-400 border-green-500/30'>
                     <CheckCircle className='w-3 h-3 mr-1' />
-                    {t('store.allFeaturesUnlocked', 'store')}
+                    {t('allFeaturesUnlocked', 'store')}
                   </Badge>
                   <p className='text-xs text-muted-foreground mt-1'>
-                    {t('store.enjoyUnlimitedAccess', 'store')}
+                    {t('enjoyUnlimitedAccess', 'store')}
                   </p>
                 </div>
               </div>
@@ -351,10 +351,10 @@ export function StoreClient() {
                     </div>
                     <div>
                       <h3 className='text-base sm:text-lg font-bold text-yellow-400'>
-                        {t('store.buyPoints', 'store')}
+                        {t('buyPoints', 'store')}
                       </h3>
                       <p className='text-xs sm:text-sm text-muted-foreground'>
-                        {t('store.purchasePointsPackages', 'store')}
+                        {t('purchasePointsPackages', 'store')}
                       </p>
                     </div>
                   </div>
@@ -374,10 +374,10 @@ export function StoreClient() {
                     </div>
                     <div>
                       <h3 className='text-base sm:text-lg font-bold text-purple-400'>
-                        {t('store.premiumPlans', 'store')}
+                        {t('premiumPlans', 'store')}
                       </h3>
                       <p className='text-xs sm:text-sm text-muted-foreground'>
-                        {t('store.subscribeForUnlimitedAccess', 'store')}
+                        {t('subscribeForUnlimitedAccess', 'store')}
                       </p>
                     </div>
                   </div>
@@ -393,37 +393,37 @@ export function StoreClient() {
         <div className='overflow-x-auto scrollbar-hide'>
           <TabsList className='grid w-full grid-cols-6 min-w-[320px] gap-1 p-1'>
             <TabsTrigger value='all' className='text-xs px-2 py-1.5 min-w-0'>
-              {t('store.all', 'store')}
+              {t('all', 'store')}
             </TabsTrigger>
             <TabsTrigger
               value='gameplay'
               className='text-xs px-2 py-1.5 min-w-0'
             >
-              {t('store.game', 'store')}
+              {t('game', 'store')}
             </TabsTrigger>
             <TabsTrigger
               value='cosmetic'
               className='text-xs px-2 py-1.5 min-w-0'
             >
-              {t('store.cosmetic', 'store')}
+              {t('cosmetic', 'store')}
             </TabsTrigger>
             <TabsTrigger
               value='exclusive'
               className='text-xs px-2 py-1.5 min-w-0'
             >
-              {t('store.exclusive', 'store')}
+              {t('exclusive', 'store')}
             </TabsTrigger>
             <TabsTrigger
               value='early_access'
               className='text-xs px-2 py-1.5 min-w-0'
             >
-              {t('store.early', 'store')}
+              {t('early', 'store')}
             </TabsTrigger>
             <TabsTrigger
               value='creator'
               className='text-xs px-2 py-1.5 min-w-0'
             >
-              {t('store.creator', 'store')}
+              {t('creator', 'store')}
             </TabsTrigger>
           </TabsList>
         </div>
@@ -456,9 +456,9 @@ export function StoreClient() {
                   {category.replace('_', ' ')}
                 </h2>
                 <p className='text-sm text-muted-foreground'>
-                  {t('store.unlockFeatures', 'store').replace(
+                  {t('unlockFeatures', 'store').replace(
                     '{category}',
-                    t(`store.categories.${category}`, 'store')
+                    t(`categories.${category}`, 'store')
                   )}
                 </p>
               </div>
@@ -515,13 +515,13 @@ function StoreItemCard({
             </div>
             <div className='min-w-0 flex-1'>
               <CardTitle className='text-base sm:text-lg truncate'>
-                {t(`store.storeItems.${item.name}.name`, 'store')}
+                {t(`storeItems.${item.name}.name`, 'store')}
               </CardTitle>
               {item.badge && (
                 <Badge
                   className={`mt-1 text-xs ${getBadgeColor(item.category)}`}
                 >
-                  {t(`store.categories.${item.category}`, 'store')}
+                  {t(`categories.${item.category}`, 'store')}
                 </Badge>
               )}
             </div>
@@ -531,7 +531,7 @@ function StoreItemCard({
 
       <CardContent className='pt-0'>
         <p className='text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4 line-clamp-2'>
-          {t(`store.storeItems.${item.name}.description`, 'store')}
+          {t(`storeItems.${item.name}.description`, 'store')}
         </p>
 
         {/* Show points cost for regular items */}
@@ -551,14 +551,14 @@ function StoreItemCard({
             <Link href={item.link} className='w-full'>
               <Button size='sm' className='w-full text-xs sm:text-sm'>
                 <ExternalLink className='w-3 h-3 sm:w-4 sm:h-4 mr-1' />
-                {t('store.explore', 'store')}
+                {t('explore', 'store')}
               </Button>
             </Link>
           ) : hasItem ? (
             <div className='w-full space-y-2'>
               <Badge className='bg-green-500/20 text-green-400 border-green-500/30 w-full justify-center text-xs'>
                 <Crown className='w-3 h-3 mr-1' />
-                {t('store.owned', 'store')}
+                {t('owned', 'store')}
               </Badge>
               {item.link && (
                 <Link href={item.link} className='w-full'>
@@ -568,7 +568,7 @@ function StoreItemCard({
                     className='w-full text-xs sm:text-sm'
                   >
                     <ExternalLink className='w-3 h-3 sm:w-4 sm:h-4 mr-1' />
-                    {t('store.viewDetails', 'store')}
+                    {t('viewDetails', 'store')}
                   </Button>
                 </Link>
               )}
@@ -578,7 +578,7 @@ function StoreItemCard({
               variant='outline'
               className='text-muted-foreground w-full justify-center text-xs'
             >
-              {t('store.comingSoon', 'store')}
+              {t('comingSoon', 'store')}
             </Badge>
           ) : (
             <Button
@@ -590,14 +590,14 @@ function StoreItemCard({
               {purchasing ? (
                 <>
                   <Loader2 className='w-3 h-3 sm:w-4 sm:h-4 mr-1 animate-spin' />
-                  {t('store.processing', 'store')}
+                  {t('processing', 'store')}
                 </>
               ) : !canAfford ? (
-                t('store.insufficientPoints', 'store')
+                t('insufficientPoints', 'store')
               ) : (
                 <>
                   <ShoppingCart className='w-3 h-3 sm:w-4 sm:h-4 mr-1' />
-                  {t('store.purchase', 'store')}
+                  {t('purchase', 'store')}
                 </>
               )}
             </Button>
@@ -606,7 +606,7 @@ function StoreItemCard({
 
         {item.availableDate && !isAvailable && (
           <p className='text-xs text-muted-foreground mt-2 text-center'>
-            {t('store.availableOn', 'store').replace(
+            {t('availableOn', 'store').replace(
               '{date}',
               item.availableDate
             )}

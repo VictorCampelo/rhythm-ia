@@ -1,8 +1,8 @@
 {
-  "title": "高级版订阅",
-  "loginRequired": "请登录以查看订阅计划",
+  "title": "高级订阅",
+  "subtitle": "为您的节奏游戏体验选择完美计划",
+  "loginRequired": "登录查看订阅计划",
   "loading": "加载中...",
-  "loadingPlans": "正在加载计划...",
   "premiumActive": "高级激活",
   "premiumPlusActive": "高级加激活",
   "annualPlan": "年度计划",
@@ -10,26 +10,26 @@
   "allFeaturesUnlocked": "所有功能已解锁",
   "enjoyUnlimitedAccess": "享受高级内容的无限访问",
   "backToStore": "返回商店",
-  "buyPointsInstead": "改为购买积分",
+  "buyPointsInstead": "改为购买点数",
   "needHelp": "需要帮助选择？联系我们的支持团队",
   "alreadySubscribed": "已订阅",
   "subscribeNow": "立即订阅",
   "plans": {
     "premiumMonthly": {
-      "name": "高级版月度",
-      "description": "按月解锁所有高级功能"
+      "name": "高级月度",
+      "description": "月度解锁所有高级功能"
     },
     "premiumYearly": {
-      "name": "高级版年度",
-      "description": "按年解锁所有高级功能（节省20%）"
+      "name": "高级年度",
+      "description": "年度解锁所有高级功能（节省20%）"
     },
     "premiumPlusMonthly": {
-      "name": "高级版Plus月度",
-      "description": "一切 + 创作者工具月度"
+      "name": "高级加月度",
+      "description": "所有功能 + 创作者工具月度"
     },
     "premiumPlusYearly": {
-      "name": "高级版Plus年度",
-      "description": "一切 + 创作者工具年度（节省25%）"
+      "name": "高级加年度",
+      "description": "所有功能 + 创作者工具年度（节省25%）"
     }
   },
   "features": {
@@ -51,10 +51,10 @@
     },
     "customThemes": {
       "name": "自定义主题",
-      "description": "独家视觉自定义"
+      "description": "独家视觉定制"
     },
     "earlyAccess": {
-      "name": "抢先体验",
+      "name": "早期访问",
       "description": "首先播放新歌曲"
     },
     "musicUpload": {
@@ -74,7 +74,7 @@
     "annualBilling": "年度计费",
     "twentyPercentDiscount": "20%折扣",
     "twentyFivePercentDiscount": "25%折扣",
-    "everythingInPremium": "高级版的一切",
+    "everythingInPremium": "高级版的所有功能",
     "creatorToolsAccess": "创作者工具访问",
     "musicUpload20PerMonth": "音乐上传（每月20首）",
     "advancedAnalytics": "高级分析"

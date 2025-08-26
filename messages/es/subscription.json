@@ -1,6 +1,7 @@
 {
   "title": "Suscripciones Premium",
-  "loginRequired": "Inicia sesión para ver planes de suscripción",
+  "subtitle": "Elige el plan perfecto para tu experiencia de juego de ritmo",
+  "loginRequired": "Inicia sesión para ver los planes de suscripción",
   "loading": "Cargando...",
   "loadingPlans": "Cargando planes...",
   "premiumActive": "Premium Activo",
@@ -35,7 +36,7 @@
   "features": {
     "premiumSongs": {
       "name": "Canciones Premium",
-      "description": "Acceso a biblioteca de música exclusiva"
+      "description": "Acceso a la biblioteca de música exclusiva"
     },
     "studioAccess": {
       "name": "Acceso al Estudio",
@@ -63,7 +64,7 @@
     },
     "creatorTools": {
       "name": "Herramientas de Creador",
-      "description": "Características avanzadas de creación"
+      "description": "Características de creación avanzadas"
     }
   },
   "benefits": {
@@ -77,7 +78,7 @@
     "everythingInPremium": "Todo en Premium",
     "creatorToolsAccess": "Acceso a herramientas de creador",
     "musicUpload20PerMonth": "Subida de música (20/mes)",
-    "advancedAnalytics": "Análisis avanzado"
+    "advancedAnalytics": "Análisis avanzados"
   },
   "badges": {
     "popular": "Popular",

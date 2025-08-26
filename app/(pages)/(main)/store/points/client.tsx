@@ -247,10 +247,10 @@ export function PointsClient() {
       <div className='container mx-auto px-4 py-8 max-w-4xl'>
         <div className='text-center'>
           <h1 className='text-3xl font-bold mb-4'>
-            {t('points.title', 'points')}
+            {t('title', 'points')}
           </h1>
           <p className='text-muted-foreground'>
-            {t('points.loginRequired', 'points')}
+            {t('loginRequired', 'points')}
           </p>
         </div>
       </div>
@@ -269,10 +269,10 @@ export function PointsClient() {
           </Link>
           <div>
             <h1 className='text-2xl sm:text-3xl font-bold'>
-              {t('points.title', 'points')}
+              {t('title', 'points')}
             </h1>
             <p className='text-sm sm:text-base text-muted-foreground'>
-              {t('points.usePointsDescription', 'points')}
+              {t('usePointsDescription', 'points')}
             </p>
           </div>
         </div>
@@ -287,16 +287,16 @@ export function PointsClient() {
                     {userPoints.points}
                   </h3>
                   <p className='text-xs sm:text-sm text-muted-foreground'>
-                    {t('points.yourCurrentPoints', 'points')}
+                    {t('yourCurrentPoints', 'points')}
                   </p>
                 </div>
               </div>
               <div className='text-left sm:text-right'>
                 <p className='text-xs sm:text-sm text-muted-foreground mb-2'>
-                  {t('points.usePointsDescription', 'points')}
+                  {t('usePointsDescription', 'points')}
                 </p>
                 <p className='text-xs text-muted-foreground'>
-                  {t('points.earnPointsDescription', 'points')}
+                  {t('earnPointsDescription', 'points')}
                 </p>
               </div>
             </div>
@@ -313,7 +313,7 @@ export function PointsClient() {
                 <div className='absolute top-4 right-4'>
                   <Badge className='bg-yellow-500/20 text-yellow-400 border-yellow-500/30'>
                     <Star className='w-3 h-3 mr-1' />
-                    {t('points.badges.popular', 'points')}
+                    {t('badges.popular', 'points')}
                   </Badge>
                 </div>
               )}
@@ -321,7 +321,7 @@ export function PointsClient() {
                 <div className='absolute top-4 right-4'>
                   <Badge className='bg-green-500/20 text-green-400 border-green-500/30'>
                     <Zap className='w-3 h-3 mr-1' />
-                    {t('points.badges.bestValue', 'points')}
+                    {t('badges.bestValue', 'points')}
                   </Badge>
                 </div>
               )}
@@ -332,10 +332,10 @@ export function PointsClient() {
                     <Coins className='w-8 h-8 text-white' />
                   </div>
                   <CardTitle className='text-xl sm:text-2xl'>
-                    {t(`points.packages.${package_.id}.name`, 'points')}
+                    {t(`packages.${package_.id}.name`, 'points')}
                   </CardTitle>
                   <p className='text-sm text-muted-foreground mt-1'>
-                    {t(`points.packages.${package_.id}.description`, 'points')}
+                    {t(`packages.${package_.id}.description`, 'points')}
                   </p>
                 </div>
               </CardHeader>
@@ -354,7 +354,7 @@ export function PointsClient() {
                   </div>
                   {package_.discount && package_.discount > 0 && (
                     <Badge className='bg-green-500/20 text-green-400 border-green-500/30'>
-                      {t('points.badges.save', 'points').replace(
+                      {t('badges.save', 'points').replace(
                         '{discount}',
                         package_.discount.toString()
                       )}
@@ -381,11 +381,11 @@ export function PointsClient() {
                   size='lg'
                 >
                   {stripeLoading === package_.id ? (
-                    t('points.buttons.processing', 'points')
+                    t('buttons.processing', 'points')
                   ) : (
                     <>
                       <CreditCard className='w-4 h-4 mr-2' />
-                      {t('points.buttons.buyNow', 'points')}
+                      {t('buttons.buyNow', 'points')}
                     </>
                   )}
                 </Button>
@@ -396,18 +396,18 @@ export function PointsClient() {
 
         <div className='mt-8 text-center'>
           <p className='text-sm text-muted-foreground mb-4'>
-            {t('points.needHelp', 'points')}
+            {t('needHelp', 'points')}
           </p>
           <div className='flex flex-col sm:flex-row items-center justify-center gap-4'>
             <Link href='/store'>
               <Button variant='outline'>
                 <ArrowLeft className='w-4 h-4 mr-2' />
-                {t('points.backToStore', 'points')}
+                {t('backToStore', 'points')}
               </Button>
             </Link>
             <Link href='/store/subscription'>
               <Button variant='outline'>
-                {t('points.viewSubscriptions', 'points')}
+                {t('viewSubscriptions', 'points')}
               </Button>
             </Link>
           </div>

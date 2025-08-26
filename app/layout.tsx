@@ -18,6 +18,41 @@ export const metadata: Metadata = {
   generator: 'Next.js',
   keywords: ['rhythm game', 'music', 'beat', 'audio', 'game'],
   authors: [{ name: 'Beat Master Team' }],
+  icons: {
+    icon: [
+      { url: '/favicon/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    shortcut: '/favicon/favicon.ico',
+    apple: '/favicon/apple-touch-icon.png',
+    other: [
+      { rel: 'android-chrome-192x192', url: '/favicon/android-chrome-192x192.png' },
+      { rel: 'android-chrome-512x512', url: '/favicon/android-chrome-512x512.png' },
+    ],
+  },
+  manifest: '/favicon/site.webmanifest',
+  openGraph: {
+    title: 'Rhyffy',
+    description: 'A new rhythm game experience.',
+    url: 'https://rhyffy.com',
+    siteName: 'Rhyffy',
+    images: [
+      {
+        url: '/Rhyffy.png',
+        width: 1200,
+        height: 630,
+        alt: 'Rhyffy - Rhythm Game',
+      },
+    ],
+    locale: 'pt_BR',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Rhyffy',
+    description: 'A new rhythm game experience.',
+    images: ['/Rhyffy.png'],
+  },
 };
 
 export const viewport: Viewport = {
@@ -40,6 +75,11 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link rel='icon' href='/favicon/favicon.ico' />
+        <link rel='icon' type='image/png' sizes='16x16' href='/favicon/favicon-16x16.png' />
+        <link rel='icon' type='image/png' sizes='32x32' href='/favicon/favicon-32x32.png' />
+        <link rel='apple-touch-icon' href='/favicon/apple-touch-icon.png' />
+        <link rel='manifest' href='/favicon/site.webmanifest' />
         <meta name='apple-mobile-web-app-capable' content='yes' />
         <meta
           name='apple-mobile-web-app-status-bar-style'
