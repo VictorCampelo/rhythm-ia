@@ -342,4 +342,29 @@ export interface AuthSession {
   expires: string;
 }
 
+export interface SubscriptionPlan {
+  _id?: string | ObjectId;
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  originalPrice?: number;
+  discount?: number;
+  interval: 'monthly' | 'yearly';
+  popular?: boolean;
+  bestValue?: boolean;
+  features: {
+    name: string;
+    description: string;
+    icon: string;
+  }[];
+  benefits: string[];
+  stripeProductId?: string;
+  stripePriceId?: string;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export type GameMode = 'easy' | 'normal' | 'hard' | 'custom';

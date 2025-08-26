@@ -20,6 +20,7 @@ import {
   BarChart3,
   Palette,
   Rocket,
+  Loader2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import Link from 'next/link';
@@ -46,223 +47,28 @@ interface SubscriptionPlan {
   features: {
     name: string;
     description: string;
-    icon: React.ReactNode;
+    icon: string;
   }[];
   benefits: string[];
+  stripeProductId?: string;
+  stripePriceId?: string;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
-const subscriptionPlans: SubscriptionPlan[] = [
-  {
-    id: 'premium_monthly',
-    name: 'premiumMonthly',
-    description: 'premiumMonthly',
-    price: 2990,
-    interval: 'monthly',
-    features: [
-      {
-        name: 'Premium Songs',
-        description: 'Access to exclusive music library',
-        icon: <Music className='w-5 h-5' />,
-      },
-      {
-        name: 'Studio Access',
-        description: 'Create and submit your own music',
-        icon: <Mic className='w-5 h-5' />,
-      },
-      {
-        name: 'Advanced Stats',
-        description: 'Detailed analytics and tracking',
-        icon: <BarChart3 className='w-5 h-5' />,
-      },
-      {
-        name: 'Practice Mode',
-        description: 'Practice without affecting scores',
-        icon: <Target className='w-5 h-5' />,
-      },
-      {
-        name: 'Custom Themes',
-        description: 'Exclusive visual customization',
-        icon: <Palette className='w-5 h-5' />,
-      },
-      {
-        name: 'Early Access',
-        description: 'Play new songs first',
-        icon: <Rocket className='w-5 h-5' />,
-      },
-    ],
-    benefits: [
-      'Unlock all premium features',
-      'Access to exclusive content',
-      'Priority support',
-      'Monthly billing',
-    ],
-  },
-  {
-    id: 'premium_yearly',
-    name: 'premiumYearly',
-    description: 'premiumYearly',
-    price: 23920,
-    originalPrice: 29900,
-    discount: 20,
-    interval: 'yearly',
-    popular: true,
-    features: [
-      {
-        name: 'Premium Songs',
-        description: 'Access to exclusive music library',
-        icon: <Music className='w-5 h-5' />,
-      },
-      {
-        name: 'Studio Access',
-        description: 'Create and submit your own music',
-        icon: <Mic className='w-5 h-5' />,
-      },
-      {
-        name: 'Advanced Stats',
-        description: 'Detailed analytics and tracking',
-        icon: <BarChart3 className='w-5 h-5' />,
-      },
-      {
-        name: 'Practice Mode',
-        description: 'Practice without affecting scores',
-        icon: <Target className='w-5 h-5' />,
-      },
-      {
-        name: 'Custom Themes',
-        description: 'Exclusive visual customization',
-        icon: <Palette className='w-5 h-5' />,
-      },
-      {
-        name: 'Early Access',
-        description: 'Play new songs first',
-        icon: <Rocket className='w-5 h-5' />,
-      },
-    ],
-    benefits: [
-      'Unlock all premium features',
-      'Access to exclusive content',
-      'Priority support',
-      '20% discount',
-      'Annual billing',
-    ],
-  },
-  {
-    id: 'premium_plus_monthly',
-    name: 'premiumPlusMonthly',
-    description: 'premiumPlusMonthly',
-    price: 4990,
-    interval: 'monthly',
-    features: [
-      {
-        name: 'Premium Songs',
-        description: 'Access to exclusive music library',
-        icon: <Music className='w-5 h-5' />,
-      },
-      {
-        name: 'Studio Access',
-        description: 'Create and submit your own music',
-        icon: <Mic className='w-5 h-5' />,
-      },
-      {
-        name: 'Advanced Stats',
-        description: 'Detailed analytics and tracking',
-        icon: <BarChart3 className='w-5 h-5' />,
-      },
-      {
-        name: 'Practice Mode',
-        description: 'Practice without affecting scores',
-        icon: <Target className='w-5 h-5' />,
-      },
-      {
-        name: 'Custom Themes',
-        description: 'Exclusive visual customization',
-        icon: <Palette className='w-5 h-5' />,
-      },
-      {
-        name: 'Early Access',
-        description: 'Play new songs first',
-        icon: <Rocket className='w-5 h-5' />,
-      },
-      {
-        name: 'Music Upload',
-        description: 'Upload 20 tracks per month',
-        icon: <Upload className='w-5 h-5' />,
-      },
-      {
-        name: 'Creator Tools',
-        description: 'Advanced creation features',
-        icon: <Sparkles className='w-5 h-5' />,
-      },
-    ],
-    benefits: [
-      'Everything in Premium',
-      'Creator tools access',
-      'Music upload (20/month)',
-      'Advanced analytics',
-      'Monthly billing',
-    ],
-  },
-  {
-    id: 'premium_plus_yearly',
-    name: 'premiumPlusYearly',
-    description: 'premiumPlusYearly',
-    price: 37420,
-    originalPrice: 49900,
-    discount: 25,
-    interval: 'yearly',
-    bestValue: true,
-    features: [
-      {
-        name: 'Premium Songs',
-        description: 'Access to exclusive music library',
-        icon: <Music className='w-5 h-5' />,
-      },
-      {
-        name: 'Studio Access',
-        description: 'Create and submit your own music',
-        icon: <Mic className='w-5 h-5' />,
-      },
-      {
-        name: 'Advanced Stats',
-        description: 'Detailed analytics and tracking',
-        icon: <BarChart3 className='w-5 h-5' />,
-      },
-      {
-        name: 'Practice Mode',
-        description: 'Practice without affecting scores',
-        icon: <Target className='w-5 h-5' />,
-      },
-      {
-        name: 'Custom Themes',
-        description: 'Exclusive visual customization',
-        icon: <Palette className='w-5 h-5' />,
-      },
-      {
-        name: 'Early Access',
-        description: 'Play new songs first',
-        icon: <Rocket className='w-5 h-5' />,
-      },
-      {
-        name: 'Music Upload',
-        description: 'Upload 20 tracks per month',
-        icon: <Upload className='w-5 h-5' />,
-      },
-      {
-        name: 'Creator Tools',
-        description: 'Advanced creation features',
-        icon: <Sparkles className='w-5 h-5' />,
-      },
-    ],
-    benefits: [
-      'Everything in Premium',
-      'Creator tools access',
-      'Music upload (20/month)',
-      'Advanced analytics',
-      '25% discount',
-      'Annual billing',
-    ],
-  },
-];
+// Icon mapping for features
+const iconMap: Record<string, React.ReactNode> = {
+  Music: <Music className='w-5 h-5' />,
+  Mic: <Mic className='w-5 h-5' />,
+  BarChart3: <BarChart3 className='w-5 h-5' />,
+  Target: <Target className='w-5 h-5' />,
+  Palette: <Palette className='w-5 h-5' />,
+  Rocket: <Rocket className='w-5 h-5' />,
+  Upload: <Upload className='w-5 h-5' />,
+  Sparkles: <Sparkles className='w-5 h-5' />,
+};
 
 export function SubscriptionClient() {
   const { t } = useIntl();
@@ -271,14 +77,36 @@ export function SubscriptionClient() {
     points: 0,
     premiumFeatures: [],
   });
+  const [subscriptionPlans, setSubscriptionPlans] = useState<SubscriptionPlan[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [plansLoading, setPlansLoading] = useState(true);
   const [stripeLoading, setStripeLoading] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchSubscriptionPlans();
+  }, []);
 
   useEffect(() => {
     if (session?.user?.email) {
       fetchUserPoints();
     }
   }, [session]);
+
+  const fetchSubscriptionPlans = async () => {
+    setPlansLoading(true);
+    try {
+      const response = await fetch('/api/subscription-plans');
+      if (response.ok) {
+        const data = await response.json();
+        setSubscriptionPlans(data.plans);
+      }
+    } catch (error) {
+      console.error('Error fetching subscription plans:', error);
+      toast.error('Failed to load subscription plans');
+    } finally {
+      setPlansLoading(false);
+    }
+  };
 
   const fetchUserPoints = async () => {
     setIsLoading(true);
@@ -315,6 +143,8 @@ export function SubscriptionClient() {
           type: 'subscription',
           amount: plan.price,
           planId: plan.id,
+          stripePriceId: plan.stripePriceId,
+          interval: plan.interval,
         }),
       });
 
@@ -410,8 +240,16 @@ export function SubscriptionClient() {
           </Card>
         )}
 
-        <div className='grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8'>
-          {subscriptionPlans.map(plan => (
+        {plansLoading ? (
+          <div className='flex justify-center items-center py-12'>
+            <div className='text-center'>
+              <Loader2 className='w-8 h-8 animate-spin mx-auto mb-4 text-muted-foreground' />
+              <p className='text-muted-foreground'>{t('loadingPlans', 'subscription')}</p>
+            </div>
+          </div>
+        ) : (
+          <div className='grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8'>
+            {subscriptionPlans.map(plan => (
             <Card
               key={plan.id}
               className={`relative overflow-hidden ${plan.popular ? 'ring-2 ring-yellow-500/50' : ''} ${plan.bestValue ? 'ring-2 ring-green-500/50' : ''}`}
@@ -482,7 +320,7 @@ export function SubscriptionClient() {
                   {plan.features.map((feature, index) => (
                     <div key={index} className='flex items-start gap-3'>
                       <div className='p-1 bg-purple-500/20 rounded text-purple-400 flex-shrink-0 mt-0.5'>
-                        {feature.icon}
+                        {iconMap[feature.icon] || <Music className='w-5 h-5' />}
                       </div>
                       <div>
                         <p className='font-medium text-sm'>{feature.name}</p>
@@ -529,7 +367,8 @@ export function SubscriptionClient() {
               </CardContent>
             </Card>
           ))}
-        </div>
+          </div>
+        )}
 
         <div className='mt-8 text-center'>
           <p className='text-sm text-muted-foreground mb-4'>

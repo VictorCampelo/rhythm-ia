@@ -12,6 +12,7 @@ import { IntlProvider } from './providers/IntlProvider';
 const fontSans = FontSans({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://rhyffy.com'),
   title: 'Rhyffy',
   description: 'Rhyffy - A new rhythm game experience.',
   generator: 'Next.js',

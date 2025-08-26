@@ -41,7 +41,7 @@ export function LeaderboardFilters({
             {t('leaderboards.overallLeaderboard', 'leaderboards')}
           </SelectItem>
           {songs.map(song => (
-            <SelectItem key={song.songId} value={song.songId}>
+            <SelectItem key={song.songId + song._id} value={song.songId}>
               {song.title} - {song.artist}
             </SelectItem>
           ))}

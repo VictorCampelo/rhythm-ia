@@ -1,8 +1,7 @@
 'use client';
-import Link from 'next/link';
 import { Play } from 'lucide-react';
-import { AnimatedBackground } from '@/components/layout/AnimatedBackground';
-import { useIntl } from '@/providers/IntlProvider';
+import Image from 'next/image';
+import Link from 'next/link';
 
 interface HeroProps {
   title: string;
@@ -19,58 +18,65 @@ export default function Hero({
   href,
   onClick,
 }: HeroProps) {
-  const { t } = useIntl();
-
   return (
-    <div className='min-h-screen w-full bg-gradient-to-br from-slate-950 via-purple-950 to-slate-950 text-white flex items-center justify-center text-center overflow-hidden relative'>
-      <AnimatedBackground />
+    <div className='min-h-screen w-full bg-gradient-to-br from-purple-950 via-purple-900 to-indigo-950 text-white flex items-center justify-center overflow-hidden relative'>
+      {/* Subtle animated background */}
+      <div className='absolute inset-0 opacity-30'>
+        <div className='absolute top-20 left-10 w-2 h-2 bg-pink-400/40 rounded-full animate-pulse'></div>
+        <div className='absolute top-40 right-20 w-1 h-1 bg-purple-400/40 rounded-full animate-pulse' style={{ animationDelay: '1s' }}></div>
+        <div className='absolute bottom-40 left-20 w-1.5 h-1.5 bg-blue-400/40 rounded-full animate-pulse' style={{ animationDelay: '2s' }}></div>
+        <div className='absolute bottom-20 right-10 w-2 h-2 bg-cyan-400/40 rounded-full animate-pulse' style={{ animationDelay: '0.5s' }}></div>
+      </div>
 
-      <div className='flex flex-col items-center space-y-6 sm:space-y-8 px-4 sm:px-6'>
-        {/* Enhanced title with better mobile scaling */}
-        <h1 className='text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tighter bg-gradient-to-br from-white via-purple-200 to-pink-300 bg-clip-text text-transparent animate-fade-in-up'>
-          <span className='block sm:inline'>{title}</span>
+      {/* Main content */}
+      <div className='flex flex-col items-center space-y-8 px-6 relative z-10 max-w-2xl text-center'>
+        {/* Logo */}
+        <div className='relative group'>
+          <div className='absolute inset-0 bg-gradient-to-r from-purple-500/50 via-pink-500/50 to-cyan-500/50 rounded-full blur-xl opacity-60 animate-pulse'></div>
+          <div className='relative w-24 h-24 sm:w-28 sm:h-28'>
+            <Image
+              src='/Rhyffy.png'
+              alt='Rhyffy Logo'
+              width={200}
+              height={200}
+              className='w-full h-full object-contain drop-shadow-xl group-hover:scale-105 transition-transform duration-300'
+              priority
+            />
+          </div>
+        </div>
+
+        {/* Title */}
+        <h1 className='text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-br from-white via-purple-200 to-pink-300 bg-clip-text text-transparent'>
+          {title}
         </h1>
 
-        {/* Subtitle with better readability */}
-        <p className='max-w-2xl text-base sm:text-lg md:text-xl text-gray-300 leading-relaxed animate-fade-in-up animation-delay-300 px-4'>
+        {/* Subtitle */}
+        <p className='text-lg text-gray-300 leading-relaxed max-w-lg'>
           {subtitle}
         </p>
 
-        {/* Enhanced CTA button */}
-        <div className='animate-fade-in-up animation-delay-600'>
+        {/* CTA Button */}
+        <div className='relative group'>
+          <div className='absolute inset-0 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 rounded-full blur-md opacity-70 group-hover:opacity-100 transition-opacity duration-300'></div>
+          
           {onClick ? (
             <button
               onClick={onClick}
-              className='group relative inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-4 sm:py-5 text-base sm:text-lg font-bold text-white bg-gradient-to-r from-purple-600 via-pink-600 to-purple-700 rounded-2xl overflow-hidden transition-all duration-500 ease-out hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/50 transform-gpu backdrop-blur-sm border border-purple-400/20'
+              className='relative inline-flex items-center justify-center gap-3 px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 rounded-full transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/25'
             >
-              <span className='absolute inset-0 bg-gradient-to-r from-pink-600 via-purple-600 to-orange-500 opacity-0 transition-opacity duration-500 group-hover:opacity-100'></span>
-              <span className='absolute inset-0 bg-white/10 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left'></span>
-              <Play className='w-5 h-5 relative z-10 group-hover:scale-110 transition-transform duration-300' />
-              <span className='relative z-10'>{buttonText}</span>
+              <Play className='w-5 h-5' />
+              <span>{buttonText}</span>
             </button>
           ) : (
             <Link href={href!}>
-              <button className='group relative inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-4 sm:py-5 text-base sm:text-lg font-bold text-white bg-gradient-to-r from-purple-600 via-pink-600 to-purple-700 rounded-2xl overflow-hidden transition-all duration-500 ease-out hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/50 transform-gpu backdrop-blur-sm border border-purple-400/20'>
-                <span className='absolute inset-0 bg-gradient-to-r from-pink-600 via-purple-600 to-orange-500 opacity-0 transition-opacity duration-500 group-hover:opacity-100'></span>
-                <span className='absolute inset-0 bg-white/10 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left'></span>
-                <Play className='w-5 h-5 relative z-10 group-hover:scale-110 transition-transform duration-300' />
-                <span className='relative z-10'>{buttonText}</span>
+              <button className='relative inline-flex items-center justify-center gap-3 px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 rounded-full transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/25'>
+                <Play className='w-5 h-5' />
+                <span>{buttonText}</span>
               </button>
             </Link>
           )}
         </div>
-
-        {/* Pulse indicator */}
-        <div className='animate-fade-in-up animation-delay-800'>
-          <div
-            className='w-2 h-2 bg-purple-400 rounded-full animate-ping'
-            title={t('layout.hero.pulseIndicator')}
-          ></div>
-        </div>
       </div>
-
-      {/* Bottom gradient fade */}
-      <div className='absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-slate-950 to-transparent'></div>
     </div>
   );
 }

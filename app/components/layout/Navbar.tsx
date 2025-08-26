@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import Image from 'next/image';
 import {
   Menu,
   X,
@@ -34,10 +35,17 @@ export default function Navbar() {
           <div className='flex justify-between items-center py-3'>
             <Link
               href='/'
-              className='group flex items-center gap-2 text-xl font-black text-white hover:scale-105 transition-transform duration-300'
+              className='group flex items-center gap-3 text-xl font-black text-white hover:scale-105 transition-transform duration-300'
             >
-              <div className='w-7 h-7 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center group-hover:rotate-12 transition-transform duration-300'>
-                <Zap className='w-4 h-4 text-white' suppressHydrationWarning />
+              <div className='relative w-8 h-8 group-hover:rotate-12 transition-transform duration-300'>
+                <Image
+                  src='/Rhyffy.png'
+                  alt='Rhyffy Logo'
+                  width={32}
+                  height={32}
+                  className='w-full h-full object-contain'
+                  priority
+                />
               </div>
               <span className='bg-gradient-to-r from-blue-400 via-pink-500 to-purple-500 bg-clip-text text-transparent group-hover:from-pink-400 group-hover:via-purple-500 group-hover:to-orange-500 transition-all duration-300'>
                 Rhyffy

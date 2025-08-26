@@ -2,6 +2,7 @@
   "title": "Premium Subscriptions",
   "loginRequired": "Login to view subscription plans",
   "loading": "Loading...",
+  "loadingPlans": "Loading plans...",
   "premiumActive": "Premium Active",
   "premiumPlusActive": "Premium Plus Active",
   "annualPlan": "Annual Plan",

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { stripe } from '@/lib/stripe-server';
+import { connectToDatabase } from '@/lib/database/connection';
+import { SubscriptionPlan } from '@/lib/types/collections';
 
 export async function POST(request: NextRequest) {
   try {
@@ -11,7 +13,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { type, amount, planId } = await request.json();
+    const { type, amount, planId, stripePriceId, interval } = await request.json();
 
     if (!type || !amount) {
       return NextResponse.json(
@@ -53,31 +55,64 @@ export async function POST(request: NextRequest) {
         },
       });
     } else if (type === 'subscription') {
-      // Subscription
-      const planNames = {
-        premium_monthly: 'Premium Monthly',
-        premium_yearly: 'Premium Yearly',
-        premium_plus_monthly: 'Premium Plus Monthly',
-        premium_plus_yearly: 'Premium Plus Yearly',
-      };
+      // Validate subscription plan from database
+      if (!planId) {
+        return NextResponse.json(
+          { error: 'Plan ID is required for subscription' },
+          { status: 400 }
+        );
+      }
 
-      const planName =
-        planNames[planId as keyof typeof planNames] || 'Premium Plan';
+      const { db } = await connectToDatabase();
+      const plansCollection = db.collection<SubscriptionPlan>('subscriptionPlans');
+      
+      const plan = await plansCollection.findOne({ 
+        id: planId, 
+        isActive: true 
+      });
+
+      if (!plan) {
+        return NextResponse.json(
+          { error: 'Invalid or inactive subscription plan' },
+          { status: 400 }
+        );
+      }
+
+      // Validate price matches
+      if (plan.price !== amount) {
+        return NextResponse.json(
+          { error: 'Price mismatch detected' },
+          { status: 400 }
+        );
+      }
+
+      // Validate interval matches
+      if (plan.interval !== interval) {
+        return NextResponse.json(
+          { error: 'Interval mismatch detected' },
+          { status: 400 }
+        );
+      }
 
       checkoutSession = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
-        line_items: [
+        line_items: stripePriceId ? [
+          {
+            price: stripePriceId,
+            quantity: 1,
+          },
+        ] : [
           {
             price_data: {
               currency: 'brl',
               product_data: {
-                name: planName,
-                description: 'Rhyffy Premium Subscription',
-                images: ['https://rhyffy.com/placeholder-logo.png'],
+                name: plan.name,
+                description: plan.description,
+                images: ['https://rhyffy.com/Rhyffy.png'],
               },
-              unit_amount: amount, // Amount is already in cents
+              unit_amount: plan.price,
               recurring: {
-                interval: planId.includes('yearly') ? 'year' : 'month',
+                interval: plan.interval === 'yearly' ? 'year' : 'month',
               },
             },
             quantity: 1,
@@ -91,6 +126,7 @@ export async function POST(request: NextRequest) {
           userEmail: session.user.email,
           type: 'subscription',
           planId: planId,
+          stripePriceId: stripePriceId || '',
         },
       });
     } else {

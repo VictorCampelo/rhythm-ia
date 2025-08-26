@@ -50,9 +50,11 @@ export default function ShareCard({
       <div className='flex items-center justify-between border-b border-white/10 pb-3'>
         <div className='flex items-center gap-3'>
           <Image
-            src='/rhyffy.jpeg'
+            src='/Rhyffy.png'
             alt='Rhyffy Logo'
-            className='w-8 h-8 rounded-md'
+            width={32}
+            height={32}
+            className='w-8 h-8 rounded-md object-contain'
           />
           <h1 className='text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent'>
             {songName}

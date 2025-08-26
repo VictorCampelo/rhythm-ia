@@ -1,6 +1,7 @@
 'use client';
 
 import { Music, Headphones, Zap, Sparkles } from 'lucide-react';
+import Image from 'next/image';
 import { useIntl } from '@/providers/IntlProvider';
 
 interface LoadingScreenProps {
@@ -127,6 +128,20 @@ export default function LoadingScreen({
               ></div>
             ))}
           </div>
+        </div>
+
+        <div className='absolute bottom-8 left-1/2 transform -translate-x-1/2 flex items-center gap-3'>
+          <div className='relative w-8 h-8'>
+            <Image
+              src='/Rhyffy.png'
+              alt='Rhyffy Logo'
+              width={32}
+              height={32}
+              className='w-full h-full object-contain'
+              priority
+            />
+          </div>
+          <span className='text-sm text-gray-400 font-medium'>Rhyffy</span>
         </div>
       </div>
     </div>
