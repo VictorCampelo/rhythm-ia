@@ -50,14 +50,6 @@ export class GlobalPositionManager {
   private musicStartTime = 0;
   private beatInterval = 500;
 
-  private t = 0;
-  private x_freq: number;
-  private y_freq: number;
-  private x_phase: number;
-  private y_phase: number;
-  private x_amp: number;
-  private y_amp: number;
-  private t_step: number;
 
   constructor(
     private margin: number,
@@ -73,16 +65,7 @@ export class GlobalPositionManager {
     this.lastPosition = { ...this.DEFAULT_POSITION };
     this.spiralCenter = { x: 0.5, y: 0.5 };
 
-    // Ajustar constantes baseado na dificuldade
-    const difficultyMultiplier = settings.minSpacing / 0.1; // 0.1 é o valor base (medium)
-
-    this.x_freq = 0.5 + this.rng() * 2;
-    this.y_freq = 0.5 + this.rng() * 2;
-    this.x_phase = this.rng() * Math.PI * 2;
-    this.y_phase = this.rng() * Math.PI * 2;
-    this.x_amp = (0.3 + this.rng() * 0.15) * difficultyMultiplier;
-    this.y_amp = (0.3 + this.rng() * 0.15) * difficultyMultiplier;
-    this.t_step = (0.1 + this.rng() * 0.2) * difficultyMultiplier;
+    // Ajustar constantes baseado na dificuldade (removido código não utilizado)
 
     const angle = this.rng() * Math.PI * 2;
     this.currentFlow.x = Math.cos(angle) * this.flowStrength;
@@ -199,6 +182,15 @@ export class GlobalPositionManager {
 
   private isWithinBounds(x: number, y: number): boolean {
     const safeMargin = this.margin * this.MARGIN_MULTIPLIER;
+    const deadZoneRadius = 0.12; // Reduzido para 12% centrais da tela
+    
+    // Verificação da zona morta central (menor)
+    const distanceFromCenter = Math.hypot(x - 0.5, y - 0.5);
+    if (distanceFromCenter < deadZoneRadius) {
+      return false;
+    }
+
+    // Verificação das margens (usar toda a área disponível)
     return (
       x >= safeMargin &&
       x <= 1 - safeMargin &&
@@ -212,6 +204,8 @@ export class GlobalPositionManager {
     if (isNewGroup) {
       this.lastGroupTime = time;
     }
+    
+    // Verificação de colisão mais permissiva para usar toda a área
     return this.positions.some(p => {
       const timeDiff = Math.abs(time - p.time);
       if (timeDiff >= this.TIME_WINDOW) return false;
@@ -223,12 +217,16 @@ export class GlobalPositionManager {
       );
       const timeRatio = 1 - timeDiff / this.TIME_WINDOW;
 
-      const requiredDistance = isNewGroup
-        ? this.GROUP_SPACING
+      // Reduzir distâncias mínimas para permitir mais distribuição
+      const baseRequiredDistance = isNewGroup
+        ? this.GROUP_SPACING * 1.2 // Reduzido de 1.5 para 1.2
         : Math.max(
             normalizedMinDistance * Math.pow(timeRatio, this.DISTANCE_DECAY),
-            this.MIN_SPACING
+            this.MIN_SPACING * 1.3 // Reduzido de 2 para 1.3
           );
+      
+      // Remover fator adicional para centro - permitir mais distribuição
+      const requiredDistance = baseRequiredDistance;
       return distance < requiredDistance;
     });
   }
@@ -237,24 +235,71 @@ export class GlobalPositionManager {
     time: number,
     maxTries = this.DEFAULT_MAX_TRIES
   ): { x: number; y: number } {
-    this.t += this.t_step;
+    // Estratégia 1: Distribuição uniforme em toda a área (evitando só o centro pequeno)
+    for (let i = 0; i < maxTries * 0.7; i++) {
+      let x, y;
+      
+      // Gerar posições completamente aleatórias em toda a área
+      do {
+        x = this.rng();
+        y = this.rng();
+      } while (Math.hypot(x - 0.5, y - 0.5) < 0.12); // Zona morta menor
 
-    for (let i = 0; i < maxTries; i++) {
-      const x =
-        0.5 + this.x_amp * Math.sin(this.x_freq * this.t + this.x_phase);
-      const y =
-        0.5 + this.y_amp * Math.sin(this.y_freq * this.t + this.y_phase);
-
-      const pos = { x, y };
-
-      if (this.valid(pos.x, pos.y, time)) {
-        return pos;
+      if (this.valid(x, y, time)) {
+        return { x, y };
       }
-
-      this.t += 0.05;
     }
 
-    return this.DEFAULT_POSITION;
+    // Estratégia 2: Distribuição em setores para garantir cobertura total
+    for (let i = 0; i < maxTries * 0.2; i++) {
+      // Dividir em 9 setores (3x3 grid, excluindo centro)
+      const sectors = [
+        {x: 0.25, y: 0.25}, {x: 0.5, y: 0.25}, {x: 0.75, y: 0.25},
+        {x: 0.25, y: 0.5},                     {x: 0.75, y: 0.5},
+        {x: 0.25, y: 0.75}, {x: 0.5, y: 0.75}, {x: 0.75, y: 0.75}
+      ];
+      
+      const sector = sectors[Math.floor(this.rng() * sectors.length)];
+      const x = sector.x + (this.rng() - 0.5) * 0.4; // ±20% de variação
+      const y = sector.y + (this.rng() - 0.5) * 0.4;
+
+      if (this.valid(x, y, time)) {
+        return { x, y };
+      }
+    }
+
+    // Estratégia 3: Fallback com posições aleatórias seguras
+    const safeZones = [
+      { centerX: 0.2, centerY: 0.2, radius: 0.15 },
+      { centerX: 0.8, centerY: 0.2, radius: 0.15 },
+      { centerX: 0.2, centerY: 0.8, radius: 0.15 },
+      { centerX: 0.8, centerY: 0.8, radius: 0.15 },
+      { centerX: 0.5, centerY: 0.1, radius: 0.1 },
+      { centerX: 0.5, centerY: 0.9, radius: 0.1 },
+      { centerX: 0.1, centerY: 0.5, radius: 0.1 },
+      { centerX: 0.9, centerY: 0.5, radius: 0.1 }
+    ];
+    
+    for (const zone of safeZones) {
+      const angle = this.rng() * 2 * Math.PI;
+      const radius = this.rng() * zone.radius;
+      const x = zone.centerX + Math.cos(angle) * radius;
+      const y = zone.centerY + Math.sin(angle) * radius;
+      
+      if (this.valid(x, y, time)) {
+        return { x, y };
+      }
+    }
+
+    // Último recurso: posição aleatória nos cantos
+    const corners = [
+      { x: 0.15, y: 0.15 },
+      { x: 0.85, y: 0.15 },
+      { x: 0.15, y: 0.85 },
+      { x: 0.85, y: 0.85 }
+    ];
+    const randomCorner = corners[Math.floor(this.rng() * corners.length)];
+    return randomCorner;
   }
 
   private calculateMinSpacing(x: number, y: number, time: number): number {

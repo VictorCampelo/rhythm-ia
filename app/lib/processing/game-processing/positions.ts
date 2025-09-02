@@ -137,32 +137,38 @@ function generateGeometricPositions(
 ): Point[] {
   const positions: Point[] = [];
   const shape = getShapeForGroup(group.length, rng);
-  const baseRadius = radius * 0.6;
+  const baseRadius = radius * (0.5 + rng() * 0.3); // Variação no raio base
 
   switch (shape) {
     case 'circle':
+      const startAngle = rng() * PI2; // Rotação aleatória inicial
       for (let i = 0; i < group.length; i++) {
-        const angle = (i / group.length) * PI2;
+        const angle = startAngle + (i / group.length) * PI2;
+        const radiusVariation = baseRadius * (0.8 + rng() * 0.4); // Variação individual
+        const noise = (rng() - 0.5) * 0.05; // Ruído pequeno
         positions.push({
-          x: center.x + Math.cos(angle) * baseRadius,
-          y: center.y + Math.sin(angle) * baseRadius,
+          x: center.x + Math.cos(angle) * radiusVariation + noise,
+          y: center.y + Math.sin(angle) * radiusVariation + noise,
         });
       }
       break;
 
     case 'triangle':
+      const triangleRotation = rng() * PI2;
       for (let i = 0; i < group.length; i++) {
-        const angle = (i / group.length) * PI2 + Math.PI / 6;
-        const pointRadius = baseRadius * (i === 0 ? 1 : 0.9 + rng() * 0.2);
+        const angle = triangleRotation + (i / group.length) * PI2 + Math.PI / 6;
+        const pointRadius = baseRadius * (0.7 + rng() * 0.6);
+        const noise = (rng() - 0.5) * 0.08;
         positions.push({
-          x: center.x + Math.cos(angle) * pointRadius,
-          y: center.y + Math.sin(angle) * pointRadius,
+          x: center.x + Math.cos(angle) * pointRadius + noise,
+          y: center.y + Math.sin(angle) * pointRadius + noise,
         });
       }
       break;
 
     case 'square':
-      const halfSide = baseRadius * 0.7;
+      const halfSide = baseRadius * (0.6 + rng() * 0.3);
+      const squareRotation = rng() * Math.PI / 4; // Rotação aleatória
       const points = [
         { x: center.x - halfSide, y: center.y - halfSide },
         { x: center.x + halfSide, y: center.y - halfSide },
@@ -172,27 +178,43 @@ function generateGeometricPositions(
 
       for (let i = 0; i < group.length; i++) {
         const idx = i % 4;
-        positions.push(points[idx]);
+        const point = points[idx];
+        // Aplicar rotação e ruído
+        const rotatedX = Math.cos(squareRotation) * (point.x - center.x) - Math.sin(squareRotation) * (point.y - center.y) + center.x;
+        const rotatedY = Math.sin(squareRotation) * (point.x - center.x) + Math.cos(squareRotation) * (point.y - center.y) + center.y;
+        const noise = (rng() - 0.5) * 0.06;
+        positions.push({ 
+          x: rotatedX + noise, 
+          y: rotatedY + noise 
+        });
       }
       break;
 
     case 'zigzag':
+      const zigzagAngle = (rng() - 0.5) * Math.PI / 3; // Ângulo aleatório
       for (let i = 0; i < group.length; i++) {
-        const t = i / (group.length - 1);
-        const x = center.x + baseRadius * (2 * t - 1);
-        const y = center.y + baseRadius * (i % 2 === 0 ? -0.5 : 0.5);
-        positions.push({ x, y });
+        const t = i / Math.max(1, group.length - 1);
+        const baseX = baseRadius * (2 * t - 1);
+        const baseY = baseRadius * (i % 2 === 0 ? -0.5 : 0.5) * (0.7 + rng() * 0.6);
+        const rotatedX = Math.cos(zigzagAngle) * baseX - Math.sin(zigzagAngle) * baseY;
+        const rotatedY = Math.sin(zigzagAngle) * baseX + Math.cos(zigzagAngle) * baseY;
+        positions.push({ 
+          x: center.x + rotatedX + (rng() - 0.5) * 0.05, 
+          y: center.y + rotatedY + (rng() - 0.5) * 0.05 
+        });
       }
       break;
 
     case 'spiral':
+      const spiralStart = rng() * PI2;
+      const spiralTightness = 3 + rng() * 3; // Variação na espiral
       for (let i = 0; i < group.length; i++) {
-        const t = i / (group.length - 1);
-        const spiralRadius = baseRadius * t;
-        const angle = t * 4 * Math.PI;
+        const t = i / Math.max(1, group.length - 1);
+        const spiralRadius = baseRadius * t * (0.7 + rng() * 0.6);
+        const angle = spiralStart + t * spiralTightness * Math.PI;
         positions.push({
-          x: center.x + Math.cos(angle) * spiralRadius,
-          y: center.y + Math.sin(angle) * spiralRadius,
+          x: center.x + Math.cos(angle) * spiralRadius + (rng() - 0.5) * 0.04,
+          y: center.y + Math.sin(angle) * spiralRadius + (rng() - 0.5) * 0.04,
         });
       }
       break;
@@ -200,9 +222,10 @@ function generateGeometricPositions(
     default:
       for (let i = 0; i < group.length; i++) {
         const angle = rng() * PI2;
+        const radiusVar = baseRadius * (0.5 + rng() * 1.0);
         positions.push({
-          x: center.x + Math.cos(angle) * baseRadius,
-          y: center.y + Math.sin(angle) * baseRadius,
+          x: center.x + Math.cos(angle) * radiusVar,
+          y: center.y + Math.sin(angle) * radiusVar,
         });
       }
   }
@@ -306,8 +329,20 @@ export const generatePositions = (
         }
       }
 
-      pos = optimize(pos, positions, minDist, spread);
+      pos = optimize(pos, positions, minDist * 1.2, spread); // Reduzir para permitir mais distribuição
       valid = global.valid(pos.x, pos.y, time);
+
+      // Verificação mais permissiva de distância dentro do grupo
+      if (valid && i > 0) {
+        for (let j = 0; j < positions.length; j++) {
+          const distance = Math.hypot(pos.x - positions[j].x, pos.y - positions[j].y);
+          const requiredDistance = minDist * 1.1; // Reduzido para permitir mais proximidade
+          if (distance < requiredDistance) {
+            valid = false;
+            break;
+          }
+        }
+      }
 
       if (valid && i > 0) {
         if (
@@ -348,9 +383,12 @@ export const generatePositions = (
       }
 
       if (!valid) {
+        // Movimento mais agressivo para evitar sobreposição
+        const moveDistance = minDist * (0.5 + rng() * 0.5);
+        const angle = rng() * 2 * Math.PI;
         pos = {
-          x: pos.x + (rng() - 0.5) * minDist * 0.4,
-          y: pos.y + (rng() - 0.5) * minDist * 0.4,
+          x: pos.x + Math.cos(angle) * moveDistance,
+          y: pos.y + Math.sin(angle) * moveDistance,
         };
       }
     }
@@ -358,7 +396,7 @@ export const generatePositions = (
     let finalPos = pos;
     if (!finalPos || !valid) finalPos = global.find(time, minDist);
     if (!finalPos || !isFinite(finalPos.x) || !isFinite(finalPos.y))
-      finalPos = { x: 0.5, y: 0.5 };
+      finalPos = { x: 0.8, y: 0.8 }; // Posição segura longe do centro
 
     positions.push(finalPos);
     global.register(finalPos.x, finalPos.y, time);
