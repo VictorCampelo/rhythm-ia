@@ -1,67 +1,120 @@
 import type { ClickablePoint } from '../../../lib/types/game-canvas-types';
 import { adjustColor } from '../utils/color-utils';
 
-const DESATURATION_NON_FOCUS = 0.4;
-const BRIGHTNESS_REDUCTION_NON_FOCUS = -15;
-const FADE_OUT_MISS_DURATION = 800;
-const FADE_OUT_HIT_DURATION = 200;
-const MIN_RESPONSIVE_SCALE = 0.7;
-const MAX_RESPONSIVE_SCALE = 1.5;
+// Desaturation factor for non-focused elements
+const DESATURATION_NON_FOCUS = 0.9;
+// Brightness reduction for non-focused elements
+const BRIGHTNESS_REDUCTION_NON_FOCUS = -120;
+// Duration in milliseconds for fade out animation of missed circles
+const FADE_OUT_MISS_DURATION = 300;
+// Duration in milliseconds for fade out animation of hit circles
+const FADE_OUT_HIT_DURATION = 100;
+// Minimum scale factor for responsive sizing
+const MIN_RESPONSIVE_SCALE = 0.6;
+// Maximum scale factor for responsive sizing
+const MAX_RESPONSIVE_SCALE = 1.2;
+// Canvas size divisor for mobile devices
 const MOBILE_CANVAS_DIVISOR = 400;
+// Canvas size divisor for desktop devices
 const DESKTOP_CANVAS_DIVISOR = 800;
 
+// Minimum opacity for circles on mobile devices
 const MOBILE_MIN_OPACITY = 0.4;
+// Base scale factor for circles on mobile devices
 const MOBILE_SCALE_BASE = 0.6;
+// Scale multiplier for circles on mobile devices
 const MOBILE_SCALE_MULTIPLIER = 0.4;
-const DESKTOP_MIN_OPACITY = 0.3;
+// Minimum opacity for circles on desktop devices
+const DESKTOP_MIN_OPACITY = 0.8;
+// Opacity multiplier for circles on desktop devices
 const DESKTOP_OPACITY_MULTIPLIER = 0.7;
+// Base scale factor for circles on desktop devices
 const DESKTOP_SCALE_BASE = 0.3;
+// Scale multiplier for circles on desktop devices
 const DESKTOP_SCALE_MULTIPLIER = 0.7;
+// Base scale for approach circles
 const APPROACH_SCALE_BASE = 2.5;
+// Reduction factor for approach circle scale animation
 const APPROACH_SCALE_REDUCTION = 1.5;
 
+// Scale expansion factor for hit animation
 const HIT_SCALE_EXPANSION = 0.5;
+// Opacity reduction factor for miss animation
 const MISS_OPACITY_REDUCTION = 0.3;
-const MISS_SCALE_FACTOR = 1.05;
+// Scale factor for miss animation 
+const MISS_SCALE_FACTOR = 0.7;
+// Scale factor for fade progress animation
 const FADE_PROGRESS_SCALE_FACTOR = 0.05;
 
+// Multiplier for active group focus
 const GROUP_FOCUS_MULTIPLIER_ACTIVE = 1.0;
-const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.7;
+// Multiplier for inactive group focus
+const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.25;
 
-const PULSE_FREQUENCY = 0.008;
-const PULSE_SCALE_MULTIPLIER = 0.12;
+// Frequency of the pulse animation
+const PULSE_FREQUENCY = 0.02;
+// Scale multiplier for pulse animation
+const PULSE_SCALE_MULTIPLIER = 0.07;
 
-const MIN_BASE_RADIUS = 28;
-const MAX_BASE_RADIUS = 55;
-export const MOBILE_BASE_RADIUS = 42;
-export const DESKTOP_BASE_RADIUS = 45;
+// Minimum base radius for circles
+const MIN_BASE_RADIUS = 24;
+// Maximum base radius for circles
+const MAX_BASE_RADIUS = 46;
+// Base radius for circles on mobile devices
+export const MOBILE_BASE_RADIUS = 46;
+// Base radius for circles on desktop devices
+export const DESKTOP_BASE_RADIUS = 46;
 
-const APPROACH_CIRCLE_TIME_THRESHOLD = 0.6;
-const APPROACH_CIRCLE_SCALE_THRESHOLD = 1.1;
-const APPROACH_CIRCLE_NEXT_OPACITY = 0.7;
-const APPROACH_CIRCLE_NORMAL_OPACITY = 0.5;
-const MOBILE_APPROACH_LINE_WIDTH = 3;
+// Time threshold for approach circle visibility
+const APPROACH_CIRCLE_TIME_THRESHOLD = 0.3;
+// Scale threshold for approach circle visibility
+const APPROACH_CIRCLE_SCALE_THRESHOLD = 1.0;
+// Opacity for next sequence approach circle
+const APPROACH_CIRCLE_NEXT_OPACITY = 0.9;
+// Opacity for normal approach circle
+const APPROACH_CIRCLE_NORMAL_OPACITY = 0.7;
+// Line width for approach circles on mobile devices
+const MOBILE_APPROACH_LINE_WIDTH = 5;
+// Line width for approach circles on desktop devices
 const DESKTOP_APPROACH_LINE_WIDTH = 4;
+// Line width for normal circles on mobile devices
 const MOBILE_NORMAL_LINE_WIDTH = 2;
+// Line width for normal circles on desktop devices
 const DESKTOP_NORMAL_LINE_WIDTH = 3;
+// Shadow blur for approach circles
 const APPROACH_SHADOW_BLUR = 10;
 
+// Multiplier for gradient offset
 const GRADIENT_OFFSET_MULTIPLIER = 0.3;
+// Multiplier for gradient radius
 const GRADIENT_RADIUS_MULTIPLIER = 1.1;
+// Brightness values for gradient stops
 const GRADIENT_BRIGHTNESS_VALUES = [120, 60, -60];
+// Position values for gradient stops
 const GRADIENT_STOP_POSITIONS = [0, 0.3, 0.7, 1];
 
+// Border width for next sequence circles
 const NEXT_SEQUENCE_BORDER_WIDTH = 6;
+// Border width for normal circles
 const NORMAL_BORDER_WIDTH = 2;
+// Brightness adjustment for borders
 const BORDER_BRIGHTNESS_ADJUSTMENT = 100;
+// Shadow blur for borders
 const BORDER_SHADOW_BLUR = 6;
+// Base opacity for borders
 const BORDER_OPACITY_BASE = 0.8;
+// Pulse multiplier for borders
 const BORDER_PULSE_MULTIPLIER = 0.2;
 
+// Multiplier for inner circle radius
 const INNER_RADIUS_MULTIPLIER = 0.65;
+// Opacity for inner circles
 const INNER_CIRCLE_OPACITY = 0.9;
+// Brightness values for inner gradient stops
 const INNER_GRADIENT_BRIGHTNESS_VALUES = [180, 100, 40];
+// Position values for inner gradient stops
 const INNER_GRADIENT_STOP_POSITIONS = [0, 0.5, 1];
+// Fallback brightness for inner circles in performance mode
 const INNER_FALLBACK_BRIGHTNESS = 50;
 
 const PI2 = Math.PI * 2;
@@ -275,6 +328,9 @@ export const drawCircle = (
       DESATURATION_NON_FOCUS
     );
   }
+  
+  // Prevent interaction feedback for inactive groups
+  const isInactiveGroup = !belongsToNextGroup && !isNextInSequence;
 
   let opacity = 1;
   let scale = 1;
@@ -339,9 +395,22 @@ export const drawCircle = (
   opacity *= groupFocusMultiplier;
 
   if (!isEditing && isNextInSequence) {
-    pulse = (Math.sin(currentTime * PULSE_FREQUENCY) + 1) * 0.5;
-    if (!performanceMode) {
-      scale *= 1 + pulse * PULSE_SCALE_MULTIPLIER;
+    const timeToHit = time - currentTime;
+    
+    if (timeToHit <= 200 && timeToHit >= -100) {
+      const beatProximity = Math.max(0, 1 - Math.abs(timeToHit) / 200);
+      const enhancedPulseFreq = PULSE_FREQUENCY * (1 + beatProximity * 2);
+      pulse = (Math.sin(currentTime * enhancedPulseFreq) + 1) * 0.5;
+      const pulseIntensity = PULSE_SCALE_MULTIPLIER * (1 + beatProximity * 0.8);
+      
+      if (!performanceMode) {
+        scale *= 1 + pulse * pulseIntensity;
+      }
+    } else {
+      pulse = (Math.sin(currentTime * PULSE_FREQUENCY) + 1) * 0.5;
+      if (!performanceMode) {
+        scale *= 1 + pulse * PULSE_SCALE_MULTIPLIER;
+      }
     }
   }
 
@@ -365,25 +434,34 @@ export const drawCircle = (
     timeDiff < appearTime * APPROACH_CIRCLE_TIME_THRESHOLD &&
     approachScale > APPROACH_CIRCLE_SCALE_THRESHOLD
   ) {
-    ctx.globalAlpha =
-      opacity *
+    let approachOpacity = opacity *
       (isNextInSequence
         ? APPROACH_CIRCLE_NEXT_OPACITY
         : APPROACH_CIRCLE_NORMAL_OPACITY);
-
-    const approachPath = getCachedPath(shape, x, y, approachRadius);
-    ctx.strokeStyle = isNextInSequence ? '#ffd700' : adjustedColor;
-    ctx.lineWidth = isNextInSequence
+    
+    let approachLineWidth = isNextInSequence
       ? isMobile
         ? MOBILE_APPROACH_LINE_WIDTH
         : DESKTOP_APPROACH_LINE_WIDTH
       : isMobile
         ? MOBILE_NORMAL_LINE_WIDTH
         : DESKTOP_NORMAL_LINE_WIDTH;
+    
+    if (isNextInSequence && timeDiff <= 200) {
+      const beatProximity = Math.max(0, 1 - timeDiff / 200);
+      approachOpacity *= 1 + beatProximity * 0.5;
+      approachLineWidth *= 1 + beatProximity * 0.3;
+    }
+    
+    ctx.globalAlpha = Math.min(1, approachOpacity);
+
+    const approachPath = getCachedPath(shape, x, y, approachRadius);
+    ctx.strokeStyle = isNextInSequence ? '#ffd700' : adjustedColor;
+    ctx.lineWidth = approachLineWidth;
 
     if (!performanceMode && isNextInSequence) {
       ctx.shadowColor = '#ffd700';
-      ctx.shadowBlur = APPROACH_SHADOW_BLUR;
+      ctx.shadowBlur = APPROACH_SHADOW_BLUR + (timeDiff <= 200 ? (200 - timeDiff) * 0.1 : 0);
     }
     ctx.stroke(approachPath);
     if (!performanceMode) {
@@ -411,12 +489,13 @@ export const drawCircle = (
   ctx.globalAlpha = opacity;
   ctx.fill(mainPath);
 
-  // Hit animation flash effect
+  // Hit animation flash effect (only for active groups)
   if (
     !isEditing &&
     hitAnimationProgress >= 0 &&
     hitAnimationProgress < 0.6 &&
-    !performanceMode
+    !performanceMode &&
+    !isInactiveGroup
   ) {
     const flashProgress = hitAnimationProgress / 0.6;
     ctx.save();
@@ -434,19 +513,29 @@ export const drawCircle = (
 
   // Draw border with optimized styling
   if (!performanceMode && isNextInSequence && opacity > 0.5) {
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = NEXT_SEQUENCE_BORDER_WIDTH;
+    const timeToHit = time - currentTime;
+    let borderIntensity = 1;
+    let shadowBlurAmount = 20;
+    
+    if (timeToHit <= 200 && timeToHit >= -100) {
+      const beatProximity = Math.max(0, 1 - Math.abs(timeToHit) / 200);
+      borderIntensity = 1 + beatProximity * 0.7;
+      shadowBlurAmount = 20 + beatProximity * 15;
+    }
+    
+    ctx.strokeStyle = `rgba(255, 255, 255, ${borderIntensity})`;
+    ctx.lineWidth = NEXT_SEQUENCE_BORDER_WIDTH * borderIntensity;
     ctx.shadowColor = '#FFFFFF';
-    ctx.shadowBlur = 20;
+    ctx.shadowBlur = shadowBlurAmount;
     ctx.stroke(mainPath);
 
     const pulseOpacity =
-      opacity * (BORDER_OPACITY_BASE + pulse * BORDER_PULSE_MULTIPLIER);
+      opacity * (BORDER_OPACITY_BASE + pulse * BORDER_PULSE_MULTIPLIER * borderIntensity);
     ctx.globalAlpha = Math.min(1, pulseOpacity);
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
-    ctx.lineWidth = 2;
-    const outerPath = getCachedPath(shape, x, y, hitRadius * 1.1);
+    ctx.strokeStyle = `rgba(255, 255, 255, ${0.6 * borderIntensity})`;
+    ctx.lineWidth = 2 * borderIntensity;
+    const outerPath = getCachedPath(shape, x, y, hitRadius * (1.1 + (borderIntensity - 1) * 0.1));
     ctx.stroke(outerPath);
   } else {
     ctx.strokeStyle = getCachedColor(

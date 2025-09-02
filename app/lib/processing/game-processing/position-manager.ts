@@ -8,48 +8,56 @@ import { GenerationSettings } from '@/lib/types/game-canvas-types';
  */
 export class GlobalPositionManager {
   private positions: { x: number; y: number; time: number }[] = [];
+  private temporaryObstacles: { x: number; y: number; radius: number }[] = [];
   private readonly TIME_WINDOW = 3500;
   private readonly DEFAULT_POSITION = { x: 0.5, y: 0.5 };
-  private readonly DISTANCE_DECAY = 1.5;
+  private readonly DISTANCE_DECAY = 1.8;
   private MIN_SPACING: number;
   private GROUP_SPACING: number;
   private readonly MAX_POSITIONS_CACHE = 60;
   private readonly MARGIN_MULTIPLIER = 1.0;
   private readonly DEFAULT_MAX_TRIES = 100;
   private readonly MARGIN_DOUBLE = 2;
-  private readonly TIME_DISTANCE_RATIO = 0.0002;
-  private readonly MIN_DISTANCE_MULTIPLIER = 2;
-  private readonly BASE_MIN_DISTANCE = 0.08;
+  private readonly TIME_DISTANCE_RATIO = 0.00035;
+  private readonly MIN_DISTANCE_MULTIPLIER = 1.8;
+  private readonly BASE_MIN_DISTANCE = 0.06;
+  private readonly MAX_DISTANCE_CAP = 0.25;
   private readonly TIME_NORMALIZATION_FACTOR = 1000;
-  private readonly BEAT_DISTANCE_WEIGHT = 0.6;
-  private readonly TIME_DISTANCE_WEIGHT = 0.4;
+  private readonly BEAT_DISTANCE_WEIGHT = 0.7;
+  private readonly TIME_DISTANCE_WEIGHT = 0.3;
+  private readonly PROXIMITY_THRESHOLD = 0.15;
+  private readonly SMOOTH_TRANSITION_FACTOR = 0.85;
   private lastGroupTime = 0;
   private anchorPoint: { x: number; y: number };
   private lastPosition: { x: number; y: number };
   private anchorCooldown = 0;
   private lastGroupShape: string | null = null;
 
+  private grid: { x: number; y: number; occupiedUntil: number }[] = [];
+  private gridInitialized = false;
+
   private currentFlow: { x: number; y: number } = { x: 0, y: 0 };
   private flowStrength: number;
   private flowDamping: number;
-  private flowChangeRate = 0.12;
-  private flowMomentum = 0.95;
+  private flowChangeRate = 0.08;
+  private flowMomentum = 0.98;
 
   private spiralAngle = 0;
-  private spiralRadius = 0.22;
-  private spiralSpeed = 0.6;
+  private spiralRadius = 0.15;
+  private spiralSpeed = 0.4;
   private spiralCenter: { x: number; y: number };
 
-  private currentPattern: 'flow' | 'spiral' | 'wave' | 'orbit' = 'flow';
+  private currentPattern: 'flow' | 'predictable' | 'smooth' = 'predictable';
   private patternTimer = 0;
-  private patternDuration = 10000;
+  private patternDuration = 15000;
   private transitionProgress = 0;
   private lastPatternPosition: { x: number; y: number } = { x: 0.5, y: 0.5 };
+  private movementDirection = 0;
+  private movementMomentum = 0.92;
 
   private totalMusicTime = 0;
   private musicStartTime = 0;
   private beatInterval = 500;
-
 
   constructor(
     private margin: number,
@@ -65,11 +73,46 @@ export class GlobalPositionManager {
     this.lastPosition = { ...this.DEFAULT_POSITION };
     this.spiralCenter = { x: 0.5, y: 0.5 };
 
-    // Ajustar constantes baseado na dificuldade (removido código não utilizado)
-
     const angle = this.rng() * Math.PI * 2;
     this.currentFlow.x = Math.cos(angle) * this.flowStrength;
     this.currentFlow.y = Math.sin(angle) * this.flowStrength;
+
+    this.initializeGrid();
+  }
+
+  private initializeGrid(): void {
+    if (this.gridInitialized) return;
+    const gridX = this.isMobile ? 3 : 5;
+    const gridY = this.isMobile ? 4 : 6;
+    for (let i = 1; i < gridX; i++) {
+      for (let j = 1; j < gridY; j++) {
+        this.grid.push({ x: i / gridX, y: j / gridY, occupiedUntil: 0 });
+      }
+    }
+    this.gridInitialized = true;
+  }
+
+  private getGridPoint(time: number): { x: number; y: number } | null {
+    const availablePoints = this.grid.filter(p => p.occupiedUntil < time);
+    if (availablePoints.length === 0) {
+      this.grid.forEach(
+        p => (p.occupiedUntil = Math.min(p.occupiedUntil, time))
+      );
+      return null;
+    }
+    const point = availablePoints[Math.floor(this.rng() * availablePoints.length)];
+    point.occupiedUntil = time + this.TIME_WINDOW / 2;
+    return point;
+  }
+
+  addTemporaryObstacles(
+    obstacles: { x: number; y: number; radius: number }[]
+  ): void {
+    this.temporaryObstacles = obstacles;
+  }
+
+  clearTemporaryObstacles(): void {
+    this.temporaryObstacles = [];
   }
 
   setMusicDuration(duration: number): void {
@@ -94,64 +137,67 @@ export class GlobalPositionManager {
     const normalizedTime2 = this.normalizeTime(time2);
     const timeDiff = Math.abs(normalizedTime1 - normalizedTime2);
 
-    // Melhorar cálculo de distância baseado em beats
     const beatDiff = Math.abs(time1 - time2) / this.beatInterval;
     const totalBeats =
       this.totalMusicTime > 0 ? this.totalMusicTime / this.beatInterval : 100;
     const normalizedBeatDiff = beatDiff / totalBeats;
 
-    // Combinar distâncias com pesos adaptativos
-    const timeWeight = 0.7; // Maior peso para tempo normalizado
+    const timeWeight = 0.7;
     const beatWeight = 0.3;
     const combinedDistance =
       timeDiff * timeWeight + normalizedBeatDiff * beatWeight;
 
-    // Aplicar escala adaptativa baseada na duração da música
     const adaptiveScale =
       this.totalMusicTime > 0
-        ? Math.min(1.5, Math.max(0.3, this.totalMusicTime / 240000)) // 4 minutos como referência
+        ? Math.min(1.5, Math.max(0.3, this.totalMusicTime / 240000))
         : 1.0;
 
     const scaledDistance =
       Math.max(combinedDistance, this.MIN_DISTANCE_MULTIPLIER * 0.1) *
       adaptiveScale;
 
-    return scaledDistance * this.TIME_DISTANCE_RATIO * 100; // Multiplicar por 100 para manter escala adequada
+    return scaledDistance * this.TIME_DISTANCE_RATIO * 100;
   }
 
   private calculateNormalizedMinDistance(time1: number, time2: number): number {
     const timeDiffMs = Math.abs(time1 - time2);
 
-    // Normalizar pela duração total da música (0-100%)
+    if (timeDiffMs === 0) return this.MIN_SPACING;
+
     const musicProgressDiff =
       this.totalMusicTime > 0
         ? timeDiffMs / this.totalMusicTime
         : timeDiffMs / this.TIME_NORMALIZATION_FACTOR;
 
-    // Calcular diferença em beats normalizados
     const beatDiff = timeDiffMs / this.beatInterval;
-    const totalBeats = this.totalMusicTime / this.beatInterval;
-    const normalizedBeatDiff =
-      totalBeats > 0 ? beatDiff / totalBeats : beatDiff / 100;
+    const totalBeats = this.totalMusicTime > 0 ? this.totalMusicTime / this.beatInterval : 100;
+    const normalizedBeatDiff = totalBeats > 0 ? beatDiff / totalBeats : beatDiff / 100;
 
-    // Componente baseado no progresso da música (0-100%)
     const progressComponent = musicProgressDiff * this.TIME_DISTANCE_WEIGHT;
-    const beatComponent =
-      Math.min(normalizedBeatDiff, 0.2) * this.BEAT_DISTANCE_WEIGHT;
+    const beatComponent = Math.min(normalizedBeatDiff, 0.25) * this.BEAT_DISTANCE_WEIGHT;
 
-    // Fator combinado proporcional ao tempo total
     const combinedFactor = progressComponent + beatComponent;
 
-    // Escala de distância adaptativa baseada na duração da música
-    const adaptiveScale =
-      this.totalMusicTime > 0
-        ? Math.min(2.0, Math.max(0.5, this.totalMusicTime / 180000)) // 3 minutos como referência
+    const adaptiveScale = this.totalMusicTime > 0
+        ? Math.min(1.8, Math.max(0.6, this.totalMusicTime / 200000))
         : 1.0;
 
-    const scaledDistance =
-      this.BASE_MIN_DISTANCE * adaptiveScale * (1 + combinedFactor * 2);
+    let baseDistance = this.BASE_MIN_DISTANCE * adaptiveScale;
 
-    return Math.max(scaledDistance, this.MIN_SPACING);
+    if (timeDiffMs < this.PROXIMITY_THRESHOLD * 1000) {
+      const proximityFactor = 1 - (timeDiffMs / (this.PROXIMITY_THRESHOLD * 1000));
+      baseDistance *= (0.7 + proximityFactor * 0.3);
+    }
+
+    const timeDistanceMultiplier = Math.log1p(timeDiffMs / 100) * this.SMOOTH_TRANSITION_FACTOR;
+    const scaledDistance = baseDistance * (1 + combinedFactor * 1.5 + timeDistanceMultiplier * 0.3);
+
+    const finalDistance = Math.min(
+      Math.max(scaledDistance, this.MIN_SPACING),
+      this.MAX_DISTANCE_CAP
+    );
+
+    return finalDistance;
   }
 
   register(x: number, y: number, time: number): void {
@@ -182,15 +228,13 @@ export class GlobalPositionManager {
 
   private isWithinBounds(x: number, y: number): boolean {
     const safeMargin = this.margin * this.MARGIN_MULTIPLIER;
-    const deadZoneRadius = 0.12; // Reduzido para 12% centrais da tela
-    
-    // Verificação da zona morta central (menor)
+    const deadZoneRadius = 0.1;
+
     const distanceFromCenter = Math.hypot(x - 0.5, y - 0.5);
     if (distanceFromCenter < deadZoneRadius) {
       return false;
     }
 
-    // Verificação das margens (usar toda a área disponível)
     return (
       x >= safeMargin &&
       x <= 1 - safeMargin &&
@@ -204,29 +248,38 @@ export class GlobalPositionManager {
     if (isNewGroup) {
       this.lastGroupTime = time;
     }
-    
-    // Verificação de colisão mais permissiva para usar toda a área
+
+    for (const p of this.temporaryObstacles) {
+      const distance = Math.hypot(x - p.x, y - p.y);
+      if (distance < p.radius) {
+        return true;
+      }
+    }
+
     return this.positions.some(p => {
       const timeDiff = Math.abs(time - p.time);
       if (timeDiff >= this.TIME_WINDOW) return false;
       const distance = Math.hypot(x - p.x, y - p.y);
 
-      const normalizedMinDistance = this.calculateNormalizedMinDistance(
-        time,
-        p.time
-      );
-      const timeRatio = 1 - timeDiff / this.TIME_WINDOW;
+      const normalizedMinDistance = this.calculateNormalizedMinDistance(time, p.time);
+      const timeRatio = Math.max(0.1, 1 - timeDiff / this.TIME_WINDOW);
 
-      // Reduzir distâncias mínimas para permitir mais distribuição
-      const baseRequiredDistance = isNewGroup
-        ? this.GROUP_SPACING * 1.2 // Reduzido de 1.5 para 1.2
-        : Math.max(
-            normalizedMinDistance * Math.pow(timeRatio, this.DISTANCE_DECAY),
-            this.MIN_SPACING * 1.3 // Reduzido de 2 para 1.3
-          );
-      
-      // Remover fator adicional para centro - permitir mais distribuição
-      const requiredDistance = baseRequiredDistance;
+      let baseRequiredDistance: number;
+      if (isNewGroup) {
+        baseRequiredDistance = this.GROUP_SPACING;
+      } else {
+        const timeBasedDistance = normalizedMinDistance * Math.pow(timeRatio, this.DISTANCE_DECAY);
+        const smoothedDistance = Math.max(timeBasedDistance, this.MIN_SPACING * 0.8);
+        
+        if (timeDiff < this.PROXIMITY_THRESHOLD * 1000) {
+          const proximityBonus = (this.PROXIMITY_THRESHOLD * 1000 - timeDiff) / (this.PROXIMITY_THRESHOLD * 1000);
+          baseRequiredDistance = smoothedDistance * (0.6 + proximityBonus * 0.4);
+        } else {
+          baseRequiredDistance = smoothedDistance;
+        }
+      }
+
+      const requiredDistance = Math.min(baseRequiredDistance, this.MAX_DISTANCE_CAP);
       return distance < requiredDistance;
     });
   }
@@ -235,71 +288,84 @@ export class GlobalPositionManager {
     time: number,
     maxTries = this.DEFAULT_MAX_TRIES
   ): { x: number; y: number } {
-    // Estratégia 1: Distribuição uniforme em toda a área (evitando só o centro pequeno)
-    for (let i = 0; i < maxTries * 0.7; i++) {
-      let x, y;
-      
-      // Gerar posições completamente aleatórias em toda a área
-      do {
-        x = this.rng();
-        y = this.rng();
-      } while (Math.hypot(x - 0.5, y - 0.5) < 0.12); // Zona morta menor
+    const gridPoint = this.getGridPoint(time);
+    if (gridPoint && this.valid(gridPoint.x, gridPoint.y, time)) {
+      return gridPoint;
+    }
 
-      if (this.valid(x, y, time)) {
-        return { x, y };
+    const predictablePosition = this.generatePredictablePosition(time);
+    if (this.valid(predictablePosition.x, predictablePosition.y, time)) {
+      return predictablePosition;
+    }
+
+    for (let i = 0; i < maxTries; i++) {
+      const smoothPosition = this.generateSmoothPosition(time, i / maxTries);
+      if (this.valid(smoothPosition.x, smoothPosition.y, time)) {
+        return smoothPosition;
       }
     }
 
-    // Estratégia 2: Distribuição em setores para garantir cobertura total
-    for (let i = 0; i < maxTries * 0.2; i++) {
-      // Dividir em 9 setores (3x3 grid, excluindo centro)
-      const sectors = [
-        {x: 0.25, y: 0.25}, {x: 0.5, y: 0.25}, {x: 0.75, y: 0.25},
-        {x: 0.25, y: 0.5},                     {x: 0.75, y: 0.5},
-        {x: 0.25, y: 0.75}, {x: 0.5, y: 0.75}, {x: 0.75, y: 0.75}
-      ];
-      
-      const sector = sectors[Math.floor(this.rng() * sectors.length)];
-      const x = sector.x + (this.rng() - 0.5) * 0.4; // ±20% de variação
-      const y = sector.y + (this.rng() - 0.5) * 0.4;
-
-      if (this.valid(x, y, time)) {
-        return { x, y };
-      }
-    }
-
-    // Estratégia 3: Fallback com posições aleatórias seguras
-    const safeZones = [
-      { centerX: 0.2, centerY: 0.2, radius: 0.15 },
-      { centerX: 0.8, centerY: 0.2, radius: 0.15 },
-      { centerX: 0.2, centerY: 0.8, radius: 0.15 },
-      { centerX: 0.8, centerY: 0.8, radius: 0.15 },
-      { centerX: 0.5, centerY: 0.1, radius: 0.1 },
-      { centerX: 0.5, centerY: 0.9, radius: 0.1 },
-      { centerX: 0.1, centerY: 0.5, radius: 0.1 },
-      { centerX: 0.9, centerY: 0.5, radius: 0.1 }
+    const safePositions = [
+      { x: 0.3, y: 0.3 },
+      { x: 0.7, y: 0.3 },
+      { x: 0.3, y: 0.7 },
+      { x: 0.7, y: 0.7 },
+      { x: 0.5, y: 0.2 },
+      { x: 0.5, y: 0.8 },
+      { x: 0.2, y: 0.5 },
+      { x: 0.8, y: 0.5 },
     ];
+    return safePositions[Math.floor(this.rng() * safePositions.length)];
+  }
+
+  private generatePredictablePosition(time: number): { x: number; y: number } {
+    const timeFactor = (time % 10000) / 10000;
     
-    for (const zone of safeZones) {
-      const angle = this.rng() * 2 * Math.PI;
-      const radius = this.rng() * zone.radius;
-      const x = zone.centerX + Math.cos(angle) * radius;
-      const y = zone.centerY + Math.sin(angle) * radius;
-      
-      if (this.valid(x, y, time)) {
-        return { x, y };
-      }
+    if (this.positions.length === 0) {
+      return { x: 0.4 + this.rng() * 0.2, y: 0.4 + this.rng() * 0.2 };
     }
 
-    // Último recurso: posição aleatória nos cantos
-    const corners = [
-      { x: 0.15, y: 0.15 },
-      { x: 0.85, y: 0.15 },
-      { x: 0.15, y: 0.85 },
-      { x: 0.85, y: 0.85 }
-    ];
-    const randomCorner = corners[Math.floor(this.rng() * corners.length)];
-    return randomCorner;
+    const lastPos = this.lastPosition;
+    const centerPull = 0.3;
+    const momentum = 0.7;
+
+    this.movementDirection += (this.rng() - 0.5) * 0.2;
+    this.movementDirection *= this.movementMomentum;
+
+    const targetX = lastPos.x * momentum + (0.5 + Math.cos(this.movementDirection) * 0.15) * (1 - momentum);
+    const targetY = lastPos.y * momentum + (0.5 + Math.sin(this.movementDirection) * 0.15) * (1 - momentum);
+
+    const x = Math.max(this.margin * 2, Math.min(1 - this.margin * 2, targetX));
+    const y = Math.max(this.margin * 2, Math.min(1 - this.margin * 2, targetY));
+
+    return { x, y };
+  }
+
+  private generateSmoothPosition(time: number, iteration: number): { x: number; y: number } {
+    if (this.positions.length === 0) {
+      return { x: 0.5, y: 0.4 };
+    }
+
+    const lastPos = this.lastPosition;
+    const distance = 0.08 + iteration * 0.02;
+    const angleStep = (Math.PI / 4) * (1 - iteration * 0.5);
+    
+    let angle;
+    if (this.positions.length > 1) {
+      const prevPos = this.positions[this.positions.length - 2];
+      const currentAngle = Math.atan2(lastPos.y - prevPos.y, lastPos.x - prevPos.x);
+      angle = currentAngle + (this.rng() - 0.5) * angleStep;
+    } else {
+      angle = this.rng() * Math.PI * 2;
+    }
+
+    const x = lastPos.x + Math.cos(angle) * distance;
+    const y = lastPos.y + Math.sin(angle) * distance;
+
+    return {
+      x: Math.max(this.margin * 2, Math.min(1 - this.margin * 2, x)),
+      y: Math.max(this.margin * 2, Math.min(1 - this.margin * 2, y))
+    };
   }
 
   private calculateMinSpacing(x: number, y: number, time: number): number {

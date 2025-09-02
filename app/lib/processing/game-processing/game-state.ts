@@ -268,6 +268,17 @@ export class GameState {
   private getNextInSequence(): ClickablePoint | null {
     return this.points.find(point => !point.wasClicked) || null;
   }
+  
+  private getActiveGroup(): ClickablePoint[] | null {
+    const nextPoint = this.getNextInSequence();
+    if (!nextPoint) return null;
+    
+    const activeGroup = this.groups.find(group => 
+      group.some(point => point.id === nextPoint.id)
+    );
+    
+    return activeGroup || null;
+  }
 
   handleClick(
     x: number,
@@ -281,7 +292,13 @@ export class GameState {
     const normX = x / canvasWidth;
     const normY = y / canvasHeight;
 
-    const clickablePoints = this.points.filter(p => p.isClickable);
+    // Only consider points from the active group for clicks
+    const activeGroup = this.getActiveGroup();
+    if (!activeGroup || activeGroup.length === 0) {
+      return null;
+    }
+    
+    const clickablePoints = activeGroup.filter(p => p.isClickable && !p.wasClicked);
 
     let closestPoint: ClickablePoint | null = null;
     let closestDistance = Number.POSITIVE_INFINITY;
@@ -341,6 +358,11 @@ export class GameState {
     const timeDiff = closestPoint.time - currentTime;
     const nextInSequence = this.getNextInSequence();
     const isOutOfSequence = closestPoint !== nextInSequence;
+    
+    // Double check: Only allow hits if the point belongs to the active group
+    if (!activeGroup.includes(closestPoint)) {
+      return null;
+    }
 
     if (isOutOfSequence) {
       this.hitStats.early++;

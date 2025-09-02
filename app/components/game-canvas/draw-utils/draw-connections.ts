@@ -59,14 +59,29 @@ const drawFuseSpark = (
   intensity: number = 1
 ) => {
   const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  gradient.addColorStop(0, `rgba(255, 255, 255, ${0.9 * intensity})`);
-  gradient.addColorStop(0.5, `rgba(255, 200, 100, ${0.6 * intensity})`);
+  const coreAlpha = Math.min(1, 0.95 * intensity);
+  const midAlpha = Math.min(1, 0.7 * intensity);
+  
+  gradient.addColorStop(0, `rgba(255, 255, 255, ${coreAlpha})`);
+  gradient.addColorStop(0.3, `rgba(255, 220, 120, ${midAlpha})`);
+  gradient.addColorStop(0.7, `rgba(255, 180, 80, ${midAlpha * 0.5})`);
   gradient.addColorStop(1, `rgba(255, 150, 50, 0)`);
 
   ctx.fillStyle = gradient;
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.fill();
+  
+  if (intensity > 1.1) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.min(0.6, (intensity - 1) * 0.8);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 };
 
 const calculateQuadraticPoint = (
@@ -180,10 +195,8 @@ export const drawGroupConnections = (
         let progress = 0;
 
         if (totalDuration > 0) {
-          progress = Math.max(
-            0,
-            Math.min(1, (currentTime - current.time) / totalDuration)
-          );
+          const rawProgress = (currentTime - current.time) / totalDuration;
+          progress = Math.max(0, Math.min(1, rawProgress));
         }
 
         drawFuseLine(
@@ -197,16 +210,17 @@ export const drawGroupConnections = (
           UNBURNT_FUSE_OPACITY
         );
 
-        if (progress > 0 && progress < 1) {
+        if (progress > 0 && progress <= 1) {
+          const adjustedProgress = Math.min(progress, 0.99);
           const fuseHead = calculateQuadraticPoint(
-            progress,
+            adjustedProgress,
             currentPx,
             controlPoint,
             nextPx
           );
           const partialControl = {
-            x: (1 - progress) * currentPx.x + progress * controlPoint.x,
-            y: (1 - progress) * currentPx.y + progress * controlPoint.y,
+            x: (1 - adjustedProgress) * currentPx.x + adjustedProgress * controlPoint.x,
+            y: (1 - adjustedProgress) * currentPx.y + adjustedProgress * controlPoint.y,
           };
 
           drawFuseLine(
@@ -221,13 +235,20 @@ export const drawGroupConnections = (
             true
           );
 
-          const sparkIntensity = 0.7 + pulse * 0.3;
-          const sparkRadius =
-            responsive.sparkRadius.min +
-            (responsive.sparkRadius.max - responsive.sparkRadius.min) *
-              sparkIntensity;
+          const timeToNext = next.time - currentTime;
+          const sparkIntensityBase = progress >= 0.95 ? 1.2 : 0.7;
+          let sparkIntensity = sparkIntensityBase + pulse * 0.3;
+          
+          let sparkRadius = responsive.sparkRadius.min +
+            (responsive.sparkRadius.max - responsive.sparkRadius.min) * sparkIntensity;
+          
+          if (timeToNext <= 100 && timeToNext >= -50) {
+            const beatProximity = Math.max(0, 1 - Math.abs(timeToNext) / 150);
+            sparkRadius *= 1 + beatProximity * 0.6;
+            sparkIntensity *= 1 + beatProximity * 0.4;
+          }
 
-          ctx.globalAlpha = 0.8 * sparkIntensity;
+          ctx.globalAlpha = Math.min(1, 0.8 * sparkIntensity);
           drawFuseSpark(
             ctx,
             fuseHead.x,
