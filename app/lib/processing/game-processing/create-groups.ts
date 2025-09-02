@@ -44,17 +44,20 @@ function calculateAdaptiveGap(
     intervals.push((onsets[i].time - onsets[i - 1].time) * 1000);
   }
   intervals.sort((a, b) => a - b);
-  
+
   const median = intervals[Math.floor(intervals.length * 0.5)];
   const q3 = intervals[Math.floor(intervals.length * 0.75)];
-  const adaptiveGap = (median * 0.3 + q3 * 0.7);
+  const adaptiveGap = median * 0.3 + q3 * 0.7;
 
-  const difficultyMultiplier = Math.min(2.0, Math.max(0.6, settings.maxTimeGapMs / 500));
+  const difficultyMultiplier = Math.min(
+    2.0,
+    Math.max(0.6, settings.maxTimeGapMs / 500)
+  );
   const coherentGap = Math.min(
     settings.maxTimeGapMs,
     adaptiveGap * ADAPTIVE_GAP_MULTIPLIER * difficultyMultiplier
   );
-  
+
   return Math.max(coherentGap, settings.maxTimeGapMs * 0.3);
 }
 
@@ -66,8 +69,12 @@ function detectStreams(
   let i = 0;
 
   // Ajustar constantes baseado na dificuldade
-  const streamTimeGap = STREAM_TIME_GAP_MS * Math.min(1.5, settings.maxTimeGapMs / 400);
-  const minStreamSize = Math.max(2, Math.min(4, Math.round(MIN_STREAM_SIZE * (settings.minGroupSize / 2))));
+  const streamTimeGap =
+    STREAM_TIME_GAP_MS * Math.min(1.5, settings.maxTimeGapMs / 400);
+  const minStreamSize = Math.max(
+    2,
+    Math.min(4, Math.round(MIN_STREAM_SIZE * (settings.minGroupSize / 2)))
+  );
   const strengthThreshold = STRENGTH_THRESHOLD;
 
   while (i < onsets.length) {
@@ -117,7 +124,10 @@ function optimizeForGeometricShapes(
 
     if (currentGroup.length === 0) continue;
 
-    if (currentGroup.length <= effectiveMaxSize && Object.values(limitedOptimalSizes).includes(currentGroup.length)) {
+    if (
+      currentGroup.length <= effectiveMaxSize &&
+      Object.values(limitedOptimalSizes).includes(currentGroup.length)
+    ) {
       optimized.push(currentGroup);
       continue;
     }
@@ -136,7 +146,10 @@ function optimizeForGeometricShapes(
           optimalSize = 3; // triangle
         }
 
-        const chunk = remaining.slice(0, Math.min(optimalSize, effectiveMaxSize));
+        const chunk = remaining.slice(
+          0,
+          Math.min(optimalSize, effectiveMaxSize)
+        );
         optimized.push(chunk);
         remaining = remaining.slice(chunk.length);
       }
@@ -144,7 +157,8 @@ function optimizeForGeometricShapes(
       if (remaining.length > 0) {
         if (
           optimized.length > 0 &&
-          optimized[optimized.length - 1].length + remaining.length <= effectiveMaxSize
+          optimized[optimized.length - 1].length + remaining.length <=
+            effectiveMaxSize
         ) {
           optimized[optimized.length - 1].push(...remaining);
         } else {
@@ -166,7 +180,10 @@ function optimizeForGeometricShapes(
         const needed = closest - currentGroup.length;
         const nextGroup = groups[i + 1];
 
-        if (nextGroup.length > needed && currentGroup.length + needed <= effectiveMaxSize) {
+        if (
+          nextGroup.length > needed &&
+          currentGroup.length + needed <= effectiveMaxSize
+        ) {
           const newGroup = [...currentGroup, ...nextGroup.slice(0, needed)];
           const remainingNext = nextGroup.slice(needed);
 
@@ -278,18 +295,17 @@ export const createGroups = (
 
       const isRapidSequence = timeDiff < RAPID_SEQUENCE_THRESHOLD * 1000;
       const timeCoherence = Math.exp(-timeDiff / (effectiveGap * 1.5));
-      
+
       const effectiveMaxSize = Math.min(
         isRapidSequence ? MAX_RAPID_GROUP_SIZE : maxGroupSize,
         MAX_GROUP_SIZE_LIMIT
       );
-      
-      const shouldGroup = (
+
+      const shouldGroup =
         (timeDiff <= effectiveGap || onset.noteStyle === 'stream') &&
         currentGroup.length < effectiveMaxSize &&
-        timeCoherence > TIME_COHERENCE_WEIGHT
-      );
-      
+        timeCoherence > TIME_COHERENCE_WEIGHT;
+
       if (shouldGroup) {
         currentGroup.push(onset);
       } else {

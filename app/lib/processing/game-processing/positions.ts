@@ -50,7 +50,7 @@ function isAnglePlayable(
   const cosine = angleCosine(a, b, c);
   const minAngleThreshold = Math.cos(angleMinDegrees * DEG2RAD);
   const humanAngleThreshold = Math.cos(HUMAN_READABLE_ANGLE);
-  
+
   return cosine <= Math.min(minAngleThreshold, humanAngleThreshold);
 }
 
@@ -131,7 +131,10 @@ function optimize(
   return p;
 }
 
-function getHumanReadableShape(groupSize: number, rng: () => number): ShapeType {
+function getHumanReadableShape(
+  groupSize: number,
+  rng: () => number
+): ShapeType {
   if (groupSize <= 2) return 'line';
   if (groupSize === 3) return 'triangle';
   if (groupSize === 4) return rng() < 0.7 ? 'line' : 'square';
@@ -157,12 +160,15 @@ function generateGeometricPositions(
   switch (shape) {
     case 'line':
       const lineAngle = Math.floor(rng() * 8) * (Math.PI / 4);
-      const spacing = Math.max(0.06, baseRadius * 0.4 / Math.max(1, group.length - 1));
-      
+      const spacing = Math.max(
+        0.06,
+        (baseRadius * 0.4) / Math.max(1, group.length - 1)
+      );
+
       for (let i = 0; i < group.length; i++) {
         const t = group.length > 1 ? i / (group.length - 1) : 0.5;
         const dist = (t - 0.5) * spacing * (group.length - 1);
-        
+
         positions.push({
           x: center.x + Math.cos(lineAngle) * dist,
           y: center.y + Math.sin(lineAngle) * dist,
@@ -173,7 +179,7 @@ function generateGeometricPositions(
     case 'circle':
       const startAngle = rng() * PI2;
       const r = baseRadius * 0.8;
-      
+
       for (let i = 0; i < group.length; i++) {
         const angle = startAngle + (i / group.length) * PI2;
         positions.push({
@@ -186,7 +192,7 @@ function generateGeometricPositions(
     case 'triangle':
       const triAngle = Math.floor(rng() * 4) * (Math.PI / 2);
       const triRadius = baseRadius * 0.7;
-      
+
       for (let i = 0; i < 3; i++) {
         const angle = triAngle + (i / 3) * PI2;
         positions.push({
@@ -205,7 +211,7 @@ function generateGeometricPositions(
         { x: halfSide, y: halfSide },
         { x: -halfSide, y: halfSide },
       ];
-      
+
       for (let i = 0; i < 4; i++) {
         const p = points[i];
         const rotatedX = p.x * Math.cos(sqAngle) - p.y * Math.sin(sqAngle);
@@ -254,7 +260,8 @@ function generateGeometricPositions(
     case 'cluster': // More organized cluster
       for (let i = 0; i < group.length; i++) {
         const angle = (i / group.length) * PI2;
-        const r = baseRadius * 0.5 * Math.sqrt(i / Math.max(1, group.length - 1));
+        const r =
+          baseRadius * 0.5 * Math.sqrt(i / Math.max(1, group.length - 1));
         positions.push({
           x: center.x + Math.cos(angle) * r,
           y: center.y + Math.sin(angle) * r,
@@ -312,26 +319,30 @@ function adjustPositionsByTime(
   for (let i = 1; i < positions.length; i++) {
     const prevPos = adjusted[i - 1];
     const timeDiff = group[i].time - group[i - 1].time;
-    
+
     let direction: Point;
     if (i === 1) {
       direction = {
         x: positions[i].x - positions[i - 1].x,
-        y: positions[i].y - positions[i - 1].y
+        y: positions[i].y - positions[i - 1].y,
       };
     } else {
       const lastDirection = {
         x: adjusted[i - 1].x - adjusted[i - 2].x,
-        y: adjusted[i - 1].y - adjusted[i - 2].y
+        y: adjusted[i - 1].y - adjusted[i - 2].y,
       };
       const geometricDirection = {
         x: positions[i].x - positions[i - 1].x,
-        y: positions[i].y - positions[i - 1].y
+        y: positions[i].y - positions[i - 1].y,
       };
-      
+
       direction = {
-        x: lastDirection.x * FLOW_CONTINUITY + geometricDirection.x * (1 - FLOW_CONTINUITY),
-        y: lastDirection.y * FLOW_CONTINUITY + geometricDirection.y * (1 - FLOW_CONTINUITY)
+        x:
+          lastDirection.x * FLOW_CONTINUITY +
+          geometricDirection.x * (1 - FLOW_CONTINUITY),
+        y:
+          lastDirection.y * FLOW_CONTINUITY +
+          geometricDirection.y * (1 - FLOW_CONTINUITY),
       };
     }
 
@@ -340,14 +351,17 @@ function adjustPositionsByTime(
     const unitY = magnitude > 0 ? direction.y / magnitude : 0;
 
     let baseDistance = minDist * TIME_SPACING_MULTIPLIER;
-    
+
     if (isRapidSequence) {
       baseDistance *= 0.8;
     } else if (timeDiff > 0.3) {
       baseDistance *= 1.2;
     }
-    
-    const normalizedTimeDiff = Math.min(1.5, Math.max(0.5, timeDiff / averageTimeDiff));
+
+    const normalizedTimeDiff = Math.min(
+      1.5,
+      Math.max(0.5, timeDiff / averageTimeDiff)
+    );
     const distance = Math.min(
       Math.max(baseDistance * normalizedTimeDiff, MIN_TIME_DISTANCE),
       MAX_TIME_DISTANCE
@@ -414,8 +428,17 @@ export const generatePositions = (
   const centerTime = group[0].time * TIME_SCALE;
   const center = global.find(centerTime, minDist);
 
-  let geometricPositions = generateGeometricPositions(group, center, radius, rng);
-  geometricPositions = adjustPositionsByTime(geometricPositions, group, settings);
+  let geometricPositions = generateGeometricPositions(
+    group,
+    center,
+    radius,
+    rng
+  );
+  geometricPositions = adjustPositionsByTime(
+    geometricPositions,
+    group,
+    settings
+  );
 
   const positions: Point[] = [];
 
@@ -462,12 +485,16 @@ export const generatePositions = (
           );
           if (!angle) valid = false;
         }
-        
+
         if (valid && i >= 1) {
-          const flowAngle = groupAngleOk(positions, pos, groupAngleCosineThreshold * 0.8);
+          const flowAngle = groupAngleOk(
+            positions,
+            pos,
+            groupAngleCosineThreshold * 0.8
+          );
           if (!flowAngle) valid = false;
         }
-        
+
         if (valid && i >= 2) {
           const prevDistance = Math.hypot(
             positions[i - 1].x - positions[i - 2].x,
@@ -477,7 +504,7 @@ export const generatePositions = (
             pos.x - positions[i - 1].x,
             pos.y - positions[i - 1].y
           );
-          
+
           if (Math.abs(currentDistance - prevDistance) > prevDistance * 0.5) {
             valid = false;
           }
@@ -489,7 +516,7 @@ export const generatePositions = (
           const lastPos = positions[i - 1];
           const moveDistance = minDist * (0.3 + tries * 0.02);
           let angle: number;
-          
+
           if (i >= 2) {
             const prevAngle = Math.atan2(
               lastPos.y - positions[i - 2].y,
@@ -497,9 +524,11 @@ export const generatePositions = (
             );
             angle = prevAngle + (rng() - 0.5) * (Math.PI / 4);
           } else {
-            angle = Math.atan2(lastPos.y - 0.5, lastPos.x - 0.5) + (rng() - 0.5) * Math.PI;
+            angle =
+              Math.atan2(lastPos.y - 0.5, lastPos.x - 0.5) +
+              (rng() - 0.5) * Math.PI;
           }
-          
+
           pos = {
             x: lastPos.x + Math.cos(angle) * moveDistance,
             y: lastPos.y + Math.sin(angle) * moveDistance,

@@ -203,7 +203,7 @@ export default function GameLayout({
                 </span>
               </div>
             </Button>
-            <Button
+            {/* <Button
               onClick={() => setPerformanceMode(!performanceMode)}
               className='flex-1 bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 border-0 rounded-xl h-14 shadow-lg hover:shadow-amber-700/30 transition-all hover:scale-105'
               title={
@@ -229,7 +229,7 @@ export default function GameLayout({
                   </>
                 )}
               </div>
-            </Button>
+            </Button> */}
           </div>
         </div>
       </div>

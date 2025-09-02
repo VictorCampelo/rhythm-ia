@@ -84,6 +84,11 @@ export class GameState {
   private isMobile: boolean;
   private musicIntensity: number = 0.5;
   private lastGroupTime: number = 0;
+  private specialModeActive = false;
+  private specialModeEndTime = 0;
+  private specialModeActivations = 0;
+  private specialModeProgress = 0;
+  private consecutiveHits = 0;
   public readonly PERFECT_WINDOW: number;
   public readonly GOOD_WINDOW: number;
   public readonly OK_WINDOW: number;
@@ -95,6 +100,11 @@ export class GameState {
     score: number,
     combo: number,
     accuracy: number
+  ) => void;
+
+  public onSpecialModeUpdate?: (
+    isActive: boolean,
+    timeRemaining: number
   ) => void;
 
   constructor(
@@ -236,6 +246,17 @@ export class GameState {
   update(currentTime: number) {
     if (this.isPaused) return;
 
+    // Update special mode status
+    if (this.specialModeActive && currentTime > this.specialModeEndTime) {
+      this.specialModeActive = false;
+      this.onSpecialModeUpdate?.(false, 0);
+    }
+
+    if (this.specialModeActive) {
+      const timeRemaining = Math.max(0, this.specialModeEndTime - currentTime);
+      this.onSpecialModeUpdate?.(true, timeRemaining);
+    }
+
     const nextInSequence = this.getNextInSequence();
     this.points.forEach(point => {
       const timeDiff = point.time - currentTime;
@@ -268,15 +289,15 @@ export class GameState {
   private getNextInSequence(): ClickablePoint | null {
     return this.points.find(point => !point.wasClicked) || null;
   }
-  
+
   private getActiveGroup(): ClickablePoint[] | null {
     const nextPoint = this.getNextInSequence();
     if (!nextPoint) return null;
-    
-    const activeGroup = this.groups.find(group => 
+
+    const activeGroup = this.groups.find(group =>
       group.some(point => point.id === nextPoint.id)
     );
-    
+
     return activeGroup || null;
   }
 
@@ -297,8 +318,10 @@ export class GameState {
     if (!activeGroup || activeGroup.length === 0) {
       return null;
     }
-    
-    const clickablePoints = activeGroup.filter(p => p.isClickable && !p.wasClicked);
+
+    const clickablePoints = activeGroup.filter(
+      p => p.isClickable && !p.wasClicked
+    );
 
     let closestPoint: ClickablePoint | null = null;
     let closestDistance = Number.POSITIVE_INFINITY;
@@ -358,7 +381,7 @@ export class GameState {
     const timeDiff = closestPoint.time - currentTime;
     const nextInSequence = this.getNextInSequence();
     const isOutOfSequence = closestPoint !== nextInSequence;
-    
+
     // Double check: Only allow hits if the point belongs to the active group
     if (!activeGroup.includes(closestPoint)) {
       return null;
@@ -411,6 +434,11 @@ export class GameState {
       basePoints * typeMultiplier[closestPoint.noteType]
     );
 
+    // Special mode doubles points
+    if (this.specialModeActive) {
+      finalPoints *= 2;
+    }
+
     if (
       accuracy === 'perfect' ||
       accuracy === 'good' ||
@@ -435,6 +463,9 @@ export class GameState {
     if (accuracy !== 'early') {
       this.hitStats[accuracy]++;
     }
+
+    // Update special mode progress based on hit type
+    this.updateSpecialModeProgress(accuracy);
 
     this.score += finalPoints;
     this.totalAttempts++;
@@ -477,6 +508,62 @@ export class GameState {
 
   getNextPoint(): ClickablePoint | null {
     return this.points.find(point => !point.wasClicked) || null;
+  }
+
+  activateSpecialMode(currentTime: number): boolean {
+    if (this.specialModeActive) return false;
+
+    if (this.specialModeProgress < 100) return false; // Only activate when at 100%
+
+    this.specialModeActive = true;
+    this.specialModeEndTime = currentTime + 10000; // 10 seconds
+    this.specialModeActivations++;
+    this.onSpecialModeUpdate?.(true, 10000);
+
+    // Reset progress after activation
+    this.specialModeProgress = 0;
+    this.consecutiveHits = 0;
+
+    return true;
+  }
+
+  isSpecialModeActive(): boolean {
+    return this.specialModeActive;
+  }
+
+  getSpecialModeTimeRemaining(currentTime: number): number {
+    if (!this.specialModeActive) return 0;
+    return Math.max(0, this.specialModeEndTime - currentTime);
+  }
+
+  getSpecialModeProgress(): number {
+    return this.specialModeProgress;
+  }
+
+  private updateSpecialModeProgress(
+    hitType: 'perfect' | 'good' | 'ok' | 'early' | 'miss'
+  ): void {
+    if (this.specialModeActive) return; // Don't update progress during special mode
+
+    if (hitType === 'perfect') {
+      this.consecutiveHits++;
+      this.specialModeProgress = Math.min(100, this.specialModeProgress + 8);
+    } else if (hitType === 'good') {
+      this.consecutiveHits++;
+      this.specialModeProgress = Math.min(100, this.specialModeProgress + 4);
+    } else if (hitType === 'ok') {
+      this.consecutiveHits++;
+      this.specialModeProgress = Math.min(100, this.specialModeProgress + 2);
+    } else {
+      // Miss or early - don't reset progress, just stop consecutive hits
+      this.consecutiveHits = 0;
+    }
+
+    // Bonus for consecutive hits
+    if (this.consecutiveHits >= 10) {
+      this.specialModeProgress = Math.min(100, this.specialModeProgress + 5);
+      this.consecutiveHits = 0;
+    }
   }
 
   pause() {

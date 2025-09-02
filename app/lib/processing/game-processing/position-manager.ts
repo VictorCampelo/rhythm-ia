@@ -100,7 +100,8 @@ export class GlobalPositionManager {
       );
       return null;
     }
-    const point = availablePoints[Math.floor(this.rng() * availablePoints.length)];
+    const point =
+      availablePoints[Math.floor(this.rng() * availablePoints.length)];
     point.occupiedUntil = time + this.TIME_WINDOW / 2;
     return point;
   }
@@ -170,27 +171,34 @@ export class GlobalPositionManager {
         : timeDiffMs / this.TIME_NORMALIZATION_FACTOR;
 
     const beatDiff = timeDiffMs / this.beatInterval;
-    const totalBeats = this.totalMusicTime > 0 ? this.totalMusicTime / this.beatInterval : 100;
-    const normalizedBeatDiff = totalBeats > 0 ? beatDiff / totalBeats : beatDiff / 100;
+    const totalBeats =
+      this.totalMusicTime > 0 ? this.totalMusicTime / this.beatInterval : 100;
+    const normalizedBeatDiff =
+      totalBeats > 0 ? beatDiff / totalBeats : beatDiff / 100;
 
     const progressComponent = musicProgressDiff * this.TIME_DISTANCE_WEIGHT;
-    const beatComponent = Math.min(normalizedBeatDiff, 0.25) * this.BEAT_DISTANCE_WEIGHT;
+    const beatComponent =
+      Math.min(normalizedBeatDiff, 0.25) * this.BEAT_DISTANCE_WEIGHT;
 
     const combinedFactor = progressComponent + beatComponent;
 
-    const adaptiveScale = this.totalMusicTime > 0
+    const adaptiveScale =
+      this.totalMusicTime > 0
         ? Math.min(1.8, Math.max(0.6, this.totalMusicTime / 200000))
         : 1.0;
 
     let baseDistance = this.BASE_MIN_DISTANCE * adaptiveScale;
 
     if (timeDiffMs < this.PROXIMITY_THRESHOLD * 1000) {
-      const proximityFactor = 1 - (timeDiffMs / (this.PROXIMITY_THRESHOLD * 1000));
-      baseDistance *= (0.7 + proximityFactor * 0.3);
+      const proximityFactor =
+        1 - timeDiffMs / (this.PROXIMITY_THRESHOLD * 1000);
+      baseDistance *= 0.7 + proximityFactor * 0.3;
     }
 
-    const timeDistanceMultiplier = Math.log1p(timeDiffMs / 100) * this.SMOOTH_TRANSITION_FACTOR;
-    const scaledDistance = baseDistance * (1 + combinedFactor * 1.5 + timeDistanceMultiplier * 0.3);
+    const timeDistanceMultiplier =
+      Math.log1p(timeDiffMs / 100) * this.SMOOTH_TRANSITION_FACTOR;
+    const scaledDistance =
+      baseDistance * (1 + combinedFactor * 1.5 + timeDistanceMultiplier * 0.3);
 
     const finalDistance = Math.min(
       Math.max(scaledDistance, this.MIN_SPACING),
@@ -261,25 +269,38 @@ export class GlobalPositionManager {
       if (timeDiff >= this.TIME_WINDOW) return false;
       const distance = Math.hypot(x - p.x, y - p.y);
 
-      const normalizedMinDistance = this.calculateNormalizedMinDistance(time, p.time);
+      const normalizedMinDistance = this.calculateNormalizedMinDistance(
+        time,
+        p.time
+      );
       const timeRatio = Math.max(0.1, 1 - timeDiff / this.TIME_WINDOW);
 
       let baseRequiredDistance: number;
       if (isNewGroup) {
         baseRequiredDistance = this.GROUP_SPACING;
       } else {
-        const timeBasedDistance = normalizedMinDistance * Math.pow(timeRatio, this.DISTANCE_DECAY);
-        const smoothedDistance = Math.max(timeBasedDistance, this.MIN_SPACING * 0.8);
-        
+        const timeBasedDistance =
+          normalizedMinDistance * Math.pow(timeRatio, this.DISTANCE_DECAY);
+        const smoothedDistance = Math.max(
+          timeBasedDistance,
+          this.MIN_SPACING * 0.8
+        );
+
         if (timeDiff < this.PROXIMITY_THRESHOLD * 1000) {
-          const proximityBonus = (this.PROXIMITY_THRESHOLD * 1000 - timeDiff) / (this.PROXIMITY_THRESHOLD * 1000);
-          baseRequiredDistance = smoothedDistance * (0.6 + proximityBonus * 0.4);
+          const proximityBonus =
+            (this.PROXIMITY_THRESHOLD * 1000 - timeDiff) /
+            (this.PROXIMITY_THRESHOLD * 1000);
+          baseRequiredDistance =
+            smoothedDistance * (0.6 + proximityBonus * 0.4);
         } else {
           baseRequiredDistance = smoothedDistance;
         }
       }
 
-      const requiredDistance = Math.min(baseRequiredDistance, this.MAX_DISTANCE_CAP);
+      const requiredDistance = Math.min(
+        baseRequiredDistance,
+        this.MAX_DISTANCE_CAP
+      );
       return distance < requiredDistance;
     });
   }
@@ -320,7 +341,7 @@ export class GlobalPositionManager {
 
   private generatePredictablePosition(time: number): { x: number; y: number } {
     const timeFactor = (time % 10000) / 10000;
-    
+
     if (this.positions.length === 0) {
       return { x: 0.4 + this.rng() * 0.2, y: 0.4 + this.rng() * 0.2 };
     }
@@ -332,8 +353,12 @@ export class GlobalPositionManager {
     this.movementDirection += (this.rng() - 0.5) * 0.2;
     this.movementDirection *= this.movementMomentum;
 
-    const targetX = lastPos.x * momentum + (0.5 + Math.cos(this.movementDirection) * 0.15) * (1 - momentum);
-    const targetY = lastPos.y * momentum + (0.5 + Math.sin(this.movementDirection) * 0.15) * (1 - momentum);
+    const targetX =
+      lastPos.x * momentum +
+      (0.5 + Math.cos(this.movementDirection) * 0.15) * (1 - momentum);
+    const targetY =
+      lastPos.y * momentum +
+      (0.5 + Math.sin(this.movementDirection) * 0.15) * (1 - momentum);
 
     const x = Math.max(this.margin * 2, Math.min(1 - this.margin * 2, targetX));
     const y = Math.max(this.margin * 2, Math.min(1 - this.margin * 2, targetY));
@@ -341,7 +366,10 @@ export class GlobalPositionManager {
     return { x, y };
   }
 
-  private generateSmoothPosition(time: number, iteration: number): { x: number; y: number } {
+  private generateSmoothPosition(
+    time: number,
+    iteration: number
+  ): { x: number; y: number } {
     if (this.positions.length === 0) {
       return { x: 0.5, y: 0.4 };
     }
@@ -349,11 +377,14 @@ export class GlobalPositionManager {
     const lastPos = this.lastPosition;
     const distance = 0.08 + iteration * 0.02;
     const angleStep = (Math.PI / 4) * (1 - iteration * 0.5);
-    
+
     let angle;
     if (this.positions.length > 1) {
       const prevPos = this.positions[this.positions.length - 2];
-      const currentAngle = Math.atan2(lastPos.y - prevPos.y, lastPos.x - prevPos.x);
+      const currentAngle = Math.atan2(
+        lastPos.y - prevPos.y,
+        lastPos.x - prevPos.x
+      );
       angle = currentAngle + (this.rng() - 0.5) * angleStep;
     } else {
       angle = this.rng() * Math.PI * 2;
@@ -364,7 +395,7 @@ export class GlobalPositionManager {
 
     return {
       x: Math.max(this.margin * 2, Math.min(1 - this.margin * 2, x)),
-      y: Math.max(this.margin * 2, Math.min(1 - this.margin * 2, y))
+      y: Math.max(this.margin * 2, Math.min(1 - this.margin * 2, y)),
     };
   }
 
