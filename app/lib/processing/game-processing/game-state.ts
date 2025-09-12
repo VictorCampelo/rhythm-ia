@@ -7,9 +7,12 @@ import {
   Difficulty,
 } from '@/lib/types/game-canvas-types';
 import { groupColor } from './colors';
-import { GlobalPositionManager } from './position-manager';
 import { createGroups } from './create-groups';
-import { generatePositions } from './positions';
+import {
+  generateSimplePositions,
+  createSimplePositionManager,
+} from './simple-positions';
+import { SimplePositionManager } from './simple-position-manager';
 
 const AUDIO_SYNC_OFFSET_MS = 0;
 
@@ -184,7 +187,8 @@ export class GameState {
 
     const margin = this.isMobile ? 0.12 : 0.1;
     const soundGroups = createGroups(onsetData, this.isMobile, this.settings);
-    const globalPositionManager = new GlobalPositionManager(
+    // Use simple position manager with forced sector distribution
+    const simplePositionManager = createSimplePositionManager(
       margin,
       this.isMobile,
       this.rng,
@@ -197,13 +201,15 @@ export class GameState {
     soundGroups.forEach((groupOnsets, groupIndex) => {
       this.rng = seedrandom(`rhythm-game-seed-group-${groupIndex}`);
 
-      const groupPositions = generatePositions(
+      // Use simple positioning algorithm that forces screen distribution
+      const groupPositions = generateSimplePositions(
         groupOnsets,
         margin,
-        globalPositionManager,
+        simplePositionManager,
         this.isMobile,
         this.rng,
-        this.settings
+        this.settings,
+        groupIndex
       );
       const groupCurrentColor = groupColor(groupIndex);
 

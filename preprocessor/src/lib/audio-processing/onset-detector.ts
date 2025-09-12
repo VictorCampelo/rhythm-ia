@@ -308,7 +308,7 @@ const difficultyMultipliers: Record<
 > = {
   easy: { onsetSensitivity: 0.7, minHumanIntervalMultiplier: 1.2 },
   medium: { onsetSensitivity: 1.0, minHumanIntervalMultiplier: 1.0 },
-  hard: { onsetSensitivity: 1.2, minHumanIntervalMultiplier: 0.8 },
+  hard: { onsetSensitivity: 0.95, minHumanIntervalMultiplier: 1.05 },
 };
 
 // Algoritmo principal com auto-ajuste

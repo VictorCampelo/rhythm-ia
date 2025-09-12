@@ -7,9 +7,12 @@ import {
   Difficulty,
 } from '../types/game-canvas-types';
 import { groupColor } from './colors';
-import { GlobalPositionManager } from './position-manager';
 import { createGroups } from './create-groups';
-import { generatePositions } from './positions';
+import {
+  generateSimplePositions,
+  createSimplePositionManager,
+} from './simple-positions';
+import { SimplePositionManager } from './simple-position-manager';
 
 const AUDIO_SYNC_OFFSET_MS = 0;
 
@@ -43,14 +46,14 @@ const difficultyMultipliers: Record<
   },
   medium: {},
   hard: {
-    minGroupSize: 1.1,
-    maxGroupSize: 1.3,
-    maxTimeGapMs: 0.8,
-    minSpacing: 0.9,
-    groupSpacing: 0.9,
-    minDist: 0.9,
-    angleMinDegrees: 0.9,
-    flowStrength: 1.2,
+    minGroupSize: 0.9,
+    maxGroupSize: 1.0,
+    maxTimeGapMs: 1.1,
+    minSpacing: 1.05,
+    groupSpacing: 1.05,
+    minDist: 1.05,
+    angleMinDegrees: 1.05,
+    flowStrength: 0.9,
   },
 };
 
@@ -61,7 +64,7 @@ const timingMultipliers: Record<
 > = {
   easy: { perfect: 1.3, good: 1.2, ok: 1.1, appear: 1.1 },
   medium: { perfect: 1.0, good: 1.0, ok: 1.0, appear: 1.0 },
-  hard: { perfect: 0.8, good: 0.85, ok: 0.9, appear: 0.95 },
+  hard: { perfect: 1.0, good: 1.0, ok: 1.0, appear: 1.0 },
 };
 
 export class GameState {
@@ -174,7 +177,7 @@ export class GameState {
 
     const margin = this.isMobile ? 0.12 : 0.1;
     const soundGroups = createGroups(onsetData, this.isMobile, this.settings);
-    const globalPositionManager = new GlobalPositionManager(
+    const simplePositionManager = createSimplePositionManager(
       margin,
       this.isMobile,
       this.rng,
@@ -187,13 +190,14 @@ export class GameState {
     soundGroups.forEach((groupOnsets, groupIndex) => {
       this.rng = seedrandom(`rhythm-game-seed-group-${groupIndex}`);
 
-      const groupPositions = generatePositions(
+      const groupPositions = generateSimplePositions(
         groupOnsets,
         margin,
-        globalPositionManager,
+        simplePositionManager,
         this.isMobile,
         this.rng,
-        this.settings
+        this.settings,
+        groupIndex
       );
       const groupCurrentColor = groupColor(groupIndex);
 
