@@ -1,20 +1,27 @@
-import { GenerationSettings, OnsetData } from '../types/game-canvas-types';
+import { GenerationSettings, OnsetData } from '@/lib/types/game-canvas-types';
 
-const TIME_WEIGHT = 0.7;
-const STRENGTH_WEIGHT = 0.3;
-const PATTERN_WEIGHT = 0.1;
+const TIME_WEIGHT = 0.75;
+const STRENGTH_WEIGHT = 0.25;
+const PATTERN_WEIGHT = 0.08;
 const TIME_SCALE_FACTOR = 1000;
-const TIME_NORMALIZATION_FACTOR = 500;
-const STREAM_TIME_GAP_MS = 150;
-const MIN_STREAM_SIZE = 3;
-const STRENGTH_THRESHOLD = 0.35;
-const ADAPTIVE_GAP_MULTIPLIER = 1.3;
-const GROUP_MERGE_THRESHOLD = 1.5;
+const TIME_NORMALIZATION_FACTOR = 600;
+const STREAM_TIME_GAP_MS = 100;
+const MIN_STREAM_SIZE = 2;
+const STRENGTH_THRESHOLD = 0.25;
+const ADAPTIVE_GAP_MULTIPLIER = 1.0;
+const GROUP_MERGE_THRESHOLD = 1.1;
+const TIME_COHERENCE_WEIGHT = 0.5;
+const RAPID_SEQUENCE_THRESHOLD = 0.12;
+const MAX_RAPID_GROUP_SIZE = 8;
+const MAX_GROUP_SIZE_LIMIT = 8;
 const OPTIMAL_SHAPE_SIZES = {
+  line: 2,
   triangle: 3,
   square: 4,
   pentagon: 5,
   hexagon: 6,
+  heptagon: 7,
+  octagon: 8,
 };
 
 function calculateDistance(a: OnsetData, b: OnsetData): number {
@@ -38,14 +45,21 @@ function calculateAdaptiveGap(
     intervals.push((onsets[i].time - onsets[i - 1].time) * 1000);
   }
   intervals.sort((a, b) => a - b);
-  const q3 = intervals[Math.floor(intervals.length * 0.75)];
 
-  // Aplicar multiplicador baseado na dificuldade
-  const difficultyMultiplier = settings.maxTimeGapMs / 500; // 500 é o valor base (medium)
-  return Math.min(
-    settings.maxTimeGapMs,
-    q3 * ADAPTIVE_GAP_MULTIPLIER * difficultyMultiplier
+  const median = intervals[Math.floor(intervals.length * 0.5)];
+  const q3 = intervals[Math.floor(intervals.length * 0.75)];
+  const adaptiveGap = median * 0.3 + q3 * 0.7;
+
+  const difficultyMultiplier = Math.min(
+    2.0,
+    Math.max(0.6, settings.maxTimeGapMs / 500)
   );
+  const coherentGap = Math.min(
+    settings.maxTimeGapMs,
+    adaptiveGap * ADAPTIVE_GAP_MULTIPLIER * difficultyMultiplier
+  );
+
+  return Math.max(coherentGap, settings.maxTimeGapMs * 0.3);
 }
 
 function detectStreams(
@@ -56,12 +70,13 @@ function detectStreams(
   let i = 0;
 
   // Ajustar constantes baseado na dificuldade
-  const streamTimeGap = STREAM_TIME_GAP_MS * (settings.maxTimeGapMs / 500);
+  const streamTimeGap =
+    STREAM_TIME_GAP_MS * Math.min(1.5, settings.maxTimeGapMs / 400);
   const minStreamSize = Math.max(
     2,
-    Math.round(MIN_STREAM_SIZE * (settings.minGroupSize / 3))
+    Math.min(4, Math.round(MIN_STREAM_SIZE * (settings.minGroupSize / 2)))
   );
-  const strengthThreshold = STRENGTH_THRESHOLD * (settings.maxTimeGapMs / 500);
+  const strengthThreshold = STRENGTH_THRESHOLD;
 
   while (i < onsets.length) {
     const streamGroup = [onsets[i]];
@@ -97,24 +112,41 @@ function optimizeForGeometricShapes(
   maxSize: number
 ): OnsetData[][] {
   const optimized: OnsetData[][] = [];
+  const effectiveMaxSize = Math.min(maxSize, MAX_GROUP_SIZE_LIMIT);
+  const limitedOptimalSizes = {
+    line: 2,
+    triangle: 3,
+    square: 4,
+    pentagon: 5,
+    hexagon: 6,
+    heptagon: 7,
+    octagon: 8,
+  };
 
   for (let i = 0; i < groups.length; i++) {
     const currentGroup = groups[i];
 
     if (currentGroup.length === 0) continue;
 
-    if (Object.values(OPTIMAL_SHAPE_SIZES).includes(currentGroup.length)) {
+    if (
+      currentGroup.length <= effectiveMaxSize &&
+      Object.values(limitedOptimalSizes).includes(currentGroup.length)
+    ) {
       optimized.push(currentGroup);
       continue;
     }
 
-    if (currentGroup.length > Math.max(...Object.values(OPTIMAL_SHAPE_SIZES))) {
+    if (currentGroup.length > effectiveMaxSize) {
       let remaining = [...currentGroup];
 
       while (remaining.length >= 3) {
         let optimalSize: number;
 
-        if (remaining.length >= 6) {
+        if (remaining.length >= 8) {
+          optimalSize = 8; // octagon
+        } else if (remaining.length >= 7) {
+          optimalSize = 7; // heptagon
+        } else if (remaining.length >= 6) {
           optimalSize = 6; // hexagon
         } else if (remaining.length >= 5) {
           optimalSize = 5; // pentagon
@@ -124,14 +156,19 @@ function optimizeForGeometricShapes(
           optimalSize = 3; // triangle
         }
 
-        optimized.push(remaining.slice(0, optimalSize));
-        remaining = remaining.slice(optimalSize);
+        const chunk = remaining.slice(
+          0,
+          Math.min(optimalSize, effectiveMaxSize)
+        );
+        optimized.push(chunk);
+        remaining = remaining.slice(chunk.length);
       }
 
       if (remaining.length > 0) {
         if (
           optimized.length > 0 &&
-          optimized[optimized.length - 1].length + remaining.length <= maxSize
+          optimized[optimized.length - 1].length + remaining.length <=
+            effectiveMaxSize
         ) {
           optimized[optimized.length - 1].push(...remaining);
         } else {
@@ -139,8 +176,8 @@ function optimizeForGeometricShapes(
         }
       }
     } else {
-      const optimalSizes = Object.values(OPTIMAL_SHAPE_SIZES).filter(
-        size => size <= maxSize
+      const optimalSizes = Object.values(limitedOptimalSizes).filter(
+        size => size <= effectiveMaxSize
       );
       const closest = optimalSizes.reduce((prev, curr) =>
         Math.abs(curr - currentGroup.length) <
@@ -153,7 +190,10 @@ function optimizeForGeometricShapes(
         const needed = closest - currentGroup.length;
         const nextGroup = groups[i + 1];
 
-        if (nextGroup.length > needed) {
+        if (
+          nextGroup.length > needed &&
+          currentGroup.length + needed <= effectiveMaxSize
+        ) {
           const newGroup = [...currentGroup, ...nextGroup.slice(0, needed)];
           const remainingNext = nextGroup.slice(needed);
 
@@ -175,7 +215,7 @@ function optimizeForGeometricShapes(
     }
   }
 
-  return optimized;
+  return optimized.filter(group => group.length <= effectiveMaxSize);
 }
 
 function balanceGroups(
@@ -184,6 +224,7 @@ function balanceGroups(
   maxSize: number
 ): OnsetData[][] {
   const balanced: OnsetData[][] = [];
+  const effectiveMaxSize = Math.min(maxSize, MAX_GROUP_SIZE_LIMIT);
   let i = 0;
 
   while (i < groups.length) {
@@ -202,14 +243,14 @@ function balanceGroups(
 
       if (
         prevGroup &&
-        prevGroup.length + currentGroup.length <= maxSize &&
+        prevGroup.length + currentGroup.length <= effectiveMaxSize &&
         mergeWithPrevCost < mergeWithNextCost &&
         mergeWithPrevCost < GROUP_MERGE_THRESHOLD
       ) {
         prevGroup.push(...currentGroup);
       } else if (
         nextGroup &&
-        currentGroup.length + nextGroup.length <= maxSize &&
+        currentGroup.length + nextGroup.length <= effectiveMaxSize &&
         mergeWithNextCost < GROUP_MERGE_THRESHOLD
       ) {
         currentGroup.push(...nextGroup);
@@ -219,10 +260,10 @@ function balanceGroups(
         balanced.push(currentGroup);
       }
     } else {
-      while (currentGroup.length > maxSize) {
-        const chunk = currentGroup.slice(0, maxSize);
+      while (currentGroup.length > effectiveMaxSize) {
+        const chunk = currentGroup.slice(0, effectiveMaxSize);
         balanced.push(chunk);
-        currentGroup = currentGroup.slice(maxSize);
+        currentGroup = currentGroup.slice(effectiveMaxSize);
       }
       if (currentGroup.length > 0) {
         balanced.push(currentGroup);
@@ -262,10 +303,20 @@ export const createGroups = (
           : 1.0;
       const effectiveGap = adaptiveGap * strengthFactor;
 
-      if (
+      const isRapidSequence = timeDiff < RAPID_SEQUENCE_THRESHOLD * 1000;
+      const timeCoherence = Math.exp(-timeDiff / (effectiveGap * 1.5));
+
+      const effectiveMaxSize = Math.min(
+        isRapidSequence ? MAX_RAPID_GROUP_SIZE : maxGroupSize,
+        MAX_GROUP_SIZE_LIMIT
+      );
+
+      const shouldGroup =
         (timeDiff <= effectiveGap || onset.noteStyle === 'stream') &&
-        currentGroup.length < maxGroupSize
-      ) {
+        currentGroup.length < effectiveMaxSize &&
+        timeCoherence > TIME_COHERENCE_WEIGHT;
+
+      if (shouldGroup) {
         currentGroup.push(onset);
       } else {
         if (currentGroup.length > 0) {
@@ -285,5 +336,6 @@ export const createGroups = (
     maxGroupSize
   );
 
-  return optimizeForGeometricShapes(balancedGroups, maxGroupSize);
+  const finalMaxSize = Math.min(maxGroupSize, MAX_GROUP_SIZE_LIMIT);
+  return optimizeForGeometricShapes(balancedGroups, finalMaxSize);
 };

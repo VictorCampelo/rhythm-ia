@@ -12,8 +12,8 @@ const ADAPTIVE_GAP_MULTIPLIER = 1.0;
 const GROUP_MERGE_THRESHOLD = 1.1;
 const TIME_COHERENCE_WEIGHT = 0.5;
 const RAPID_SEQUENCE_THRESHOLD = 0.12;
-const MAX_RAPID_GROUP_SIZE = 5;
-const MAX_GROUP_SIZE_LIMIT = 5;
+const MAX_RAPID_GROUP_SIZE = 8;
+const MAX_GROUP_SIZE_LIMIT = 8;
 const OPTIMAL_SHAPE_SIZES = {
   line: 2,
   triangle: 3,
@@ -21,6 +21,7 @@ const OPTIMAL_SHAPE_SIZES = {
   pentagon: 5,
   hexagon: 6,
   heptagon: 7,
+  octagon: 8,
 };
 
 function calculateDistance(a: OnsetData, b: OnsetData): number {
@@ -117,6 +118,9 @@ function optimizeForGeometricShapes(
     triangle: 3,
     square: 4,
     pentagon: 5,
+    hexagon: 6,
+    heptagon: 7,
+    octagon: 8,
   };
 
   for (let i = 0; i < groups.length; i++) {
@@ -138,7 +142,13 @@ function optimizeForGeometricShapes(
       while (remaining.length >= 3) {
         let optimalSize: number;
 
-        if (remaining.length >= 5) {
+        if (remaining.length >= 8) {
+          optimalSize = 8; // octagon
+        } else if (remaining.length >= 7) {
+          optimalSize = 7; // heptagon
+        } else if (remaining.length >= 6) {
+          optimalSize = 6; // hexagon
+        } else if (remaining.length >= 5) {
           optimalSize = 5; // pentagon
         } else if (remaining.length >= 4) {
           optimalSize = 4; // square

@@ -17,8 +17,8 @@ import { SimplePositionManager } from './simple-position-manager';
 const AUDIO_SYNC_OFFSET_MS = 0;
 
 export const defaultSettings: GenerationSettings = {
-  minGroupSize: 3,
-  maxGroupSize: 8,
+  minGroupSize: 2,
+  maxGroupSize: 12,
   maxTimeGapMs: 500,
   minSpacing: 0.1,
   groupSpacing: 0.35,

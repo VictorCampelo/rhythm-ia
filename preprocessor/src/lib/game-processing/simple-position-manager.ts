@@ -140,8 +140,18 @@ export class SimplePositionManager {
       return 'triangle'; // Always triangle for 3 notes
     } else if (totalNotes === 4) {
       return 'square'; // Always square for 4 notes
+    } else if (totalNotes === 5) {
+      return 'pentagon'; // Pentagon for 5 notes
+    } else if (totalNotes === 6) {
+      return 'hexagon'; // Hexagon for 6 notes
+    } else if (totalNotes === 7) {
+      return 'heptagon'; // Heptagon for 7 notes
+    } else if (totalNotes === 8) {
+      return 'octagon'; // Octagon for 8 notes
+    } else if (totalNotes <= 12) {
+      return 'double-circle'; // Double circle for 9-12 notes
     } else {
-      return 'circle'; // Always circle for 5+ notes
+      return 'circle'; // Fallback to simple circle for very large groups
     }
   }
 
@@ -201,6 +211,78 @@ export class SimplePositionManager {
         );
         break;
 
+      case 'pentagon':
+        const pentRadius = baseRadius;
+        // Pentagon with 5 equal sides
+        for (let i = 0; i < 5; i++) {
+          const angle = (i / 5) * Math.PI * 2 - Math.PI / 2; // Start from top
+          positions.push({
+            x: centerX + Math.cos(angle) * pentRadius,
+            y: centerY + Math.sin(angle) * pentRadius,
+          });
+        }
+        break;
+
+      case 'hexagon':
+        const hexRadius = baseRadius;
+        // Hexagon with 6 equal sides
+        for (let i = 0; i < 6; i++) {
+          const angle = (i / 6) * Math.PI * 2 - Math.PI / 2; // Start from top
+          positions.push({
+            x: centerX + Math.cos(angle) * hexRadius,
+            y: centerY + Math.sin(angle) * hexRadius,
+          });
+        }
+        break;
+
+      case 'heptagon':
+        const heptRadius = baseRadius;
+        // Heptagon with 7 equal sides
+        for (let i = 0; i < 7; i++) {
+          const angle = (i / 7) * Math.PI * 2 - Math.PI / 2; // Start from top
+          positions.push({
+            x: centerX + Math.cos(angle) * heptRadius,
+            y: centerY + Math.sin(angle) * heptRadius,
+          });
+        }
+        break;
+
+      case 'octagon':
+        const octRadius = baseRadius;
+        // Octagon with 8 equal sides
+        for (let i = 0; i < 8; i++) {
+          const angle = (i / 8) * Math.PI * 2 - Math.PI / 2; // Start from top
+          positions.push({
+            x: centerX + Math.cos(angle) * octRadius,
+            y: centerY + Math.sin(angle) * octRadius,
+          });
+        }
+        break;
+
+      case 'double-circle':
+        const innerRadius = baseRadius * 0.6;
+        const outerRadius = baseRadius;
+        const innerCount = Math.floor(totalNotes * 0.4); // 40% inner circle
+        const outerCount = totalNotes - innerCount;
+        
+        // Inner circle
+        for (let i = 0; i < innerCount; i++) {
+          const angle = (i / innerCount) * Math.PI * 2;
+          positions.push({
+            x: centerX + Math.cos(angle) * innerRadius,
+            y: centerY + Math.sin(angle) * innerRadius,
+          });
+        }
+        
+        // Outer circle
+        for (let i = 0; i < outerCount; i++) {
+          const angle = (i / outerCount) * Math.PI * 2;
+          positions.push({
+            x: centerX + Math.cos(angle) * outerRadius,
+            y: centerY + Math.sin(angle) * outerRadius,
+          });
+        }
+        break;
 
       default:
         // Fallback to center position
