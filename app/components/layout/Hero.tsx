@@ -41,6 +41,7 @@ export default function Hero({
               height={200}
               className='w-full h-full object-contain drop-shadow-xl group-hover:scale-105 transition-transform duration-300'
               priority
+              suppressHydrationWarning
             />
           </div>
         </div>
@@ -64,13 +65,13 @@ export default function Hero({
               onClick={onClick}
               className='relative inline-flex items-center justify-center gap-3 px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 rounded-full transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/25'
             >
-              <Play className='w-5 h-5' />
+              <Play className='w-5 h-5' suppressHydrationWarning />
               <span>{buttonText}</span>
             </button>
           ) : (
             <Link href={href!}>
               <button className='relative inline-flex items-center justify-center gap-3 px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 rounded-full transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/25'>
-                <Play className='w-5 h-5' />
+                <Play className='w-5 h-5' suppressHydrationWarning />
                 <span>{buttonText}</span>
               </button>
             </Link>

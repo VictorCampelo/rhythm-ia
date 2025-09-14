@@ -31,10 +31,10 @@ export function LanguageSelector() {
           size='sm'
           className='h-8 px-3 flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800'
         >
-          <Globe className='w-4 h-4 text-gray-400' />
+          <Globe className='w-4 h-4 text-gray-400' suppressHydrationWarning />
           <span className='mr-1'>{currentLanguage?.flag}</span>
           <span className='text-xs'>{currentLanguage?.name}</span>
-          <ChevronDown className='w-3 h-3 text-gray-400' />
+          <ChevronDown className='w-3 h-3 text-gray-400' suppressHydrationWarning />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end' className='w-48'>

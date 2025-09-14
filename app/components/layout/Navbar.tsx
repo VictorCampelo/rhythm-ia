@@ -45,6 +45,7 @@ export default function Navbar() {
                   height={32}
                   className='w-full h-full object-contain'
                   priority
+                  suppressHydrationWarning
                 />
               </div>
               <span className='bg-gradient-to-r from-blue-400 via-pink-500 to-purple-500 bg-clip-text text-transparent group-hover:from-pink-400 group-hover:via-purple-500 group-hover:to-orange-500 transition-all duration-300'>

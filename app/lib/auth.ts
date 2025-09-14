@@ -19,17 +19,24 @@ declare module 'next-auth/jwt' {
   }
 }
 
+const providers = [];
+
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  providers.push(GoogleProvider({
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  }));
+}
+
+if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
+  providers.push(GitHubProvider({
+    clientId: process.env.GITHUB_CLIENT_ID,
+    clientSecret: process.env.GITHUB_CLIENT_SECRET,
+  }));
+}
+
 export const authOptions = {
-  providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    }),
-    GitHubProvider({
-      clientId: process.env.GITHUB_CLIENT_ID!,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
-    }),
-  ],
+  providers,
   session: {
     strategy: 'jwt' as const,
   },
@@ -38,6 +45,11 @@ export const authOptions = {
   },
   callbacks: {
     async signIn({ user, account }: any) {
+      // Skip database operations if no OAuth providers configured
+      if (providers.length === 0) {
+        return true;
+      }
+
       if (!user.email || !account) {
         return false;
       }
@@ -58,17 +70,35 @@ export const authOptions = {
       return true;
     },
     async jwt({ token, user }: any) {
-      if (user && user.email) {
-        const dbUser = await AuthService.getUserByEmail(user.email);
-        if (dbUser) {
-          token.id = dbUser.id;
+      // Skip database operations if no OAuth providers configured
+      if (providers.length === 0) {
+        return token;
+      }
+
+      try {
+        if (user && user.email) {
+          const dbUser = await AuthService.getUserByEmail(user.email);
+          if (dbUser) {
+            token.id = dbUser.id;
+          }
         }
+      } catch (error) {
+        console.error('JWT Error:', error);
       }
       return token;
     },
     async session({ session, token }: any) {
-      if (token.id) {
-        session.user.id = token.id;
+      // Skip database operations if no OAuth providers configured
+      if (providers.length === 0) {
+        return session;
+      }
+
+      try {
+        if (token.id) {
+          session.user.id = token.id;
+        }
+      } catch (error) {
+        console.error('Session Error:', error);
       }
       return session;
     },
