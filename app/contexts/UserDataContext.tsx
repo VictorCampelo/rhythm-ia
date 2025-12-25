@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, ReactNode } from 'react';
-import { useUserPoints } from '@/hooks/useUserPoints';
+import { useUserPoints } from '@/hooks/use-user-points';
 
 interface UserDataContextType {
   points: number;

@@ -1,10 +1,10 @@
-import { MutableRefObject } from 'react';
-import { GameState } from '../../../lib/processing/game-processing/game-state';
-import { MusicPlayer } from '../../../lib/music-player';
-import { MousePosition, HitEffectResult, VisualEffects } from './types';
-import { showHitEffect } from '../draw-utils/draw-visual-effects';
+import { RefObject } from 'react';
 import { audioFeedback } from '../../../lib/audio-feedback';
+import { MusicPlayer } from '../../../lib/music-player';
+import { GameState } from '../../../lib/processing/game-processing/game-state';
+import { showHitEffect } from './draw-utils/draw-visual-effects';
 import { getCanvasCoordinates } from './canvas-coords';
+import { HitEffectResult, MousePosition, VisualEffects } from './types';
 
 const getHitColor = (accuracy: string): string => {
   switch (accuracy.toLowerCase()) {
@@ -21,8 +21,8 @@ const getHitColor = (accuracy: string): string => {
 
 export const handleMouseMove = (
   event: MouseEvent,
-  canvasRef: MutableRefObject<HTMLCanvasElement | null>,
-  mousePosRef: MutableRefObject<MousePosition>
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  mousePosRef: RefObject<MousePosition>
 ) => {
   const canvas = canvasRef.current;
   if (!canvas) return;
@@ -38,9 +38,9 @@ export const handleCanvasClick = (
   gameState: GameState | null,
   musicPlayer: MusicPlayer | null,
   isPlaying: boolean,
-  canvasRef: MutableRefObject<HTMLCanvasElement | null>,
-  visualEffectsRef: MutableRefObject<VisualEffects>,
-  nextEffectId: MutableRefObject<number>,
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  visualEffectsRef: RefObject<VisualEffects>,
+  nextEffectId: RefObject<number>,
   isMobile: boolean,
   performanceMode: boolean,
   t: (key: string, namespace?: string) => string
@@ -78,7 +78,7 @@ export const handleCanvasClick = (
     );
 
     // Play audio feedback
-    audioFeedback.playClickSound(result.accuracy);
+    audioFeedback.playClickSound();
   }
 };
 
@@ -87,9 +87,9 @@ export const handleClick = (
   gameState: GameState | null,
   musicPlayer: MusicPlayer | null,
   isPlaying: boolean,
-  canvasRef: MutableRefObject<HTMLCanvasElement | null>,
-  visualEffectsRef: MutableRefObject<VisualEffects>,
-  nextEffectId: MutableRefObject<number>,
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  visualEffectsRef: RefObject<VisualEffects>,
+  nextEffectId: RefObject<number>,
   isMobile: boolean,
   performanceMode: boolean,
   t: (key: string, namespace?: string) => string
@@ -119,9 +119,9 @@ export const handleTouch = (
   gameState: GameState | null,
   musicPlayer: MusicPlayer | null,
   isPlaying: boolean,
-  canvasRef: MutableRefObject<HTMLCanvasElement | null>,
-  visualEffectsRef: MutableRefObject<VisualEffects>,
-  nextEffectId: MutableRefObject<number>,
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  visualEffectsRef: RefObject<VisualEffects>,
+  nextEffectId: RefObject<number>,
   isMobile: boolean,
   performanceMode: boolean,
   t: (key: string, namespace?: string) => string
@@ -152,13 +152,13 @@ export const handleTouch = (
 };
 
 export const triggerSpaceClick = (
-  mousePosRef: MutableRefObject<MousePosition>,
+  mousePosRef: RefObject<MousePosition>,
   gameState: GameState | null,
   musicPlayer: MusicPlayer | null,
   isPlaying: boolean,
-  canvasRef: MutableRefObject<HTMLCanvasElement | null>,
-  visualEffectsRef: MutableRefObject<VisualEffects>,
-  nextEffectId: MutableRefObject<number>,
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  visualEffectsRef: RefObject<VisualEffects>,
+  nextEffectId: RefObject<number>,
   isMobile: boolean,
   performanceMode: boolean,
   t: (key: string, namespace?: string) => string

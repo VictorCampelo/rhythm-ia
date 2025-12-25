@@ -6,7 +6,7 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import { UserStats as UserStatsType } from '@/lib/types/collections';
 import { AchievementsDisplay } from '@/components/achievements/AchievementsDisplay';
-import { SubscriptionProfileCard } from '@/components/premium/SubscriptionProfileCard';
+import { SubscriptionProfileCard } from '@/(pages)/(main)/profile/components/SubscriptionProfileCard';
 import { useIntl } from '@/providers/IntlProvider';
 
 export default function ProfilePage() {

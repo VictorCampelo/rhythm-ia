@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { preloadImages } from '@/hooks/useImageCache';
+import { preloadImages } from '@/hooks/use-image-cache';
 
 const CRITICAL_IMAGES = [
   '/placeholder-logo.png',

@@ -1,7 +1,7 @@
 import { MutableRefObject } from 'react';
-import type { ClickablePoint } from '../../../lib/types/game-canvas-types';
-import { adjustColor } from '../utils/color-utils';
-import { VisualEffects } from '../utils/types';
+import type { ClickablePoint } from '../../../../lib/types/game-canvas-types';
+import { adjustColor } from '../color-utils';
+import { VisualEffects } from '../types';
 
 const PULSE_FREQUENCY = 0.015;
 const PULSE_BASE = 0.9;

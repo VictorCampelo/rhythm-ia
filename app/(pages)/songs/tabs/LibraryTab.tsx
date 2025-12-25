@@ -30,7 +30,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { DEBUG_MODE } from '@/constants/debug';
 import { Label } from '@/components/ui/label';
 import { Difficulty } from '@/lib/types/game-canvas-types';
-import { useAccessControl } from '@/hooks/useAccessControl';
+import { useAccessControl } from '@/hooks/use-access-control';
 import { AccessGate } from '@/components/premium/AccessGate';
 import Image from 'next/image';
 import { useIntl } from '@/providers/IntlProvider';

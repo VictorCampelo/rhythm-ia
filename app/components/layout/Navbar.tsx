@@ -1,23 +1,22 @@
 'use client';
+import { LoginButton } from '@/components/auth/LoginButton';
+import { LanguageSelector } from '@/components/common/LanguageSelector';
+import { SubscriptionStatus } from '@/components/premium/SubscriptionStatus';
+import { UserPointsDisplay } from '@/components/layout/UserPointsDisplay';
+import { useIntl } from '@/providers/IntlProvider';
+import {
+  BarChart3,
+  Menu,
+  Music,
+  Play,
+  ShoppingBag,
+  User,
+  Users,
+  X
+} from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import Image from 'next/image';
-import {
-  Menu,
-  X,
-  Play,
-  BarChart3,
-  Zap,
-  Users,
-  User,
-  Music,
-  ShoppingBag,
-} from 'lucide-react';
-import { LoginButton } from '@/components/auth/LoginButton';
-import { UserPointsDisplay } from '@/components/user-points/UserPointsDisplay';
-import { SubscriptionStatus } from '@/components/premium/SubscriptionStatus';
-import { LanguageSelector } from '@/components/LanguageSelector';
-import { useIntl } from '@/providers/IntlProvider';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);

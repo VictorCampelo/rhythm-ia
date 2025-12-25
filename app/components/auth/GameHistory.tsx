@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback } from 'react';
-import { useGameResults } from '@/hooks/useGameResults';
+import { useGameResults } from '@/hooks/use-gam-results';
 import { GameResult } from '@/lib/types/collections';
 import { useIntl } from '@/providers/IntlProvider';
 import { useEffect, useState } from 'react';

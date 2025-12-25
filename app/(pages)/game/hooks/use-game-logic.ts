@@ -3,7 +3,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import CoreAudioProcessor from '../../../lib/processing/audio-processing';
 import { GameState } from '../../../lib/processing/game-processing/game-state';
 import { MusicPlayer } from '../../../lib/music-player';
-import { useGameResults } from '../../../hooks/useGameResults';
+import { useGameResults } from '../../../hooks/use-gam-results';
 import { getDeviceInfo } from '../../../lib/utils/device-detection';
 import { OnsetData, Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';

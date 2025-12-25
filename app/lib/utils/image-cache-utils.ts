@@ -1,4 +1,4 @@
-import { imageCache } from '@/hooks/useImageCache';
+import { imageCache } from '@/hooks/use-image-cache';
 
 export const imageCacheUtils = {
   clearCache: () => {

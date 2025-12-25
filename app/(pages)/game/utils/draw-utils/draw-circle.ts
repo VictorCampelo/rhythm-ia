@@ -1,5 +1,5 @@
-import type { ClickablePoint } from '../../../lib/types/game-canvas-types';
-import { adjustColor } from '../utils/color-utils';
+import type { ClickablePoint } from '../../../../lib/types/game-canvas-types';
+import { adjustColor } from '../color-utils';
 
 // Desaturation factor for non-focused elements
 const DESATURATION_NON_FOCUS = 0.9;

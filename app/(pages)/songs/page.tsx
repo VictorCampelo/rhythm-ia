@@ -14,7 +14,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { RefObject, Suspense, useEffect, useRef, useState } from 'react';
 import { Difficulty } from '@/lib/types/game-canvas-types';
-import { useAccessControl } from '@/hooks/useAccessControl';
+import { useAccessControl } from '@/hooks/use-access-control';
 import { AccessGate } from '@/components/premium/AccessGate';
 import { FEATURE_ACCESS } from '@/constants/access-control';
 import LibraryTab from './tabs/LibraryTab';

@@ -33,11 +33,10 @@ export function ShareDialog({
   if (!result) return null;
 
   const url = window.location.href;
-  const text = t('shareDialog.shareText', 'shareDialog', {
-    rank: rank,
-    songName: result.songName,
-    score: result.score.toLocaleString(),
-  });
+  const text = t('shareText', 'shareDialog')
+    .replace('{rank}', String(rank || ''))
+    .replace('{songName}', result.songName)
+    .replace('{score}', result.score.toLocaleString());
 
   const handleCopy = () => {
     navigator.clipboard.writeText(url);

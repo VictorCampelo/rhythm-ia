@@ -5,8 +5,8 @@ import { GameResultWithUser, Music } from '@/lib/types/collections';
 import { TopPlayersCards } from './components/TopPlayersCards';
 import { LeaderboardFilters } from './components/LeaderboardFilters';
 import { LeaderboardTable } from './components/LeaderboardTable';
-import { usePreloadUserImages } from '@/hooks/usePreloadUserImages';
-import { useMusicImageCache } from '@/hooks/useMusicImageCache';
+import { usePreloadUserImages } from '@/hooks/use-preload-user-images';
+import { useMusicImageCache } from '@/hooks/use-music-image-cache';
 import { useIntl } from '@/providers/IntlProvider';
 
 export function LeaderboardClient() {

@@ -1,20 +1,20 @@
 'use client';
 
 import { useEffect, useRef, useCallback, useState, useMemo } from 'react';
-import { GameCanvasProps, VisualEffects, MousePosition } from './utils/types';
-import { runGameLoop } from './game-loop';
+import { GameCanvasProps, VisualEffects, MousePosition } from '@/(pages)/game/utils/types';
+import { useGameLoop } from '@/(pages)/game/hooks/use-game-loop';
 import {
   handleClick,
   handleTouch,
   handleMouseMove as handleGlobalMouseMove,
   triggerSpaceClick,
-} from './utils/event-handlers';
+} from '@/(pages)/game/utils/event-handlers';
 import {
   getResponsiveScale,
   MOBILE_BASE_RADIUS,
   DESKTOP_BASE_RADIUS,
-} from './draw-utils/draw-circle';
-import { getCanvasCoordinates } from './utils/canvas-coords';
+} from '@/(pages)/game/utils/draw-utils/draw-circle';
+import { getCanvasCoordinates } from '@/(pages)/game/utils/canvas-coords';
 import { useIntl } from '@/providers/IntlProvider';
 
 export default function GameCanvas({
@@ -260,7 +260,7 @@ export default function GameCanvas({
       requestAnimationFrame(() => {
         if (isLoopRunningRef.current !== loopConditions) return;
 
-        runGameLoop(
+        useGameLoop(
           gameStateRef.current,
           musicPlayerRef.current,
           isPlayingRef.current,
@@ -271,10 +271,10 @@ export default function GameCanvas({
           comboRef.current,
           effectivePerformanceModeRef.current,
           animationFrameRef,
-          frameTimeRef,
-          artworkUrlRef.current,
-          draggedPointRef.current,
-          isStudioModeRef.current
+          // frameTimeRef,
+          // artworkUrlRef.current,
+          // draggedPointRef.current,
+          // isStudioModeRef.current
         );
       });
     };

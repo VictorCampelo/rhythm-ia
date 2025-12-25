@@ -1,6 +1,6 @@
 'use client';
 
-import { useImageCache } from '@/hooks/useImageCache';
+import { useImageCache } from '@/hooks/use-image-cache';
 import { cn } from '@/lib/utils/tw-merge';
 import { Skeleton } from '@/components/ui/skeleton';
 import Image from 'next/image';

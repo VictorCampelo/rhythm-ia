@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { preloadImages } from './useImageCache';
+import { preloadImages } from './use-image-cache';
 import { GameResultWithUser } from '@/lib/types/collections';
 
 export function usePreloadUserImages(leaderboard: GameResultWithUser[]) {

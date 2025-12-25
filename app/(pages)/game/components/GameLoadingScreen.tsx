@@ -1,6 +1,6 @@
 import { Headphones, Music } from 'lucide-react';
 import { useEffect } from 'react';
-import { preloadBackgroundImage } from '@/components/game-canvas/draw-utils/draw-background';
+import { preloadBackgroundImage } from '@/(pages)/game/utils/draw-utils/draw-background';
 import { useIntl } from '@/providers/IntlProvider';
 
 interface GameLoadingScreenProps {

@@ -15,8 +15,8 @@ import {
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
-import { ShareDialog } from '@/components/ShareDialog';
-import { MusicMasteryDisplay } from '@/components/music-mastery/MusicMasteryDisplay';
+import { ShareDialog } from '@/(pages)/songs/[songId]/results/components/ShareDialog';
+import { MusicMasteryDisplay } from '@/(pages)/songs/[songId]/results/components/MusicMasteryDisplay';
 import Image from 'next/image';
 import { useIntl } from '@/providers/IntlProvider';
 

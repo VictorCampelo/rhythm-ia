@@ -1,25 +1,24 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
-import { useState, useEffect, Suspense } from 'react';
-import { GameResult, Achievement } from '@/lib/types/collections';
-import ResultsStats from '@/components/ResultsStats';
+import { AchievementNotifications } from '@/components/achievements/AchievementNotifications';
+import ResultsStats from '@/(pages)/(main)/results/components/ResultsStats';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Achievement, GameResult } from '@/lib/types/collections';
+import { useIntl } from '@/providers/IntlProvider';
 import {
   ArrowLeft,
-  Home,
-  RotateCw,
   Check,
-  X,
   Facebook,
+  Home,
   Instagram,
-  MessageCircle,
   Linkedin,
+  MessageCircle,
+  RotateCw,
+  X,
 } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
-import { AchievementNotifications } from '@/components/achievements/AchievementNotifications';
-import { useIntl } from '@/providers/IntlProvider';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
 
 function ResultsContentComponent() {
   const { t } = useIntl();

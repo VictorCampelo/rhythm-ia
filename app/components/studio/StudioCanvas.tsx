@@ -5,11 +5,11 @@ import {
   ClickablePoint,
   GenerationResult,
 } from '@/lib/types/game-canvas-types';
-import { getCanvasCoordinates } from '@/components/game-canvas/utils/canvas-coords';
-import { drawCircle } from '@/components/game-canvas/draw-utils/draw-circle';
-import { drawGroupConnections } from '@/components/game-canvas/draw-utils/draw-connections';
-import { updateVisualEffects } from '@/components/game-canvas/draw-utils/draw-visual-effects';
-import { VisualEffects } from '@/components/game-canvas/utils/types';
+import { getCanvasCoordinates } from '@/(pages)/game/utils/canvas-coords';
+import { drawCircle } from '@/(pages)/game/utils/draw-utils/draw-circle';
+import { drawGroupConnections } from '@/(pages)/game/utils/draw-utils/draw-connections';
+import { updateVisualEffects } from '@/(pages)/game/utils/draw-utils/draw-visual-effects';
+import { VisualEffects } from '@/(pages)/game/utils/types';
 
 interface StudioCanvasProps {
   generationResult: GenerationResult;

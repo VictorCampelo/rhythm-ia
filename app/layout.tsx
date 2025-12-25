@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter as FontSans } from 'next/font/google';
 import '@/globals.css';
-import { ThemeProvider } from '@/components/theme-provider';
+import { ThemeProvider } from '@/providers/themeProvider';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import { UserDataProvider } from '@/contexts/UserDataContext';
 import { Toaster } from '@/components/ui/toaster';
-import { ImagePreloader } from '@/components/ImagePreloader';
+import { ImagePreloader } from '@/components/common/ImagePreloader';
 import { cn } from '@/lib/utils/tw-merge';
 import { IntlProvider } from './providers/IntlProvider';
 

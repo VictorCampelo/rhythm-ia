@@ -1,9 +1,9 @@
 'use client';
-import CountdownScreen from '@/components/rhythm-game/components/CountdownScreen';
-import GameLoadingScreen from '@/components/rhythm-game/components/GameLoadingScreen';
-import RhythmGameLayout from '@/components/rhythm-game/components/RhythmGameLayout';
+import CountdownScreen from '@/(pages)/game/components/CountdownScreen';
+import GameLoadingScreen from '@/(pages)/game/components/GameLoadingScreen';
+import RhythmGameLayout from '@/(pages)/game/components/RhythmGameLayout';
 import { PreGameAd } from '@/components/ads/PreGameAd';
-import { useGameLogic } from '@/components/rhythm-game/hooks/useGameLogic';
+import { useGameLogic } from '@/(pages)/game/hooks/use-game-logic';
 import { Suspense, useEffect, useState } from 'react';
 import { useIntl } from '@/providers/IntlProvider';
 import { useSession } from 'next-auth/react';

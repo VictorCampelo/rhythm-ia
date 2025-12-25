@@ -1,5 +1,5 @@
 import { MutableRefObject } from 'react';
-import { HitEffectResult, VisualEffects } from '../utils/types';
+import { HitEffectResult, VisualEffects } from '../types';
 
 const TEXT_LIFE_BASE = 30;
 const TEXT_FADE_SPEED = 0.03;

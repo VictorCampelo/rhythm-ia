@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Crown, Star, Lock, ExternalLink } from 'lucide-react';
-import { useAccessControl } from '@/hooks/useAccessControl';
+import { useAccessControl } from '@/hooks/use-access-control';
 import {
   FEATURE_ACCESS,
   ACCESS_LEVELS,

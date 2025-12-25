@@ -1,18 +1,18 @@
-import { MutableRefObject, RefObject } from 'react';
-import { GameState } from '../../lib/processing/game-processing/game-state';
-import { MusicPlayer } from '../../lib/music-player';
-import { drawFeverEffect } from './draw-utils/draw-background';
-import { VisualEffects } from './utils/types';
-import { updateVisualEffects } from './draw-utils/draw-visual-effects';
-import { drawCircle } from './draw-utils/draw-circle';
-import { drawGroupConnections } from './draw-utils/draw-connections';
-import { ClickablePoint } from '../../lib/types/game-canvas-types';
+import { RefObject } from 'react';
+import { MusicPlayer } from '../../../lib/music-player';
+import { GameState } from '../../../lib/processing/game-processing/game-state';
+import { ClickablePoint } from '../../../lib/types/game-canvas-types';
+import { drawFeverEffect } from '../utils/draw-utils/draw-background';
+import { drawCircle } from '../utils/draw-utils/draw-circle';
+import { drawGroupConnections } from '../utils/draw-utils/draw-connections';
+import { updateVisualEffects } from '../utils/draw-utils/draw-visual-effects';
+import { VisualEffects } from '../utils/types';
 
 let lastFrameTime = 0;
 const TARGET_FPS = 60;
 const FRAME_TIME = 1000 / TARGET_FPS;
 
-export const runGameLoop = (
+export const useGameLoop = (
   gameState: GameState | null,
   musicPlayer: MusicPlayer | null,
   isPlaying: boolean,
@@ -23,9 +23,6 @@ export const runGameLoop = (
   combo: number,
   performanceMode: boolean,
   animationFrameRef: RefObject<number | undefined>,
-  _frameTimeRef?: RefObject<number[]>,
-  artworkUrl?: string | null,
-  draggedPoint?: any,
   isStudioMode?: boolean
 ) => {
   const canvas = canvasRef.current;
