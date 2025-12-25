@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Check, Info, Lock, Play, UploadCloud, Crown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { DEBUG_MODE } from '@/constants/debug';
+import { UPLOADS_TEST_MODE } from '@/constants/feature-flags';
 import { useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -51,7 +52,7 @@ export function UploadsTab({
                     variant='outline'
                     size='lg'
                     onClick={() => fileInput.current?.click()}
-                    disabled={!isLoggedIn && !DEBUG_MODE}
+                    disabled={!isLoggedIn && !DEBUG_MODE && !UPLOADS_TEST_MODE}
                     className='w-full bg-gradient-to-r from-purple-600/20 to-pink-600/20 border-purple-500/50 hover:from-purple-600/30 hover:to-pink-600/30 text-sm'
                   >
                     <UploadCloud className='mr-2 h-5 w-5' />
@@ -115,7 +116,7 @@ export function UploadsTab({
                     </div>
                   </RadioGroup>
 
-                  <AccessGate feature='UPLOAD_UNLIMITED'>
+                  {(isLoggedIn || DEBUG_MODE || UPLOADS_TEST_MODE) ? (
                     <Button
                       onClick={() => startUploaded(difficulty)}
                       className='w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white'
@@ -123,7 +124,17 @@ export function UploadsTab({
                       <Play className='mr-2 h-5 w-5' />
                       {t('actions.playMusic', 'uploads')}
                     </Button>
-                  </AccessGate>
+                  ) : (
+                    <AccessGate feature='UPLOAD_UNLIMITED'>
+                      <Button
+                        onClick={() => startUploaded(difficulty)}
+                        className='w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white'
+                      >
+                        <Play className='mr-2 h-5 w-5' />
+                        {t('actions.playMusic', 'uploads')}
+                      </Button>
+                    </AccessGate>
+                  )}
                 </div>
               )}
 
@@ -145,7 +156,7 @@ export function UploadsTab({
         </div>
 
         <div className='lg:col-span-1 space-y-4'>
-          {!isLoggedIn ? (
+          {!isLoggedIn && !UPLOADS_TEST_MODE ? (
             <Card className='bg-gradient-to-br from-yellow-950/80 to-orange-950/80 border-orange-700/50 p-4 text-center'>
               <div className='mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-orange-500/20'>
                 <Lock className='h-5 w-5 text-yellow-400' />

@@ -198,9 +198,12 @@ export default function LibraryTab({
           res = await fetch('/api/musics?includeSeasons=true');
         }
         const data = await res.json();
-        setMusics(data);
+        // Ensure data is always an array
+        setMusics(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error('Failed to fetch music:', error);
+        // Set to empty array if there's an error
+        setMusics([]);
       } finally {
         setLoading(false);
       }
@@ -298,13 +301,13 @@ export default function LibraryTab({
   };
 
   const genres = useMemo(() => {
-    if (musics.length === 0) return [];
+    if (!Array.isArray(musics) || musics.length === 0) return [];
     const allGenres = [...new Set(musics.map(song => song.genre))];
     return ['all', ...allGenres];
   }, [musics]);
 
   const seasons = useMemo(() => {
-    if (musics.length === 0) return [];
+    if (!Array.isArray(musics) || musics.length === 0) return [];
     const allSeasons = [
       ...new Set(musics.map(song => song.season?.name).filter(Boolean)),
     ];
@@ -312,6 +315,7 @@ export default function LibraryTab({
   }, [musics]);
 
   const filteredSongs = useMemo(() => {
+    if (!Array.isArray(musics)) return [];
     const filtered = musics.filter(song => {
       const matchesSearch =
         song.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -550,7 +554,7 @@ export default function LibraryTab({
                     <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
                   </motion.div>
                 ))
-              : filteredSongs.map(song => (
+              : Array.isArray(filteredSongs) ? filteredSongs.map(song => (
                   <motion.div
                     key={
                       song._id?.toString() ||
@@ -786,7 +790,7 @@ export default function LibraryTab({
                       </motion.div>
                     )}
                   </motion.div>
-                ))}
+                )) : null}
           </motion.div>
         </div>
 

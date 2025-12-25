@@ -438,7 +438,7 @@ export const drawCircle = (
       (isNextInSequence
         ? APPROACH_CIRCLE_NEXT_OPACITY
         : APPROACH_CIRCLE_NORMAL_OPACITY);
-    
+
     let approachLineWidth = isNextInSequence
       ? isMobile
         ? MOBILE_APPROACH_LINE_WIDTH
@@ -446,13 +446,17 @@ export const drawCircle = (
       : isMobile
         ? MOBILE_NORMAL_LINE_WIDTH
         : DESKTOP_NORMAL_LINE_WIDTH;
-    
-    if (isNextInSequence && timeDiff <= 200) {
-      const beatProximity = Math.max(0, 1 - timeDiff / 200);
-      approachOpacity *= 1 + beatProximity * 0.5;
-      approachLineWidth *= 1 + beatProximity * 0.3;
+
+    if (isNextInSequence) {
+      // Make approach circles more prominent when close to hit time
+      const timeToHit = timeDiff;
+      if (timeToHit <= 300) {
+        const beatProximity = Math.max(0, 1 - timeToHit / 300);
+        approachOpacity *= 1 + beatProximity * 0.7;
+        approachLineWidth *= 1 + beatProximity * 0.5;
+      }
     }
-    
+
     ctx.globalAlpha = Math.min(1, approachOpacity);
 
     const approachPath = getCachedPath(shape, x, y, approachRadius);
@@ -461,7 +465,7 @@ export const drawCircle = (
 
     if (!performanceMode && isNextInSequence) {
       ctx.shadowColor = '#ffd700';
-      ctx.shadowBlur = APPROACH_SHADOW_BLUR + (timeDiff <= 200 ? (200 - timeDiff) * 0.1 : 0);
+      ctx.shadowBlur = APPROACH_SHADOW_BLUR + (timeDiff <= 300 ? (300 - timeDiff) * 0.08 : 0);
     }
     ctx.stroke(approachPath);
     if (!performanceMode) {
@@ -516,13 +520,19 @@ export const drawCircle = (
     const timeToHit = time - currentTime;
     let borderIntensity = 1;
     let shadowBlurAmount = 20;
-    
+
     if (timeToHit <= 200 && timeToHit >= -100) {
       const beatProximity = Math.max(0, 1 - Math.abs(timeToHit) / 200);
       borderIntensity = 1 + beatProximity * 0.7;
       shadowBlurAmount = 20 + beatProximity * 15;
+
+      // Add pulsing effect when close to hit time for better timing feedback
+      if (timeToHit <= 100) {
+        const pulseEffect = 0.3 * Math.sin(currentTime * 0.01) * (1 - timeToHit / 100);
+        borderIntensity += pulseEffect;
+      }
     }
-    
+
     ctx.strokeStyle = `rgba(255, 255, 255, ${borderIntensity})`;
     ctx.lineWidth = NEXT_SEQUENCE_BORDER_WIDTH * borderIntensity;
     ctx.shadowColor = '#FFFFFF';

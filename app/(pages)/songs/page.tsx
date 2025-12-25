@@ -6,6 +6,7 @@ import { DailyChallengesTab } from '@/(pages)/songs/tabs/DailyChallengesTab';
 import { AnimatedBackground } from '@/components/layout/AnimatedBackground';
 import { Button } from '@/components/ui/button';
 import { DEBUG_MODE } from '@/constants/debug';
+import { UPLOADS_TEST_MODE } from '@/constants/feature-flags';
 import { SPACING, TYPOGRAPHY, TOUCH_TARGETS } from '@/constants/design-system';
 import { Music as MusicType } from '@/lib/types/collections';
 import { Calendar, Crown, Music, UploadCloud, Target } from 'lucide-react';
@@ -70,11 +71,11 @@ function SongsPageContent() {
   };
 
   const startUploaded = async (difficulty: string) => {
-    if (!isLoggedIn && !DEBUG_MODE) {
+    if (!isLoggedIn && !DEBUG_MODE && !UPLOADS_TEST_MODE) {
       alert(t('page.loginRequiredPlay', 'songs'));
       return;
     }
-    if (audioFile && (isLoggedIn || DEBUG_MODE)) {
+    if (audioFile && (isLoggedIn || DEBUG_MODE || UPLOADS_TEST_MODE)) {
       const objectUrl = URL.createObjectURL(audioFile);
       router.push(
         `/game?uploadedUrl=${encodeURIComponent(
