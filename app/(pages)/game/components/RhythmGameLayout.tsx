@@ -2,8 +2,14 @@ import { Button } from '@/components/ui/button';
 import GameCanvas from '@/(pages)/game/components/GameCanvas';
 import { GameState } from '@/lib/processing/game-processing/game-state';
 import { MusicPlayer } from '../../../lib/music-player';
-import { Music, Pause, Play, RotateCcw, Zap, ZapOff } from 'lucide-react';
+import { Music, Pause, Play, RotateCcw } from 'lucide-react';
 import { useIntl } from '@/providers/IntlProvider';
+import GameModeSelector from '@/(pages)/game/components/GameModeSelector';
+import { GameMode } from '@/(pages)/game/utils/health-system';
+import HealthBar from '@/(pages)/game/components/HealthBar';
+import { useHealthSystem } from '@/(pages)/game/hooks/use-health-system';
+import { useEffect, useCallback, useState } from 'react';
+import GameOverModal from '@/(pages)/game/components/GameOverModal';
 
 interface MobileLayoutProps {
   gameState: GameState | null;
@@ -18,8 +24,9 @@ interface MobileLayoutProps {
   togglePause: () => void;
   handleRestart: () => void;
   resetGame: () => void;
-  setPerformanceMode: (value: boolean) => void;
   artworkUrl: string | null;
+  gameMode: GameMode;
+  onGameModeChange: (mode: GameMode) => void;
 }
 
 export default function GameLayout({
@@ -35,10 +42,56 @@ export default function GameLayout({
   togglePause,
   handleRestart,
   resetGame,
-  setPerformanceMode,
   artworkUrl,
+  gameMode,
+  onGameModeChange,
 }: MobileLayoutProps) {
   const { t } = useIntl();
+  const [showGameOverModal, setShowGameOverModal] = useState(false);
+  
+  // Health system integration
+  const { healthState, processHit, reset: resetHealth, isInDangerZone, getLastHealthChangeAmount } = useHealthSystem({
+    gameMode,
+    onGameOver: () => {
+      // Handle game over - pause music and show game over modal
+      console.log('GAME OVER CALLBACK TRIGGERED! Health depleted!');
+      // Pause the music
+      togglePause();
+      // Show game over modal
+      setShowGameOverModal(true);
+    },
+    onHealthChange: (state) => {
+      // Optional: handle health changes for UI feedback
+      if (isInDangerZone() && state.consecutiveMisses > 0) {
+        console.warn('Danger zone - Multiple misses!');
+      }
+    },
+  });
+
+  // Process hits and update health
+  const handleHitWithHealth = useCallback((accuracy: 'perfect' | 'good' | 'ok' | 'miss') => {
+    console.log('RhythmGameLayout handleHitWithHealth:', accuracy, 'Game mode:', gameMode);
+    if (gameMode === 'life') {
+      processHit(accuracy);
+    }
+  }, [processHit, gameMode]);
+
+  // Handle game over modal actions
+  const handleGameOverRestart = () => {
+    setShowGameOverModal(false);
+    resetHealth(gameMode);
+    handleRestart(); // Call the restart prop
+  };
+
+  const handleGameOverQuit = () => {
+    setShowGameOverModal(false);
+    resetGame(); // Go back to mode selection
+  };
+
+  // Reset health when game mode changes
+  useEffect(() => {
+    resetHealth(gameMode);
+  }, [gameMode, resetHealth]);
   const backgroundStyle = artworkUrl
     ? {
         backgroundImage: `url(${artworkUrl})`,
@@ -124,6 +177,18 @@ export default function GameLayout({
               </div>
             </div>
           </div>
+
+          {/* Health Bar - Only show in Life Mode */}
+          {gameMode === 'life' && (
+            <div className='mt-3 px-2'>
+              <HealthBar 
+                healthState={healthState}
+                isVisible={true}
+                showPercentage={true}
+                compact={false}
+              />
+            </div>
+          )}
         </div>
 
         {isMobile ? (
@@ -137,6 +202,7 @@ export default function GameLayout({
                 combo={combo}
                 performanceMode={performanceMode}
                 artworkUrl={artworkUrl}
+                onHit={handleHitWithHealth}
               />
             </div>
           </div>
@@ -151,6 +217,7 @@ export default function GameLayout({
                 combo={combo}
                 performanceMode={performanceMode}
                 artworkUrl={artworkUrl}
+                onHit={handleHitWithHealth}
               />
             </div>
           </div>
@@ -203,6 +270,11 @@ export default function GameLayout({
                 </span>
               </div>
             </Button>
+            <GameModeSelector
+              selectedMode={gameMode}
+              onModeChange={onGameModeChange}
+              disabled={state === 'playing'}
+            />
             {/* <Button
               onClick={() => setPerformanceMode(!performanceMode)}
               className='flex-1 bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 border-0 rounded-xl h-14 shadow-lg hover:shadow-amber-700/30 transition-all hover:scale-105'
@@ -233,6 +305,16 @@ export default function GameLayout({
           </div>
         </div>
       </div>
+
+      {/* Game Over Modal */}
+      <GameOverModal
+        isVisible={showGameOverModal}
+        score={score}
+        maxCombo={maxCombo}
+        accuracy={accuracy}
+        onRestart={handleGameOverRestart}
+        onQuit={handleGameOverQuit}
+      />
     </div>
   );
 }

@@ -9,18 +9,18 @@
     "getReady": "Prepare-se... ⚡"
   },
   "gameLayout": {
-    "score": "Score",
+    "score": "Pontuação",
     "combo": "Combo",
-    "max": "Max",
-    "acc": "Acc",
-    "pause": "Pause",
-    "play": "Play",
-    "restart": "Restart",
-    "music": "Music",
-    "quality": "Quality",
-    "performance": "Performance",
-    "performanceModeOn": "Desativar Modo Performance",
-    "performanceModeOff": "Ativar Modo Performance"
+    "max": "Máx",
+    "acc": "Prec",
+    "pause": "Pausar",
+    "play": "Tocar",
+    "restart": "Reiniciar",
+    "music": "Música",
+    "quality": "Qualidade",
+    "performance": "Desempenho",
+    "performanceModeOn": "Desativar Modo de Desempenho",
+    "performanceModeOff": "Ativar Modo de Desempenho"
   },
   "gameLogic": {
     "loading": "Carregando...",
@@ -37,5 +37,48 @@
     "ready": "Pronto!",
     "downloadingData": "Baixando dados...",
     "waitingForAd": "Aguardando anúncio..."
+  },
+  "healthBar": {
+    "danger": "PERIGO!",
+    "lowHealth": "SAÚDE BAIXA",
+    "okStatus": "OK",
+    "perfect": "+PERFEITO",
+    "good": "+BOM",
+    "ok": "+OK",
+    "miss": "-ERROU"
+  },
+  "gameOverScreen": {
+    "title": "FIM DE JOGO",
+    "healthDepleted": "Sua saúde chegou a zero!",
+    "gameEnded": "Jogo terminado",
+    "finalStats": "Estatísticas Finais",
+    "score": "Pontuação",
+    "maxCombo": "Combo Máx",
+    "accuracy": "Precisão",
+    "tryAgain": "Tentar Novamente",
+    "quit": "Sair",
+    "retry": "Repetir",
+    "tipFreeMode": "Dica: Tente o Modo Livre para praticar sem limites de saúde!",
+    "challengeLifeMode": "Pronto para um desafio? Tente o Modo Vida!"
+  },
+  "gameModeSelection": {
+    "freeMode": "Modo Livre",
+    "lifeMode": "Modo Vida",
+    "freeModeDescription": "Jogue sem limites - sem fim de jogo, apenas diversão rítmica pura!",
+    "lifeModeDescription": "Estilo Guitar Hero - gerencie sua barra de saúde e sobreviva!",
+    "noHealthSystem": "Sem sistema de saúde",
+    "playIndefinitely": "Jogue indefinidamente",
+    "perfectForPractice": "Perfeito para prática",
+    "relaxedGameplay": "Jogo relaxado",
+    "healthSystem": "Sistema de saúde",
+    "gameOverChallenge": "Desafio de fim de jogo",
+    "strategicGameplay": "Jogo estratégico",
+    "highScorePressure": "Pressão por alta pontuação",
+    "chooseYourMode": "Escolha Seu Modo",
+    "selectHowYouWantToPlay": "Selecione como você quer jogar",
+    "startGame": "Iniciar Jogo",
+    "tipChangeModes": "Dica: Você pode mudar os modos entre as músicas!",
+    "chooseMode": "Escolher Modo",
+    "noGameOver": "Sem fim de jogo"
   }
 }

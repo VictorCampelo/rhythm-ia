@@ -43,7 +43,8 @@ export const handleCanvasClick = (
   nextEffectId: RefObject<number>,
   isMobile: boolean,
   performanceMode: boolean,
-  t: (key: string, namespace?: string) => string
+  t: (key: string, namespace?: string) => string,
+  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void
 ) => {
   if (!gameState || !musicPlayer || !isPlaying) return;
   const canvas = canvasRef.current;
@@ -79,6 +80,14 @@ export const handleCanvasClick = (
 
     // Play audio feedback
     audioFeedback.playClickSound();
+    
+    // Update health system
+    console.log('Hit result:', result.accuracy);
+    onHit?.(result.accuracy === 'early' ? 'miss' : result.accuracy);
+  } else {
+    // Miss - no hit result
+    console.log('Miss - no hit result');
+    onHit?.('miss');
   }
 };
 
@@ -92,7 +101,8 @@ export const handleClick = (
   nextEffectId: RefObject<number>,
   isMobile: boolean,
   performanceMode: boolean,
-  t: (key: string, namespace?: string) => string
+  t: (key: string, namespace?: string) => string,
+  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void
 ) => {
   const canvas = canvasRef.current;
   if (!canvas) return;
@@ -110,7 +120,8 @@ export const handleClick = (
     nextEffectId,
     isMobile,
     performanceMode,
-    t
+    t,
+    onHit
   );
 };
 
@@ -124,7 +135,8 @@ export const handleTouch = (
   nextEffectId: RefObject<number>,
   isMobile: boolean,
   performanceMode: boolean,
-  t: (key: string, namespace?: string) => string
+  t: (key: string, namespace?: string) => string,
+  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void
 ) => {
   event.preventDefault();
   if (event.touches.length > 0) {
@@ -146,7 +158,8 @@ export const handleTouch = (
       nextEffectId,
       isMobile,
       performanceMode,
-      t
+      t,
+      onHit
     );
   }
 };
@@ -161,7 +174,8 @@ export const triggerSpaceClick = (
   nextEffectId: RefObject<number>,
   isMobile: boolean,
   performanceMode: boolean,
-  t: (key: string, namespace?: string) => string
+  t: (key: string, namespace?: string) => string,
+  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void
 ) => {
   handleCanvasClick(
     mousePosRef.current.x,
@@ -174,6 +188,7 @@ export const triggerSpaceClick = (
     nextEffectId,
     isMobile,
     performanceMode,
-    t
+    t,
+    onHit
   );
 };

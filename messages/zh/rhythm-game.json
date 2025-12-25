@@ -1,18 +1,18 @@
 {
   "gameLoadingScreen": {
-    "analyzingMusic": "分析音乐中...",
-    "preparingStage": "为你准备摇滚舞台！🎵✨",
-    "processingAudio": "🎵 处理音频中...",
-    "almostReady": "🚀 快准备好了！"
+    "analyzingMusic": "正在分析音乐...",
+    "preparingStage": "正在准备舞台，让你摇滚！🎵✨",
+    "processingAudio": "🎵 正在处理音频...",
+    "almostReady": "🚀 即将准备就绪！"
   },
   "countdownScreen": {
-    "getReady": "准备... ⚡"
+    "getReady": "准备开始... ⚡"
   },
   "gameLayout": {
     "score": "分数",
     "combo": "连击",
     "max": "最大",
-    "acc": "精度",
+    "acc": "准确率",
     "pause": "暂停",
     "play": "播放",
     "restart": "重新开始",
@@ -25,16 +25,60 @@
   "gameLogic": {
     "loading": "加载中...",
     "reloading": "重新加载中...",
-    "preparingData": "准备数据中...",
-    "preparingGame": "准备游戏中...",
+    "preparingData": "正在准备数据...",
+    "preparingGame": "正在准备游戏...",
     "downloading": "下载中...",
-    "analyzingAudio": "分析音频中...",
-    "decodingAudio": "解码音频中...",
-    "detectingBeats": "检测节拍中...",
-    "processingData": "处理数据中...",
-    "finishing": "完成中...",
-    "loadingAudio": "加载音频中...",
-    "ready": "准备好了！",
-    "downloadingData": "下载数据中..."
+    "analyzingAudio": "正在分析音频...",
+    "decodingAudio": "正在解码音频...",
+    "detectingBeats": "正在检测节拍...",
+    "processingData": "正在处理数据...",
+    "finishing": "正在完成...",
+    "loadingAudio": "正在加载音频...",
+    "ready": "准备就绪！",
+    "downloadingData": "正在下载数据...",
+    "waitingForAd": "等待广告..."
+  },
+  "healthBar": {
+    "danger": "危险！",
+    "lowHealth": "生命值低",
+    "okStatus": "正常",
+    "perfect": "+完美",
+    "good": "+良好",
+    "ok": "+一般",
+    "miss": "-失误"
+  },
+  "gameOverScreen": {
+    "title": "游戏结束",
+    "healthDepleted": "生命值已耗尽！",
+    "gameEnded": "游戏结束",
+    "finalStats": "最终统计",
+    "score": "分数",
+    "maxCombo": "最大连击",
+    "accuracy": "准确率",
+    "tryAgain": "再试一次",
+    "quit": "退出",
+    "retry": "重试",
+    "tipFreeMode": "提示：尝试自由模式，在没有生命限制的情况下练习！",
+    "challengeLifeMode": "准备好挑战了吗？试试生命模式！"
+  },
+  "gameModeSelection": {
+    "freeMode": "自由模式",
+    "lifeMode": "生命模式",
+    "freeModeDescription": "无限制游玩 - 无游戏结束，纯粹的节奏乐趣！",
+    "lifeModeDescription": "吉他英雄风格 - 管理你的生命条并生存！",
+    "noHealthSystem": "无生命系统",
+    "playIndefinitely": "无限游玩",
+    "perfectForPractice": "完美练习模式",
+    "relaxedGameplay": "轻松游戏体验",
+    "healthSystem": "生命系统",
+    "gameOverChallenge": "游戏结束挑战",
+    "strategicGameplay": "策略性游戏体验",
+    "highScorePressure": "高分压力",
+    "chooseYourMode": "选择你的模式",
+    "selectHowYouWantToPlay": "选择你想如何游玩",
+    "startGame": "开始游戏",
+    "tipChangeModes": "提示：你可以在歌曲之间切换模式！",
+    "chooseMode": "选择模式",
+    "noGameOver": "无游戏结束"
   }
 }

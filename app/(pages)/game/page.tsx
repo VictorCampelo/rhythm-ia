@@ -7,12 +7,16 @@ import { useGameLogic } from '@/(pages)/game/hooks/use-game-logic';
 import { Suspense, useEffect, useState } from 'react';
 import { useIntl } from '@/providers/IntlProvider';
 import { useSession } from 'next-auth/react';
+import { GameMode } from '@/(pages)/game/utils/health-system';
+import GameModeSelectionScreen from '@/(pages)/game/components/GameModeSelectionScreen';
 
 function GamePageContent() {
   const [isMobile, setIsMobile] = useState(false);
   const [showAd, setShowAd] = useState(true);
   const [hasAdFree, setHasAdFree] = useState(false);
   const [adCompleted, setAdCompleted] = useState(false);
+  const [gameMode, setGameMode] = useState<GameMode | null>(null);
+  const [showModeSelection, setShowModeSelection] = useState(true);
   const { data: session } = useSession();
 
   useEffect(() => {
@@ -56,12 +60,31 @@ function GamePageContent() {
     analysis,
     game,
     player,
-    setPerformanceMode,
     togglePause,
     handleRestart,
     resetGame,
     artworkUrl,
-  } = useGameLogic({ isMobile, canStartLoading: adCompleted });
+  } = useGameLogic({ isMobile, canStartLoading: adCompleted && gameMode !== null });
+
+  const handleModeSelected = (mode: GameMode) => {
+    setGameMode(mode);
+    setShowModeSelection(false);
+  };
+
+  const handleBackToModeSelection = () => {
+    setGameMode(null);
+    setShowModeSelection(true);
+    resetGame();
+  };
+
+  if (showModeSelection) {
+    return (
+      <GameModeSelectionScreen
+        onModeSelected={handleModeSelected}
+        artworkUrl={artworkUrl}
+      />
+    );
+  }
 
   if (showAd && !hasAdFree) {
     return (
@@ -106,9 +129,10 @@ function GamePageContent() {
     accuracy,
     togglePause,
     handleRestart,
-    resetGame,
-    setPerformanceMode,
+    resetGame: handleBackToModeSelection,
     artworkUrl,
+    gameMode: gameMode!,
+    onGameModeChange: setGameMode,
   };
 
   return (

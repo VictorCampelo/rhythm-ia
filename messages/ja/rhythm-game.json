@@ -1,12 +1,12 @@
 {
   "gameLoadingScreen": {
     "analyzingMusic": "音楽を分析中...",
-    "preparingStage": "あなたがロックするためのステージを準備中！🎵✨",
-    "processingAudio": "🎵 オーディオ処理中...",
-    "almostReady": "🚀 ほぼ準備完了！"
+    "preparingStage": "ステージを準備中！ロックしよう！🎵✨",
+    "processingAudio": "🎵 オーディオを処理中...",
+    "almostReady": "🚀 もうすぐ準備完了！"
   },
   "countdownScreen": {
-    "getReady": "準備して... ⚡"
+    "getReady": "準備開始... ⚡"
   },
   "gameLayout": {
     "score": "スコア",
@@ -25,16 +25,60 @@
   "gameLogic": {
     "loading": "読み込み中...",
     "reloading": "再読み込み中...",
-    "preparingData": "データ準備中...",
-    "preparingGame": "ゲーム準備中...",
+    "preparingData": "データを準備中...",
+    "preparingGame": "ゲームを準備中...",
     "downloading": "ダウンロード中...",
-    "analyzingAudio": "オーディオ分析中...",
-    "decodingAudio": "オーディオデコード中...",
-    "detectingBeats": "ビート検出中...",
-    "processingData": "データ処理中...",
-    "finishing": "完了中...",
-    "loadingAudio": "オーディオ読み込み中...",
+    "analyzingAudio": "オーディオを分析中...",
+    "decodingAudio": "オーディオをデコード中...",
+    "detectingBeats": "ビートを検出中...",
+    "processingData": "データを処理中...",
+    "finishing": "終了中...",
+    "loadingAudio": "オーディオを読み込み中...",
     "ready": "準備完了！",
-    "downloadingData": "データダウンロード中..."
+    "downloadingData": "データをダウンロード中...",
+    "waitingForAd": "広告を待機中..."
+  },
+  "healthBar": {
+    "danger": "危険！",
+    "lowHealth": "体力が少ない",
+    "okStatus": "OK",
+    "perfect": "+パーフェクト",
+    "good": "+グッド",
+    "ok": "+OK",
+    "miss": "-ミス"
+  },
+  "gameOverScreen": {
+    "title": "ゲームオーバー",
+    "healthDepleted": "体力が尽きました！",
+    "gameEnded": "ゲーム終了",
+    "finalStats": "最終統計",
+    "score": "スコア",
+    "maxCombo": "最大コンボ",
+    "accuracy": "精度",
+    "tryAgain": "再挑戦",
+    "quit": "終了",
+    "retry": "再試行",
+    "tipFreeMode": "ヒント：フリーモードで体力制限なしで練習できます！",
+    "challengeLifeMode": "チャレンジしますか？ライフモードを試してみてください！"
+  },
+  "gameModeSelection": {
+    "freeMode": "フリーモード",
+    "lifeMode": "ライフモード",
+    "freeModeDescription": "制限なしでプレイ - ゲームオーバーなし、純粋なリズムの楽しさ！",
+    "lifeModeDescription": "ギターヒーロー風 - 体力バーを管理して生き残れ！",
+    "noHealthSystem": "体力システムなし",
+    "playIndefinitely": "無期限プレイ可能",
+    "perfectForPractice": "練習に最適",
+    "relaxedGameplay": "リラックスしたゲームプレイ",
+    "healthSystem": "体力システム",
+    "gameOverChallenge": "ゲームオーバーチャレンジ",
+    "strategicGameplay": "戦略的なゲームプレイ",
+    "highScorePressure": "高スコアのプレッシャー",
+    "chooseYourMode": "モードを選択",
+    "selectHowYouWantToPlay": "プレイ方法を選んでください",
+    "startGame": "ゲーム開始",
+    "tipChangeModes": "ヒント：曲の間でモードを変更できます！",
+    "chooseMode": "モード選択",
+    "noGameOver": "ゲームオーバーなし"
   }
 }

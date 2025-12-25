@@ -13,6 +13,7 @@ export interface GameCanvasProps {
   onPointUpdate?: (pointId: string, x: number, y: number) => void;
   onPointDrag?: (pointId: string, x: number, y: number) => void;
   isDraggable?: boolean;
+  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void;
 }
 
 export interface FeedbackText {

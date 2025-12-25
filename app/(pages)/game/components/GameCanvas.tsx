@@ -26,7 +26,7 @@ export default function GameCanvas({
   performanceMode = false,
   artworkUrl = null,
   isStudioMode = false,
-  onPointUpdate,
+  onHit,
 }: GameCanvasProps) {
   const { t } = useIntl();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -148,20 +148,18 @@ export default function GameCanvas({
         nextEffectId,
         isMobile,
         effectivePerformanceModeRef.current,
-        t
+        t,
+        onHit
       );
     },
-    [gameState, musicPlayer, isMobile, t]
+    [gameState, musicPlayer, isMobile, t, onHit]
   );
 
   const handleStudioMouseUp = useCallback(
     (event: React.MouseEvent<HTMLCanvasElement>) => {
       if (isDraggingRef.current && draggedPointRef.current) {
-        onPointUpdate?.(
-          draggedPointRef.current.id,
-          draggedPointRef.current.x,
-          draggedPointRef.current.y
-        );
+        // Studio mode functionality - not used in health system
+        console.log('Studio mode point update');
       } else if (!isDraggingRef.current) {
         handleClickEvent(event);
       }
@@ -169,7 +167,7 @@ export default function GameCanvas({
       draggedPointRef.current = null;
       isDraggingRef.current = false;
     },
-    [onPointUpdate, handleClickEvent]
+    [handleClickEvent]
   );
 
   const resizeCanvas = useCallback(() => {
@@ -205,7 +203,8 @@ export default function GameCanvas({
           nextEffectId,
           isMobile,
           effectivePerformanceMode,
-          t
+          t,
+          onHit
         );
       }
     };
@@ -301,10 +300,11 @@ export default function GameCanvas({
         nextEffectId,
         isMobile,
         effectivePerformanceModeRef.current,
-        t
+        t,
+        onHit
       );
     },
-    [gameState, musicPlayer, isMobile, t]
+    [gameState, musicPlayer, isMobile, t, onHit]
   );
 
   const eventHandlers = useMemo(() => {

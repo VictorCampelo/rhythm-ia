@@ -1,9 +1,9 @@
 {
   "gameLoadingScreen": {
     "analyzingMusic": "Analizando música...",
-    "preparingStage": "¡Preparando el escenario para que arrases! 🎵✨",
+    "preparingStage": "¡Preparando el escenario para que rockees! 🎵✨",
     "processingAudio": "🎵 Procesando audio...",
-    "almostReady": "🚀 ¡Casi listo!"
+    "almostReady": "🚀 Casi listo!"
   },
   "countdownScreen": {
     "getReady": "Prepárate... ⚡"
@@ -14,13 +14,13 @@
     "max": "Máx",
     "acc": "Prec",
     "pause": "Pausa",
-    "play": "Jugar",
+    "play": "Reproducir",
     "restart": "Reiniciar",
     "music": "Música",
     "quality": "Calidad",
     "performance": "Rendimiento",
-    "performanceModeOn": "Desactivar Modo Rendimiento",
-    "performanceModeOff": "Activar Modo Rendimiento"
+    "performanceModeOn": "Desactivar Modo de Rendimiento",
+    "performanceModeOff": "Activar Modo de Rendimiento"
   },
   "gameLogic": {
     "loading": "Cargando...",
@@ -35,6 +35,50 @@
     "finishing": "Finalizando...",
     "loadingAudio": "Cargando audio...",
     "ready": "¡Listo!",
-    "downloadingData": "Descargando datos..."
+    "downloadingData": "Descargando datos...",
+    "waitingForAd": "Esperando anuncio..."
+  },
+  "healthBar": {
+    "danger": "¡PELIGRO!",
+    "lowHealth": "SALUD BAJA",
+    "okStatus": "OK",
+    "perfect": "+PERFECTO",
+    "good": "+BUENO",
+    "ok": "+OK",
+    "miss": "-FALLASTE"
+  },
+  "gameOverScreen": {
+    "title": "JUEGO TERMINADO",
+    "healthDepleted": "¡Tu salud llegó a cero!",
+    "gameEnded": "Juego terminado",
+    "finalStats": "Estadísticas Finales",
+    "score": "Puntuación",
+    "maxCombo": "Combo Máx",
+    "accuracy": "Precisión",
+    "tryAgain": "Intentar de Nuevo",
+    "quit": "Salir",
+    "retry": "Reintentar",
+    "tipFreeMode": "¡Consejo: Prueba el Modo Libre para practicar sin límites de salud!",
+    "challengeLifeMode": "¿Listo para un desafío? ¡Prueba el Modo Vida!"
+  },
+  "gameModeSelection": {
+    "freeMode": "Modo Libre",
+    "lifeMode": "Modo Vida",
+    "freeModeDescription": "¡Juega sin límites - sin fin de juego, solo diversión rítmica pura!",
+    "lifeModeDescription": "Estilo Guitar Hero - ¡administra tu barra de salud y sobrevive!",
+    "noHealthSystem": "Sin sistema de salud",
+    "playIndefinitely": "Juega indefinidamente",
+    "perfectForPractice": "Perfecto para practicar",
+    "relaxedGameplay": "Juego relajado",
+    "healthSystem": "Sistema de salud",
+    "gameOverChallenge": "Desafío de fin de juego",
+    "strategicGameplay": "Juego estratégico",
+    "highScorePressure": "Presión por alta puntuación",
+    "chooseYourMode": "Elige Tu Modo",
+    "selectHowYouWantToPlay": "Selecciona cómo quieres jugar",
+    "startGame": "Iniciar Juego",
+    "tipChangeModes": "¡Consejo: Puedes cambiar modos entre canciones!",
+    "chooseMode": "Elegir Modo",
+    "noGameOver": "Sin fin de juego"
   }
 }

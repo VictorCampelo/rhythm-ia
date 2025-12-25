@@ -37,5 +37,48 @@
     "ready": "Ready!",
     "downloadingData": "Downloading data...",
     "waitingForAd": "Waiting for advertisement..."
+  },
+  "healthBar": {
+    "danger": "DANGER!",
+    "lowHealth": "LOW HEALTH",
+    "okStatus": "OK",
+    "perfect": "+PERFECT",
+    "good": "+GOOD",
+    "ok": "+OK",
+    "miss": "-MISS"
+  },
+  "gameOverScreen": {
+    "title": "GAME OVER",
+    "healthDepleted": "Your health reached zero!",
+    "gameEnded": "Game ended",
+    "finalStats": "Final Stats",
+    "score": "Score",
+    "maxCombo": "Max Combo",
+    "accuracy": "Accuracy",
+    "tryAgain": "Try Again",
+    "quit": "Quit",
+    "retry": "Retry",
+    "tipFreeMode": "Tip: Try Free Mode to practice without health limits!",
+    "challengeLifeMode": "Ready for a challenge? Try Life Mode!"
+  },
+  "gameModeSelection": {
+    "freeMode": "Free Mode",
+    "lifeMode": "Life Mode",
+    "freeModeDescription": "Play without limits - no game over, just pure rhythm fun!",
+    "lifeModeDescription": "Guitar Hero style - manage your health bar and survive!",
+    "noHealthSystem": "No health system",
+    "playIndefinitely": "Play indefinitely",
+    "perfectForPractice": "Perfect for practice",
+    "relaxedGameplay": "Relaxed gameplay",
+    "healthSystem": "Health system",
+    "gameOverChallenge": "Game over challenge",
+    "strategicGameplay": "Strategic gameplay",
+    "highScorePressure": "High score pressure",
+    "chooseYourMode": "Choose Your Mode",
+    "selectHowYouWantToPlay": "Select how you want to play",
+    "startGame": "Start Game",
+    "tipChangeModes": "Tip: You can change modes between songs!",
+    "chooseMode": "Choose Mode",
+    "noGameOver": "No game over"
   }
 }
