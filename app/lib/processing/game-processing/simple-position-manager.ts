@@ -8,6 +8,7 @@ export class SimplePositionManager {
     time: number;
   }[] = [];
   private currentSector = 0;
+  private groupPositionsCache = new Map<number, { x: number; y: number }[]>();
 
   // Divide screen into 9 sectors (3x3 grid)
   private readonly SECTORS = [
@@ -98,27 +99,32 @@ export class SimplePositionManager {
     return { x: sector.x, y: sector.y };
   }
 
-  findNotePosition(
+  generateGroupPositions(
     centerX: number,
     centerY: number,
     radius: number,
-    noteIndex: number,
     totalNotes: number,
-    time: number,
     groupId: number
-  ): { x: number; y: number } {
+  ): { x: number; y: number }[] {
+    // Check if we already have positions for this group
+    if (this.groupPositionsCache.has(groupId)) {
+      return this.groupPositionsCache.get(groupId)!;
+    }
+
     if (totalNotes === 1) {
       // Add small random variation even for single notes
       const variation = 0.02;
       const angle = this.rng() * Math.PI * 2;
       const distance = this.rng() * variation;
-      return {
+      const positions = [{
         x: Math.max(0.05, Math.min(0.95, centerX + Math.cos(angle) * distance)),
         y: Math.max(0.05, Math.min(0.95, centerY + Math.sin(angle) * distance)),
-      };
+      }];
+      this.groupPositionsCache.set(groupId, positions);
+      return positions;
     }
 
-    // Select pattern based on group size and randomness
+    // Select pattern based on group size
     const pattern = this.selectPatternForGroup(totalNotes);
     const positions = this.generatePatternPositions(
       pattern,
@@ -128,30 +134,55 @@ export class SimplePositionManager {
       totalNotes
     );
 
+    // Cache the positions for this group
+    this.groupPositionsCache.set(groupId, positions);
+    return positions;
+  }
+
+  findNotePosition(
+    centerX: number,
+    centerY: number,
+    radius: number,
+    noteIndex: number,
+    totalNotes: number,
+    time: number,
+    groupId: number
+  ): { x: number; y: number } {
+    // Get cached positions or generate new ones
+    const positions = this.generateGroupPositions(centerX, centerY, radius, totalNotes, groupId);
+    
     return positions[noteIndex] || { x: centerX, y: centerY };
   }
 
   private selectPatternForGroup(totalNotes: number): string {
+    // 30% chance for random line patterns, 70% for geometric shapes
+    const useRandomLine = this.rng() < 0.3;
+    
+    if (useRandomLine) { // Allow lines for any group size
+      return 'line'; // Single intelligent line pattern
+    }
+    
+    // Default geometric patterns
     if (totalNotes === 1) {
       return 'single';
     } else if (totalNotes === 2) {
-      return 'line-h'; // Always horizontal line for 2 notes
+      return 'line'; // Use intelligent line for 2 notes
     } else if (totalNotes === 3) {
-      return 'triangle'; // Always triangle for 3 notes
+      return 'triangle';
     } else if (totalNotes === 4) {
-      return 'square'; // Always square for 4 notes
+      return 'square';
     } else if (totalNotes === 5) {
-      return 'pentagon'; // Pentagon for 5 notes
+      return 'pentagon';
     } else if (totalNotes === 6) {
-      return 'hexagon'; // Hexagon for 6 notes
+      return 'hexagon';
     } else if (totalNotes === 7) {
-      return 'heptagon'; // Heptagon for 7 notes
+      return 'heptagon';
     } else if (totalNotes === 8) {
-      return 'octagon'; // Octagon for 8 notes
+      return 'octagon';
     } else if (totalNotes <= 12) {
-      return 'double-circle'; // Double circle for 9-12 notes
+      return 'double-circle';
     } else {
-      return 'circle'; // Fallback to simple circle for very large groups
+      return 'circle';
     }
   }
 
@@ -170,8 +201,9 @@ export class SimplePositionManager {
 
     switch (pattern) {
       case 'circle':
+        // Circle - clockwise from top
         for (let i = 0; i < totalNotes; i++) {
-          const angle = (i / totalNotes) * Math.PI * 2;
+          const angle = (i / totalNotes) * Math.PI * 2 - Math.PI / 2; // Start from top
           positions.push({
             x: centerX + Math.cos(angle) * baseRadius,
             y: centerY + Math.sin(angle) * baseRadius,
@@ -179,41 +211,80 @@ export class SimplePositionManager {
         }
         break;
 
-      case 'line-h':
-        const lineSpacing = Math.min(baseRadius * 3.5 / Math.max(1, totalNotes - 1), 0.18);
+      case 'line':
+        // Simple and reliable line algorithm with much larger spacing
+        const spacing = 0.35; // Much larger spacing to eliminate severe overlap
+        
+        // Random angle for line direction (0 to 2π)
+        const angle = this.rng() * Math.PI * 2;
+        
+        // Calculate direction vector
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+        
+        // Center the line properly
+        const totalLength = (totalNotes - 1) * spacing;
+        const halfLength = totalLength / 2;
+        
+        // Start from center and extend in both directions
+        const startX = centerX - dx * halfLength;
+        const startY = centerY - dy * halfLength;
+        
+        // Place notes at fixed intervals
         for (let i = 0; i < totalNotes; i++) {
-          const offset = totalNotes > 1 ? (i - (totalNotes - 1) / 2) * lineSpacing : 0;
+          const x = startX + i * spacing * dx;
+          const y = startY + i * spacing * dy;
+          
+          // Ensure within bounds with larger margin
           positions.push({
-            x: centerX + offset,
-            y: centerY,
+            x: Math.max(0.1, Math.min(0.9, x)),
+            y: Math.max(0.1, Math.min(0.9, y)),
           });
         }
+        
+        // Post-process to detect and fix any remaining overlaps
+        this.fixOverlaps(positions);
         break;
 
       case 'triangle':
         const triRadius = baseRadius;
         // Triangle with points at top, bottom-left, bottom-right
+        // Order: top -> bottom-left -> bottom-right (clockwise)
         positions.push(
-          { x: centerX, y: centerY - triRadius },           // top
-          { x: centerX - triRadius * 0.866, y: centerY + triRadius * 0.5 }, // bottom-left
-          { x: centerX + triRadius * 0.866, y: centerY + triRadius * 0.5 }  // bottom-right
+          { x: centerX, y: centerY - triRadius },           // top (index 0)
+          { x: centerX - triRadius * 0.866, y: centerY + triRadius * 0.5 }, // bottom-left (index 1)
+          { x: centerX + triRadius * 0.866, y: centerY + triRadius * 0.5 }  // bottom-right (index 2)
         );
         break;
 
       case 'square':
-        const sqSize = baseRadius * 0.8;
-        // Square corners in clockwise order
-        positions.push(
-          { x: centerX - sqSize, y: centerY - sqSize }, // top-left
-          { x: centerX + sqSize, y: centerY - sqSize }, // top-right
-          { x: centerX + sqSize, y: centerY + sqSize }, // bottom-right
-          { x: centerX - sqSize, y: centerY + sqSize }  // bottom-left
-        );
+        const sqSize = baseRadius * 0.85;
+        // Randomly choose between square and diamond (losango) orientation
+        const isDiamond = this.rng() > 0.5;
+        if (isDiamond) {
+          // Diamond/Losango with points at top, right, bottom, left
+          // Order: top -> right -> bottom -> left (clockwise)
+          positions.push(
+            { x: centerX, y: centerY - sqSize },     // top (index 0)
+            { x: centerX + sqSize, y: centerY },     // right (index 1)
+            { x: centerX, y: centerY + sqSize },     // bottom (index 2)
+            { x: centerX - sqSize, y: centerY }      // left (index 3)
+          );
+        } else {
+          // Square with corners at diagonal directions
+          // Order: top-right -> bottom-right -> bottom-left -> top-left (clockwise)
+          positions.push(
+            { x: centerX + sqSize, y: centerY - sqSize }, // top-right (index 0)
+            { x: centerX + sqSize, y: centerY + sqSize }, // bottom-right (index 1)
+            { x: centerX - sqSize, y: centerY + sqSize }, // bottom-left (index 2)
+            { x: centerX - sqSize, y: centerY - sqSize }  // top-left (index 3)
+          );
+        }
         break;
 
       case 'pentagon':
         const pentRadius = baseRadius;
-        // Pentagon with 5 equal sides
+        // Pentagon with 5 equal sides - clockwise from top
         for (let i = 0; i < 5; i++) {
           const angle = (i / 5) * Math.PI * 2 - Math.PI / 2; // Start from top
           positions.push({
@@ -225,7 +296,7 @@ export class SimplePositionManager {
 
       case 'hexagon':
         const hexRadius = baseRadius;
-        // Hexagon with 6 equal sides
+        // Hexagon with 6 equal sides - clockwise from top
         for (let i = 0; i < 6; i++) {
           const angle = (i / 6) * Math.PI * 2 - Math.PI / 2; // Start from top
           positions.push({
@@ -237,7 +308,7 @@ export class SimplePositionManager {
 
       case 'heptagon':
         const heptRadius = baseRadius;
-        // Heptagon with 7 equal sides
+        // Heptagon with 7 equal sides - clockwise from top
         for (let i = 0; i < 7; i++) {
           const angle = (i / 7) * Math.PI * 2 - Math.PI / 2; // Start from top
           positions.push({
@@ -249,7 +320,7 @@ export class SimplePositionManager {
 
       case 'octagon':
         const octRadius = baseRadius;
-        // Octagon with 8 equal sides
+        // Octagon with 8 equal sides - clockwise from top
         for (let i = 0; i < 8; i++) {
           const angle = (i / 8) * Math.PI * 2 - Math.PI / 2; // Start from top
           positions.push({
@@ -333,9 +404,42 @@ export class SimplePositionManager {
     return true;
   }
 
+  private fixOverlaps(positions: { x: number; y: number }[]): void {
+    const minDistance = 0.3; // Minimum distance between notes
+    
+    for (let i = 0; i < positions.length; i++) {
+      for (let j = i + 1; j < positions.length; j++) {
+        const dx = positions[i].x - positions[j].x;
+        const dy = positions[i].y - positions[j].y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        
+        if (distance < minDistance) {
+          // Notes are too close, push them apart
+          const pushDistance = (minDistance - distance) / 2;
+          const pushX = (dx / distance) * pushDistance;
+          const pushY = (dy / distance) * pushDistance;
+          
+          // Move both notes away from each other
+          positions[i].x += pushX;
+          positions[i].y += pushY;
+          positions[j].x -= pushX;
+          positions[j].y -= pushY;
+          
+          // Keep within bounds
+          positions[i].x = Math.max(0.05, Math.min(0.95, positions[i].x));
+          positions[i].y = Math.max(0.05, Math.min(0.95, positions[i].y));
+          positions[j].x = Math.max(0.05, Math.min(0.95, positions[j].x));
+          positions[j].y = Math.max(0.05, Math.min(0.95, positions[j].y));
+        }
+      }
+    }
+  }
+
   clearGroup(groupId: number): void {
     this.usedPositions = this.usedPositions.filter(
       pos => pos.groupId !== groupId
     );
+    // Clear cached positions for this group
+    this.groupPositionsCache.delete(groupId);
   }
 }

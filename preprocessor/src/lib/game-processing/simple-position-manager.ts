@@ -289,6 +289,29 @@ export class SimplePositionManager {
         positions.push({ x: centerX, y: centerY });
     }
 
+    // Apply rotation to entire group to add variety while maintaining geometric symmetry
+    // Only apply rotation if there are multiple positions to rotate
+    if (positions.length > 1) {
+      // Only apply rotation about 50% of the time to maintain some consistency
+      if (this.rng() > 0.5) {
+        const rotationAngle = this.rng() * Math.PI * 2; // Random rotation 0-360 degrees
+
+        for (let i = 0; i < positions.length; i++) {
+          const relX = positions[i].x - centerX;
+          const relY = positions[i].y - centerY;
+
+          // Apply rotation matrix around the center point
+          const rotatedX = relX * Math.cos(rotationAngle) - relY * Math.sin(rotationAngle);
+          const rotatedY = relX * Math.sin(rotationAngle) + relY * Math.cos(rotationAngle);
+
+          positions[i] = {
+            x: centerX + rotatedX,
+            y: centerY + rotatedY
+          };
+        }
+      }
+    }
+
     // Ensure all positions are within bounds without random variations
     return positions.map(pos => ({
       x: Math.max(0.08, Math.min(0.92, pos.x)),

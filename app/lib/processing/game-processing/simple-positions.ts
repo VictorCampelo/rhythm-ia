@@ -23,22 +23,19 @@ export const generateSimplePositions = (
     group[0].time * 1000
   );
 
-  // Debug: Group center positioning
-  // console.log(`Group ${groupIndex}: Center at (${center.x.toFixed(2)}, ${center.y.toFixed(2)})`);
+  // Generate ALL positions for the group at once
+  const allGroupPositions = positionManager.generateGroupPositions(
+    center.x,
+    center.y,
+    radius,
+    group.length,
+    groupIndex
+  );
 
-  // Generate positions for each note in the group
+  // Assign positions to notes in order
   for (let i = 0; i < group.length; i++) {
     const time = group[i].time * 1000;
-
-    const notePos = positionManager.findNotePosition(
-      center.x,
-      center.y,
-      radius,
-      i,
-      group.length,
-      time,
-      groupIndex
-    );
+    const notePos = allGroupPositions[i];
 
     positions.push(notePos);
     positionManager.registerPosition(notePos.x, notePos.y, time, groupIndex);
