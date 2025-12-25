@@ -361,10 +361,16 @@ export class SimplePositionManager {
     }
 
     // Ensure all positions are within bounds without random variations
-    return positions.map(pos => ({
-      x: Math.max(0.08, Math.min(0.92, pos.x)),
-      y: Math.max(0.08, Math.min(0.92, pos.y)),
-    }));
+    return positions.map(pos => {
+      // Ensure positions are finite numbers
+      const x = isFinite(pos.x) ? pos.x : 0.5;
+      const y = isFinite(pos.y) ? pos.y : 0.5;
+      
+      return {
+        x: Math.max(0.08, Math.min(0.92, x)),
+        y: Math.max(0.08, Math.min(0.92, y)),
+      };
+    });
   }
 
   registerPosition(x: number, y: number, time: number, groupId: number): void {
@@ -408,12 +414,26 @@ export class SimplePositionManager {
     const minDistance = 0.3; // Minimum distance between notes
     
     for (let i = 0; i < positions.length; i++) {
+      // Ensure positions are finite numbers
+      if (!isFinite(positions[i].x) || !isFinite(positions[i].y)) {
+        positions[i].x = 0.5;
+        positions[i].y = 0.5;
+        continue;
+      }
+      
       for (let j = i + 1; j < positions.length; j++) {
+        // Ensure positions are finite numbers
+        if (!isFinite(positions[j].x) || !isFinite(positions[j].y)) {
+          positions[j].x = 0.5;
+          positions[j].y = 0.5;
+          continue;
+        }
+        
         const dx = positions[i].x - positions[j].x;
         const dy = positions[i].y - positions[j].y;
         const distance = Math.sqrt(dx * dx + dy * dy);
         
-        if (distance < minDistance) {
+        if (distance < minDistance && distance > 0) {
           // Notes are too close, push them apart
           const pushDistance = (minDistance - distance) / 2;
           const pushX = (dx / distance) * pushDistance;
@@ -425,7 +445,7 @@ export class SimplePositionManager {
           positions[j].x -= pushX;
           positions[j].y -= pushY;
           
-          // Keep within bounds
+          // Keep within bounds and ensure finite values
           positions[i].x = Math.max(0.05, Math.min(0.95, positions[i].x));
           positions[i].y = Math.max(0.05, Math.min(0.95, positions[i].y));
           positions[j].x = Math.max(0.05, Math.min(0.95, positions[j].x));
