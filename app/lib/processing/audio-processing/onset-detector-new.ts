@@ -13,10 +13,10 @@ import { calculateBandEnergy } from './band-energy';
 const SENSITIVITY = 1;
 
 // Enhanced parameters for better precision
-const FRAME_SIZE = 512;
-const HOP_SIZE = 128; // Reduced from 512 for better precision
-const FLUX_WINDOW = 5; // Increased from 5 for better peak detection
-const MIN_FLUX_HISTORY_LENGTH = 4;
+const FRAME_SIZE = 256; // Further reduced for better timing resolution
+const HOP_SIZE = 64; // Reduced from 128 for better precision
+const FLUX_WINDOW = 7; // Increased for better peak detection
+const MIN_FLUX_HISTORY_LENGTH = 5;
 
 const CENTROID_NORMALIZATION_FACTOR = FRAME_SIZE / 2;
 const MAX_FLUX_FACTOR = 1.12;
@@ -28,10 +28,10 @@ const MAX_FLUX = 1;
 const MIN_TIME = 0.2;
 
 // Enhanced peak detection parameters for better accuracy
-const PEAK_PICKING_THRESHOLD_FACTOR = 1.05;
-const ADAPTIVE_THRESHOLD_FACTOR = 0.65;
-const MINIMUM_ONSET_STRENGTH = 0.025;
-const TIMING_PRECISION_FACTOR = 0.5; // Enhanced sub-frame precision
+const PEAK_PICKING_THRESHOLD_FACTOR = 1.08; // Increased to reduce false positives
+const ADAPTIVE_THRESHOLD_FACTOR = 0.7; // Slightly increased for better selectivity
+const MINIMUM_ONSET_STRENGTH = 0.03; // Increased to filter weak onsets
+const TIMING_PRECISION_FACTOR = 0.25; // Enhanced sub-frame precision
 
 // Enhanced Hanning window for better frequency analysis
 const hanningWindow = new Float32Array(FRAME_SIZE);
@@ -419,13 +419,13 @@ export const detectOnsets = (audio: Float32Array, sr: number): OnsetData[] => {
 
   // Enhanced threshold calculation with more conservative values (adjusted by sensitivity)
   const FLUX_THRESHOLD_OFFSET =
-    Math.max(0.018, stats.flux.std * ADAPTIVE_THRESHOLD_FACTOR) / SENSITIVITY;
+    Math.max(0.015, stats.flux.std * ADAPTIVE_THRESHOLD_FACTOR) / SENSITIVITY;
   const DEFAULT_FLUX_THRESHOLD =
-    Math.max(0.03, stats.flux.median * 1.4) * SENSITIVITY;
-  const MIN_ONSET_INTERVAL_SEC = 0.035; // Tighter minimum interval
-  const MIN_HUMAN_ONSET_INTERVAL_SEC = 0.075; // Better human-playable merging
+    Math.max(0.025, stats.flux.median * 1.3) * SENSITIVITY;
+  const MIN_ONSET_INTERVAL_SEC = 0.03; // Tighter minimum interval for better precision
+  const MIN_HUMAN_ONSET_INTERVAL_SEC = 0.07; // Better human-playable merging
   const MIN_STRENGTH_FILTER =
-    Math.max(MINIMUM_ONSET_STRENGTH, stats.flux.mean * 0.18) * SENSITIVITY;
+    Math.max(MINIMUM_ONSET_STRENGTH, stats.flux.mean * 0.2) * SENSITIVITY;
 
   // More conservative thresholds for better accuracy (adjusted by sensitivity)
   const BASS_THRESHOLD =

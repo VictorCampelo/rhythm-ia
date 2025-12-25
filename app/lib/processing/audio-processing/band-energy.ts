@@ -2,9 +2,28 @@ const ZERO_ENERGY = 0;
 const MIN_INDEX = 0;
 const MIN_BAND_SIZE = 1;
 const FREQUENCY_WEIGHT_BASE = 1;
-const FREQUENCY_WEIGHT_MULTIPLIER = 0.3;
-const ENERGY_SMOOTHING_FACTOR = 0.1;
-const MIN_ENERGY_THRESHOLD = 1e-10;
+const FREQUENCY_WEIGHT_MULTIPLIER = 0.4; // Increased for better frequency discrimination
+const ENERGY_SMOOTHING_FACTOR = 0.12; // Slightly increased for stability
+const MIN_ENERGY_THRESHOLD = 8e-11; // Adjusted for better sensitivity
+
+// Perceptual weighting based on human hearing (simplified Fletcher-Munson curve)
+const getPerceptualWeight = (frequency: number, sampleRate: number): number => {
+  const nyquist = sampleRate / 2;
+  const normalizedFreq = frequency / nyquist;
+  
+  // Enhanced perceptual curve for better human-like frequency response
+  if (normalizedFreq < 0.1) {
+    return 0.7; // Boost low frequencies
+  } else if (normalizedFreq < 0.3) {
+    return 0.85; // Slight boost in lower-mid
+  } else if (normalizedFreq < 0.6) {
+    return 1.0; // Flat response in mid range
+  } else if (normalizedFreq < 0.8) {
+    return 0.9; // Slight roll-off in upper-mid
+  } else {
+    return 0.75; // More roll-off in high frequencies
+  }
+};
 
 export const calculateBandEnergy = (
   frame: Float32Array,
@@ -22,14 +41,17 @@ export const calculateBandEnergy = (
 
   let energy = ZERO_ENERGY;
   let maxSample = ZERO_ENERGY;
-  const frameLength = frame.length;
-  const invFrameLength = 1 / frameLength;
 
   for (let i = safeStart; i < safeEnd; i++) {
     const sample = Math.abs(frame[i]);
+    const frequency = i; // Bin index represents frequency
+    const perceptualWeight = getPerceptualWeight(frequency, frame.length);
     const frequencyWeight =
-      FREQUENCY_WEIGHT_BASE + i * invFrameLength * FREQUENCY_WEIGHT_MULTIPLIER;
-    const weightedSample = sample * sample * frequencyWeight;
+      FREQUENCY_WEIGHT_BASE + (i / frame.length) * FREQUENCY_WEIGHT_MULTIPLIER;
+    
+    // Combine both frequency and perceptual weights
+    const combinedWeight = frequencyWeight * perceptualWeight;
+    const weightedSample = sample * sample * combinedWeight;
 
     energy += weightedSample;
     maxSample = Math.max(maxSample, sample);

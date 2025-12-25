@@ -1,6 +1,7 @@
 import type { OnsetData } from '../../types/game-canvas-types';
 import { detectOnsets } from './onset-detector';
 import { Difficulty } from '@/lib/types/game-canvas-types';
+import { refineTimingPrecision } from './timing-refinement';
 
 export type {
   FrequencyAnalysis,
@@ -24,17 +25,6 @@ export default class CoreAudioProcessor {
     if (this.audioContext && this.audioContext.state === 'suspended') {
       await this.audioContext.resume();
     }
-  }
-
-  private async createOptimalOfflineContext(
-    sampleRate: number,
-    duration: number
-  ): Promise<OfflineAudioContext> {
-    const optimalSampleRate = Math.min(sampleRate, 44100);
-    const channels = 1;
-    const length = Math.ceil(duration * optimalSampleRate);
-
-    return new OfflineAudioContext(channels, length, optimalSampleRate);
   }
 
   private async decodeAudioDataFast(
@@ -239,6 +229,9 @@ export default class CoreAudioProcessor {
       } else {
         onsets = detectOnsets(audioData, sampleRate, difficulty);
         onProgress?.(95);
+        // Apply post-processing for timing refinement
+        onsets = refineTimingPrecision(onsets, audioData, sampleRate);
+        onProgress?.(98);
       }
 
       if (onsets.length === 0) {
