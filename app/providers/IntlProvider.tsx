@@ -8,6 +8,42 @@ import {
   useEffect,
 } from 'react';
 
+// Import all messages synchronously at the top
+import commonMessages from '../../messages/pt/common.json';
+import songsMessages from '../../messages/pt/songs.json';
+import dailyChallengesMessages from '../../messages/pt/daily-challenges.json';
+import seasonsMessages from '../../messages/pt/seasons.json';
+import uploadsMessages from '../../messages/pt/uploads.json';
+import weeklyMessages from '../../messages/pt/weekly.json';
+import songResultsMessages from '../../messages/pt/song-results.json';
+import authMessages from '../../messages/pt/auth.json';
+import gameMessages from '../../messages/pt/game.json';
+import mainMessages from '../../messages/pt/main.json';
+import communityMessages from '../../messages/pt/community.json';
+import leaderboardsMessages from '../../messages/pt/leaderboards.json';
+import profileMessages from '../../messages/pt/profile.json';
+import resultsMessages from '../../messages/pt/results.json';
+import studioMessages from '../../messages/pt/studio.json';
+import storeMessages from '../../messages/pt/store.json';
+import exclusiveMusicMessages from '../../messages/pt/exclusive-music.json';
+import pointsMessages from '../../messages/pt/points.json';
+import subscriptionMessages from '../../messages/pt/subscription.json';
+import premiumMessages from '../../messages/pt/premium.json';
+import rhythmGameMessages from '../../messages/pt/rhythm-game.json';
+import gameCanvasMessages from '../../messages/pt/game-canvas.json';
+import adsMessages from '../../messages/pt/ads.json';
+import imagePreloaderMessages from '../../messages/pt/components/image-preloader.json';
+import languageSelectorMessages from '../../messages/pt/components/language-selector.json';
+import loadingScreenMessages from '../../messages/pt/components/loading-screen.json';
+import musicUploadMessages from '../../messages/pt/components/music-upload.json';
+import resultsStatsMessages from '../../messages/pt/components/results-stats.json';
+import shareCardMessages from '../../messages/pt/components/share-card.json';
+import shareDialogMessages from '../../messages/pt/components/share-dialog.json';
+import gameHistoryMessages from '../../messages/pt/components/auth/game-history.json';
+import loginButtonMessages from '../../messages/pt/components/auth/login-button.json';
+import musicMasteryDisplayMessages from '../../messages/pt/components/music-mastery/music-mastery-display.json';
+import layoutMessages from '../../messages/pt/layout.json';
+
 type Locale = 'pt' | 'en' | 'es' | 'ja' | 'zh';
 
 interface IntlContextType {
@@ -23,15 +59,61 @@ interface IntlProviderProps {
   initialLocale?: Locale;
 }
 
+// Cache for loaded messages
+const messageCache = new Map<Locale, any>();
+
+// Preload default messages synchronously
+const getDefaultMessages = () => ({
+  common: commonMessages,
+  songs: songsMessages,
+  dailyChallenges: dailyChallengesMessages,
+  seasons: seasonsMessages,
+  uploads: uploadsMessages,
+  weekly: weeklyMessages,
+  songResults: songResultsMessages,
+  auth: authMessages,
+  game: gameMessages,
+  main: mainMessages,
+  community: communityMessages,
+  leaderboards: leaderboardsMessages,
+  profile: profileMessages,
+  results: resultsMessages,
+  studio: studioMessages,
+  store: storeMessages,
+  exclusiveMusic: exclusiveMusicMessages,
+  points: pointsMessages,
+  subscription: subscriptionMessages,
+  premium: premiumMessages,
+  rhythmGame: rhythmGameMessages,
+  gameCanvas: gameCanvasMessages,
+  ads: adsMessages,
+  imagePreloader: imagePreloaderMessages,
+  languageSelector: languageSelectorMessages,
+  loadingScreen: loadingScreenMessages,
+  musicUpload: musicUploadMessages,
+  resultsStats: resultsStatsMessages,
+  shareCard: shareCardMessages,
+  shareDialog: shareDialogMessages,
+  gameHistory: gameHistoryMessages,
+  loginButton: loginButtonMessages,
+  musicMasteryDisplay: musicMasteryDisplayMessages,
+  layout: layoutMessages,
+});
+
 export function IntlProvider({
   children,
   initialLocale = 'pt',
 }: IntlProviderProps) {
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
-  const [messages, setMessages] = useState<any>(null);
+  const [messages, setMessages] = useState<any>(getDefaultMessages());
 
-  const setLocale = async (newLocale: Locale) => {
+  const loadMessagesSync = async (newLocale: Locale) => {
+    if (messageCache.has(newLocale)) {
+      return messageCache.get(newLocale);
+    }
+
     try {
+      // Load all messages for the new locale
       const [
         common,
         songs,
@@ -100,9 +182,7 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/components/share-dialog.json`),
         import(`../../messages/${newLocale}/components/auth/game-history.json`),
         import(`../../messages/${newLocale}/components/auth/login-button.json`),
-        import(
-          `../../messages/${newLocale}/components/music-mastery/music-mastery-display.json`
-        ),
+        import(`../../messages/${newLocale}/components/music-mastery/music-mastery-display.json`),
         import(`../../messages/${newLocale}/layout.json`),
       ]);
 
@@ -143,14 +223,21 @@ export function IntlProvider({
         layout: layout.default,
       };
 
-      setMessages(combinedMessages);
-      setLocaleState(newLocale);
-
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('preferred-locale', newLocale);
-      }
+      messageCache.set(newLocale, combinedMessages);
+      return combinedMessages;
     } catch (error) {
       console.error('Failed to load messages for locale:', newLocale, error);
+      return getDefaultMessages();
+    }
+  };
+
+  const setLocale = async (newLocale: Locale) => {
+    const newMessages = await loadMessagesSync(newLocale);
+    setMessages(newMessages);
+    setLocaleState(newLocale);
+
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('preferred-locale', newLocale);
     }
   };
 
@@ -179,123 +266,7 @@ export function IntlProvider({
         setLocale(savedLocale);
       }
     }
-
-    Promise.all([
-      import(`../../messages/${locale}/common.json`),
-      import(`../../messages/${locale}/songs.json`),
-      import(`../../messages/${locale}/daily-challenges.json`),
-      import(`../../messages/${locale}/seasons.json`),
-      import(`../../messages/${locale}/uploads.json`),
-      import(`../../messages/${locale}/weekly.json`),
-      import(`../../messages/${locale}/song-results.json`),
-      import(`../../messages/${locale}/auth.json`),
-      import(`../../messages/${locale}/game.json`),
-      import(`../../messages/${locale}/main.json`),
-      import(`../../messages/${locale}/community.json`),
-      import(`../../messages/${locale}/leaderboards.json`),
-      import(`../../messages/${locale}/profile.json`),
-      import(`../../messages/${locale}/results.json`),
-      import(`../../messages/${locale}/studio.json`),
-      import(`../../messages/${locale}/store.json`),
-      import(`../../messages/${locale}/exclusive-music.json`),
-      import(`../../messages/${locale}/points.json`),
-      import(`../../messages/${locale}/subscription.json`),
-      import(`../../messages/${locale}/premium.json`),
-      import(`../../messages/${locale}/rhythm-game.json`),
-      import(`../../messages/${locale}/game-canvas.json`),
-      import(`../../messages/${locale}/ads.json`),
-      import(`../../messages/${locale}/components/image-preloader.json`),
-      import(`../../messages/${locale}/components/language-selector.json`),
-      import(`../../messages/${locale}/components/loading-screen.json`),
-      import(`../../messages/${locale}/components/music-upload.json`),
-      import(`../../messages/${locale}/components/results-stats.json`),
-      import(`../../messages/${locale}/components/share-card.json`),
-      import(`../../messages/${locale}/components/share-dialog.json`),
-      import(`../../messages/${locale}/components/auth/game-history.json`),
-      import(`../../messages/${locale}/components/auth/login-button.json`),
-      import(
-        `../../messages/${locale}/components/music-mastery/music-mastery-display.json`
-      ),
-      import(`../../messages/${locale}/layout.json`),
-    ])
-      .then(
-        ([
-          common,
-          songs,
-          dailyChallenges,
-          seasons,
-          uploads,
-          weekly,
-          songResults,
-          auth,
-          game,
-          main,
-          community,
-          leaderboards,
-          profile,
-          results,
-          studio,
-          store,
-          exclusiveMusic,
-          points,
-          subscription,
-          premium,
-          rhythmGame,
-          gameCanvas,
-          ads,
-          imagePreloader,
-          languageSelector,
-          loadingScreen,
-          musicUpload,
-          resultsStats,
-          shareCard,
-          shareDialog,
-          gameHistory,
-          loginButton,
-          musicMasteryDisplay,
-          layout,
-        ]) => {
-          const combinedMessages = {
-            common: common.default,
-            songs: songs.default,
-            dailyChallenges: dailyChallenges.default,
-            seasons: seasons.default,
-            uploads: uploads.default,
-            weekly: weekly.default,
-            songResults: songResults.default,
-            auth: auth.default,
-            game: game.default,
-            main: main.default,
-            community: community.default,
-            leaderboards: leaderboards.default,
-            profile: profile.default,
-            results: results.default,
-            studio: studio.default,
-            store: store.default,
-            exclusiveMusic: exclusiveMusic.default,
-            points: points.default,
-            subscription: subscription.default,
-            premium: premium.default,
-            rhythmGame: rhythmGame.default,
-            gameCanvas: gameCanvas.default,
-            ads: ads.default,
-            imagePreloader: imagePreloader.default,
-            languageSelector: languageSelector.default,
-            loadingScreen: loadingScreen.default,
-            musicUpload: musicUpload.default,
-            resultsStats: resultsStats.default,
-            shareCard: shareCard.default,
-            shareDialog: shareDialog.default,
-            gameHistory: gameHistory.default,
-            loginButton: loginButton.default,
-            musicMasteryDisplay: musicMasteryDisplay.default,
-            layout: layout.default,
-          };
-          setMessages(combinedMessages);
-        }
-      )
-      .catch(error => console.error('Failed to load initial messages:', error));
-  }, [locale]);
+  }, []);
 
   const value: IntlContextType = {
     locale,
