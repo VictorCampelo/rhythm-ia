@@ -12,22 +12,21 @@ import {
   generateSimplePositions,
   createSimplePositionManager,
 } from './simple-positions';
-import { SimplePositionManager } from './simple-position-manager';
 
 const AUDIO_SYNC_OFFSET_MS = 0;
 
 export const defaultSettings: GenerationSettings = {
   minGroupSize: 2,
-  maxGroupSize: 12,
-  maxTimeGapMs: 500,
-  minSpacing: 0.1,
-  groupSpacing: 0.35,
-  minDist: 0.22,
-  radius: 0.35,
-  angleMinDegrees: 40,
-  flowStrength: 0.25,
-  flowDamping: 0.88,
-  groupAngleCosineThreshold: -0.4,
+  maxGroupSize: 8,
+  maxTimeGapMs: 400,
+  minSpacing: 0.12,
+  groupSpacing: 0.25,
+  minDist: 0.18,
+  radius: 0.3,
+  angleMinDegrees: 30,
+  flowStrength: 0.15,
+  flowDamping: 0.9,
+  groupAngleCosineThreshold: -0.3,
 };
 
 const difficultyMultipliers: Record<
@@ -70,7 +69,6 @@ const timingMultipliers: Record<
 export class GameState {
   private points: ClickablePoint[] = [];
   private groups: ClickablePoint[][] = [];
-  private currentGroupIndex = 0;
   private score = 0;
   private combo = 0;
   private totalHits = 0;
@@ -85,8 +83,6 @@ export class GameState {
   };
   private rng: () => number;
   private isMobile: boolean;
-  private musicIntensity: number = 0.5;
-  private lastGroupTime: number = 0;
   private specialModeActive = false;
   private specialModeEndTime = 0;
   private specialModeActivations = 0;
@@ -263,25 +259,44 @@ export class GameState {
       this.onSpecialModeUpdate?.(true, timeRemaining);
     }
 
+    // Optimization: Cache next in sequence to avoid repeated lookups
     const nextInSequence = this.getNextInSequence();
-    this.points.forEach(point => {
+
+    // Optimization: Only process points that are potentially active
+    const minTime = currentTime - this.OK_WINDOW;
+    const maxTime = currentTime + this.APPEAR_WINDOW;
+
+    for (const point of this.points) {
+      // Early exit if point is outside the time range of interest
+      if (point.time < minTime || point.time > maxTime) {
+        point.isClickable = false;
+        continue;
+      }
+
       const timeDiff = point.time - currentTime;
-      const isPotentiallyActive =
-        timeDiff <= this.APPEAR_WINDOW && timeDiff >= -this.OK_WINDOW;
+      const isPotentiallyActive = timeDiff <= this.APPEAR_WINDOW && timeDiff >= -this.OK_WINDOW;
       point.isClickable = isPotentiallyActive && !point.wasClicked;
       point.isNextInSequence = point === nextInSequence && point.isClickable;
-    });
+    }
 
-    this.groups.forEach(group => {
-      const allClicked = group.every(point => point.wasClicked);
-      if (allClicked) {
-        group.forEach(point => {
-          point.isGroupComplete = true;
-        });
+    // Process groups efficiently
+    for (const group of this.groups) {
+      let allClicked = true;
+      for (const point of group) {
+        if (!point.wasClicked) {
+          allClicked = false;
+          break;
+        }
       }
-    });
+      if (allClicked) {
+        for (const point of group) {
+          point.isGroupComplete = true;
+        }
+      }
+    }
 
-    this.points.forEach(point => {
+    // Process missed points efficiently
+    for (const point of this.points) {
       if (!point.wasClicked && currentTime > point.time + this.OK_WINDOW) {
         point.wasClicked = true;
         this.combo = 0;
@@ -289,7 +304,7 @@ export class GameState {
         this.hitStats.miss++;
         this.updateScore();
       }
-    });
+    }
   }
 
   private getNextInSequence(): ClickablePoint | null {

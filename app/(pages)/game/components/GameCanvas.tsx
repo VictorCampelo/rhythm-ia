@@ -41,7 +41,7 @@ export default function GameCanvas({
     flash: null,
   });
   const nextEffectId = useRef(0);
-  const frameTimeRef = useRef<number[]>([]);
+  // const frameTimeRef = useRef<number[]>([]); // Removed for performance optimization
   const [autoPerformanceMode] = useState(false);
   const effectivePerformanceMode = performanceMode || autoPerformanceMode;
 
@@ -94,6 +94,7 @@ export default function GameCanvas({
       let closestDistance = Infinity;
 
       for (const point of gameState.getPoints()) {
+        // Simple coordinate calculation without DPI scaling
         const pointX = point.x * canvas.width;
         const pointY = point.y * canvas.height;
         const distance = Math.hypot(canvasX - pointX, canvasY - pointY);
@@ -174,9 +175,17 @@ export default function GameCanvas({
     const canvas = canvasRef.current;
     const container = canvas?.parentElement;
     if (canvas && container) {
-      const renderScale = 0.78;
-      canvas.width = container.clientWidth * renderScale;
-      canvas.height = container.clientHeight * renderScale;
+      const rect = container.getBoundingClientRect();
+      
+      // Simple canvas sizing without DPI scaling for now
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      
+      // Reset any previous scaling
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      }
     }
   }, []);
 

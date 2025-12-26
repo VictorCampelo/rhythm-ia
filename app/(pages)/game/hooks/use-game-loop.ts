@@ -8,9 +8,10 @@ import { drawGroupConnections } from '../utils/draw-utils/draw-connections';
 import { updateVisualEffects } from '../utils/draw-utils/draw-visual-effects';
 import { VisualEffects } from '../utils/types';
 
-let lastFrameTime = 0;
+// FPS management - simplified for better performance
 const TARGET_FPS = 60;
 const FRAME_TIME = 1000 / TARGET_FPS;
+let lastFrameTime = 0;
 
 export const useGameLoop = (
   gameState: GameState | null,
@@ -18,7 +19,7 @@ export const useGameLoop = (
   isPlaying: boolean,
   canvasRef: RefObject<HTMLCanvasElement | null>,
   visualEffectsRef: RefObject<VisualEffects>,
-  nextEffectId: RefObject<number>,
+  _nextEffectId: RefObject<number>,
   isMobile: boolean,
   combo: number,
   performanceMode: boolean,
@@ -26,24 +27,22 @@ export const useGameLoop = (
   isStudioMode?: boolean
 ) => {
   const canvas = canvasRef.current;
-  const ctx = canvas?.getContext('2d', { alpha: true });
+  const ctx = canvas?.getContext('2d');
   if (!canvas || !ctx) return;
 
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
+  // Don't clear canvas at the start - let game loop handle it
   if (!gameState || !musicPlayer) return;
 
   const gameLoop = (timestamp: number) => {
     const deltaTime = timestamp - lastFrameTime;
 
+    // Simple frame rate limiting
     if (deltaTime < FRAME_TIME && !isStudioMode) {
       animationFrameRef.current = requestAnimationFrame(gameLoop);
       return;
     }
 
     lastFrameTime = timestamp;
-    animationFrameRef.current = requestAnimationFrame(gameLoop);
 
     // Get precise timing for better synchronization
     const musicCurrentTime = isPlaying
@@ -52,25 +51,20 @@ export const useGameLoop = (
 
     // Apply a small buffer to compensate for rendering delay
     // This helps align the visual elements with the audio
-    const renderingDelayBuffer = isMobile ? 12 : 8; // milliseconds
+    const renderingDelayBuffer = isMobile ? 8 : 5; // Reduced delay for better sync
     const adjustedCurrentTime = musicCurrentTime + renderingDelayBuffer;
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Clear canvas with background color
+    ctx.fillStyle = '#1a1a2e'; // Dark background
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     gameState.update(adjustedCurrentTime);
 
-    const pointsToDraw = isStudioMode
-      ? gameState.getPoints()
-      : gameState.getActivePoints(adjustedCurrentTime);
-
-    if (pointsToDraw.length === 0) {
-      updateVisualEffects(ctx, visualEffectsRef, isMobile);
-      return;
-    }
-
+    const pointsToDraw = gameState.getActivePoints(adjustedCurrentTime);
     const nextPoint = gameState.getNextPoint();
     const nextGroupId = nextPoint?.groupId;
 
+    // Always draw group connections for better visual feedback
     if (pointsToDraw.length > 1) {
       drawGroupConnections(
         ctx,
@@ -80,15 +74,14 @@ export const useGameLoop = (
         gameState.OK_WINDOW,
         isMobile,
         performanceMode,
-        nextEffectId,
+        _nextEffectId,
         visualEffectsRef,
         isStudioMode
       );
     }
 
-    const pointsToRender = performanceMode
-      ? pointsToDraw.slice(0, Math.min(pointsToDraw.length, 20))
-      : pointsToDraw;
+    // Render all points for better gameplay
+    const pointsToRender = pointsToDraw;
 
     for (const point of pointsToRender) {
       drawCircle(
@@ -104,12 +97,13 @@ export const useGameLoop = (
       );
     }
 
-    // Draw timing indicator when next note is approaching
-    if (!performanceMode && !isStudioMode) {
+    // Draw timing indicator for better gameplay
+    if (!isStudioMode) {
       const nextPoint = gameState.getNextPoint();
       if (nextPoint) {
         const timeToHit = nextPoint.time - adjustedCurrentTime;
         if (timeToHit > 0 && timeToHit <= 1000) { // Within 1 second
+          // Simple timing indicator without DPI scaling
           drawTimingIndicator(ctx, nextPoint, timeToHit, canvas.width, canvas.height);
         }
       }
@@ -120,6 +114,9 @@ export const useGameLoop = (
     if (!performanceMode) {
       drawFeverEffect(ctx, adjustedCurrentTime, combo, performanceMode);
     }
+
+    // Schedule next frame
+    animationFrameRef.current = requestAnimationFrame(gameLoop);
   };
 
   if (animationFrameRef.current) {
@@ -135,6 +132,7 @@ const drawTimingIndicator = (
   canvasWidth: number,
   canvasHeight: number
 ) => {
+  // Simple timing indicator without DPI scaling
   const x = point.x * canvasWidth;
   const y = point.y * canvasHeight;
 

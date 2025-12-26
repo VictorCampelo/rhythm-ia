@@ -1,60 +1,38 @@
 import type { ClickablePoint } from '../../../../lib/types/game-canvas-types';
 import { adjustColor } from '../color-utils';
 
-// Desaturation factor for non-focused elements
-const DESATURATION_NON_FOCUS = 0.9;
-// Brightness reduction for non-focused elements
-const BRIGHTNESS_REDUCTION_NON_FOCUS = -120;
-// Duration in milliseconds for fade out animation of missed circles
-const FADE_OUT_MISS_DURATION = 300;
-// Duration in milliseconds for fade out animation of hit circles
-const FADE_OUT_HIT_DURATION = 100;
-// Minimum scale factor for responsive sizing
-const MIN_RESPONSIVE_SCALE = 0.6;
-// Maximum scale factor for responsive sizing
-const MAX_RESPONSIVE_SCALE = 1.2;
-// Canvas size divisor for mobile devices
-const MOBILE_CANVAS_DIVISOR = 400;
-// Canvas size divisor for desktop devices
-const DESKTOP_CANVAS_DIVISOR = 800;
-
-// Minimum opacity for circles on mobile devices
-const MOBILE_MIN_OPACITY = 0.4;
-// Base scale factor for circles on mobile devices
-const MOBILE_SCALE_BASE = 0.6;
-// Scale multiplier for circles on mobile devices
-const MOBILE_SCALE_MULTIPLIER = 0.4;
-// Minimum opacity for circles on desktop devices
-const DESKTOP_MIN_OPACITY = 0.8;
-// Opacity multiplier for circles on desktop devices
-const DESKTOP_OPACITY_MULTIPLIER = 0.7;
-// Base scale factor for circles on desktop devices
-const DESKTOP_SCALE_BASE = 0.3;
-// Scale multiplier for circles on desktop devices
-const DESKTOP_SCALE_MULTIPLIER = 0.7;
-// Base scale for approach circles
-const APPROACH_SCALE_BASE = 2.5;
-// Reduction factor for approach circle scale animation
-const APPROACH_SCALE_REDUCTION = 1.5;
-
-// Scale expansion factor for hit animation
-const HIT_SCALE_EXPANSION = 0.5;
-// Opacity reduction factor for miss animation
-const MISS_OPACITY_REDUCTION = 0.3;
-// Scale factor for miss animation 
-const MISS_SCALE_FACTOR = 0.7;
-// Scale factor for fade progress animation
-const FADE_PROGRESS_SCALE_FACTOR = 0.05;
+// Simplified constants for better performance
+const DESATURATION_NON_FOCUS = 0.8;
+const BRIGHTNESS_REDUCTION_NON_FOCUS = -80;
+const FADE_OUT_MISS_DURATION = 250;
+const FADE_OUT_HIT_DURATION = 80;
+const MIN_RESPONSIVE_SCALE = 0.7;
+const MAX_RESPONSIVE_SCALE = 1.1;
+const MOBILE_CANVAS_DIVISOR = 350;
+const DESKTOP_CANVAS_DIVISOR = 700;
+const MOBILE_MIN_OPACITY = 0.5;
+const MOBILE_SCALE_BASE = 0.7;
+const MOBILE_SCALE_MULTIPLIER = 0.3;
+const DESKTOP_MIN_OPACITY = 0.85;
+const DESKTOP_OPACITY_MULTIPLIER = 0.6;
+const DESKTOP_SCALE_BASE = 0.4;
+const DESKTOP_SCALE_MULTIPLIER = 0.6;
+const APPROACH_SCALE_BASE = 2.2;
+const APPROACH_SCALE_REDUCTION = 1.2;
+const HIT_SCALE_EXPANSION = 0.3;
+const MISS_OPACITY_REDUCTION = 0.4;
+const MISS_SCALE_FACTOR = 0.8;
+const FADE_PROGRESS_SCALE_FACTOR = 0.03;
 
 // Multiplier for active group focus
 const GROUP_FOCUS_MULTIPLIER_ACTIVE = 1.0;
 // Multiplier for inactive group focus
 const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.25;
 
-// Frequency of the pulse animation
-const PULSE_FREQUENCY = 0.02;
-// Scale multiplier for pulse animation
-const PULSE_SCALE_MULTIPLIER = 0.07;
+// Frequency of the pulse animation - increased for smoother movement
+const PULSE_FREQUENCY = 0.03;
+// Scale multiplier for pulse animation - reduced for subtlety
+const PULSE_SCALE_MULTIPLIER = 0.05;
 
 // Minimum base radius for circles
 const MIN_BASE_RADIUS = 24;
@@ -245,10 +223,37 @@ const FOCUS_GROUP_TEXT_OPACITY = 0.7;
 const NON_FOCUS_GROUP_TEXT_OPACITY = 0.4;
 const TEXT_DISC_BACKGROUND_OPACITY = 0.7;
 
+// Cache for responsive scale calculation
 let lastCanvasWidth = 0;
 let lastCanvasHeight = 0;
 let cachedResponsiveScale = 1;
 let cachedIsMobile = false;
+
+// Clear caches periodically to prevent memory leaks
+const CACHE_CLEANUP_INTERVAL = 30000; // 30 seconds
+let lastCacheCleanup = Date.now();
+
+function cleanupCaches() {
+  const now = Date.now();
+  if (now - lastCacheCleanup > CACHE_CLEANUP_INTERVAL) {
+    // Clear color cache if it gets too large
+    if (colorCache.size > 1000) {
+      colorCache.clear();
+    }
+
+    // Clear gradient cache if it gets too large
+    if (gradientCache.size > 500) {
+      gradientCache.clear();
+    }
+
+    // Clear path cache if it gets too large
+    if (pathCache.size > 1000) {
+      pathCache.clear();
+    }
+
+    lastCacheCleanup = now;
+  }
+}
 
 export const drawCircle = (
   ctx: CanvasRenderingContext2D,
@@ -284,6 +289,9 @@ export const drawCircle = (
   const belongsToNextGroup = groupId === nextGroupId;
   const shape = groupNumber % 3;
   const canvas = ctx.canvas;
+
+  // Periodically clean up caches to prevent memory leaks
+  cleanupCaches();
 
   // Cache responsive scale calculation
   if (
@@ -397,11 +405,11 @@ export const drawCircle = (
   if (!isEditing && isNextInSequence) {
     const timeToHit = time - currentTime;
     
-    if (timeToHit <= 200 && timeToHit >= -100) {
-      const beatProximity = Math.max(0, 1 - Math.abs(timeToHit) / 200);
-      const enhancedPulseFreq = PULSE_FREQUENCY * (1 + beatProximity * 2);
+    if (timeToHit <= 300 && timeToHit >= -150) { // Extended window for smoother rhythm
+      const beatProximity = Math.max(0, 1 - Math.abs(timeToHit) / 300);
+      const enhancedPulseFreq = PULSE_FREQUENCY * (1 + beatProximity * 1.5); // Reduced multiplier
       pulse = (Math.sin(currentTime * enhancedPulseFreq) + 1) * 0.5;
-      const pulseIntensity = PULSE_SCALE_MULTIPLIER * (1 + beatProximity * 0.8);
+      const pulseIntensity = PULSE_SCALE_MULTIPLIER * (1 + beatProximity * 0.6); // Reduced intensity
       
       if (!performanceMode) {
         scale *= 1 + pulse * pulseIntensity;
