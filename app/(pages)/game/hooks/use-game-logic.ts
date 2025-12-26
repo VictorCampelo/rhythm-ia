@@ -69,6 +69,11 @@ export function useGameLogic({
   const [analysis, setAnalysis] = useState('');
   const lastFileName = useRef<string | null>(null);
 
+  // Track actual play time for accurate time-based challenges
+  const gameStartTimeRef = useRef<number | null>(null);
+  const pausedTimeRef = useRef<number>(0); // Total time spent paused
+  const pauseStartRef = useRef<number | null>(null); // When the current pause started
+
   const audioProc = useRef<CoreAudioProcessor | null>(null);
   const game = useRef<GameState | null>(null);
   const player = useRef<MusicPlayer | null>(null);
@@ -271,7 +276,21 @@ export function useGameLogic({
 
     try {
       const gameStats = game.current.getHitStats();
-      const duration = player.current.getDuration();
+
+      // Calculate actual play time in seconds, accounting for pause time
+      let actualPlayTime = 0;
+      if (gameStartTimeRef.current) {
+        const endTime = Date.now();
+        const totalTime = endTime - gameStartTimeRef.current;
+        // Subtract the time spent paused
+        const actualPlayTimeMs = totalTime - pausedTimeRef.current;
+        actualPlayTime = Math.round(Math.max(0, actualPlayTimeMs) / 1000);
+      }
+
+      // Use the song duration as fallback if we couldn't calculate actual play time
+      const songDuration = player.current.getDuration();
+      const duration = actualPlayTime > 0 ? actualPlayTime : Math.round(songDuration);
+
       const deviceInfo = getDeviceInfo();
       const {
         score: finalScore,
@@ -295,7 +314,7 @@ export function useGameLogic({
           ok: (gameStats as any).ok || 0,
           early: (gameStats as any).early || 0,
         },
-        duration: Math.round(duration),
+        duration: duration, // This is now the actual play time in seconds
         difficulty: difficulty,
         seasonId: seasonId || undefined,
         playedAt: new Date(),
@@ -339,6 +358,10 @@ export function useGameLogic({
       router.push(`/results?${params.toString()}&error=true`);
     } finally {
       setState('finished');
+      // Reset the game timer tracking when game is finished
+      gameStartTimeRef.current = null;
+      pausedTimeRef.current = 0;
+      pauseStartRef.current = null;
     }
   };
 
@@ -425,6 +448,11 @@ export function useGameLogic({
       } else {
         (async () => {
           await player.current?.play();
+          // Record the actual game start time when the music begins playing
+          gameStartTimeRef.current = Date.now();
+          // Reset pause tracking for the new game
+          pausedTimeRef.current = 0;
+          pauseStartRef.current = null;
           setState('playing');
         })();
       }
@@ -438,10 +466,18 @@ export function useGameLogic({
     if (state === 'playing') {
       player.current.pause();
       game.current.pause();
+      // Record when the pause started
+      pauseStartRef.current = Date.now();
       setState('paused');
     } else if (state === 'paused') {
       player.current.play();
       game.current.resume();
+      // Calculate how long we were paused and add it to the total paused time
+      if (pauseStartRef.current) {
+        const pauseDuration = Date.now() - pauseStartRef.current;
+        pausedTimeRef.current += pauseDuration;
+        pauseStartRef.current = null;
+      }
       setState('playing');
     }
   };

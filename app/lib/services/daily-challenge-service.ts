@@ -327,6 +327,8 @@ export class DailyChallengeService {
         }
         break;
       case 'play_time':
+        // For play_time challenges, add the actual play time from the game result
+        // gameResult.duration now represents the actual play time in seconds
         progress += gameResult.duration;
         break;
       case 'rank_achievement':
