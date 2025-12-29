@@ -357,9 +357,11 @@ export class GameState {
       }
     }
 
+    // Base radius matches the optimized circle sizes in draw-circle.ts
+    // Mobile: 28px, Desktop: 38px (display pixels, not canvas pixels)
     const baseRadius =
-      (this.isMobile ? 60 : 70) / Math.min(canvasWidth, canvasHeight);
-    const hitRadius = baseRadius * 1.2;
+      (this.isMobile ? 28 : 38) / Math.min(canvasWidth, canvasHeight);
+    const hitRadius = baseRadius * 1.3; // Slightly larger hit area for better UX
 
     if (!closestPoint || closestDistance > hitRadius) {
       this.combo = 0;

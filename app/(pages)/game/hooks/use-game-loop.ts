@@ -8,10 +8,19 @@ import { drawGroupConnections } from '../utils/draw-utils/draw-connections';
 import { updateVisualEffects } from '../utils/draw-utils/draw-visual-effects';
 import { VisualEffects } from '../utils/types';
 
-// FPS management - simplified for better performance
-const TARGET_FPS = 60;
+// High FPS management for smooth animations
+// Target 120 FPS when the device supports it, falls back to 60 FPS
+const supportsHighRefreshRate = typeof globalThis.window !== 'undefined' && 
+  (globalThis.window.screen as any)?.refreshRate > 60;
+const TARGET_FPS = supportsHighRefreshRate ? 120 : 60;
 const FRAME_TIME = 1000 / TARGET_FPS;
 let lastFrameTime = 0;
+
+// Cache DPI value for performance
+let cachedDpr = 1;
+if (typeof globalThis.window !== 'undefined') {
+  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+}
 
 export const useGameLoop = (
   gameState: GameState | null,
@@ -27,17 +36,27 @@ export const useGameLoop = (
   isStudioMode?: boolean
 ) => {
   const canvas = canvasRef.current;
-  const ctx = canvas?.getContext('2d');
+  const ctx = canvas?.getContext('2d', {
+    alpha: true,
+    desynchronized: true, // Reduces input latency
+  });
   if (!canvas || !ctx) return;
 
   // Don't clear canvas at the start - let game loop handle it
   if (!gameState || !musicPlayer) return;
 
+  // Get DPI for coordinate calculations
+  const dpr = cachedDpr;
+  // Calculate display dimensions (CSS pixels, not canvas pixels)
+  const displayWidth = canvas.width / dpr;
+  const displayHeight = canvas.height / dpr;
+
   const gameLoop = (timestamp: number) => {
     const deltaTime = timestamp - lastFrameTime;
 
-    // Simple frame rate limiting
-    if (deltaTime < FRAME_TIME && !isStudioMode) {
+    // Adaptive frame rate limiting - more lenient for high-refresh displays
+    const adjustedFrameTime = isStudioMode ? FRAME_TIME : FRAME_TIME * 0.95;
+    if (deltaTime < adjustedFrameTime && !isStudioMode) {
       animationFrameRef.current = requestAnimationFrame(gameLoop);
       return;
     }
@@ -50,13 +69,13 @@ export const useGameLoop = (
       : 0;
 
     // Apply a small buffer to compensate for rendering delay
-    // This helps align the visual elements with the audio
-    const renderingDelayBuffer = isMobile ? 8 : 5; // Reduced delay for better sync
+    // Reduced delay for tighter sync with higher FPS
+    const renderingDelayBuffer = isMobile ? 5 : 3;
     const adjustedCurrentTime = musicCurrentTime + renderingDelayBuffer;
 
-    // Clear canvas with background color
+    // Clear canvas with background color (use display dimensions)
     ctx.fillStyle = '#1a1a2e'; // Dark background
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, displayWidth, displayHeight);
 
     gameState.update(adjustedCurrentTime);
 
@@ -103,8 +122,8 @@ export const useGameLoop = (
       if (nextPoint) {
         const timeToHit = nextPoint.time - adjustedCurrentTime;
         if (timeToHit > 0 && timeToHit <= 1000) { // Within 1 second
-          // Simple timing indicator without DPI scaling
-          drawTimingIndicator(ctx, nextPoint, timeToHit, canvas.width, canvas.height);
+          // Use display dimensions (CSS pixels) for DPI-aware rendering
+          drawTimingIndicator(ctx, nextPoint, timeToHit, displayWidth, displayHeight, isMobile);
         }
       }
     }
@@ -130,9 +149,10 @@ const drawTimingIndicator = (
   point: ClickablePoint,
   timeToHit: number,
   canvasWidth: number,
-  canvasHeight: number
+  canvasHeight: number,
+  isMobile: boolean = false
 ) => {
-  // Simple timing indicator without DPI scaling
+  // Use display dimensions (CSS pixels) for proper positioning with DPI scaling
   const x = point.x * canvasWidth;
   const y = point.y * canvasHeight;
 
@@ -143,10 +163,10 @@ const drawTimingIndicator = (
   // Only show indicator when close to hitting time
   if (progress < 0.3) return; // Don't show until we're close enough
 
-  // Draw a pulsing circle to indicate timing
-  const baseRadius = 60; // Base radius for the indicator
-  const pulseAmount = Math.sin(Date.now() * 0.01) * 3; // Pulsing effect
-  const radius = baseRadius + pulseAmount + (progress * 20); // Grow as it approaches
+  // Adjust base radius for mobile - smaller for better visibility
+  const baseRadius = isMobile ? 45 : 60;
+  const pulseAmount = Math.sin(Date.now() * 0.01) * (isMobile ? 2 : 3);
+  const radius = baseRadius + pulseAmount + (progress * (isMobile ? 15 : 20));
 
   // Calculate opacity based on proximity to hit time
   let opacity = 0;
@@ -158,13 +178,17 @@ const drawTimingIndicator = (
     opacity = 0.15; // Low opacity for early timing
   }
 
+  // Adjust line width for mobile
+  const lineWidth = isMobile ? 2 : 3;
+  const innerLineWidth = isMobile ? 1.5 : 2;
+
   // Draw pulsing outer ring
   ctx.save();
   ctx.globalAlpha = opacity * 0.6;
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.strokeStyle = '#FFD700'; // Gold color for good timing
-  ctx.lineWidth = 3;
+  ctx.lineWidth = lineWidth;
   ctx.stroke();
 
   // Draw inner timing zone indicators
@@ -172,13 +196,13 @@ const drawTimingIndicator = (
     ctx.beginPath();
     ctx.arc(x, y, radius * 0.7, 0, Math.PI * 2);
     ctx.strokeStyle = '#00FF00'; // Green for perfect timing
-    ctx.lineWidth = 2;
+    ctx.lineWidth = innerLineWidth;
     ctx.stroke();
   } else if (timeToHit <= 300) { // Good window
     ctx.beginPath();
     ctx.arc(x, y, radius * 0.7, 0, Math.PI * 2);
     ctx.strokeStyle = '#00BFFF'; // Blue for good timing
-    ctx.lineWidth = 2;
+    ctx.lineWidth = innerLineWidth;
     ctx.stroke();
   }
 

@@ -34,14 +34,14 @@ const PULSE_FREQUENCY = 0.03;
 // Scale multiplier for pulse animation - reduced for subtlety
 const PULSE_SCALE_MULTIPLIER = 0.05;
 
-// Minimum base radius for circles
-const MIN_BASE_RADIUS = 24;
-// Maximum base radius for circles
-const MAX_BASE_RADIUS = 46;
-// Base radius for circles on mobile devices
-export const MOBILE_BASE_RADIUS = 46;
+// Minimum base radius for circles - smaller for crisp mobile rendering
+const MIN_BASE_RADIUS = 18;
+// Maximum base radius for circles - reduced for mobile optimization
+const MAX_BASE_RADIUS = 36;
+// Base radius for circles on mobile devices - optimized for touch targets & visibility
+export const MOBILE_BASE_RADIUS = 28;
 // Base radius for circles on desktop devices
-export const DESKTOP_BASE_RADIUS = 46;
+export const DESKTOP_BASE_RADIUS = 38;
 
 // Time threshold for approach circle visibility
 const APPROACH_CIRCLE_TIME_THRESHOLD = 0.3;
@@ -51,16 +51,16 @@ const APPROACH_CIRCLE_SCALE_THRESHOLD = 1.0;
 const APPROACH_CIRCLE_NEXT_OPACITY = 0.9;
 // Opacity for normal approach circle
 const APPROACH_CIRCLE_NORMAL_OPACITY = 0.7;
-// Line width for approach circles on mobile devices
-const MOBILE_APPROACH_LINE_WIDTH = 5;
+// Line width for approach circles on mobile devices - thinner for crisp rendering
+const MOBILE_APPROACH_LINE_WIDTH = 3;
 // Line width for approach circles on desktop devices
 const DESKTOP_APPROACH_LINE_WIDTH = 4;
-// Line width for normal circles on mobile devices
-const MOBILE_NORMAL_LINE_WIDTH = 2;
+// Line width for normal circles on mobile devices - thinner for crisp rendering
+const MOBILE_NORMAL_LINE_WIDTH = 1.5;
 // Line width for normal circles on desktop devices
-const DESKTOP_NORMAL_LINE_WIDTH = 3;
-// Shadow blur for approach circles
-const APPROACH_SHADOW_BLUR = 10;
+const DESKTOP_NORMAL_LINE_WIDTH = 2.5;
+// Shadow blur for approach circles - reduced for performance
+const APPROACH_SHADOW_BLUR = 8;
 
 // Multiplier for gradient offset
 const GRADIENT_OFFSET_MULTIPLIER = 0.3;
@@ -208,11 +208,12 @@ function getCachedPath(
   return pathCache.get(key)!;
 }
 
-const MOBILE_BASE_FONT_SIZE = 22;
-const DESKTOP_BASE_FONT_SIZE = 28;
-const FONT_FAMILY = 'Arial, sans-serif';
+// Optimized font sizes for high-DPI displays
+const MOBILE_BASE_FONT_SIZE = 16;
+const DESKTOP_BASE_FONT_SIZE = 22;
+const FONT_FAMILY = 'system-ui, -apple-system, Arial, sans-serif';
 const TEXT_OPACITY_MULTIPLIER = 1.5;
-const DISC_RADIUS_MULTIPLIER = 0.7;
+const DISC_RADIUS_MULTIPLIER = 0.65;
 
 const NEXT_SEQUENCE_DISC_OPACITY = 0.8;
 const NEXT_SEQUENCE_TEXT_OPACITY = 1.0;
@@ -293,29 +294,35 @@ export const drawCircle = (
   // Periodically clean up caches to prevent memory leaks
   cleanupCaches();
 
-  // Cache responsive scale calculation
+  // Calculate display dimensions (CSS pixels) for DPI-aware rendering
+  const dpr = cachedDpr;
+  const displayWidth = canvas.width / dpr;
+  const displayHeight = canvas.height / dpr;
+
+  // Cache responsive scale calculation - use display dimensions
   if (
-    canvas.width !== lastCanvasWidth ||
-    canvas.height !== lastCanvasHeight ||
+    displayWidth !== lastCanvasWidth ||
+    displayHeight !== lastCanvasHeight ||
     isMobile !== cachedIsMobile
   ) {
     cachedResponsiveScale = Math.min(
       Math.max(
-        canvas.width /
+        displayWidth /
           (isMobile ? MOBILE_CANVAS_DIVISOR : DESKTOP_CANVAS_DIVISOR),
         MIN_RESPONSIVE_SCALE
       ),
       MAX_RESPONSIVE_SCALE
     );
-    lastCanvasWidth = canvas.width;
-    lastCanvasHeight = canvas.height;
+    lastCanvasWidth = displayWidth;
+    lastCanvasHeight = displayHeight;
     cachedIsMobile = isMobile;
   }
 
-  const x = point.x * canvas.width;
-  const y = point.y * canvas.height;
+  // Use display dimensions for coordinates (the context is already scaled)
+  const x = point.x * displayWidth;
+  const y = point.y * displayHeight;
 
-  if (!isFinite(x) || !isFinite(y)) return;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
 
   const timeDiff = time - currentTime;
 
@@ -639,18 +646,31 @@ export const drawCircle = (
   ctx.restore();
 };
 
+// Cache DPI for performance
+let cachedDpr = 1;
+if (typeof globalThis.window !== 'undefined') {
+  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+}
+
 export function getResponsiveScale(
   canvasWidth: number,
   isMobile: boolean
 ): number {
+  // For high-DPI displays, the canvas width is already scaled
+  // We need to calculate based on CSS pixels, not canvas pixels
+  const displayWidth = canvasWidth / cachedDpr;
+  
   if (isMobile) {
+    // More aggressive scaling for mobile - smaller circles on small screens
+    // Range: 300-500px CSS width maps to 0.7-1.0 scale
     return (
-      0.8 +
-      ((Math.min(Math.max(canvasWidth, 300), 600) - 300) / (600 - 300)) * 0.4
+      0.7 +
+      ((Math.min(Math.max(displayWidth, 300), 500) - 300) / (500 - 300)) * 0.3
     );
   }
+  // Desktop scaling - optimized for larger screens
   return (
-    0.7 +
-    ((Math.min(Math.max(canvasWidth, 800), 1600) - 800) / (1600 - 800)) * 0.8
+    0.75 +
+    ((Math.min(Math.max(displayWidth, 800), 1600) - 800) / (1600 - 800)) * 0.6
   );
 }

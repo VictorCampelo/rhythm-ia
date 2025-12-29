@@ -10,6 +10,7 @@ import HealthBar from '@/(pages)/game/components/HealthBar';
 import { useHealthSystem } from '@/(pages)/game/hooks/use-health-system';
 import { useEffect, useCallback, useState } from 'react';
 import GameOverModal from '@/(pages)/game/components/GameOverModal';
+import { useRouter } from 'next/navigation';
 
 interface MobileLayoutProps {
   gameState: GameState | null;
@@ -47,10 +48,11 @@ export default function GameLayout({
   onGameModeChange,
 }: MobileLayoutProps) {
   const { t } = useIntl();
+  const router = useRouter();
   const [showGameOverModal, setShowGameOverModal] = useState(false);
   
   // Health system integration
-  const { healthState, processHit, reset: resetHealth, isInDangerZone, getLastHealthChangeAmount } = useHealthSystem({
+  const { healthState, processHit, reset: resetHealth, isInDangerZone } = useHealthSystem({
     gameMode,
     onGameOver: () => {
       // Handle game over - pause music and show game over modal
@@ -86,6 +88,11 @@ export default function GameLayout({
   const handleGameOverQuit = () => {
     setShowGameOverModal(false);
     resetGame(); // Go back to mode selection
+  };
+
+  // Navigate back to song selection
+  const handleBackToSongs = () => {
+    router.push('/songs');
   };
 
   // Reset health when game mode changes
@@ -260,7 +267,7 @@ export default function GameLayout({
               </div>
             </Button>
             <Button
-              onClick={resetGame}
+              onClick={handleBackToSongs}
               className='flex-1 bg-gradient-to-br from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 border-0 rounded-xl h-14 shadow-lg hover:shadow-indigo-700/30 transition-all hover:scale-105'
             >
               <div className='flex items-center justify-center gap-2'>

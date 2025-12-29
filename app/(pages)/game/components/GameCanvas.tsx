@@ -177,14 +177,31 @@ export default function GameCanvas({
     if (canvas && container) {
       const rect = container.getBoundingClientRect();
       
-      // Simple canvas sizing without DPI scaling for now
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      // Get device pixel ratio for high-DPI displays (Retina, mobile screens, etc.)
+      // Cap at 3 to avoid excessive memory usage on ultra-high DPI devices
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
       
-      // Reset any previous scaling
-      const ctx = canvas.getContext('2d');
+      // Set the actual canvas resolution (internal pixels)
+      // This creates a higher resolution canvas for crisp rendering
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      
+      // Scale the canvas back down via CSS to fit the container
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
+      
+      // Scale the context to match the DPI
+      const ctx = canvas.getContext('2d', {
+        alpha: true,
+        desynchronized: true, // Reduces latency for animations
+      });
       if (ctx) {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(dpr, dpr);
+        
+        // Enable image smoothing for better quality gradients
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
       }
     }
   }, []);

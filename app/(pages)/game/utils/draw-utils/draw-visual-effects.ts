@@ -286,12 +286,22 @@ export const showHitEffect = (
   nextEffectId.current++;
 };
 
+// Cache DPI for performance
+let cachedDpr = 1;
+if (typeof globalThis.window !== 'undefined') {
+  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+}
+
 export const updateVisualEffects = (
   ctx: CanvasRenderingContext2D,
   visualEffectsRef: MutableRefObject<VisualEffects>,
   _isMobile: boolean
 ) => {
   const { texts, shockwaves, particles, flash } = visualEffectsRef.current;
+
+  // Calculate display dimensions for DPI-aware rendering
+  const displayWidth = ctx.canvas.width / cachedDpr;
+  const displayHeight = ctx.canvas.height / cachedDpr;
 
   if (flash && flash.life > 0) {
     flash.life--;
@@ -303,7 +313,7 @@ export const updateVisualEffects = (
       ctx.globalAlpha = flashOpacity;
       ctx.fillStyle = flash.color;
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      ctx.fillRect(0, 0, displayWidth, displayHeight);
       ctx.restore();
     }
   }

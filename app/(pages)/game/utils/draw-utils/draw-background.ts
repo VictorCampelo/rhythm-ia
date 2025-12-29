@@ -102,6 +102,12 @@ export const drawBackground = (artworkUrl?: string | null) => {
   return;
 };
 
+// Cache DPI for performance
+let cachedDpr = 1;
+if (typeof globalThis.window !== 'undefined') {
+  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+}
+
 export const drawFeverEffect = (
   ctx: CanvasRenderingContext2D,
   currentTime: number,
@@ -116,10 +122,14 @@ export const drawFeverEffect = (
 
   if (alpha <= 0) return;
 
+  // Use display dimensions (CSS pixels) for proper rendering with DPI scaling
+  const displayWidth = ctx.canvas.width / cachedDpr;
+  const displayHeight = ctx.canvas.height / cachedDpr;
+
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = '#7A00FF';
   ctx.globalCompositeOperation = 'screen';
-  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.fillRect(0, 0, displayWidth, displayHeight);
   ctx.restore();
 };

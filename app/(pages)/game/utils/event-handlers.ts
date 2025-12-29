@@ -6,6 +6,12 @@ import { showHitEffect } from './draw-utils/draw-visual-effects';
 import { getCanvasCoordinates } from './canvas-coords';
 import { HitEffectResult, MousePosition, VisualEffects } from './types';
 
+// Cache DPI for performance
+let cachedDpr = 1;
+if (typeof globalThis.window !== 'undefined') {
+  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+}
+
 const getHitColor = (accuracy: string): string => {
   switch (accuracy.toLowerCase()) {
     case 'perfect':
@@ -50,13 +56,18 @@ export const handleCanvasClick = (
   const canvas = canvasRef.current;
   if (!canvas) return;
 
+  // Use display dimensions (CSS pixels) for click handling
+  // This matches the DPI-aware coordinate system used for rendering
+  const displayWidth = canvas.width / cachedDpr;
+  const displayHeight = canvas.height / cachedDpr;
+
   const currentTime = musicPlayer.getCurrentTime() * 1000;
   const result = gameState.handleClick(
     x,
     y,
     currentTime,
-    canvas.width,
-    canvas.height
+    displayWidth,
+    displayHeight
   );
 
   if (result) {

@@ -1,5 +1,12 @@
 import { MousePosition } from './types';
 
+/**
+ * Converts client coordinates (screen position) to canvas coordinates.
+ * With DPI scaling, we return coordinates in CSS pixels (display dimensions)
+ * since the canvas context is already scaled via ctx.scale(dpr, dpr).
+ * 
+ * This ensures that click detection works correctly with high-DPI displays.
+ */
 export const getCanvasCoordinates = (
   clientX: number,
   clientY: number,
@@ -8,11 +15,11 @@ export const getCanvasCoordinates = (
   const rect = canvas.getBoundingClientRect();
   if (rect.width === 0 || rect.height === 0) return null;
   
-  // Simple coordinate calculation without DPI scaling
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
+  // With DPI scaling, the canvas context is pre-scaled.
+  // We return coordinates in CSS pixels (display dimensions), not canvas pixels.
+  // This matches how drawing functions now use displayWidth/displayHeight.
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
   
-  const x = (clientX - rect.left) * scaleX;
-  const y = (clientY - rect.top) * scaleY;
   return { x, y };
 };

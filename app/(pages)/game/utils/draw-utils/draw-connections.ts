@@ -11,23 +11,35 @@ const NORMAL_GROUP_OPACITY = 0.12;
 const UNBURNT_FUSE_OPACITY = 0.2;
 const BURNT_FUSE_OPACITY = 0.85;
 
+// Cache DPI for performance
+let cachedDpr = 1;
+if (typeof globalThis.window !== 'undefined') {
+  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+}
+
 const getResponsiveValues = (canvas: HTMLCanvasElement, isMobile: boolean) => {
-  const canvasArea = canvas.width * canvas.height;
+  // Use display dimensions (CSS pixels) for responsive calculations
+  const displayWidth = canvas.width / cachedDpr;
+  const displayHeight = canvas.height / cachedDpr;
+  const canvasArea = displayWidth * displayHeight;
   const baseArea = 800 * 600;
   const scaleFactor = Math.sqrt(canvasArea / baseArea);
 
   return {
-    shadowBlur: Math.max(8, Math.min(30, 20 * scaleFactor)),
+    shadowBlur: Math.max(6, Math.min(20, 15 * scaleFactor)),
     lineWidthNext: isMobile
-      ? Math.max(3, 4 * scaleFactor)
-      : Math.max(4, 5 * scaleFactor),
+      ? Math.max(2, 3 * scaleFactor)
+      : Math.max(3, 4 * scaleFactor),
     lineWidthNormal: isMobile
-      ? Math.max(1.5, 2 * scaleFactor)
-      : Math.max(2, 3 * scaleFactor),
+      ? Math.max(1, 1.5 * scaleFactor)
+      : Math.max(1.5, 2.5 * scaleFactor),
     sparkRadius: {
-      min: Math.max(3, 4 * scaleFactor),
-      max: Math.max(6, 10 * scaleFactor),
+      min: Math.max(2, 3 * scaleFactor),
+      max: Math.max(4, 8 * scaleFactor),
     },
+    dpr: cachedDpr,
+    displayWidth,
+    displayHeight,
   };
 };
 
@@ -170,13 +182,14 @@ export const drawGroupConnections = (
       const current = sortedGroup[i];
       const next = sortedGroup[i + 1];
 
+      // Use display dimensions (CSS pixels) for proper rendering with DPI scaling
       const currentPx = {
-        x: current.x * canvas.width,
-        y: current.y * canvas.height,
+        x: current.x * responsive.displayWidth,
+        y: current.y * responsive.displayHeight,
       };
       const nextPx = {
-        x: next.x * canvas.width,
-        y: next.y * canvas.height,
+        x: next.x * responsive.displayWidth,
+        y: next.y * responsive.displayHeight,
       };
 
       const dx = nextPx.x - currentPx.x;
