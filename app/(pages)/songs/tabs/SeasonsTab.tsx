@@ -97,8 +97,8 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
         const musicData = await musicRes.json();
         const seasonsData = await seasonsRes.json();
 
-        setMusics(musicData);
-        setSeasons(seasonsData);
+        setMusics(Array.isArray(musicData) ? musicData : []);
+        setSeasons(Array.isArray(seasonsData) ? seasonsData : []);
       } catch (error) {
         console.error('Failed to fetch data:', error);
       } finally {

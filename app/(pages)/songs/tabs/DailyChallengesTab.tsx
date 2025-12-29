@@ -242,7 +242,7 @@ export function DailyChallengesTab({
         );
         if (response.ok) {
           const data = await response.json();
-          setRecommendedMusic(data);
+          setRecommendedMusic(Array.isArray(data) ? data : []);
         }
       } catch (error) {
         console.error('Error fetching recommended music:', error);

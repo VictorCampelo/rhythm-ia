@@ -88,14 +88,18 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
         );
         if (response.ok) {
           const allMusic = await response.json();
-          const music = allMusic.slice(0, 2);
-          setWeeklyMusic(music);
+          if (Array.isArray(allMusic)) {
+            const music = allMusic.slice(0, 2);
+            setWeeklyMusic(music);
 
-          const initialDifficulties = new Map();
-          music.forEach((m: Music) => {
-            initialDifficulties.set(m.songId, 'medium' as Difficulty);
-          });
-          setDifficulties(initialDifficulties);
+            const initialDifficulties = new Map();
+            music.forEach((m: Music) => {
+              initialDifficulties.set(m.songId, 'medium' as Difficulty);
+            });
+            setDifficulties(initialDifficulties);
+          } else {
+            setWeeklyMusic([]);
+          }
         }
       } catch (error) {
         console.error('Failed to fetch weekly music', error);
