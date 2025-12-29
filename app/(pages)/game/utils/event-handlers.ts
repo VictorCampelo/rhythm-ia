@@ -3,6 +3,7 @@ import { audioFeedback } from '../../../lib/audio-feedback';
 import { MusicPlayer } from '../../../lib/music-player';
 import { GameState } from '../../../lib/processing/game-processing/game-state';
 import { showHitEffect } from './draw-utils/draw-visual-effects';
+import { triggerHitEffects } from './draw-utils/draw-fun-effects';
 import { getCanvasCoordinates } from './canvas-coords';
 import { HitEffectResult, MousePosition, VisualEffects } from './types';
 
@@ -77,6 +78,8 @@ export const handleCanvasClick = (
       x,
       y,
       isPerfect: result.accuracy === 'perfect',
+      score: result.points,
+      combo: gameState.getCombo(),
     };
 
     showHitEffect(
@@ -87,6 +90,15 @@ export const handleCanvasClick = (
       performanceMode,
       canvas,
       t
+    );
+
+    // Trigger new fun effects (flying scores, combo fire, etc.)
+    triggerHitEffects(
+      hitEffect,
+      gameState.getCombo(),
+      visualEffectsRef as any,
+      nextEffectId as any,
+      performanceMode
     );
 
     // Play audio feedback

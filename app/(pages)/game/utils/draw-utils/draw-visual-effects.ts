@@ -230,8 +230,10 @@ export const showHitEffect = (
   canvas: HTMLCanvasElement,
   t: (key: string, namespace?: string) => string
 ) => {
-  const { texts, shockwaves, particles } = visualEffectsRef.current;
+  const { shockwaves, particles } = visualEffectsRef.current;
 
+  // Removed text feedback labels as requested by user
+  /*
   const text = getTextFromPool();
   text.id = nextEffectId.current;
   text.text = t(`accuracy.${hitEffect.accuracy.toLowerCase()}`, 'gameCanvas');
@@ -243,6 +245,7 @@ export const showHitEffect = (
   text.life = TEXT_LIFE_BASE;
 
   texts.push(text);
+  */
 
   if (!performanceMode) {
     const shockwave = getShockwaveFromPool();

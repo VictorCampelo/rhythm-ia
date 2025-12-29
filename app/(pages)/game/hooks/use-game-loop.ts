@@ -6,6 +6,7 @@ import { drawFeverEffect } from '../utils/draw-utils/draw-background';
 import { drawCircle } from '../utils/draw-utils/draw-circle';
 import { drawGroupConnections } from '../utils/draw-utils/draw-connections';
 import { updateVisualEffects } from '../utils/draw-utils/draw-visual-effects';
+import { updateFunEffects } from '../utils/draw-utils/draw-fun-effects';
 import { VisualEffects } from '../utils/types';
 
 // High FPS management for smooth animations
@@ -129,6 +130,9 @@ export const useGameLoop = (
     }
 
     updateVisualEffects(ctx, visualEffectsRef, isMobile);
+
+    // Update fun effects (fire, flying text, etc)
+    updateFunEffects(ctx, visualEffectsRef, isMobile, performanceMode);
 
     if (!performanceMode) {
       drawFeverEffect(ctx, adjustedCurrentTime, combo, performanceMode);

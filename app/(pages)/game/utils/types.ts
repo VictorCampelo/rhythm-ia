@@ -44,6 +44,20 @@ export interface FlashEffect {
   color: string;
 }
 
+// Flying score popup effect
+export interface FlyingScore {
+  id: number;
+  score: number;
+  x: number;
+  y: number;
+  targetY: number;
+  life: number;
+  maxLife: number;
+  color: string;
+  scale: number;
+  isPerfect: boolean;
+}
+
 export interface VisualEffects {
   texts: FeedbackText[];
   shockwaves: Shockwave[];
@@ -51,6 +65,8 @@ export interface VisualEffects {
   particles: any[];
   ambientParticles: any[];
   travelingParticles: any[];
+  // New fun effects
+  flyingScores: FlyingScore[];
 }
 
 export interface HitEffectResult {
@@ -59,9 +75,12 @@ export interface HitEffectResult {
   x: number;
   y: number;
   isPerfect: boolean;
+  score?: number;
+  combo?: number;
 }
 
 export interface MousePosition {
   x: number;
   y: number;
 }
+

@@ -25,9 +25,15 @@ export function LeaderboardClient() {
       try {
         const response = await fetch('/api/musics');
         const data = await response.json();
-        setSongs(data);
+        if (Array.isArray(data)) {
+          setSongs(data);
+        } else {
+          console.error('Failed to fetch music or received invalid data:', data);
+          setSongs([]);
+        }
       } catch (error) {
         console.error('Failed to fetch music:', error);
+        setSongs([]);
       }
     };
     fetchMusic();
@@ -62,7 +68,7 @@ export function LeaderboardClient() {
   }, [selectedSong, period, platform, page]);
 
   const currentSong = useMemo(
-    () => songs.find(s => s.songId === selectedSong),
+    () => (Array.isArray(songs) ? songs.find(s => s.songId === selectedSong) : undefined),
     [songs, selectedSong]
   );
 

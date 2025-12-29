@@ -39,6 +39,8 @@ export default function GameCanvas({
     ambientParticles: [],
     travelingParticles: [],
     flash: null,
+    // New fun effects
+    flyingScores: [],
   });
   const nextEffectId = useRef(0);
   // const frameTimeRef = useRef<number[]>([]); // Removed for performance optimization

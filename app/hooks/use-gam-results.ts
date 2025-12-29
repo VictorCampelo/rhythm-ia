@@ -11,7 +11,8 @@ export function useGameResults() {
     gameData: Omit<GameResult, 'id' | 'userId' | 'createdAt'>
   ) => {
     if (!session?.user?.email) {
-      throw new Error('User not authenticated');
+      console.warn('User not authenticated, skipping save game result');
+      return null;
     }
 
     setLoading(true);
@@ -40,7 +41,8 @@ export function useGameResults() {
     limit = 5
   ) => {
     if (!session?.user?.email) {
-      throw new Error('User not authenticated');
+      console.warn('User not authenticated, returning empty history');
+      return { data: [], total: 0, pages: 0 };
     }
 
     setHistoryLoading(true);
