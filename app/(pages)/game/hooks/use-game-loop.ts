@@ -11,7 +11,8 @@ import { VisualEffects } from '../utils/types';
 
 // High FPS management for smooth animations
 // Target 120 FPS when the device supports it, falls back to 60 FPS
-const supportsHighRefreshRate = typeof globalThis.window !== 'undefined' && 
+const supportsHighRefreshRate =
+  typeof globalThis.window !== 'undefined' &&
   (globalThis.window.screen as any)?.refreshRate > 60;
 const TARGET_FPS = supportsHighRefreshRate ? 120 : 60;
 const FRAME_TIME = 1000 / TARGET_FPS;
@@ -122,9 +123,17 @@ export const useGameLoop = (
       const nextPoint = gameState.getNextPoint();
       if (nextPoint) {
         const timeToHit = nextPoint.time - adjustedCurrentTime;
-        if (timeToHit > 0 && timeToHit <= 1000) { // Within 1 second
+        if (timeToHit > 0 && timeToHit <= 1000) {
+          // Within 1 second
           // Use display dimensions (CSS pixels) for DPI-aware rendering
-          drawTimingIndicator(ctx, nextPoint, timeToHit, displayWidth, displayHeight, isMobile);
+          drawTimingIndicator(
+            ctx,
+            nextPoint,
+            timeToHit,
+            displayWidth,
+            displayHeight,
+            isMobile
+          );
         }
       }
     }
@@ -162,7 +171,7 @@ const drawTimingIndicator = (
 
   // Calculate progress (0 to 1) as the note approaches
   const maxTime = 1000; // Max time for the indicator
-  const progress = 1 - (timeToHit / maxTime);
+  const progress = 1 - timeToHit / maxTime;
 
   // Only show indicator when close to hitting time
   if (progress < 0.3) return; // Don't show until we're close enough
@@ -170,12 +179,13 @@ const drawTimingIndicator = (
   // Adjust base radius for mobile - smaller for better visibility
   const baseRadius = isMobile ? 45 : 60;
   const pulseAmount = Math.sin(Date.now() * 0.01) * (isMobile ? 2 : 3);
-  const radius = baseRadius + pulseAmount + (progress * (isMobile ? 15 : 20));
+  const radius = baseRadius + pulseAmount + progress * (isMobile ? 15 : 20);
 
   // Calculate opacity based on proximity to hit time
   let opacity = 0;
-  if (timeToHit <= 300) { // Within 300ms of hitting
-    opacity = 1 - (timeToHit / 300); // Fade in as we get closer
+  if (timeToHit <= 300) {
+    // Within 300ms of hitting
+    opacity = 1 - timeToHit / 300; // Fade in as we get closer
   } else if (timeToHit > 300 && timeToHit <= 600) {
     opacity = 0.3; // Medium opacity for medium timing
   } else if (timeToHit > 600 && timeToHit <= 1000) {
@@ -196,13 +206,15 @@ const drawTimingIndicator = (
   ctx.stroke();
 
   // Draw inner timing zone indicators
-  if (timeToHit <= 150) { // Perfect window
+  if (timeToHit <= 150) {
+    // Perfect window
     ctx.beginPath();
     ctx.arc(x, y, radius * 0.7, 0, Math.PI * 2);
     ctx.strokeStyle = '#00FF00'; // Green for perfect timing
     ctx.lineWidth = innerLineWidth;
     ctx.stroke();
-  } else if (timeToHit <= 300) { // Good window
+  } else if (timeToHit <= 300) {
+    // Good window
     ctx.beginPath();
     ctx.arc(x, y, radius * 0.7, 0, Math.PI * 2);
     ctx.strokeStyle = '#00BFFF'; // Blue for good timing

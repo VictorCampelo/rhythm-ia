@@ -1,17 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  GameResult,
-  User,
-  UserStats,
-  UserAchievement,
-  UserPoints,
-} from '@/lib/types/collections';
 import {
   Table,
   TableBody,
@@ -20,10 +11,19 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import Link from 'next/link';
-import { formatDistanceToNow } from 'date-fns';
-import { Trophy, Coins, Star } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  GameResult,
+  User,
+  UserAchievement,
+  UserPoints,
+  UserStats,
+} from '@/lib/types/collections';
 import { useIntl } from '@/providers/IntlProvider';
+import { formatDistanceToNow } from 'date-fns';
+import { Coins, Star, Trophy } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
 interface UserProfileClientProps {
   userId: string;
@@ -54,15 +54,28 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
             fetch(`/api/users/${userId}/achievements`),
           ]);
 
-        if (userRes.ok) setUser(await userRes.json());
-        if (statsRes.ok) setStats(await statsRes.json());
-        if (bestScoresRes.ok)
-          setBestScores((await bestScoresRes.json()).results);
-        if (historyRes.ok) setGameHistory((await historyRes.json()).results);
+        if (userRes.ok) {
+          const { success, data } = await userRes.json();
+          if (success && data) setUser(data);
+        }
+        if (statsRes.ok) {
+          const { success, data } = await statsRes.json();
+          if (success && data) setStats(data);
+        }
+        if (bestScoresRes.ok) {
+          const { success, data } = await bestScoresRes.json();
+          if (success && data) setBestScores(data.results || []);
+        }
+        if (historyRes.ok) {
+          const { success, data } = await historyRes.json();
+          if (success && data) setGameHistory(data.results || []);
+        }
         if (achievementsRes.ok) {
-          const achievementsData = await achievementsRes.json();
-          setUserAchievements(achievementsData.achievements || []);
-          setUserPoints(achievementsData.points);
+          const { success, data } = await achievementsRes.json();
+          if (success && data) {
+            setUserAchievements(data.achievements || []);
+            setUserPoints(data.points);
+          }
         }
       } catch (error) {
         console.error('Failed to fetch user profile data:', error);
@@ -298,7 +311,8 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
                         <TableCell>
                           <Link
                             href={`/songs/${result.songId}`}
-                            className='hover:underline'
+                            className='hover:underline block truncate max-w-[200px]'
+                            title={result.songName}
                           >
                             {result.songName}
                           </Link>
@@ -338,7 +352,8 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
                         <TableCell>
                           <Link
                             href={`/songs/${result.songId}`}
-                            className='hover:underline'
+                            className='hover:underline block truncate max-w-[200px]'
+                            title={result.songName}
                           >
                             {result.songName}
                           </Link>

@@ -10,7 +10,7 @@ const MIN_ENERGY_THRESHOLD = 8e-11; // Adjusted for better sensitivity
 const getPerceptualWeight = (frequency: number, sampleRate: number): number => {
   const nyquist = sampleRate / 2;
   const normalizedFreq = frequency / nyquist;
-  
+
   // Enhanced perceptual curve for better human-like frequency response
   if (normalizedFreq < 0.1) {
     return 0.7; // Boost low frequencies
@@ -48,7 +48,7 @@ export const calculateBandEnergy = (
     const perceptualWeight = getPerceptualWeight(frequency, frame.length);
     const frequencyWeight =
       FREQUENCY_WEIGHT_BASE + (i / frame.length) * FREQUENCY_WEIGHT_MULTIPLIER;
-    
+
     // Combine both frequency and perceptual weights
     const combinedWeight = frequencyWeight * perceptualWeight;
     const weightedSample = sample * sample * combinedWeight;

@@ -116,7 +116,7 @@ export function UploadsTab({
                     </div>
                   </RadioGroup>
 
-                  {(isLoggedIn || DEBUG_MODE || UPLOADS_TEST_MODE) ? (
+                  {isLoggedIn || DEBUG_MODE || UPLOADS_TEST_MODE ? (
                     <Button
                       onClick={() => startUploaded(difficulty)}
                       className='w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white'

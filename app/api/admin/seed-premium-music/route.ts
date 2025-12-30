@@ -1,7 +1,12 @@
-import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import clientPromise from '@/lib/database/mongodb';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextResponse } from 'next/server';
 
 export async function POST() {
   try {
@@ -109,14 +114,16 @@ export async function POST() {
       }
     }
 
-    return NextResponse.json({
-      message: 'Premium music seeded successfully',
-      results,
-    });
-  } catch (error) {
-    console.error('Error seeding premium music:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createSuccessResponse({
+        message: 'Premium music seeded successfully',
+        results,
+      })
+    );
+  } catch (error) {
+    handleServiceError(error, 'POST /api/admin/seed-premium-music');
+    return NextResponse.json(
+      createErrorResponse('INTERNAL_ERROR', 'Failed to seed premium music'),
       { status: 500 }
     );
   }

@@ -1,11 +1,16 @@
-import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import {
-  getUserPremiumFeatures,
-  getUserPoints,
-} from '@/lib/services/user-service';
 import { getSubscriptionStatus } from '@/lib/services/store-service';
+import {
+  getUserPoints,
+  getUserPremiumFeatures,
+} from '@/lib/services/user-service';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextResponse } from 'next/server';
 
 export async function GET() {
   try {
@@ -23,15 +28,17 @@ export async function GET() {
       ]
     );
 
-    return NextResponse.json({
-      points: userPoints?.totalPoints || 0,
-      premiumFeatures: premiumFeatures || [],
-      ...subscriptionStatus,
-    });
-  } catch (error) {
-    console.error('Error fetching user points:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createSuccessResponse({
+        points: userPoints?.totalPoints || 0,
+        premiumFeatures: premiumFeatures || [],
+        ...subscriptionStatus,
+      })
+    );
+  } catch (error) {
+    handleServiceError(error, 'Error fetching user points');
+    return NextResponse.json(
+      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch user points'),
       { status: 500 }
     );
   }

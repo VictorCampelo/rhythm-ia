@@ -1,7 +1,7 @@
 'use client';
 
-import { AchievementNotifications } from '@/components/achievements/AchievementNotifications';
 import ResultsStats from '@/(pages)/(main)/results/components/ResultsStats';
+import { AchievementNotifications } from '@/components/achievements/AchievementNotifications';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Achievement, GameResult } from '@/lib/types/collections';
@@ -42,8 +42,10 @@ function ResultsContentComponent() {
       try {
         const response = await fetch('/api/achievements');
         if (response.ok) {
-          const data = await response.json();
-          setAllAchievements(data);
+          const { success, data } = await response.json();
+          if (success && data) {
+            setAllAchievements(data);
+          }
         }
       } catch (error) {
         console.error('Error fetching achievements:', error);
@@ -61,12 +63,18 @@ function ResultsContentComponent() {
           const response = await fetch(`/api/game-results/${resultId}`);
           if (!response.ok) {
             const errorData = await response.json();
-            throw new Error(errorData.error || 'Failed to fetch results');
+            throw new Error(
+              errorData.error?.message ||
+                errorData.error ||
+                'Failed to fetch results'
+            );
           }
-          const data = await response.json();
-          setResult(data);
-          if (data.unlockedAchievements) {
-            setUnlockedAchievements(data.unlockedAchievements);
+          const { success, data } = await response.json();
+          if (success && data) {
+            setResult(data);
+            if (data.unlockedAchievements) {
+              setUnlockedAchievements(data.unlockedAchievements);
+            }
           }
         } catch (err: any) {
           setError(err.message);

@@ -1,10 +1,10 @@
 'use client';
 
-import { useAchievements } from '@/hooks/use-achievements';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Trophy, Star, Coins, Lock, CheckCircle } from 'lucide-react';
+import { useAchievements } from '@/hooks/use-achievements';
+import { CheckCircle, Coins, Lock, Star, Trophy } from 'lucide-react';
 
 const rarityColors = {
   common: 'bg-gray-500 text-white',
@@ -114,62 +114,63 @@ export function AchievementsDisplay() {
       </div>
 
       <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
-        {achievements.map(achievement => {
-          const isUnlocked = unlockedAchievementIds.includes(achievement.id);
-          const userAchievement = userAchievements.find(
-            ua => ua.achievementId === achievement.id
-          );
+        {Array.isArray(achievements) &&
+          achievements.map(achievement => {
+            const isUnlocked = unlockedAchievementIds.includes(achievement.id);
+            const userAchievement = userAchievements.find(
+              ua => ua.achievementId === achievement.id
+            );
 
-          return (
-            <Card
-              key={achievement.id}
-              className={`relative overflow-hidden ${isUnlocked ? 'ring-2 ring-yellow-500/50' : ''}`}
-            >
-              {isUnlocked && (
-                <div className='absolute top-2 right-2'>
-                  <CheckCircle className='w-5 h-5 text-green-500' />
-                </div>
-              )}
-
-              <CardHeader className='pb-3'>
-                <div className='flex items-center justify-between'>
-                  <div className='text-2xl'>{achievement.icon}</div>
-                  <Badge className={rarityColors[achievement.rarity]}>
-                    {rarityIcons[achievement.rarity]} {achievement.rarity}
-                  </Badge>
-                </div>
-                <CardTitle className='text-lg'>{achievement.name}</CardTitle>
-              </CardHeader>
-
-              <CardContent className='pt-0'>
-                <p className='text-sm text-muted-foreground mb-3'>
-                  {achievement.description}
-                </p>
-
-                <div className='flex items-center justify-between text-sm'>
-                  <span className='text-muted-foreground'>
-                    {achievement.requirements.value}{' '}
-                    {achievement.requirements.type.replace('_', ' ')}
-                  </span>
-                  <span className='font-medium text-yellow-500'>
-                    +{achievement.pointsReward} pts
-                  </span>
-                </div>
-
-                {isUnlocked && userAchievement && (
-                  <div className='mt-3 pt-3 border-t'>
-                    <p className='text-xs text-muted-foreground'>
-                      Desbloqueado em{' '}
-                      {new Date(
-                        userAchievement.unlockedAt
-                      ).toLocaleDateString()}
-                    </p>
+            return (
+              <Card
+                key={achievement.id}
+                className={`relative overflow-hidden ${isUnlocked ? 'ring-2 ring-yellow-500/50' : ''}`}
+              >
+                {isUnlocked && (
+                  <div className='absolute top-2 right-2'>
+                    <CheckCircle className='w-5 h-5 text-green-500' />
                   </div>
                 )}
-              </CardContent>
-            </Card>
-          );
-        })}
+
+                <CardHeader className='pb-3'>
+                  <div className='flex items-center justify-between'>
+                    <div className='text-2xl'>{achievement.icon}</div>
+                    <Badge className={rarityColors[achievement.rarity]}>
+                      {rarityIcons[achievement.rarity]} {achievement.rarity}
+                    </Badge>
+                  </div>
+                  <CardTitle className='text-lg'>{achievement.name}</CardTitle>
+                </CardHeader>
+
+                <CardContent className='pt-0'>
+                  <p className='text-sm text-muted-foreground mb-3'>
+                    {achievement.description}
+                  </p>
+
+                  <div className='flex items-center justify-between text-sm'>
+                    <span className='text-muted-foreground'>
+                      {achievement.requirements.value}{' '}
+                      {achievement.requirements.type.replace('_', ' ')}
+                    </span>
+                    <span className='font-medium text-yellow-500'>
+                      +{achievement.pointsReward} pts
+                    </span>
+                  </div>
+
+                  {isUnlocked && userAchievement && (
+                    <div className='mt-3 pt-3 border-t'>
+                      <p className='text-xs text-muted-foreground'>
+                        Desbloqueado em{' '}
+                        {new Date(
+                          userAchievement.unlockedAt
+                        ).toLocaleDateString()}
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
       </div>
     </div>
   );

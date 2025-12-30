@@ -1,8 +1,8 @@
 'use client';
 
+import { useIntl } from '@/providers/IntlProvider';
 import { Flame, Target, Trophy } from 'lucide-react';
 import Image from 'next/image';
-import { useIntl } from '@/providers/IntlProvider';
 
 interface ShareCardProps {
   songName: string;
@@ -56,7 +56,10 @@ export default function ShareCard({
             height={32}
             className='w-8 h-8 rounded-md object-contain'
           />
-          <h1 className='text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent'>
+          <h1
+            className='text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent truncate'
+            title={songName}
+          >
             {songName}
           </h1>
         </div>

@@ -1,7 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import clientPromise from '@/lib/database/mongodb';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(request: NextRequest) {
   try {
@@ -75,14 +80,19 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({
-      message: 'Music premium flags updated',
-      results,
-    });
-  } catch (error) {
-    console.error('Error updating music premium flags:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createSuccessResponse({
+        message: 'Music premium flags updated',
+        results,
+      })
+    );
+  } catch (error) {
+    handleServiceError(error, 'POST /api/admin/update-music-premium');
+    return NextResponse.json(
+      createErrorResponse(
+        'INTERNAL_ERROR',
+        'Failed to update music premium flags'
+      ),
       { status: 500 }
     );
   }
@@ -114,11 +124,14 @@ export async function GET() {
       })
       .toArray();
 
-    return NextResponse.json({ music });
+    return NextResponse.json(createSuccessResponse({ music }));
   } catch (error) {
-    console.error('Error fetching music premium status:', error);
+    handleServiceError(error, 'GET /api/admin/update-music-premium');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse(
+        'INTERNAL_ERROR',
+        'Failed to fetch music premium status'
+      ),
       { status: 500 }
     );
   }

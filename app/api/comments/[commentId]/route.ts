@@ -1,7 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { CommunityInteractionService } from '@/lib/services/community-interaction-service';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextRequest, NextResponse } from 'next/server';
+import { createErrorResponse } from '../../../lib/types/api-response';
 
 export async function PUT(
   request: NextRequest,
@@ -60,7 +62,7 @@ export async function PUT(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Error updating comment:', error);
+    handleServiceError(error, 'PUT /api/comments/[commentId]');
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
@@ -100,9 +102,9 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Error deleting comment:', error);
+    handleServiceError(error, 'DELETE /api/comments/[commentId]');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to delete comment'),
       { status: 500 }
     );
   }

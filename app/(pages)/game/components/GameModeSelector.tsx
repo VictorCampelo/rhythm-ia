@@ -41,7 +41,7 @@ export default function GameModeSelector({
   const selectedModeConfig = gameModes.find(mode => mode.id === selectedMode);
 
   return (
-    <div className="relative">
+    <div className='relative'>
       {/* Current Mode Display */}
       <button
         onClick={() => !disabled && setIsExpanded(!isExpanded)}
@@ -55,20 +55,28 @@ export default function GameModeSelector({
       >
         {selectedModeConfig && (
           <>
-            <div className={`p-2 rounded-lg ${selectedModeConfig.color} bg-opacity-20`}>
-              <selectedModeConfig.icon className={`w-4 h-4 ${selectedModeConfig.textColor}`} />
+            <div
+              className={`p-2 rounded-lg ${selectedModeConfig.color} bg-opacity-20`}
+            >
+              <selectedModeConfig.icon
+                className={`w-4 h-4 ${selectedModeConfig.textColor}`}
+              />
             </div>
-            <div className="font-medium text-white text-sm">{selectedModeConfig.name}</div>
-            <Zap className={`w-3 h-3 ${selectedModeConfig.textColor} ${isExpanded ? 'rotate-180' : ''} transition-transform`} />
+            <div className='font-medium text-white text-sm'>
+              {selectedModeConfig.name}
+            </div>
+            <Zap
+              className={`w-3 h-3 ${selectedModeConfig.textColor} ${isExpanded ? 'rotate-180' : ''} transition-transform`}
+            />
           </>
         )}
       </button>
 
       {/* Mode Selection Dropdown */}
       {isExpanded && (
-        <div className="absolute top-full left-0 right-0 mt-2 z-50">
-          <div className="bg-gray-900 border border-gray-700 rounded-lg shadow-2xl overflow-hidden">
-            {gameModes.map((mode) => (
+        <div className='absolute top-full left-0 right-0 mt-2 z-50'>
+          <div className='bg-gray-900 border border-gray-700 rounded-lg shadow-2xl overflow-hidden'>
+            {gameModes.map(mode => (
               <button
                 key={mode.id}
                 onClick={() => {
@@ -84,7 +92,9 @@ export default function GameModeSelector({
                 <div className={`p-2 rounded-lg ${mode.color} bg-opacity-20`}>
                   <mode.icon className={`w-4 h-4 ${mode.textColor}`} />
                 </div>
-                <div className="font-medium text-white text-sm">{mode.name}</div>
+                <div className='font-medium text-white text-sm'>
+                  {mode.name}
+                </div>
                 {selectedMode === mode.id && (
                   <div className={`w-2 h-2 rounded-full ${mode.color}`} />
                 )}
@@ -97,7 +107,7 @@ export default function GameModeSelector({
       {/* Overlay to close dropdown */}
       {isExpanded && (
         <div
-          className="fixed inset-0 z-40"
+          className='fixed inset-0 z-40'
           onClick={() => setIsExpanded(false)}
         />
       )}
@@ -129,8 +139,8 @@ export function CompactGameModeSelector({
   ];
 
   return (
-    <div className="flex gap-2">
-      {gameModes.map((mode) => (
+    <div className='flex gap-2'>
+      {gameModes.map(mode => (
         <button
           key={mode.id}
           onClick={() => !disabled && onModeChange(mode.id)}
@@ -141,9 +151,15 @@ export function CompactGameModeSelector({
             ${selectedMode === mode.id ? mode.borderColor : 'border-gray-600'}
             ${selectedMode === mode.id ? mode.bgColor : 'bg-gray-800/50'}
           `}
-          title={mode.id === 'free' ? 'Free Mode - No game over' : 'Life Mode - Health system'}
+          title={
+            mode.id === 'free'
+              ? 'Free Mode - No game over'
+              : 'Life Mode - Health system'
+          }
         >
-          <mode.icon className={`w-5 h-5 ${selectedMode === mode.id ? mode.color : 'text-gray-400'}`} />
+          <mode.icon
+            className={`w-5 h-5 ${selectedMode === mode.id ? mode.color : 'text-gray-400'}`}
+          />
         </button>
       ))}
     </div>

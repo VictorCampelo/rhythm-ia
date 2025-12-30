@@ -1,7 +1,12 @@
-import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { MusicService } from '@/lib/services/music-service';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextResponse } from 'next/server';
 
 export async function GET() {
   try {
@@ -15,11 +20,11 @@ export async function GET() {
       session.user.email
     );
 
-    return NextResponse.json(exclusiveMusic);
+    return NextResponse.json(createSuccessResponse(exclusiveMusic));
   } catch (error) {
-    console.error('Error fetching exclusive music:', error);
+    handleServiceError(error, 'Error fetching exclusive music');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Internal server error'),
       { status: 500 }
     );
   }

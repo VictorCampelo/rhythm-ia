@@ -62,6 +62,7 @@ export interface GameResultWithUser extends GameResult {
   likes?: number;
   comments?: number;
   isLiked?: boolean;
+  totalGames?: number;
 }
 
 export interface GameResultLike {

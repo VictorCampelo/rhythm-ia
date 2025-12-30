@@ -167,16 +167,16 @@ export default function LibraryTab({
   }, [musics]);
 
   const seasons: string[] = useMemo(() => {
-  if (!Array.isArray(musics) || musics.length === 0) return [];
-  const allSeasons = [
-    ...new Set(
-      musics
-        .map(song => song.season?.name)
-        .filter((name): name is string => Boolean(name))
-    ),
-  ];
-  return ['all', ...allSeasons];
-}, [musics]);
+    if (!Array.isArray(musics) || musics.length === 0) return [];
+    const allSeasons = [
+      ...new Set(
+        musics
+          .map(song => song.season?.name)
+          .filter((name): name is string => Boolean(name))
+      ),
+    ];
+    return ['all', ...allSeasons];
+  }, [musics]);
 
   const filteredSongs: MusicType[] = useMemo(() => {
     if (!Array.isArray(musics)) return [];
@@ -291,21 +291,23 @@ export default function LibraryTab({
                     <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
                   </motion.div>
                 ))
-              : Array.isArray(filteredSongs) ? filteredSongs.map(song => (
-                  <SongCard
-                    key={
-                      song._id?.toString() ||
-                      song.songId ||
-                      `song-${Math.random()}`
-                    }
-                    song={song}
-                    isLoggedIn={isLoggedIn}
-                    onClick={() => handleSongClick(song)}
-                    shouldReduceMotion={!!shouldReduceMotion}
-                    handleImageError={handleImageError}
-                    imageErrors={imageErrors}
-                  />
-                )) : null}
+              : Array.isArray(filteredSongs)
+                ? filteredSongs.map(song => (
+                    <SongCard
+                      key={
+                        song._id?.toString() ||
+                        song.songId ||
+                        `song-${Math.random()}`
+                      }
+                      song={song}
+                      isLoggedIn={isLoggedIn}
+                      onClick={() => handleSongClick(song)}
+                      shouldReduceMotion={!!shouldReduceMotion}
+                      handleImageError={handleImageError}
+                      imageErrors={imageErrors}
+                    />
+                  ))
+                : null}
           </motion.div>
         </div>
 

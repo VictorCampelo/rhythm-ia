@@ -1,7 +1,9 @@
-import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
-import { DailyChallengeService } from '@/lib/services/daily-challenge-service';
 import { authOptions } from '@/lib/auth';
+import { DailyChallengeService } from '@/lib/services/daily-challenge-service';
+import { createErrorResponse } from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextResponse } from 'next/server';
 
 export async function GET() {
   try {
@@ -32,9 +34,9 @@ export async function GET() {
       userChallenge,
     });
   } catch (error) {
-    console.error('Error fetching daily challenges:', error);
+    handleServiceError(error, 'GET /api/daily-challenges');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch daily challenges'),
       { status: 500 }
     );
   }

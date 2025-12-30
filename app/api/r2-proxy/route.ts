@@ -1,3 +1,8 @@
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
 import { NextRequest, NextResponse } from 'next/server';
 
 const R2_DOMAIN = 'data.rhyffy.com';
@@ -8,7 +13,7 @@ export async function GET(request: NextRequest) {
 
   if (!fileUrl) {
     return NextResponse.json(
-      { error: 'URL do arquivo é obrigatória' },
+      createErrorResponse('BAD_REQUEST', 'URL do arquivo é obrigatória'),
       { status: 400 }
     );
   }
@@ -17,7 +22,10 @@ export async function GET(request: NextRequest) {
     const url = new URL(fileUrl);
     if (url.hostname !== R2_DOMAIN) {
       return NextResponse.json(
-        { error: 'URL inválida. Apenas domínios R2 permitidos.' },
+        createErrorResponse(
+          'BAD_REQUEST',
+          'URL inválida. Apenas domínios R2 permitidos.'
+        ),
         { status: 400 }
       );
     }
@@ -30,22 +38,28 @@ export async function GET(request: NextRequest) {
 
     if (!response.ok) {
       return NextResponse.json(
-        { error: `Falha ao buscar o arquivo do R2: ${response.statusText}` },
+        createErrorResponse(
+          'INTERNAL_ERROR',
+          `Falha ao buscar o arquivo do R2: ${response.statusText}`
+        ),
         { status: response.status }
       );
     }
 
     const data = await response.json();
 
-    return NextResponse.json(data, {
+    return NextResponse.json(createSuccessResponse(data), {
       headers: {
         'Content-Type': 'application/json',
       },
     });
   } catch (error) {
-    console.error('Erro no proxy R2:', error);
+    handleServiceError(error, 'Error in R2 proxy');
     return NextResponse.json(
-      { error: 'Erro interno do servidor no proxy' },
+      createErrorResponse(
+        'INTERNAL_ERROR',
+        'Erro interno do servidor no proxy'
+      ),
       { status: 500 }
     );
   }

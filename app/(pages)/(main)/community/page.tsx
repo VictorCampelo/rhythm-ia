@@ -1,6 +1,7 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { CommunityResultsContent, CommunityResultsLoading } from './client';
+import { Suspense } from 'react';
+import { CommunityResultsContent } from './components/CommunityResultsContent';
+import { CommunityResultsLoading } from './components/CommunityResultsLoading';
 
 export const metadata: Metadata = {
   title: 'Community Results | Rhyffy',

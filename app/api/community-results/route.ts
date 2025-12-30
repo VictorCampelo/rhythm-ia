@@ -1,7 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { GameResultService } from '@/lib/services/game-result-service';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
   try {
@@ -14,11 +19,14 @@ export async function GET(request: NextRequest) {
       session?.user?.id
     );
 
-    return NextResponse.json(results);
+    return NextResponse.json(createSuccessResponse(results));
   } catch (error) {
-    console.error('Error fetching community feed:', error);
+    handleServiceError(error, 'GET /api/community-results');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse(
+        'INTERNAL_ERROR',
+        'Failed to fetch community results'
+      ),
       { status: 500 }
     );
   }

@@ -50,9 +50,14 @@ export default function GameLayout({
   const { t } = useIntl();
   const router = useRouter();
   const [showGameOverModal, setShowGameOverModal] = useState(false);
-  
+
   // Health system integration
-  const { healthState, processHit, reset: resetHealth, isInDangerZone } = useHealthSystem({
+  const {
+    healthState,
+    processHit,
+    reset: resetHealth,
+    isInDangerZone,
+  } = useHealthSystem({
     gameMode,
     onGameOver: () => {
       // Handle game over - pause music and show game over modal
@@ -62,7 +67,7 @@ export default function GameLayout({
       // Show game over modal
       setShowGameOverModal(true);
     },
-    onHealthChange: (state) => {
+    onHealthChange: state => {
       // Optional: handle health changes for UI feedback
       if (isInDangerZone() && state.consecutiveMisses > 0) {
         console.warn('Danger zone - Multiple misses!');
@@ -71,12 +76,20 @@ export default function GameLayout({
   });
 
   // Process hits and update health
-  const handleHitWithHealth = useCallback((accuracy: 'perfect' | 'good' | 'ok' | 'miss') => {
-    console.log('RhythmGameLayout handleHitWithHealth:', accuracy, 'Game mode:', gameMode);
-    if (gameMode === 'life') {
-      processHit(accuracy);
-    }
-  }, [processHit, gameMode]);
+  const handleHitWithHealth = useCallback(
+    (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => {
+      console.log(
+        'RhythmGameLayout handleHitWithHealth:',
+        accuracy,
+        'Game mode:',
+        gameMode
+      );
+      if (gameMode === 'life') {
+        processHit(accuracy);
+      }
+    },
+    [processHit, gameMode]
+  );
 
   // Handle game over modal actions
   const handleGameOverRestart = () => {
@@ -188,7 +201,7 @@ export default function GameLayout({
           {/* Health Bar - Only show in Life Mode */}
           {gameMode === 'life' && (
             <div className='mt-3 px-2'>
-              <HealthBar 
+              <HealthBar
                 healthState={healthState}
                 isVisible={true}
                 showPercentage={true}

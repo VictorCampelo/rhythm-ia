@@ -1,24 +1,24 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { GameResultWithUser, Music } from '@/lib/types/collections';
+import { MusicMasteryDisplay } from '@/(pages)/songs/[songId]/results/components/MusicMasteryDisplay';
+import { ShareDialog } from '@/(pages)/songs/[songId]/results/components/ShareDialog';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { GameResultWithUser, Music } from '@/lib/types/collections';
+import { useIntl } from '@/providers/IntlProvider';
 import {
-  Flame,
-  Target,
-  Star,
   ChevronUp,
+  Flame,
+  Medal,
+  Share2,
+  Star,
+  Target,
   User,
   X,
-  Share2,
-  Medal,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import { Button } from '@/components/ui/button';
-import { ShareDialog } from '@/(pages)/songs/[songId]/results/components/ShareDialog';
-import { MusicMasteryDisplay } from '@/(pages)/songs/[songId]/results/components/MusicMasteryDisplay';
 import Image from 'next/image';
-import { useIntl } from '@/providers/IntlProvider';
+import { useEffect, useState } from 'react';
 
 const getRank = (
   score: number,
@@ -160,7 +160,10 @@ export function SongResultsContent({ song }: { song: Music }) {
       try {
         const response = await fetch(`/api/leaderboard/${song.songId}`);
         if (response.ok) {
-          setLeaderboard(await response.json());
+          const { success, data } = await response.json();
+          if (success && data) {
+            setLeaderboard(Array.isArray(data) ? data : []);
+          }
         }
       } catch (error) {
         console.error('Failed to fetch leaderboard', error);

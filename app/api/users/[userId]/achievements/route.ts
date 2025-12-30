@@ -1,5 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { AchievementService } from '@/lib/services/achievement-service';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
   request: NextRequest,
@@ -12,14 +17,19 @@ export async function GET(
       AchievementService.getUserPoints(decodeURIComponent(userId)),
     ]);
 
-    return NextResponse.json({
-      achievements: userAchievements,
-      points: userPoints,
-    });
-  } catch (error) {
-    console.error('Error fetching user achievements:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createSuccessResponse({
+        achievements: userAchievements,
+        points: userPoints,
+      })
+    );
+  } catch (error) {
+    handleServiceError(error, 'Error fetching user achievements');
+    return NextResponse.json(
+      createErrorResponse(
+        'INTERNAL_ERROR',
+        'Failed to fetch user achievements'
+      ),
       { status: 500 }
     );
   }

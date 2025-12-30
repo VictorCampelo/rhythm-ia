@@ -1,37 +1,75 @@
 'use client';
 
-import React, { useCallback } from 'react';
 import { useGameResults } from '@/hooks/use-gam-results';
 import { GameResult } from '@/lib/types/collections';
 import { useIntl } from '@/providers/IntlProvider';
-import { useEffect, useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { ChevronDown, Clock, Monitor, Smartphone, Zap } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Button } from '../ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Skeleton } from '../ui/skeleton';
-import { Monitor, Smartphone, ChevronDown, Clock, Zap } from 'lucide-react';
 
 export function GameHistory() {
   const { t } = useIntl();
-  const { fetchGameHistory, historyLoading } = useGameResults();
+  const { fetchGameHistory, historyLoading, isAuthenticated } =
+    useGameResults();
   const [history, setHistory] = useState<GameResult[]>([]);
   const [type, setType] = useState<'history' | 'best'>('history');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
+  const [initialLoading, setInitialLoading] = useState(true);
   const limit = 5;
 
   const loadHistory = useCallback(
-    async (newPage: number) => {
-      const data = await fetchGameHistory(type, newPage, limit);
-      setHistory(data.results || []);
-      setTotal(data.total || 0);
-      setPage(newPage);
+    async (newPage: number, historyType: 'history' | 'best') => {
+      if (newPage === 1) {
+        setInitialLoading(true);
+      }
+
+      try {
+        const response = await fetchGameHistory(historyType, newPage, limit);
+
+        if (response.success && response.data) {
+          setHistory(
+            Array.isArray(response.data)
+              ? response.data
+              : response.data.results || []
+          );
+          setTotal(
+            response.meta?.pagination?.total || response.data.total || 0
+          );
+        } else if (response.data || response.results) {
+          setHistory(
+            Array.isArray(response.data)
+              ? response.data
+              : response.results || []
+          );
+          setTotal(response.total || 0);
+        } else {
+          setHistory([]);
+          setTotal(0);
+        }
+        setPage(newPage);
+      } catch (error) {
+        console.error('Failed to load game history', error);
+        setHistory([]);
+        setTotal(0);
+      } finally {
+        setInitialLoading(false);
+      }
     },
-    [fetchGameHistory, type, limit]
+    [fetchGameHistory, limit]
   );
 
   useEffect(() => {
-    loadHistory(1);
-  }, [type]);
+    if (!isAuthenticated) {
+      setHistory([]);
+      setTotal(0);
+      setInitialLoading(false);
+      return;
+    }
+    loadHistory(1, type);
+  }, [type, isAuthenticated, loadHistory]);
 
   const totalPages = Math.ceil(total / limit);
 
@@ -64,7 +102,7 @@ export function GameHistory() {
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages) {
-      loadHistory(newPage);
+      loadHistory(newPage, type);
     }
   };
 
@@ -78,23 +116,39 @@ export function GameHistory() {
               size='sm'
               variant={type === 'history' ? 'secondary' : 'ghost'}
               onClick={() => handleTypeChange('history')}
+              disabled={initialLoading || historyLoading}
             >
-              {t('recent', 'gameHistory')}
+              {initialLoading || historyLoading ? (
+                <>
+                  <div className='w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin mr-2' />
+                  {t('loading', 'gameHistory')}
+                </>
+              ) : (
+                t('history', 'gameHistory')
+              )}
             </Button>
             <Button
               size='sm'
               variant={type === 'best' ? 'secondary' : 'ghost'}
               onClick={() => handleTypeChange('best')}
+              disabled={initialLoading || historyLoading}
             >
-              {t('best', 'gameHistory')}
+              {initialLoading || historyLoading ? (
+                <>
+                  <div className='w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin mr-2' />
+                  {t('loading', 'gameHistory')}
+                </>
+              ) : (
+                t('best', 'gameHistory')
+              )}
             </Button>
           </div>
         </div>
       </CardHeader>
       <CardContent>
-        {historyLoading ? (
+        {initialLoading || historyLoading ? (
           <div className='space-y-4'>
-            {[...Array(limit)].map((_, i) => (
+            {[...new Array(limit)].map((_, i) => (
               <Skeleton key={i} className='h-20 w-full rounded-lg' />
             ))}
           </div>
@@ -124,7 +178,14 @@ export function GameHistory() {
               onClick={() => handlePageChange(page - 1)}
               disabled={page <= 1 || historyLoading}
             >
-              {t('previous', 'gameHistory')}
+              {(historyLoading || initialLoading) && page > 1 ? (
+                <>
+                  <div className='w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin mr-2' />
+                  {t('loading', 'gameHistory')}
+                </>
+              ) : (
+                t('previous', 'gameHistory')
+              )}
             </Button>
             <span className='text-sm text-muted-foreground'>
               {t('pageOf', 'gameHistory')
@@ -137,7 +198,14 @@ export function GameHistory() {
               onClick={() => handlePageChange(page + 1)}
               disabled={page >= totalPages || historyLoading}
             >
-              {t('next', 'gameHistory')}
+              {(historyLoading || initialLoading) && page < totalPages ? (
+                <>
+                  {t('loading', 'gameHistory')}
+                  <div className='w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin ml-2' />
+                </>
+              ) : (
+                t('next', 'gameHistory')
+              )}
             </Button>
           </div>
         )}
@@ -168,9 +236,14 @@ function GameResultItem({
         <div className='flex justify-between items-center'>
           <div className='flex items-center gap-3'>
             {getPlatformIcon(result)}
-            <div>
-              <p className='font-semibold'>{result.songName}</p>
-              <p className='text-xs text-muted-foreground'>
+            <div className='min-w-0 flex-1 overflow-hidden'>
+              <p
+                className='font-semibold truncate max-w-[260px]'
+                title={result.songName}
+              >
+                {result.songName}
+              </p>
+              <p className='text-xs text-muted-foreground truncate'>
                 {new Date(result.playedAt).toLocaleString()}
               </p>
             </div>
@@ -203,20 +276,16 @@ function GameResultItem({
               </p>
               <ul className='pl-5 space-y-0.5 text-muted-foreground text-xs'>
                 <li>
-                  {t('perfect', 'gameHistory')}:{' '}
-                  {result.notes?.perfect ?? 0}
+                  {t('perfect', 'gameHistory')}: {result.notes?.perfect ?? 0}
                 </li>
                 <li>
-                  {t('good', 'gameHistory')}:{' '}
-                  {result.notes?.good ?? 0}
+                  {t('good', 'gameHistory')}: {result.notes?.good ?? 0}
                 </li>
                 <li>
-                  {t('missed', 'gameHistory')}:{' '}
-                  {result.notes?.miss ?? 0}
+                  {t('missed', 'gameHistory')}: {result.notes?.miss ?? 0}
                 </li>
                 <li>
-                  {t('maxCombo', 'gameHistory')}:{' '}
-                  {result.maxCombo ?? 0}x
+                  {t('maxCombo', 'gameHistory')}: {result.maxCombo ?? 0}x
                 </li>
               </ul>
             </div>
@@ -252,8 +321,7 @@ function GameResultItem({
                   {result.deviceInfo.viewportSize})
                 </li>
                 <li className='truncate'>
-                  {t('userAgent', 'gameHistory')}:{' '}
-                  {result.deviceInfo.userAgent}
+                  {t('userAgent', 'gameHistory')}: {result.deviceInfo.userAgent}
                 </li>
               </ul>
             </div>

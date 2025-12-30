@@ -182,7 +182,9 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/components/share-dialog.json`),
         import(`../../messages/${newLocale}/components/auth/game-history.json`),
         import(`../../messages/${newLocale}/components/auth/login-button.json`),
-        import(`../../messages/${newLocale}/components/music-mastery/music-mastery-display.json`),
+        import(
+          `../../messages/${newLocale}/components/music-mastery/music-mastery-display.json`
+        ),
         import(`../../messages/${newLocale}/layout.json`),
       ]);
 

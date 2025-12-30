@@ -1,9 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
-import { SeasonService } from '@/lib/services/season-service';
-import { MusicService } from '@/lib/services/music-service';
-import { GameResultService } from '@/lib/services/game-result-service';
 import { authOptions } from '@/lib/auth';
+import { GameResultService } from '@/lib/services/game-result-service';
+import { MusicService } from '@/lib/services/music-service';
+import { SeasonService } from '@/lib/services/season-service';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
   request: NextRequest,
@@ -17,7 +22,7 @@ export async function GET(
     const season = await SeasonService.getSeasonById(seasonId);
     if (!season) {
       return NextResponse.json(
-        { error: 'Temporada não encontrada' },
+        createErrorResponse('NOT_FOUND', 'Temporada não encontrada'),
         { status: 404 }
       );
     }
@@ -70,11 +75,11 @@ export async function GET(
       userStats,
     };
 
-    return NextResponse.json(seasonData);
+    return NextResponse.json(createSuccessResponse(seasonData));
   } catch (error) {
-    console.error('Erro ao buscar estatísticas da temporada:', error);
+    handleServiceError(error, 'Error fetching season stats');
     return NextResponse.json(
-      { error: 'Erro interno do servidor' },
+      createErrorResponse('INTERNAL_ERROR', 'Erro interno do servidor'),
       { status: 500 }
     );
   }

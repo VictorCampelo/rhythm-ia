@@ -1,25 +1,25 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import {
-  Crown,
-  Gift,
-  Play,
-  Search,
-  Filter,
-  X,
-  Music,
-  Loader2,
-} from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useState, useMemo, useCallback, useEffect } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Music as MusicType, Season } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  Crown,
+  Filter,
+  Gift,
+  Loader2,
+  Music,
+  Play,
+  Search,
+  X,
+} from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 interface SeasonsTabProps {
   onStartPreloaded?: (music: MusicType, difficulty: Difficulty) => void;
@@ -400,7 +400,10 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                                   <div className='w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center'>
                                     <Music className='w-4 h-4 text-white' />
                                   </div>
-                                  <span className='truncate text-slate-200 font-medium group-hover:text-purple-300 transition-colors'>
+                                  <span
+                                    className='truncate text-slate-200 font-medium group-hover:text-purple-300 transition-colors'
+                                    title={music.title}
+                                  >
                                     {music.title}
                                   </span>
                                 </div>

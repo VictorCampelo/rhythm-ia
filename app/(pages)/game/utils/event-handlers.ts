@@ -103,7 +103,7 @@ export const handleCanvasClick = (
 
     // Play audio feedback
     audioFeedback.playClickSound();
-    
+
     // Update health system
     console.log('Hit result:', result.accuracy);
     onHit?.(result.accuracy === 'early' ? 'miss' : result.accuracy);

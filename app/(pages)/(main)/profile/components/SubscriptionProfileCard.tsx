@@ -1,18 +1,18 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useIntl } from '@/providers/IntlProvider';
 import {
+  Calendar,
+  CheckCircle,
   Crown,
   Sparkles,
   Star,
-  Calendar,
   Zap,
-  CheckCircle,
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { useSession } from 'next-auth/react';
-import { useIntl } from '@/providers/IntlProvider';
+import { useEffect, useState } from 'react';
 
 interface SubscriptionInfo {
   hasActiveSubscription: boolean;
@@ -40,15 +40,17 @@ export function SubscriptionProfileCard() {
     try {
       const response = await fetch('/api/user-points');
       if (response.ok) {
-        const data = await response.json();
-        console.log('SubscriptionProfileCard - API response:', data);
-        setSubscription({
-          hasActiveSubscription: data.hasActiveSubscription || false,
-          subscriptionType: data.subscriptionType,
-          isYearlySubscription: data.isYearlySubscription || false,
-          subscriptionPurchasedAt: data.subscriptionPurchasedAt,
-          subscriptionStatus: data.subscriptionStatus,
-        });
+        const { success, data } = await response.json();
+        if (success && data) {
+          console.log('SubscriptionProfileCard - API response:', data);
+          setSubscription({
+            hasActiveSubscription: data.hasActiveSubscription || false,
+            subscriptionType: data.subscriptionType,
+            isYearlySubscription: data.isYearlySubscription || false,
+            subscriptionPurchasedAt: data.subscriptionPurchasedAt,
+            subscriptionStatus: data.subscriptionStatus,
+          });
+        }
       }
     } catch (error) {
       console.error('Error fetching subscription info:', error);

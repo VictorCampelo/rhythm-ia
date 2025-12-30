@@ -1,6 +1,6 @@
-import { useSession } from 'next-auth/react';
-import { useState, useEffect } from 'react';
 import { Music } from '@/lib/types/collections';
+import { useSession } from 'next-auth/react';
+import { useEffect, useState } from 'react';
 
 interface UserSongStats {
   hasPlayed: boolean;
@@ -29,8 +29,10 @@ export function useUserSongStats(songs: Music[]) {
               `/api/users/${encodeURIComponent(userId)}/song-stats/${encodeURIComponent(song.songId)}`
             );
             if (res.ok) {
-              const data = await res.json();
-              return { songId: song.songId, stats: data };
+              const { success, data } = await res.json();
+              if (success && data) {
+                return { songId: song.songId, stats: data };
+              }
             }
           } catch (error) {
             console.error(

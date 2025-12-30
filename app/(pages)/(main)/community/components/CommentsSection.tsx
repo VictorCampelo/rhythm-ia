@@ -1,12 +1,14 @@
-import { useState, useEffect, useCallback } from 'react';
+'use client';
 import { useIntl } from '@/providers/IntlProvider';
+import { useCallback, useEffect, useState } from 'react';
 
-interface CommentsSectionProps {
+export const CommentsSection = ({
+  resultId,
+  refreshTrigger,
+}: {
   resultId: string;
   refreshTrigger?: number;
-}
-
-export function CommentsSection({ resultId, refreshTrigger }: CommentsSectionProps) {
+}) => {
   const { t } = useIntl();
   const [comments, setComments] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -21,14 +23,15 @@ export function CommentsSection({ resultId, refreshTrigger }: CommentsSectionPro
           `/api/game-results/${resultId}/comments?page=${pageNum}&limit=5`
         );
         if (response.ok) {
-          const data = await response.json();
-
-          if (reset) {
-            setComments(data.comments);
-          } else {
-            setComments(prev => [...prev, ...data.comments]);
+          const { success, data } = await response.json();
+          if (success && data) {
+            if (reset) {
+              setComments(data.comments);
+            } else {
+              setComments(prev => [...prev, ...data.comments]);
+            }
+            setHasMore(data.comments.length === 5);
           }
-          setHasMore(data.comments.length === 5);
         }
       } catch (error) {
         console.error('Error fetching comments:', error);
@@ -107,4 +110,4 @@ export function CommentsSection({ resultId, refreshTrigger }: CommentsSectionPro
       )}
     </div>
   );
-}
+};

@@ -34,7 +34,10 @@ export function LanguageSelector() {
           <Globe className='w-4 h-4 text-gray-400' suppressHydrationWarning />
           <span className='mr-1'>{currentLanguage?.flag}</span>
           <span className='text-xs'>{currentLanguage?.name}</span>
-          <ChevronDown className='w-3 h-3 text-gray-400' suppressHydrationWarning />
+          <ChevronDown
+            className='w-3 h-3 text-gray-400'
+            suppressHydrationWarning
+          />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end' className='w-48'>

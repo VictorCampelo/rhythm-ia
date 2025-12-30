@@ -86,13 +86,22 @@ export class HealthSystem {
     }
 
     // Apply combo bonus for consecutive hits
-    if (this.state.consecutiveHits >= HealthSystem.CONSECUTIVE_HITS_BONUS_THRESHOLD) {
+    if (
+      this.state.consecutiveHits >=
+      HealthSystem.CONSECUTIVE_HITS_BONUS_THRESHOLD
+    ) {
       healthChange *= HealthSystem.COMBO_BONUS_MULTIPLIER;
     }
 
     // Apply increased penalty for consecutive misses
-    if (this.state.consecutiveMisses >= HealthSystem.CONSECUTIVE_MISSES_THRESHOLD) {
-      const penaltyMultiplier = 1 + (this.state.consecutiveMisses - HealthSystem.CONSECUTIVE_MISSES_THRESHOLD) * 0.3;
+    if (
+      this.state.consecutiveMisses >= HealthSystem.CONSECUTIVE_MISSES_THRESHOLD
+    ) {
+      const penaltyMultiplier =
+        1 +
+        (this.state.consecutiveMisses -
+          HealthSystem.CONSECUTIVE_MISSES_THRESHOLD) *
+          0.3;
       healthChange *= penaltyMultiplier;
     }
 
@@ -107,7 +116,10 @@ export class HealthSystem {
    */
   private updateHealth(change: number): void {
     const previousHealth = this.state.currentHealth;
-    this.state.currentHealth = Math.max(0, Math.min(this.state.maxHealth, this.state.currentHealth + change));
+    this.state.currentHealth = Math.max(
+      0,
+      Math.min(this.state.maxHealth, this.state.currentHealth + change)
+    );
 
     // Track health history for analysis
     this.healthHistory.push(this.state.currentHealth);
@@ -212,7 +224,9 @@ export class HealthSystem {
    */
   getDifficultyRecommendation(): 'increase' | 'decrease' | 'maintain' {
     const trend = this.getPerformanceTrend();
-    const avgHealth = this.healthHistory.reduce((sum, val) => sum + val, 0) / this.healthHistory.length;
+    const avgHealth =
+      this.healthHistory.reduce((sum, val) => sum + val, 0) /
+      this.healthHistory.length;
 
     if (trend === 'improving' && avgHealth > 70) return 'increase';
     if (trend === 'declining' || avgHealth < 30) return 'decrease';
@@ -224,9 +238,12 @@ export class HealthSystem {
    */
   calculateRecovery(recoveryType: 'small' | 'medium' | 'full'): number {
     switch (recoveryType) {
-      case 'small': return Math.min(20, HealthSystem.MAX_HEALTH - this.state.currentHealth);
-      case 'medium': return Math.min(50, HealthSystem.MAX_HEALTH - this.state.currentHealth);
-      case 'full': return HealthSystem.MAX_HEALTH - this.state.currentHealth;
+      case 'small':
+        return Math.min(20, HealthSystem.MAX_HEALTH - this.state.currentHealth);
+      case 'medium':
+        return Math.min(50, HealthSystem.MAX_HEALTH - this.state.currentHealth);
+      case 'full':
+        return HealthSystem.MAX_HEALTH - this.state.currentHealth;
     }
   }
 

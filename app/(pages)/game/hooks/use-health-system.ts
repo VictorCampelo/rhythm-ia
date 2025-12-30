@@ -1,5 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { HealthSystem, GameMode, HealthSystemState } from '../utils/health-system';
+import {
+  HealthSystem,
+  GameMode,
+  HealthSystemState,
+} from '../utils/health-system';
 
 export interface UseHealthSystemProps {
   gameMode: GameMode;
@@ -45,7 +49,8 @@ export function useHealthSystem({
       lastUpdateTimeRef.current = now;
 
       // Only apply decay if game is actually playing
-      if (deltaTime > 100) { // Prevent huge decay spikes
+      if (deltaTime > 100) {
+        // Prevent huge decay spikes
         healthSystemRef.current.applyTimeDecay(deltaTime);
         const newState = healthSystemRef.current.getState();
 
@@ -78,21 +83,39 @@ export function useHealthSystem({
   }, [gameMode, healthState.isGameOver, onGameOver, onHealthChange]);
 
   // Process hit results
-  const processHit = useCallback((accuracy: 'perfect' | 'good' | 'ok' | 'miss') => {
-    console.log('Processing hit:', accuracy, 'Current health before:', healthState.currentHealth);
+  const processHit = useCallback(
+    (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => {
+      console.log(
+        'Processing hit:',
+        accuracy,
+        'Current health before:',
+        healthState.currentHealth
+      );
 
-    healthSystemRef.current.processHit(accuracy);
-    const newState = healthSystemRef.current.getState();
-    console.log('Health after hit:', newState.currentHealth, 'Game over:', newState.isGameOver);
+      healthSystemRef.current.processHit(accuracy);
+      const newState = healthSystemRef.current.getState();
+      console.log(
+        'Health after hit:',
+        newState.currentHealth,
+        'Game over:',
+        newState.isGameOver
+      );
 
-    setHealthState(newState);
-    onHealthChange?.(newState);
+      setHealthState(newState);
+      onHealthChange?.(newState);
 
-    if (newState.isGameOver && !healthState.isGameOver) {
-      console.log('GAME OVER TRIGGERED!');
-      onGameOver?.();
-    }
-  }, [healthState.isGameOver, healthState.currentHealth, onGameOver, onHealthChange]);
+      if (newState.isGameOver && !healthState.isGameOver) {
+        console.log('GAME OVER TRIGGERED!');
+        onGameOver?.();
+      }
+    },
+    [
+      healthState.isGameOver,
+      healthState.currentHealth,
+      onGameOver,
+      onHealthChange,
+    ]
+  );
 
   // Reset health system
   const reset = useCallback((newGameMode?: GameMode) => {

@@ -1,23 +1,32 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { stripe } from '@/lib/stripe-server';
 import { connectToDatabase } from '@/lib/database/connection';
+import { stripe } from '@/lib/stripe-server';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
 import { SubscriptionPlan } from '@/lib/types/collections';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
 
     if (!session?.user?.email) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json(
+        createErrorResponse('UNAUTHORIZED', 'Unauthorized'),
+        { status: 401 }
+      );
     }
 
-    const { type, amount, planId, stripePriceId, interval } = await request.json();
+    const { type, amount, planId, stripePriceId, interval } =
+      await request.json();
 
     if (!type || !amount) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
+        createErrorResponse('BAD_REQUEST', 'Missing required fields'),
         { status: 400 }
       );
     }
@@ -58,22 +67,29 @@ export async function POST(request: NextRequest) {
       // Validate subscription plan from database
       if (!planId) {
         return NextResponse.json(
-          { error: 'Plan ID is required for subscription' },
+          createErrorResponse(
+            'BAD_REQUEST',
+            'Plan ID is required for subscription'
+          ),
           { status: 400 }
         );
       }
 
       const { db } = await connectToDatabase();
-      const plansCollection = db.collection<SubscriptionPlan>('subscriptionPlans');
-      
-      const plan = await plansCollection.findOne({ 
-        id: planId, 
-        isActive: true 
+      const plansCollection =
+        db.collection<SubscriptionPlan>('subscriptionPlans');
+
+      const plan = await plansCollection.findOne({
+        id: planId,
+        isActive: true,
       });
 
       if (!plan) {
         return NextResponse.json(
-          { error: 'Invalid or inactive subscription plan' },
+          createErrorResponse(
+            'BAD_REQUEST',
+            'Invalid or inactive subscription plan'
+          ),
           { status: 400 }
         );
       }
@@ -81,7 +97,7 @@ export async function POST(request: NextRequest) {
       // Validate price matches
       if (plan.price !== amount) {
         return NextResponse.json(
-          { error: 'Price mismatch detected' },
+          createErrorResponse('BAD_REQUEST', 'Price mismatch detected'),
           { status: 400 }
         );
       }
@@ -89,35 +105,37 @@ export async function POST(request: NextRequest) {
       // Validate interval matches
       if (plan.interval !== interval) {
         return NextResponse.json(
-          { error: 'Interval mismatch detected' },
+          createErrorResponse('BAD_REQUEST', 'Interval mismatch detected'),
           { status: 400 }
         );
       }
 
       checkoutSession = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
-        line_items: stripePriceId ? [
-          {
-            price: stripePriceId,
-            quantity: 1,
-          },
-        ] : [
-          {
-            price_data: {
-              currency: 'brl',
-              product_data: {
-                name: plan.name,
-                description: plan.description,
-                images: ['https://rhyffy.com/Rhyffy.png'],
+        line_items: stripePriceId
+          ? [
+              {
+                price: stripePriceId,
+                quantity: 1,
               },
-              unit_amount: plan.price,
-              recurring: {
-                interval: plan.interval === 'yearly' ? 'year' : 'month',
+            ]
+          : [
+              {
+                price_data: {
+                  currency: 'brl',
+                  product_data: {
+                    name: plan.name,
+                    description: plan.description,
+                    images: ['https://rhyffy.com/Rhyffy.png'],
+                  },
+                  unit_amount: plan.price,
+                  recurring: {
+                    interval: plan.interval === 'yearly' ? 'year' : 'month',
+                  },
+                },
+                quantity: 1,
               },
-            },
-            quantity: 1,
-          },
-        ],
+            ],
         mode: 'subscription',
         success_url: `${process.env.NEXTAUTH_URL}/store?success=true&type=subscription&plan=${planId}`,
         cancel_url: `${process.env.NEXTAUTH_URL}/store?canceled=true`,
@@ -130,14 +148,19 @@ export async function POST(request: NextRequest) {
         },
       });
     } else {
-      return NextResponse.json({ error: 'Invalid type' }, { status: 400 });
+      return NextResponse.json(
+        createErrorResponse('BAD_REQUEST', 'Invalid type'),
+        { status: 400 }
+      );
     }
 
-    return NextResponse.json({ sessionId: checkoutSession.id });
-  } catch (error) {
-    console.error('Error creating checkout session:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createSuccessResponse({ sessionId: checkoutSession.id })
+    );
+  } catch (error) {
+    handleServiceError(error, 'Error creating checkout session');
+    return NextResponse.json(
+      createErrorResponse('INTERNAL_ERROR', 'Internal server error'),
       { status: 500 }
     );
   }

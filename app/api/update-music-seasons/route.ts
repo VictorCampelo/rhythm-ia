@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 // MusicService not needed for this endpoint
 import { getMusicsCollection } from '@/lib/database/collections';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
 
 export async function GET() {
   try {
@@ -40,14 +45,16 @@ export async function GET() {
       }
     }
 
-    return NextResponse.json({
-      message: 'Music seasons updated successfully!',
-      updatedCount,
-    });
-  } catch (error) {
-    console.error('Update failed:', error);
     return NextResponse.json(
-      { message: 'Failed to update music seasons.' },
+      createSuccessResponse({
+        message: 'Music seasons updated successfully!',
+        updatedCount,
+      })
+    );
+  } catch (error) {
+    handleServiceError(error, 'Error updating music seasons');
+    return NextResponse.json(
+      createErrorResponse('INTERNAL_ERROR', 'Failed to update music seasons'),
       { status: 500 }
     );
   }

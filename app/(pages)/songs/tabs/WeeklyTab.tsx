@@ -1,17 +1,17 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Play, Star, Clock, Target, Search, Filter, X } from 'lucide-react';
-import { useEffect, useState, useMemo, useCallback } from 'react';
-import { Music } from '@/lib/types/collections';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Music } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
-import { useSession } from 'next-auth/react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useIntl } from '@/providers/IntlProvider';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Clock, Filter, Play, Search, Star, Target, X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 interface WeeklyTabProps {
   onStartPreloaded: (music: Music, difficulty: Difficulty) => void;
@@ -309,7 +309,10 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                   <Card className='bg-slate-800/50 border-slate-700 transition-all duration-300 hover:shadow-lg cursor-pointer group'>
                     <CardHeader className='pb-3'>
                       <div className='flex items-center justify-between'>
-                        <CardTitle className='flex items-center gap-3 text-base'>
+                        <CardTitle
+                          className='flex items-center gap-3 text-base truncate'
+                          title={music.title}
+                        >
                           <Star className='h-5 w-5 text-yellow-400' />
                           {music.title}
                         </CardTitle>

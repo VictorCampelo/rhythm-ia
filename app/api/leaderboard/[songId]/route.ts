@@ -1,8 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
 import {
   GameResultService,
   LeaderboardFilters,
 } from '@/lib/services/game-result-service';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { NextRequest, NextResponse } from 'next/server';
+import { createErrorResponse } from '../../../lib/types/api-response';
 
 export async function GET(
   request: NextRequest,
@@ -29,9 +31,9 @@ export async function GET(
 
     return NextResponse.json(leaderboard);
   } catch (error) {
-    console.error(`Error fetching leaderboard for song:`, error);
+    handleServiceError(error, `GET /api/leaderboard/[songId]`);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch leaderboard'),
       { status: 500 }
     );
   }

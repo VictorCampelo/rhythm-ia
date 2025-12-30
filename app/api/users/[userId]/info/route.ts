@@ -1,5 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { UserService } from '@/lib/services/user-service';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
   request: NextRequest,
@@ -10,13 +15,16 @@ export async function GET(
     const user = await UserService.getUserById(decodeURIComponent(userId));
 
     if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+      return NextResponse.json(
+        createErrorResponse('NOT_FOUND', 'User not found'),
+        { status: 404 }
+      );
     }
-    return NextResponse.json(user);
+    return NextResponse.json(createSuccessResponse(user));
   } catch (error) {
-    console.error('Error fetching user info:', error);
+    handleServiceError(error, 'Error fetching user info');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch user info'),
       { status: 500 }
     );
   }

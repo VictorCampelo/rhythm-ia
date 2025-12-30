@@ -1,9 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { connectToDatabase } from '@/lib/database/connection';
 import { getUserPremiumFeatures } from '@/lib/services/user-service';
-
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth';
+import { NextRequest, NextResponse } from 'next/server';
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
 const ALLOWED_TYPES = [
   'audio/mpeg',
@@ -50,9 +54,10 @@ export async function POST(request: NextRequest) {
     const uploadLimit = 10; // Default limit
     if (uploadCount >= uploadLimit) {
       return NextResponse.json(
-        {
-          error: `Upload limit reached. You can upload ${uploadLimit} songs per month.`,
-        },
+        createErrorResponse(
+          'UPLOAD_LIMIT_REACHED',
+          `Upload limit reached. You can upload ${uploadLimit} songs per month.`
+        ),
         { status: 429 }
       );
     }
@@ -68,9 +73,10 @@ export async function POST(request: NextRequest) {
     // Validate required fields
     if (!audioFile || !title || !artist || !genre) {
       return NextResponse.json(
-        {
-          error: 'Missing required fields: audioFile, title, artist, genre',
-        },
+        createErrorResponse(
+          'MISSING_REQUIRED_FIELDS',
+          'Missing required fields: audioFile, title, artist, genre'
+        ),
         { status: 400 }
       );
     }
@@ -78,9 +84,10 @@ export async function POST(request: NextRequest) {
     // Validate file size
     if (audioFile.size > MAX_FILE_SIZE) {
       return NextResponse.json(
-        {
-          error: `File too large. Maximum size is ${MAX_FILE_SIZE / (1024 * 1024)}MB`,
-        },
+        createErrorResponse(
+          'FILE_TOO_LARGE',
+          `File too large. Maximum size is ${MAX_FILE_SIZE / (1024 * 1024)}MB`
+        ),
         { status: 400 }
       );
     }
@@ -88,9 +95,10 @@ export async function POST(request: NextRequest) {
     // Validate file type
     if (!ALLOWED_TYPES.includes(audioFile.type)) {
       return NextResponse.json(
-        {
-          error: `Invalid file type. Allowed types: ${ALLOWED_TYPES.join(', ')}`,
-        },
+        createErrorResponse(
+          'INVALID_FILE_TYPE',
+          `Invalid file type. Allowed types: ${ALLOWED_TYPES.join(', ')}`
+        ),
         { status: 400 }
       );
     }
@@ -151,18 +159,18 @@ export async function POST(request: NextRequest) {
 
     // In a real implementation, trigger background processing job here
 
-    return NextResponse.json({
-      success: true,
-      uploadId,
-      message: 'Music uploaded successfully. Processing will begin shortly.',
-      status: 'processing',
-    });
-  } catch (error) {
-    console.error('Error uploading music:', error);
     return NextResponse.json(
-      {
-        error: 'Failed to upload music',
-      },
+      createSuccessResponse({
+        success: true,
+        uploadId,
+        message: 'Music uploaded successfully. Processing will begin shortly.',
+        status: 'processing',
+      })
+    );
+  } catch (error) {
+    handleServiceError(error, 'POST /api/music/upload');
+    return NextResponse.json(
+      createErrorResponse('INTERNAL_ERROR', 'Failed to upload music'),
       { status: 500 }
     );
   }
@@ -224,11 +232,9 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error('Error fetching uploads:', error);
+    handleServiceError(error, 'GET /api/music/upload');
     return NextResponse.json(
-      {
-        error: 'Failed to fetch uploads',
-      },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch uploads'),
       { status: 500 }
     );
   }

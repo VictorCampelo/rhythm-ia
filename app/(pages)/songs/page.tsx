@@ -132,45 +132,45 @@ function SongsPageContent() {
     <div className='h-full flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative overflow-hidden'>
       <AnimatedBackground />
 
-        <div className='absolute inset-0'>
-          <div className='absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(120,119,198,0.12),transparent_60%)]' />
-          <div className='absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,119,198,0.08),transparent_60%)]' />
-          <div className='absolute inset-0 bg-[radial-gradient(circle_at_40%_40%,rgba(59,130,246,0.06),transparent_60%)]' />
-          <div className='absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-slate-950/10' />
-        </div>
+      <div className='absolute inset-0'>
+        <div className='absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(120,119,198,0.12),transparent_60%)]' />
+        <div className='absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,119,198,0.08),transparent_60%)]' />
+        <div className='absolute inset-0 bg-[radial-gradient(circle_at_40%_40%,rgba(59,130,246,0.06),transparent_60%)]' />
+        <div className='absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-slate-950/10' />
+      </div>
 
-        <div className='relative z-10 flex-1 flex flex-col min-h-0'>
-          <header
-            className='flex-shrink-0'
-            style={{
-              paddingTop: SPACING['2xl'],
-              paddingBottom: SPACING.lg,
-              paddingLeft: SPACING.lg,
-              paddingRight: SPACING.lg,
-            }}
-          >
-            <div className='text-center mx-auto'>
-              <div className='flex justify-center'>
-                <nav
-                  className='bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50'
-                  style={{ padding: SPACING.xs }}
+      <div className='relative z-10 flex-1 flex flex-col min-h-0'>
+        <header
+          className='flex-shrink-0'
+          style={{
+            paddingTop: SPACING['2xl'],
+            paddingBottom: SPACING.lg,
+            paddingLeft: SPACING.lg,
+            paddingRight: SPACING.lg,
+          }}
+        >
+          <div className='text-center mx-auto'>
+            <div className='flex justify-center'>
+              <nav
+                className='bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50'
+                style={{ padding: SPACING.xs }}
+              >
+                <div
+                  className='flex flex-wrap justify-center'
+                  style={{ gap: SPACING.xs }}
                 >
-                  <div
-                    className='flex flex-wrap justify-center'
-                    style={{ gap: SPACING.xs }}
-                  >
-                    {tabs.map(tab => {
-                      const Icon = tab.icon;
-                      const isActive = activeTab === tab.id;
-                      const hasAccess = canAccess(tab.requiredFeature);
+                  {tabs.map(tab => {
+                    const Icon = tab.icon;
+                    const isActive = activeTab === tab.id;
+                    const hasAccess = canAccess(tab.requiredFeature);
 
-                      return (
-                        <Button
-                          key={tab.id}
-                          variant='ghost'
-                          onClick={() => setActiveTab(tab.id as any)}
-                          disabled={!hasAccess}
-                          className={`
+                    return (
+                      <Button
+                        key={tab.id}
+                        variant='ghost'
+                        onClick={() => setActiveTab(tab.id as any)}
+                        disabled={!hasAccess}
+                        className={`
                             relative flex items-center justify-center rounded-lg transition-all duration-300 font-medium
                             ${
                               isActive
@@ -180,79 +180,79 @@ function SongsPageContent() {
                                   : 'text-slate-500 opacity-50 cursor-not-allowed'
                             }
                           `}
-                          style={{
-                            minHeight: TOUCH_TARGETS.medium,
-                            paddingLeft: SPACING.md,
-                            paddingRight: SPACING.md,
-                            paddingTop: SPACING.sm,
-                            paddingBottom: SPACING.sm,
-                            gap: SPACING.xs,
-                            fontSize: TYPOGRAPHY.fontSize.sm,
-                          }}
-                        >
-                          <Icon className='w-4 h-4 flex-shrink-0' />
-                          <span className='hidden sm:inline whitespace-nowrap'>
-                            {tab.label}
-                          </span>
-                          {!hasAccess && (
-                            <Crown className='w-3 h-3 text-yellow-400 ml-1' />
-                          )}
-                        </Button>
-                      );
-                    })}
-                  </div>
-                </nav>
-              </div>
+                        style={{
+                          minHeight: TOUCH_TARGETS.medium,
+                          paddingLeft: SPACING.md,
+                          paddingRight: SPACING.md,
+                          paddingTop: SPACING.sm,
+                          paddingBottom: SPACING.sm,
+                          gap: SPACING.xs,
+                          fontSize: TYPOGRAPHY.fontSize.sm,
+                        }}
+                      >
+                        <Icon className='w-4 h-4 flex-shrink-0' />
+                        <span className='hidden sm:inline whitespace-nowrap'>
+                          {tab.label}
+                        </span>
+                        {!hasAccess && (
+                          <Crown className='w-3 h-3 text-yellow-400 ml-1' />
+                        )}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </nav>
             </div>
-          </header>
+          </div>
+        </header>
 
-          <main
-            className='flex-1 min-h-0 flex flex-col'
-            style={{
-              paddingLeft: SPACING.lg,
-              paddingRight: SPACING.lg,
-              paddingBottom: SPACING.lg,
-            }}
-          >
-            <div className='w-full h-full bg-slate-900/40 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden'>
-              <div className='h-full' style={{ padding: SPACING['md'] }}>
-                {activeTab === 'library' && (
-                  <AccessGate feature='MUSIC_LIBRARY_BASIC'>
-                    <LibraryTab
-                      onStartPreloaded={handleStartPreloaded}
-                      isLoggedIn={isLoggedIn}
-                    />
-                  </AccessGate>
-                )}
-                {activeTab === 'challenges' && (
-                  <AccessGate feature='GAME_BASIC'>
-                    <DailyChallengesTab onStartPreloaded={handleStartPreloaded} />
-                  </AccessGate>
-                )}
-                {activeTab === 'seasons' && (
-                  <AccessGate feature='MUSIC_LIBRARY_FULL'>
-                    <SeasonsTab onStartPreloaded={handleStartPreloaded} />
-                  </AccessGate>
-                )}
-                {activeTab === 'weekly' && (
-                  <AccessGate feature='MUSIC_LIBRARY_FULL'>
-                    <WeeklyTab onStartPreloaded={handleStartPreloaded} />
-                  </AccessGate>
-                )}
-                {activeTab === 'uploads' && (
-                  <AccessGate feature='UPLOAD_BASIC'>
-                    <UploadsTab
-                      fileInput={fileInput as RefObject<HTMLInputElement>}
-                      isLoggedIn={isLoggedIn}
-                      onFileUpload={onFileUpload}
-                      audioFile={audioFile}
-                      startUploaded={startUploaded}
-                    />
-                  </AccessGate>
-                )}
-              </div>
+        <main
+          className='flex-1 min-h-0 flex flex-col'
+          style={{
+            paddingLeft: SPACING.lg,
+            paddingRight: SPACING.lg,
+            paddingBottom: SPACING.lg,
+          }}
+        >
+          <div className='w-full h-full bg-slate-900/40 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden'>
+            <div className='h-full' style={{ padding: SPACING['md'] }}>
+              {activeTab === 'library' && (
+                <AccessGate feature='MUSIC_LIBRARY_BASIC'>
+                  <LibraryTab
+                    onStartPreloaded={handleStartPreloaded}
+                    isLoggedIn={isLoggedIn}
+                  />
+                </AccessGate>
+              )}
+              {activeTab === 'challenges' && (
+                <AccessGate feature='GAME_BASIC'>
+                  <DailyChallengesTab onStartPreloaded={handleStartPreloaded} />
+                </AccessGate>
+              )}
+              {activeTab === 'seasons' && (
+                <AccessGate feature='MUSIC_LIBRARY_FULL'>
+                  <SeasonsTab onStartPreloaded={handleStartPreloaded} />
+                </AccessGate>
+              )}
+              {activeTab === 'weekly' && (
+                <AccessGate feature='MUSIC_LIBRARY_FULL'>
+                  <WeeklyTab onStartPreloaded={handleStartPreloaded} />
+                </AccessGate>
+              )}
+              {activeTab === 'uploads' && (
+                <AccessGate feature='UPLOAD_BASIC'>
+                  <UploadsTab
+                    fileInput={fileInput as RefObject<HTMLInputElement>}
+                    isLoggedIn={isLoggedIn}
+                    onFileUpload={onFileUpload}
+                    audioFile={audioFile}
+                    startUploaded={startUploaded}
+                  />
+                </AccessGate>
+              )}
             </div>
-          </main>
+          </div>
+        </main>
       </div>
     </div>
   );

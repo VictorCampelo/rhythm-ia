@@ -1,13 +1,24 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useMusicImageCache } from '@/hooks/use-music-image-cache';
+import { usePreloadUserImages } from '@/hooks/use-preload-user-images';
 import { GameResultWithUser, Music } from '@/lib/types/collections';
-import { TopPlayersCards } from './components/TopPlayersCards';
+import { useIntl } from '@/providers/IntlProvider';
+import { useEffect, useMemo, useState } from 'react';
 import { LeaderboardFilters } from './components/LeaderboardFilters';
 import { LeaderboardTable } from './components/LeaderboardTable';
-import { usePreloadUserImages } from '@/hooks/use-preload-user-images';
-import { useMusicImageCache } from '@/hooks/use-music-image-cache';
-import { useIntl } from '@/providers/IntlProvider';
+import { TopPlayersCards } from './components/TopPlayersCards';
+
+function SongDetails(props: {
+  currentSong: { title: string; artist: string };
+}) {
+  return (
+    <div className='text-right'>
+      <h2 className='text-2xl font-semibold'>{props.currentSong.title}</h2>
+      <p className='text-lg text-gray-400'>{props.currentSong.artist}</p>
+    </div>
+  );
+}
 
 export function LeaderboardClient() {
   const { t } = useIntl();
@@ -24,11 +35,14 @@ export function LeaderboardClient() {
     const fetchMusic = async () => {
       try {
         const response = await fetch('/api/musics');
-        const data = await response.json();
-        if (Array.isArray(data)) {
+        const { success, data } = await response.json();
+        if (success && Array.isArray(data)) {
           setSongs(data);
         } else {
-          console.error('Failed to fetch music or received invalid data:', data);
+          console.error(
+            'Failed to fetch music or received invalid data:',
+            data
+          );
           setSongs([]);
         }
       } catch (error) {
@@ -52,9 +66,14 @@ export function LeaderboardClient() {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
-        const data = await response.json();
-        setLeaderboard(data.leaderboard || []);
-        setTotalPages(data.totalPages || 1);
+        const { success, data, meta } = await response.json();
+        if (success && data) {
+          setLeaderboard(Array.isArray(data) ? data : []);
+          setTotalPages(meta?.pagination?.totalPages || 1);
+        } else {
+          setLeaderboard([]);
+          setTotalPages(1);
+        }
       } catch (error) {
         console.error('Failed to fetch leaderboard:', error);
         setLeaderboard([]);
@@ -68,7 +87,10 @@ export function LeaderboardClient() {
   }, [selectedSong, period, platform, page]);
 
   const currentSong = useMemo(
-    () => (Array.isArray(songs) ? songs.find(s => s.songId === selectedSong) : undefined),
+    () =>
+      Array.isArray(songs)
+        ? songs.find(s => s.songId === selectedSong)
+        : undefined,
     [songs, selectedSong]
   );
 
@@ -100,16 +122,10 @@ export function LeaderboardClient() {
         <h1 className='text-4xl font-bold'>
           {t('leaderboards.title', 'leaderboards')}
         </h1>
-        {currentSong && (
-          <div className='text-right'>
-            <h2 className='text-2xl font-semibold'>{currentSong.title}</h2>
-            <p className='text-lg text-gray-400'>{currentSong.artist}</p>
-          </div>
-        )}
+        {currentSong && <SongDetails currentSong={currentSong} />}
       </div>
 
       <TopPlayersCards leaderboard={leaderboard} loading={loading} />
-
 
       <div className='mt-8'>
         <LeaderboardFilters

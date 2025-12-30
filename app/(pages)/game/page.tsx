@@ -1,14 +1,14 @@
 'use client';
 import CountdownScreen from '@/(pages)/game/components/CountdownScreen';
 import GameLoadingScreen from '@/(pages)/game/components/GameLoadingScreen';
+import GameModeSelectionScreen from '@/(pages)/game/components/GameModeSelectionScreen';
 import RhythmGameLayout from '@/(pages)/game/components/RhythmGameLayout';
-import { PreGameAd } from '@/components/ads/PreGameAd';
 import { useGameLogic } from '@/(pages)/game/hooks/use-game-logic';
-import { Suspense, useEffect, useState } from 'react';
+import { GameMode } from '@/(pages)/game/utils/health-system';
+import { PreGameAd } from '@/components/ads/PreGameAd';
 import { useIntl } from '@/providers/IntlProvider';
 import { useSession } from 'next-auth/react';
-import { GameMode } from '@/(pages)/game/utils/health-system';
-import GameModeSelectionScreen from '@/(pages)/game/components/GameModeSelectionScreen';
+import { Suspense, useEffect, useState } from 'react';
 
 function GamePageContent() {
   const [isMobile, setIsMobile] = useState(false);
@@ -33,11 +33,13 @@ function GamePageContent() {
         try {
           const response = await fetch('/api/premium-status');
           if (response.ok) {
-            const data = await response.json();
-            setHasAdFree(data.hasAdFree);
-            if (data.hasAdFree) {
-              setShowAd(false);
-              setAdCompleted(true);
+            const { success, data } = await response.json();
+            if (success && data) {
+              setHasAdFree(data.hasAdFree);
+              if (data.hasAdFree) {
+                setShowAd(false);
+                setAdCompleted(true);
+              }
             }
           }
         } catch (error) {
@@ -64,7 +66,10 @@ function GamePageContent() {
     handleRestart,
     resetGame,
     artworkUrl,
-  } = useGameLogic({ isMobile, canStartLoading: adCompleted && gameMode !== null });
+  } = useGameLogic({
+    isMobile,
+    canStartLoading: adCompleted && gameMode !== null,
+  });
 
   const handleModeSelected = (mode: GameMode) => {
     setGameMode(mode);

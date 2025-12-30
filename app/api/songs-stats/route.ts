@@ -1,14 +1,19 @@
-import { NextResponse } from 'next/server';
 import { GameResultService } from '@/lib/services/game-result-service';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { NextResponse } from 'next/server';
 
 export async function GET() {
   try {
     const stats = await GameResultService.getSongsStats();
-    return NextResponse.json(stats);
+    return NextResponse.json(createSuccessResponse(stats));
   } catch (error) {
-    console.error('Error fetching songs stats:', error);
+    handleServiceError(error, 'Error fetching songs stats');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Internal server error'),
       { status: 500 }
     );
   }

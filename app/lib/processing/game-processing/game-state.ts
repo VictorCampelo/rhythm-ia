@@ -274,7 +274,8 @@ export class GameState {
       }
 
       const timeDiff = point.time - currentTime;
-      const isPotentiallyActive = timeDiff <= this.APPEAR_WINDOW && timeDiff >= -this.OK_WINDOW;
+      const isPotentiallyActive =
+        timeDiff <= this.APPEAR_WINDOW && timeDiff >= -this.OK_WINDOW;
       point.isClickable = isPotentiallyActive && !point.wasClicked;
       point.isNextInSequence = point === nextInSequence && point.isClickable;
     }

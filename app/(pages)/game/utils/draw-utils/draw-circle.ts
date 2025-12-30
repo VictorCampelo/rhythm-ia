@@ -343,7 +343,7 @@ export const drawCircle = (
       DESATURATION_NON_FOCUS
     );
   }
-  
+
   // Prevent interaction feedback for inactive groups
   const isInactiveGroup = !belongsToNextGroup && !isNextInSequence;
 
@@ -411,13 +411,14 @@ export const drawCircle = (
 
   if (!isEditing && isNextInSequence) {
     const timeToHit = time - currentTime;
-    
-    if (timeToHit <= 300 && timeToHit >= -150) { // Extended window for smoother rhythm
+
+    if (timeToHit <= 300 && timeToHit >= -150) {
+      // Extended window for smoother rhythm
       const beatProximity = Math.max(0, 1 - Math.abs(timeToHit) / 300);
       const enhancedPulseFreq = PULSE_FREQUENCY * (1 + beatProximity * 1.5); // Reduced multiplier
       pulse = (Math.sin(currentTime * enhancedPulseFreq) + 1) * 0.5;
       const pulseIntensity = PULSE_SCALE_MULTIPLIER * (1 + beatProximity * 0.6); // Reduced intensity
-      
+
       if (!performanceMode) {
         scale *= 1 + pulse * pulseIntensity;
       }
@@ -449,7 +450,8 @@ export const drawCircle = (
     timeDiff < appearTime * APPROACH_CIRCLE_TIME_THRESHOLD &&
     approachScale > APPROACH_CIRCLE_SCALE_THRESHOLD
   ) {
-    let approachOpacity = opacity *
+    let approachOpacity =
+      opacity *
       (isNextInSequence
         ? APPROACH_CIRCLE_NEXT_OPACITY
         : APPROACH_CIRCLE_NORMAL_OPACITY);
@@ -480,7 +482,8 @@ export const drawCircle = (
 
     if (!performanceMode && isNextInSequence) {
       ctx.shadowColor = '#ffd700';
-      ctx.shadowBlur = APPROACH_SHADOW_BLUR + (timeDiff <= 300 ? (300 - timeDiff) * 0.08 : 0);
+      ctx.shadowBlur =
+        APPROACH_SHADOW_BLUR + (timeDiff <= 300 ? (300 - timeDiff) * 0.08 : 0);
     }
     ctx.stroke(approachPath);
     if (!performanceMode) {
@@ -543,7 +546,8 @@ export const drawCircle = (
 
       // Add pulsing effect when close to hit time for better timing feedback
       if (timeToHit <= 100) {
-        const pulseEffect = 0.3 * Math.sin(currentTime * 0.01) * (1 - timeToHit / 100);
+        const pulseEffect =
+          0.3 * Math.sin(currentTime * 0.01) * (1 - timeToHit / 100);
         borderIntensity += pulseEffect;
       }
     }
@@ -555,12 +559,18 @@ export const drawCircle = (
     ctx.stroke(mainPath);
 
     const pulseOpacity =
-      opacity * (BORDER_OPACITY_BASE + pulse * BORDER_PULSE_MULTIPLIER * borderIntensity);
+      opacity *
+      (BORDER_OPACITY_BASE + pulse * BORDER_PULSE_MULTIPLIER * borderIntensity);
     ctx.globalAlpha = Math.min(1, pulseOpacity);
     ctx.shadowBlur = 0;
     ctx.strokeStyle = `rgba(255, 255, 255, ${0.6 * borderIntensity})`;
     ctx.lineWidth = 2 * borderIntensity;
-    const outerPath = getCachedPath(shape, x, y, hitRadius * (1.1 + (borderIntensity - 1) * 0.1));
+    const outerPath = getCachedPath(
+      shape,
+      x,
+      y,
+      hitRadius * (1.1 + (borderIntensity - 1) * 0.1)
+    );
     ctx.stroke(outerPath);
   } else {
     ctx.strokeStyle = getCachedColor(
@@ -659,7 +669,7 @@ export function getResponsiveScale(
   // For high-DPI displays, the canvas width is already scaled
   // We need to calculate based on CSS pixels, not canvas pixels
   const displayWidth = canvasWidth / cachedDpr;
-  
+
   if (isMobile) {
     // More aggressive scaling for mobile - smaller circles on small screens
     // Range: 300-500px CSS width maps to 0.7-1.0 scale

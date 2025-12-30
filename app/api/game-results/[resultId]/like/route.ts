@@ -1,7 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { CommunityInteractionService } from '@/lib/services/community-interaction-service';
+import { createErrorResponse } from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(
   request: NextRequest,
@@ -28,9 +30,9 @@ export async function POST(
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error('Error toggling like:', error);
+    handleServiceError(error, 'POST /api/game-results/[resultId]/like');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to toggle like'),
       { status: 500 }
     );
   }
@@ -66,9 +68,9 @@ export async function GET(
       isLiked,
     });
   } catch (error) {
-    console.error('Error getting likes:', error);
+    handleServiceError(error, 'GET /api/game-results/[resultId]/like');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to get likes'),
       { status: 500 }
     );
   }

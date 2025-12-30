@@ -1,5 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { GameResultService } from '@/lib/services/game-result-service';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
   request: NextRequest,
@@ -17,11 +22,14 @@ export async function GET(
       page
     );
 
-    return NextResponse.json(paginatedResults);
+    return NextResponse.json(createSuccessResponse(paginatedResults));
   } catch (error) {
-    console.error('Error fetching user game history:', error);
+    handleServiceError(error, 'Error fetching user game history');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse(
+        'INTERNAL_ERROR',
+        'Failed to fetch user game history'
+      ),
       { status: 500 }
     );
   }

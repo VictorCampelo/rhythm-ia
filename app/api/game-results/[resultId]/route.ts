@@ -1,7 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { GameResultService } from '@/lib/services/game-result-service';
-import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
+import { GameResultService } from '@/lib/services/game-result-service';
+import { createErrorResponse } from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
   _request: NextRequest,
@@ -33,9 +35,9 @@ export async function GET(
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error('Error fetching game result:', error);
+    handleServiceError(error, 'GET /api/game-results/[resultId]');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch game result'),
       { status: 500 }
     );
   }

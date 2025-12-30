@@ -1,13 +1,13 @@
 'use client';
 
+import { SubscriptionProfileCard } from '@/(pages)/(main)/profile/components/SubscriptionProfileCard';
+import { AchievementsDisplay } from '@/components/achievements/AchievementsDisplay';
 import { GameHistory } from '@/components/auth/GameHistory';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { UserStats as UserStatsType } from '@/lib/types/collections';
+import { useIntl } from '@/providers/IntlProvider';
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
-import { UserStats as UserStatsType } from '@/lib/types/collections';
-import { AchievementsDisplay } from '@/components/achievements/AchievementsDisplay';
-import { SubscriptionProfileCard } from '@/(pages)/(main)/profile/components/SubscriptionProfileCard';
-import { useIntl } from '@/providers/IntlProvider';
 
 export default function ProfilePage() {
   const { t } = useIntl();
@@ -100,8 +100,12 @@ function UserStats() {
     try {
       const response = await fetch('/api/user-stats');
       if (response.ok) {
-        const data = await response.json();
-        setStats(data);
+        const { success, data } = await response.json();
+        if (success && data) {
+          setStats(data);
+        } else {
+          setStats(null);
+        }
       } else {
         // Handle case where user has played no games yet and has no stats doc
         setStats(null);

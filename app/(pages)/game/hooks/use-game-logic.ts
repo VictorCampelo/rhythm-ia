@@ -289,7 +289,8 @@ export function useGameLogic({
 
       // Use the song duration as fallback if we couldn't calculate actual play time
       const songDuration = player.current.getDuration();
-      const duration = actualPlayTime > 0 ? actualPlayTime : Math.round(songDuration);
+      const duration =
+        actualPlayTime > 0 ? actualPlayTime : Math.round(songDuration);
 
       const deviceInfo = getDeviceInfo();
       const {

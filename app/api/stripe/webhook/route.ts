@@ -1,8 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe-server';
-import { headers } from 'next/headers';
-import { addUserPoints } from '@/lib/services/user-service';
 import clientPromise from '@/lib/database/mongodb';
+import { addUserPoints } from '@/lib/services/user-service';
+import { stripe } from '@/lib/stripe-server';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { headers } from 'next/headers';
+import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 
 export async function POST(request: NextRequest) {
@@ -11,7 +16,10 @@ export async function POST(request: NextRequest) {
   const signature = headersList.get('stripe-signature');
 
   if (!signature) {
-    return NextResponse.json({ error: 'Missing signature' }, { status: 400 });
+    return NextResponse.json(
+      createErrorResponse('BAD_REQUEST', 'Missing signature'),
+      { status: 400 }
+    );
   }
 
   let event: Stripe.Event;
@@ -23,8 +31,11 @@ export async function POST(request: NextRequest) {
       process.env.STRIPE_WEBHOOK_SECRET!
     );
   } catch (err) {
-    console.error('Webhook signature verification failed:', err);
-    return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
+    handleServiceError(err, 'Webhook signature verification failed');
+    return NextResponse.json(
+      createErrorResponse('BAD_REQUEST', 'Invalid signature'),
+      { status: 400 }
+    );
   }
 
   try {
@@ -115,11 +126,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({ received: true });
+    return NextResponse.json(createSuccessResponse({ received: true }));
   } catch (error) {
     console.error('Error processing webhook:', error);
+    handleServiceError(error, 'Error processing webhook');
     return NextResponse.json(
-      { error: 'Webhook processing failed' },
+      createErrorResponse('INTERNAL_ERROR', 'Webhook processing failed'),
       { status: 500 }
     );
   }

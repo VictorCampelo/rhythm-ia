@@ -1,33 +1,33 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import {
-  Calendar,
-  Target,
-  Trophy,
-  Star,
-  Clock,
-  Zap,
-  CheckCircle,
-  Play,
-  Gift,
-  Flame,
-  Crown,
-} from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   DailyChallenge,
-  UserDailyChallenge,
   Music,
+  UserDailyChallenge,
 } from '@/lib/types/collections';
-import { useIntl } from '@/providers/IntlProvider';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useSession } from 'next-auth/react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { Difficulty } from '@/lib/types/game-canvas-types';
+import { useIntl } from '@/providers/IntlProvider';
+import { motion, useReducedMotion } from 'framer-motion';
+import {
+  Calendar,
+  CheckCircle,
+  Clock,
+  Crown,
+  Flame,
+  Gift,
+  Play,
+  Star,
+  Target,
+  Trophy,
+  Zap,
+} from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
+import { useEffect, useState } from 'react';
 
 interface DailyChallengesTabProps {
   onStartPreloaded: (music: Music, difficulty: Difficulty) => void;
@@ -477,10 +477,16 @@ export function DailyChallengesTab({
                               {getPremiumBadge(music)}
                             </div>
                             <div className='flex-1 min-w-0'>
-                              <h4 className='font-medium text-white truncate'>
+                              <h4
+                                className='font-medium text-white truncate'
+                                title={music.title}
+                              >
                                 {music.title}
                               </h4>
-                              <p className='text-sm text-slate-400 truncate'>
+                              <p
+                                className='text-sm text-slate-400 truncate'
+                                title={music.artist}
+                              >
                                 {music.artist}
                               </p>
                             </div>

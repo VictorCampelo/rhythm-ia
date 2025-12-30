@@ -1,4 +1,9 @@
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Play, User, Music, Target, Trophy, Crown, Star } from 'lucide-react';
@@ -39,7 +44,8 @@ export function DetailedSongDialog({
   const getDifficultyColor = (difficulty: number) => {
     if (difficulty <= 1)
       return 'bg-emerald-500/30 text-emerald-200 border-emerald-400/50';
-    if (difficulty <= 2) return 'bg-blue-500/30 text-blue-200 border-blue-400/50';
+    if (difficulty <= 2)
+      return 'bg-blue-500/30 text-blue-200 border-blue-400/50';
     if (difficulty <= 3)
       return 'bg-amber-500/30 text-amber-200 border-amber-400/50';
     if (difficulty <= 4) return 'bg-red-500/30 text-red-200 border-red-400/50';
@@ -110,9 +116,7 @@ export function DetailedSongDialog({
                   className='object-cover'
                   onError={() =>
                     handleImageError(
-                      detailedSong.songId ||
-                        detailedSong._id?.toString() ||
-                        ''
+                      detailedSong.songId || detailedSong._id?.toString() || ''
                     )
                   }
                 />
@@ -169,9 +173,7 @@ export function DetailedSongDialog({
                 <div className='grid grid-cols-3 gap-1'>
                   <Button
                     variant={
-                      selectedGameDifficulty === 'easy'
-                        ? 'default'
-                        : 'outline'
+                      selectedGameDifficulty === 'easy' ? 'default' : 'outline'
                     }
                     size='sm'
                     onClick={() => setSelectedGameDifficulty('easy')}
@@ -201,9 +203,7 @@ export function DetailedSongDialog({
                   </Button>
                   <Button
                     variant={
-                      selectedGameDifficulty === 'hard'
-                        ? 'default'
-                        : 'outline'
+                      selectedGameDifficulty === 'hard' ? 'default' : 'outline'
                     }
                     size='sm'
                     onClick={() => setSelectedGameDifficulty('hard')}
@@ -237,10 +237,7 @@ export function DetailedSongDialog({
                           if (stats?.hasPlayed) {
                             return `${stats.bestScore.toLocaleString()} ${t('stats.points', 'songs.tabs.library')}`;
                           }
-                          return t(
-                            'stats.neverPlayed',
-                            'songs.tabs.library'
-                          );
+                          return t('stats.neverPlayed', 'songs.tabs.library');
                         })()}
                       </div>
                       <div className='text-xs text-slate-400'>
@@ -265,10 +262,7 @@ export function DetailedSongDialog({
                                 {stats.bestAccuracy.toFixed(1)}%
                               </div>
                               <div className='text-xs text-slate-400'>
-                                {t(
-                                  'stats.accuracy',
-                                  'songs.tabs.library'
-                                )}
+                                {t('stats.accuracy', 'songs.tabs.library')}
                               </div>
                             </div>
                             <div className='text-center p-1 bg-slate-700/30 rounded'>
@@ -289,8 +283,7 @@ export function DetailedSongDialog({
                   {detailedSong.userStats?.hasPlayed && (
                     <div className='mt-2 pt-2 border-t border-slate-600/30'>
                       <div className='text-xs text-slate-400 mb-1'>
-                        {t('stats.allDifficulties', 'songs.tabs.library')}
-                        :
+                        {t('stats.allDifficulties', 'songs.tabs.library')}:
                       </div>
                       <div className='flex gap-1'>
                         {Object.entries(
@@ -307,14 +300,8 @@ export function DetailedSongDialog({
                             {difficulty === 'easy'
                               ? t('difficulty.easy', 'songs.tabs.library')
                               : difficulty === 'medium'
-                                ? t(
-                                    'difficulty.medium',
-                                    'songs.tabs.library'
-                                  )
-                                : t(
-                                    'difficulty.hard',
-                                    'songs.tabs.library'
-                                  )}
+                                ? t('difficulty.medium', 'songs.tabs.library')
+                                : t('difficulty.hard', 'songs.tabs.library')}
                             :{' '}
                             {stats.hasPlayed
                               ? stats.bestScore.toLocaleString()
@@ -336,10 +323,7 @@ export function DetailedSongDialog({
 
               <Button
                 onClick={() => {
-                  onStartPreloaded(
-                    detailedSong,
-                    selectedGameDifficulty
-                  );
+                  onStartPreloaded(detailedSong, selectedGameDifficulty);
                   onClose();
                 }}
                 disabled={!isLoggedIn && !DEBUG_MODE}

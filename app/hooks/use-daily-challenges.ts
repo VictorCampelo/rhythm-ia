@@ -1,6 +1,6 @@
-import { useSession } from 'next-auth/react';
-import { useState, useEffect, useCallback } from 'react';
 import { DailyChallenge, UserDailyChallenge } from '@/lib/types/collections';
+import { useSession } from 'next-auth/react';
+import { useCallback, useEffect, useState } from 'react';
 
 interface UseDailyChallengesReturn {
   todayChallenge: DailyChallenge | null;
@@ -27,9 +27,11 @@ export function useDailyChallenges(): UseDailyChallengesReturn {
     try {
       const response = await fetch('/api/daily-challenges');
       if (response.ok) {
-        const data = await response.json();
-        setTodayChallenge(data.todayChallenge);
-        setUserChallenge(data.userChallenge);
+        const { success, data } = await response.json();
+        if (success && data) {
+          setTodayChallenge(data.todayChallenge);
+          setUserChallenge(data.userChallenge);
+        }
       }
     } catch (error) {
       console.error('Error fetching daily challenges:', error);

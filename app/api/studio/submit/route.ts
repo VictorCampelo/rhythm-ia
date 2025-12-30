@@ -1,8 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { connectToDatabase } from '@/lib/database/connection';
 import { getUserPremiumFeatures } from '@/lib/services/user-service';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextRequest, NextResponse } from 'next/server';
 
 interface StudioSubmission {
   title: string;
@@ -26,16 +31,20 @@ export async function POST(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session?.user?.email) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json(
+        createErrorResponse('UNAUTHORIZED', 'Unauthorized'),
+        { status: 401 }
+      );
     }
 
     // Check if user has studio access
     const premiumFeatures = await getUserPremiumFeatures(session.user.email);
     if (!premiumFeatures.includes('studio_access')) {
       return NextResponse.json(
-        {
-          error: 'Studio access required. Purchase studio access in the store.',
-        },
+        createErrorResponse(
+          'FORBIDDEN',
+          'Studio access required. Purchase studio access in the store.'
+        ),
         { status: 403 }
       );
     }
@@ -55,9 +64,10 @@ export async function POST(request: NextRequest) {
     for (const field of requiredFields) {
       if (!submissionData[field as keyof StudioSubmission]) {
         return NextResponse.json(
-          {
-            error: `Missing required field: ${field}`,
-          },
+          createErrorResponse(
+            'BAD_REQUEST',
+            `Missing required field: ${field}`
+          ),
           { status: 400 }
         );
       }
@@ -70,9 +80,7 @@ export async function POST(request: NextRequest) {
       !submissionData.notesData.hard
     ) {
       return NextResponse.json(
-        {
-          error: 'Invalid notes data structure',
-        },
+        createErrorResponse('BAD_REQUEST', 'Invalid notes data structure'),
         { status: 400 }
       );
     }
@@ -106,17 +114,16 @@ export async function POST(request: NextRequest) {
       { upsert: true }
     );
 
-    return NextResponse.json({
-      success: true,
-      submissionId: submission.submissionId,
-      message: 'Music submitted successfully for review',
-    });
-  } catch (error) {
-    console.error('Error submitting music:', error);
     return NextResponse.json(
-      {
-        error: 'Failed to submit music',
-      },
+      createSuccessResponse({
+        submissionId: submission.submissionId,
+        message: 'Music submitted successfully for review',
+      })
+    );
+  } catch (error) {
+    handleServiceError(error, 'Error submitting music');
+    return NextResponse.json(
+      createErrorResponse('INTERNAL_ERROR', 'Failed to submit music'),
       { status: 500 }
     );
   }
@@ -127,7 +134,10 @@ export async function GET() {
     const session = await getServerSession(authOptions);
 
     if (!session?.user?.email) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json(
+        createErrorResponse('UNAUTHORIZED', 'Unauthorized'),
+        { status: 401 }
+      );
     }
 
     const { db } = await connectToDatabase();
@@ -140,26 +150,26 @@ export async function GET() {
       .limit(50)
       .toArray();
 
-    return NextResponse.json({
-      submissions: submissions.map(sub => ({
-        submissionId: sub.submissionId,
-        title: sub.title,
-        artist: sub.artist,
-        genre: sub.genre,
-        difficulty: sub.difficulty,
-        status: sub.status,
-        submittedAt: sub.submittedAt,
-        reviewNotes: sub.reviewNotes,
-        isApproved: sub.isApproved,
-        isPublished: sub.isPublished,
-      })),
-    });
-  } catch (error) {
-    console.error('Error fetching submissions:', error);
     return NextResponse.json(
-      {
-        error: 'Failed to fetch submissions',
-      },
+      createSuccessResponse({
+        submissions: submissions.map(sub => ({
+          submissionId: sub.submissionId,
+          title: sub.title,
+          artist: sub.artist,
+          genre: sub.genre,
+          difficulty: sub.difficulty,
+          status: sub.status,
+          submittedAt: sub.submittedAt,
+          reviewNotes: sub.reviewNotes,
+          isApproved: sub.isApproved,
+          isPublished: sub.isPublished,
+        })),
+      })
+    );
+  } catch (error) {
+    handleServiceError(error, 'Error fetching submissions');
+    return NextResponse.json(
+      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch submissions'),
       { status: 500 }
     );
   }

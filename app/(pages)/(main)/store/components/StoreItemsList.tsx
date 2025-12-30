@@ -1,7 +1,13 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Loader2, ShoppingCart, ExternalLink, CheckCircle, Coins } from 'lucide-react';
+import {
+  Loader2,
+  ShoppingCart,
+  ExternalLink,
+  CheckCircle,
+  Coins,
+} from 'lucide-react';
 import { useIntl } from '@/providers/IntlProvider';
 import { StoreItem } from './types';
 
@@ -47,7 +53,10 @@ export function StoreItemsList({
         const isAvailable = item.available !== false;
 
         return (
-          <Card key={item.id} className='bg-slate-800/50 border-slate-700/50 hover:bg-slate-800/70 transition-colors'>
+          <Card
+            key={item.id}
+            className='bg-slate-800/50 border-slate-700/50 hover:bg-slate-800/70 transition-colors'
+          >
             <CardContent className='p-4'>
               <div className='flex items-start gap-3'>
                 <div className='p-2 rounded-lg bg-slate-700/50'>
@@ -59,7 +68,9 @@ export function StoreItemsList({
                       {t(`storeItems.${item.name}.name`, 'store')}
                     </h3>
                     {item.badge && (
-                      <Badge className={`${getBadgeColor(item.category)} text-xs`}>
+                      <Badge
+                        className={`${getBadgeColor(item.category)} text-xs`}
+                      >
                         {t(`categories.${item.badge}`, 'store')}
                       </Badge>
                     )}

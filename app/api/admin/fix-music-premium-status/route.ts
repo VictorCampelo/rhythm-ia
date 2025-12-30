@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
 import clientPromise from '@/lib/database/mongodb';
+import {
+  createSuccessResponse,
+  createErrorResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
 
 export async function POST() {
   try {
@@ -72,16 +77,21 @@ export async function POST() {
       }
     }
 
-    return NextResponse.json({
-      message: 'Music premium status updated successfully',
-      totalSongs: musics.length,
-      updatedSongs: updatedCount,
-      updates: updates,
-    });
-  } catch (error) {
-    console.error('Error updating music premium status:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createSuccessResponse({
+        message: 'Music premium status updated successfully',
+        totalSongs: musics.length,
+        updatedSongs: updatedCount,
+        updates: updates,
+      })
+    );
+  } catch (error) {
+    handleServiceError(error, 'POST /api/admin/fix-music-premium-status');
+    return NextResponse.json(
+      createErrorResponse(
+        'INTERNAL_ERROR',
+        'Failed to update music premium status'
+      ),
       { status: 500 }
     );
   }

@@ -2,7 +2,7 @@ import { OnsetData } from '../../types/game-canvas-types';
 
 /**
  * Post-processing module for timing precision refinement
- * 
+ *
  * This module implements advanced timing refinement techniques to improve
  * the accuracy of detected onsets by analyzing the original audio signal
  * and applying sub-frame precision corrections.
@@ -22,7 +22,7 @@ export function refineTimingPrecision(
   return onsets.map(onset => {
     // Get the precise timing using sub-frame interpolation
     const refinedTime = refineOnsetTiming(onset, audioData, sampleRate);
-    
+
     // Adjust strength based on timing confidence
     const confidence = calculateTimingConfidence(onset, audioData, sampleRate);
     const adjustedStrength = onset.strength * (0.8 + 0.2 * confidence);
@@ -45,15 +45,15 @@ function refineOnsetTiming(
   sampleRate: number
 ): number {
   const frameSize = 512;
-  
+
   // Convert onset time to sample index
   const onsetSample = Math.floor(onset.time * sampleRate);
-  
+
   // Extract window around the onset for analysis
   const windowStart = Math.max(0, onsetSample - frameSize);
   const windowEnd = Math.min(audioData.length, onsetSample + frameSize);
   const window = audioData.slice(windowStart, windowEnd);
-  
+
   if (window.length < frameSize) {
     return onset.time; // Fallback to original timing
   }
@@ -93,7 +93,7 @@ function findPeakWithInterpolation(signal: Float32Array): number {
     // Parabolic interpolation formula
     const denominator = y1 - 2 * y2 + y3;
     if (Math.abs(denominator) > 1e-10) {
-      const offset = 0.5 * (y1 - y3) / denominator;
+      const offset = (0.5 * (y1 - y3)) / denominator;
       return maxIndex + Math.max(-0.5, Math.min(0.5, offset));
     }
   }
@@ -111,12 +111,12 @@ function calculateTimingConfidence(
 ): number {
   const frameSize = 256;
   const onsetSample = Math.floor(onset.time * sampleRate);
-  
+
   // Extract small window around the onset
   const windowStart = Math.max(0, onsetSample - frameSize / 2);
   const windowEnd = Math.min(audioData.length, onsetSample + frameSize / 2);
   const window = audioData.slice(windowStart, windowEnd);
-  
+
   if (window.length === 0) return 0.5;
 
   // Calculate signal-to-noise ratio in the window
@@ -125,7 +125,7 @@ function calculateTimingConfidence(
   const snr = signalLevel / (noiseLevel + 1e-10);
 
   // Map SNR to confidence (0-1 range)
-  const confidence = Math.min(1, Math.max(0, (Math.log10(snr + 1) / 3)));
+  const confidence = Math.min(1, Math.max(0, Math.log10(snr + 1) / 3));
 
   return confidence;
 }
@@ -155,14 +155,22 @@ function estimateNoiseLevel(
 
   // Sample noise from before and after the onset
   const noiseWindow = [];
-  
+
   // Sample from before onset (avoiding the onset itself)
-  for (let i = lookBehind; i < Math.min(lookBehind + windowSize / 2, onsetSample - 10); i++) {
+  for (
+    let i = lookBehind;
+    i < Math.min(lookBehind + windowSize / 2, onsetSample - 10);
+    i++
+  ) {
     noiseWindow.push(audioData[i]);
   }
-  
+
   // Sample from after onset
-  for (let i = Math.max(onsetSample + 10, lookAhead - windowSize / 2); i < lookAhead; i++) {
+  for (
+    let i = Math.max(onsetSample + 10, lookAhead - windowSize / 2);
+    i < lookAhead;
+    i++
+  ) {
     noiseWindow.push(audioData[i]);
   }
 

@@ -73,7 +73,7 @@ const drawFuseSpark = (
   const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
   const coreAlpha = Math.min(1, 0.95 * intensity);
   const midAlpha = Math.min(1, 0.7 * intensity);
-  
+
   gradient.addColorStop(0, `rgba(255, 255, 255, ${coreAlpha})`);
   gradient.addColorStop(0.3, `rgba(255, 220, 120, ${midAlpha})`);
   gradient.addColorStop(0.7, `rgba(255, 180, 80, ${midAlpha * 0.5})`);
@@ -83,7 +83,7 @@ const drawFuseSpark = (
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.fill();
-  
+
   if (intensity > 1.1) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -232,8 +232,12 @@ export const drawGroupConnections = (
             nextPx
           );
           const partialControl = {
-            x: (1 - adjustedProgress) * currentPx.x + adjustedProgress * controlPoint.x,
-            y: (1 - adjustedProgress) * currentPx.y + adjustedProgress * controlPoint.y,
+            x:
+              (1 - adjustedProgress) * currentPx.x +
+              adjustedProgress * controlPoint.x,
+            y:
+              (1 - adjustedProgress) * currentPx.y +
+              adjustedProgress * controlPoint.y,
           };
 
           drawFuseLine(
@@ -251,10 +255,12 @@ export const drawGroupConnections = (
           const timeToNext = next.time - currentTime;
           const sparkIntensityBase = progress >= 0.95 ? 1.2 : 0.7;
           let sparkIntensity = sparkIntensityBase + pulse * 0.3;
-          
-          let sparkRadius = responsive.sparkRadius.min +
-            (responsive.sparkRadius.max - responsive.sparkRadius.min) * sparkIntensity;
-          
+
+          let sparkRadius =
+            responsive.sparkRadius.min +
+            (responsive.sparkRadius.max - responsive.sparkRadius.min) *
+              sparkIntensity;
+
           if (timeToNext <= 100 && timeToNext >= -50) {
             const beatProximity = Math.max(0, 1 - Math.abs(timeToNext) / 150);
             sparkRadius *= 1 + beatProximity * 0.6;

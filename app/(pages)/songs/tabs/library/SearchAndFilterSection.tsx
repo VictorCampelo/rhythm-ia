@@ -69,11 +69,7 @@ export function SearchAndFilterSection({
               className='w-full px-2.5 sm:px-3 py-2 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white focus:outline-none focus:border-indigo-400/60 transition-all duration-200 text-sm'
             >
               {genres.map(genre => (
-                <option
-                  key={genre}
-                  value={genre}
-                  className='bg-slate-800'
-                >
+                <option key={genre} value={genre} className='bg-slate-800'>
                   {genre === 'all'
                     ? t('filters.allGenres', 'songs.tabs.library')
                     : genre}
@@ -86,11 +82,7 @@ export function SearchAndFilterSection({
               className='w-full px-2.5 sm:px-3 py-2 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white focus:outline-none focus:border-indigo-400/60 transition-all duration-200 text-sm'
             >
               {seasons.map(season => (
-                <option
-                  key={season}
-                  value={season}
-                  className='bg-slate-800'
-                >
+                <option key={season} value={season} className='bg-slate-800'>
                   {season === 'all'
                     ? t('filters.allSeasons', 'songs.tabs.library')
                     : season}
@@ -138,9 +130,7 @@ export function SearchAndFilterSection({
 
       <div className='flex items-center justify-between'>
         <div className='text-slate-400 text-xs sm:text-sm'>
-          <span className='font-medium text-white'>
-            {filteredSongsCount}
-          </span>{' '}
+          <span className='font-medium text-white'>{filteredSongsCount}</span>{' '}
           {filteredSongsCount === 1
             ? t('stats.music', 'songs.tabs.library')
             : t('stats.musicPlural', 'songs.tabs.library')}{' '}

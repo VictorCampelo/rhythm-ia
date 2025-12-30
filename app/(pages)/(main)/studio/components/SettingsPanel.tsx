@@ -11,7 +11,14 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { XCircle, Wand2, Plus, Minus, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  XCircle,
+  Wand2,
+  Plus,
+  Minus,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { GenerationSettings } from '@/lib/types/game-canvas-types';
 import { AccessGate } from '@/components/premium/AccessGate';
 import { useIntl } from '@/providers/IntlProvider';
@@ -161,7 +168,9 @@ export function SettingsPanel({
 
       <Accordion type='multiple' className='w-full'>
         <AccordionItem value='advanced'>
-          <AccordionTrigger>{t('studio.advancedSettings', 'studio')}</AccordionTrigger>
+          <AccordionTrigger>
+            {t('studio.advancedSettings', 'studio')}
+          </AccordionTrigger>
           <AccordionContent>
             <div className='grid grid-cols-1 gap-4'>
               <div>
@@ -285,11 +294,7 @@ export function SettingsPanel({
               {' '}
               {t('studio.downloadJson', 'studio')}{' '}
             </Button>
-            <Button
-              onClick={clearAll}
-              variant='destructive'
-              className='w-full'
-            >
+            <Button onClick={clearAll} variant='destructive' className='w-full'>
               {' '}
               <XCircle className='w-4 h-4 mr-2' />{' '}
               {t('studio.clearAll', 'studio')}{' '}

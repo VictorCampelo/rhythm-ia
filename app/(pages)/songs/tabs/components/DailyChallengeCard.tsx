@@ -1,6 +1,14 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle, Flame, Target, Star, Zap, Trophy, Clock } from 'lucide-react';
+import {
+  CheckCircle,
+  Flame,
+  Target,
+  Star,
+  Zap,
+  Trophy,
+  Clock,
+} from 'lucide-react';
 import { DailyChallenge, UserDailyChallenge } from '@/lib/types/collections';
 import { useIntl } from '@/providers/IntlProvider';
 
@@ -22,19 +30,19 @@ export function DailyChallengeCard({
   const getChallengeTypeIcon = (type: string) => {
     switch (type) {
       case 'score':
-        return <Target className="w-6 h-6" />;
+        return <Target className='w-6 h-6' />;
       case 'accuracy':
-        return <Star className="w-6 h-6" />;
+        return <Star className='w-6 h-6' />;
       case 'combo':
-        return <Zap className="w-6 h-6" />;
+        return <Zap className='w-6 h-6' />;
       case 'perfect_songs':
-        return <Trophy className="w-6 h-6" />;
+        return <Trophy className='w-6 h-6' />;
       case 'play_time':
-        return <Clock className="w-6 h-6" />;
+        return <Clock className='w-6 h-6' />;
       case 'rank_achievement':
-        return <Trophy className="w-6 h-6" />;
+        return <Trophy className='w-6 h-6' />;
       default:
-        return <Target className="w-6 h-6" />;
+        return <Target className='w-6 h-6' />;
     }
   };
 
@@ -95,14 +103,10 @@ export function DailyChallengeCard({
               {t('challenge.progress', 'dailyChallenges')}
             </span>
             <span className='text-white font-medium'>
-              {userChallenge?.progress || 0} /{' '}
-              {todayChallenge.target}
+              {userChallenge?.progress || 0} / {todayChallenge.target}
             </span>
           </div>
-          <Progress
-            value={getProgressPercentage()}
-            className='h-3'
-          />
+          <Progress value={getProgressPercentage()} className='h-3' />
         </div>
 
         {userChallenge?.isCompleted ? (

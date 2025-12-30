@@ -1,5 +1,10 @@
-import { NextResponse } from 'next/server';
 import clientPromise from '@/lib/database/mongodb';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { NextResponse } from 'next/server';
 
 export async function GET() {
   try {
@@ -59,11 +64,11 @@ export async function GET() {
       lastUpdated: new Date().toISOString(),
     };
 
-    return NextResponse.json(communityStats);
+    return NextResponse.json(createSuccessResponse(communityStats));
   } catch (error) {
-    console.error('Error fetching community stats:', error);
+    handleServiceError(error, 'GET /api/community-stats');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch community stats'),
       { status: 500 }
     );
   }

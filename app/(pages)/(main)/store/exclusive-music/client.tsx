@@ -1,23 +1,23 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useSession } from 'next-auth/react';
-import { useEffect, useState, useCallback } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useIntl } from '@/providers/IntlProvider';
 import {
+  ArrowLeft,
+  Clock,
+  Coins,
+  Crown,
+  Lock,
   Music,
   Play,
-  Crown,
-  Clock,
   Star,
-  Lock,
-  Coins,
-  ArrowLeft,
 } from 'lucide-react';
-import { toast } from 'sonner';
+import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { useIntl } from '@/providers/IntlProvider';
+import { useCallback, useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 interface ExclusiveMusic {
   id: string;
@@ -54,8 +54,10 @@ export function ExclusiveMusicClient() {
     try {
       const response = await fetch('/api/store/exclusive-music');
       if (response.ok) {
-        const data = await response.json();
-        setExclusiveMusic(data);
+        const { success, data } = await response.json();
+        if (success && data) {
+          setExclusiveMusic(data);
+        }
       }
     } catch (error) {
       console.error('Error fetching exclusive music:', error);
@@ -67,11 +69,14 @@ export function ExclusiveMusicClient() {
     try {
       const response = await fetch('/api/user-points');
       if (response.ok) {
-        const data = await response.json();
-        setUserAccess({
-          hasExclusiveAccess: data.premiumFeatures.includes('exclusive_music'),
-          premiumFeatures: data.premiumFeatures,
-        });
+        const { success, data } = await response.json();
+        if (success && data) {
+          setUserAccess({
+            hasExclusiveAccess:
+              data.premiumFeatures.includes('exclusive_music'),
+            premiumFeatures: data.premiumFeatures,
+          });
+        }
       }
     } catch (error) {
       console.error('Error fetching user access:', error);
@@ -218,10 +223,16 @@ export function ExclusiveMusicClient() {
               <CardHeader className='pb-3'>
                 <div className='flex items-start justify-between'>
                   <div className='flex-1'>
-                    <CardTitle className='text-lg mb-1'>
+                    <CardTitle
+                      className='text-lg mb-1 truncate'
+                      title={music.title}
+                    >
                       {music.title}
                     </CardTitle>
-                    <p className='text-sm text-muted-foreground'>
+                    <p
+                      className='text-sm text-muted-foreground truncate'
+                      title={music.artist}
+                    >
                       {music.artist}
                     </p>
                   </div>
@@ -289,10 +300,7 @@ export function ExclusiveMusicClient() {
                   <div className='mt-3 pt-3 border-t'>
                     <div className='flex items-center justify-between'>
                       <span className='text-sm text-muted-foreground'>
-                        {t(
-                          'individualPurchase',
-                          'exclusiveMusic'
-                        )}
+                        {t('individualPurchase', 'exclusiveMusic')}
                       </span>
                       <div className='flex items-center space-x-1'>
                         <Coins className='w-3 h-3 text-yellow-400' />

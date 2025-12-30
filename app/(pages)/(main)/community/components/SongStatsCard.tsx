@@ -1,81 +1,54 @@
+'use client';
+import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Music, Target, TrendingUp, Trophy, Users } from 'lucide-react';
 import { useIntl } from '@/providers/IntlProvider';
+import { TrendingUp } from 'lucide-react';
+import { SongStat } from './SongStat';
 
-interface SongStats {
-  totalPlays: number;
-  avgScore: number;
-  avgAccuracy: number;
-  sRanks: number;
-}
-
-interface SongStatsCardProps {
-  stats: SongStats | null;
-}
-
-export function SongStatsCard({ stats }: SongStatsCardProps) {
+export const SongStatsCard = ({ stats }: { stats: SongStat[] }) => {
   const { t } = useIntl();
-
-  if (!stats) {
-    return null;
-  }
-
   return (
-    <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-blue-900/20 border border-slate-700/50'>
+    <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50'>
       <CardHeader>
-        <CardTitle className='flex items-center gap-2 text-blue-300'>
-          <Music className='text-blue-400' />
-          {t('community.songStats', 'community')}
+        <CardTitle className='flex items-center gap-2 text-purple-300'>
+          <TrendingUp className='text-green-400' />
+          {t('community.trendingSongs', 'community')}
         </CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className='grid grid-cols-2 gap-4'>
-          <div className='bg-slate-700/30 rounded-lg p-3 border border-slate-600/30'>
-            <div className='flex items-center gap-2 mb-1'>
-              <Users className='w-4 h-4 text-blue-400' />
-              <span className='text-xs text-gray-400'>
+      <CardContent className='space-y-3'>
+        {stats.slice(0, 5).map((stat, index) => (
+          <div
+            key={stat._id}
+            className='p-3 rounded-lg bg-slate-700/30 hover:bg-slate-700/50 transition-all duration-200 border border-slate-600/30'
+          >
+            <div className='flex items-center justify-between mb-2'>
+              <div className='flex items-center gap-2'>
+                <div className='w-6 h-6 rounded-full bg-gradient-to-br from-green-500/30 to-blue-500/30 flex items-center justify-center text-xs font-bold text-green-300'>
+                  {index + 1}
+                </div>
+                <p className='font-bold text-sm text-green-300'>{stat._id}</p>
+              </div>
+              <Badge className='bg-yellow-500/20 text-yellow-300 border-yellow-500/50 text-xs'>
+                {stat.sRanks} S-Ranks
+              </Badge>
+            </div>
+            <div className='grid grid-cols-2 gap-2 text-xs'>
+              <div className='text-gray-400'>
+                <span className='text-purple-300 font-medium'>
+                  {stat.totalPlays}
+                </span>{' '}
                 {t('community.plays', 'community')}
-              </span>
-            </div>
-            <div className='text-lg font-bold text-blue-300'>
-              {stats.totalPlays.toLocaleString()}
-            </div>
-          </div>
-          <div className='bg-slate-700/30 rounded-lg p-3 border border-slate-600/30'>
-            <div className='flex items-center gap-2 mb-1'>
-              <Target className='w-4 h-4 text-green-400' />
-              <span className='text-xs text-gray-400'>
-                {t('community.avgScore', 'community')}
-              </span>
-            </div>
-            <div className='text-lg font-bold text-green-300'>
-              {stats.avgScore.toLocaleString()}
+              </div>
+              <div className='text-gray-400'>
+                <span className='text-blue-300 font-medium'>
+                  {stat.avgScore.toFixed(0)}
+                </span>{' '}
+                {t('community.pts (avg)', 'community')}
+              </div>
             </div>
           </div>
-          <div className='bg-slate-700/30 rounded-lg p-3 border border-slate-600/30'>
-            <div className='flex items-center gap-2 mb-1'>
-              <TrendingUp className='w-4 h-4 text-yellow-400' />
-              <span className='text-xs text-gray-400'>
-                {t('community.avgAccuracy', 'community')}
-              </span>
-            </div>
-            <div className='text-lg font-bold text-yellow-300'>
-              {stats.avgAccuracy.toFixed(1)}%
-            </div>
-          </div>
-          <div className='bg-slate-700/30 rounded-lg p-3 border border-slate-600/30'>
-            <div className='flex items-center gap-2 mb-1'>
-              <Trophy className='w-4 h-4 text-purple-400' />
-              <span className='text-xs text-gray-400'>
-                {t('community.sRanks', 'community')}
-              </span>
-            </div>
-            <div className='text-lg font-bold text-purple-300'>
-              {stats.sRanks}
-            </div>
-          </div>
-        </div>
+        ))}
       </CardContent>
     </Card>
   );
-}
+};

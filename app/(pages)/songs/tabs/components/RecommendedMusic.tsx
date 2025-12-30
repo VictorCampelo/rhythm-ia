@@ -1,9 +1,9 @@
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Play, Star, Crown } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Music } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
+import { Crown, Play, Star } from 'lucide-react';
 import Image from 'next/image';
 
 interface RecommendedMusicProps {
@@ -71,9 +71,7 @@ export function RecommendedMusic({
                     width={48}
                     height={48}
                     className='w-12 h-12 rounded-lg object-cover'
-                    onError={(
-                      e: React.SyntheticEvent<HTMLImageElement>
-                    ) => {
+                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                       const target = e.target as HTMLImageElement;
                       target.style.display = 'none';
                     }}
@@ -81,7 +79,10 @@ export function RecommendedMusic({
                   {getPremiumBadge(music)}
                 </div>
                 <div className='flex-1 min-w-0'>
-                  <h4 className='font-medium text-white truncate'>
+                  <h4
+                    className='font-medium text-white truncate'
+                    title={music.title}
+                  >
                     {music.title}
                   </h4>
                   <p className='text-sm text-slate-400 truncate'>
@@ -98,28 +99,26 @@ export function RecommendedMusic({
                   </span>
                 </div>
                 <div className='grid grid-cols-3 gap-1'>
-                  {(['easy', 'medium', 'hard'] as Difficulty[]).map(
-                    diff => (
-                      <Button
-                        key={diff}
-                        variant={'outline'}
-                        size='sm'
-                        onClick={() => {
-                          // Logic to set selected difficulty would go here
-                        }}
-                        className={`
+                  {(['easy', 'medium', 'hard'] as Difficulty[]).map(diff => (
+                    <Button
+                      key={diff}
+                      variant={'outline'}
+                      size='sm'
+                      onClick={() => {
+                        // Logic to set selected difficulty would go here
+                      }}
+                      className={`
                           h-8 text-xs transition-all duration-200
                           bg-slate-800/50 border-slate-600/50 text-slate-300 hover:bg-slate-700/50
                         `}
-                      >
-                        {diff === 'easy'
-                          ? t('difficulty.easy', 'dailyChallenges')
-                          : diff === 'medium'
-                            ? t('difficulty.medium', 'dailyChallenges')
-                            : t('difficulty.hard', 'dailyChallenges')}
-                      </Button>
-                    )
-                  )}
+                    >
+                      {diff === 'easy'
+                        ? t('difficulty.easy', 'dailyChallenges')
+                        : diff === 'medium'
+                          ? t('difficulty.medium', 'dailyChallenges')
+                          : t('difficulty.hard', 'dailyChallenges')}
+                    </Button>
+                  ))}
                 </div>
               </div>
 

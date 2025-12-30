@@ -1,8 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { GameResultService } from '@/lib/services/game-result-service';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ userId: string; songId: string }> }
 ) {
   try {
@@ -13,11 +18,11 @@ export async function GET(
       decodeURIComponent(songId)
     );
 
-    return NextResponse.json(results);
+    return NextResponse.json(createSuccessResponse(results));
   } catch (error) {
-    console.error('Error fetching user song stats:', error);
+    handleServiceError(error, 'Error fetching user song stats');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch user song stats'),
       { status: 500 }
     );
   }

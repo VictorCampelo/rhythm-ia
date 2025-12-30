@@ -1,7 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { CommunityInteractionService } from '@/lib/services/community-interaction-service';
+import { createErrorResponse } from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
   request: NextRequest,
@@ -28,9 +30,9 @@ export async function GET(
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error('Error getting comments:', error);
+    handleServiceError(error, 'GET /api/game-results/[resultId]/comments');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch comments'),
       { status: 500 }
     );
   }
@@ -90,9 +92,9 @@ export async function POST(
 
     return NextResponse.json(result.comment, { status: 201 });
   } catch (error) {
-    console.error('Error adding comment:', error);
+    handleServiceError(error, 'POST /api/game-results/[resultId]/comments');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to add comment'),
       { status: 500 }
     );
   }

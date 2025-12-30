@@ -1,10 +1,10 @@
-import { useSession } from 'next-auth/react';
-import { useState, useEffect, useCallback } from 'react';
 import {
   Achievement,
   UserAchievement,
   UserPoints,
 } from '@/lib/types/collections';
+import { useSession } from 'next-auth/react';
+import { useCallback, useEffect, useState } from 'react';
 
 interface UseAchievementsReturn {
   achievements: Achievement[];
@@ -29,8 +29,10 @@ export function useAchievements(): UseAchievementsReturn {
     try {
       const response = await fetch('/api/achievements');
       if (response.ok) {
-        const data = await response.json();
-        setAchievements(data);
+        const { success, data } = await response.json();
+        if (success && data) {
+          setAchievements(Array.isArray(data) ? data : []);
+        }
       }
     } catch (error) {
       console.error('Error fetching achievements:', error);
@@ -46,9 +48,11 @@ export function useAchievements(): UseAchievementsReturn {
     try {
       const response = await fetch('/api/user-achievements');
       if (response.ok) {
-        const data = await response.json();
-        setUserAchievements(data.achievements || []);
-        setUserPoints(data.points);
+        const { success, data } = await response.json();
+        if (success && data) {
+          setUserAchievements(data.achievements || []);
+          setUserPoints(data.points);
+        }
       }
     } catch (error) {
       console.error('Error fetching user achievements:', error);

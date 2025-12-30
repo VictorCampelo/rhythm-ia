@@ -1,16 +1,26 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
+import { authOptions } from '@/lib/auth';
+import { GAME_CONSTANTS } from '@/lib/constants/game';
+import { AchievementService } from '@/lib/services/achievement-service';
 import { GameResultService } from '@/lib/services/game-result-service';
 import { UserStatsService } from '@/lib/services/user-stats-service';
-import { AchievementService } from '@/lib/services/achievement-service';
+import {
+  createErrorResponse,
+  createPaginationMeta,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
 import { GameResult } from '@/lib/types/collections';
-import { authOptions } from '@/lib/auth';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { getServerSession } from 'next-auth/next';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json(
+        createErrorResponse('UNAUTHORIZED', 'Authentication required'),
+        { status: 401 }
+      );
     }
 
     const gameData: Omit<GameResult, 'id' | 'userId' | 'createdAt'> =
@@ -45,20 +55,22 @@ export async function POST(request: NextRequest) {
 
     await AchievementService.addPoints(
       session.user.id,
-      Math.floor(savedResult.score / 1000),
+      Math.floor(savedResult.score / GAME_CONSTANTS.POINTS_PER_SCORE),
       'Game completion',
       'game_completion'
     );
 
-    return NextResponse.json({
-      ...savedResult,
-      unlockedAchievements,
-      dailyChallengeProgress,
-    });
-  } catch (error) {
-    console.error('Error saving game result:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createSuccessResponse({
+        ...savedResult,
+        unlockedAchievements,
+        dailyChallengeProgress,
+      })
+    );
+  } catch (error) {
+    handleServiceError(error, 'POST /api/game-results');
+    return NextResponse.json(
+      createErrorResponse('INTERNAL_ERROR', 'Failed to save game result'),
       { status: 500 }
     );
   }
@@ -68,31 +80,47 @@ export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json(
+        createErrorResponse('UNAUTHORIZED', 'Authentication required'),
+        { status: 401 }
+      );
     }
 
     const { searchParams } = new URL(request.url);
     const type = searchParams.get('type') || 'history';
-    const limit = parseInt(searchParams.get('limit') || '5');
+    const limit = parseInt(
+      searchParams.get('limit') || String(GAME_CONSTANTS.DEFAULT_PAGE_SIZE)
+    );
     const page = parseInt(searchParams.get('page') || '1');
 
     if (type === 'best') {
       const results = await GameResultService.getUserBestScores(
         session.user.id
       );
-      return NextResponse.json({ results, total: results.length });
+      return NextResponse.json(
+        createSuccessResponse({ results, total: results.length })
+      );
     } else {
       const paginatedResults = await GameResultService.getUserGameHistory(
         session.user.id,
         limit,
         page
       );
-      return NextResponse.json(paginatedResults);
+      const paginationMeta = createPaginationMeta(
+        page,
+        limit,
+        paginatedResults.total
+      );
+      return NextResponse.json(
+        createSuccessResponse(paginatedResults.results, {
+          pagination: paginationMeta,
+        })
+      );
     }
   } catch (error) {
-    console.error('Error fetching game results:', error);
+    handleServiceError(error, 'GET /api/game-results');
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch game results'),
       { status: 500 }
     );
   }

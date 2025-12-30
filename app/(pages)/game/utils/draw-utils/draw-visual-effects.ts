@@ -153,7 +153,7 @@ const getParticleFromPool = (): ParticleEffect => {
 // Removed unused pool functions to reduce complexity
 
 const returnTextToPool = (text: TextEffect) => {
-  textPool.release(text, (t) => {
+  textPool.release(text, t => {
     t.id = 0;
     t.text = '';
     t.x = 0;
@@ -166,7 +166,7 @@ const returnTextToPool = (text: TextEffect) => {
 };
 
 const returnShockwaveToPool = (shockwave: ShockwaveEffect) => {
-  shockwavePool.release(shockwave, (s) => {
+  shockwavePool.release(shockwave, s => {
     s.x = 0;
     s.y = 0;
     s.radius = 0;
@@ -177,7 +177,7 @@ const returnShockwaveToPool = (shockwave: ShockwaveEffect) => {
 };
 
 const returnParticleToPool = (particle: ParticleEffect) => {
-  particlePool.release(particle, (p) => {
+  particlePool.release(particle, p => {
     p.x = 0;
     p.y = 0;
     p.vx = 0;
@@ -392,7 +392,7 @@ export const updateVisualEffects = (
 
     if (p.life > 0) {
       ctx.save();
-      const particleOpacity = (p.life / p.maxLife);
+      const particleOpacity = p.life / p.maxLife;
       ctx.globalAlpha = particleOpacity;
       ctx.fillStyle = p.color;
       ctx.beginPath();
@@ -420,7 +420,7 @@ export const updateVisualEffects = (
   //   ap.x += Math.sin(ap.angle) * ap.amplitude * ap.frequency;
   //   ap.angle += 0.05;
 
-    //   if (ap.life > 0) {
+  //   if (ap.life > 0) {
   //     ctx.save();
   //     const particleOpacity = (ap.life / ap.maxLife);
   //     ctx.globalAlpha = particleOpacity * 0.6;
@@ -447,7 +447,7 @@ export const updateVisualEffects = (
   //   const distance = Math.sqrt(dx * dx + dy * dy);
 
   //   if (distance > 1) {
-      //     tp.vx = dx * 0.1;
+  //     tp.vx = dx * 0.1;
   //     tp.vy = dy * 0.1;
   //   } else {
   //     tp.vx = 0;
@@ -464,7 +464,7 @@ export const updateVisualEffects = (
   //     ctx.globalAlpha = particleOpacity;
   //     ctx.fillStyle = tp.color;
   //     ctx.beginPath();
-      //     ctx.arc(tp.x, tp.y, tp.size, 0, Math.PI * 2);
+  //     ctx.arc(tp.x, tp.y, tp.size, 0, Math.PI * 2);
   //     ctx.fill();
   //     ctx.restore();
 

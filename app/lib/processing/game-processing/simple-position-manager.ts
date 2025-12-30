@@ -116,10 +116,18 @@ export class SimplePositionManager {
       const variation = 0.02;
       const angle = this.rng() * Math.PI * 2;
       const distance = this.rng() * variation;
-      const positions = [{
-        x: Math.max(0.05, Math.min(0.95, centerX + Math.cos(angle) * distance)),
-        y: Math.max(0.05, Math.min(0.95, centerY + Math.sin(angle) * distance)),
-      }];
+      const positions = [
+        {
+          x: Math.max(
+            0.05,
+            Math.min(0.95, centerX + Math.cos(angle) * distance)
+          ),
+          y: Math.max(
+            0.05,
+            Math.min(0.95, centerY + Math.sin(angle) * distance)
+          ),
+        },
+      ];
       this.groupPositionsCache.set(groupId, positions);
       return positions;
     }
@@ -149,19 +157,26 @@ export class SimplePositionManager {
     groupId: number
   ): { x: number; y: number } {
     // Get cached positions or generate new ones
-    const positions = this.generateGroupPositions(centerX, centerY, radius, totalNotes, groupId);
-    
+    const positions = this.generateGroupPositions(
+      centerX,
+      centerY,
+      radius,
+      totalNotes,
+      groupId
+    );
+
     return positions[noteIndex] || { x: centerX, y: centerY };
   }
 
   private selectPatternForGroup(totalNotes: number): string {
     // 30% chance for random line patterns, 70% for geometric shapes
     const useRandomLine = this.rng() < 0.3;
-    
-    if (useRandomLine) { // Allow lines for any group size
+
+    if (useRandomLine) {
+      // Allow lines for any group size
       return 'line'; // Single intelligent line pattern
     }
-    
+
     // Default geometric patterns
     if (totalNotes === 1) {
       return 'single';
@@ -214,34 +229,34 @@ export class SimplePositionManager {
       case 'line':
         // Simple and reliable line algorithm with much larger spacing
         const spacing = 0.35; // Much larger spacing to eliminate severe overlap
-        
+
         // Random angle for line direction (0 to 2π)
         const angle = this.rng() * Math.PI * 2;
-        
+
         // Calculate direction vector
         const dx = Math.cos(angle);
         const dy = Math.sin(angle);
-        
+
         // Center the line properly
         const totalLength = (totalNotes - 1) * spacing;
         const halfLength = totalLength / 2;
-        
+
         // Start from center and extend in both directions
         const startX = centerX - dx * halfLength;
         const startY = centerY - dy * halfLength;
-        
+
         // Place notes at fixed intervals
         for (let i = 0; i < totalNotes; i++) {
           const x = startX + i * spacing * dx;
           const y = startY + i * spacing * dy;
-          
+
           // Ensure within bounds with larger margin
           positions.push({
             x: Math.max(0.1, Math.min(0.9, x)),
             y: Math.max(0.1, Math.min(0.9, y)),
           });
         }
-        
+
         // Post-process to detect and fix any remaining overlaps
         this.fixOverlaps(positions);
         break;
@@ -251,9 +266,9 @@ export class SimplePositionManager {
         // Triangle with points at top, bottom-left, bottom-right
         // Order: top -> bottom-left -> bottom-right (clockwise)
         positions.push(
-          { x: centerX, y: centerY - triRadius },           // top (index 0)
+          { x: centerX, y: centerY - triRadius }, // top (index 0)
           { x: centerX - triRadius * 0.866, y: centerY + triRadius * 0.5 }, // bottom-left (index 1)
-          { x: centerX + triRadius * 0.866, y: centerY + triRadius * 0.5 }  // bottom-right (index 2)
+          { x: centerX + triRadius * 0.866, y: centerY + triRadius * 0.5 } // bottom-right (index 2)
         );
         break;
 
@@ -265,10 +280,10 @@ export class SimplePositionManager {
           // Diamond/Losango with points at top, right, bottom, left
           // Order: top -> right -> bottom -> left (clockwise)
           positions.push(
-            { x: centerX, y: centerY - sqSize },     // top (index 0)
-            { x: centerX + sqSize, y: centerY },     // right (index 1)
-            { x: centerX, y: centerY + sqSize },     // bottom (index 2)
-            { x: centerX - sqSize, y: centerY }      // left (index 3)
+            { x: centerX, y: centerY - sqSize }, // top (index 0)
+            { x: centerX + sqSize, y: centerY }, // right (index 1)
+            { x: centerX, y: centerY + sqSize }, // bottom (index 2)
+            { x: centerX - sqSize, y: centerY } // left (index 3)
           );
         } else {
           // Square with corners at diagonal directions
@@ -277,7 +292,7 @@ export class SimplePositionManager {
             { x: centerX + sqSize, y: centerY - sqSize }, // top-right (index 0)
             { x: centerX + sqSize, y: centerY + sqSize }, // bottom-right (index 1)
             { x: centerX - sqSize, y: centerY + sqSize }, // bottom-left (index 2)
-            { x: centerX - sqSize, y: centerY - sqSize }  // top-left (index 3)
+            { x: centerX - sqSize, y: centerY - sqSize } // top-left (index 3)
           );
         }
         break;
@@ -335,7 +350,7 @@ export class SimplePositionManager {
         const outerRadius = baseRadius;
         const innerCount = Math.floor(totalNotes * 0.4); // 40% inner circle
         const outerCount = totalNotes - innerCount;
-        
+
         // Inner circle
         for (let i = 0; i < innerCount; i++) {
           const angle = (i / innerCount) * Math.PI * 2;
@@ -344,7 +359,7 @@ export class SimplePositionManager {
             y: centerY + Math.sin(angle) * innerRadius,
           });
         }
-        
+
         // Outer circle
         for (let i = 0; i < outerCount; i++) {
           const angle = (i / outerCount) * Math.PI * 2;
@@ -365,7 +380,7 @@ export class SimplePositionManager {
       // Ensure positions are finite numbers
       const x = isFinite(pos.x) ? pos.x : 0.5;
       const y = isFinite(pos.y) ? pos.y : 0.5;
-      
+
       return {
         x: Math.max(0.08, Math.min(0.92, x)),
         y: Math.max(0.08, Math.min(0.92, y)),
@@ -412,7 +427,7 @@ export class SimplePositionManager {
 
   private fixOverlaps(positions: { x: number; y: number }[]): void {
     const minDistance = 0.3; // Minimum distance between notes
-    
+
     for (let i = 0; i < positions.length; i++) {
       // Ensure positions are finite numbers
       if (!isFinite(positions[i].x) || !isFinite(positions[i].y)) {
@@ -420,7 +435,7 @@ export class SimplePositionManager {
         positions[i].y = 0.5;
         continue;
       }
-      
+
       for (let j = i + 1; j < positions.length; j++) {
         // Ensure positions are finite numbers
         if (!isFinite(positions[j].x) || !isFinite(positions[j].y)) {
@@ -428,23 +443,23 @@ export class SimplePositionManager {
           positions[j].y = 0.5;
           continue;
         }
-        
+
         const dx = positions[i].x - positions[j].x;
         const dy = positions[i].y - positions[j].y;
         const distance = Math.sqrt(dx * dx + dy * dy);
-        
+
         if (distance < minDistance && distance > 0) {
           // Notes are too close, push them apart
           const pushDistance = (minDistance - distance) / 2;
           const pushX = (dx / distance) * pushDistance;
           const pushY = (dy / distance) * pushDistance;
-          
+
           // Move both notes away from each other
           positions[i].x += pushX;
           positions[i].y += pushY;
           positions[j].x -= pushX;
           positions[j].y -= pushY;
-          
+
           // Keep within bounds and ensure finite values
           positions[i].x = Math.max(0.05, Math.min(0.95, positions[i].x));
           positions[i].y = Math.max(0.05, Math.min(0.95, positions[i].y));

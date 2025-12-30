@@ -37,8 +37,7 @@ export function SongCard({
       if (song.accessLevel === 'free') return true;
       if (song.accessLevel === 'premium' && (isPremium() || isPremiumPlus()))
         return true;
-      if (song.accessLevel === 'premium_plus' && isPremiumPlus())
-        return true;
+      if (song.accessLevel === 'premium_plus' && isPremiumPlus()) return true;
       return false;
     }
 
@@ -46,8 +45,7 @@ export function SongCard({
       if (song.premiumLevel === 'basic') return true;
       if (song.premiumLevel === 'premium' && (isPremium() || isPremiumPlus()))
         return true;
-      if (song.premiumLevel === 'premium_plus' && isPremiumPlus())
-        return true;
+      if (song.premiumLevel === 'premium_plus' && isPremiumPlus()) return true;
       return false;
     }
 
@@ -92,7 +90,8 @@ export function SongCard({
   const getDifficultyColor = (difficulty: number) => {
     if (difficulty <= 1)
       return 'bg-emerald-500/30 text-emerald-200 border-emerald-400/50';
-    if (difficulty <= 2) return 'bg-blue-500/30 text-blue-200 border-blue-400/50';
+    if (difficulty <= 2)
+      return 'bg-blue-500/30 text-blue-200 border-blue-400/50';
     if (difficulty <= 3)
       return 'bg-amber-500/30 text-amber-200 border-amber-400/50';
     if (difficulty <= 4) return 'bg-red-500/30 text-red-200 border-red-400/50';
@@ -155,9 +154,7 @@ export function SongCard({
     return (
       <AccessGate
         feature={
-          isExclusiveSong()
-            ? 'MUSIC_EXCLUSIVE_SONGS'
-            : 'MUSIC_PREMIUM_SONGS'
+          isExclusiveSong() ? 'MUSIC_EXCLUSIVE_SONGS' : 'MUSIC_PREMIUM_SONGS'
         }
         fallback={
           <motion.div
@@ -166,9 +163,8 @@ export function SongCard({
           >
             <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
               <div className='absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl opacity-50'>
-                {imageErrors.has(
-                  song.songId || song._id?.toString() || ''
-                ) || !song.imageUrl ? (
+                {imageErrors.has(song.songId || song._id?.toString() || '') ||
+                !song.imageUrl ? (
                   <div className='w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center'>
                     <Music className='w-8 h-8 sm:w-12 sm:h-12 text-slate-400' />
                   </div>
@@ -193,10 +189,7 @@ export function SongCard({
                   <div className='text-center'>
                     <Lock className='w-8 h-8 text-white mx-auto mb-2' />
                     <p className='text-xs text-white font-medium'>
-                      {t(
-                        'premium.locked',
-                        'songs.tabs.library'
-                      )}
+                      {t('premium.locked', 'songs.tabs.library')}
                     </p>
                   </div>
                 </div>
@@ -207,9 +200,7 @@ export function SongCard({
               <h4 className='font-semibold text-slate-400 text-xs sm:text-sm truncate'>
                 {song.title}
               </h4>
-              <p className='text-xs text-slate-400 truncate'>
-                {song.artist}
-              </p>
+              <p className='text-xs text-slate-400 truncate'>{song.artist}</p>
             </div>
           </motion.div>
         }
@@ -221,9 +212,8 @@ export function SongCard({
         >
           <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
             <div className='absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300'>
-              {imageErrors.has(
-                song.songId || song._id?.toString() || ''
-              ) || !song.imageUrl ? (
+              {imageErrors.has(song.songId || song._id?.toString() || '') ||
+              !song.imageUrl ? (
                 <div className='w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center'>
                   <Music className='w-8 h-8 sm:w-12 sm:h-12 text-slate-400' />
                 </div>
@@ -234,9 +224,7 @@ export function SongCard({
                   fill
                   className='object-cover rounded-full border-2 sm:border-4 border-slate-600/50 group-hover:border-indigo-400/60 transition-all duration-300 group-hover:scale-105'
                   onError={() =>
-                    handleImageError(
-                      song.songId || song._id?.toString() || ''
-                    )
+                    handleImageError(song.songId || song._id?.toString() || '')
                   }
                 />
               )}
@@ -270,9 +258,7 @@ export function SongCard({
             <h4 className='font-semibold text-white text-xs sm:text-sm truncate group-hover:text-indigo-300 transition-colors duration-200'>
               {song.title}
             </h4>
-            <p className='text-xs text-slate-400 truncate'>
-              {song.artist}
-            </p>
+            <p className='text-xs text-slate-400 truncate'>{song.artist}</p>
             {song.season && (
               <div className='text-xs text-purple-300 font-medium'>
                 {song.season.name}
@@ -304,9 +290,8 @@ export function SongCard({
     >
       <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
         <div className='absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300'>
-          {imageErrors.has(
-            song.songId || song._id?.toString() || ''
-          ) || !song.imageUrl ? (
+          {imageErrors.has(song.songId || song._id?.toString() || '') ||
+          !song.imageUrl ? (
             <div className='w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center'>
               <Music className='w-8 h-8 sm:w-12 sm:h-12 text-slate-400' />
             </div>
@@ -317,9 +302,7 @@ export function SongCard({
               fill
               className='object-cover rounded-full border-2 sm:border-4 border-slate-600/50 group-hover:border-indigo-400/60 transition-all duration-300 group-hover:scale-105'
               onError={() =>
-                handleImageError(
-                  song.songId || song._id?.toString() || ''
-                )
+                handleImageError(song.songId || song._id?.toString() || '')
               }
             />
           )}
@@ -353,9 +336,7 @@ export function SongCard({
         <h4 className='font-semibold text-white text-xs sm:text-sm truncate group-hover:text-indigo-300 transition-colors duration-200'>
           {song.title}
         </h4>
-        <p className='text-xs text-slate-400 truncate'>
-          {song.artist}
-        </p>
+        <p className='text-xs text-slate-400 truncate'>{song.artist}</p>
         {song.season && (
           <div className='text-xs text-purple-300 font-medium'>
             {song.season.name}

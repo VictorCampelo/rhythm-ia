@@ -1,4 +1,10 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
 import { Music2 } from 'lucide-react';
 import { GenerationResult } from '@/lib/types/game-canvas-types';
 import { StudioPreviewCanvas } from '@/components/studio/StudioPreviewCanvas';

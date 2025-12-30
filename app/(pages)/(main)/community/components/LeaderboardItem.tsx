@@ -1,6 +1,6 @@
 import { GameResultWithUser } from '@/lib/types/collections';
-import { Crown, Trophy, Zap, Target, Clock } from 'lucide-react';
 import { useIntl } from '@/providers/IntlProvider';
+import { Clock, Crown, Target, Trophy, Zap } from 'lucide-react';
 
 interface LeaderboardItemProps {
   result: GameResultWithUser;
@@ -41,8 +41,17 @@ const getRank = (
       color: 'text-orange-400',
       bgColor: 'bg-gradient-to-br from-orange-500/20 to-orange-600/20',
     };
-  if (accuracy > 70) return { rank: 'D', color: 'text-purple-400', bgColor: 'bg-gradient-to-br from-purple-500/20 to-purple-600/20' };
-  return { rank: 'E', color: 'text-gray-400', bgColor: 'bg-gradient-to-br from-gray-500/20 to-gray-600/20' };
+  if (accuracy > 70)
+    return {
+      rank: 'D',
+      color: 'text-purple-400',
+      bgColor: 'bg-gradient-to-br from-purple-500/20 to-purple-600/20',
+    };
+  return {
+    rank: 'E',
+    color: 'text-gray-400',
+    bgColor: 'bg-gradient-to-br from-gray-500/20 to-gray-600/20',
+  };
 };
 
 export function LeaderboardItem({ result, rank }: LeaderboardItemProps) {
@@ -69,29 +78,36 @@ export function LeaderboardItem({ result, rank }: LeaderboardItemProps) {
       <div className='flex items-center gap-3'>
         <div className='flex items-center gap-1'>
           {getMedalIcon()}
-          <span className={`font-bold ${rankInfo.color}`}>
-            #{rank}
-          </span>
+          <span className={`font-bold ${rankInfo.color}`}>#{rank}</span>
         </div>
         <div className='min-w-0'>
           <div className='flex items-center gap-2'>
             <span className='font-medium text-white truncate max-w-[100px]'>
               {result.user?.name || t('community.user', 'community')}
             </span>
-            <span className={`text-xs px-2 py-0.5 rounded-full ${rankInfo.bgColor} ${rankInfo.color}`}>
+            <span
+              className={`text-xs px-2 py-0.5 rounded-full ${rankInfo.bgColor} ${rankInfo.color}`}
+            >
               {rankInfo.rank}
             </span>
           </div>
-          <div className='text-xs text-gray-400 truncate max-w-[100px]'>
+          <div
+            className='text-xs text-gray-400 truncate max-w-[100px]'
+            title={result.songName}
+          >
             {result.songName}
           </div>
         </div>
       </div>
       <div className='text-right'>
-        <div className='font-bold text-white'>{result.score.toLocaleString()}</div>
+        <div className='font-bold text-white'>
+          {result.score.toLocaleString()}
+        </div>
         <div className='text-xs text-gray-400 flex items-center justify-end gap-1'>
           {formattedDuration && <Clock className='w-3 h-3' />}
-          {formattedDuration ? formattedDuration : `${result.accuracy.toFixed(1)}%`}
+          {formattedDuration
+            ? formattedDuration
+            : `${result.accuracy.toFixed(1)}%`}
         </div>
       </div>
     </div>

@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useIntl } from '@/providers/IntlProvider';
 import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { MusicMastery } from '@/lib/types/collections';
+import { useIntl } from '@/providers/IntlProvider';
 import { Music, Star, Trophy } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 interface MusicMasteryDisplayProps {
   songId: string;
@@ -94,7 +94,9 @@ export function MusicMasteryDisplay({
             <div className='space-y-4'>
               <div className='flex items-center justify-between'>
                 <div>
-                  <h3 className='font-semibold'>{songName}</h3>
+                  <h3 className='font-semibold truncate' title={songName}>
+                    {songName}
+                  </h3>
                   <p className='text-sm text-muted-foreground'>
                     {t('musicMasteryDisplay.level', 'musicMasteryDisplay')}{' '}
                     {masteryLevel} -{' '}
@@ -199,7 +201,12 @@ export function MusicMasteryDisplay({
                       {index + 1}
                     </div>
                     <div>
-                      <p className='font-medium text-sm'>{mastery.songName}</p>
+                      <p
+                        className='font-medium text-sm truncate'
+                        title={mastery.songName}
+                      >
+                        {mastery.songName}
+                      </p>
                       <p className='text-xs text-muted-foreground'>
                         {t('musicMasteryDisplay.level', 'musicMasteryDisplay')}{' '}
                         {mastery.masteryLevel} -{' '}

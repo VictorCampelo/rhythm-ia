@@ -1,5 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { GameResultService } from '@/lib/services/game-result-service';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
   request: NextRequest,
@@ -11,11 +16,13 @@ export async function GET(
       decodeURIComponent(userId)
     );
 
-    return NextResponse.json({ results, total: results.length });
-  } catch (error) {
-    console.error('Error fetching user best scores:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      createSuccessResponse({ results, total: results.length })
+    );
+  } catch (error) {
+    handleServiceError(error, 'Error fetching user best scores');
+    return NextResponse.json(
+      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch user best scores'),
       { status: 500 }
     );
   }

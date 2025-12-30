@@ -1,5 +1,5 @@
 import { useSession } from 'next-auth/react';
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 interface UserPointsData {
   points: number;
@@ -39,16 +39,18 @@ export function useUserPoints(): UseUserPointsReturn {
     try {
       const response = await fetch('/api/user-points');
       if (response.ok) {
-        const responseData = await response.json();
-        setData({
-          points: responseData.points || 0,
-          premiumFeatures: responseData.premiumFeatures || [],
-          hasActiveSubscription: responseData.hasActiveSubscription || false,
-          subscriptionType: responseData.subscriptionType,
-          subscriptionStatus: responseData.subscriptionStatus,
-          isYearlySubscription: responseData.isYearlySubscription || false,
-          subscriptionPurchasedAt: responseData.subscriptionPurchasedAt,
-        });
+        const { success, data } = await response.json();
+        if (success && data) {
+          setData({
+            points: data.points || 0,
+            premiumFeatures: data.premiumFeatures || [],
+            hasActiveSubscription: data.hasActiveSubscription || false,
+            subscriptionType: data.subscriptionType,
+            subscriptionStatus: data.subscriptionStatus,
+            isYearlySubscription: data.isYearlySubscription || false,
+            subscriptionPurchasedAt: data.subscriptionPurchasedAt,
+          });
+        }
       }
     } catch (error) {
       console.error('Error fetching user data:', error);

@@ -23,9 +23,18 @@ export default function Hero({
       {/* Subtle animated background */}
       <div className='absolute inset-0 opacity-30'>
         <div className='absolute top-20 left-10 w-2 h-2 bg-pink-400/40 rounded-full animate-pulse'></div>
-        <div className='absolute top-40 right-20 w-1 h-1 bg-purple-400/40 rounded-full animate-pulse' style={{ animationDelay: '1s' }}></div>
-        <div className='absolute bottom-40 left-20 w-1.5 h-1.5 bg-blue-400/40 rounded-full animate-pulse' style={{ animationDelay: '2s' }}></div>
-        <div className='absolute bottom-20 right-10 w-2 h-2 bg-cyan-400/40 rounded-full animate-pulse' style={{ animationDelay: '0.5s' }}></div>
+        <div
+          className='absolute top-40 right-20 w-1 h-1 bg-purple-400/40 rounded-full animate-pulse'
+          style={{ animationDelay: '1s' }}
+        ></div>
+        <div
+          className='absolute bottom-40 left-20 w-1.5 h-1.5 bg-blue-400/40 rounded-full animate-pulse'
+          style={{ animationDelay: '2s' }}
+        ></div>
+        <div
+          className='absolute bottom-20 right-10 w-2 h-2 bg-cyan-400/40 rounded-full animate-pulse'
+          style={{ animationDelay: '0.5s' }}
+        ></div>
       </div>
 
       {/* Main content */}
@@ -59,7 +68,7 @@ export default function Hero({
         {/* CTA Button */}
         <div className='relative group'>
           <div className='absolute inset-0 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 rounded-full blur-md opacity-70 group-hover:opacity-100 transition-opacity duration-300'></div>
-          
+
           {onClick ? (
             <button
               onClick={onClick}
