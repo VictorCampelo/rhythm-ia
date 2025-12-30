@@ -34,7 +34,7 @@ export function AchievementsDisplay() {
       <div className='space-y-4'>
         <div className='h-8 bg-muted/50 rounded animate-pulse'></div>
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
-          {[...Array(6)].map((_, i) => (
+          {new Array(6).fill(null).map((_, i) => (
             <div
               key={i}
               className='h-32 bg-muted/50 rounded animate-pulse'

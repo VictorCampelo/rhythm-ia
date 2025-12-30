@@ -1,15 +1,15 @@
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from '@/components/ui/card';
-import { Music2 } from 'lucide-react';
 import { GenerationResult } from '@/lib/types/game-canvas-types';
-import { StudioPreviewCanvas } from '@/components/studio/StudioPreviewCanvas';
 import { useIntl } from '@/providers/IntlProvider';
+import { Music2 } from 'lucide-react';
 import { RefObject } from 'react';
+import StudioPreviewCanvas from './canvas/StudioPreviewCanvas';
 
 interface PreviewSectionProps {
   audioSrc: string | null;

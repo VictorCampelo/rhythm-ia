@@ -1,0 +1,50 @@
+'use client';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { UserAchievement, UserPoints } from '@/lib/types/collections';
+import { Coins, Star } from 'lucide-react';
+
+export function UserPointsProgress(props: {
+  t: any;
+  userAchievements: UserAchievement[];
+  userPoints: UserPoints | null;
+}) {
+  return (
+    <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mt-8'>
+      <Card>
+        <CardHeader>
+          <CardTitle className='flex items-center gap-2'>
+            <Coins className='w-4 h-4 text-yellow-500' />
+            {props.t('profile.points', 'profile')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className='text-3xl font-bold text-yellow-500'>
+            {props.userPoints?.totalPoints.toLocaleString() ?? 0}
+          </p>
+          <p className='text-sm text-muted-foreground'>
+            {props.t('profile.totalAccumulated', 'profile')}
+          </p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className='flex items-center gap-2'>
+            <Star className='w-4 h-4 text-yellow-500' />
+            {props.t('profile.progress', 'profile')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className='text-3xl font-bold'>
+            {props.userAchievements.length > 0
+              ? Math.round((props.userAchievements.length / 13) * 100)
+              : 0}
+            %
+          </p>
+          <p className='text-sm text-muted-foreground'>
+            {props.t('profile.achievementsCompleted', 'profile')}
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

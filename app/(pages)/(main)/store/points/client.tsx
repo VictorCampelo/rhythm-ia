@@ -1,6 +1,6 @@
 'use client';
 
-import { getStripe } from '@/lib/stripe';
+import { getStripe } from '@/lib/utils/stripe';
 import { useIntl } from '@/providers/IntlProvider';
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';

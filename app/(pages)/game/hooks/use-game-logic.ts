@@ -1,12 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { Difficulty, OnsetData } from '@/lib/types/game-canvas-types';
+import { useIntl } from '@/providers/IntlProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { useGameResults } from '../../../hooks/use-gam-results';
 import CoreAudioProcessor from '../../../lib/processing/audio-processing';
 import { GameState } from '../../../lib/processing/game-processing/game-state';
-import { MusicPlayer } from '../../../lib/music-player';
-import { useGameResults } from '../../../hooks/use-gam-results';
 import { getDeviceInfo } from '../../../lib/utils/device-detection';
-import { OnsetData, Difficulty } from '@/lib/types/game-canvas-types';
-import { useIntl } from '@/providers/IntlProvider';
+import { MusicPlayer } from '../../../lib/utils/music-player';
 
 interface GameSession {
   file: File | null;

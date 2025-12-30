@@ -1,5 +1,5 @@
 import { GameState } from '../../../lib/processing/game-processing/game-state';
-import { MusicPlayer } from '../../../lib/music-player';
+import { MusicPlayer } from '../../../lib/utils/music-player';
 
 export interface GameCanvasProps {
   gameState: GameState | null;

@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { Achievement } from '@/lib/types/collections';
+import { useEffect, useState } from 'react';
 import { AchievementNotification } from './AchievementNotification';
 
 interface AchievementNotificationsProps {

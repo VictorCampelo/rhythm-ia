@@ -1,15 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useCallback, useState } from 'react';
-import {
-  ClickablePoint,
-  GenerationResult,
-} from '@/lib/types/game-canvas-types';
 import { getCanvasCoordinates } from '@/(pages)/game/utils/canvas-coords';
 import { drawCircle } from '@/(pages)/game/utils/draw-utils/draw-circle';
 import { drawGroupConnections } from '@/(pages)/game/utils/draw-utils/draw-connections';
 import { updateVisualEffects } from '@/(pages)/game/utils/draw-utils/draw-visual-effects';
 import { VisualEffects } from '@/(pages)/game/utils/types';
+import {
+  ClickablePoint,
+  GenerationResult,
+} from '@/lib/types/game-canvas-types';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface StudioCanvasProps {
   generationResult: GenerationResult;
@@ -52,6 +52,7 @@ export default function StudioCanvas({
     ambientParticles: [],
     travelingParticles: [],
     flash: null,
+    flyingScores: [],
   });
   const nextEffectId = useRef(0);
 
@@ -61,6 +62,7 @@ export default function StudioCanvas({
     startX: 0,
     startY: 0,
   });
+  const dragPositionRef = useRef<{ x: number; y: number } | null>(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -102,19 +104,54 @@ export default function StudioCanvas({
     };
   }, [audioRef]);
 
+  const getActivePoints = useCallback((): ClickablePoint[] => {
+    let pointsToShow = generationResult.points;
+
+    if (
+      viewMode === 'group' &&
+      selectedGroupIndex !== null &&
+      generationResult.groups[selectedGroupIndex]
+    ) {
+      pointsToShow = generationResult.groups[selectedGroupIndex];
+    }
+
+    // In group view we need all points visible/editable even if the group isn't active in time
+    if (!isPlaying || viewMode === 'group') {
+      return pointsToShow;
+    }
+
+    const APPEAR_WINDOW = 1200;
+    const OK_WINDOW = 900;
+    const missFadeDuration = 1000;
+
+    return pointsToShow.filter(point => {
+      const timeDiff = point.time - currentTime;
+      return (
+        timeDiff <= APPEAR_WINDOW && timeDiff >= -(OK_WINDOW + missFadeDuration)
+      );
+    });
+  }, [
+    generationResult.points,
+    generationResult.groups,
+    currentTime,
+    isPlaying,
+    viewMode,
+    selectedGroupIndex,
+  ]);
+
   const findPointAtPosition = useCallback(
     (x: number, y: number): ClickablePoint | null => {
       const canvas = canvasRef.current;
       if (!canvas) return null;
 
-      const normX = x / canvas.width;
-      const normY = y / canvas.height;
+      const normX = x / canvas.clientWidth;
+      const normY = y / canvas.clientHeight;
       const hitRadius = 0.05;
 
       let closestPoint: ClickablePoint | null = null;
       let closestDistance = Infinity;
 
-      for (const point of generationResult.points) {
+      for (const point of getActivePoints()) {
         const distance = Math.sqrt(
           (normX - point.x) ** 2 + (normY - point.y) ** 2
         );
@@ -126,7 +163,7 @@ export default function StudioCanvas({
 
       return closestPoint;
     },
-    [generationResult.points]
+    [getActivePoints]
   );
 
   const handleMouseDown = useCallback(
@@ -145,8 +182,8 @@ export default function StudioCanvas({
       }
 
       if (editMode === 'add' && !point && onPointAdd && audioRef.current) {
-        const normX = coords.x / canvas.width;
-        const normY = coords.y / canvas.height;
+        const normX = coords.x / canvas.clientWidth;
+        const normY = coords.y / canvas.clientHeight;
         const currentTime = audioRef.current.currentTime;
         onPointAdd(normX, normY, currentTime);
         return;
@@ -172,24 +209,41 @@ export default function StudioCanvas({
       const coords = getCanvasCoordinates(event.clientX, event.clientY, canvas);
       if (!coords) return;
 
-      setDragState(prev => ({ ...prev, isDragging: true }));
+      if (!dragState.isDragging) {
+        setDragState(prev => ({ ...prev, isDragging: true }));
+      }
 
-      const normX = Math.max(0.05, Math.min(0.95, coords.x / canvas.width));
-      const normY = Math.max(0.05, Math.min(0.95, coords.y / canvas.height));
+      const normX = Math.max(
+        0.05,
+        Math.min(0.95, coords.x / canvas.clientWidth)
+      );
+      const normY = Math.max(
+        0.05,
+        Math.min(0.95, coords.y / canvas.clientHeight)
+      );
 
-      onPointPositionChange(dragState.draggedPoint.id, normX, normY);
+      dragPositionRef.current = { x: normX, y: normY };
     },
-    [dragState.draggedPoint, onPointPositionChange, editMode]
+    [dragState.draggedPoint, editMode, dragState.isDragging]
   );
 
   const handleMouseUp = useCallback(() => {
+    if (dragState.draggedPoint && dragPositionRef.current) {
+      onPointPositionChange(
+        dragState.draggedPoint.id,
+        dragPositionRef.current.x,
+        dragPositionRef.current.y
+      );
+    }
+
     setDragState({
       isDragging: false,
       draggedPoint: null,
       startX: 0,
       startY: 0,
     });
-  }, []);
+    dragPositionRef.current = null;
+  }, [dragState.draggedPoint, onPointPositionChange]);
 
   const handleTouchStart = useCallback(
     (event: React.TouchEvent<HTMLCanvasElement>) => {
@@ -225,24 +279,40 @@ export default function StudioCanvas({
       const coords = getCanvasCoordinates(touch.clientX, touch.clientY, canvas);
       if (!coords) return;
 
-      setDragState(prev => ({ ...prev, isDragging: true }));
+      if (!dragState.isDragging) {
+        setDragState(prev => ({ ...prev, isDragging: true }));
+      }
 
-      const normX = Math.max(0.05, Math.min(0.95, coords.x / canvas.width));
-      const normY = Math.max(0.05, Math.min(0.95, coords.y / canvas.height));
+      const normX = Math.max(
+        0.05,
+        Math.min(0.95, coords.x / canvas.clientWidth)
+      );
+      const normY = Math.max(
+        0.05,
+        Math.min(0.95, coords.y / canvas.clientHeight)
+      );
 
-      onPointPositionChange(dragState.draggedPoint.id, normX, normY);
+      dragPositionRef.current = { x: normX, y: normY };
     },
-    [dragState.draggedPoint, onPointPositionChange]
+    [dragState.draggedPoint, dragState.isDragging]
   );
 
   const handleTouchEnd = useCallback(() => {
+    if (dragState.draggedPoint && dragPositionRef.current) {
+      onPointPositionChange(
+        dragState.draggedPoint.id,
+        dragPositionRef.current.x,
+        dragPositionRef.current.y
+      );
+    }
     setDragState({
       isDragging: false,
       draggedPoint: null,
       startX: 0,
       startY: 0,
     });
-  }, []);
+    dragPositionRef.current = null;
+  }, [dragState.draggedPoint, onPointPositionChange]);
 
   const drawBackground = useCallback((ctx: CanvasRenderingContext2D) => {
     const canvas = ctx.canvas;
@@ -283,53 +353,24 @@ export default function StudioCanvas({
     }
   }, []);
 
-  const getActivePoints = useCallback((): ClickablePoint[] => {
-    let pointsToShow = generationResult.points;
-
-    // Filter by group if in group view mode
-    if (
-      viewMode === 'group' &&
-      selectedGroupIndex !== null &&
-      generationResult.groups[selectedGroupIndex]
-    ) {
-      pointsToShow = generationResult.groups[selectedGroupIndex];
-    }
-
-    if (!isPlaying) {
-      return pointsToShow;
-    }
-
-    const APPEAR_WINDOW = 1200;
-    const OK_WINDOW = 900;
-    const missFadeDuration = 1000;
-
-    return pointsToShow.filter(point => {
-      const timeDiff = point.time - currentTime;
-      return (
-        timeDiff <= APPEAR_WINDOW && timeDiff >= -(OK_WINDOW + missFadeDuration)
-      );
-    });
-  }, [
-    generationResult.points,
-    generationResult.groups,
-    currentTime,
-    isPlaying,
-    viewMode,
-    selectedGroupIndex,
-  ]);
-
   const drawStudioConnections = useCallback(
     (ctx: CanvasRenderingContext2D) => {
       const pointsToDraw = getActivePoints();
       if (!pointsToDraw) return;
 
+      const visualPoints = pointsToDraw.map(p =>
+        dragState.draggedPoint?.id === p.id && dragPositionRef.current
+          ? { ...p, x: dragPositionRef.current.x, y: dragPositionRef.current.y }
+          : p
+      );
+
       const APPEAR_WINDOW = 1200;
       const OK_WINDOW = 900;
 
-      if (pointsToDraw.length > 1) {
+      if (visualPoints.length > 1) {
         drawGroupConnections(
           ctx,
-          pointsToDraw,
+          visualPoints,
           currentTime,
           APPEAR_WINDOW,
           OK_WINDOW,
@@ -348,6 +389,7 @@ export default function StudioCanvas({
       nextEffectId,
       visualEffectsRef,
       getActivePoints,
+      dragState.draggedPoint,
     ]
   );
 
@@ -360,14 +402,19 @@ export default function StudioCanvas({
       const pointsToDraw = getActivePoints();
       if (!pointsToDraw) return;
 
+      const visualPoints = pointsToDraw.map(p =>
+        dragState.draggedPoint?.id === p.id && dragPositionRef.current
+          ? { ...p, x: dragPositionRef.current.x, y: dragPositionRef.current.y }
+          : p
+      );
+
       const nextPoint = getNextPoint();
       const nextGroupId = nextPoint?.groupId;
-      // const nextGroupNumber = nextPoint?.groupNumber;
 
       const APPEAR_WINDOW = 1200;
       const OK_WINDOW = 900;
 
-      for (const point of pointsToDraw) {
+      for (const point of visualPoints) {
         drawCircle(
           ctx,
           point,
@@ -381,7 +428,14 @@ export default function StudioCanvas({
         );
       }
     },
-    [currentTime, isMobile, isPlaying, getActivePoints, getNextPoint]
+    [
+      currentTime,
+      isMobile,
+      isPlaying,
+      getActivePoints,
+      getNextPoint,
+      dragState.draggedPoint,
+    ]
   );
 
   const drawTimeIndicator = useCallback(

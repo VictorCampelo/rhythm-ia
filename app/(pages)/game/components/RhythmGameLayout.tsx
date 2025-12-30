@@ -1,16 +1,16 @@
-import { Button } from '@/components/ui/button';
 import GameCanvas from '@/(pages)/game/components/GameCanvas';
-import { GameState } from '@/lib/processing/game-processing/game-state';
-import { MusicPlayer } from '../../../lib/music-player';
-import { Music, Pause, Play, RotateCcw } from 'lucide-react';
-import { useIntl } from '@/providers/IntlProvider';
 import GameModeSelector from '@/(pages)/game/components/GameModeSelector';
-import { GameMode } from '@/(pages)/game/utils/health-system';
+import GameOverModal from '@/(pages)/game/components/GameOverModal';
 import HealthBar from '@/(pages)/game/components/HealthBar';
 import { useHealthSystem } from '@/(pages)/game/hooks/use-health-system';
-import { useEffect, useCallback, useState } from 'react';
-import GameOverModal from '@/(pages)/game/components/GameOverModal';
+import { GameMode } from '@/(pages)/game/utils/health-system';
+import { Button } from '@/components/ui/button';
+import { GameState } from '@/lib/processing/game-processing/game-state';
+import { useIntl } from '@/providers/IntlProvider';
+import { Music, Pause, Play, RotateCcw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { MusicPlayer } from '../../../lib/utils/music-player';
 
 interface MobileLayoutProps {
   gameState: GameState | null;

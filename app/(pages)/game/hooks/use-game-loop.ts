@@ -1,12 +1,12 @@
 import { RefObject } from 'react';
-import { MusicPlayer } from '../../../lib/music-player';
 import { GameState } from '../../../lib/processing/game-processing/game-state';
 import { ClickablePoint } from '../../../lib/types/game-canvas-types';
+import { MusicPlayer } from '../../../lib/utils/music-player';
 import { drawFeverEffect } from '../utils/draw-utils/draw-background';
 import { drawCircle } from '../utils/draw-utils/draw-circle';
 import { drawGroupConnections } from '../utils/draw-utils/draw-connections';
-import { updateVisualEffects } from '../utils/draw-utils/draw-visual-effects';
 import { updateFunEffects } from '../utils/draw-utils/draw-fun-effects';
+import { updateVisualEffects } from '../utils/draw-utils/draw-visual-effects';
 import { VisualEffects } from '../utils/types';
 
 // High FPS management for smooth animations

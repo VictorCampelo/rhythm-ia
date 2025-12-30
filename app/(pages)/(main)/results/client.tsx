@@ -1,7 +1,6 @@
 'use client';
 
 import ResultsStats from '@/(pages)/(main)/results/components/ResultsStats';
-import { AchievementNotifications } from '@/components/achievements/AchievementNotifications';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Achievement, GameResult } from '@/lib/types/collections';
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
+import { AchievementNotifications } from './components/AchievementNotifications';
 
 function ResultsContentComponent() {
   const { t } = useIntl();

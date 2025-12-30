@@ -1,8 +1,8 @@
 'use client';
 import { LoginButton } from '@/components/auth/LoginButton';
 import { LanguageSelector } from '@/components/common/LanguageSelector';
-import { SubscriptionStatus } from '@/components/premium/SubscriptionStatus';
 import { UserPointsDisplay } from '@/components/layout/UserPointsDisplay';
+import { SubscriptionStatus } from '@/components/premium/SubscriptionStatus';
 import { useIntl } from '@/providers/IntlProvider';
 import {
   BarChart3,
@@ -54,7 +54,7 @@ export default function Navbar() {
 
             <div className='hidden md:flex space-x-6 items-center'>
               <Link
-                href='/game'
+                href='/songs'
                 className='group flex items-center gap-2 text-gray-300 hover:text-white transition-all duration-300 relative px-3 py-2 rounded-lg hover:bg-white/5'
               >
                 <Play

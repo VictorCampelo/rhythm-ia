@@ -1,12 +1,12 @@
 import { authOptions } from '@/lib/auth';
 import { connectToDatabase } from '@/lib/database/connection';
-import { stripe } from '@/lib/stripe-server';
 import {
   createErrorResponse,
   createSuccessResponse,
 } from '@/lib/types/api-response';
 import { SubscriptionPlan } from '@/lib/types/collections';
 import { handleServiceError } from '@/lib/utils/error-handler';
+import { stripe } from '@/lib/utils/stripe-server';
 import { getServerSession } from 'next-auth/next';
 import { NextRequest, NextResponse } from 'next/server';
 

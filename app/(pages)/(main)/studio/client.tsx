@@ -1,6 +1,13 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import StudioPreviewCanvas from '@/(pages)/(main)/studio/components/canvas/StudioPreviewCanvas';
+import { AccessGate } from '@/components/premium/AccessGate';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -9,47 +16,40 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { Slider } from '@/components/ui/slider';
 import { Progress } from '@/components/ui/progress';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import {
-  ClickablePoint,
-  GenerationSettings,
-  OnsetData,
-  GenerationResult,
-  Difficulty,
-} from '@/lib/types/game-canvas-types';
+import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
+import CoreAudioProcessor from '@/lib/processing/audio-processing';
 import {
   GameState,
   defaultSettings,
 } from '@/lib/processing/game-processing/game-state';
-import StudioPreviewCanvas from '@/components/studio/StudioPreviewCanvas';
-import CoreAudioProcessor from '@/lib/processing/audio-processing';
 import { improvePointPositions } from '@/lib/processing/game-processing/improved-positions';
-import { AccessGate } from '@/components/premium/AccessGate';
 import {
-  Music2,
-  XCircle,
-  Wand2,
-  Plus,
-  Minus,
+  ClickablePoint,
+  Difficulty,
+  GenerationResult,
+  GenerationSettings,
+  OnsetData,
+} from '@/lib/types/game-canvas-types';
+import { useIntl } from '@/providers/IntlProvider';
+import {
   ChevronLeft,
   ChevronRight,
-  Play,
   Eye,
   EyeOff,
   Layout,
+  Minus,
+  Music2,
+  Play,
+  Plus,
+  Wand2,
+  XCircle,
 } from 'lucide-react';
-import { useIntl } from '@/providers/IntlProvider';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export default function StudioClient() {
   const { t } = useIntl();

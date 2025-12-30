@@ -1,10 +1,10 @@
 import { RefObject } from 'react';
-import { audioFeedback } from '../../../lib/audio-feedback';
-import { MusicPlayer } from '../../../lib/music-player';
 import { GameState } from '../../../lib/processing/game-processing/game-state';
-import { showHitEffect } from './draw-utils/draw-visual-effects';
-import { triggerHitEffects } from './draw-utils/draw-fun-effects';
+import { audioFeedback } from '../../../lib/utils/audio-feedback';
+import { MusicPlayer } from '../../../lib/utils/music-player';
 import { getCanvasCoordinates } from './canvas-coords';
+import { triggerHitEffects } from './draw-utils/draw-fun-effects';
+import { showHitEffect } from './draw-utils/draw-visual-effects';
 import { HitEffectResult, MousePosition, VisualEffects } from './types';
 
 // Cache DPI for performance

@@ -2,7 +2,7 @@ class AudioFeedbackManager {
   private context: AudioContext | null = null;
   private gainNode: GainNode | null = null;
   private enabled: boolean = true;
-  private volume: number = 0.25;
+  private volume: number = 0.3;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -34,31 +34,44 @@ class AudioFeedbackManager {
   private createClickSound() {
     if (!this.context || !this.gainNode || !this.enabled) return;
 
-    const oscillator = this.context.createOscillator();
+    const now = this.context.currentTime;
+
+    // Som principal - click seco e curto estilo osu!
+    const osc1 = this.context.createOscillator();
+    const osc2 = this.context.createOscillator();
     const clickGain = this.context.createGain();
+    const highpass = this.context.createBiquadFilter();
 
-    oscillator.connect(clickGain);
-    clickGain.connect(this.gainNode);
+    // Highpass para deixar mais "clicky" e seco
+    highpass.type = 'highpass';
+    highpass.frequency.value = 800;
+    highpass.Q.value = 1;
 
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(300, this.context.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(
-      50,
-      this.context.currentTime + 0.15
-    );
+    osc1.connect(clickGain);
+    osc2.connect(clickGain);
+    clickGain.connect(highpass);
+    highpass.connect(this.gainNode);
 
-    clickGain.gain.setValueAtTime(0, this.context.currentTime);
-    clickGain.gain.linearRampToValueAtTime(
-      0.7,
-      this.context.currentTime + 0.01
-    );
-    clickGain.gain.exponentialRampToValueAtTime(
-      0.001,
-      this.context.currentTime + 0.15
-    );
+    // Oscilador principal - tom agudo curto
+    osc1.type = 'square';
+    osc1.frequency.setValueAtTime(1200, now);
+    osc1.frequency.exponentialRampToValueAtTime(600, now + 0.02);
 
-    oscillator.start(this.context.currentTime);
-    oscillator.stop(this.context.currentTime + 0.15);
+    // Oscilador secundário - adiciona "punch"
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(2400, now);
+    osc2.frequency.exponentialRampToValueAtTime(800, now + 0.015);
+
+    // Envelope muito curto e agressivo - estilo osu!
+    clickGain.gain.setValueAtTime(0, now);
+    clickGain.gain.linearRampToValueAtTime(0.8, now + 0.002); // Attack instantâneo
+    clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035); // Decay rápido
+
+    const duration = 0.04;
+    osc1.start(now);
+    osc1.stop(now + duration);
+    osc2.start(now);
+    osc2.stop(now + duration);
   }
 
   public async playClickSound() {

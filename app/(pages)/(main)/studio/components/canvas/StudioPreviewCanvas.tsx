@@ -1,7 +1,7 @@
 'use client';
 
-import StudioCanvas from '@/components/studio/StudioCanvas';
 import { GenerationResult } from '@/lib/types/game-canvas-types';
+import StudioCanvas from './StudioCanvas';
 
 interface Props {
   generationResult: GenerationResult;

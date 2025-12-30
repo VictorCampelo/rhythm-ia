@@ -1,0 +1,184 @@
+'use client';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { GameResult, UserAchievement } from '@/lib/types/collections';
+import { formatDistanceToNow } from 'date-fns';
+import { Trophy } from 'lucide-react';
+import Link from 'next/link';
+
+interface UserAchievementsProps {
+  t: (key: string, namespace?: string) => string;
+  bestScores: GameResult[];
+  gameHistory: GameResult[];
+  userAchievements: UserAchievement[];
+}
+export function UserAchievements(props: UserAchievementsProps) {
+  return (
+    <div className='mt-8'>
+      <Tabs defaultValue='achievements' className='w-full'>
+        <TabsList className='grid w-full grid-cols-3'>
+          <TabsTrigger value='achievements'>
+            {props.t('profile.achievements', 'profile')}
+          </TabsTrigger>
+          <TabsTrigger value='best-scores'>
+            {props.t('profile.bestScores', 'profile')}
+          </TabsTrigger>
+          <TabsTrigger value='recent-games'>
+            {props.t('profile.recentGames', 'profile')}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value='achievements' className='mt-6'>
+          <Card>
+            <CardHeader>
+              <CardTitle className='flex items-center gap-2'>
+                <Trophy className='w-5 h-5 text-yellow-500' />
+                {props.t('profile.unlockedAchievements', 'profile')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {props.userAchievements.length > 0 ? (
+                <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
+                  {props.userAchievements.map(userAchievement => (
+                    <Card
+                      key={userAchievement.achievementId}
+                      className='relative'
+                    >
+                      <CardContent className='p-4'>
+                        <div className='flex items-center gap-3'>
+                          <div className='text-2xl'>
+                            {userAchievement.achievement?.icon || '🏆'}
+                          </div>
+                          <div>
+                            <h3 className='font-semibold'>
+                              {userAchievement.achievement?.name ||
+                                props.t('profile.achievement', 'profile')}
+                            </h3>
+                            <p className='text-sm text-muted-foreground'>
+                              {userAchievement.achievement?.description ||
+                                props.t(
+                                  'profile.descriptionNotAvailable',
+                                  'profile'
+                                )}
+                            </p>
+                            <p className='text-xs text-muted-foreground mt-1'>
+                              {props.t('profile.unlockedOn', 'profile')}{' '}
+                              {new Date(
+                                userAchievement.unlockedAt
+                              ).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <div className='text-center p-8'>
+                  <Trophy className='w-12 h-12 mx-auto text-muted-foreground mb-4' />
+                  <p className='text-muted-foreground'>
+                    {props.t('profile.noAchievements', 'profile')}
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value='best-scores' className='mt-6'>
+          <Card>
+            <CardHeader>
+              <CardTitle>{props.t('profile.bestScores', 'profile')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{props.t('profile.music', 'profile')}</TableHead>
+                    <TableHead>{props.t('profile.score', 'profile')}</TableHead>
+                    <TableHead>
+                      {props.t('profile.accuracy', 'profile')}
+                    </TableHead>
+                    <TableHead>{props.t('profile.date', 'profile')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {props.bestScores.map(result => (
+                    <TableRow key={result.id}>
+                      <TableCell>
+                        <Link
+                          href={`/songs/${result.songId}`}
+                          className='hover:underline block truncate max-w-[200px]'
+                          title={result.songName}
+                        >
+                          {result.songName}
+                        </Link>
+                      </TableCell>
+                      <TableCell>{result.score.toLocaleString()}</TableCell>
+                      <TableCell>{result.accuracy.toFixed(2)}%</TableCell>
+                      <TableCell>
+                        {formatDistanceToNow(new Date(result.playedAt))}{' '}
+                        {props.t('profile.ago', 'profile')}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value='recent-games' className='mt-6'>
+          <Card>
+            <CardHeader>
+              <CardTitle>{props.t('profile.recentGames', 'profile')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{props.t('profile.music', 'profile')}</TableHead>
+                    <TableHead>{props.t('profile.score', 'profile')}</TableHead>
+                    <TableHead>
+                      {props.t('profile.accuracy', 'profile')}
+                    </TableHead>
+                    <TableHead>{props.t('profile.date', 'profile')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {props.gameHistory.map(result => (
+                    <TableRow key={result.id}>
+                      <TableCell>
+                        <Link
+                          href={`/songs/${result.songId}`}
+                          className='hover:underline block truncate max-w-[200px]'
+                          title={result.songName}
+                        >
+                          {result.songName}
+                        </Link>
+                      </TableCell>
+                      <TableCell>{result.score.toLocaleString()}</TableCell>
+                      <TableCell>{result.accuracy.toFixed(2)}%</TableCell>
+                      <TableCell>
+                        {formatDistanceToNow(new Date(result.playedAt))}{' '}
+                        {props.t('profile.ago', 'profile')}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
