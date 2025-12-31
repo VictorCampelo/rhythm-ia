@@ -74,7 +74,10 @@ export function PointBuyListCard(props: {
 
             <div className='space-y-2 mb-6 flex-grow'>
               {package_.features.map((feature, index) => (
-                <div key={index} className='flex items-center gap-2'>
+                <div
+                  key={`${package_.id}-feature-${index}`}
+                  className='flex items-center gap-2'
+                >
                   <CheckCircle className='w-4 h-4 text-green-400 flex-shrink-0' />
                   <span className='text-sm'>{feature}</span>
                 </div>

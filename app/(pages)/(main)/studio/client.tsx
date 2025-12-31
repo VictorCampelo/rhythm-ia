@@ -27,7 +27,7 @@ import {
   GameState,
   defaultSettings,
 } from '@/lib/processing/game-processing/game-state';
-import { improvePointPositions } from '@/lib/processing/game-processing/improved-positions';
+import { improvePointPositions } from '@/lib/processing/game-processing/positions/';
 import {
   ClickablePoint,
   Difficulty,

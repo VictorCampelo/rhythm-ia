@@ -78,7 +78,7 @@ function findBestPosition(
 
   const searchRadius = minDistance;
   const maxSearchRadius = Math.min(usableWidth, usableHeight) * 0.3;
-  const angleStep = Math.PI / 8; // 16 directions
+  const angleStep = Math.PI / 8;
 
   for (
     let radius = searchRadius;
@@ -133,9 +133,7 @@ function isPositionValid(
   }
 
   for (const occupied of occupiedPositions) {
-    const distance = Math.sqrt(
-      (pos.x - occupied.x) ** 2 + (pos.y - occupied.y) ** 2
-    );
+    const distance = Math.hypot(pos.x - occupied.x, pos.y - occupied.y);
     if (distance < minDistance) {
       return false;
     }
