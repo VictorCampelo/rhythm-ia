@@ -5,8 +5,107 @@ import { MAX_GROUP_SIZE_LIMIT, optimizeForGeometricShapes } from './shapes';
 import { STRENGTH_THRESHOLD, detectStreams } from './streams';
 
 export const TIME_COHERENCE_WEIGHT = 0.5;
-export const RAPID_SEQUENCE_THRESHOLD = 0.12;
-export const MAX_RAPID_GROUP_SIZE = 8;
+export const RAPID_SEQUENCE_THRESHOLD = 0.08;
+export const MAX_RAPID_GROUP_SIZE = 4;
+export const PATTERN_CONTINUITY_BONUS = 0.1;
+export const FREQUENCY_SIMILARITY_THRESHOLD = 0.3;
+
+const calculateFrequencySimilarity = (a: OnsetData, b: OnsetData): number => {
+  if (!a.frequency || !b.frequency) return 0.5;
+
+  const bassDiff = Math.abs((a.frequency.bass || 0) - (b.frequency.bass || 0));
+  const midDiff = Math.abs((a.frequency.mid || 0) - (b.frequency.mid || 0));
+  const trebleDiff = Math.abs(
+    (a.frequency.treble || 0) - (b.frequency.treble || 0)
+  );
+
+  const avgDiff = (bassDiff + midDiff + trebleDiff) / 3;
+  return Math.max(0, 1 - avgDiff);
+};
+
+const calculateGroupingScore = (
+  onset: OnsetData,
+  lastOnset: OnsetData,
+  currentGroup: OnsetData[],
+  effectiveGap: number,
+  settings: GenerationSettings
+): number => {
+  const timeDiff = (onset.time - lastOnset.time) * 1000;
+
+  // Time coherence with steeper exponential decay for more splits
+  const timeScore = Math.exp(-timeDiff / (effectiveGap * 0.8));
+
+  // Strength similarity with higher penalty
+  const strengthDiff = Math.abs(onset.strength - lastOnset.strength);
+  const strengthScore = Math.max(0, 1 - strengthDiff * 2.0);
+
+  // Frequency similarity
+  const frequencyScore = calculateFrequencySimilarity(onset, lastOnset);
+
+  // Pattern continuity bonus (reduced)
+  const patternBonus =
+    onset.patternId === lastOnset.patternId ? PATTERN_CONTINUITY_BONUS : 0;
+
+  // Type consistency bonus (reduced)
+  const typeBonus = onset.type === lastOnset.type ? 0.05 : 0;
+
+  // Group momentum penalty for larger groups - discourage big groups
+  const groupSizePenalty =
+    currentGroup.length >= 4 ? -0.15 : currentGroup.length >= 3 ? -0.05 : 0;
+
+  // Stream handling (reduced)
+  const streamBonus =
+    onset.noteStyle === 'stream' || lastOnset.noteStyle === 'stream' ? 0.1 : 0;
+
+  return (
+    timeScore * 0.5 +
+    strengthScore * 0.2 +
+    frequencyScore * 0.1 +
+    patternBonus +
+    typeBonus +
+    groupSizePenalty +
+    streamBonus
+  );
+};
+
+const shouldStartNewGroup = (
+  onset: OnsetData,
+  currentGroup: OnsetData[],
+  effectiveGap: number,
+  effectiveMaxSize: number,
+  settings: GenerationSettings
+): boolean => {
+  if (currentGroup.length === 0) return false;
+
+  // More aggressive size limits
+  if (currentGroup.length >= effectiveMaxSize) return true;
+  if (currentGroup.length >= 5) return true; // Hard cap at 5
+
+  const lastOnset = currentGroup[currentGroup.length - 1];
+  const timeDiff = (onset.time - lastOnset.time) * 1000;
+
+  // Lower cutoff for time gaps
+  if (timeDiff > effectiveGap * 1.5) return true;
+
+  const groupingScore = calculateGroupingScore(
+    onset,
+    lastOnset,
+    currentGroup,
+    effectiveGap,
+    settings
+  );
+
+  // Higher threshold means more splits
+  const avgGroupStrength =
+    currentGroup.reduce((sum, o) => sum + o.strength, 0) / currentGroup.length;
+  const dynamicThreshold =
+    TIME_COHERENCE_WEIGHT * (avgGroupStrength > STRENGTH_THRESHOLD ? 1.0 : 1.2);
+
+  // Additional split chance based on group size
+  const sizeAdjustedThreshold = dynamicThreshold + currentGroup.length * 0.05;
+
+  return groupingScore < sizeAdjustedThreshold;
+};
 
 export const createGroups = (
   onsets: OnsetData[],
@@ -14,62 +113,118 @@ export const createGroups = (
   settings: GenerationSettings
 ): OnsetData[][] => {
   if (onsets.length === 0) return [];
+
   const { minGroupSize, maxGroupSize } = settings;
+
+  // Prefer smaller max group size
+  const adjustedMaxSize = Math.min(maxGroupSize, 5);
+
   const sortedOnsets = [...onsets].sort((a, b) => a.time - b.time);
+
   if (sortedOnsets.length < minGroupSize) {
     return [sortedOnsets];
   }
 
   const processedOnsets = detectStreams(sortedOnsets, settings);
-  const adaptiveGap = calculateAdaptiveGap(processedOnsets, settings);
+  const adaptiveGap = calculateAdaptiveGap(processedOnsets, settings) * 0.8; // Tighter gap
 
   const initialGroups: OnsetData[][] = [];
   let currentGroup: OnsetData[] = [];
-  for (const onset of processedOnsets) {
+
+  for (const element of processedOnsets) {
+    const onset = element;
+
     if (currentGroup.length === 0) {
       currentGroup.push(onset);
-    } else {
-      const lastOnset = currentGroup[currentGroup.length - 1];
-      const timeDiff = (onset.time - lastOnset.time) * 1000;
-      const strengthFactor =
-        (onset.strength + lastOnset.strength) / 2 > STRENGTH_THRESHOLD
-          ? 1.2
-          : 1;
-      const effectiveGap = adaptiveGap * strengthFactor;
+      continue;
+    }
 
-      const isRapidSequence = timeDiff < RAPID_SEQUENCE_THRESHOLD * 1000;
-      const timeCoherence = Math.exp(-timeDiff / (effectiveGap * 1.5));
+    const lastOnset = currentGroup.at(-1)!;
+    const timeDiff = (onset.time - lastOnset.time) * 1000;
 
-      const effectiveMaxSize = Math.min(
-        isRapidSequence ? MAX_RAPID_GROUP_SIZE : maxGroupSize,
-        MAX_GROUP_SIZE_LIMIT
-      );
+    // Calculate strength-adjusted gap (less generous)
+    const avgStrength = (onset.strength + lastOnset.strength) / 2;
+    const strengthFactor = avgStrength > STRENGTH_THRESHOLD ? 1.05 : 1;
+    const effectiveGap = adaptiveGap * strengthFactor;
 
-      const shouldGroup =
-        (timeDiff <= effectiveGap || onset.noteStyle === 'stream') &&
-        currentGroup.length < effectiveMaxSize &&
-        timeCoherence > TIME_COHERENCE_WEIGHT;
+    // Determine max size based on sequence characteristics
+    const isRapidSequence = timeDiff < RAPID_SEQUENCE_THRESHOLD * 1000;
+    const effectiveMaxSize = Math.min(
+      isRapidSequence ? MAX_RAPID_GROUP_SIZE : adjustedMaxSize,
+      MAX_GROUP_SIZE_LIMIT,
+      5 // Hard limit
+    );
 
-      if (shouldGroup) {
-        currentGroup.push(onset);
-      } else {
-        if (currentGroup.length > 0) {
-          initialGroups.push(currentGroup);
-        }
-        currentGroup = [onset];
+    if (
+      shouldStartNewGroup(
+        onset,
+        currentGroup,
+        effectiveGap,
+        effectiveMaxSize,
+        settings
+      )
+    ) {
+      if (currentGroup.length > 0) {
+        initialGroups.push(currentGroup);
       }
+      currentGroup = [onset];
+    } else {
+      currentGroup.push(onset);
     }
   }
+
   if (currentGroup.length > 0) {
     initialGroups.push(currentGroup);
   }
 
-  const balancedGroups = balanceGroups(
+  // Post-process: merge only very small groups, be more conservative
+  const mergedGroups = mergeSmallAdjacentGroups(
     initialGroups,
     minGroupSize,
-    maxGroupSize
+    adaptiveGap
   );
 
-  const finalMaxSize = Math.min(maxGroupSize, MAX_GROUP_SIZE_LIMIT);
+  const balancedGroups = balanceGroups(
+    mergedGroups,
+    minGroupSize,
+    Math.min(maxGroupSize, 6) // Cap balance at 6
+  );
+
+  const finalMaxSize = Math.min(maxGroupSize, MAX_GROUP_SIZE_LIMIT, 6);
   return optimizeForGeometricShapes(balancedGroups, finalMaxSize);
+};
+
+const mergeSmallAdjacentGroups = (
+  groups: OnsetData[][],
+  minSize: number,
+  adaptiveGap: number
+): OnsetData[][] => {
+  if (groups.length <= 1) return groups;
+
+  const result: OnsetData[][] = [];
+  let i = 0;
+
+  while (i < groups.length) {
+    const current = groups[i];
+
+    // Only merge if current group is very small (< minSize)
+    if (current.length < minSize && i + 1 < groups.length) {
+      const next = groups[i + 1];
+      const lastOfCurrent = current[current.length - 1];
+      const firstOfNext = next[0];
+      const timeDiff = (firstOfNext.time - lastOfCurrent.time) * 1000;
+
+      // Merge only if very close and combined size stays small
+      if (timeDiff < adaptiveGap * 1.0 && current.length + next.length <= 5) {
+        result.push([...current, ...next]);
+        i += 2;
+        continue;
+      }
+    }
+
+    result.push(current);
+    i++;
+  }
+
+  return result;
 };

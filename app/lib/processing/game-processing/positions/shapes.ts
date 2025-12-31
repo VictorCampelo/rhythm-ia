@@ -1,123 +1,246 @@
 import { OnsetData } from '@/lib/types/game-canvas-types';
 
 export const MAX_GROUP_SIZE_LIMIT = 8;
-export const OPTIMAL_SHAPE_SIZES = {
-  line: 2,
-  triangle: 3,
-  square: 4,
-  pentagon: 5,
-  hexagon: 6,
-  heptagon: 7,
-  octagon: 8,
-};
+export const OPTIMAL_SHAPE_SIZES = [2, 3, 4, 5, 6, 7, 8] as const;
+
+type ShapeSize = (typeof OPTIMAL_SHAPE_SIZES)[number];
+
+function isOptimalSize(size: number): size is ShapeSize {
+  return OPTIMAL_SHAPE_SIZES.includes(size as ShapeSize);
+}
+
+function findBestSplit(totalSize: number, maxSize: number): number[] {
+  if (totalSize <= maxSize && isOptimalSize(totalSize)) {
+    return [totalSize];
+  }
+
+  const effectiveMax = Math.min(maxSize, MAX_GROUP_SIZE_LIMIT);
+  const validSizes = OPTIMAL_SHAPE_SIZES.filter(s => s <= effectiveMax);
+
+  // Dynamic programming to find optimal split
+  const dp: Map<number, number[]> = new Map();
+  dp.set(0, []);
+
+  for (let i = 1; i <= totalSize; i++) {
+    let bestSplit: number[] | null = null;
+    let bestScore = -Infinity;
+
+    for (const size of validSizes) {
+      if (size > i) continue;
+
+      const prev = dp.get(i - size);
+      if (prev === undefined) continue;
+
+      const newSplit = [...prev, size];
+      const score = calculateSplitScore(newSplit, totalSize);
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestSplit = newSplit;
+      }
+    }
+
+    // Fallback: allow non-optimal sizes if no valid split found
+    if (!bestSplit && i <= effectiveMax) {
+      const prev = dp.get(0);
+      if (prev) {
+        bestSplit = [i];
+      }
+    }
+
+    if (bestSplit) {
+      dp.set(i, bestSplit);
+    }
+  }
+
+  return dp.get(totalSize) ?? [totalSize];
+}
+
+function calculateSplitScore(split: number[], total: number): number {
+  if (split.length === 0) return -Infinity;
+
+  let score = 0;
+
+  // Prefer fewer groups
+  score -= split.length * 0.5;
+
+  // Prefer optimal shape sizes
+  for (const size of split) {
+    if (isOptimalSize(size)) {
+      score += 2;
+      // Bonus for larger optimal shapes
+      score += size * 0.1;
+    } else {
+      score -= 1;
+    }
+  }
+
+  // Penalize very small groups
+  for (const size of split) {
+    if (size < 2) score -= 3;
+    else if (size === 2) score += 0.5;
+  }
+
+  // Prefer balanced group sizes
+  const avgSize = total / split.length;
+  const variance = split.reduce((sum, s) => sum + Math.pow(s - avgSize, 2), 0);
+  score -= variance * 0.1;
+
+  return score;
+}
+
+function findClosestOptimalSize(size: number, maxSize: number): number {
+  const effectiveMax = Math.min(maxSize, MAX_GROUP_SIZE_LIMIT);
+  const validSizes = OPTIMAL_SHAPE_SIZES.filter(s => s <= effectiveMax);
+
+  if (validSizes.length === 0) return size;
+
+  return validSizes.reduce((closest, current) =>
+    Math.abs(current - size) < Math.abs(closest - size) ? current : closest
+  );
+}
 
 export function optimizeForGeometricShapes(
   groups: OnsetData[][],
   maxSize: number
 ): OnsetData[][] {
-  const optimized: OnsetData[][] = [];
   const effectiveMaxSize = Math.min(maxSize, MAX_GROUP_SIZE_LIMIT);
-  const limitedOptimalSizes = {
-    line: 2,
-    triangle: 3,
-    square: 4,
-    pentagon: 5,
-    hexagon: 6,
-    heptagon: 7,
-    octagon: 8,
-  };
+  const { allOnsets, groupBoundaries } = flattenGroups(groups);
 
-  for (let i = 0; i < groups.length; i++) {
-    const currentGroup = groups[i];
+  if (allOnsets.length === 0) return [];
 
-    if (currentGroup.length === 0) continue;
+  const result: OnsetData[][] = [];
 
-    if (
-      currentGroup.length <= effectiveMaxSize &&
-      Object.values(limitedOptimalSizes).includes(currentGroup.length)
-    ) {
-      optimized.push(currentGroup);
-      continue;
-    }
+  for (let g = 0; g < groupBoundaries.length - 1; g++) {
+    const groupOnsets = allOnsets.slice(
+      groupBoundaries[g],
+      groupBoundaries[g + 1]
+    );
+    if (groupOnsets.length === 0) continue;
 
-    if (currentGroup.length > effectiveMaxSize) {
-      let remaining = [...currentGroup];
+    const processed = processGroup(groupOnsets, effectiveMaxSize);
+    result.push(...processed);
+  }
 
-      while (remaining.length >= 3) {
-        let optimalSize: number;
+  return mergeSmallGroups(result, effectiveMaxSize);
+}
 
-        if (remaining.length >= 8) {
-          optimalSize = 8;
-        } else if (remaining.length >= 7) {
-          optimalSize = 7;
-        } else if (remaining.length >= 6) {
-          optimalSize = 6;
-        } else if (remaining.length >= 5) {
-          optimalSize = 5;
-        } else if (remaining.length >= 4) {
-          optimalSize = 4;
-        } else {
-          optimalSize = 3;
-        }
+function flattenGroups(groups: OnsetData[][]): {
+  allOnsets: OnsetData[];
+  groupBoundaries: number[];
+} {
+  const allOnsets: OnsetData[] = [];
+  const groupBoundaries: number[] = [0];
 
-        const chunk = remaining.slice(
-          0,
-          Math.min(optimalSize, effectiveMaxSize)
-        );
-        optimized.push(chunk);
-        remaining = remaining.slice(chunk.length);
-      }
-
-      if (remaining.length > 0) {
-        if (
-          optimized.length > 0 &&
-          optimized[optimized.length - 1].length + remaining.length <=
-            effectiveMaxSize
-        ) {
-          optimized[optimized.length - 1].push(...remaining);
-        } else {
-          optimized.push(remaining);
-        }
-      }
-    } else {
-      const optimalSizes = Object.values(limitedOptimalSizes).filter(
-        size => size <= effectiveMaxSize
-      );
-      const closest = optimalSizes.reduce((prev, curr) =>
-        Math.abs(curr - currentGroup.length) <
-        Math.abs(prev - currentGroup.length)
-          ? curr
-          : prev
-      );
-
-      if (closest > currentGroup.length && i + 1 < groups.length) {
-        const needed = closest - currentGroup.length;
-        const nextGroup = groups[i + 1];
-
-        if (
-          nextGroup.length > needed &&
-          currentGroup.length + needed <= effectiveMaxSize
-        ) {
-          const newGroup = [...currentGroup, ...nextGroup.slice(0, needed)];
-          const remainingNext = nextGroup.slice(needed);
-
-          optimized.push(newGroup);
-          groups[i + 1] = remainingNext;
-        } else {
-          optimized.push(currentGroup);
-        }
-      } else if (closest < currentGroup.length && closest >= 3) {
-        optimized.push(currentGroup.slice(0, closest));
-
-        const remaining = currentGroup.slice(closest);
-        if (remaining.length > 0) {
-          groups.splice(i + 1, 0, remaining);
-        }
-      } else {
-        optimized.push(currentGroup);
-      }
+  for (const group of groups) {
+    if (group.length > 0) {
+      allOnsets.push(...group);
+      groupBoundaries.push(allOnsets.length);
     }
   }
 
-  return optimized.filter(group => group.length <= effectiveMaxSize);
+  return { allOnsets, groupBoundaries };
+}
+
+function processGroup(
+  groupOnsets: OnsetData[],
+  effectiveMaxSize: number
+): OnsetData[][] {
+  if (
+    groupOnsets.length <= effectiveMaxSize &&
+    isOptimalSize(groupOnsets.length)
+  ) {
+    return [groupOnsets];
+  }
+
+  if (groupOnsets.length > effectiveMaxSize) {
+    return splitGroup(groupOnsets, effectiveMaxSize);
+  }
+
+  return optimizeGroupSize(groupOnsets, effectiveMaxSize);
+}
+
+function splitGroup(
+  groupOnsets: OnsetData[],
+  effectiveMaxSize: number
+): OnsetData[][] {
+  const result: OnsetData[][] = [];
+  const splitSizes = findBestSplit(groupOnsets.length, effectiveMaxSize);
+  let offset = 0;
+
+  for (const size of splitSizes) {
+    const chunk = groupOnsets.slice(offset, offset + size);
+    if (chunk.length > 0) {
+      result.push(chunk);
+    }
+    offset += size;
+  }
+
+  return result;
+}
+
+function optimizeGroupSize(
+  groupOnsets: OnsetData[],
+  effectiveMaxSize: number
+): OnsetData[][] {
+  const closestSize = findClosestOptimalSize(
+    groupOnsets.length,
+    effectiveMaxSize
+  );
+
+  if (closestSize >= groupOnsets.length) {
+    return [groupOnsets];
+  }
+
+  const result: OnsetData[][] = [groupOnsets.slice(0, closestSize)];
+  const remainder = groupOnsets.slice(closestSize);
+
+  if (remainder.length > 0) {
+    result.push(remainder);
+  }
+
+  return result;
+}
+
+function mergeSmallGroups(
+  groups: OnsetData[][],
+  maxSize: number
+): OnsetData[][] {
+  if (groups.length <= 1) return groups;
+
+  const result: OnsetData[][] = [];
+  let i = 0;
+
+  while (i < groups.length) {
+    const current = groups[i];
+
+    // Try to merge small groups (size 1-2) with adjacent groups
+    if (current.length < 3 && i + 1 < groups.length) {
+      const next = groups[i + 1];
+      const combined = current.length + next.length;
+
+      if (combined <= maxSize && isOptimalSize(combined)) {
+        result.push([...current, ...next]);
+        i += 2;
+        continue;
+      }
+    }
+
+    // Try to merge with previous if current is too small
+    if (current.length < 2 && result.length > 0) {
+      const prev = result[result.length - 1];
+      const combined = prev.length + current.length;
+
+      if (combined <= maxSize) {
+        result[result.length - 1] = [...prev, ...current];
+        i++;
+        continue;
+      }
+    }
+
+    result.push(current);
+    i++;
+  }
+
+  return result.filter(g => g.length > 0);
 }

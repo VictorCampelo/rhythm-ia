@@ -3,6 +3,76 @@ import { SimplePositionManager } from './manager';
 
 type Point = { x: number; y: number };
 
+const MIN_DISTANCE_WITHIN_GROUP = 0.12;
+const MIN_DISTANCE_BETWEEN_GROUPS = 0.15;
+
+const isValidPosition = (
+  pos: Point,
+  existingPositions: Point[],
+  minDistance: number
+): boolean => {
+  for (const existing of existingPositions) {
+    const distance = Math.hypot(pos.x - existing.x, pos.y - existing.y);
+    if (distance < minDistance) {
+      return false;
+    }
+  }
+  return true;
+};
+
+const findNonOverlappingPosition = (
+  preferredPos: Point,
+  existingPositions: Point[],
+  minDistance: number,
+  rng: () => number,
+  maxAttempts: number = 50
+): Point => {
+  if (isValidPosition(preferredPos, existingPositions, minDistance)) {
+    return preferredPos;
+  }
+
+  // Try spiral outward from preferred position
+  for (let radius = minDistance; radius <= 0.4; radius += minDistance * 0.5) {
+    const angleStep = Math.PI / 8;
+    const startAngle = rng() * Math.PI * 2;
+
+    for (let angle = 0; angle < Math.PI * 2; angle += angleStep) {
+      const candidate = {
+        x: Math.max(
+          0.08,
+          Math.min(0.92, preferredPos.x + Math.cos(startAngle + angle) * radius)
+        ),
+        y: Math.max(
+          0.08,
+          Math.min(0.92, preferredPos.y + Math.sin(startAngle + angle) * radius)
+        ),
+      };
+
+      if (isValidPosition(candidate, existingPositions, minDistance)) {
+        return candidate;
+      }
+    }
+  }
+
+  // Random fallback
+  for (let i = 0; i < maxAttempts; i++) {
+    const candidate = {
+      x: 0.1 + rng() * 0.8,
+      y: 0.1 + rng() * 0.8,
+    };
+
+    if (isValidPosition(candidate, existingPositions, minDistance)) {
+      return candidate;
+    }
+  }
+
+  // Last resort: return with small random offset
+  return {
+    x: Math.max(0.08, Math.min(0.92, preferredPos.x + (rng() - 0.5) * 0.2)),
+    y: Math.max(0.08, Math.min(0.92, preferredPos.y + (rng() - 0.5) * 0.2)),
+  };
+};
+
 export const generateSimplePositions = (
   group: OnsetData[],
   margin: number,
@@ -14,6 +84,7 @@ export const generateSimplePositions = (
 ): Point[] => {
   const { radius } = settings;
   const positions: Point[] = [];
+  const allPlacedPositions: Point[] = [];
 
   if (group.length === 0) return positions;
 
@@ -32,10 +103,19 @@ export const generateSimplePositions = (
 
   for (let i = 0; i < group.length; i++) {
     const time = group[i].time * 1000;
-    const notePos = allGroupPositions[i];
+    const preferredPos = allGroupPositions[i];
 
-    positions.push(notePos);
-    positionManager.registerPosition(notePos.x, notePos.y, time, groupIndex);
+    // Find a non-overlapping position
+    const finalPos = findNonOverlappingPosition(
+      preferredPos,
+      allPlacedPositions,
+      MIN_DISTANCE_WITHIN_GROUP,
+      rng
+    );
+
+    positions.push(finalPos);
+    allPlacedPositions.push(finalPos);
+    positionManager.registerPosition(finalPos.x, finalPos.y, time, groupIndex);
   }
 
   return positions;
