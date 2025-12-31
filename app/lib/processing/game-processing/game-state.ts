@@ -400,7 +400,7 @@ export class GameState {
   ): number {
     const baseRadius =
       (this.isMobile ? 28 : 38) / Math.min(canvasWidth, canvasHeight);
-    return baseRadius * 1.3;
+    return baseRadius * 2.6;
   }
 
   private handleMissedClick(x: number, y: number): ClickResult {

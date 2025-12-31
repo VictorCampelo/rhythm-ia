@@ -1,265 +1,338 @@
+import { Difficulty } from '@/lib/types/game-canvas-types';
 import type { OnsetData } from '../../types/game-canvas-types';
 import { detectOnsets } from './onset-detector';
-import { Difficulty } from '@/lib/types/game-canvas-types';
 import { refineTimingPrecision } from './timing-refinement';
 
 export type {
+  Difficulty,
   FrequencyAnalysis,
   NoteType,
   OnsetData,
-  Difficulty,
 } from '../../types/game-canvas-types';
+
+const AUDIO_CONFIG = {
+  MAX_FILE_SIZE_MB: 25,
+  MAX_DURATION_SECONDS: 420,
+  TARGET_SAMPLE_RATE: 44100,
+  DECODE_TIMEOUT_MS: 10000,
+  CHUNK_DURATION_SECONDS: 30,
+  MIN_ONSET_INTERVAL: 0.1,
+  CHUNK_YIELD_MS: 10,
+  ALLOWED_MIME_TYPES: [
+    'audio/mpeg',
+    'audio/wav',
+    'audio/ogg',
+    'audio/mp4',
+    'audio/webm',
+  ],
+  ALLOWED_EXTENSIONS: /\.(mp3|wav|ogg|m4a|webm)$/i,
+} as const;
+
+const PROGRESS = {
+  VALIDATE: 5,
+  READ_FILE: 10,
+  DECODE_START: 20,
+  DOWNSAMPLE: 35,
+  DECODE_COMPLETE: 60,
+  PROCESS_START: 70,
+  CHUNK_BASE: 75,
+  CHUNK_RANGE: 20,
+  REFINE: 95,
+  REFINE_COMPLETE: 98,
+  COMPLETE: 100,
+} as const;
+
+type ProgressCallback = (progress: number) => void;
 
 export default class CoreAudioProcessor {
   private audioContext: AudioContext | null = null;
-  private offlineContext: OfflineAudioContext | null = null;
 
   constructor() {
-    if (typeof window !== 'undefined') {
-      this.audioContext = new (window.AudioContext ||
-        (window as any).webkitAudioContext)();
-    }
+    this.initializeContext();
   }
 
-  private async resumeAudioContext(): Promise<void> {
-    if (this.audioContext && this.audioContext.state === 'suspended') {
-      await this.audioContext.resume();
-    }
+  private initializeContext(): void {
+    if (typeof window === 'undefined') return;
+
+    this.audioContext = new (window.AudioContext ||
+      (window as any).webkitAudioContext)();
   }
 
-  private async decodeAudioDataFast(
-    arrayBuffer: ArrayBuffer,
-    onProgress?: (p: number) => void
-  ): Promise<AudioBuffer> {
-    if (!this.audioContext) {
-      throw new Error('AudioContext not available');
-    }
-
-    await this.resumeAudioContext();
-
-    const startTime = performance.now();
-
-    try {
-      const audioBuffer = await Promise.race([
-        this.audioContext.decodeAudioData(arrayBuffer.slice(0)),
-        new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error('Timeout na decodificação')), 10000)
-        ),
-      ]);
-
-      const decodeTime = performance.now() - startTime;
-      console.log(`Decode time: ${decodeTime.toFixed(2)}ms`);
-
-      if (audioBuffer.sampleRate > 48000) {
-        onProgress?.(35);
-        return await this.downsampleAudio(audioBuffer);
-      }
-
-      return audioBuffer;
-    } catch (error) {
-      if (error instanceof Error) {
-        if (
-          error.message.includes('Unable to decode') ||
-          error.message.includes('EncodingError')
-        ) {
-          throw new Error(
-            'Formato de áudio não suportado. Tente converter para MP3 ou WAV.'
-          );
-        }
-        if (error.message.includes('Timeout')) {
-          throw new Error(
-            'Arquivo muito complexo para decodificar. Tente um arquivo menor.'
-          );
-        }
-      }
-      throw new Error('Erro na decodificação do áudio.');
-    }
-  }
-
-  private async downsampleAudio(
-    audioBuffer: AudioBuffer
-  ): Promise<AudioBuffer> {
-    const targetSampleRate = 44100;
-    const ratio = audioBuffer.sampleRate / targetSampleRate;
-
-    if (ratio <= 1) return audioBuffer;
-
-    const newLength = Math.floor(audioBuffer.length / ratio);
-    const newBuffer = this.audioContext!.createBuffer(
-      1,
-      newLength,
-      targetSampleRate
-    );
-    const oldData = audioBuffer.getChannelData(0);
-    const newData = newBuffer.getChannelData(0);
-
-    for (let i = 0; i < newLength; i++) {
-      const oldIndex = Math.floor(i * ratio);
-      newData[i] = oldData[oldIndex];
-    }
-
-    return newBuffer;
-  }
-
-  private validateAudioFile(file: File): void {
-    if (file.size > 25 * 1024 * 1024) {
-      throw new Error('Arquivo muito grande. Máximo de 25MB.');
-    }
-
-    const allowedTypes = [
-      'audio/mpeg',
-      'audio/wav',
-      'audio/ogg',
-      'audio/mp4',
-      'audio/webm',
-    ];
-    const hasValidType = allowedTypes.includes(file.type);
-    const hasValidExtension = /\.(mp3|wav|ogg|m4a|webm)$/i.test(file.name);
-
-    if (!hasValidType && !hasValidExtension) {
-      throw new Error('Formato não suportado. Use MP3, WAV, OGG, M4A ou WebM.');
-    }
-  }
-
-  private async processAudioInChunks(
-    audioData: Float32Array,
-    sampleRate: number,
-    onProgress?: (p: number) => void,
-    difficulty: Difficulty = 'medium'
-  ): Promise<OnsetData[]> {
-    const chunkSize = 30 * sampleRate;
-    const chunks: OnsetData[][] = [];
-    const totalChunks = Math.ceil(audioData.length / chunkSize);
-
-    for (let i = 0; i < totalChunks; i++) {
-      const start = i * chunkSize;
-      const end = Math.min(start + chunkSize, audioData.length);
-      const chunk = audioData.slice(start, end);
-
-      const chunkOnsets = detectOnsets(chunk, sampleRate, difficulty);
-
-      const timeOffset = start / sampleRate;
-      const adjustedOnsets = chunkOnsets.map(onset => ({
-        ...onset,
-        time: onset.time + timeOffset,
-      }));
-
-      chunks.push(adjustedOnsets);
-
-      const progress = Math.round(75 + (i / totalChunks) * 20);
-      onProgress?.(progress);
-
-      if (i < totalChunks - 1) {
-        await new Promise(resolve => setTimeout(resolve, 10));
-      }
-    }
-
-    const allOnsets = chunks.flat().sort((a, b) => a.time - b.time);
-    return this.mergeOverlappingOnsets(allOnsets);
-  }
-
-  private mergeOverlappingOnsets(onsets: OnsetData[]): OnsetData[] {
-    if (onsets.length <= 1) return onsets;
-
-    const merged: OnsetData[] = [];
-    const minInterval = 0.1;
-
-    for (let i = 0; i < onsets.length; i++) {
-      const current = onsets[i];
-
-      if (
-        merged.length === 0 ||
-        current.time - merged[merged.length - 1].time >= minInterval
-      ) {
-        merged.push(current);
-      } else {
-        const last = merged[merged.length - 1];
-        if (current.strength > last.strength) {
-          merged[merged.length - 1] = current;
-        }
-      }
-    }
-
-    return merged;
-  }
-
-  async processAudio(
-    file: File,
-    onProgress?: (p: number) => void,
-    difficulty: Difficulty = 'medium'
-  ): Promise<OnsetData[]> {
+  private async ensureContextReady(): Promise<AudioContext> {
     if (!this.audioContext) {
       throw new Error(
         'Contexto de áudio não disponível. Tente recarregar a página.'
       );
     }
 
-    try {
-      onProgress?.(5);
-      this.validateAudioFile(file);
+    if (this.audioContext.state === 'suspended') {
+      await this.audioContext.resume();
+    }
 
-      onProgress?.(10);
-      const arrayBuffer = await file.arrayBuffer();
+    return this.audioContext;
+  }
 
-      onProgress?.(20);
-      const audioBuffer = await this.decodeAudioDataFast(
-        arrayBuffer,
-        onProgress
+  private validateFile(file: File): void {
+    const maxBytes = AUDIO_CONFIG.MAX_FILE_SIZE_MB * 1024 * 1024;
+
+    if (file.size > maxBytes) {
+      throw new Error(
+        `Arquivo muito grande. Máximo de ${AUDIO_CONFIG.MAX_FILE_SIZE_MB}MB.`
       );
+    }
 
-      onProgress?.(60);
+    const hasValidType = AUDIO_CONFIG.ALLOWED_MIME_TYPES.includes(
+      file.type as any
+    );
+    const hasValidExtension = AUDIO_CONFIG.ALLOWED_EXTENSIONS.test(file.name);
 
-      if (audioBuffer.duration > 420) {
-        throw new Error('Música muito longa. Máximo de 7 minutos.');
-      }
-
-      const audioData = audioBuffer.getChannelData(0);
-      const sampleRate = audioBuffer.sampleRate;
-
-      onProgress?.(70);
-
-      let onsets: OnsetData[];
-      if (audioBuffer.duration > 60) {
-        onsets = await this.processAudioInChunks(
-          audioData,
-          sampleRate,
-          onProgress,
-          difficulty
-        );
-      } else {
-        onsets = detectOnsets(audioData, sampleRate, difficulty);
-        onProgress?.(95);
-        // Apply post-processing for timing refinement
-        onsets = refineTimingPrecision(onsets, audioData, sampleRate);
-        onProgress?.(98);
-      }
-
-      if (onsets.length === 0) {
-        throw new Error(
-          'Nenhum onset detectado. Tente um arquivo com mais ritmo definido.'
-        );
-      }
-
-      onProgress?.(100);
-      return onsets;
-    } catch (error) {
-      console.error('Erro no processamento de áudio:', error);
-
-      if (error instanceof Error) {
-        throw error;
-      }
-
-      throw new Error('Erro desconhecido durante o processamento do áudio.');
+    if (!hasValidType && !hasValidExtension) {
+      throw new Error('Formato não suportado. Use MP3, WAV, OGG, M4A ou WebM.');
     }
   }
 
-  dispose() {
-    if (this.audioContext && this.audioContext.state !== 'closed') {
-      this.audioContext.close().catch(console.error);
-      this.audioContext = null;
+  private validateDuration(duration: number): void {
+    if (duration > AUDIO_CONFIG.MAX_DURATION_SECONDS) {
+      const maxMinutes = Math.floor(AUDIO_CONFIG.MAX_DURATION_SECONDS / 60);
+      throw new Error(`Música muito longa. Máximo de ${maxMinutes} minutos.`);
     }
-    if (this.offlineContext) {
-      this.offlineContext = null;
+  }
+
+  private async decodeWithTimeout(
+    arrayBuffer: ArrayBuffer
+  ): Promise<AudioBuffer> {
+    const context = await this.ensureContextReady();
+
+    return Promise.race([
+      context.decodeAudioData(arrayBuffer.slice(0)),
+      new Promise<never>((_, reject) =>
+        setTimeout(
+          () => reject(new Error('Timeout na decodificação')),
+          AUDIO_CONFIG.DECODE_TIMEOUT_MS
+        )
+      ),
+    ]);
+  }
+
+  private handleDecodeError(error: unknown): never {
+    if (!(error instanceof Error)) {
+      throw new Error('Erro na decodificação do áudio.');
     }
+
+    if (
+      error.message.includes('Unable to decode') ||
+      error.message.includes('EncodingError')
+    ) {
+      throw new Error(
+        'Formato de áudio não suportado. Tente converter para MP3 ou WAV.'
+      );
+    }
+
+    if (error.message.includes('Timeout')) {
+      throw new Error(
+        'Arquivo muito complexo para decodificar. Tente um arquivo menor.'
+      );
+    }
+
+    throw new Error('Erro na decodificação do áudio.');
+  }
+
+  private async decodeAudio(
+    arrayBuffer: ArrayBuffer,
+    onProgress?: ProgressCallback
+  ): Promise<AudioBuffer> {
+    try {
+      const audioBuffer = await this.decodeWithTimeout(arrayBuffer);
+
+      if (audioBuffer.sampleRate > AUDIO_CONFIG.TARGET_SAMPLE_RATE) {
+        onProgress?.(PROGRESS.DOWNSAMPLE);
+        return this.downsample(audioBuffer);
+      }
+
+      return audioBuffer;
+    } catch (error) {
+      this.handleDecodeError(error);
+    }
+  }
+
+  private downsample(buffer: AudioBuffer): AudioBuffer {
+    const ratio = buffer.sampleRate / AUDIO_CONFIG.TARGET_SAMPLE_RATE;
+
+    if (ratio <= 1) return buffer;
+
+    const newLength = Math.floor(buffer.length / ratio);
+    const newBuffer = this.audioContext!.createBuffer(
+      1,
+      newLength,
+      AUDIO_CONFIG.TARGET_SAMPLE_RATE
+    );
+
+    const sourceData = buffer.getChannelData(0);
+    const targetData = newBuffer.getChannelData(0);
+
+    for (let i = 0; i < newLength; i++) {
+      targetData[i] = sourceData[Math.floor(i * ratio)];
+    }
+
+    return newBuffer;
+  }
+
+  private async processInChunks(
+    audioData: Float32Array,
+    sampleRate: number,
+    difficulty: Difficulty,
+    onProgress?: ProgressCallback
+  ): Promise<OnsetData[]> {
+    const chunkSamples = AUDIO_CONFIG.CHUNK_DURATION_SECONDS * sampleRate;
+    const totalChunks = Math.ceil(audioData.length / chunkSamples);
+    const allOnsets: OnsetData[] = [];
+
+    for (let i = 0; i < totalChunks; i++) {
+      const chunkOnsets = this.processChunk(
+        audioData,
+        sampleRate,
+        difficulty,
+        i,
+        chunkSamples
+      );
+      allOnsets.push(...chunkOnsets);
+
+      this.reportChunkProgress(i, totalChunks, onProgress);
+
+      if (i < totalChunks - 1) {
+        await this.yieldToMainThread();
+      }
+    }
+
+    return this.mergeOnsets(allOnsets.sort((a, b) => a.time - b.time));
+  }
+
+  private processChunk(
+    audioData: Float32Array,
+    sampleRate: number,
+    difficulty: Difficulty,
+    chunkIndex: number,
+    chunkSamples: number
+  ): OnsetData[] {
+    const start = chunkIndex * chunkSamples;
+    const end = Math.min(start + chunkSamples, audioData.length);
+    const chunk = audioData.slice(start, end);
+    const timeOffset = start / sampleRate;
+
+    return detectOnsets(chunk, sampleRate, difficulty).map(onset => ({
+      ...onset,
+      time: onset.time + timeOffset,
+    }));
+  }
+
+  private reportChunkProgress(
+    currentChunk: number,
+    totalChunks: number,
+    onProgress?: ProgressCallback
+  ): void {
+    const progress = Math.round(
+      PROGRESS.CHUNK_BASE + (currentChunk / totalChunks) * PROGRESS.CHUNK_RANGE
+    );
+    onProgress?.(progress);
+  }
+
+  private yieldToMainThread(): Promise<void> {
+    return new Promise(resolve =>
+      setTimeout(resolve, AUDIO_CONFIG.CHUNK_YIELD_MS)
+    );
+  }
+
+  private mergeOnsets(onsets: OnsetData[]): OnsetData[] {
+    if (onsets.length <= 1) return onsets;
+
+    return onsets.reduce<OnsetData[]>((merged, current) => {
+      const last = merged[merged.length - 1];
+
+      if (
+        !last ||
+        current.time - last.time >= AUDIO_CONFIG.MIN_ONSET_INTERVAL
+      ) {
+        merged.push(current);
+      } else if (current.strength > last.strength) {
+        merged[merged.length - 1] = current;
+      }
+
+      return merged;
+    }, []);
+  }
+
+  private async detectOnsets(
+    audioData: Float32Array,
+    sampleRate: number,
+    duration: number,
+    difficulty: Difficulty,
+    onProgress?: ProgressCallback
+  ): Promise<OnsetData[]> {
+    const useChunkedProcessing = duration > 60;
+
+    if (useChunkedProcessing) {
+      return this.processInChunks(
+        audioData,
+        sampleRate,
+        difficulty,
+        onProgress
+      );
+    }
+
+    const onsets = detectOnsets(audioData, sampleRate, difficulty);
+    onProgress?.(PROGRESS.REFINE);
+
+    const refined = refineTimingPrecision(onsets, audioData, sampleRate);
+    onProgress?.(PROGRESS.REFINE_COMPLETE);
+
+    return refined;
+  }
+
+  async processAudio(
+    file: File,
+    onProgress?: ProgressCallback,
+    difficulty: Difficulty = 'medium'
+  ): Promise<OnsetData[]> {
+    await this.ensureContextReady();
+
+    onProgress?.(PROGRESS.VALIDATE);
+    this.validateFile(file);
+
+    onProgress?.(PROGRESS.READ_FILE);
+    const arrayBuffer = await file.arrayBuffer();
+
+    onProgress?.(PROGRESS.DECODE_START);
+    const audioBuffer = await this.decodeAudio(arrayBuffer, onProgress);
+
+    onProgress?.(PROGRESS.DECODE_COMPLETE);
+    this.validateDuration(audioBuffer.duration);
+
+    const audioData = audioBuffer.getChannelData(0);
+    const sampleRate = audioBuffer.sampleRate;
+
+    onProgress?.(PROGRESS.PROCESS_START);
+    const onsets = await this.detectOnsets(
+      audioData,
+      sampleRate,
+      audioBuffer.duration,
+      difficulty,
+      onProgress
+    );
+
+    if (onsets.length === 0) {
+      throw new Error(
+        'Nenhum onset detectado. Tente um arquivo com mais ritmo definido.'
+      );
+    }
+
+    onProgress?.(PROGRESS.COMPLETE);
+    return onsets;
+  }
+
+  dispose(): void {
+    if (this.audioContext?.state !== 'closed') {
+      this.audioContext?.close().catch(console.error);
+    }
+    this.audioContext = null;
   }
 }
