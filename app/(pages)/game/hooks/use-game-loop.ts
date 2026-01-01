@@ -75,9 +75,8 @@ export const useGameLoop = (
     const renderingDelayBuffer = isMobile ? 5 : 3;
     const adjustedCurrentTime = musicCurrentTime + renderingDelayBuffer;
 
-    // Clear canvas with background color (use display dimensions)
-    ctx.fillStyle = '#1a1a2e'; // Dark background
-    ctx.fillRect(0, 0, displayWidth, displayHeight);
+    // Clear canvas with transparency (use display dimensions)
+    ctx.clearRect(0, 0, displayWidth, displayHeight);
 
     gameState.update(adjustedCurrentTime);
 

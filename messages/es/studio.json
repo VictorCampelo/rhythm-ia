@@ -53,6 +53,29 @@
     "noPointsGenerated": "Aún no se han generado puntos.",
     "noPointsDesc": "Graba timestamps o usa Generar Automáticamente.",
     "noAudioFile": "No se ha seleccionado archivo de audio",
-    "noAudioFileDesc": "Por favor, selecciona un archivo de audio para comenzar."
+    "noAudioFileDesc": "Por favor, selecciona un archivo de audio para comenzar.",
+    "saveToCollection": "Guardar en Colección",
+    "saveModal": {
+      "title": "Guardar Música",
+      "description": "Guarda tu música creada en la colección",
+      "titleLabel": "Título",
+      "titlePlaceholder": "Ingresa el título de la música",
+      "artistLabel": "Artista",
+      "artistPlaceholder": "Ingresa el nombre del artista",
+      "genreLabel": "Género",
+      "genrePlaceholder": "Ingresa el género",
+      "difficultyLabel": "Dificultad",
+      "easy": "Fácil",
+      "medium": "Medio",
+      "hard": "Difícil",
+      "tagsLabel": "Etiquetas",
+      "tagsPlaceholder": "Ingresa etiquetas (separadas por coma)",
+      "backgroundLabel": "Imagen de Fondo",
+      "uploadImage": "Subir imagen de fondo",
+      "publicLabel": "Hacer Público",
+      "cancel": "Cancelar",
+      "saving": "Guardando...",
+      "save": "Guardar"
+    }
   }
 }

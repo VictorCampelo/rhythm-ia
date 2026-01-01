@@ -67,8 +67,16 @@
     "uploads": {
       "label": "Subidas",
       "description": "Tu música personalizada"
+    },
+    "collection": {
+      "label": "Colección",
+      "description": "Tu colección de música guardada"
     }
   },
+  "difficulty": "Dificultad",
+  "easy": "Fácil",
+  "medium": "Medio",
+  "hard": "Difícil",
   "access": {
     "noAccess": "Sin acceso",
     "premiumRequired": "Premium requerido"

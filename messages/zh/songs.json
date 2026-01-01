@@ -65,10 +65,18 @@
       "description": "每周音乐"
     },
     "uploads": {
-      "label": "上传",
-      "description": "您的自定义音乐"
+      "label": "\u4e0a\u4f20",
+      "description": "\u60a8\u7684\u81ea\u5b9a\u4e49\u97f3\u4e50"
+    },
+    "collection": {
+      "label": "\u6536\u85cf",
+      "description": "\u60a8\u4fdd\u5b58\u7684\u97f3\u4e50\u6536\u85cf"
     }
   },
+  "difficulty": "\u96be\u5ea6",
+  "easy": "\u7b80\u5355",
+  "medium": "\u4e2d\u7b49",
+  "hard": "\u56f0\u96be",
   "access": {
     "noAccess": "无访问权限",
     "premiumRequired": "需要高级版"

@@ -122,25 +122,21 @@ export default function GameLayout({
       }
     : {};
 
-  // Adicionar overlay escuro se estiver em modo performance
-  const overlayStyle = performanceMode
-    ? {
-        backgroundColor: 'rgba(26, 13, 26, 0.6)',
-      }
-    : {
-        backgroundColor: 'rgba(0, 0, 0, 0.4)',
-      };
-
   return (
     <div
       className='flex flex-col h-full overflow-hidden bg-gray-900 relative'
       style={backgroundStyle}
     >
-      {/* Overlay para escurecer a imagem */}
-      <div
-        className='absolute inset-0 z-0 backdrop-blur-sm'
-        style={overlayStyle}
-      ></div>
+      {/* Overlay com blur e transparência */}
+      {artworkUrl && (
+        <div className='absolute inset-0 z-0 bg-black/40 backdrop-blur-sm'></div>
+      )}
+      {!artworkUrl && performanceMode && (
+        <div className='absolute inset-0 z-0 bg-[rgba(26,13,26,0.6)]'></div>
+      )}
+      {!artworkUrl && !performanceMode && (
+        <div className='absolute inset-0 z-0 bg-black/40'></div>
+      )}
       {/* Conteúdo do jogo */}
       <div className='flex flex-col h-full z-10 relative'>
         <div className='shrink-0 py-3 px-4 bg-black/80 backdrop-blur-xl'>

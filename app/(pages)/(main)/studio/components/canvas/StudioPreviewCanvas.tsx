@@ -15,6 +15,7 @@ interface Props {
   onPointPositionChange: (pointId: string, x: number, y: number) => void;
   onPointAdd?: (x: number, y: number, time: number) => void;
   onPointRemove?: (pointId: string) => void;
+  backgroundImageUrl?: string;
 }
 
 export default function StudioPreviewCanvas({
@@ -28,21 +29,38 @@ export default function StudioPreviewCanvas({
   onPointPositionChange,
   onPointAdd,
   onPointRemove,
+  backgroundImageUrl,
 }: Props) {
   return (
-    <div className='w-full h-full max-h-[600px] min-h-[400px] flex flex-col'>
-      <StudioCanvas
-        generationResult={generationResult}
-        audioRef={audioRef}
-        isMobile={isMobile}
-        showGrid={showGrid}
-        editMode={editMode}
-        viewMode={viewMode}
-        selectedGroupIndex={selectedGroupIndex}
-        onPointPositionChange={onPointPositionChange}
-        onPointAdd={onPointAdd}
-        onPointRemove={onPointRemove}
-      />
+    <div
+      className='w-full h-full max-h-[600px] min-h-[400px] flex flex-col relative overflow-hidden'
+      style={
+        backgroundImageUrl
+          ? {
+              backgroundImage: `url(${backgroundImageUrl})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }
+          : {}
+      }
+    >
+      {backgroundImageUrl && (
+        <div className='absolute inset-0 bg-black/40 backdrop-blur-sm' />
+      )}
+      <div className='relative z-10 w-full h-full'>
+        <StudioCanvas
+          generationResult={generationResult}
+          audioRef={audioRef}
+          isMobile={isMobile}
+          showGrid={showGrid}
+          editMode={editMode}
+          viewMode={viewMode}
+          selectedGroupIndex={selectedGroupIndex}
+          onPointPositionChange={onPointPositionChange}
+          onPointAdd={onPointAdd}
+          onPointRemove={onPointRemove}
+        />
+      </div>
     </div>
   );
 }

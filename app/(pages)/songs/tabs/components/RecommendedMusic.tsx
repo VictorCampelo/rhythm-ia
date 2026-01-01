@@ -112,11 +112,7 @@ export function RecommendedMusic({
                           bg-slate-800/50 border-slate-600/50 text-slate-300 hover:bg-slate-700/50
                         `}
                     >
-                      {diff === 'easy'
-                        ? t('difficulty.easy', 'dailyChallenges')
-                        : diff === 'medium'
-                          ? t('difficulty.medium', 'dailyChallenges')
-                          : t('difficulty.hard', 'dailyChallenges')}
+                      {getDifficultyLabel(diff)}
                     </Button>
                   ))}
                 </div>

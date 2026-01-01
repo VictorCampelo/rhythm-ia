@@ -53,6 +53,29 @@
     "noPointsGenerated": "No points generated yet.",
     "noPointsDesc": "Record timestamps or use Auto Generate.",
     "noAudioFile": "No audio file selected",
-    "noAudioFileDesc": "Please select an audio file to begin."
+    "noAudioFileDesc": "Please select an audio file to begin.",
+    "saveToCollection": "Save to Collection",
+    "saveModal": {
+      "title": "Save Music",
+      "description": "Save your created music to the collection",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Enter music title",
+      "artistLabel": "Artist",
+      "artistPlaceholder": "Enter artist name",
+      "genreLabel": "Genre",
+      "genrePlaceholder": "Enter genre",
+      "difficultyLabel": "Difficulty",
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard",
+      "tagsLabel": "Tags",
+      "tagsPlaceholder": "Enter tags (comma separated)",
+      "backgroundLabel": "Background Image",
+      "uploadImage": "Upload background image",
+      "publicLabel": "Make Public",
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "save": "Save"
+    }
   }
 }

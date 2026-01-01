@@ -67,8 +67,16 @@
     "uploads": {
       "label": "Uploads",
       "description": "Your custom music"
+    },
+    "collection": {
+      "label": "Collection",
+      "description": "Your saved music collection"
     }
   },
+  "difficulty": "Difficulty",
+  "easy": "Easy",
+  "medium": "Medium",
+  "hard": "Hard",
   "access": {
     "noAccess": "No access",
     "premiumRequired": "Premium required"

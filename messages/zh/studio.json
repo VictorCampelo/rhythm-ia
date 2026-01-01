@@ -53,6 +53,29 @@
     "noPointsGenerated": "还没有生成点。",
     "noPointsDesc": "记录时间戳或使用自动生成。",
     "noAudioFile": "未选择音频文件",
-    "noAudioFileDesc": "请选择一个音频文件开始。"
+    "noAudioFileDesc": "请选择一个音频文件开始。",
+    "saveToCollection": "保存到收藏",
+    "saveModal": {
+      "title": "保存音乐",
+      "description": "将您创建的音乐保存到收藏中",
+      "titleLabel": "标题",
+      "titlePlaceholder": "输入音乐标题",
+      "artistLabel": "艺术家",
+      "artistPlaceholder": "输入艺术家姓名",
+      "genreLabel": "类型",
+      "genrePlaceholder": "输入类型",
+      "difficultyLabel": "难度",
+      "easy": "简单",
+      "medium": "中等",
+      "hard": "困难",
+      "tagsLabel": "标签",
+      "tagsPlaceholder": "输入标签（逗号分隔）",
+      "backgroundLabel": "背景图像",
+      "uploadImage": "上传背景图像",
+      "publicLabel": "设为公开",
+      "cancel": "取消",
+      "saving": "保存中...",
+      "save": "保存"
+    }
   }
 }

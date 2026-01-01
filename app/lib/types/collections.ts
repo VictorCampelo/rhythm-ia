@@ -283,13 +283,30 @@ export interface Music {
   title: string;
   artist: string;
   genre: string;
-  difficulty: number;
+  difficulty: string | number;
   musicUrl: string;
   imageUrl: string;
   jsonUrl: string;
+  bpm?: number;
+  duration?: number;
+  coverArt?: string;
+
+  // Notes data
+  notes?: {
+    easy: any[];
+    medium: any[];
+    hard: any[];
+  };
+
+  // Stats
+  playCount?: number;
+  averageScore?: number;
+
+  // Tags and metadata
+  tags?: string[];
+  releaseDate?: Date;
   seasonId?: string;
   season?: Season;
-  duration?: number;
   lastPlayed?: Date;
   createdAt?: Date;
   updatedAt?: Date;
@@ -299,43 +316,26 @@ export interface Music {
   premiumLevel?: 'basic' | 'premium' | 'premium_plus';
   requiresSubscription?: boolean;
   premiumFeatures?: string[];
+  price?: number;
+  requiredFeature?: string;
 
   // Access control
   accessLevel?: 'free' | 'premium' | 'premium_plus';
   isExclusive?: boolean;
   exclusiveUntil?: Date;
 
-  userStats?: {
-    hasPlayed: boolean;
-    bestScore: number;
-    bestAccuracy: number;
-    bestRank: string | null;
-    totalPlays: number;
-    lastPlayed: Date | null;
-    difficultyStats: {
-      easy: {
-        hasPlayed: boolean;
-        bestScore: number;
-        bestAccuracy: number;
-        bestRank: string | null;
-        totalPlays: number;
-      };
-      medium: {
-        hasPlayed: boolean;
-        bestScore: number;
-        bestAccuracy: number;
-        bestRank: string | null;
-        totalPlays: number;
-      };
-      hard: {
-        hasPlayed: boolean;
-        bestScore: number;
-        bestAccuracy: number;
-        bestRank: string | null;
-        totalPlays: number;
-      };
-    };
-  };
+  // Processing status
+  isProcessed?: boolean;
+
+  // Studio created fields
+  isStudioCreated?: boolean;
+  creatorEmail?: string;
+  isPublic?: boolean;
+  status?: string;
+}
+
+export interface UserMusic extends Music {
+  userId: string;
 }
 
 export interface AuthSession {

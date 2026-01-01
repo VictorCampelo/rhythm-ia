@@ -1,30 +1,38 @@
 'use client';
+import { CollectionTab } from '@/(pages)/songs/tabs/CollectionTab';
+import { DailyChallengesTab } from '@/(pages)/songs/tabs/DailyChallengesTab';
 import { SeasonsTab } from '@/(pages)/songs/tabs/SeasonsTab';
 import { UploadsTab } from '@/(pages)/songs/tabs/UploadsTab';
 import { WeeklyTab } from '@/(pages)/songs/tabs/WeeklyTab';
-import { DailyChallengesTab } from '@/(pages)/songs/tabs/DailyChallengesTab';
 import { AnimatedBackground } from '@/components/layout/AnimatedBackground';
+import { AccessGate } from '@/components/premium/AccessGate';
 import { Button } from '@/components/ui/button';
+import { FEATURE_ACCESS } from '@/constants/access-control';
 import { DEBUG_MODE } from '@/constants/debug';
+import { SPACING, TOUCH_TARGETS, TYPOGRAPHY } from '@/constants/design-system';
 import { UPLOADS_TEST_MODE } from '@/constants/feature-flags';
-import { SPACING, TYPOGRAPHY, TOUCH_TARGETS } from '@/constants/design-system';
+import { useAccessControl } from '@/hooks/use-access-control';
 import { Music as MusicType } from '@/lib/types/collections';
-import { Calendar, Crown, Music, UploadCloud, Target } from 'lucide-react';
+import { Difficulty } from '@/lib/types/game-canvas-types';
+import { useIntl } from '@/providers/IntlProvider';
+import {
+  Calendar,
+  Crown,
+  FileMusic,
+  Music,
+  Target,
+  UploadCloud,
+} from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { RefObject, Suspense, useEffect, useRef, useState } from 'react';
-import { Difficulty } from '@/lib/types/game-canvas-types';
-import { useAccessControl } from '@/hooks/use-access-control';
-import { AccessGate } from '@/components/premium/AccessGate';
-import { FEATURE_ACCESS } from '@/constants/access-control';
 import LibraryTab from './tabs/LibraryTab';
-import { useIntl } from '@/providers/IntlProvider';
 
 function SongsPageContent() {
   const { t } = useIntl();
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [activeTab, setActiveTab] = useState<
-    'seasons' | 'weekly' | 'library' | 'uploads' | 'challenges'
+    'seasons' | 'weekly' | 'library' | 'uploads' | 'challenges' | 'collection'
   >('library');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -126,6 +134,14 @@ function SongsPageContent() {
       shadowColor: 'shadow-emerald-500/25',
       requiredFeature: 'UPLOAD_BASIC' as keyof typeof FEATURE_ACCESS,
     },
+    {
+      id: 'collection',
+      label: t('tabs.collection.label', 'songs'),
+      icon: FileMusic,
+      gradient: 'from-blue-600 to-cyan-600',
+      shadowColor: 'shadow-blue-500/25',
+      requiredFeature: 'STUDIO_BASIC' as keyof typeof FEATURE_ACCESS,
+    },
   ];
 
   return (
@@ -172,13 +188,15 @@ function SongsPageContent() {
                         disabled={!hasAccess}
                         className={`
                             relative flex items-center justify-center rounded-lg transition-all duration-300 font-medium
-                            ${
-                              isActive
-                                ? `bg-gradient-to-r ${tab.gradient} text-white shadow-lg ${tab.shadowColor}`
-                                : hasAccess
-                                  ? 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-                                  : 'text-slate-500 opacity-50 cursor-not-allowed'
-                            }
+                            ${(() => {
+                              if (isActive) {
+                                return `bg-gradient-to-r ${tab.gradient} text-white shadow-lg ${tab.shadowColor}`;
+                              }
+                              if (hasAccess) {
+                                return 'text-slate-400 hover:text-white hover:bg-slate-800/60';
+                              }
+                              return 'text-slate-500 opacity-50 cursor-not-allowed';
+                            })()}
                           `}
                         style={{
                           minHeight: TOUCH_TARGETS.medium,
@@ -248,6 +266,11 @@ function SongsPageContent() {
                     audioFile={audioFile}
                     startUploaded={startUploaded}
                   />
+                </AccessGate>
+              )}
+              {activeTab === 'collection' && (
+                <AccessGate feature='STUDIO_BASIC'>
+                  <CollectionTab onStartPreloaded={handleStartPreloaded} />
                 </AccessGate>
               )}
             </div>

@@ -1,6 +1,7 @@
+import { UserPoints } from '../../(pages)/(main)/store/components/types';
 import { getUsersCollection } from '../database/collections';
 import clientPromise from '../database/mongodb';
-import { UserStats, UserPoints } from '@/lib/types/collections';
+import { UserStats } from '../types/collections';
 
 export const UserService = {
   async getUserById(userId: string) {
@@ -99,7 +100,58 @@ export async function getUserPremiumFeatures(
 
     const user = await db.collection('users').findOne({ email: userEmail });
 
-    return user?.premiumFeatures || [];
+    const userFeatures = user?.premiumFeatures || [];
+
+    if (user?.hasActiveSubscription) {
+      const SUBSCRIPTION_FEATURES: Record<string, string[]> = {
+        premium_monthly: [
+          'studio_access',
+          'practice_mode',
+          'replay_system',
+          'advanced_stats',
+          'custom_theme',
+          'early_access',
+          'double_points',
+        ],
+        premium_yearly: [
+          'studio_access',
+          'practice_mode',
+          'replay_system',
+          'advanced_stats',
+          'custom_theme',
+          'early_access',
+          'double_points',
+        ],
+        premium_plus_monthly: [
+          'studio_access',
+          'music_upload',
+          'practice_mode',
+          'replay_system',
+          'advanced_stats',
+          'custom_theme',
+          'exclusive_music',
+          'early_access',
+          'double_points',
+        ],
+        premium_plus_yearly: [
+          'studio_access',
+          'music_upload',
+          'practice_mode',
+          'replay_system',
+          'advanced_stats',
+          'custom_theme',
+          'exclusive_music',
+          'early_access',
+          'double_points',
+        ],
+      };
+
+      const subscriptionFeatures =
+        SUBSCRIPTION_FEATURES[user?.subscriptionType] || [];
+      return [...new Set([...userFeatures, ...subscriptionFeatures])];
+    }
+
+    return userFeatures;
   } catch (error) {
     console.error('Error fetching user premium features:', error);
     return [];
@@ -116,7 +168,7 @@ export async function addUserPoints(
     const db = client.db();
     const userPoints = await getUserPoints(userId);
 
-    const newTotal = (userPoints?.totalPoints || 0) + points;
+    const newTotal = (userPoints?.points || 0) + points;
 
     if (userPoints) {
       await db.collection('userPoints').updateOne(

@@ -152,9 +152,7 @@ export default function StudioCanvas({
       let closestDistance = Infinity;
 
       for (const point of getActivePoints()) {
-        const distance = Math.sqrt(
-          (normX - point.x) ** 2 + (normY - point.y) ** 2
-        );
+        const distance = Math.hypot(normX - point.x, normY - point.y);
         if (distance < hitRadius && distance < closestDistance) {
           closestDistance = distance;
           closestPoint = point;
@@ -185,7 +183,11 @@ export default function StudioCanvas({
         const normX = coords.x / canvas.clientWidth;
         const normY = coords.y / canvas.clientHeight;
         const currentTime = audioRef.current.currentTime;
-        onPointAdd(normX, normY, currentTime);
+
+        // Only allow adding points if audio is loaded and has duration
+        if (currentTime > 0 || audioRef.current.duration > 0) {
+          onPointAdd(normX, normY, currentTime);
+        }
         return;
       }
 
@@ -438,6 +440,17 @@ export default function StudioCanvas({
     ]
   );
 
+  const getModeText = useCallback(() => {
+    switch (editMode) {
+      case 'add':
+        return 'ADD MODE - Click to add point';
+      case 'remove':
+        return 'REMOVE MODE - Click point to delete';
+      default:
+        return 'VIEW MODE - Drag to move points';
+    }
+  }, [editMode]);
+
   const drawTimeIndicator = useCallback(
     (ctx: CanvasRenderingContext2D) => {
       ctx.save();
@@ -464,13 +477,7 @@ export default function StudioCanvas({
 
       ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
       ctx.font = '14px Arial';
-      const modeText =
-        editMode === 'add'
-          ? 'ADD MODE - Click to add point'
-          : editMode === 'remove'
-            ? 'REMOVE MODE - Click point to delete'
-            : 'VIEW MODE - Drag to move points';
-      ctx.fillText(modeText, 10, yOffset);
+      ctx.fillText(getModeText(), 10, yOffset);
       ctx.restore();
     },
     [
@@ -480,6 +487,7 @@ export default function StudioCanvas({
       selectedGroupIndex,
       editMode,
       generationResult.groups.length,
+      getModeText,
     ]
   );
 

@@ -1,6 +1,5 @@
 'use client';
 
-import StudioPreviewCanvas from '@/(pages)/(main)/studio/components/canvas/StudioPreviewCanvas';
 import { AccessGate } from '@/components/premium/AccessGate';
 import {
   Accordion,
@@ -22,19 +21,7 @@ import { Progress } from '@/components/ui/progress';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import CoreAudioProcessor from '@/lib/processing/audio-processing';
-import {
-  GameState,
-  defaultSettings,
-} from '@/lib/processing/game-processing/game-state';
-import { improvePointPositions } from '@/lib/processing/game-processing/positions/';
-import {
-  ClickablePoint,
-  Difficulty,
-  GenerationResult,
-  GenerationSettings,
-  OnsetData,
-} from '@/lib/types/game-canvas-types';
+import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import {
   ChevronLeft,
@@ -46,337 +33,105 @@ import {
   Music2,
   Play,
   Plus,
+  Save,
   Wand2,
   XCircle,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import StudioSaveModal from './components/StudioSaveModal';
+import StudioPreviewCanvas from './components/canvas/StudioPreviewCanvas';
+import { useAudioProcessor } from './hooks/useAudioProcessor';
+import { useStudioState } from './hooks/useStudioState';
 
 export default function StudioClient() {
   const { t } = useIntl();
-  const [audioSrc, setAudioSrc] = useState<string | null>(null);
-  const [fileName, setFileName] = useState<string>('');
-  const [timestamps, setTimestamps] = useState<number[]>([]);
-  const [generationResult, setGenerationResult] =
-    useState<GenerationResult | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
-  const [highQualityPreview, setHighQualityPreview] = useState(false);
-  const [showGrid, setShowGrid] = useState(true);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [processingProgress, setProcessingProgress] = useState(0);
-  const [editMode, setEditMode] = useState<'view' | 'add' | 'remove'>('view');
-  const [selectedGroupIndex, setSelectedGroupIndex] = useState<number | null>(
-    null
-  );
-  const [viewMode, setViewMode] = useState<'all' | 'group'>('all');
-  const [settings, setSettings] = useState<GenerationSettings>(defaultSettings);
-  const [difficulty, setDifficulty] = useState<Difficulty>('medium');
+  const searchParams = useSearchParams();
+  const editMusicId = searchParams.get('edit');
+  const [isLoadingMusic, setIsLoadingMusic] = useState(false);
+  const [editingMusicData, setEditingMusicData] = useState<any>(null);
+  const loadedMusicIdRef = useRef<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const audioProcessorRef = useRef<CoreAudioProcessor | null>(null);
-  const currentFileRef = useRef<File | null>(null);
+  const audioProcessorRef = useAudioProcessor();
 
-  useEffect(() => {
-    audioProcessorRef.current = new CoreAudioProcessor();
-    return () => {
-      audioProcessorRef.current?.dispose();
-    };
-  }, []);
-
-  const clearAll = () => {
-    setTimestamps([]);
-    setGenerationResult(null);
-  };
-
-  const autoGeneratePoints = async () => {
-    if (!currentFileRef.current || !audioProcessorRef.current) return;
-    setIsProcessing(true);
-    setProcessingProgress(0);
-    try {
-      const onsetData = await audioProcessorRef.current.processAudio(
-        currentFileRef.current,
-        progress => setProcessingProgress(progress),
-        difficulty
-      );
-      const timestamps = onsetData.map(onset => onset.time);
-      setTimestamps(timestamps);
-      const gameState = new GameState(onsetData, isMobile, difficulty);
-      setGenerationResult({
-        points: gameState.getPoints(),
-        groups: gameState.getGroups(),
-        settings: gameState.getSettings(),
-      });
-    } catch (error) {
-      console.error('Auto-generation error:', error);
-    } finally {
-      setIsProcessing(false);
-      setProcessingProgress(0);
-    }
-  };
-
-  const generateGroups = () => {
-    if (timestamps.length === 0) return;
-    const onsetData: OnsetData[] = timestamps.map(time => ({
-      time,
-      strength: 1,
-      type: 'mid',
-      frequency: { bass: 0, mid: 0, treble: 0, energy: 0 },
-      flux: 0,
-    }));
-    const gameState = new GameState(onsetData, isMobile, difficulty);
-    setGenerationResult({
-      points: gameState.getPoints(),
-      groups: gameState.getGroups(),
-      settings: gameState.getSettings(),
-    });
-  };
-
-  const handlePointPositionChange = (pointId: string, x: number, y: number) => {
-    setGenerationResult(prev => {
-      if (!prev) return null;
-      const newPoints = prev.points.map(p =>
-        p.id === pointId ? { ...p, x, y } : p
-      );
-      const newGroups = prev.groups.map(g =>
-        g.map(p => (p.id === pointId ? { ...p, x, y } : p))
-      );
-      return { ...prev, points: newPoints, groups: newGroups };
-    });
-  };
-
-  const addPoint = (x: number, y: number, time: number) => {
-    setGenerationResult(prev => {
-      const result = prev || { points: [], groups: [], settings: settings };
-      let targetGroup: ClickablePoint[] | undefined;
-      let targetGroupIndex = -1;
-
-      if (
-        viewMode === 'group' &&
-        selectedGroupIndex !== null &&
-        result.groups[selectedGroupIndex]
-      ) {
-        targetGroupIndex = selectedGroupIndex;
-        targetGroup = result.groups[targetGroupIndex];
-      }
-
-      const newPointData = {
-        id: `manual-${Date.now()}`,
-        time: time * 1000,
-        x,
-        y,
-        isActive: false,
-        wasClicked: false,
-        type: 'circle' as const,
-        noteStyle: 'single' as const,
-        intensity: 1,
-        spawnTime: performance.now(),
-        isGroupComplete: false,
-        isClickable: false,
-        isNextInSequence: false,
-      };
-
-      if (targetGroup?.length) {
-        const newPoint = {
-          ...newPointData,
-          number: targetGroup.length + 1,
-          groupNumber: targetGroup[0].groupNumber,
-          groupId: targetGroup[0].groupId,
-          noteType: targetGroup[0].noteType,
-          color: targetGroup[0].color,
-        };
-        const updatedGroup = [...targetGroup, newPoint].sort(
-          (a, b) => a.time - b.time
-        );
-        const newGroups = [...result.groups];
-        newGroups[targetGroupIndex] = updatedGroup;
-        const newPoints = [...result.points, newPoint].sort(
-          (a, b) => a.time - b.time
-        );
-        return { ...result, points: newPoints, groups: newGroups };
-      } else {
-        const newGroupNumber =
-          (result.groups.length
-            ? Math.max(...result.groups.map(g => g[0]?.groupNumber || 0))
-            : 0) + 1;
-        const newPoint = {
-          ...newPointData,
-          number: 1,
-          groupNumber: newGroupNumber,
-          groupId: `group-${newGroupNumber}`,
-          noteType: 'mid' as const,
-          color: '#3b82f6',
-        };
-        const newGroups = [...result.groups, [newPoint]];
-        const newPoints = [...result.points, newPoint].sort(
-          (a, b) => a.time - b.time
-        );
-        return { ...result, points: newPoints, groups: newGroups };
-      }
-    });
-    setTimestamps(prev => [...prev, time].sort((a, b) => a - b));
-  };
-
-  const removePoint = (pointId: string) => {
-    setGenerationResult(prev => {
-      if (!prev) return null;
-      const pointToRemove = prev.points.find(p => p.id === pointId);
-      if (!pointToRemove) return prev;
-      const newPoints = prev.points.filter(p => p.id !== pointId);
-      const newGroups = prev.groups
-        .map(g => g.filter(p => p.id !== pointId))
-        .filter(g => g.length > 0);
-      setTimestamps(ts =>
-        ts.filter(t => Math.abs(t - pointToRemove.time / 1000) > 0.01)
-      );
-      return { ...prev, points: newPoints, groups: newGroups };
-    });
-  };
-
-  const selectGroup = (groupIndex: number) => {
-    setSelectedGroupIndex(groupIndex);
-    setViewMode('group');
-  };
-  const showAllGroups = () => {
-    setViewMode('all');
-    setSelectedGroupIndex(null);
-  };
-
-  const navigateGroup = useCallback(
-    (direction: 'prev' | 'next') => {
-      if (!generationResult) return;
-      const totalGroups = generationResult.groups.length;
-      if (totalGroups === 0) return;
-      let newIndex = selectedGroupIndex ?? -1;
-      if (direction === 'prev')
-        newIndex = newIndex > 0 ? newIndex - 1 : totalGroups - 1;
-      else newIndex = newIndex < totalGroups - 1 ? newIndex + 1 : 0;
-      setSelectedGroupIndex(newIndex);
-      setViewMode('group');
-    },
-    [generationResult, selectedGroupIndex]
-  );
-
-  const playGroup = useCallback(() => {
-    if (!audioRef.current || !generationResult || selectedGroupIndex === null)
-      return;
-    const group = generationResult.groups[selectedGroupIndex];
-    if (group?.length) {
-      const startTime = group[0].time / 1000 - 0.5;
-      audioRef.current.currentTime = Math.max(0, startTime);
-      audioRef.current.play();
-    }
-  }, [audioRef, generationResult, selectedGroupIndex]);
-
-  const improveLayout = useCallback(() => {
-    if (!generationResult) return;
-    const improvedGroups = improvePointPositions(
-      generationResult.groups,
-      1,
-      1,
-      0.08
-    );
-    const allImprovedPoints = improvedGroups.flat();
-    setGenerationResult({
-      ...generationResult,
-      groups: improvedGroups,
-      points: allImprovedPoints.sort((a, b) => a.time - b.time),
-    });
-  }, [generationResult]);
-
-  const handleSettingsChange = (
-    key: keyof GenerationSettings,
-    value: number
-  ) => {
-    setSettings(prev => ({ ...prev, [key]: value }));
-  };
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      currentFileRef.current = file;
-      setAudioSrc(URL.createObjectURL(file));
-      setFileName(file.name.replace(/\.[^/.]+$/, ''));
-      setTimestamps([]);
-      setGenerationResult(null);
-    }
-  };
-
-  const recordTimestamp = () => {
-    if (audioRef.current) {
-      const currentTime = audioRef.current.currentTime;
-      setTimestamps(prev => [...prev, currentTime].sort((a, b) => a - b));
-    }
-  };
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLButtonElement
-      )
-        return;
-      const keyMap: { [key: string]: () => void } = {
-        Space: recordTimestamp,
-        ...(generationResult
-          ? {
-              KeyA: showAllGroups,
-              KeyG: () => viewMode === 'all' && navigateGroup('next'),
-              ...(viewMode === 'group'
-                ? {
-                    ArrowLeft: () => navigateGroup('prev'),
-                    ArrowRight: () => navigateGroup('next'),
-                    Enter: playGroup,
-                  }
-                : {}),
-            }
-          : {}),
-      };
-      if (keyMap[e.code]) {
-        e.preventDefault();
-        keyMap[e.code]();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [
+  const {
+    // State
+    audioSrc,
+    currentFileRef,
+    timestamps,
     generationResult,
-    viewMode,
+    generationResults,
+    isMobile,
+    highQualityPreview,
+    showGrid,
+    isProcessing,
+    processingProgress,
+    editMode,
     selectedGroupIndex,
+    viewMode,
+    settings,
+    difficulty,
+    isSaveModalOpen,
+    backgroundImageUrl,
+
+    // Actions
+    handleFileChange,
+    autoGeneratePoints,
+    generateGroups,
+    clearAll,
+    improveLayout,
+    handlePointPositionChange,
+    addPoint,
+    removePoint,
+    selectGroup,
+    showAllGroups,
     navigateGroup,
     playGroup,
-  ]);
+    handleSettingsChange,
+    setEditMode,
+    setIsMobile,
+    setHighQualityPreview,
+    setShowGrid,
+    setIsSaveModalOpen,
+    setDifficulty,
+    recordTimestamp,
+    downloadJson,
+    loadExistingMusic,
+  } = useStudioState(audioProcessorRef);
 
-  const downloadJson = () => {
-    const dataToDownload = generationResult
-      ? {
-          settings: generationResult.settings,
-          points: generationResult.points,
-          groups: generationResult.groups,
-          metadata: {
-            fileName,
-            totalPoints: generationResult.points.length,
-            totalGroups: generationResult.groups.length,
-            exportDate: new Date().toISOString(),
-          },
-        }
-      : {
-          settings,
-          timestamps,
-          metadata: {
-            fileName,
-            totalTimestamps: timestamps.length,
-            exportDate: new Date().toISOString(),
-          },
-        };
-    const jsonString = JSON.stringify(dataToDownload, null, 2);
-    const blob = new Blob([jsonString], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${fileName || 'rhythm-data'}${generationResult ? '-processed' : '-timestamps'}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
+  useEffect(() => {
+    if (
+      editMusicId &&
+      editMusicId !== loadedMusicIdRef.current &&
+      !isLoadingMusic
+    ) {
+      setIsLoadingMusic(true);
+      loadedMusicIdRef.current = editMusicId;
+
+      fetch(`/api/user/collection`)
+        .then(res => res.json())
+        .then(data => {
+          const music = data.data.musics.find(
+            (m: any) => m.songId === editMusicId
+          );
+          if (music) {
+            setEditingMusicData(music);
+            const jsonUrls = {
+              easy: music.jsonUrl.replace('.json', '-easy.json'),
+              medium: music.jsonUrl.replace('.json', '-medium.json'),
+              hard: music.jsonUrl.replace('.json', '-hard.json'),
+            };
+            loadExistingMusic(music.musicUrl, jsonUrls);
+          }
+        })
+        .catch(error => {
+          console.error('Failed to load music for editing:', error);
+        })
+        .finally(() => {
+          setIsLoadingMusic(false);
+        });
+    }
+  }, [editMusicId, isLoadingMusic, loadExistingMusic]);
 
   return (
     <div className='container mx-auto p-4 h-[calc(100vh-80px)]'>
@@ -637,7 +392,7 @@ export default function StudioClient() {
                       <div className='h-48 overflow-y-auto rounded-md border p-2 space-y-1'>
                         {timestamps.map((time, index) => (
                           <li
-                            key={index}
+                            key={index + time}
                             className='flex justify-between items-center text-sm'
                           >
                             {' '}
@@ -659,10 +414,17 @@ export default function StudioClient() {
                       <AccordionContent className='p-2'>
                         <div className='h-48 overflow-y-auto rounded-md border p-2 space-y-1'>
                           {generationResult.groups.map((group, groupIndex) => (
-                            <div
-                              key={groupIndex}
+                            <button
+                              type='button'
+                              key={groupIndex + group[0].groupId}
                               onClick={() => selectGroup(groupIndex)}
-                              className={`border-l-2 pl-2 text-xs cursor-pointer hover:bg-muted/50 rounded p-1 transition-colors ${selectedGroupIndex === groupIndex ? 'bg-muted' : ''}`}
+                              onKeyDown={e => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  selectGroup(groupIndex);
+                                }
+                              }}
+                              className={`w-full text-left border-l-2 pl-2 text-xs cursor-pointer hover:bg-muted/50 rounded p-1 transition-colors ${selectedGroupIndex === groupIndex ? 'bg-muted' : ''}`}
                               style={{ borderColor: group[0]?.color }}
                             >
                               <div className='font-medium flex justify-between items-center'>
@@ -701,7 +463,7 @@ export default function StudioClient() {
                                   )}{' '}
                                 </div>
                               )}
-                            </div>
+                            </button>
                           ))}
                         </div>
                       </AccordionContent>
@@ -847,7 +609,7 @@ export default function StudioClient() {
                           handleSettingsChange('groupSpacing', val)
                         }
                         min={0.1}
-                        max={1.0}
+                        max={1}
                         step={0.05}
                       />
                     </div>
@@ -898,7 +660,7 @@ export default function StudioClient() {
                           handleSettingsChange('flowStrength', val)
                         }
                         min={0.05}
-                        max={1.0}
+                        max={1}
                         step={0.05}
                       />
                     </div>
@@ -948,8 +710,8 @@ export default function StudioClient() {
                         onValueChange={([val]) =>
                           handleSettingsChange('groupAngleCosineThreshold', val)
                         }
-                        min={-1.0}
-                        max={1.0}
+                        min={-1}
+                        max={1}
                         step={0.05}
                       />
                     </div>
@@ -964,6 +726,15 @@ export default function StudioClient() {
           <Card>
             <CardContent className='p-3'>
               <div className='flex flex-col gap-2'>
+                <Button
+                  onClick={() => setIsSaveModalOpen(true)}
+                  disabled={!audioSrc && !generationResult}
+                  className='w-full'
+                  variant='default'
+                >
+                  <Save className='w-4 h-4 mr-2' />
+                  {t('studio.saveToCollection', 'studio')}
+                </Button>
                 <Button
                   onClick={downloadJson}
                   disabled={timestamps.length === 0}
@@ -1013,6 +784,7 @@ export default function StudioClient() {
                         editMode={editMode}
                         viewMode={viewMode}
                         selectedGroupIndex={selectedGroupIndex}
+                        backgroundImageUrl={backgroundImageUrl ?? undefined}
                         onPointPositionChange={handlePointPositionChange}
                         onPointAdd={addPoint}
                         onPointRemove={removePoint}
@@ -1050,6 +822,18 @@ export default function StudioClient() {
           </Card>
         </div>
       </div>
+
+      <StudioSaveModal
+        isOpen={isSaveModalOpen}
+        onClose={() => setIsSaveModalOpen(false)}
+        generationResults={generationResults}
+        generationSettings={settings}
+        audioFile={currentFileRef.current}
+        editingMusic={editingMusicData}
+        onSaveSuccess={(musicId: string) => {
+          console.log('Music saved successfully:', musicId);
+        }}
+      />
     </div>
   );
 }

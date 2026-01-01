@@ -32,9 +32,9 @@ import { calculateFluxThreshold } from './thresholds';
 
 const difficultyMultipliers: Record<Difficulty, { onsetSensitivity: number }> =
   {
-    easy: { onsetSensitivity: 1.8 },
+    easy: { onsetSensitivity: 0.5 },
     medium: { onsetSensitivity: 1 },
-    hard: { onsetSensitivity: 0.5 },
+    hard: { onsetSensitivity: 1.8 },
   };
 
 // Algoritmo principal com auto-ajuste
@@ -49,16 +49,18 @@ export const detectOnsets = (
   const stats = analyzeAudioStats(audio, sr);
 
   // Aplicar multiplicadores de dificuldade nas constantes
+  // Thresholds: dividir = menor threshold = mais notas detectadas
   const FLUX_THRESHOLD_OFFSET =
     Math.max(0.01, Math.min(0.06, stats.flux.std * 0.5)) / onsetSensitivity;
   const DEFAULT_FLUX_THRESHOLD =
     Math.max(0.01, Math.min(0.08, stats.flux.median + stats.flux.std * 0.25)) /
     onsetSensitivity;
+  // Intervalos: dividir = menor intervalo = mais notas permitidas
   const MIN_ONSET_INTERVAL_SEC =
-    Math.max(0.08, Math.min(0.2, 0.12 + (stats.rms.std < 0.05 ? 0.05 : 0))) *
+    Math.max(0.08, Math.min(0.2, 0.12 + (stats.rms.std < 0.05 ? 0.05 : 0))) /
     onsetSensitivity;
   const MIN_HUMAN_ONSET_INTERVAL_SEC =
-    Math.max(0.09, Math.min(0.18, 0.13 + (stats.rms.mean < 0.08 ? 0.03 : 0))) *
+    Math.max(0.09, Math.min(0.18, 0.13 + (stats.rms.mean < 0.08 ? 0.03 : 0))) /
     onsetSensitivity;
   const MIN_STRENGTH_FILTER =
     Math.max(0.001, Math.min(0.01, stats.rms.mean * 0.1)) / onsetSensitivity;

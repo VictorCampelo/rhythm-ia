@@ -53,6 +53,29 @@
     "noPointsGenerated": "まだポイントが生成されていません。",
     "noPointsDesc": "タイムスタンプを記録するか、自動生成を使用してください。",
     "noAudioFile": "音声ファイルが選択されていません",
-    "noAudioFileDesc": "開始するには音声ファイルを選択してください。"
+    "noAudioFileDesc": "開始するには音声ファイルを選択してください。",
+    "saveToCollection": "コレクションに保存",
+    "saveModal": {
+      "title": "音楽を保存",
+      "description": "作成した音楽をコレクションに保存します",
+      "titleLabel": "タイトル",
+      "titlePlaceholder": "音楽のタイトルを入力",
+      "artistLabel": "アーティスト",
+      "artistPlaceholder": "アーティスト名を入力",
+      "genreLabel": "ジャンル",
+      "genrePlaceholder": "ジャンルを入力",
+      "difficultyLabel": "難易度",
+      "easy": "簡単",
+      "medium": "普通",
+      "hard": "難しい",
+      "tagsLabel": "タグ",
+      "tagsPlaceholder": "タグを入力（カンマ区切り）",
+      "backgroundLabel": "背景画像",
+      "uploadImage": "背景画像をアップロード",
+      "publicLabel": "公開する",
+      "cancel": "キャンセル",
+      "saving": "保存中...",
+      "save": "保存"
+    }
   }
 }

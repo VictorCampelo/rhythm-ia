@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/database/connection';
+import { NextResponse } from 'next/server';
 
 const premiumFeatures = [
   {

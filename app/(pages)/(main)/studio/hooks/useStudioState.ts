@@ -1,0 +1,609 @@
+import {
+  GameState,
+  defaultSettings,
+} from '@/lib/processing/game-processing/game-state';
+import { improvePointPositions } from '@/lib/processing/game-processing/positions/';
+import {
+  ClickablePoint,
+  Difficulty,
+  GenerationResult,
+  GenerationSettings,
+  OnsetData,
+} from '@/lib/types/game-canvas-types';
+import { SetStateAction, useCallback, useRef, useState } from 'react';
+
+type EditMode = 'view' | 'add' | 'remove';
+type ViewMode = 'all' | 'group';
+
+interface StudioState {
+  // Audio state
+  audioSrc: string | null;
+  fileName: string;
+  currentFileRef: React.MutableRefObject<File | null>;
+
+  // Generation state
+  timestamps: number[];
+  generationResult: GenerationResult | null;
+  generationResults: {
+    easy: GenerationResult | null;
+    medium: GenerationResult | null;
+    hard: GenerationResult | null;
+  };
+  isMobile: boolean;
+  highQualityPreview: boolean;
+  showGrid: boolean;
+  isProcessing: boolean;
+  processingProgress: number;
+  editMode: EditMode;
+  selectedGroupIndex: number | null;
+  viewMode: ViewMode;
+  settings: GenerationSettings;
+  difficulty: Difficulty;
+  isSaveModalOpen: boolean;
+  backgroundImageUrl: string | null;
+}
+
+interface StudioActions {
+  // Audio actions
+  handleFileChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  recordTimestamp: () => void;
+
+  // Generation actions
+  autoGeneratePoints: () => Promise<void>;
+  generateGroups: () => void;
+  clearAll: () => void;
+  improveLayout: () => void;
+
+  // Point manipulation
+  handlePointPositionChange: (pointId: string, x: number, y: number) => void;
+  addPoint: (x: number, y: number, time: number) => void;
+  removePoint: (pointId: string) => void;
+
+  // Group navigation
+  selectGroup: (groupIndex: number) => void;
+  showAllGroups: () => void;
+  navigateGroup: (direction: 'prev' | 'next') => void;
+  playGroup: () => void;
+
+  // Settings
+  handleSettingsChange: (key: keyof GenerationSettings, value: number) => void;
+
+  // Download
+  downloadJson: () => void;
+
+  // Load existing music
+  loadExistingMusic: (
+    musicUrl: string,
+    jsonUrls: { easy: string; medium: string; hard: string }
+  ) => Promise<void>;
+
+  // UI actions
+  setEditMode: (mode: 'view' | 'add' | 'remove') => void;
+  setViewMode: (mode: 'all' | 'group') => void;
+  setIsMobile: (mobile: boolean) => void;
+  setHighQualityPreview: (hq: boolean) => void;
+  setShowGrid: (grid: boolean) => void;
+  setIsSaveModalOpen: (open: boolean) => void;
+  setBackgroundImageUrl: (url: string | null) => void;
+  setDifficulty: (difficulty: Difficulty) => void;
+}
+
+export function useStudioState(
+  audioProcessorRef: React.MutableRefObject<any>
+): StudioState & StudioActions {
+  // Audio state
+  const [audioSrc, setAudioSrc] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string>('');
+  const currentFileRef = useRef<File | null>(null);
+
+  // Generation state
+  const [timestamps, setTimestamps] = useState<number[]>([]);
+  const [generationResult, setGenerationResult] =
+    useState<GenerationResult | null>(null);
+  const [generationResults, setGenerationResults] = useState<{
+    easy: GenerationResult | null;
+    medium: GenerationResult | null;
+    hard: GenerationResult | null;
+  }>({
+    easy: null,
+    medium: null,
+    hard: null,
+  });
+  const [isMobile, setIsMobile] = useState(false);
+  const [highQualityPreview, setHighQualityPreview] = useState(false);
+  const [showGrid, setShowGrid] = useState(true);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [processingProgress, setProcessingProgress] = useState(0);
+  const [editMode, setEditMode] = useState<'view' | 'add' | 'remove'>('view');
+  const [selectedGroupIndex, setSelectedGroupIndex] = useState<number | null>(
+    null
+  );
+  const [viewMode, setViewMode] = useState<'all' | 'group'>('all');
+  const [settings, setSettings] = useState<GenerationSettings>(defaultSettings);
+  const [difficulty, setDifficulty] = useState<Difficulty>('medium');
+  const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
+  const [backgroundImageUrl, setBackgroundImageUrl] = useState<string | null>(
+    null
+  );
+
+  // Actions
+  const clearAll = useCallback(() => {
+    setTimestamps([]);
+    setGenerationResult(null);
+  }, []);
+
+  const autoGeneratePoints = useCallback(async () => {
+    if (!currentFileRef.current || !audioProcessorRef.current) return;
+    setIsProcessing(true);
+    setProcessingProgress(0);
+    try {
+      const difficulties: Difficulty[] = ['easy', 'medium', 'hard'];
+      const results: {
+        easy: GenerationResult | null;
+        medium: GenerationResult | null;
+        hard: GenerationResult | null;
+      } = {
+        easy: null,
+        medium: null,
+        hard: null,
+      };
+
+      for (let i = 0; i < difficulties.length; i++) {
+        const diff = difficulties[i];
+        setProcessingProgress((i / difficulties.length) * 100);
+
+        const onsetData = await audioProcessorRef.current.processAudio(
+          currentFileRef.current,
+          (progress: SetStateAction<number>) => {
+            const baseProgress = (i / difficulties.length) * 100;
+            const diffProgress =
+              (typeof progress === 'number' ? progress : 0) /
+              difficulties.length;
+            setProcessingProgress(baseProgress + diffProgress);
+          },
+          diff
+        );
+
+        if (i === 0) {
+          const newTimestamps = onsetData.map(
+            (onset: { time: any }) => onset.time
+          );
+          setTimestamps(newTimestamps);
+        }
+
+        const gameState = new GameState(onsetData, isMobile, diff);
+        results[diff] = {
+          points: gameState.getPoints(),
+          groups: gameState.getGroups(),
+          settings: gameState.getSettings(),
+        };
+      }
+
+      setGenerationResults(results);
+      setGenerationResult(results[difficulty]);
+
+      // Log note counts for debugging
+      console.log('🎵 Note generation complete:');
+      console.log(`  Easy: ${results.easy?.points.length || 0} notes`);
+      console.log(`  Medium: ${results.medium?.points.length || 0} notes`);
+      console.log(`  Hard: ${results.hard?.points.length || 0} notes`);
+    } catch (error) {
+      console.error('Auto-generation error:', error);
+    } finally {
+      setIsProcessing(false);
+      setProcessingProgress(0);
+    }
+  }, [audioProcessorRef, difficulty, isMobile]);
+
+  const generateGroups = useCallback(() => {
+    if (timestamps.length === 0) return;
+    const onsetData: OnsetData[] = timestamps.map(time => ({
+      time,
+      strength: 1,
+      type: 'mid',
+      frequency: { bass: 0, mid: 0, treble: 0, energy: 0 },
+      flux: 0,
+    }));
+    const gameState = new GameState(onsetData, isMobile, difficulty);
+    setGenerationResult({
+      points: gameState.getPoints(),
+      groups: gameState.getGroups(),
+      settings: gameState.getSettings(),
+    });
+  }, [timestamps, isMobile, difficulty]);
+
+  const handlePointPositionChange = useCallback(
+    (pointId: string, x: number, y: number) => {
+      setGenerationResult(prev => {
+        if (!prev) return null;
+
+        const updatePoint = (p: ClickablePoint) =>
+          p.id === pointId ? { ...p, x, y } : p;
+
+        const newPoints = prev.points.map(updatePoint);
+        const newGroups = prev.groups.map(g => g.map(updatePoint));
+
+        const newResult = { ...prev, points: newPoints, groups: newGroups };
+
+        // Sync changes to generationResults
+        setGenerationResults(prevResults => ({
+          ...prevResults,
+          [difficulty]: newResult,
+        }));
+
+        return newResult;
+      });
+    },
+    [difficulty]
+  );
+
+  const addPoint = useCallback(
+    (x: number, y: number, time: number) => {
+      setGenerationResult(prev => {
+        const result = prev || { points: [], groups: [], settings: settings };
+        let targetGroup: ClickablePoint[] | undefined;
+        let targetGroupIndex = -1;
+
+        if (
+          viewMode === 'group' &&
+          selectedGroupIndex !== null &&
+          result.groups[selectedGroupIndex]
+        ) {
+          targetGroupIndex = selectedGroupIndex;
+          targetGroup = result.groups[targetGroupIndex];
+        }
+
+        // Calculate proper timestamp
+        let calculatedTime = time;
+        if (calculatedTime === 0 && targetGroup && targetGroup.length > 0) {
+          // If adding to existing group and time is 0, use the time of the last point in the group + small offset
+          const lastPointTime = Math.max(...targetGroup.map(p => p.time));
+          calculatedTime = lastPointTime / 1000 + 0.1; // Convert back to seconds and add 100ms
+        } else if (calculatedTime === 0) {
+          // If no valid time and no group, use a default time based on existing points
+          const allTimes = result.points
+            .map(p => p.time / 1000)
+            .sort((a, b) => b - a);
+          calculatedTime = allTimes.length > 0 ? allTimes[0] + 0.1 : 1.0;
+        }
+
+        const newPointData = {
+          id: `manual-${Date.now()}`,
+          time: calculatedTime * 1000, // Convert back to milliseconds
+          x,
+          y,
+          isActive: false,
+          wasClicked: false,
+          type: 'circle' as const,
+          noteStyle: 'single' as const,
+          intensity: 1,
+          spawnTime: performance.now(),
+          isGroupComplete: false,
+          isClickable: false,
+          isNextInSequence: false,
+        };
+
+        if (targetGroup?.length) {
+          const newPoint = {
+            ...newPointData,
+            number: targetGroup.length + 1,
+            groupNumber: targetGroup[0].groupNumber,
+            groupId: targetGroup[0].groupId,
+            noteType: targetGroup[0].noteType,
+            color: targetGroup[0].color,
+          };
+          const updatedGroup = [...targetGroup, newPoint].sort(
+            (a, b) => a.time - b.time
+          );
+          const newGroups = [...result.groups];
+          newGroups[targetGroupIndex] = updatedGroup;
+          const newPoints = [...result.points, newPoint].sort(
+            (a, b) => a.time - b.time
+          );
+          const newResult = { ...result, points: newPoints, groups: newGroups };
+
+          // Sync changes to generationResults
+          setGenerationResults(prevResults => ({
+            ...prevResults,
+            [difficulty]: newResult,
+          }));
+
+          return newResult;
+        } else {
+          const newGroupNumber =
+            (result.groups.length
+              ? Math.max(...result.groups.map(g => g[0]?.groupNumber || 0))
+              : 0) + 1;
+          const newPoint = {
+            ...newPointData,
+            number: 1,
+            groupNumber: newGroupNumber,
+            groupId: `group-${newGroupNumber}`,
+            noteType: 'mid' as const,
+            color: '#3b82f6',
+          };
+          const newGroups = [...result.groups, [newPoint]];
+          const newPoints = [...result.points, newPoint].sort(
+            (a, b) => a.time - b.time
+          );
+          const newResult = { ...result, points: newPoints, groups: newGroups };
+
+          // Sync changes to generationResults
+          setGenerationResults(prevResults => ({
+            ...prevResults,
+            [difficulty]: newResult,
+          }));
+
+          return newResult;
+        }
+      });
+      setTimestamps(prev => [...prev, time].sort((a, b) => a - b));
+    },
+    [viewMode, selectedGroupIndex, settings, difficulty]
+  );
+
+  const removePoint = useCallback(
+    (pointId: string) => {
+      setGenerationResult(prev => {
+        if (!prev) return null;
+
+        const pointToRemove = prev.points.find(p => p.id === pointId);
+        if (!pointToRemove) return prev;
+
+        const newPoints = prev.points.filter(p => p.id !== pointId);
+        const filteredGroups = prev.groups.map(g =>
+          g.filter(p => p.id !== pointId)
+        );
+        const newGroups = filteredGroups.filter(g => g.length > 0);
+
+        const pointTime = pointToRemove.time / 1000;
+        setTimestamps(prev => {
+          const threshold = 0.01;
+          return prev.filter(t => Math.abs(t - pointTime) > threshold);
+        });
+
+        const newResult = { ...prev, points: newPoints, groups: newGroups };
+
+        // Sync changes to generationResults
+        setGenerationResults(prevResults => ({
+          ...prevResults,
+          [difficulty]: newResult,
+        }));
+
+        return newResult;
+      });
+    },
+    [difficulty]
+  );
+
+  const selectGroup = useCallback((groupIndex: number) => {
+    setSelectedGroupIndex(groupIndex);
+    setViewMode('group');
+  }, []);
+
+  const showAllGroups = useCallback(() => {
+    setViewMode('all');
+    setSelectedGroupIndex(null);
+  }, []);
+
+  const navigateGroup = useCallback(
+    (direction: 'prev' | 'next') => {
+      if (!generationResult) return;
+      const totalGroups = generationResult.groups.length;
+      if (totalGroups === 0) return;
+      let newIndex = selectedGroupIndex ?? -1;
+      if (direction === 'prev')
+        newIndex = newIndex > 0 ? newIndex - 1 : totalGroups - 1;
+      else newIndex = newIndex < totalGroups - 1 ? newIndex + 1 : 0;
+      setSelectedGroupIndex(newIndex);
+      setViewMode('group');
+    },
+    [generationResult, selectedGroupIndex]
+  );
+
+  const playGroup = useCallback(() => {
+    if (!generationResult || selectedGroupIndex === null) return;
+    const group = generationResult.groups[selectedGroupIndex];
+    if (group?.length) {
+      // This will be handled by the component that has access to audioRef
+      console.log('Play group:', selectedGroupIndex);
+    }
+  }, [generationResult, selectedGroupIndex]);
+
+  const improveLayout = useCallback(() => {
+    if (!generationResult) return;
+    const improvedGroups = improvePointPositions(
+      generationResult.groups,
+      1,
+      1,
+      0.08
+    );
+    const allImprovedPoints = improvedGroups.flat();
+    const newResult = {
+      ...generationResult,
+      groups: improvedGroups,
+      points: allImprovedPoints.sort(
+        (a: ClickablePoint, b: ClickablePoint) => a.time - b.time
+      ),
+    };
+
+    setGenerationResult(newResult);
+
+    // Sync changes to generationResults
+    setGenerationResults(prevResults => ({
+      ...prevResults,
+      [difficulty]: newResult,
+    }));
+  }, [generationResult, difficulty]);
+
+  const recordTimestamp = useCallback(() => {
+    // This will be handled by the component that has access to audioRef
+    // For now, just return a placeholder function
+    return () => {};
+  }, []);
+
+  const handleSettingsChange = useCallback(
+    (key: keyof GenerationSettings, value: number) => {
+      setSettings(prev => ({ ...prev, [key]: value }));
+    },
+    []
+  );
+
+  const handleFileChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      if (file) {
+        currentFileRef.current = file;
+        setAudioSrc(URL.createObjectURL(file));
+        setFileName(file.name.replace(/\.[^/.]+$/, ''));
+        setTimestamps([]);
+        setGenerationResult(null);
+      }
+    },
+    []
+  );
+
+  const downloadJson = useCallback(() => {
+    const dataToDownload = generationResult
+      ? {
+          settings: generationResult.settings,
+          points: generationResult.points,
+          groups: generationResult.groups,
+          metadata: {
+            fileName,
+            totalPoints: generationResult.points.length,
+            totalGroups: generationResult.groups.length,
+            exportDate: new Date().toISOString(),
+          },
+        }
+      : {
+          settings,
+          timestamps,
+          metadata: {
+            fileName,
+            totalTimestamps: timestamps.length,
+            exportDate: new Date().toISOString(),
+          },
+        };
+    const jsonString = JSON.stringify(dataToDownload, null, 2);
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${fileName || 'rhythm-data'}${generationResult ? '-processed' : '-timestamps'}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, [generationResult, settings, timestamps, fileName]);
+
+  const handleDifficultyChange = useCallback(
+    (newDifficulty: Difficulty) => {
+      setGenerationResults(prev => ({
+        ...prev,
+        [difficulty]: generationResult,
+      }));
+      setDifficulty(newDifficulty);
+      setGenerationResult(generationResults[newDifficulty]);
+    },
+    [difficulty, generationResult, generationResults]
+  );
+
+  const loadExistingMusic = useCallback(
+    async (
+      musicUrl: string,
+      jsonUrls: { easy: string; medium: string; hard: string }
+    ) => {
+      try {
+        const response = await fetch(musicUrl);
+        const blob = await response.blob();
+        const file = new File([blob], 'music.mp3', { type: 'audio/mpeg' });
+
+        currentFileRef.current = file;
+        setAudioSrc(URL.createObjectURL(file));
+        setFileName('Loaded Music');
+
+        const results: {
+          easy: GenerationResult | null;
+          medium: GenerationResult | null;
+          hard: GenerationResult | null;
+        } = {
+          easy: null,
+          medium: null,
+          hard: null,
+        };
+
+        for (const diff of ['easy', 'medium', 'hard'] as Difficulty[]) {
+          const jsonResponse = await fetch(jsonUrls[diff]);
+          const jsonData = await jsonResponse.json();
+
+          const points = jsonData.mobile || jsonData.desktop || [];
+
+          const gameState = new GameState(points, isMobile, diff);
+
+          results[diff] = {
+            points: gameState.getPoints(),
+            groups: gameState.getGroups(),
+            settings: jsonData.metadata || defaultSettings,
+          };
+        }
+
+        setGenerationResults(results);
+        setGenerationResult(results[difficulty]);
+
+        console.log('✅ Loaded existing music for editing');
+      } catch (error) {
+        console.error('Failed to load existing music:', error);
+      }
+    },
+    [difficulty]
+  );
+
+  return {
+    // State
+    audioSrc,
+    fileName,
+    currentFileRef,
+    timestamps,
+    generationResult,
+    generationResults,
+    isMobile,
+    highQualityPreview,
+    showGrid,
+    isProcessing,
+    processingProgress,
+    editMode,
+    selectedGroupIndex,
+    viewMode,
+    settings,
+    difficulty,
+    isSaveModalOpen,
+    backgroundImageUrl,
+
+    // Actions
+    handleFileChange,
+    recordTimestamp,
+    autoGeneratePoints,
+    generateGroups,
+    clearAll,
+    improveLayout,
+    handlePointPositionChange,
+    addPoint,
+    removePoint,
+    selectGroup,
+    showAllGroups,
+    navigateGroup,
+    playGroup,
+    handleSettingsChange,
+    downloadJson,
+    loadExistingMusic,
+    setEditMode,
+    setViewMode,
+    setIsMobile,
+    setHighQualityPreview,
+    setShowGrid,
+    setIsSaveModalOpen,
+    setBackgroundImageUrl,
+    setDifficulty: handleDifficultyChange,
+  };
+}
