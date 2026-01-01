@@ -1,6 +1,9 @@
 import { authOptions } from '@/lib/auth';
 import { GameResultService } from '@/lib/services/game-result-service';
-import { createErrorResponse } from '@/lib/types/api-response';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
 import { handleServiceError } from '@/lib/utils/error-handler';
 import { getServerSession } from 'next-auth/next';
 import { NextRequest, NextResponse } from 'next/server';
@@ -33,7 +36,7 @@ export async function GET(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    return NextResponse.json(result);
+    return NextResponse.json(createSuccessResponse(result));
   } catch (error) {
     handleServiceError(error, 'GET /api/game-results/[resultId]');
     return NextResponse.json(

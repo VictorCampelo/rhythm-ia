@@ -8,7 +8,9 @@ export default function MainLayout({
   return (
     <div className='flex min-h-screen flex-col'>
       <Navbar />
-      <main className='relative z-10 flex-1 overflow-y-auto'>{children}</main>
+      <main className='relative z-10 flex-1 overflow-y-auto pt-14'>
+        {children}
+      </main>
     </div>
   );
 }

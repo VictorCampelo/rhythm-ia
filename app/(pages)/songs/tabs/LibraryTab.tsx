@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Music as MusicType } from '@/lib/types/collections';
 import { Skeleton } from '@/components/ui/skeleton';
-import { DEBUG_MODE } from '@/constants/debug';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useAccessControl } from '@/hooks/use-access-control';
 import { useIntl } from '@/providers/IntlProvider';

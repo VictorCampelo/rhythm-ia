@@ -1,14 +1,10 @@
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
-import { Play, User, Crown, Music, Lock, Trophy } from 'lucide-react';
+import { Crown, Music, Lock } from 'lucide-react';
 import { Music as MusicType } from '@/lib/types/collections';
 import { useAccessControl } from '@/hooks/use-access-control';
 import { AccessGate } from '@/components/premium/AccessGate';
-import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import Image from 'next/image';
-import { DEBUG_MODE } from '@/constants/debug';
 
 interface SongCardProps {
   song: MusicType;

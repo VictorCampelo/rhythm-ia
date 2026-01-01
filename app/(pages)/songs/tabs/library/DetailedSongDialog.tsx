@@ -6,7 +6,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Play, User, Music, Target, Trophy, Crown, Star } from 'lucide-react';
+import { Play, User, Music, Target, Trophy } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';

@@ -1,6 +1,10 @@
 import { authOptions } from '@/lib/auth';
 import { CommunityInteractionService } from '@/lib/services/community-interaction-service';
-import { createErrorResponse } from '@/lib/types/api-response';
+import {
+  createErrorResponse,
+  createPaginationMeta,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
 import { handleServiceError } from '@/lib/utils/error-handler';
 import { getServerSession } from 'next-auth/next';
 import { NextRequest, NextResponse } from 'next/server';
@@ -28,7 +32,11 @@ export async function GET(
       page
     );
 
-    return NextResponse.json(result);
+    return NextResponse.json(
+      createSuccessResponse(result, {
+        pagination: createPaginationMeta(page, limit, result.total),
+      })
+    );
   } catch (error) {
     handleServiceError(error, 'GET /api/game-results/[resultId]/comments');
     return NextResponse.json(

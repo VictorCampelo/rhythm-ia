@@ -1,5 +1,5 @@
-import Navbar from '@/components/layout/Navbar';
 import GameLayoutWrapper from '@/components/layout/GameLayoutWrapper';
+import Navbar from '@/components/layout/Navbar';
 
 export default function GameLayout({
   children,
@@ -21,7 +21,7 @@ export default function GameLayout({
           <Navbar />
         </div>
         <main
-          className='flex-1 min-h-0 max-h-full overflow-hidden'
+          className='flex-1 min-h-0 max-h-full overflow-hidden pt-14'
           style={{
             flex: '1 1 0%',
             minHeight: '0',
