@@ -161,7 +161,7 @@ export default function StudioCanvas({
 
       return closestPoint;
     },
-    [getActivePoints]
+    [getActivePoints, editMode]
   );
 
   const handleMouseDown = useCallback(

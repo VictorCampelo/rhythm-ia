@@ -73,7 +73,6 @@ export default function MyCollectionPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
   const [searchTag, setSearchTag] = useState('');
   const [playingMusicId, setPlayingMusicId] = useState<string | null>(null);
   const [selectedDifficulties, setSelectedDifficulties] = useState<
@@ -81,13 +80,6 @@ export default function MyCollectionPage() {
   >({});
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const itemsPerPage = 12;
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchCollection();
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [statusFilter, visibilityFilter, currentPage, searchTag]);
 
   const fetchCollection = async () => {
     setIsLoading(true);
@@ -105,7 +97,6 @@ export default function MyCollectionPage() {
 
       if (response.ok && data.success) {
         setMusics(data.data.musics);
-        setTotalItems(data.data.total);
         setTotalPages(Math.ceil(data.data.total / itemsPerPage));
       }
     } catch (error) {
@@ -114,6 +105,13 @@ export default function MyCollectionPage() {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchCollection();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [statusFilter, visibilityFilter, currentPage, searchTag, fetchCollection]);
 
   const handleDelete = async () => {
     if (!musicToDelete) return;
@@ -140,12 +138,10 @@ export default function MyCollectionPage() {
     if (playingMusicId === music.songId) {
       audioRef.current?.pause();
       setPlayingMusicId(null);
-    } else {
-      if (audioRef.current) {
-        audioRef.current.src = music.musicUrl;
-        audioRef.current.play();
-        setPlayingMusicId(music.songId);
-      }
+    } else if (audioRef.current) {
+      audioRef.current.src = music.musicUrl;
+      audioRef.current.play();
+      setPlayingMusicId(music.songId);
     }
   };
 

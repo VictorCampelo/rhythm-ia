@@ -556,7 +556,7 @@ export function useStudioState(
         console.error('Failed to load existing music:', error);
       }
     },
-    [difficulty]
+    [difficulty, isMobile]
   );
 
   return {
