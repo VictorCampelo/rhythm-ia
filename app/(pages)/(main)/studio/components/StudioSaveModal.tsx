@@ -37,7 +37,11 @@ interface StudioSaveModalProps {
       settings: any;
     } | null;
   };
-  generationSettings: object;
+  generationSettings: {
+    bpm?: number;
+    duration?: number;
+    [key: string]: any;
+  };
   audioFile: File | null;
   editingMusic?: any;
   onSaveSuccess: (musicId: string) => void;
@@ -120,11 +124,17 @@ export default function StudioSaveModal({
         formData.append('isUpdate', 'true');
       }
 
-      const studioData = {
-        generationResults,
-        generationSettings,
+      const compactData = {
+        easy: generationResults.easy?.points || [],
+        medium: generationResults.medium?.points || [],
+        hard: generationResults.hard?.points || [],
+        bpm: generationSettings.bpm || 120,
+        duration: generationSettings.duration || 0,
       };
-      formData.append('studioData', JSON.stringify(studioData));
+      const dataBlob = new Blob([JSON.stringify(compactData)], {
+        type: 'application/json',
+      });
+      formData.append('studioData', dataBlob, 'studio-data.json');
 
       if (backgroundImage) {
         formData.append('backgroundImage', backgroundImage);

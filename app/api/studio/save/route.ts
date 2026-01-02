@@ -51,13 +51,13 @@ export async function POST(request: NextRequest) {
     const genre = formData.get('genre') as string;
     const isPublic = formData.get('isPublic') === 'true';
     const tags = formData.get('tags') as string;
-    const studioDataStr = formData.get('studioData') as string;
+    const studioDataFile = formData.get('studioData') as File | null;
     const backgroundImage = formData.get('backgroundImage') as File | null;
     const audioFile = formData.get('audioFile') as File | null;
     const isUpdate = formData.get('isUpdate') === 'true';
     const existingSongId = formData.get('songId') as string | null;
 
-    if (!title || !artist || !genre || !studioDataStr) {
+    if (!title || !artist || !genre || !studioDataFile) {
       return NextResponse.json(
         createErrorResponse(
           'MISSING_FIELDS',
@@ -79,7 +79,8 @@ export async function POST(request: NextRequest) {
 
     let studioData;
     try {
-      studioData = JSON.parse(studioDataStr);
+      const studioDataText = await studioDataFile.text();
+      studioData = JSON.parse(studioDataText);
     } catch {
       return NextResponse.json(
         createErrorResponse('INVALID_DATA', 'Invalid studio data format'),
@@ -152,8 +153,7 @@ export async function POST(request: NextRequest) {
     const jsonUrls: Record<string, string> = {};
 
     for (const diff of difficulties) {
-      const difficultyResult = studioData.generationResults?.[diff];
-      const points = difficultyResult?.points || [];
+      const points = studioData[diff] || [];
 
       const jsonData = {
         mobile: points,
@@ -163,13 +163,13 @@ export async function POST(request: NextRequest) {
           artist,
           genre,
           difficulty: diff,
-          bpm: studioData.generationSettings?.bpm || 120,
-          duration: studioData.generationSettings?.duration || 0,
+          bpm: studioData.bpm || 120,
+          duration: studioData.duration || 0,
           createdAt: new Date().toISOString(),
         },
       };
 
-      const jsonBuffer = Buffer.from(JSON.stringify(jsonData, null, 2));
+      const jsonBuffer = Buffer.from(JSON.stringify(jsonData));
       const jsonPath = `musics/${songId}-${diff}.json`;
       jsonUrls[diff] = await uploadBufferToR2(
         jsonBuffer,
@@ -197,8 +197,8 @@ export async function POST(request: NextRequest) {
       title,
       artist,
       genre,
-      bpm: studioData.generationSettings?.bpm || 120,
-      duration: studioData.generationSettings?.duration || 0,
+      bpm: studioData.bpm || 120,
+      duration: studioData.duration || 0,
       musicUrl,
       imageUrl,
       coverArt: imageUrl,
