@@ -28,6 +28,10 @@ export async function uploadToR2(file: File, path: string): Promise<string> {
       Key: path,
       Body: buffer,
       ContentType: file.type,
+      CacheControl: 'public, max-age=31536000',
+      Metadata: {
+        'Access-Control-Allow-Origin': '*',
+      },
     });
 
     await s3Client.send(command);
@@ -50,6 +54,10 @@ export async function uploadBufferToR2(
       Key: path,
       Body: buffer,
       ContentType: contentType,
+      CacheControl: 'public, max-age=31536000',
+      Metadata: {
+        'Access-Control-Allow-Origin': '*',
+      },
     });
 
     await s3Client.send(command);
