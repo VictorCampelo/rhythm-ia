@@ -1,0 +1,166 @@
+# Implementation Plan: Community Music Gallery
+
+- [x] 1. Set up database collections and types
+  - Create CommunityGalleryMusic, UserMusicCollection, PublicationRequest, and MusicPurchaseTransaction collections in MongoDB
+  - Add TypeScript interfaces for all new data models in app/lib/types/collections.ts
+  - Extend Music interface with communityGalleryId, isInCommunityGallery, pointPrice, and creatorEmail fields
+  - Add collection getter functions in app/lib/database/collections.ts
+  - _Requirements: 9.1, 9.2, 9.3, 9.4_
+
+- [x] 2. Implement backend API for collection management
+  - Create POST /api/community-gallery/add-to-collection endpoint
+    - Validate user has sufficient points for paid music
+    - Deduct points from user account
+    - Create UserMusicCollection record
+    - Credit creator with points if applicable
+    - Return success/error response
+  - Create POST /api/community-gallery/remove-from-collection endpoint
+    - Delete UserMusicCollection record
+    - Return success response
+  - Create GET /api/community-gallery/music endpoint
+    - Return all published community gallery music
+    - Include point prices and creator info
+    - Filter by user's collection status
+  - Create GET /api/community-gallery/user-collection endpoint
+    - Return user's collected music with metadata
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2, 4.3, 4.4_
+
+- [x] 3. Implement publication request backend API
+  - Create POST /api/community-gallery/request-publication endpoint
+    - Validate point price (0-100 max)
+    - Validate all required fields present
+    - Create PublicationRequest record with pending status
+    - Notify admins of new request
+    - Return request confirmation with ID
+  - Create GET /api/community-gallery/publication-requests endpoint (user view)
+    - Return user's publication requests with status
+  - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
+
+- [x] 4. Implement admin publication approval backend API
+  - Create POST /api/admin/approve-publication endpoint
+    - Validate admin permissions
+    - Update PublicationRequest status to approved
+    - Create CommunityGalleryMusic record
+    - Update Music record with communityGalleryId and pointPrice
+    - Notify user of approval
+    - Return success response
+  - Create POST /api/admin/reject-publication endpoint
+    - Validate admin permissions
+    - Update PublicationRequest status to rejected
+    - Store rejection reason
+    - Notify user with reason
+    - Return success response
+  - Create GET /api/admin/publication-requests endpoint
+    - Return all pending publication requests
+    - Include user details and request metadata
+  - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
+
+- [x] 5. Create Community Gallery Tab component
+  - Create app/(pages)/songs/tabs/CommunityGalleryTab.tsx
+    - Fetch community gallery music on mount
+    - Display music in grid layout with cards
+    - Show title, artist, cover image, point price
+    - Indicate if music is already in user's collection
+    - Handle "Add to Collection" button click
+    - Show loading and error states
+    - Integrate with MusicPreviewDialog
+  - _Requirements: 1.1, 1.2, 1.3, 1.4_
+
+- [x] 6. Create Music Preview Dialog component
+  - Create app/(pages)/songs/components/MusicPreviewDialog.tsx
+    - Display modal with audio player
+    - Implement play/pause button
+    - Add progress bar with seek functionality
+    - Add volume control
+    - Display current time and total duration
+    - Handle playback state management
+    - Stop playback on dialog close
+    - Support keyboard shortcuts (spacebar for play/pause)
+  - _Requirements: 2.1, 2.2, 2.3, 2.4_
+
+- [x] 7. Enhance Collection Tab with publication request feature
+  - Update app/(pages)/songs/tabs/CollectionTab.tsx
+    - Add "Request Publication" button for each music track
+    - Display total collection count
+    - Maintain existing remove functionality
+    - Integrate with PublicationRequestForm
+    - Show loading and error states
+  - _Requirements: 4.1, 4.2, 4.3, 4.4_
+
+- [x] 8. Create Publication Request Form component
+  - Create app/(pages)/songs/components/PublicationRequestForm.tsx
+    - Modal form with fields: description, additional info, point price
+    - Validate point price (0-100 max)
+    - Show character count for description field
+    - Submit request to backend
+    - Show success confirmation with request ID
+    - Show error messages for validation failures
+    - Handle loading state during submission
+  - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
+
+- [x] 9. Remove public setting from Studio interface
+  - Locate studio component/page
+    - Remove "set as public" button/option
+    - Remove "publish" button/option
+    - Keep save, edit, delete functionality
+    - Add message directing users to use publication request from collection
+  - _Requirements: 6.1, 6.2, 6.3_
+
+- [x] 10. Enhance Admin Curation Page with publication request review
+  - Update app/(pages)/(main)/admin/music-curation/page.tsx
+    - Add tab/section for "Publication Requests"
+    - Display pending requests in table format
+    - Show request details: user, music title, description, requested price
+    - Add approve button with optional price adjustment field
+    - Add reject button with reason field
+    - Handle approve/reject actions
+    - Show success/error notifications
+    - Refresh request list after action
+  - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
+
+- [x] 11. Implement point transaction system for music purchases
+  - Create app/lib/services/music-purchase-service.ts
+    - Implement deductPointsFromUser function
+    - Implement creditPointsToCreator function
+    - Implement createPurchaseTransaction function
+    - Handle point balance validation
+    - Log all transactions for audit trail
+  - _Requirements: 7.1, 7.2, 7.3, 7.4_
+
+- [x] 12. Integrate point display in UI components
+  - Update CommunityGalleryTab to show user's current point balance
+    - Display balance in header or sidebar
+    - Update balance after successful purchase
+  - Update PublicationRequestForm to show point price validation feedback
+    - Show max 100 points warning
+    - Show current price as user types
+  - _Requirements: 7.1, 7.2, 7.3, 7.4_
+
+- [ ] 13. Create notification system for publication requests
+  - Implement admin notification when user requests publication
+    - Send notification to admin dashboard
+    - Include request details and link to review
+  - Implement user notification when request is approved/rejected
+    - Send notification to user dashboard
+    - Include approval details or rejection reason
+  - _Requirements: 5.6, 8.3, 8.4_
+
+- [x] 14. Add validation and error handling
+  - Implement point price validation (0-100 max) in all relevant endpoints
+  - Implement insufficient points error handling in add-to-collection
+  - Implement duplicate collection addition prevention
+  - Implement duplicate publication request prevention
+  - Add proper error messages and logging
+  - _Requirements: 3.4, 5.4, 8.1_
+
+- [ ] 15. Wire together all components and test end-to-end flow
+  - Ensure CommunityGalleryTab displays in songs section tabs
+  - Test adding free music to collection
+  - Test adding paid music to collection with point deduction
+  - Test insufficient points error
+  - Test music preview playback
+  - Test publication request submission
+  - Test admin approval/rejection workflow
+  - Test creator point earnings
+  - Verify all data persists across sessions
+  - _Requirements: 1.1, 2.1, 3.1, 4.1, 5.1, 7.1, 8.1, 9.1_
