@@ -49,7 +49,6 @@ export async function POST(request: NextRequest) {
     const title = formData.get('title') as string;
     const artist = formData.get('artist') as string;
     const genre = formData.get('genre') as string;
-    const isPublic = formData.get('isPublic') === 'true';
     const tags = formData.get('tags') as string;
     const studioDataFile = formData.get('studioData') as File | null;
     const backgroundImage = formData.get('backgroundImage') as File | null;
@@ -144,7 +143,7 @@ export async function POST(request: NextRequest) {
       musicUrl = await uploadToR2(audioFile, audioPath);
     } else if (isUpdate) {
       const existingMusic = await db
-        .collection('user-musics')
+        .collection('userMusics')
         .findOne({ songId });
       musicUrl = existingMusic?.musicUrl || '';
     }
@@ -187,7 +186,7 @@ export async function POST(request: NextRequest) {
       imageUrl = await uploadToR2(backgroundImage, imagePath);
     } else if (isUpdate) {
       const existingMusic = await db
-        .collection('user-musics')
+        .collection('userMusics')
         .findOne({ songId });
       imageUrl = existingMusic?.imageUrl || '/placeholder-logo.png';
     }
@@ -211,7 +210,7 @@ export async function POST(request: NextRequest) {
       },
       playCount: 0,
       averageScore: 0,
-      isPublic,
+      isPublic: false,
       isExclusive: false,
       isPremium: false,
       isProcessed: true,
@@ -225,10 +224,10 @@ export async function POST(request: NextRequest) {
 
     if (isUpdate) {
       await db
-        .collection('user-musics')
+        .collection('userMusics')
         .updateOne({ songId }, { $set: musicData });
     } else {
-      await db.collection('user-musics').insertOne({
+      await db.collection('userMusics').insertOne({
         ...musicData,
         createdAt: new Date(),
       });

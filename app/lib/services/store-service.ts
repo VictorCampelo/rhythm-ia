@@ -1,95 +1,259 @@
 import { connectToDatabase } from '@/lib/database/connection';
+import clientPromise from '@/lib/database/mongodb';
 import {
-  getUserPremiumFeatures,
   getUserPoints,
+  getUserPremiumFeatures,
   UserService,
 } from '@/lib/services/user-service';
-import clientPromise from '@/lib/database/mongodb';
+import { Db } from 'mongodb';
+import {
+  applySubscriptionFeatures,
+  getFeatureHandler,
+} from './feature-handlers';
+
+// Error codes for better error handling
+export const PURCHASE_ERROR_CODES = {
+  USER_NOT_FOUND: 'USER_NOT_FOUND',
+  POINTS_NOT_FOUND: 'POINTS_NOT_FOUND',
+  INSUFFICIENT_POINTS: 'INSUFFICIENT_POINTS',
+  FEATURE_ALREADY_OWNED: 'FEATURE_ALREADY_OWNED',
+  ACTIVE_SUBSCRIPTION_EXISTS: 'ACTIVE_SUBSCRIPTION_EXISTS',
+  MUSIC_ALREADY_OWNED: 'MUSIC_ALREADY_OWNED',
+  INVALID_FEATURE: 'INVALID_FEATURE',
+  TRANSACTION_FAILED: 'TRANSACTION_FAILED',
+} as const;
+
+export type PurchaseErrorCode = keyof typeof PURCHASE_ERROR_CODES;
 
 export interface PurchaseResult {
   success: boolean;
   error?: string;
+  errorCode?: PurchaseErrorCode;
+  transactionId?: string;
+}
+
+export interface AuditLogEntry {
+  userId: string;
+  userEmail: string;
+  action: string;
+  itemId: string;
+  itemType: 'premium_feature' | 'subscription' | 'music' | 'points';
+  cost: number;
+  previousBalance?: number;
+  newBalance?: number;
+  metadata?: Record<string, any>;
+  timestamp: Date;
+  success: boolean;
+  errorMessage?: string;
+}
+
+// Consolidated user validation
+async function validateUser(userEmail: string): Promise<{
+  valid: boolean;
+  userId?: string;
+  error?: string;
+  errorCode?: PurchaseErrorCode;
+}> {
+  const userId = await UserService.getUserIdByEmail(userEmail);
+  if (!userId) {
+    return {
+      valid: false,
+      error: 'User not found',
+      errorCode: 'USER_NOT_FOUND',
+    };
+  }
+  return { valid: true, userId };
+}
+
+// Consolidated points validation
+async function validateUserPoints(
+  userId: string,
+  requiredPoints: number
+): Promise<{
+  valid: boolean;
+  userPoints?: { points: number };
+  error?: string;
+  errorCode?: PurchaseErrorCode;
+}> {
+  const userPoints = await getUserPoints(userId);
+
+  if (!userPoints) {
+    return {
+      valid: false,
+      error: 'User points not found',
+      errorCode: 'POINTS_NOT_FOUND',
+    };
+  }
+
+  if (userPoints.points < requiredPoints) {
+    return {
+      valid: false,
+      error: 'Insufficient points',
+      errorCode: 'INSUFFICIENT_POINTS',
+    };
+  }
+
+  return { valid: true, userPoints };
+}
+
+// Audit logging function
+async function logAuditEntry(db: Db, entry: AuditLogEntry): Promise<void> {
+  try {
+    await db.collection('audit_logs').insertOne(entry);
+  } catch (error) {
+    console.error('Failed to log audit entry:', error);
+  }
+}
+
+// Deduct points within transaction
+async function deductPoints(
+  db: Db,
+  userId: string,
+  currentPoints: number,
+  cost: number
+): Promise<void> {
+  await db.collection('userPoints').updateOne(
+    { userId },
+    {
+      $set: {
+        totalPoints: currentPoints - cost,
+        updatedAt: new Date(),
+      },
+      $inc: { totalSpent: cost },
+    }
+  );
 }
 
 export async function purchasePremiumFeature(
   userEmail: string,
   itemId: string,
   cost: number
-) {
+): Promise<PurchaseResult> {
+  const { db } = await connectToDatabase();
+
+  // Consolidated validation
+  const userValidation = await validateUser(userEmail);
+  if (!userValidation.valid) {
+    return {
+      success: false,
+      error: userValidation.error,
+      errorCode: userValidation.errorCode,
+    };
+  }
+  const userId = userValidation.userId!;
+
+  const pointsValidation = await validateUserPoints(userId, cost);
+  if (!pointsValidation.valid) {
+    return {
+      success: false,
+      error: pointsValidation.error,
+      errorCode: pointsValidation.errorCode,
+    };
+  }
+  const previousBalance = pointsValidation.userPoints!.points;
+
+  // Check if user already has this feature
+  const premiumFeatures = await getUserPremiumFeatures(userEmail);
+  if (premiumFeatures.includes(itemId)) {
+    return {
+      success: false,
+      error: 'Feature already owned',
+      errorCode: 'FEATURE_ALREADY_OWNED',
+    };
+  }
+
+  // Validate feature exists using feature handler
+  const featureHandler = getFeatureHandler(itemId);
+  if (featureHandler) {
+    const featureValidation = await featureHandler.validate(userEmail, db);
+    if (!featureValidation.valid) {
+      return {
+        success: false,
+        error: featureValidation.error,
+        errorCode: 'INVALID_FEATURE',
+      };
+    }
+  }
+
+  // Process purchase with transaction
+  const client = await clientPromise;
+  const session = client.startSession();
+  const transactionId = `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
   try {
-    const { db } = await connectToDatabase();
+    await session.withTransaction(async () => {
+      // Deduct points using consolidated function
+      await deductPoints(db, userId, previousBalance, cost);
 
-    const userId = await UserService.getUserIdByEmail(userEmail);
-    if (!userId) {
-      return { success: false, error: 'User not found' };
-    }
+      // Add premium feature
+      await db.collection('users').updateOne(
+        { email: userEmail },
+        {
+          $addToSet: { premiumFeatures: itemId },
+          $set: { updatedAt: new Date() },
+        },
+        { upsert: true }
+      );
 
-    const [premiumFeatures, userPoints] = await Promise.all([
-      getUserPremiumFeatures(userEmail),
-      getUserPoints(userId),
-    ]);
-
-    if (!userPoints) {
-      return { success: false, error: 'User points not found' };
-    }
-
-    // Check if user has enough points
-    if (userPoints.totalPoints < cost) {
-      return { success: false, error: 'Insufficient points' };
-    }
-
-    // Check if user already has this feature
-    if (premiumFeatures.includes(itemId)) {
-      return { success: false, error: 'Feature already owned' };
-    }
-
-    // Process purchase
-    const client = await clientPromise;
-    const session = client.startSession();
-
-    try {
-      await session.withTransaction(async () => {
-        // Deduct points
-        await db.collection('userPoints').updateOne(
-          { userId },
-          {
-            $set: {
-              totalPoints: userPoints.totalPoints - cost,
-              updatedAt: new Date(),
-            },
-          }
-        );
-
-        // Add premium feature
-        await db.collection('users').updateOne(
-          { email: userEmail },
-          {
-            $addToSet: { premiumFeatures: itemId },
-            $set: { updatedAt: new Date() },
-          },
-          { upsert: true }
-        );
-
-        // Log purchase
-        await db.collection('purchases').insertOne({
-          userEmail,
-          itemId,
-          cost,
-          purchasedAt: new Date(),
-          type: 'premium_feature',
-        });
-
-        // Handle special features
-        await handleSpecialFeature(userEmail, itemId, db);
+      // Log purchase
+      await db.collection('purchases').insertOne({
+        userEmail,
+        itemId,
+        cost,
+        purchasedAt: new Date(),
+        type: 'premium_feature',
+        transactionId,
       });
 
-      return { success: true };
-    } finally {
-      await session.endSession();
-    }
+      // Apply feature using handler if available
+      if (featureHandler) {
+        await featureHandler.apply(userEmail, db);
+      } else {
+        // Fallback to legacy handler for backward compatibility
+        await handleSpecialFeature(userEmail, itemId, db);
+      }
+
+      // Log audit entry
+      await logAuditEntry(db, {
+        userId,
+        userEmail,
+        action: 'purchase_premium_feature',
+        itemId,
+        itemType: 'premium_feature',
+        cost,
+        previousBalance,
+        newBalance: previousBalance - cost,
+        timestamp: new Date(),
+        success: true,
+        metadata: { transactionId },
+      });
+    });
+
+    return { success: true, transactionId };
   } catch (error) {
     console.error('Error processing purchase:', error);
-    return { success: false, error: 'Failed to process purchase' };
+
+    // Log failed audit entry
+    await logAuditEntry(db, {
+      userId,
+      userEmail,
+      action: 'purchase_premium_feature',
+      itemId,
+      itemType: 'premium_feature',
+      cost,
+      previousBalance,
+      timestamp: new Date(),
+      success: false,
+      errorMessage: error instanceof Error ? error.message : 'Unknown error',
+    });
+
+    return {
+      success: false,
+      error: 'Failed to process purchase',
+      errorCode: 'TRANSACTION_FAILED',
+    };
+  } finally {
+    await session.endSession();
   }
 }
 
@@ -284,143 +448,128 @@ export async function purchaseSubscription(
   isYearly: boolean = false,
   duration: number = 30
 ): Promise<PurchaseResult> {
+  const { db } = await connectToDatabase();
+
+  // Consolidated validation
+  const userValidation = await validateUser(userEmail);
+  if (!userValidation.valid) {
+    return {
+      success: false,
+      error: userValidation.error,
+      errorCode: userValidation.errorCode,
+    };
+  }
+  const userId = userValidation.userId!;
+
+  const pointsValidation = await validateUserPoints(userId, cost);
+  if (!pointsValidation.valid) {
+    return {
+      success: false,
+      error: pointsValidation.error,
+      errorCode: pointsValidation.errorCode,
+    };
+  }
+  const previousBalance = pointsValidation.userPoints!.points;
+
+  // Check for existing active subscription
+  const existingSubscription = await db.collection('users').findOne({
+    email: userEmail,
+    subscriptionExpiry: { $gt: new Date() },
+  });
+
+  if (existingSubscription) {
+    return {
+      success: false,
+      error: 'You already have an active subscription',
+      errorCode: 'ACTIVE_SUBSCRIPTION_EXISTS',
+    };
+  }
+
+  // Process subscription purchase
+  const client = await clientPromise;
+  const session = client.startSession();
+  const transactionId = `sub_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
   try {
-    const { db } = await connectToDatabase();
+    await session.withTransaction(async () => {
+      // Deduct points using consolidated function
+      await deductPoints(db, userId, previousBalance, cost);
 
-    // Get current user points
-    const userId = await UserService.getUserIdByEmail(userEmail);
-    if (!userId) {
-      return { success: false, error: 'User not found' };
-    }
+      // Set subscription details
+      const subscriptionExpiry = new Date();
+      subscriptionExpiry.setDate(subscriptionExpiry.getDate() + duration);
 
-    const userPoints = await getUserPoints(userId);
-
-    if (!userPoints) {
-      return { success: false, error: 'User points not found' };
-    }
-
-    // Check if user has enough points
-    if (userPoints.totalPoints < cost) {
-      return { success: false, error: 'Insufficient points' };
-    }
-
-    // Check for existing active subscription
-    const existingSubscription = await db.collection('users').findOne({
-      email: userEmail,
-      subscriptionExpiry: { $gt: new Date() },
-    });
-
-    if (existingSubscription) {
-      return {
-        success: false,
-        error: 'You already have an active subscription',
-      };
-    }
-
-    // Process subscription purchase
-    const client = await clientPromise;
-    const session = client.startSession();
-
-    try {
-      await session.withTransaction(async () => {
-        // Deduct points
-        await db.collection('userPoints').updateOne(
-          { userId },
-          {
-            $set: {
-              totalPoints: userPoints.totalPoints - cost,
-              updatedAt: new Date(),
-            },
-          }
-        );
-
-        // Set subscription details
-        const subscriptionExpiry = new Date();
-        subscriptionExpiry.setDate(subscriptionExpiry.getDate() + duration);
-
-        await db.collection('users').updateOne(
-          { email: userEmail },
-          {
-            $set: {
-              hasActiveSubscription: true,
-              subscriptionType: planId,
-              subscriptionExpiry,
-              subscriptionPurchasedAt: new Date(),
-              isYearlySubscription: isYearly,
-              updatedAt: new Date(),
-            },
-            $addToSet: {
-              premiumFeatures: 'exclusive_music_access',
-            },
+      await db.collection('users').updateOne(
+        { email: userEmail },
+        {
+          $set: {
+            hasActiveSubscription: true,
+            subscriptionType: planId,
+            subscriptionExpiry,
+            subscriptionPurchasedAt: new Date(),
+            isYearlySubscription: isYearly,
+            updatedAt: new Date(),
           },
-          { upsert: true }
-        );
+        },
+        { upsert: true }
+      );
 
-        // Log subscription purchase
-        await db.collection('purchases').insertOne({
-          userEmail,
-          itemId: planId,
-          cost,
-          purchasedAt: new Date(),
-          type: 'subscription',
-          subscriptionDuration: duration,
-          isYearly,
-        });
-
-        // Handle subscription-specific features
-        await handleSubscriptionFeatures(userEmail, planId, db);
+      // Log subscription purchase
+      await db.collection('purchases').insertOne({
+        userEmail,
+        itemId: planId,
+        cost,
+        purchasedAt: new Date(),
+        type: 'subscription',
+        subscriptionDuration: duration,
+        isYearly,
+        transactionId,
       });
 
-      return { success: true };
-    } finally {
-      await session.endSession();
-    }
+      // Apply subscription features using feature handlers
+      await applySubscriptionFeatures(userEmail, planId, db);
+
+      // Log audit entry
+      await logAuditEntry(db, {
+        userId,
+        userEmail,
+        action: 'purchase_subscription',
+        itemId: planId,
+        itemType: 'subscription',
+        cost,
+        previousBalance,
+        newBalance: previousBalance - cost,
+        timestamp: new Date(),
+        success: true,
+        metadata: { transactionId, duration, isYearly },
+      });
+    });
+
+    return { success: true, transactionId };
   } catch (error) {
     console.error('Error processing subscription:', error);
-    return { success: false, error: 'Failed to process subscription' };
+
+    await logAuditEntry(db, {
+      userId,
+      userEmail,
+      action: 'purchase_subscription',
+      itemId: planId,
+      itemType: 'subscription',
+      cost,
+      previousBalance,
+      timestamp: new Date(),
+      success: false,
+      errorMessage: error instanceof Error ? error.message : 'Unknown error',
+    });
+
+    return {
+      success: false,
+      error: 'Failed to process subscription',
+      errorCode: 'TRANSACTION_FAILED',
+    };
+  } finally {
+    await session.endSession();
   }
-}
-
-async function handleSubscriptionFeatures(
-  userEmail: string,
-  planId: string,
-  db: any
-) {
-  const baseFeatures = [
-    'exclusive_music_access',
-    'practice_mode',
-    'custom_theme',
-    'double_points',
-    'early_access',
-    'ad_free',
-  ];
-
-  const plusFeatures = [
-    ...baseFeatures,
-    'music_upload',
-    'studio_access',
-    'verified_creator_badge',
-    'advanced_analytics',
-  ];
-
-  const features = planId.includes('plus') ? plusFeatures : baseFeatures;
-
-  await db.collection('users').updateOne(
-    { email: userEmail },
-    {
-      $addToSet: {
-        premiumFeatures: { $each: features },
-      },
-      $set: {
-        canUploadMusic: planId.includes('plus'),
-        hasStudioAccess: planId.includes('plus'),
-        uploadLimit: planId.includes('plus') ? 50 : 10,
-        hasPracticeMode: true,
-        hasExclusiveMusicAccess: true,
-        hasAdFree: true,
-      },
-    }
-  );
 }
 
 // Individual Music Purchase
@@ -429,91 +578,121 @@ export async function purchaseMusic(
   musicId: string,
   cost: number
 ): Promise<PurchaseResult> {
+  const { db } = await connectToDatabase();
+
+  // Consolidated validation
+  const userValidation = await validateUser(userEmail);
+  if (!userValidation.valid) {
+    return {
+      success: false,
+      error: userValidation.error,
+      errorCode: userValidation.errorCode,
+    };
+  }
+  const userId = userValidation.userId!;
+
+  const pointsValidation = await validateUserPoints(userId, cost);
+  if (!pointsValidation.valid) {
+    return {
+      success: false,
+      error: pointsValidation.error,
+      errorCode: pointsValidation.errorCode,
+    };
+  }
+  const previousBalance = pointsValidation.userPoints!.points;
+
+  // Check if user already owns this music or has subscription access
+  const user = await db.collection('users').findOne({
+    email: userEmail,
+    $or: [
+      { ownedMusic: musicId },
+      {
+        hasActiveSubscription: true,
+        subscriptionExpiry: { $gt: new Date() },
+      },
+      { premiumFeatures: 'exclusive_music_access' },
+    ],
+  });
+
+  if (user) {
+    return {
+      success: false,
+      error: 'Music already owned or accessible via subscription',
+      errorCode: 'MUSIC_ALREADY_OWNED',
+    };
+  }
+
+  // Process music purchase
+  const client = await clientPromise;
+  const session = client.startSession();
+  const transactionId = `mus_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
   try {
-    const { db } = await connectToDatabase();
+    await session.withTransaction(async () => {
+      // Deduct points using consolidated function
+      await deductPoints(db, userId, previousBalance, cost);
 
-    // Get current user points
-    const userId = await UserService.getUserIdByEmail(userEmail);
-    if (!userId) {
-      return { success: false, error: 'User not found' };
-    }
-
-    const userPoints = await getUserPoints(userId);
-
-    if (!userPoints) {
-      return { success: false, error: 'User points not found' };
-    }
-
-    // Check if user has enough points
-    if (userPoints.totalPoints < cost) {
-      return { success: false, error: 'Insufficient points' };
-    }
-
-    // Check if user already owns this music
-    const user = await db.collection('users').findOne({
-      email: userEmail,
-      $or: [
-        { ownedMusic: musicId },
+      // Add music to owned list
+      await db.collection('users').updateOne(
+        { email: userEmail },
         {
-          hasActiveSubscription: true,
-          subscriptionExpiry: { $gt: new Date() },
+          $addToSet: { ownedMusic: musicId },
+          $set: { updatedAt: new Date() },
         },
-        { premiumFeatures: 'exclusive_music_access' },
-      ],
-    });
+        { upsert: true }
+      );
 
-    if (user) {
-      return {
-        success: false,
-        error: 'Music already owned or accessible via subscription',
-      };
-    }
-
-    // Process music purchase
-    const client = await clientPromise;
-    const session = client.startSession();
-
-    try {
-      await session.withTransaction(async () => {
-        // Deduct points
-        await db.collection('userPoints').updateOne(
-          { userId },
-          {
-            $set: {
-              totalPoints: userPoints.totalPoints - cost,
-              updatedAt: new Date(),
-            },
-          }
-        );
-
-        // Add music to owned list
-        await db.collection('users').updateOne(
-          { email: userEmail },
-          {
-            $addToSet: { ownedMusic: musicId },
-            $set: { updatedAt: new Date() },
-          },
-          { upsert: true }
-        );
-
-        // Log music purchase
-        await db.collection('purchases').insertOne({
-          userEmail,
-          itemId: `music_${musicId}`,
-          musicId,
-          cost,
-          purchasedAt: new Date(),
-          type: 'individual_music',
-        });
+      // Log music purchase
+      await db.collection('purchases').insertOne({
+        userEmail,
+        itemId: `music_${musicId}`,
+        musicId,
+        cost,
+        purchasedAt: new Date(),
+        type: 'individual_music',
+        transactionId,
       });
 
-      return { success: true };
-    } finally {
-      await session.endSession();
-    }
+      // Log audit entry
+      await logAuditEntry(db, {
+        userId,
+        userEmail,
+        action: 'purchase_music',
+        itemId: musicId,
+        itemType: 'music',
+        cost,
+        previousBalance,
+        newBalance: previousBalance - cost,
+        timestamp: new Date(),
+        success: true,
+        metadata: { transactionId },
+      });
+    });
+
+    return { success: true, transactionId };
   } catch (error) {
     console.error('Error processing music purchase:', error);
-    return { success: false, error: 'Failed to process music purchase' };
+
+    await logAuditEntry(db, {
+      userId,
+      userEmail,
+      action: 'purchase_music',
+      itemId: musicId,
+      itemType: 'music',
+      cost,
+      previousBalance,
+      timestamp: new Date(),
+      success: false,
+      errorMessage: error instanceof Error ? error.message : 'Unknown error',
+    });
+
+    return {
+      success: false,
+      error: 'Failed to process music purchase',
+      errorCode: 'TRANSACTION_FAILED',
+    };
+  } finally {
+    await session.endSession();
   }
 }
 

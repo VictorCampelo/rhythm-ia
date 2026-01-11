@@ -1,22 +1,26 @@
-import clientPromise from './mongodb';
 import {
+  Achievement,
+  CommunityGalleryMusic,
+  ContentModerationRule,
+  DailyChallenge,
   GameResult,
+  GameResultComment,
+  GameResultLike,
   Music,
+  MusicMastery,
+  MusicPurchaseTransaction,
+  PremiumFeature,
+  PublicationRequest,
   Season,
   User,
-  UserStats,
-  Achievement,
   UserAchievement,
-  UserPoints,
-  PremiumFeature,
-  UserPremiumFeature,
-  DailyChallenge,
   UserDailyChallenge,
-  MusicMastery,
-  GameResultLike,
-  GameResultComment,
-  ContentModerationRule,
+  UserMusicCollection,
+  UserPoints,
+  UserPremiumFeature,
+  UserStats,
 } from '../types/collections';
+import clientPromise from './mongodb';
 
 export const getUsersCollection = async () => {
   const client = await clientPromise;
@@ -36,6 +40,11 @@ export const getUserStatsCollection = async () => {
 export const getMusicsCollection = async () => {
   const client = await clientPromise;
   return client.db().collection<Music>('musics');
+};
+
+export const getUserMusicsCollection = async () => {
+  const client = await clientPromise;
+  return client.db().collection<Music>('userMusics');
 };
 
 export const getSeasonsCollection = async () => {
@@ -98,4 +107,94 @@ export const getContentModerationRulesCollection = async () => {
   return client
     .db()
     .collection<ContentModerationRule>('contentModerationRules');
+};
+
+// Audit logs collection for tracking all financial transactions
+export interface AuditLog {
+  _id?: string;
+  userId: string;
+  userEmail: string;
+  action: string;
+  itemId: string;
+  itemType: 'premium_feature' | 'subscription' | 'music' | 'points';
+  cost: number;
+  previousBalance?: number;
+  newBalance?: number;
+  metadata?: Record<string, any>;
+  timestamp: Date;
+  success: boolean;
+  errorMessage?: string;
+}
+
+export const getAuditLogsCollection = async () => {
+  const client = await clientPromise;
+  return client.db().collection<AuditLog>('audit_logs');
+};
+
+// Point transactions collection
+export interface PointTransaction {
+  _id?: string;
+  userId: string;
+  userEmail?: string;
+  points: number;
+  reason: string;
+  timestamp: Date;
+  type: 'earned' | 'spent' | 'purchase' | 'refund' | 'bonus';
+  stripeSessionId?: string;
+  transactionId?: string;
+}
+
+export const getPointTransactionsCollection = async () => {
+  const client = await clientPromise;
+  return client.db().collection<PointTransaction>('point_transactions');
+};
+
+// Purchases collection
+export interface Purchase {
+  _id?: string;
+  userEmail: string;
+  itemId: string;
+  musicId?: string;
+  cost: number;
+  purchasedAt: Date;
+  type: 'premium_feature' | 'subscription' | 'individual_music';
+  subscriptionDuration?: number;
+  isYearly?: boolean;
+  transactionId?: string;
+  stripeSubscriptionId?: string;
+  stripeSessionId?: string;
+}
+
+export const getPurchasesCollection = async () => {
+  const client = await clientPromise;
+  return client.db().collection<Purchase>('purchases');
+};
+
+export const getAdminUsersCollection = async () => {
+  const client = await clientPromise;
+  return client.db().collection('adminUsers');
+};
+
+// Community Gallery Collections
+
+export const getCommunityGalleryMusicCollection = async () => {
+  const client = await clientPromise;
+  return client.db().collection<CommunityGalleryMusic>('communityGalleryMusic');
+};
+
+export const getUserMusicCollectionCollection = async () => {
+  const client = await clientPromise;
+  return client.db().collection<UserMusicCollection>('userMusicCollection');
+};
+
+export const getPublicationRequestsCollection = async () => {
+  const client = await clientPromise;
+  return client.db().collection<PublicationRequest>('publicationRequests');
+};
+
+export const getMusicPurchaseTransactionsCollection = async () => {
+  const client = await clientPromise;
+  return client
+    .db()
+    .collection<MusicPurchaseTransaction>('musicPurchaseTransactions');
 };

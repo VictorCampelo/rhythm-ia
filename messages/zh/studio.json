@@ -71,8 +71,7 @@
       "tagsLabel": "标签",
       "tagsPlaceholder": "输入标签（逗号分隔）",
       "backgroundLabel": "背景图像",
-      "uploadImage": "上传背景图像",
-      "publicLabel": "设为公开",
+      "publicationInfo": "要将您的音乐发布到社区库，请先将其保存到您的收藏中，然后从您的收藏中使用 ''请求发布'' 功能",
       "cancel": "取消",
       "saving": "保存中...",
       "save": "保存"

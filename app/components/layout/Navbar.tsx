@@ -3,6 +3,7 @@ import { LoginButton } from '@/components/auth/LoginButton';
 import { LanguageSelector } from '@/components/common/LanguageSelector';
 import { UserPointsDisplay } from '@/components/layout/UserPointsDisplay';
 import { useIntl } from '@/providers/IntlProvider';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 import {
   BarChart3,
   Crown,
@@ -13,6 +14,7 @@ import {
   Star,
   User,
   Users,
+  Settings,
   X,
 } from 'lucide-react';
 import Image from 'next/image';
@@ -100,6 +102,7 @@ export default function Navbar() {
                 height={28}
                 className='group-hover:rotate-12 transition-transform'
                 priority
+                suppressHydrationWarning
               />
               <span className='bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent'>
                 Rhyffy
@@ -113,7 +116,7 @@ export default function Navbar() {
                   href={href}
                   className='group flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-300 hover:text-white rounded-md hover:bg-white/5 transition-all'
                 >
-                  <Icon className='w-4 h-4' />
+                  <Icon className='w-4 h-4' suppressHydrationWarning />
                   <span>{t(`layout.navbar.${labelKey}`)}</span>
                   <span
                     className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r ${gradient} scale-x-0 group-hover:scale-x-100 transition-transform origin-left`}

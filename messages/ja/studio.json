@@ -72,7 +72,7 @@
       "tagsPlaceholder": "タグを入力（カンマ区切り）",
       "backgroundLabel": "背景画像",
       "uploadImage": "背景画像をアップロード",
-      "publicLabel": "公開する",
+      "publicationInfo": "音楽をコミュニティギャラリーに公開するには、まずコレクションに保存してから、コレクションから「公開をリクエスト」機能を使用してください。",
       "cancel": "キャンセル",
       "saving": "保存中...",
       "save": "保存"

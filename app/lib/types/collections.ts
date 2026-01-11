@@ -310,6 +310,7 @@ export interface Music {
   lastPlayed?: Date;
   createdAt?: Date;
   updatedAt?: Date;
+  isFeatured?: boolean;
 
   // Premium fields
   isPremium?: boolean;
@@ -332,6 +333,20 @@ export interface Music {
   creatorEmail?: string;
   isPublic?: boolean;
   status?: string;
+
+  // Conversion fields (for user music converted to system music)
+  originalCreatorId?: string;
+  originalCreatorEmail?: string;
+  convertedFromUserMusic?: boolean;
+  conversionDate?: Date;
+  conversionReason?: string;
+  originalSongId?: string;
+  creatorAttribution?: string;
+
+  // Community Gallery fields
+  communityGalleryId?: string;
+  isInCommunityGallery?: boolean;
+  pointPrice?: number;
 }
 
 export interface UserMusic extends Music {
@@ -369,3 +384,62 @@ export interface SubscriptionPlan {
 }
 
 export type GameMode = 'easy' | 'normal' | 'hard' | 'custom';
+
+// Community Gallery Types
+
+export interface CommunityGalleryMusic {
+  _id?: string | ObjectId;
+  musicId: string;
+  title: string;
+  artist: string;
+  creatorEmail: string;
+  pointPrice: number;
+  publishedAt: Date;
+  publishedBy: string;
+  totalPurchases: number;
+  totalEarnings: number;
+  status: 'published' | 'archived';
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface UserMusicCollection {
+  _id?: string | ObjectId;
+  userId: string;
+  musicId: string;
+  addedAt: Date;
+  source: 'free' | 'purchased';
+  createdAt: Date;
+}
+
+export interface PublicationRequest {
+  _id?: string | ObjectId;
+  userId: string;
+  userEmail: string;
+  musicId: string;
+  title: string;
+  artist: string;
+  description: string;
+  additionalInfo: string;
+  requestedPointPrice: number;
+  status: 'pending' | 'approved' | 'rejected';
+  rejectionReason?: string;
+  approvedBy?: string;
+  approvedPointPrice?: number;
+  requestedAt: Date;
+  reviewedAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface MusicPurchaseTransaction {
+  _id?: string | ObjectId;
+  buyerId: string;
+  buyerEmail: string;
+  musicId: string;
+  creatorEmail: string;
+  pointsAmount: number;
+  transactionType: 'purchase';
+  purchasedAt: Date;
+  createdAt: Date;
+}

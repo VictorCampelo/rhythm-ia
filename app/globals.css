@@ -671,3 +671,58 @@ body {
 .delay-300 {
   animation-delay: 300ms;
 }
+/* Custom slider styles for audio controls */
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  width: 100%;
+}
+
+.slider::-webkit-slider-track {
+  background: linear-gradient(to right, rgb(51 65 85), rgb(51 65 85));
+  height: 6px;
+  border-radius: 3px;
+  border: none;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  background: linear-gradient(135deg, rgb(99 102 241), rgb(129 140 248));
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+  border: 2px solid rgb(99 102 241);
+  margin-top: -4px;
+}
+
+.slider::-webkit-slider-thumb:hover {
+  background: linear-gradient(135deg, rgb(129 140 248), rgb(165 180 252));
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.6);
+}
+
+.slider::-moz-range-track {
+  background: linear-gradient(to right, rgb(51 65 85), rgb(51 65 85));
+  height: 6px;
+  border-radius: 3px;
+  border: none;
+}
+
+.slider::-moz-range-thumb {
+  background: linear-gradient(135deg, rgb(99 102 241), rgb(129 140 248));
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+  border: 2px solid rgb(99 102 241);
+}
+
+.slider::-moz-range-thumb:hover {
+  background: linear-gradient(135deg, rgb(129 140 248), rgb(165 180 252));
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.6);
+}

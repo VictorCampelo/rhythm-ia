@@ -1,18 +1,16 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useRouter } from 'next/navigation';
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { Music as MusicType } from '@/lib/types/collections';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useAccessControl } from '@/hooks/use-access-control';
-import { useIntl } from '@/providers/IntlProvider';
+import { Music as MusicType } from '@/lib/types/collections';
+import { Difficulty } from '@/lib/types/game-canvas-types';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { DetailedSongDialog } from './library/DetailedSongDialog';
+import { PremiumNotice } from './library/PremiumNotice';
 import { SearchAndFilterSection } from './library/SearchAndFilterSection';
 import { SongCard } from './library/SongCard';
-import { PremiumNotice } from './library/PremiumNotice';
-import { DetailedSongDialog } from './library/DetailedSongDialog';
 
 interface LibraryTabProps {
   onStartPreloaded: (music: MusicType, difficulty: Difficulty) => void;
@@ -78,8 +76,6 @@ export default function LibraryTab({
   onStartPreloaded,
   isLoggedIn,
 }: LibraryTabProps) {
-  const { t } = useIntl();
-  const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
   const { isPremium, isPremiumPlus } = useAccessControl();
 
@@ -107,9 +103,36 @@ export default function LibraryTab({
         } else {
           res = await fetch('/api/musics?includeSeasons=true');
         }
-        const data = await res.json();
-        // Ensure data is always an array
-        setMusics(Array.isArray(data) ? data : []);
+
+        // Check if response is OK and has content
+        if (!res.ok) {
+          console.error('API response not OK:', res.status, res.statusText);
+          setMusics([]);
+          return;
+        }
+
+        // Check if response body exists
+        const contentType = res.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+          console.error('Response is not JSON:', contentType);
+          setMusics([]);
+          return;
+        }
+
+        // Get text first to check if response is empty
+        const text = await res.text();
+        if (!text || text.trim() === '') {
+          console.error('Response body is empty');
+          setMusics([]);
+          return;
+        }
+
+        // Parse JSON
+        const data = JSON.parse(text);
+
+        // Handle API response format
+        const musicArray = data?.data || data;
+        setMusics(Array.isArray(musicArray) ? musicArray : []);
       } catch (error) {
         console.error('Failed to fetch music:', error);
         // Set to empty array if there's an error

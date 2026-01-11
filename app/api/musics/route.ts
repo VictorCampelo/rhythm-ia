@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     const limit = searchParams.get('limit');
     const period = searchParams.get('period');
 
-    let musics;
+    let musics: any[] = [];
 
     if (includeUserStats) {
       const session = await getServerSession(authOptions);
@@ -91,12 +91,23 @@ export async function GET(request: NextRequest) {
       musics = await MusicService.getAllMusic(limit, period, excludePremium);
     }
 
-    return NextResponse.json(createSuccessResponse(musics));
+    // Ensure musics is always an array
+    if (!Array.isArray(musics)) {
+      console.error('MusicService did not return an array:', musics);
+      musics = [];
+    }
+
+    const response = createSuccessResponse(musics);
+    return NextResponse.json(response);
   } catch (error) {
+    console.error('Error in GET /api/musics:', error);
     handleServiceError(error, 'GET /api/musics');
-    return NextResponse.json(
-      createErrorResponse('INTERNAL_ERROR', 'Failed to fetch music catalog'),
-      { status: 500 }
+
+    // Return a proper JSON response even on error
+    const errorResponse = createErrorResponse(
+      'INTERNAL_ERROR',
+      'Failed to fetch music catalog'
     );
+    return NextResponse.json(errorResponse, { status: 500 });
   }
 }

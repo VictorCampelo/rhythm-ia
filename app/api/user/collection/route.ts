@@ -51,13 +51,13 @@ export async function GET(request: NextRequest) {
 
     const [musics, total] = await Promise.all([
       db
-        .collection('user-musics')
+        .collection('userMusics')
         .find(query)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
         .toArray(),
-      db.collection('user-musics').countDocuments(query),
+      db.collection('userMusics').countDocuments(query),
     ]);
 
     return NextResponse.json(

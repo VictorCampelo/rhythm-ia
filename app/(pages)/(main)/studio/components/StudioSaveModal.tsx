@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { useIntl } from '@/providers/IntlProvider';
 import { Loader2, Upload, X } from 'lucide-react';
 import Image from 'next/image';
@@ -60,7 +59,6 @@ export default function StudioSaveModal({
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
   const [genre, setGenre] = useState('');
-  const [isPublic, setIsPublic] = useState(false);
   const [tags, setTags] = useState('');
   const [backgroundImage, setBackgroundImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -72,7 +70,6 @@ export default function StudioSaveModal({
       setTitle(editingMusic.title || '');
       setArtist(editingMusic.artist || '');
       setGenre(editingMusic.genre || '');
-      setIsPublic(editingMusic.isPublic || false);
       setTags(editingMusic.tags?.join(', ') || '');
       if (editingMusic.imageUrl) {
         setImagePreview(editingMusic.imageUrl);
@@ -116,7 +113,6 @@ export default function StudioSaveModal({
       formData.append('title', title);
       formData.append('artist', artist);
       formData.append('genre', genre);
-      formData.append('isPublic', isPublic.toString());
       formData.append('tags', tags);
 
       if (editingMusic) {
@@ -169,7 +165,6 @@ export default function StudioSaveModal({
     setTitle('');
     setArtist('');
     setGenre('');
-    setIsPublic(false);
     setTags('');
     setBackgroundImage(null);
     setImagePreview(null);
@@ -276,11 +271,10 @@ export default function StudioSaveModal({
             )}
           </div>
 
-          <div className='flex items-center justify-between'>
-            <Label htmlFor='isPublic'>
-              {t('studio.saveModal.publicLabel', 'studio')}
-            </Label>
-            <Switch checked={isPublic} onCheckedChange={setIsPublic} />
+          <div className='bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-md p-3'>
+            <p className='text-sm text-blue-900 dark:text-blue-100'>
+              {t('studio.saveModal.publicationInfo', 'studio')}
+            </p>
           </div>
 
           {error && (

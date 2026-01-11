@@ -22,17 +22,25 @@ import {
   Music,
   Target,
   UploadCloud,
+  Users,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { RefObject, Suspense, useEffect, useRef, useState } from 'react';
+import { CommunityGalleryTab } from './tabs/CommunityGalleryTab';
 import LibraryTab from './tabs/LibraryTab';
 
 function SongsPageContent() {
   const { t } = useIntl();
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [activeTab, setActiveTab] = useState<
-    'seasons' | 'weekly' | 'library' | 'uploads' | 'challenges' | 'collection'
+    | 'seasons'
+    | 'weekly'
+    | 'library'
+    | 'uploads'
+    | 'challenges'
+    | 'collection'
+    | 'community'
   >('library');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -100,6 +108,14 @@ function SongsPageContent() {
       icon: Music,
       gradient: 'from-indigo-600 to-purple-600',
       shadowColor: 'shadow-indigo-500/25',
+      requiredFeature: 'MUSIC_LIBRARY_BASIC' as keyof typeof FEATURE_ACCESS,
+    },
+    {
+      id: 'community',
+      label: 'Community Gallery',
+      icon: Users,
+      gradient: 'from-green-600 to-emerald-600',
+      shadowColor: 'shadow-green-500/25',
       requiredFeature: 'MUSIC_LIBRARY_BASIC' as keyof typeof FEATURE_ACCESS,
     },
     {
@@ -240,6 +256,11 @@ function SongsPageContent() {
                     onStartPreloaded={handleStartPreloaded}
                     isLoggedIn={isLoggedIn}
                   />
+                </AccessGate>
+              )}
+              {activeTab === 'community' && (
+                <AccessGate feature='MUSIC_LIBRARY_BASIC'>
+                  <CommunityGalleryTab />
                 </AccessGate>
               )}
               {activeTab === 'challenges' && (

@@ -12,6 +12,17 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(request: NextRequest) {
   try {
+    // Check if Stripe is properly configured
+    if (!process.env.STRIPE_SECRET_KEY) {
+      return NextResponse.json(
+        createErrorResponse(
+          'SERVICE_UNAVAILABLE',
+          'Payment processing is not available'
+        ),
+        { status: 503 }
+      );
+    }
+
     const session = await getServerSession(authOptions);
 
     if (!session?.user?.email) {
@@ -114,28 +125,28 @@ export async function POST(request: NextRequest) {
         payment_method_types: ['card'],
         line_items: stripePriceId
           ? [
-              {
-                price: stripePriceId,
-                quantity: 1,
-              },
-            ]
+            {
+              price: stripePriceId,
+              quantity: 1,
+            },
+          ]
           : [
-              {
-                price_data: {
-                  currency: 'brl',
-                  product_data: {
-                    name: plan.name,
-                    description: plan.description,
-                    images: ['https://rhyffy.com/Rhyffy.png'],
-                  },
-                  unit_amount: plan.price,
-                  recurring: {
-                    interval: plan.interval === 'yearly' ? 'year' : 'month',
-                  },
+            {
+              price_data: {
+                currency: 'brl',
+                product_data: {
+                  name: plan.name,
+                  description: plan.description,
+                  images: ['https://rhyffy.com/Rhyffy.png'],
                 },
-                quantity: 1,
+                unit_amount: plan.price,
+                recurring: {
+                  interval: plan.interval === 'yearly' ? 'year' : 'month',
+                },
               },
-            ],
+              quantity: 1,
+            },
+          ],
         mode: 'subscription',
         success_url: `${process.env.NEXTAUTH_URL}/store?success=true&type=subscription&plan=${planId}`,
         cancel_url: `${process.env.NEXTAUTH_URL}/store?canceled=true`,

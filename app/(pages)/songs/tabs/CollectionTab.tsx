@@ -19,6 +19,7 @@ import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import {
+  AlertCircle,
   Edit,
   Globe,
   Loader2,
@@ -26,13 +27,16 @@ import {
   Music,
   Pause,
   Play,
+  Send,
   Target,
+  Trash2,
   User,
   Volume2,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { PublicationRequestForm } from '../components/PublicationRequestForm';
 
 interface SavedMusic {
   songId: string;
@@ -62,6 +66,11 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
   const [playingMusicId, setPlayingMusicId] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedMusic, setSelectedMusic] = useState<SavedMusic | null>(null);
+  const [isPublicationFormOpen, setIsPublicationFormOpen] = useState(false);
+  const [selectedMusicForPublication, setSelectedMusicForPublication] =
+    useState<SavedMusic | null>(null);
+  const [isRemoving, setIsRemoving] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -100,6 +109,51 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
     setIsDialogOpen(true);
   };
 
+  const handleRequestPublication = (music: SavedMusic) => {
+    setSelectedMusicForPublication(music);
+    setIsPublicationFormOpen(true);
+  };
+
+  const handleRemoveFromCollection = async (musicId: string) => {
+    setIsRemoving(musicId);
+    setError(null);
+
+    try {
+      const response = await fetch(
+        '/api/community-gallery/remove-from-collection',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ musicId }),
+        }
+      );
+
+      if (!response.ok) {
+        const data = await response.json();
+        setError(
+          data.error?.message || 'Failed to remove music from collection'
+        );
+        return;
+      }
+
+      // Remove from local state
+      setMusics(musics.filter(m => m.songId !== musicId));
+    } catch (err) {
+      setError('An error occurred while removing the music');
+      console.error('Remove from collection error:', err);
+    } finally {
+      setIsRemoving(null);
+    }
+  };
+
+  const handlePublicationSuccess = () => {
+    // Optionally refresh the collection or show a success message
+    setIsPublicationFormOpen(false);
+    setSelectedMusicForPublication(null);
+  };
+
   if (isLoading) {
     return (
       <div className='flex items-center justify-center py-12'>
@@ -132,9 +186,16 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
 
   return (
     <div className='space-y-4'>
+      {error && (
+        <div className='rounded-lg bg-red-50 p-3 flex gap-2'>
+          <AlertCircle className='h-4 w-4 text-red-600 flex-shrink-0 mt-0.5' />
+          <p className='text-sm text-red-700'>{error}</p>
+        </div>
+      )}
+
       <div className='flex items-center justify-between'>
         <h2 className='text-2xl font-bold'>
-          {t('profile.collection.title', 'profile')}
+          {t('profile.collection.title', 'profile')} ({musics.length})
         </h2>
         <Link href='/profile/collection'>
           <Button variant='outline' size='sm'>
@@ -174,32 +235,57 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className='flex gap-2'>
-                <Button
-                  size='sm'
-                  variant='outline'
-                  onClick={() => toggleAudioPreview(music)}
-                  title='Preview audio'
-                >
-                  {playingMusicId === music.songId ? (
-                    <Pause className='w-4 h-4' />
-                  ) : (
-                    <Volume2 className='w-4 h-4' />
-                  )}
-                </Button>
-                <Button
-                  size='sm'
-                  className='flex-1'
-                  onClick={() => handleMusicClick(music)}
-                >
-                  <Play className='w-4 h-4 mr-1' />
-                  {t('profile.collection.play', 'profile')}
-                </Button>
-                <Link href={`/studio?edit=${music.songId}`}>
-                  <Button size='sm' variant='outline'>
-                    <Edit className='w-4 h-4' />
+              <div className='space-y-2'>
+                <div className='flex gap-2'>
+                  <Button
+                    size='sm'
+                    variant='outline'
+                    onClick={() => toggleAudioPreview(music)}
+                    title='Preview audio'
+                  >
+                    {playingMusicId === music.songId ? (
+                      <Pause className='w-4 h-4' />
+                    ) : (
+                      <Volume2 className='w-4 h-4' />
+                    )}
                   </Button>
-                </Link>
+                  <Button
+                    size='sm'
+                    className='flex-1'
+                    onClick={() => handleMusicClick(music)}
+                  >
+                    <Play className='w-4 h-4 mr-1' />
+                    {t('profile.collection.play', 'profile')}
+                  </Button>
+                  <Link href={`/studio?edit=${music.songId}`}>
+                    <Button size='sm' variant='outline'>
+                      <Edit className='w-4 h-4' />
+                    </Button>
+                  </Link>
+                </div>
+                <div className='flex gap-2'>
+                  <Button
+                    size='sm'
+                    variant='outline'
+                    className='flex-1'
+                    onClick={() => handleRequestPublication(music)}
+                  >
+                    <Send className='w-4 h-4 mr-1' />
+                    Publish
+                  </Button>
+                  <Button
+                    size='sm'
+                    variant='outline'
+                    onClick={() => handleRemoveFromCollection(music.songId)}
+                    disabled={isRemoving === music.songId}
+                  >
+                    {isRemoving === music.songId ? (
+                      <Loader2 className='w-4 h-4 animate-spin' />
+                    ) : (
+                      <Trash2 className='w-4 h-4' />
+                    )}
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -294,6 +380,20 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Publication Request Form */}
+      {selectedMusicForPublication && (
+        <PublicationRequestForm
+          isOpen={isPublicationFormOpen}
+          onClose={() => {
+            setIsPublicationFormOpen(false);
+            setSelectedMusicForPublication(null);
+          }}
+          musicId={selectedMusicForPublication.songId}
+          musicTitle={selectedMusicForPublication.title}
+          onSuccess={handlePublicationSuccess}
+        />
+      )}
     </div>
   );
 }

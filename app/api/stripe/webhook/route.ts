@@ -11,6 +11,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 
 export async function POST(request: NextRequest) {
+  // Check if Stripe is properly configured
+  if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
+    console.warn('Stripe is not configured. Webhook processing skipped.');
+    return NextResponse.json(
+      createErrorResponse('SERVICE_UNAVAILABLE', 'Stripe is not configured'),
+      { status: 503 }
+    );
+  }
+
   const body = await request.text();
   const headersList = await headers();
   const signature = headersList.get('stripe-signature');

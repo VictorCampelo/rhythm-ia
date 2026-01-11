@@ -34,5 +34,9 @@
         { "rule": "no-debugger", "severity": "error" },
         { "rule": "no-alert", "severity": "warn" },
         { "rule": "no-warning-comments", "severity": "warn" }
-    ]
+    ],
+    "kiroAgent.configureMCP": "Disabled",
+    "[typescriptreact]": {
+      "editor.defaultFormatter": "vscode.typescript-language-features"
+    }
 }
