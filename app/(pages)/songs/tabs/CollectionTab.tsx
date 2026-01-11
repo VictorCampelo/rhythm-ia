@@ -59,18 +59,23 @@ interface CollectionTabProps {
   onStartPreloaded: (music: MusicType, difficulty: Difficulty) => void;
 }
 
+const ITEMS_PER_PAGE = 12;
+
 export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
   const { t } = useIntl();
-  const [musics, setMusics] = useState<SavedMusic[]>([]);
+  const [allMusics, setAllMusics] = useState<SavedMusic[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [playingMusicId, setPlayingMusicId] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedMusic, setSelectedMusic] = useState<SavedMusic | null>(null);
   const [isPublicationFormOpen, setIsPublicationFormOpen] = useState(false);
-  const [selectedMusicForPublication, setSelectedMusicForPublication] =
-    useState<SavedMusic | null>(null);
+  const [selectedMusicForPublication, setSelectedMusicForPublication] = useState<SavedMusic | null>(null);
   const [isRemoving, setIsRemoving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [genreFilter, setGenreFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -80,11 +85,14 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
   const fetchCollection = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('/api/user/collection?limit=12');
+      const response = await fetch('/api/user/collection?limit=1000');
       const data = await response.json();
 
       if (response.ok && data.success) {
-        setMusics(data.data.musics);
+        setAllMusics(data.data?.musics || []);
+        setCurrentPage(1);
+      } else {
+        console.error('Failed to fetch collection:', data.error);
       }
     } catch (error) {
       console.error('Failed to fetch collection:', error);
@@ -92,6 +100,29 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
       setIsLoading(false);
     }
   };
+
+  // Filter and search logic
+  const filteredMusics = allMusics.filter(music => {
+    const matchesSearch =
+      music.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      music.artist.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesGenre = genreFilter === 'all' || music.genre === genreFilter;
+    const matchesStatus = statusFilter === 'all' || music.status === statusFilter;
+    return matchesSearch && matchesGenre && matchesStatus;
+  });
+
+  // Get unique genres for filter
+  const genres = Array.from(
+    new Set(allMusics.map(m => m.genre).filter(Boolean))
+  ).sort();
+
+  // Pagination
+  const totalPages = Math.ceil(filteredMusics.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const musics = filteredMusics.slice(
+    startIndex,
+    startIndex + ITEMS_PER_PAGE
+  );
 
   const toggleAudioPreview = (music: SavedMusic) => {
     if (playingMusicId === music.songId) {
@@ -119,27 +150,22 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
     setError(null);
 
     try {
-      const response = await fetch(
-        '/api/community-gallery/remove-from-collection',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ musicId }),
-        }
-      );
+      const response = await fetch('/api/community-gallery/remove-from-collection', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ musicId }),
+      });
 
       if (!response.ok) {
         const data = await response.json();
-        setError(
-          data.error?.message || 'Failed to remove music from collection'
-        );
+        setError(data.error?.message || 'Failed to remove music from collection');
         return;
       }
 
       // Remove from local state
-      setMusics(musics.filter(m => m.songId !== musicId));
+      setAllMusics(allMusics.filter(m => m.songId !== musicId));
     } catch (err) {
       setError('An error occurred while removing the music');
       console.error('Remove from collection error:', err);
@@ -162,7 +188,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
     );
   }
 
-  if (musics.length === 0) {
+  if (musics.length === 0 && allMusics.length === 0) {
     return (
       <Card>
         <CardContent className='flex flex-col items-center justify-center py-12'>
@@ -195,7 +221,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
 
       <div className='flex items-center justify-between'>
         <h2 className='text-2xl font-bold'>
-          {t('profile.collection.title', 'profile')} ({musics.length})
+          {t('profile.collection.title', 'profile')} ({allMusics.length})
         </h2>
         <Link href='/profile/collection'>
           <Button variant='outline' size='sm'>
@@ -204,6 +230,55 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
         </Link>
       </div>
 
+      {/* Search and Filter */}
+      <div className='flex flex-col sm:flex-row gap-3'>
+        <input
+          type='text'
+          placeholder='Search by title or artist...'
+          value={searchQuery}
+          onChange={e => {
+            setSearchQuery(e.target.value);
+            setCurrentPage(1);
+          }}
+          className='flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm'
+        />
+        <select
+          value={genreFilter}
+          onChange={e => {
+            setGenreFilter(e.target.value);
+            setCurrentPage(1);
+          }}
+          className='px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm'
+        >
+          <option value='all'>All Genres</option>
+          {genres.map(genre => (
+            <option key={genre} value={genre}>
+              {genre}
+            </option>
+          ))}
+        </select>
+        <select
+          value={statusFilter}
+          onChange={e => {
+            setStatusFilter(e.target.value);
+            setCurrentPage(1);
+          }}
+          className='px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm'
+        >
+          <option value='all'>All Status</option>
+          <option value='draft'>Draft</option>
+          <option value='published'>Published</option>
+        </select>
+      </div>
+
+      {/* Results count */}
+      <div className='text-sm text-muted-foreground'>
+        Showing {musics.length > 0 ? startIndex + 1 : 0}-
+        {Math.min(startIndex + ITEMS_PER_PAGE, filteredMusics.length)} of{' '}
+        {filteredMusics.length} results
+      </div>
+
+      {/* Grid */}
       <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
         {musics.map(music => (
           <Card key={music.songId} className='overflow-hidden'>
@@ -292,12 +367,47 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
         ))}
       </div>
 
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className='flex items-center justify-center gap-2 mt-6'>
+          <Button
+            variant='outline'
+            size='sm'
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+          >
+            Previous
+          </Button>
+          <div className='flex items-center gap-1'>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+              <Button
+                key={page}
+                variant={currentPage === page ? 'default' : 'outline'}
+                size='sm'
+                onClick={() => setCurrentPage(page)}
+                className='w-8 h-8 p-0'
+              >
+                {page}
+              </Button>
+            ))}
+          </div>
+          <Button
+            variant='outline'
+            size='sm'
+            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+            disabled={currentPage === totalPages}
+          >
+            Next
+          </Button>
+        </div>
+      )}
+
       <audio ref={audioRef} className='hidden' />
 
       {/* Detailed Music Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className='bg-transparent border-0 p-0 text-white max-w-[95vw] sm:max-w-sm md:max-w-md max-h-[85vh] mx-auto'>
-          <div className='bg-slate-900/90 backdrop-blur-md border border-indigo-400/30 rounded-xl shadow-2xl max-h-full flex flex-col'>
+        <DialogContent className='bg-transparent border-0 p-0 text-white max-w-[95vw] sm:max-w-sm md:max-w-md mx-auto !max-h-[90vh]'>
+          <div className='bg-slate-900/90 backdrop-blur-md border border-indigo-400/30 rounded-xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden'>
             {selectedMusic && (
               <>
                 <div className='relative flex-shrink-0'>

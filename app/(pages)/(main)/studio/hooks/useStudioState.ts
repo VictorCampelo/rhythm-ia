@@ -171,7 +171,7 @@ export function useStudioState(
           setTimestamps(newTimestamps);
         }
 
-        const gameState = new GameState(onsetData, isMobile, diff);
+        const gameState = new GameState(onsetData, isMobile, diff, settings);
         results[diff] = {
           points: gameState.getPoints(),
           groups: gameState.getGroups(),
@@ -193,7 +193,7 @@ export function useStudioState(
       setIsProcessing(false);
       setProcessingProgress(0);
     }
-  }, [audioProcessorRef, difficulty, isMobile]);
+  }, [audioProcessorRef, difficulty, isMobile, settings]);
 
   const generateGroups = useCallback(() => {
     if (timestamps.length === 0) return;
@@ -204,13 +204,13 @@ export function useStudioState(
       frequency: { bass: 0, mid: 0, treble: 0, energy: 0 },
       flux: 0,
     }));
-    const gameState = new GameState(onsetData, isMobile, difficulty);
+    const gameState = new GameState(onsetData, isMobile, difficulty, settings);
     setGenerationResult({
       points: gameState.getPoints(),
       groups: gameState.getGroups(),
       settings: gameState.getSettings(),
     });
-  }, [timestamps, isMobile, difficulty]);
+  }, [timestamps, isMobile, difficulty, settings]);
 
   const handlePointPositionChange = useCallback(
     (pointId: string, x: number, y: number) => {
@@ -515,13 +515,16 @@ export function useStudioState(
       jsonUrls: { easy: string; medium: string; hard: string }
     ) => {
       try {
+        console.log('🎵 Loading music from URL:', musicUrl);
         const response = await fetch(musicUrl);
         const blob = await response.blob();
         const file = new File([blob], 'music.mp3', { type: 'audio/mpeg' });
 
         currentFileRef.current = file;
-        setAudioSrc(URL.createObjectURL(file));
+        const audioUrl = URL.createObjectURL(file);
+        setAudioSrc(audioUrl);
         setFileName('Loaded Music');
+        console.log('✅ Audio loaded:', audioUrl);
 
         const results: {
           easy: GenerationResult | null;
@@ -534,17 +537,24 @@ export function useStudioState(
         };
 
         for (const diff of ['easy', 'medium', 'hard'] as Difficulty[]) {
+          console.log(`📥 Loading JSON for ${diff}:`, jsonUrls[diff]);
           const jsonResponse = await fetch(jsonUrls[diff]);
           const jsonData = await jsonResponse.json();
 
           const points = jsonData.mobile || jsonData.desktop || [];
+          const loadedSettings = jsonData.settings || defaultSettings;
 
-          const gameState = new GameState(points, isMobile, diff);
+          const gameState = new GameState(
+            points,
+            isMobile,
+            diff,
+            loadedSettings
+          );
 
           results[diff] = {
             points: gameState.getPoints(),
             groups: gameState.getGroups(),
-            settings: jsonData.metadata || defaultSettings,
+            settings: loadedSettings,
           };
         }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { GenerationResult } from '@/lib/types/game-canvas-types';
+import { useEffect, useRef, useState } from 'react';
 import StudioCanvas from './StudioCanvas';
 
 interface Props {
@@ -31,23 +32,79 @@ export default function StudioPreviewCanvas({
   onPointRemove,
   backgroundImageUrl,
 }: Props) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [canvasDimensions, setCanvasDimensions] = useState({
+    width: 0,
+    height: 0,
+  });
+
+  useEffect(() => {
+    const updateCanvasDimensions = () => {
+      if (containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        const availableWidth = rect.width;
+        const availableHeight = rect.height;
+
+        // Maintain aspect ratio (16:9)
+        const aspectRatio = 16 / 9;
+        let width = availableWidth;
+        let height = availableWidth / aspectRatio;
+
+        // If height exceeds available height, scale down based on height
+        if (height > availableHeight) {
+          height = availableHeight;
+          width = availableHeight * aspectRatio;
+        }
+
+        setCanvasDimensions({
+          width: Math.max(width, 300),
+          height: Math.max(height, 200),
+        });
+      }
+    };
+
+    // Initial calculation
+    updateCanvasDimensions();
+
+    // ResizeObserver for dynamic recalculation
+    const resizeObserver = new ResizeObserver(() => {
+      updateCanvasDimensions();
+    });
+
+    if (containerRef.current) {
+      resizeObserver.observe(containerRef.current);
+    }
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, []);
+
   return (
     <div
-      className='w-full h-full max-h-[600px] min-h-[400px] flex flex-col relative overflow-hidden'
+      ref={containerRef}
+      className='w-full h-full flex flex-col relative overflow-hidden'
       style={
         backgroundImageUrl
           ? {
-              backgroundImage: `url(${backgroundImageUrl})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }
+            backgroundImage: `url(${backgroundImageUrl})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }
           : {}
       }
     >
       {backgroundImageUrl && (
         <div className='absolute inset-0 bg-black/40 backdrop-blur-sm' />
       )}
-      <div className='relative z-10 w-full h-full'>
+      <div
+        className='relative z-10 flex items-center justify-center'
+        style={{
+          width: canvasDimensions.width,
+          height: canvasDimensions.height,
+          margin: '0 auto',
+        }}
+      >
         <StudioCanvas
           generationResult={generationResult}
           audioRef={audioRef}

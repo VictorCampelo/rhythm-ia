@@ -205,14 +205,14 @@ function SongsPageContent() {
                         className={`
                             relative flex items-center justify-center rounded-lg transition-all duration-300 font-medium
                             ${(() => {
-                              if (isActive) {
-                                return `bg-gradient-to-r ${tab.gradient} text-white shadow-lg ${tab.shadowColor}`;
-                              }
-                              if (hasAccess) {
-                                return 'text-slate-400 hover:text-white hover:bg-slate-800/60';
-                              }
-                              return 'text-slate-500 opacity-50 cursor-not-allowed';
-                            })()}
+                            if (isActive) {
+                              return `bg-gradient-to-r ${tab.gradient} text-white shadow-lg ${tab.shadowColor}`;
+                            }
+                            if (hasAccess) {
+                              return 'text-slate-400 hover:text-white hover:bg-slate-800/60';
+                            }
+                            return 'text-slate-500 opacity-50 cursor-not-allowed';
+                          })()}
                           `}
                         style={{
                           minHeight: TOUCH_TARGETS.medium,
@@ -241,15 +241,15 @@ function SongsPageContent() {
         </header>
 
         <main
-          className='flex-1 min-h-0 flex flex-col'
+          className='flex-1 min-h-0 flex flex-col overflow-y-auto scrollbar-hide'
           style={{
             paddingLeft: SPACING.lg,
             paddingRight: SPACING.lg,
             paddingBottom: SPACING.lg,
           }}
         >
-          <div className='w-full h-full bg-slate-900/40 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden'>
-            <div className='h-full' style={{ padding: SPACING['md'] }}>
+          <div className='w-full bg-slate-900/40 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden flex-1 flex flex-col'>
+            <div className='h-full overflow-y-auto scrollbar-hide' style={{ padding: SPACING['md'] }}>
               {activeTab === 'library' && (
                 <AccessGate feature='MUSIC_LIBRARY_BASIC'>
                   <LibraryTab

@@ -104,10 +104,11 @@ export class GameState {
   constructor(
     data: OnsetData[] | ClickablePoint[],
     isMobile = false,
-    difficulty: Difficulty = 'medium'
+    difficulty: Difficulty = 'medium',
+    customSettings?: GenerationSettings
   ) {
     this.isMobile = isMobile;
-    this.settings = this.getSettingsForDifficulty(difficulty);
+    this.settings = customSettings || this.getSettingsForDifficulty(difficulty);
 
     // Aplicar multiplicadores de timing baseado na dificuldade
     const timing = timingMultipliers[difficulty];

@@ -9,7 +9,7 @@ import {
   ClickablePoint,
   GenerationResult,
 } from '@/lib/types/game-canvas-types';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 interface StudioCanvasProps {
   generationResult: GenerationResult;
@@ -79,8 +79,19 @@ export default function StudioCanvas({
 
   useEffect(() => {
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-    return () => window.removeEventListener('resize', resizeCanvas);
+    // Use ResizeObserver instead of window resize for better performance
+    const resizeObserver = new ResizeObserver(() => {
+      resizeCanvas();
+    });
+
+    const container = canvasRef.current?.parentElement;
+    if (container) {
+      resizeObserver.observe(container);
+    }
+
+    return () => {
+      resizeObserver.disconnect();
+    };
   }, [resizeCanvas]);
 
   useEffect(() => {
@@ -89,7 +100,16 @@ export default function StudioCanvas({
 
     const onPlay = () => setIsPlaying(true);
     const onPause = () => setIsPlaying(false);
-    const onTimeUpdate = () => setCurrentTime(audio.currentTime * 1000);
+
+    // Throttle timeupdate to reduce re-renders
+    let lastTimeUpdate = 0;
+    const onTimeUpdate = () => {
+      const now = performance.now();
+      if (now - lastTimeUpdate > 16) { // ~60fps
+        lastTimeUpdate = now;
+        setCurrentTime(audio.currentTime * 1000);
+      }
+    };
 
     audio.addEventListener('play', onPlay);
     audio.addEventListener('pause', onPause);
@@ -104,7 +124,7 @@ export default function StudioCanvas({
     };
   }, [audioRef]);
 
-  const getActivePoints = useCallback((): ClickablePoint[] => {
+  const getActivePoints = useMemo((): ClickablePoint[] => {
     let pointsToShow = generationResult.points;
 
     if (
@@ -151,7 +171,7 @@ export default function StudioCanvas({
       let closestPoint: ClickablePoint | null = null;
       let closestDistance = Infinity;
 
-      for (const point of getActivePoints()) {
+      for (const point of getActivePoints) {
         const distance = Math.hypot(normX - point.x, normY - point.y);
         if (distance < hitRadius && distance < closestDistance) {
           closestDistance = distance;
@@ -357,10 +377,10 @@ export default function StudioCanvas({
 
   const drawStudioConnections = useCallback(
     (ctx: CanvasRenderingContext2D) => {
-      const pointsToDraw = getActivePoints();
+      const pointsToDraw = getActivePoints;
       if (!pointsToDraw) return;
 
-      const visualPoints = pointsToDraw.map(p =>
+      const visualPoints = pointsToDraw.map((p: ClickablePoint) =>
         dragState.draggedPoint?.id === p.id && dragPositionRef.current
           ? { ...p, x: dragPositionRef.current.x, y: dragPositionRef.current.y }
           : p
@@ -401,10 +421,10 @@ export default function StudioCanvas({
 
   const drawPoints = useCallback(
     (ctx: CanvasRenderingContext2D) => {
-      const pointsToDraw = getActivePoints();
+      const pointsToDraw = getActivePoints;
       if (!pointsToDraw) return;
 
-      const visualPoints = pointsToDraw.map(p =>
+      const visualPoints = pointsToDraw.map((p: ClickablePoint) =>
         dragState.draggedPoint?.id === p.id && dragPositionRef.current
           ? { ...p, x: dragPositionRef.current.x, y: dragPositionRef.current.y }
           : p
