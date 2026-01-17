@@ -200,7 +200,7 @@ export default function StudioClient() {
     <>
       <ResponsiveLayout
         controlPanel={
-          <div className='space-y-3 md:space-y-4 flex flex-col'>
+          <div className='space-y-2 md:space-y-4 flex flex-col'>
             <StudioFileConfig
               t={t}
               editMusicId={editMusicId}
@@ -244,15 +244,14 @@ export default function StudioClient() {
             />
 
             <Card>
-              <CardContent className='p-4 space-y-4'>
+              <CardContent className='p-3 md:p-4 space-y-3 md:space-y-4'>
                 <AccessGate feature='STUDIO_ADVANCED'>
-                  <div className='space-y-3'>
-                    <div className='flex items-center justify-between rounded-lg border p-3 shadow-sm'>
+                  <div className='space-y-2 md:space-y-3'>
+                    <div className='flex items-center justify-between rounded-lg border p-2 md:p-3 shadow-sm'>
                       <div className='space-y-0.5'>
-                        <Label>{t('studio.mobileLayout', 'studio')}</Label>
-                        <CardDescription>
-                          {' '}
-                          {t('studio.mobileLayoutDesc', 'studio')}{' '}
+                        <Label className='text-sm'>{t('studio.mobileLayout', 'studio')}</Label>
+                        <CardDescription className='text-xs hidden md:block'>
+                          {t('studio.mobileLayoutDesc', 'studio')}
                         </CardDescription>
                       </div>
                       <Switch
@@ -261,14 +260,13 @@ export default function StudioClient() {
                         onCheckedChange={setIsMobile}
                       />
                     </div>
-                    <div className='flex items-center justify-between rounded-lg border p-3 shadow-sm'>
+                    <div className='flex items-center justify-between rounded-lg border p-2 md:p-3 shadow-sm'>
                       <div className='space-y-0.5'>
-                        <Label>
+                        <Label className='text-sm'>
                           {t('studio.highQualityPreview', 'studio')}
                         </Label>
-                        <CardDescription>
-                          {' '}
-                          {t('studio.highQualityPreviewDesc', 'studio')}{' '}
+                        <CardDescription className='text-xs hidden md:block'>
+                          {t('studio.highQualityPreviewDesc', 'studio')}
                         </CardDescription>
                       </div>
                       <Switch
@@ -277,12 +275,11 @@ export default function StudioClient() {
                         onCheckedChange={setHighQualityPreview}
                       />
                     </div>
-                    <div className='flex items-center justify-between rounded-lg border p-3 shadow-sm'>
+                    <div className='flex items-center justify-between rounded-lg border p-2 md:p-3 shadow-sm'>
                       <div className='space-y-0.5'>
-                        <Label>{t('studio.showGrid', 'studio')}</Label>
-                        <CardDescription>
-                          {' '}
-                          {t('studio.showGridDesc', 'studio')}{' '}
+                        <Label className='text-sm'>{t('studio.showGrid', 'studio')}</Label>
+                        <CardDescription className='text-xs hidden md:block'>
+                          {t('studio.showGridDesc', 'studio')}
                         </CardDescription>
                       </div>
                       <Switch
@@ -296,15 +293,15 @@ export default function StudioClient() {
               </CardContent>
             </Card>
 
-            <div className='flex-grow'></div>
+            <div className='flex-grow hidden md:block'></div>
 
             <Card>
-              <CardContent className='p-3'>
+              <CardContent className='p-2 md:p-3'>
                 <div className='flex flex-col gap-2'>
                   <Button
                     onClick={() => setIsSaveModalOpen(true)}
                     disabled={!audioSrc && !generationResult}
-                    className='w-full'
+                    className='w-full h-9 md:h-10 text-sm'
                     variant='default'
                   >
                     <Save className='w-4 h-4 mr-2' />
@@ -313,20 +310,18 @@ export default function StudioClient() {
                   <Button
                     onClick={downloadJson}
                     disabled={timestamps.length === 0}
-                    className='w-full'
+                    className='w-full h-9 md:h-10 text-sm'
                     variant='secondary'
                   >
-                    {' '}
-                    {t('studio.downloadJson', 'studio')}{' '}
+                    {t('studio.downloadJson', 'studio')}
                   </Button>
                   <Button
                     onClick={clearAll}
                     variant='destructive'
-                    className='w-full'
+                    className='w-full h-9 md:h-10 text-sm'
                   >
-                    {' '}
-                    <XCircle className='w-4 h-4 mr-2' />{' '}
-                    {t('studio.clearAll', 'studio')}{' '}
+                    <XCircle className='w-4 h-4 mr-2' />
+                    {t('studio.clearAll', 'studio')}
                   </Button>
                 </div>
               </CardContent>

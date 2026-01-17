@@ -1,0 +1,55 @@
+import { authOptions } from '@/lib/auth';
+import {
+  createErrorResponse,
+  createSuccessResponse,
+} from '@/lib/types/api-response';
+import { handleServiceError } from '@/lib/utils/error-handler';
+import { uploadBufferToR2 } from '@/lib/utils/r2-upload';
+import { getServerSession } from 'next-auth';
+import { NextRequest, NextResponse } from 'next/server';
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        createErrorResponse('UNAUTHORIZED', 'Please sign in'),
+        { status: 401 }
+      );
+    }
+
+    const body = await request.json();
+    const { studioData } = body;
+
+    if (!studioData) {
+      return NextResponse.json(
+        createErrorResponse('MISSING_DATA', 'Studio data is required'),
+        { status: 400 }
+      );
+    }
+
+    const tempId = `temp_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+    const jsonBuffer = Buffer.from(JSON.stringify(studioData));
+    const jsonPath = `temp/studio-data/${tempId}.json`;
+
+    const url = await uploadBufferToR2(
+      jsonBuffer,
+      jsonPath,
+      'application/json'
+    );
+
+    return NextResponse.json(
+      createSuccessResponse({
+        url,
+        tempId,
+      })
+    );
+  } catch (error) {
+    handleServiceError(error, 'POST /api/studio/upload-data');
+    return NextResponse.json(
+      createErrorResponse('INTERNAL_ERROR', 'Failed to upload studio data'),
+      { status: 500 }
+    );
+  }
+}

@@ -71,11 +71,11 @@ export default function StudioCanvas({
     const canvas = canvasRef.current;
     const container = canvas?.parentElement;
     if (canvas && container) {
-      const renderScale = 0.78;
+      const renderScale = isMobile ? 0.65 : 0.78;
       canvas.width = container.clientWidth * renderScale;
       canvas.height = container.clientHeight * renderScale;
     }
-  }, []);
+  }, [isMobile]);
 
   useEffect(() => {
     resizeCanvas();
@@ -126,30 +126,26 @@ export default function StudioCanvas({
   }, [audioRef]);
 
   const getActivePoints = useMemo((): ClickablePoint[] => {
-    let pointsToShow = generationResult.points;
-
     if (
       viewMode === 'group' &&
       selectedGroupIndex !== null &&
       generationResult.groups[selectedGroupIndex]
     ) {
-      pointsToShow = generationResult.groups[selectedGroupIndex];
+      return generationResult.groups[selectedGroupIndex];
     }
 
-    // In group view we need all points visible/editable even if the group isn't active in time
     if (!isPlaying || viewMode === 'group') {
-      return pointsToShow;
+      return generationResult.points;
     }
 
     const APPEAR_WINDOW = 1200;
     const OK_WINDOW = 900;
     const missFadeDuration = 1000;
+    const totalWindow = APPEAR_WINDOW + OK_WINDOW + missFadeDuration;
 
-    return pointsToShow.filter(point => {
+    return generationResult.points.filter(point => {
       const timeDiff = point.time - currentTime;
-      return (
-        timeDiff <= APPEAR_WINDOW && timeDiff >= -(OK_WINDOW + missFadeDuration)
-      );
+      return timeDiff <= APPEAR_WINDOW && timeDiff >= -totalWindow;
     });
   }, [
     generationResult.points,
@@ -512,10 +508,22 @@ export default function StudioCanvas({
     ]
   );
 
+  const lastRenderTime = useRef(0);
   const render = useCallback(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
+
+    const now = performance.now();
+    const targetFps = isMobile ? 30 : 60;
+    const frameTime = 1000 / targetFps;
+
+    if (now - lastRenderTime.current < frameTime) {
+      animationFrameRef.current = requestAnimationFrame(render);
+      return;
+    }
+
+    lastRenderTime.current = now;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 

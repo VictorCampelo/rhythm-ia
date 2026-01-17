@@ -33,15 +33,14 @@ export default function StudioFileConfig(props: {
 
   return (
     <Card>
-      <CardHeader>
-        {' '}
-        <CardTitle>
+      <CardHeader className='p-3 md:p-6'>
+        <CardTitle className='text-base md:text-lg'>
           {isEditingMode
             ? props.t('studio.editMusic', 'Edit Music')
             : props.t('studio.title', 'studio')}
-        </CardTitle>{' '}
+        </CardTitle>
       </CardHeader>
-      <CardContent className='space-y-4'>
+      <CardContent className='space-y-3 md:space-y-4 p-3 md:p-6'>
         <div className='space-y-2'>
           <div className='flex items-center justify-between'>
             <Label htmlFor='audio-file'>
@@ -150,9 +149,9 @@ export default function StudioFileConfig(props: {
                 <Button
                   onClick={() => props.setIsSettingsModalOpen(true)}
                   disabled={!props.audioSrc || props.isProcessing}
-                  className='w-full'
+                  className='w-full h-9 md:h-10 text-xs md:text-sm'
                 >
-                  <Wand2 className='h-4 w-4 mr-2' />{' '}
+                  <Wand2 className='h-3 w-3 md:h-4 md:w-4 mr-1 md:mr-2' />
                   {props.isProcessing
                     ? props.t('studio.processing', 'studio')
                     : props.t('studio.autoGenerate', 'studio')}
@@ -160,29 +159,27 @@ export default function StudioFileConfig(props: {
                 {props.isProcessing && (
                   <Progress
                     value={props.processingProgress}
-                    className='w-full'
+                    className='w-full h-1.5 md:h-2'
                   />
                 )}
               </div>
               <Button
                 onClick={props.generateGroups}
                 disabled={props.timestamps.length === 0}
-                className='w-full'
+                className='w-full h-9 md:h-10 text-xs md:text-sm'
                 variant='outline'
               >
-                {' '}
-                {props.t('studio.manualGenerate', 'studio')}{' '}
+                {props.t('studio.manualGenerate', 'studio')}
               </Button>
             </div>
             {props.generationResult && (
               <Button
                 onClick={props.improveLayout}
-                className='w-full'
+                className='w-full h-9 md:h-10 text-xs md:text-sm'
                 variant='outline'
               >
-                {' '}
-                <Layout className='w-4 h-4 mr-2' />{' '}
-                {props.t('studio.fixLayout', 'studio')}{' '}
+                <Layout className='w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2' />
+                {props.t('studio.fixLayout', 'studio')}
               </Button>
             )}
           </div>

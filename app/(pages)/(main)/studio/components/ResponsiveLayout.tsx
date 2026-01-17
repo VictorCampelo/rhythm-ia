@@ -15,7 +15,8 @@ export function ResponsiveLayout({
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Initial check
+    let resizeTimeout: NodeJS.Timeout;
+
     const checkViewport = () => {
       if (containerRef.current) {
         const width = containerRef.current.clientWidth;
@@ -25,54 +26,57 @@ export function ResponsiveLayout({
 
     checkViewport();
 
-    // ResizeObserver for dynamic layout recalculation
-    const resizeObserver = new ResizeObserver(() => {
-      checkViewport();
-    });
+    const debouncedCheck = () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(checkViewport, 150);
+    };
+
+    const resizeObserver = new ResizeObserver(debouncedCheck);
 
     if (containerRef.current) {
       resizeObserver.observe(containerRef.current);
     }
 
-    // Fallback: window resize listener
     const handleWindowResize = () => {
-      checkViewport();
+      debouncedCheck();
     };
 
     window.addEventListener('resize', handleWindowResize);
 
     return () => {
+      clearTimeout(resizeTimeout);
       resizeObserver.disconnect();
       window.removeEventListener('resize', handleWindowResize);
     };
   }, []);
 
+  if (isMobile) {
+    return (
+      <div
+        ref={containerRef}
+        className='h-[calc(100vh-80px)] flex flex-col overflow-hidden'
+      >
+        <div className='flex-1 overflow-y-auto overscroll-contain'>
+          <div className='p-3 space-y-3'>
+            <div className='sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 -mx-3 px-3 pb-3'>
+              {canvas}
+            </div>
+            <div className='pb-safe'>{controlPanel}</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={containerRef}
-      className={`h-[calc(100vh-80px)] ${
-        isMobile
-          ? 'flex flex-col gap-4 p-4 overflow-y-auto'
-          : 'grid grid-cols-1 lg:grid-cols-3 gap-4 p-4'
-      }`}
+      className='h-[calc(100vh-80px)] grid grid-cols-1 lg:grid-cols-3 gap-4 p-4'
     >
-      {/* Control Panel */}
-      <div
-        className={`${
-          isMobile ? 'w-full order-1' : 'lg:col-span-1 space-y-4 flex flex-col'
-        }`}
-      >
+      <div className='lg:col-span-1 space-y-4 flex flex-col overflow-y-auto'>
         {controlPanel}
       </div>
-
-      {/* Canvas Section */}
-      <div
-        className={`${
-          isMobile ? 'w-full order-2' : 'lg:col-span-2 flex flex-col'
-        }`}
-      >
-        {canvas}
-      </div>
+      <div className='lg:col-span-2 flex flex-col'>{canvas}</div>
     </div>
   );
 }

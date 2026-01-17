@@ -5,7 +5,6 @@ import {
   createErrorResponse,
   createSuccessResponse,
 } from '@/lib/types/api-response';
-import { decompressDataServer } from '@/lib/utils/compression-server';
 import { handleServiceError } from '@/lib/utils/error-handler';
 import { uploadBufferToR2, uploadToR2 } from '@/lib/utils/r2-upload';
 import { getServerSession } from 'next-auth';
@@ -51,18 +50,17 @@ export async function POST(request: NextRequest) {
     const artist = formData.get('artist') as string;
     const genre = formData.get('genre') as string;
     const tags = formData.get('tags') as string;
-    const studioDataRaw = formData.get('studioData');
-    const isCompressed = formData.get('isCompressed') === 'true';
+    const studioDataUrl = formData.get('studioDataUrl') as string;
     const backgroundImage = formData.get('backgroundImage') as File | null;
     const audioFile = formData.get('audioFile') as File | null;
     const isUpdate = formData.get('isUpdate') === 'true';
     const existingSongId = formData.get('songId') as string | null;
 
-    if (!title || !artist || !genre || !studioDataRaw) {
+    if (!title || !artist || !genre || !studioDataUrl) {
       return NextResponse.json(
         createErrorResponse(
           'MISSING_FIELDS',
-          'Missing required fields: title, artist, genre, studioData'
+          'Missing required fields: title, artist, genre, studioDataUrl'
         ),
         { status: 400 }
       );
@@ -80,17 +78,14 @@ export async function POST(request: NextRequest) {
 
     let studioData;
     try {
-      if (isCompressed) {
-        const compressedString = studioDataRaw as string;
-        studioData = decompressDataServer(compressedString);
-      } else {
-        const studioDataFile = studioDataRaw as File;
-        const studioDataText = await studioDataFile.text();
-        studioData = JSON.parse(studioDataText);
+      const response = await fetch(studioDataUrl);
+      if (!response.ok) {
+        throw new Error('Failed to fetch studio data');
       }
+      studioData = await response.json();
     } catch {
       return NextResponse.json(
-        createErrorResponse('INVALID_DATA', 'Invalid studio data format'),
+        createErrorResponse('INVALID_DATA', 'Failed to load studio data'),
         { status: 400 }
       );
     }

@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { compressData } from '@/lib/utils/compression';
 import { useIntl } from '@/providers/IntlProvider';
 import { Loader2, Upload, X } from 'lucide-react';
 import Image from 'next/image';
@@ -110,17 +109,6 @@ export default function StudioSaveModal({
     setError(null);
 
     try {
-      const formData = new FormData();
-      formData.append('title', title);
-      formData.append('artist', artist);
-      formData.append('genre', genre);
-      formData.append('tags', tags);
-
-      if (editingMusic) {
-        formData.append('songId', editingMusic.songId);
-        formData.append('isUpdate', 'true');
-      }
-
       const compactData = {
         easy: generationResults.easy?.points || [],
         medium: generationResults.medium?.points || [],
@@ -129,9 +117,32 @@ export default function StudioSaveModal({
         duration: generationSettings.duration || 0,
       };
 
-      const compressedData = await compressData(compactData);
-      formData.append('studioData', compressedData);
-      formData.append('isCompressed', 'true');
+      const uploadResponse = await fetch('/api/studio/upload-data', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ studioData: compactData }),
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error('Failed to upload studio data');
+      }
+
+      const uploadData = await uploadResponse.json();
+      const studioDataUrl = uploadData.data.url;
+
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('artist', artist);
+      formData.append('genre', genre);
+      formData.append('tags', tags);
+      formData.append('studioDataUrl', studioDataUrl);
+
+      if (editingMusic) {
+        formData.append('songId', editingMusic.songId);
+        formData.append('isUpdate', 'true');
+      }
 
       if (backgroundImage) {
         formData.append('backgroundImage', backgroundImage);
