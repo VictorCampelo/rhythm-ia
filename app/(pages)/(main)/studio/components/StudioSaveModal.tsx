@@ -117,20 +117,30 @@ export default function StudioSaveModal({
         duration: generationSettings.duration || 0,
       };
 
-      const uploadResponse = await fetch('/api/studio/upload-data', {
+      const urlResponse = await fetch('/api/studio/get-upload-url', {
         method: 'POST',
+      });
+
+      if (!urlResponse.ok) {
+        throw new Error('Failed to get upload URL');
+      }
+
+      const urlData = await urlResponse.json();
+      const { uploadUrl, publicUrl } = urlData.data;
+
+      const uploadResponse = await fetch(uploadUrl, {
+        method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ studioData: compactData }),
+        body: JSON.stringify(compactData),
       });
 
       if (!uploadResponse.ok) {
-        throw new Error('Failed to upload studio data');
+        throw new Error('Failed to upload studio data to storage');
       }
 
-      const uploadData = await uploadResponse.json();
-      const studioDataUrl = uploadData.data.url;
+      const studioDataUrl = publicUrl;
 
       const formData = new FormData();
       formData.append('title', title);

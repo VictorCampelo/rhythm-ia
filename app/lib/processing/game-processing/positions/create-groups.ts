@@ -77,9 +77,7 @@ const shouldStartNewGroup = (
 ): boolean => {
   if (currentGroup.length === 0) return false;
 
-  // More aggressive size limits
   if (currentGroup.length >= effectiveMaxSize) return true;
-  if (currentGroup.length >= 5) return true; // Hard cap at 5
 
   const lastOnset = currentGroup[currentGroup.length - 1];
   const timeDiff = (onset.time - lastOnset.time) * 1000;
@@ -116,8 +114,7 @@ export const createGroups = (
 
   const { minGroupSize, maxGroupSize } = settings;
 
-  // Prefer smaller max group size
-  const adjustedMaxSize = Math.min(maxGroupSize, 5);
+  const adjustedMaxSize = maxGroupSize;
 
   const sortedOnsets = [...onsets].sort((a, b) => a.time - b.time);
 
@@ -151,8 +148,7 @@ export const createGroups = (
     const isRapidSequence = timeDiff < RAPID_SEQUENCE_THRESHOLD * 1000;
     const effectiveMaxSize = Math.min(
       isRapidSequence ? MAX_RAPID_GROUP_SIZE : adjustedMaxSize,
-      MAX_GROUP_SIZE_LIMIT,
-      5 // Hard limit
+      MAX_GROUP_SIZE_LIMIT
     );
 
     if (
@@ -187,11 +183,23 @@ export const createGroups = (
   const balancedGroups = balanceGroups(
     mergedGroups,
     minGroupSize,
-    Math.min(maxGroupSize, 6) // Cap balance at 6
+    maxGroupSize
   );
 
-  const finalMaxSize = Math.min(maxGroupSize, MAX_GROUP_SIZE_LIMIT, 6);
-  return optimizeForGeometricShapes(balancedGroups, finalMaxSize);
+  const finalMaxSize = Math.min(maxGroupSize, MAX_GROUP_SIZE_LIMIT);
+  const finalGroups = optimizeForGeometricShapes(balancedGroups, finalMaxSize);
+
+  const groupSizes = finalGroups.map(g => g.length);
+  console.log(`🎯 Group creation complete:`, {
+    minGroupSize,
+    maxGroupSize,
+    totalGroups: finalGroups.length,
+    groupSizes,
+    smallestGroup: Math.min(...groupSizes),
+    largestGroup: Math.max(...groupSizes),
+  });
+
+  return finalGroups;
 };
 
 const mergeSmallAdjacentGroups = (
@@ -205,20 +213,21 @@ const mergeSmallAdjacentGroups = (
   let i = 0;
 
   while (i < groups.length) {
-    const current = groups[i];
+    let current = groups[i];
 
-    // Only merge if current group is very small (< minSize)
-    if (current.length < minSize && i + 1 < groups.length) {
+    // Aggressively merge groups smaller than minSize
+    while (current.length < minSize && i + 1 < groups.length) {
       const next = groups[i + 1];
       const lastOfCurrent = current[current.length - 1];
       const firstOfNext = next[0];
       const timeDiff = (firstOfNext.time - lastOfCurrent.time) * 1000;
 
-      // Merge only if very close and combined size stays small
-      if (timeDiff < adaptiveGap * 1.0 && current.length + next.length <= 5) {
-        result.push([...current, ...next]);
-        i += 2;
-        continue;
+      // More lenient merging for small groups
+      if (timeDiff < adaptiveGap * 2.0) {
+        current = [...current, ...next];
+        i++;
+      } else {
+        break;
       }
     }
 

@@ -10,6 +10,7 @@ import {
   GenerationSettings,
   OnsetData,
 } from '@/lib/types/game-canvas-types';
+import { applyDifficultyToSettings } from '@/lib/utils/difficulty-settings';
 import { SetStateAction, useCallback, useRef, useState } from 'react';
 
 type EditMode = 'view' | 'add' | 'remove';
@@ -171,7 +172,13 @@ export function useStudioState(
           setTimestamps(newTimestamps);
         }
 
-        const gameState = new GameState(onsetData, isMobile, diff, settings);
+        const difficultySettings = applyDifficultyToSettings(settings, diff);
+        const gameState = new GameState(
+          onsetData,
+          isMobile,
+          diff,
+          difficultySettings
+        );
         results[diff] = {
           points: gameState.getPoints(),
           groups: gameState.getGroups(),
@@ -182,11 +189,19 @@ export function useStudioState(
       setGenerationResults(results);
       setGenerationResult(results[difficulty]);
 
-      // Log note counts for debugging
       console.log('🎵 Note generation complete:');
-      console.log(`  Easy: ${results.easy?.points.length || 0} notes`);
-      console.log(`  Medium: ${results.medium?.points.length || 0} notes`);
-      console.log(`  Hard: ${results.hard?.points.length || 0} notes`);
+      console.log(
+        `  Easy: ${results.easy?.points.length || 0} notes (${results.easy?.groups.length || 0} groups)`
+      );
+      console.log(`    Settings:`, results.easy?.settings);
+      console.log(
+        `  Medium: ${results.medium?.points.length || 0} notes (${results.medium?.groups.length || 0} groups)`
+      );
+      console.log(`    Settings:`, results.medium?.settings);
+      console.log(
+        `  Hard: ${results.hard?.points.length || 0} notes (${results.hard?.groups.length || 0} groups)`
+      );
+      console.log(`    Settings:`, results.hard?.settings);
     } catch (error) {
       console.error('Auto-generation error:', error);
     } finally {
