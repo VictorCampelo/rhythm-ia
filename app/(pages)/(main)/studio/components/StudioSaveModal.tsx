@@ -128,13 +128,17 @@ export default function StudioSaveModal({
       const urlData = await urlResponse.json();
       const { uploadUrl, publicUrl, headers: uploadHeaders } = urlData.data;
 
+      const studioDataBlob = new Blob([JSON.stringify(compactData)], {
+        type: 'application/json',
+      });
+
       const uploadResponse = await fetch(uploadUrl, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           ...(uploadHeaders || {}),
         },
-        body: JSON.stringify(compactData),
+        body: studioDataBlob,
       });
 
       if (!uploadResponse.ok) {
