@@ -28,26 +28,27 @@ export async function POST() {
     const bucketName = process.env.R2_BUCKET_NAME;
     const publicBaseUrl = process.env.R2_PUBLIC_URL;
 
-    if (
-      !accountId ||
-      !accessKeyId ||
-      !secretAccessKey ||
-      !bucketName ||
-      !publicBaseUrl
-    ) {
-      throw new Error('R2 configuration missing');
+    const missingVars = [];
+    if (!accountId) missingVars.push('R2_ACCOUNT_ID');
+    if (!accessKeyId) missingVars.push('R2_ACCESS_KEY_ID');
+    if (!secretAccessKey) missingVars.push('R2_SECRET_ACCESS_KEY');
+    if (!bucketName) missingVars.push('R2_BUCKET_NAME');
+    if (!publicBaseUrl) missingVars.push('R2_PUBLIC_URL');
+
+    if (missingVars.length > 0) {
+      throw new Error(`R2 configuration missing: ${missingVars.join(', ')}`);
     }
 
     const { uploadUrl, headers } = createPresignedPutUrl({
-      accountId,
-      accessKeyId,
-      secretAccessKey,
-      bucketName,
+      accountId: accountId!,
+      accessKeyId: accessKeyId!,
+      secretAccessKey: secretAccessKey!,
+      bucketName: bucketName!,
       key,
       contentType: 'application/json',
     });
 
-    const publicUrl = `${publicBaseUrl.replace(/\/$/, '')}/${key}`;
+    const publicUrl = `${publicBaseUrl!.replace(/\/$/, '')}/${key}`;
 
     return NextResponse.json(
       createSuccessResponse({
