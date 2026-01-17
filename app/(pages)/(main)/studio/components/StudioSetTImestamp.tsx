@@ -96,32 +96,32 @@ export default function StudioSetTimeStamp(props: {
                               (point: {
                                 id: Key | null | undefined;
                                 number:
-                                | string
-                                | number
-                                | bigint
-                                | boolean
-                                | ReactElement<
-                                  unknown,
-                                  string | JSXElementConstructor<any>
-                                >
-                                | Iterable<ReactNode>
-                                | ReactPortal
-                                | Promise<
                                   | string
                                   | number
                                   | bigint
                                   | boolean
-                                  | ReactPortal
                                   | ReactElement<
-                                    unknown,
-                                    string | JSXElementConstructor<any>
-                                  >
+                                      unknown,
+                                      string | JSXElementConstructor<any>
+                                    >
                                   | Iterable<ReactNode>
+                                  | ReactPortal
+                                  | Promise<
+                                      | string
+                                      | number
+                                      | bigint
+                                      | boolean
+                                      | ReactPortal
+                                      | ReactElement<
+                                          unknown,
+                                          string | JSXElementConstructor<any>
+                                        >
+                                      | Iterable<ReactNode>
+                                      | null
+                                      | undefined
+                                    >
                                   | null
-                                  | undefined
-                                >
-                                | null
-                                | undefined;
+                                  | undefined;
                                 time: number;
                               }) => (
                                 <div

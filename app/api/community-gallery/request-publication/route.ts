@@ -1,7 +1,7 @@
 import { authOptions } from '@/lib/auth';
 import {
   getPublicationRequestsCollection,
-  getUserMusicsCollection
+  getUserMusicsCollection,
 } from '@/lib/database/collections';
 import {
   createErrorResponse,
@@ -110,7 +110,9 @@ export async function POST(request: NextRequest) {
       try {
         const { ObjectId } = await import('mongodb');
         if (ObjectId.isValid(musicId)) {
-          music = await userMusicsCollection.findOne({ _id: new ObjectId(musicId) });
+          music = await userMusicsCollection.findOne({
+            _id: new ObjectId(musicId),
+          });
         }
       } catch (e) {
         // Continue if not a valid ObjectId
@@ -120,11 +122,7 @@ export async function POST(request: NextRequest) {
     // If still not found, try searching by any field that might contain the musicId
     if (!music) {
       music = await userMusicsCollection.findOne({
-        $or: [
-          { songId: musicId },
-          { _id: musicId },
-          { id: musicId },
-        ],
+        $or: [{ songId: musicId }, { _id: musicId }, { id: musicId }],
       });
     }
 

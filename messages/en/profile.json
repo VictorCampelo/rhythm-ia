@@ -57,7 +57,11 @@
       "difficulty": "Difficulty",
       "easy": "easy",
       "medium": "medium",
-      "hard": "hard"
+      "hard": "hard",
+      "manage": "Manage",
+      "preview": "Preview",
+      "publish": "Publish",
+      "remove": "Remove"
     }
   }
 }

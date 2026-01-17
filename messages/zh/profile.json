@@ -60,7 +60,11 @@
       "difficulty": "难度",
       "easy": "简单",
       "medium": "中等",
-      "hard": "困难"
+      "hard": "困难",
+      "manage": "管理",
+      "preview": "预览",
+      "publish": "发布",
+      "remove": "移除"
     }
   }
 }

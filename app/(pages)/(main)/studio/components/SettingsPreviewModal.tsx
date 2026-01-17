@@ -14,10 +14,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Difficulty, GenerationSettings } from '@/lib/types/game-canvas-types';
 import { AlertCircle } from 'lucide-react';
 import React from 'react';
-import {
-  ValidationError,
-  settingsMetadata,
-} from '../hooks/useSettingsManager';
+import { ValidationError, settingsMetadata } from '../hooks/useSettingsManager';
 import { SettingInput } from './SettingInput';
 
 export interface SettingsPreviewModalProps {

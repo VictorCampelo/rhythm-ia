@@ -60,7 +60,11 @@
       "difficulty": "難易度",
       "easy": "簡単",
       "medium": "中等",
-      "hard": "困難"
+      "hard": "困難",
+      "manage": "管理",
+      "preview": "プレビュー",
+      "publish": "公開",
+      "remove": "削除"
     }
   }
 }

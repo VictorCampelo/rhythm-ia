@@ -64,6 +64,7 @@ Apply settings to generation algorithm
 **Purpose**: Modal/drawer that displays all generation settings before auto-generation
 
 **Props**:
+
 ```typescript
 interface SettingsPreviewModalProps {
   isOpen: boolean;
@@ -77,6 +78,7 @@ interface SettingsPreviewModalProps {
 ```
 
 **Sections**:
+
 - Group Configuration (minGroupSize, maxGroupSize, maxTimeGapMs)
 - Position Configuration (minSpacing, groupSpacing, minDist, radius)
 - Pattern Flow (angleMinDegrees, flowStrength, flowDamping, groupAngleCosineThreshold)
@@ -87,11 +89,13 @@ interface SettingsPreviewModalProps {
 **Purpose**: Manages layout breakpoints and responsive behavior
 
 **Breakpoints**:
+
 - Mobile: < 768px (single column, vertical stack)
 - Tablet: 768px - 1024px (single column with adjusted spacing)
 - Desktop: ≥ 1024px (two columns, side-by-side)
 
 **Features**:
+
 - Detects viewport changes and recalculates layout
 - Collapses accordion sections on mobile by default
 - Adjusts canvas dimensions based on available space
@@ -102,6 +106,7 @@ interface SettingsPreviewModalProps {
 **Purpose**: Manages settings state, persistence, and validation
 
 **Functions**:
+
 ```typescript
 interface SettingsManager {
   settings: GenerationSettings;
@@ -115,6 +120,7 @@ interface SettingsManager {
 ```
 
 **Local Storage Keys**:
+
 - `studio_settings_custom`: Custom user settings
 - `studio_settings_last_difficulty`: Last selected difficulty
 - `studio_settings_version`: Schema version for migrations
@@ -124,6 +130,7 @@ interface SettingsManager {
 **Purpose**: Reusable component for displaying and editing individual settings
 
 **Props**:
+
 ```typescript
 interface SettingInputProps {
   label: string;
@@ -139,6 +146,7 @@ interface SettingInputProps {
 ```
 
 **Features**:
+
 - Slider input with value display
 - Tooltip on hover
 - Error message display
@@ -147,6 +155,7 @@ interface SettingInputProps {
 ## Data Models
 
 ### GenerationSettings (existing, no changes)
+
 ```typescript
 interface GenerationSettings {
   minGroupSize: number;
@@ -164,6 +173,7 @@ interface GenerationSettings {
 ```
 
 ### ValidationError (new)
+
 ```typescript
 interface ValidationError {
   field: keyof GenerationSettings;
@@ -173,6 +183,7 @@ interface ValidationError {
 ```
 
 ### SettingsMetadata (new)
+
 ```typescript
 interface SettingMetadata {
   key: keyof GenerationSettings;
@@ -258,28 +269,34 @@ interface SettingMetadata {
 ## Design Decisions and Rationales
 
 ### 1. Modal vs. Inline Settings
+
 **Decision**: Use a modal/drawer for pre-generation settings
 **Rationale**: Separates configuration from generation, making the workflow clearer. Users explicitly confirm settings before generation begins.
 
 ### 2. Settings Categorization
+
 **Decision**: Group settings by function (group, position, flow)
 **Rationale**: Reduces cognitive load by organizing related settings together. Users can focus on one aspect at a time.
 
 ### 3. Local Storage Persistence
+
 **Decision**: Save settings to browser local storage
 **Rationale**: Improves UX by remembering user preferences without requiring backend changes. Respects user's customization across sessions.
 
 ### 4. Mobile-First Responsive Design
+
 **Decision**: Start with mobile layout, enhance for larger screens
 **Rationale**: Ensures the studio works on all devices. Mobile users get a functional experience, desktop users get an optimized layout.
 
 ### 5. Real-Time Validation
+
 **Decision**: Validate settings as user types, show errors immediately
 **Rationale**: Provides immediate feedback, preventing invalid configurations before generation starts.
 
 ## Responsive Breakpoints
 
 ### Mobile (< 768px)
+
 - Single column layout
 - Canvas full width
 - Control panel below canvas
@@ -288,6 +305,7 @@ interface SettingMetadata {
 - Reduced padding and margins
 
 ### Tablet (768px - 1024px)
+
 - Single column layout
 - Canvas full width
 - Control panel below canvas
@@ -295,6 +313,7 @@ interface SettingMetadata {
 - Adjusted spacing for readability
 
 ### Desktop (≥ 1024px)
+
 - Two column layout (1/3 control panel, 2/3 canvas)
 - Side-by-side arrangement
 - All accordion sections expanded

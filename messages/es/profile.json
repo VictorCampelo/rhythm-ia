@@ -60,7 +60,11 @@
       "difficulty": "Dificultad",
       "easy": "fácil",
       "medium": "medio",
-      "hard": "dificil"
+      "hard": "dificil",
+      "manage": "Gestionar",
+      "preview": "Previsualizar",
+      "publish": "Publicar",
+      "remove": "Eliminar"
     }
   }
 }

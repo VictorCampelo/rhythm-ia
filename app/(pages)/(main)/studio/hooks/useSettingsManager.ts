@@ -60,7 +60,8 @@ export const settingsMetadata: SettingMetadata[] = [
     min: 2,
     max: 10,
     step: 1,
-    tooltip: 'Controls the smallest group size. Lower values create more varied patterns.',
+    tooltip:
+      'Controls the smallest group size. Lower values create more varied patterns.',
   },
   {
     key: 'maxGroupSize',
@@ -70,7 +71,8 @@ export const settingsMetadata: SettingMetadata[] = [
     min: 3,
     max: 15,
     step: 1,
-    tooltip: 'Controls the largest group size. Higher values create longer sequences.',
+    tooltip:
+      'Controls the largest group size. Higher values create longer sequences.',
   },
   {
     key: 'maxTimeGapMs',
@@ -166,9 +168,13 @@ export const settingsMetadata: SettingMetadata[] = [
 
 export function useSettingsManager() {
   const [settings, setSettings] = useState<GenerationSettings>(defaultSettings);
-  const [customSettings, setCustomSettings] = useState<Partial<GenerationSettings>>({});
+  const [customSettings, setCustomSettings] = useState<
+    Partial<GenerationSettings>
+  >({});
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
-  const [validationErrors, setValidationErrors] = useState<ValidationError[]>([]);
+  const [validationErrors, setValidationErrors] = useState<ValidationError[]>(
+    []
+  );
 
   // Load settings from localStorage on mount
   useEffect(() => {
@@ -193,7 +199,10 @@ export function useSettingsManager() {
         setCustomSettings(parsed);
       }
 
-      if (savedDifficulty && ['easy', 'medium', 'hard'].includes(savedDifficulty)) {
+      if (
+        savedDifficulty &&
+        ['easy', 'medium', 'hard'].includes(savedDifficulty)
+      ) {
         setDifficulty(savedDifficulty as Difficulty);
       }
     } catch (error) {
@@ -201,138 +210,167 @@ export function useSettingsManager() {
     }
   }, []);
 
-  const saveToLocalStorage = useCallback((customSettingsToSave: Partial<GenerationSettings>, difficultyToSave: Difficulty) => {
-    try {
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(customSettingsToSave));
-      localStorage.setItem(DIFFICULTY_STORAGE_KEY, difficultyToSave);
-      localStorage.setItem(STORAGE_VERSION_KEY, CURRENT_VERSION.toString());
-    } catch (error) {
-      console.error('Failed to save settings to localStorage:', error);
-    }
-  }, []);
-
-  const validateSettings = useCallback((settingsToValidate: GenerationSettings): ValidationError[] => {
-    const errors: ValidationError[] = [];
-
-    // Group size validation
-    if (settingsToValidate.minGroupSize < 2) {
-      errors.push({
-        field: 'minGroupSize',
-        message: 'Min group size must be at least 2',
-        severity: 'error',
-      });
-    }
-
-    if (settingsToValidate.maxGroupSize < settingsToValidate.minGroupSize) {
-      errors.push({
-        field: 'maxGroupSize',
-        message: 'Max group size must be greater than or equal to min group size',
-        severity: 'error',
-      });
-    }
-
-    if (settingsToValidate.maxGroupSize > 20) {
-      errors.push({
-        field: 'maxGroupSize',
-        message: 'Max group size must not exceed 20',
-        severity: 'error',
-      });
-    }
-
-    // Spacing validation
-    if (settingsToValidate.minSpacing <= 0) {
-      errors.push({
-        field: 'minSpacing',
-        message: 'Min spacing must be greater than 0',
-        severity: 'error',
-      });
-    }
-
-    if (settingsToValidate.groupSpacing <= 0) {
-      errors.push({
-        field: 'groupSpacing',
-        message: 'Group spacing must be greater than 0',
-        severity: 'error',
-      });
-    }
-
-    if (settingsToValidate.minDist <= 0) {
-      errors.push({
-        field: 'minDist',
-        message: 'Min distance must be greater than 0',
-        severity: 'error',
-      });
-    }
-
-    // Pattern validation
-    if (settingsToValidate.angleMinDegrees < 10 || settingsToValidate.angleMinDegrees > 90) {
-      errors.push({
-        field: 'angleMinDegrees',
-        message: 'Angle must be between 10 and 90 degrees',
-        severity: 'error',
-      });
-    }
-
-    if (settingsToValidate.flowDamping < 0.7 || settingsToValidate.flowDamping > 0.99) {
-      errors.push({
-        field: 'flowDamping',
-        message: 'Flow damping must be between 0.7 and 0.99',
-        severity: 'error',
-      });
-    }
-
-    if (settingsToValidate.flowStrength < 0.05 || settingsToValidate.flowStrength > 1) {
-      errors.push({
-        field: 'flowStrength',
-        message: 'Flow strength must be between 0.05 and 1',
-        severity: 'error',
-      });
-    }
-
-    return errors;
-  }, []);
-
-  const applyDifficultyPreset = useCallback((newDifficulty: Difficulty) => {
-    const multipliers = difficultyMultipliers[newDifficulty] || {};
-    const newSettings: GenerationSettings = { ...defaultSettings };
-
-    // Apply multipliers to default settings
-    for (const key in multipliers) {
-      const settingKey = key as keyof GenerationSettings;
-      const multiplier = multipliers[settingKey];
-      if (multiplier !== undefined) {
-        newSettings[settingKey] = Math.round((defaultSettings[settingKey] * multiplier) * 100) / 100;
+  const saveToLocalStorage = useCallback(
+    (
+      customSettingsToSave: Partial<GenerationSettings>,
+      difficultyToSave: Difficulty
+    ) => {
+      try {
+        localStorage.setItem(
+          SETTINGS_STORAGE_KEY,
+          JSON.stringify(customSettingsToSave)
+        );
+        localStorage.setItem(DIFFICULTY_STORAGE_KEY, difficultyToSave);
+        localStorage.setItem(STORAGE_VERSION_KEY, CURRENT_VERSION.toString());
+      } catch (error) {
+        console.error('Failed to save settings to localStorage:', error);
       }
-    }
+    },
+    []
+  );
 
-    // Merge with custom settings that don't have multipliers
-    // This preserves user customizations that aren't affected by difficulty
-    for (const key in customSettings) {
-      const settingKey = key as keyof GenerationSettings;
-      if (!(settingKey in multipliers)) {
-        newSettings[settingKey] = customSettings[settingKey]!;
+  const validateSettings = useCallback(
+    (settingsToValidate: GenerationSettings): ValidationError[] => {
+      const errors: ValidationError[] = [];
+
+      // Group size validation
+      if (settingsToValidate.minGroupSize < 2) {
+        errors.push({
+          field: 'minGroupSize',
+          message: 'Min group size must be at least 2',
+          severity: 'error',
+        });
       }
-    }
 
-    setDifficulty(newDifficulty);
-    setSettings(newSettings);
-    saveToLocalStorage(customSettings, newDifficulty);
+      if (settingsToValidate.maxGroupSize < settingsToValidate.minGroupSize) {
+        errors.push({
+          field: 'maxGroupSize',
+          message:
+            'Max group size must be greater than or equal to min group size',
+          severity: 'error',
+        });
+      }
 
-    const errors = validateSettings(newSettings);
-    setValidationErrors(errors);
-  }, [customSettings, saveToLocalStorage, validateSettings]);
+      if (settingsToValidate.maxGroupSize > 20) {
+        errors.push({
+          field: 'maxGroupSize',
+          message: 'Max group size must not exceed 20',
+          severity: 'error',
+        });
+      }
 
-  const updateSetting = useCallback((key: keyof GenerationSettings, value: number) => {
-    const newSettings = { ...settings, [key]: value };
-    const newCustomSettings = { ...customSettings, [key]: value };
+      // Spacing validation
+      if (settingsToValidate.minSpacing <= 0) {
+        errors.push({
+          field: 'minSpacing',
+          message: 'Min spacing must be greater than 0',
+          severity: 'error',
+        });
+      }
 
-    setSettings(newSettings);
-    setCustomSettings(newCustomSettings);
-    saveToLocalStorage(newCustomSettings, difficulty);
+      if (settingsToValidate.groupSpacing <= 0) {
+        errors.push({
+          field: 'groupSpacing',
+          message: 'Group spacing must be greater than 0',
+          severity: 'error',
+        });
+      }
 
-    const errors = validateSettings(newSettings);
-    setValidationErrors(errors);
-  }, [settings, customSettings, difficulty, saveToLocalStorage, validateSettings]);
+      if (settingsToValidate.minDist <= 0) {
+        errors.push({
+          field: 'minDist',
+          message: 'Min distance must be greater than 0',
+          severity: 'error',
+        });
+      }
+
+      // Pattern validation
+      if (
+        settingsToValidate.angleMinDegrees < 10 ||
+        settingsToValidate.angleMinDegrees > 90
+      ) {
+        errors.push({
+          field: 'angleMinDegrees',
+          message: 'Angle must be between 10 and 90 degrees',
+          severity: 'error',
+        });
+      }
+
+      if (
+        settingsToValidate.flowDamping < 0.7 ||
+        settingsToValidate.flowDamping > 0.99
+      ) {
+        errors.push({
+          field: 'flowDamping',
+          message: 'Flow damping must be between 0.7 and 0.99',
+          severity: 'error',
+        });
+      }
+
+      if (
+        settingsToValidate.flowStrength < 0.05 ||
+        settingsToValidate.flowStrength > 1
+      ) {
+        errors.push({
+          field: 'flowStrength',
+          message: 'Flow strength must be between 0.05 and 1',
+          severity: 'error',
+        });
+      }
+
+      return errors;
+    },
+    []
+  );
+
+  const applyDifficultyPreset = useCallback(
+    (newDifficulty: Difficulty) => {
+      const multipliers = difficultyMultipliers[newDifficulty] || {};
+      const newSettings: GenerationSettings = { ...defaultSettings };
+
+      // Apply multipliers to default settings
+      for (const key in multipliers) {
+        const settingKey = key as keyof GenerationSettings;
+        const multiplier = multipliers[settingKey];
+        if (multiplier !== undefined) {
+          newSettings[settingKey] =
+            Math.round(defaultSettings[settingKey] * multiplier * 100) / 100;
+        }
+      }
+
+      // Merge with custom settings that don't have multipliers
+      // This preserves user customizations that aren't affected by difficulty
+      for (const key in customSettings) {
+        const settingKey = key as keyof GenerationSettings;
+        if (!(settingKey in multipliers)) {
+          newSettings[settingKey] = customSettings[settingKey]!;
+        }
+      }
+
+      setDifficulty(newDifficulty);
+      setSettings(newSettings);
+      saveToLocalStorage(customSettings, newDifficulty);
+
+      const errors = validateSettings(newSettings);
+      setValidationErrors(errors);
+    },
+    [customSettings, saveToLocalStorage, validateSettings]
+  );
+
+  const updateSetting = useCallback(
+    (key: keyof GenerationSettings, value: number) => {
+      const newSettings = { ...settings, [key]: value };
+      const newCustomSettings = { ...customSettings, [key]: value };
+
+      setSettings(newSettings);
+      setCustomSettings(newCustomSettings);
+      saveToLocalStorage(newCustomSettings, difficulty);
+
+      const errors = validateSettings(newSettings);
+      setValidationErrors(errors);
+    },
+    [settings, customSettings, difficulty, saveToLocalStorage, validateSettings]
+  );
 
   const resetToDefaults = useCallback(() => {
     setSettings(defaultSettings);

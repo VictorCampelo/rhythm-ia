@@ -2,13 +2,7 @@
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -16,15 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useUserPoints } from '@/hooks/use-user-points';
-import {
-  Check,
-  Coins,
-  Loader2,
-  Music,
-  Pause,
-  Play,
-  Plus
-} from 'lucide-react';
+import { Check, Coins, Loader2, Music, Pause, Play, Plus } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -159,12 +145,13 @@ function MusicPreviewDialog({
             <Button
               onClick={() => onAddToCollection(music.musicId)}
               disabled={music.isInUserCollection || isAddingToCollection}
-              className={`w-full ${music.isInUserCollection
-                ? 'bg-green-600/20 border-green-500/50 text-green-300'
-                : music.pointPrice > 0
-                  ? 'bg-yellow-600 hover:bg-yellow-700'
-                  : 'bg-indigo-600 hover:bg-indigo-700'
-                }`}
+              className={`w-full ${
+                music.isInUserCollection
+                  ? 'bg-green-600/20 border-green-500/50 text-green-300'
+                  : music.pointPrice > 0
+                    ? 'bg-yellow-600 hover:bg-yellow-700'
+                    : 'bg-indigo-600 hover:bg-indigo-700'
+              }`}
               variant={music.isInUserCollection ? 'outline' : 'default'}
             >
               {isAddingToCollection ? (
@@ -246,10 +233,7 @@ export function CommunityGalleryTab() {
   // Pagination
   const totalPages = Math.ceil(filteredMusics.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const musics = filteredMusics.slice(
-    startIndex,
-    startIndex + ITEMS_PER_PAGE
-  );
+  const musics = filteredMusics.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   const handleMusicClick = (music: CommunityGalleryMusicItem) => {
     setSelectedMusic(music);
@@ -377,110 +361,68 @@ export function CommunityGalleryTab() {
       </div>
 
       {/* Grid */}
-      <div className='grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3'>
+      <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4'>
         {musics.map(music => (
-          <Card
+          <div
             key={music._id}
-            className='overflow-hidden cursor-pointer hover:shadow-lg transition-shadow'
+            className='cursor-pointer select-none group'
+            onClick={() => handleMusicClick(music)}
           >
-            {/* Enhanced CD Vinyl Design */}
-            <div className='relative h-36 w-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-3 overflow-hidden'>
-              {/* Background glow effect */}
-              <div className='absolute inset-0 bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent' />
-              <div className='relative w-28 h-28'>
-                {/* Outer vinyl ring with enhanced gradient */}
-                <div className='absolute inset-0 rounded-full bg-gradient-to-br from-slate-600 via-slate-700 to-black shadow-xl border border-slate-600/30' />
-
-                {/* Vinyl grooves effect */}
-                <div className='absolute inset-0.5 rounded-full border border-slate-500/20' />
-                <div className='absolute inset-1 rounded-full border border-slate-500/15' />
-                <div className='absolute inset-1.5 rounded-full border border-slate-500/10' />
-
-                {/* CD/Vinyl with rotating image */}
-                <div className='absolute inset-2 rounded-full overflow-hidden animate-spin-slow shadow-inner'>
+            <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
+              <div className='absolute inset-0 rounded-full bg-gradient-to-br from-slate-400/50 via-slate-700 to-slate-950 shadow-2xl border border-slate-700/60 group-hover:shadow-indigo-500/40 transition-all duration-300'>
+                <div className='absolute inset-1 rounded-full border border-white/5' />
+                <div className='absolute inset-2 rounded-full border border-white/10 opacity-70' />
+                <div className='absolute inset-3 rounded-full overflow-hidden shadow-inner'>
                   <Image
                     src={music.music?.imageUrl || '/placeholder.jpg'}
                     alt={music.music?.title || music.title}
                     fill
-                    className='object-cover'
-                    priority
+                    className='object-cover rounded-full transition-transform duration-500 group-hover:scale-110'
                   />
-                  {/* Image overlay for vinyl effect */}
-                  <div className='absolute inset-0 bg-gradient-to-br from-transparent via-black/5 to-black/20' />
+                  <div className='absolute inset-0 rounded-full bg-gradient-to-t from-black/55 via-transparent to-transparent' />
                 </div>
+                <div className='absolute inset-7 rounded-full border border-white/15 animate-spin-slow group-hover:animate-[spin_6s_linear_infinite]' />
 
-                {/* Center label with enhanced design */}
-                <div className='absolute inset-10 rounded-full bg-gradient-to-br from-indigo-500 via-indigo-600 to-indigo-800 shadow-lg border border-indigo-400/30' />
-
-                {/* Center dot */}
-                <div className='absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-900 shadow-sm' />
-
-                {/* Enhanced shine effect */}
-                <div className='absolute inset-0 rounded-full bg-gradient-to-br from-white/20 via-white/5 to-transparent' />
-                <div className='absolute top-2 left-2 w-4 h-4 rounded-full bg-white/10 blur-sm' />
-              </div>
-
-              {/* Enhanced badges with better positioning */}
-              <div className='absolute top-2 right-2 flex flex-col gap-1'>
-                {music.isInUserCollection && (
-                  <Badge className='bg-green-500/90 hover:bg-green-500 text-white text-xs shadow-lg backdrop-blur-sm border border-green-400/30'>
-                    <Check className='w-2.5 h-2.5 mr-0.5' />
-                    Owned
-                  </Badge>
-                )}
+                <div className='absolute top-3 left-3 flex flex-col gap-1 text-[11px]'>
+                  {music.isInUserCollection && (
+                    <Badge className='bg-green-500/90 border border-green-400/30 text-white shadow-lg backdrop-blur-sm'>
+                      <Check className='w-3 h-3 mr-1' />
+                      Owned
+                    </Badge>
+                  )}
+                </div>
                 {music.pointPrice > 0 && (
-                  <Badge className='bg-yellow-500/90 hover:bg-yellow-500 text-white text-xs shadow-lg backdrop-blur-sm border border-yellow-400/30'>
-                    <Coins className='w-2.5 h-2.5 mr-0.5' />
-                    {music.pointPrice}
-                  </Badge>
+                  <div className='absolute top-3 right-3'>
+                    <Badge className='bg-yellow-500/90 border border-yellow-400/30 text-white shadow-lg backdrop-blur-sm'>
+                      <Coins className='w-3 h-3 mr-1' />
+                      {music.pointPrice}
+                    </Badge>
+                  </div>
                 )}
               </div>
-
-              {/* Subtle reflection effect at bottom */}
-              <div className='absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-slate-900/20 to-transparent' />
             </div>
 
-            <CardHeader className='p-2'>
-              <CardTitle className='line-clamp-1 text-sm'>
+            <div className='mt-2 text-center space-y-1'>
+              <h4 className='font-semibold text-white text-sm truncate group-hover:text-indigo-300 transition-colors duration-200'>
                 {music.music?.title || music.title}
-              </CardTitle>
-              <CardDescription className='line-clamp-1 text-xs'>
+              </h4>
+              <p className='text-xs text-slate-400 truncate'>
                 {music.music?.artist || music.artist}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className='p-2'>
-              <div className='flex gap-1'>
-                <Button
-                  size='sm'
-                  variant='outline'
-                  onClick={e => {
-                    e.stopPropagation();
-                    handleMusicClick(music);
-                  }}
-                  title='Preview music'
-                  className='flex-1 h-7 text-xs'
-                >
-                  <Play className='w-3 h-3 mr-0.5' />
-                  Play
-                </Button>
-                <Button
-                  size='sm'
-                  onClick={e => {
-                    e.stopPropagation();
-                    handleMusicClick(music);
-                  }}
-                  disabled={music.isInUserCollection}
-                  className='flex-1 h-7 text-xs'
-                >
-                  {music.isInUserCollection ? (
-                    <Check className='w-3 h-3' />
-                  ) : (
-                    <Plus className='w-3 h-3' />
-                  )}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+              </p>
+              <p className='text-[11px] uppercase tracking-wide text-slate-500'>
+                {music.music?.genre || 'Unknown'}
+              </p>
+              {music.pointPrice > 0 ? (
+                <p className='text-[11px] text-yellow-300 font-semibold'>
+                  {music.pointPrice} points
+                </p>
+              ) : (
+                <p className='text-[11px] text-green-300 font-semibold'>
+                  Free to add
+                </p>
+              )}
+            </div>
+          </div>
         ))}
       </div>
 

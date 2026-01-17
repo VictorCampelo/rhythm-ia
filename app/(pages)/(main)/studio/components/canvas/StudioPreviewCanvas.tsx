@@ -87,10 +87,10 @@ export default function StudioPreviewCanvas({
       style={
         backgroundImageUrl
           ? {
-            backgroundImage: `url(${backgroundImageUrl})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }
+              backgroundImage: `url(${backgroundImageUrl})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }
           : {}
       }
     >

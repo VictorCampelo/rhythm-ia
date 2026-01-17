@@ -64,16 +64,16 @@ export async function GET() {
         ...gallery,
         music: music
           ? {
-            songId: music.songId,
-            title: music.title,
-            artist: music.artist,
-            genre: music.genre,
-            difficulty: music.difficulty,
-            imageUrl: music.imageUrl,
-            musicUrl: music.musicUrl,
-            duration: music.duration,
-            bpm: music.bpm,
-          }
+              songId: music.songId,
+              title: music.title,
+              artist: music.artist,
+              genre: music.genre,
+              difficulty: music.difficulty,
+              imageUrl: music.imageUrl,
+              musicUrl: music.musicUrl,
+              duration: music.duration,
+              bpm: music.bpm,
+            }
           : null,
         isInUserCollection: userCollectionSet.has(gallery.musicId),
       };

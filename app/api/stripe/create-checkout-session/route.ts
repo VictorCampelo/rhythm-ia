@@ -125,28 +125,28 @@ export async function POST(request: NextRequest) {
         payment_method_types: ['card'],
         line_items: stripePriceId
           ? [
-            {
-              price: stripePriceId,
-              quantity: 1,
-            },
-          ]
-          : [
-            {
-              price_data: {
-                currency: 'brl',
-                product_data: {
-                  name: plan.name,
-                  description: plan.description,
-                  images: ['https://rhyffy.com/Rhyffy.png'],
-                },
-                unit_amount: plan.price,
-                recurring: {
-                  interval: plan.interval === 'yearly' ? 'year' : 'month',
-                },
+              {
+                price: stripePriceId,
+                quantity: 1,
               },
-              quantity: 1,
-            },
-          ],
+            ]
+          : [
+              {
+                price_data: {
+                  currency: 'brl',
+                  product_data: {
+                    name: plan.name,
+                    description: plan.description,
+                    images: ['https://rhyffy.com/Rhyffy.png'],
+                  },
+                  unit_amount: plan.price,
+                  recurring: {
+                    interval: plan.interval === 'yearly' ? 'year' : 'month',
+                  },
+                },
+                quantity: 1,
+              },
+            ],
         mode: 'subscription',
         success_url: `${process.env.NEXTAUTH_URL}/store?success=true&type=subscription&plan=${planId}`,
         cancel_url: `${process.env.NEXTAUTH_URL}/store?canceled=true`,

@@ -1,12 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
@@ -43,8 +38,7 @@ export default function StudioFileConfig(props: {
         <CardTitle>
           {isEditingMode
             ? props.t('studio.editMusic', 'Edit Music')
-            : props.t('studio.title', 'studio')
-          }
+            : props.t('studio.title', 'studio')}
         </CardTitle>{' '}
       </CardHeader>
       <CardContent className='space-y-4'>
@@ -82,7 +76,9 @@ export default function StudioFileConfig(props: {
           )}
           {isEditingMode && (
             <div className='text-xs text-muted-foreground bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-md p-2'>
-              {'You are editing an existing music. The original audio file is locked and cannot be changed. You can only modify the note patterns.'}
+              {
+                'You are editing an existing music. The original audio file is locked and cannot be changed. You can only modify the note patterns.'
+              }
             </div>
           )}
         </div>

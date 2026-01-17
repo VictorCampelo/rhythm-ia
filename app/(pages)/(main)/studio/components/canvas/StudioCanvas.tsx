@@ -105,7 +105,8 @@ export default function StudioCanvas({
     let lastTimeUpdate = 0;
     const onTimeUpdate = () => {
       const now = performance.now();
-      if (now - lastTimeUpdate > 16) { // ~60fps
+      if (now - lastTimeUpdate > 16) {
+        // ~60fps
         lastTimeUpdate = now;
         setCurrentTime(audio.currentTime * 1000);
       }

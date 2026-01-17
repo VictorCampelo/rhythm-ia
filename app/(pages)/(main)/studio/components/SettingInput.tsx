@@ -25,17 +25,7 @@ export interface SettingInputProps {
 
 export const SettingInput = React.forwardRef<HTMLDivElement, SettingInputProps>(
   (
-    {
-      label,
-      description,
-      value,
-      min,
-      max,
-      step,
-      onChange,
-      error,
-      tooltip,
-    },
+    { label, description, value, min, max, step, onChange, error, tooltip },
     ref
   ) => {
     const handleSliderChange = (values: number[]) => {
@@ -45,10 +35,10 @@ export const SettingInput = React.forwardRef<HTMLDivElement, SettingInputProps>(
     const hasError = !!error;
 
     return (
-      <div ref={ref} className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1">
-            <label className="text-sm font-medium text-foreground">
+      <div ref={ref} className='space-y-2'>
+        <div className='flex items-center justify-between gap-2'>
+          <div className='flex items-center gap-1'>
+            <label className='text-sm font-medium text-foreground'>
               {label}
             </label>
             {tooltip && (
@@ -56,14 +46,14 @@ export const SettingInput = React.forwardRef<HTMLDivElement, SettingInputProps>(
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
-                      type="button"
-                      className="inline-flex items-center justify-center rounded-full p-0.5 hover:bg-secondary"
+                      type='button'
+                      className='inline-flex items-center justify-center rounded-full p-0.5 hover:bg-secondary'
                       aria-label={`Help for ${label}`}
                     >
-                      <HelpCircle className="h-4 w-4 text-muted-foreground" />
+                      <HelpCircle className='h-4 w-4 text-muted-foreground' />
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent side="right" className="max-w-xs">
+                  <TooltipContent side='right' className='max-w-xs'>
                     {tooltip}
                   </TooltipContent>
                 </Tooltip>
@@ -80,7 +70,7 @@ export const SettingInput = React.forwardRef<HTMLDivElement, SettingInputProps>(
           </span>
         </div>
 
-        <p className="text-xs text-muted-foreground">{description}</p>
+        <p className='text-xs text-muted-foreground'>{description}</p>
 
         <Slider
           value={[value]}
@@ -93,7 +83,7 @@ export const SettingInput = React.forwardRef<HTMLDivElement, SettingInputProps>(
         />
 
         {error && (
-          <p className="text-xs font-medium text-destructive">{error}</p>
+          <p className='text-xs font-medium text-destructive'>{error}</p>
         )}
       </div>
     );
