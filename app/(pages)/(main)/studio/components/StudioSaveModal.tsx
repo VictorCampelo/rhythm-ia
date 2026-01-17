@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { compressData } from '@/lib/utils/compression';
 import { useIntl } from '@/providers/IntlProvider';
 import { Loader2, Upload, X } from 'lucide-react';
 import Image from 'next/image';
@@ -127,10 +128,10 @@ export default function StudioSaveModal({
         bpm: generationSettings.bpm || 120,
         duration: generationSettings.duration || 0,
       };
-      const dataBlob = new Blob([JSON.stringify(compactData)], {
-        type: 'application/json',
-      });
-      formData.append('studioData', dataBlob, 'studio-data.json');
+
+      const compressedData = await compressData(compactData);
+      formData.append('studioData', compressedData);
+      formData.append('isCompressed', 'true');
 
       if (backgroundImage) {
         formData.append('backgroundImage', backgroundImage);
