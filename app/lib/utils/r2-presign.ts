@@ -8,6 +8,8 @@ interface PresignOptions {
   key: string;
   expiresInSeconds?: number;
   contentType?: string;
+  customHost?: string;
+  useBucketBoundDomain?: boolean;
 }
 
 const ISODate = (date: Date) => {
@@ -55,12 +57,15 @@ export function createPresignedPutUrl({
   key,
   expiresInSeconds = 3600,
   contentType = 'application/json',
+  customHost,
+  useBucketBoundDomain = false,
 }: PresignOptions) {
-  const host = `${accountId}.r2.cloudflarestorage.com`;
-  const encodedPath = `/${encodeURIComponent(bucketName)}/${key
-    .split('/')
-    .map(encodeURIComponent)
-    .join('/')}`;
+  const host = customHost || `${accountId}.r2.cloudflarestorage.com`;
+  const keySegments = key.split('/').map(encodeURIComponent);
+  const pathSegments = useBucketBoundDomain
+    ? keySegments
+    : [encodeURIComponent(bucketName), ...keySegments];
+  const encodedPath = `/${pathSegments.join('/')}`;
 
   const method = 'PUT';
   const service = 's3';
