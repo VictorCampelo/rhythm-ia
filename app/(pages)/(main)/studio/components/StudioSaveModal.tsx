@@ -126,12 +126,13 @@ export default function StudioSaveModal({
       }
 
       const urlData = await urlResponse.json();
-      const { uploadUrl, publicUrl } = urlData.data;
+      const { uploadUrl, publicUrl, headers: uploadHeaders } = urlData.data;
 
       const uploadResponse = await fetch(uploadUrl, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
+          ...(uploadHeaders || {}),
         },
         body: JSON.stringify(compactData),
       });

@@ -4,10 +4,11 @@ import {
   createSuccessResponse,
 } from '@/lib/types/api-response';
 import { handleServiceError } from '@/lib/utils/error-handler';
+import { createPresignedPutUrl } from '@/lib/utils/r2-presign';
 import { getServerSession } from 'next-auth';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
     const session = await getServerSession(authOptions);
 
@@ -21,17 +22,32 @@ export async function POST(request: NextRequest) {
     const tempId = `temp_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
     const key = `temp/studio-data/${tempId}.json`;
 
-    const r2Endpoint = process.env.R2_ENDPOINT;
-    const r2AccessKeyId = process.env.R2_ACCESS_KEY_ID;
-    const r2SecretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
-    const r2BucketName = process.env.R2_BUCKET_NAME;
+    const accountId = process.env.R2_ACCOUNT_ID;
+    const accessKeyId = process.env.R2_ACCESS_KEY_ID;
+    const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+    const bucketName = process.env.R2_BUCKET_NAME;
+    const publicBaseUrl = process.env.R2_PUBLIC_URL;
 
-    if (!r2Endpoint || !r2AccessKeyId || !r2SecretAccessKey || !r2BucketName) {
+    if (
+      !accountId ||
+      !accessKeyId ||
+      !secretAccessKey ||
+      !bucketName ||
+      !publicBaseUrl
+    ) {
       throw new Error('R2 configuration missing');
     }
 
-    const uploadUrl = `${r2Endpoint}/${r2BucketName}/${key}`;
-    const publicUrl = `https://data.rhyffy.com/${key}`;
+    const { uploadUrl, headers } = createPresignedPutUrl({
+      accountId,
+      accessKeyId,
+      secretAccessKey,
+      bucketName,
+      key,
+      contentType: 'application/json',
+    });
+
+    const publicUrl = `${publicBaseUrl.replace(/\/$/, '')}/${key}`;
 
     return NextResponse.json(
       createSuccessResponse({
@@ -39,9 +55,7 @@ export async function POST(request: NextRequest) {
         publicUrl,
         key,
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers,
       })
     );
   } catch (error) {
