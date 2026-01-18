@@ -1,43 +1,11 @@
-'use client';
-import { UserStats as UserStatsType } from '@/lib/types/collections';
+import { useUserStats } from '@/hooks/use-user-stats';
 import { useIntl } from '@/providers/IntlProvider';
 import { useSession } from 'next-auth/react';
-import { useEffect, useState } from 'react';
 
 export function UserStats() {
   const { t } = useIntl();
   const { data: session } = useSession();
-  const [stats, setStats] = useState<UserStatsType | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (session?.user?.email) {
-      fetchUserStats();
-    }
-  }, [session]);
-
-  const fetchUserStats = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch('/api/user-stats');
-      if (response.ok) {
-        const { success, data } = await response.json();
-        if (success && data) {
-          setStats(data);
-        } else {
-          setStats(null);
-        }
-      } else {
-        // Handle case where user has played no games yet and has no stats doc
-        setStats(null);
-      }
-    } catch (error) {
-      console.error('Error fetching user stats:', error);
-      setStats(null);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { stats, loading } = useUserStats();
 
   if (!session?.user) {
     return (
@@ -50,12 +18,10 @@ export function UserStats() {
   if (loading) {
     return (
       <div className='space-y-4'>
-        {/* Skeleton loaders */}
         <div className='grid grid-cols-2 gap-4'>
-          <div className='h-20 bg-muted/50 rounded-lg animate-pulse'></div>
-          <div className='h-20 bg-muted/50 rounded-lg animate-pulse'></div>
-          <div className='h-20 bg-muted/50 rounded-lg animate-pulse'></div>
-          <div className='h-20 bg-muted/50 rounded-lg animate-pulse'></div>
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className='h-20 bg-slate-800/50 rounded-xl animate-pulse'></div>
+          ))}
         </div>
       </div>
     );
@@ -63,8 +29,8 @@ export function UserStats() {
 
   if (!stats) {
     return (
-      <div className='text-center p-8 bg-muted/50 rounded-lg'>
-        <p className='text-muted-foreground'>
+      <div className='text-center p-8 bg-slate-900/50 rounded-xl border border-dashed border-slate-800'>
+        <p className='text-slate-400'>
           {t('profile.playGameForStats', 'profile')}
         </p>
       </div>
@@ -74,35 +40,35 @@ export function UserStats() {
   return (
     <div className='space-y-4'>
       <div className='grid grid-cols-2 gap-4'>
-        <div className='text-center p-4 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-lg'>
-          <div className='text-2xl font-bold text-purple-400'>
+        <div className='text-center p-4 bg-gradient-to-br from-indigo-500/10 to-indigo-500/5 rounded-xl border border-indigo-500/20'>
+          <div className='text-2xl font-black text-indigo-400'>
             {stats.totalGamesPlayed}
           </div>
-          <div className='text-sm text-muted-foreground'>
+          <div className='text-[10px] font-bold uppercase tracking-widest text-slate-500'>
             {t('profile.gamesPlayed', 'profile')}
           </div>
         </div>
-        <div className='text-center p-4 bg-gradient-to-br from-pink-500/10 to-orange-500/10 rounded-lg'>
-          <div className='text-2xl font-bold text-pink-400'>
+        <div className='text-center p-4 bg-gradient-to-br from-purple-500/10 to-purple-500/5 rounded-xl border border-purple-500/20'>
+          <div className='text-2xl font-black text-purple-400'>
             {stats.bestScore.toLocaleString()}
           </div>
-          <div className='text-sm text-muted-foreground'>
+          <div className='text-[10px] font-bold uppercase tracking-widest text-slate-500'>
             {t('profile.bestScore', 'profile')}
           </div>
         </div>
-        <div className='text-center p-4 bg-gradient-to-br from-orange-500/10 to-yellow-500/10 rounded-lg'>
-          <div className='text-2xl font-bold text-orange-400'>
+        <div className='text-center p-4 bg-gradient-to-br from-teal-500/10 to-teal-500/5 rounded-xl border border-teal-500/20'>
+          <div className='text-2xl font-black text-teal-400'>
             {stats.avgAccuracy.toFixed(1)}%
           </div>
-          <div className='text-sm text-muted-foreground'>
+          <div className='text-[10px] font-bold uppercase tracking-widest text-slate-500'>
             {t('profile.avgAccuracy', 'profile')}
           </div>
         </div>
-        <div className='text-center p-4 bg-gradient-to-br from-yellow-500/10 to-green-500/10 rounded-lg'>
-          <div className='text-2xl font-bold text-yellow-400'>
+        <div className='text-center p-4 bg-gradient-to-br from-yellow-500/10 to-yellow-500/5 rounded-xl border border-yellow-500/20'>
+          <div className='text-2xl font-black text-yellow-400'>
             {stats.maxCombo}
           </div>
-          <div className='text-sm text-muted-foreground'>
+          <div className='text-[10px] font-bold uppercase tracking-widest text-slate-500'>
             {t('profile.maxCombo', 'profile')}
           </div>
         </div>
@@ -110,19 +76,19 @@ export function UserStats() {
 
       {stats.totalGamesPlayed > 0 && (
         <div className='grid grid-cols-2 gap-4'>
-          <div className='text-center p-3 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-lg'>
-            <div className='text-lg font-bold text-blue-400'>
+          <div className='text-center p-3 bg-slate-800/50 rounded-xl border border-slate-700/30'>
+            <div className='text-lg font-black text-slate-300'>
               {stats.webGames}
             </div>
-            <div className='text-xs text-muted-foreground'>
+            <div className='text-[9px] font-bold uppercase tracking-widest text-slate-500'>
               {t('profile.webGames', 'profile')}
             </div>
           </div>
-          <div className='text-center p-3 bg-gradient-to-br from-green-500/10 to-blue-500/10 rounded-lg'>
-            <div className='text-lg font-bold text-green-400'>
+          <div className='text-center p-3 bg-slate-800/50 rounded-xl border border-slate-700/30'>
+            <div className='text-lg font-black text-slate-300'>
               {stats.mobileGames}
             </div>
-            <div className='text-xs text-muted-foreground'>
+            <div className='text-[9px] font-bold uppercase tracking-widest text-slate-500'>
               {t('profile.mobileGames', 'profile')}
             </div>
           </div>
@@ -130,11 +96,11 @@ export function UserStats() {
       )}
 
       {stats.favoriteDevice && (
-        <div className='text-center p-3 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 rounded-lg'>
-          <div className='text-sm font-medium text-indigo-400'>
+        <div className='text-center p-3 bg-indigo-500/5 rounded-xl border border-indigo-500/10'>
+          <div className='text-[10px] font-bold uppercase tracking-widest text-indigo-400 mb-1'>
             {t('profile.favoriteDevice', 'profile')}
           </div>
-          <div className='text-xs text-muted-foreground'>
+          <div className='text-xs font-black text-slate-300'>
             {stats.favoriteDevice}
           </div>
         </div>

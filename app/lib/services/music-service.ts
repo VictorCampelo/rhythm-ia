@@ -4,6 +4,7 @@ import {
   getSeasonsCollection,
 } from '../database/collections';
 import { Music, Season } from '../types/collections';
+import { calculateRank } from '../utils/game-utils';
 import { getOwnedMusic, getSubscriptionStatus } from './store-service';
 import { getUserPremiumFeatures } from './user-service';
 
@@ -23,16 +24,6 @@ export interface ExclusiveMusic {
   isOwned?: boolean;
   isPremium?: boolean;
 }
-
-const calculateRank = (score: number, accuracy: number): string => {
-  if (accuracy === 100 && score > 100000) return 'S+';
-  if (accuracy > 98 && score > 90000) return 'S';
-  if (accuracy > 95 && score > 75000) return 'A';
-  if (accuracy > 90 && score > 50000) return 'B';
-  if (accuracy > 80 && score > 25000) return 'C';
-  if (accuracy > 70) return 'D';
-  return 'E';
-};
 
 export class MusicService {
   static async getAllMusic(

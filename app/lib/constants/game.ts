@@ -1,11 +1,17 @@
 export const GAME_CONSTANTS = {
-  POINTS_PER_SCORE: 1000,
+  POINTS_PER_SCORE: 5000,
   MIN_ACCURACY: 0,
   MAX_ACCURACY: 100,
   DEFAULT_PAGE_SIZE: 10,
   MAX_PAGE_SIZE: 100,
   LEADERBOARD_DEFAULT_LIMIT: 10,
   RECENT_RESULTS_LIMIT: 10,
+} as const;
+
+export const RANK_BONUS_POINTS = {
+  S: 50,
+  'S+': 100,
+  A: 20,
 } as const;
 
 export const DIFFICULTY_LEVELS = {
@@ -15,11 +21,12 @@ export const DIFFICULTY_LEVELS = {
 } as const;
 
 export const RANK_THRESHOLDS = {
-  S: 95,
-  A: 85,
-  B: 75,
-  C: 65,
-  D: 50,
+  'S+': { accuracy: 100, score: 100000 },
+  S: { accuracy: 98, score: 90000 },
+  A: { accuracy: 95, score: 75000 },
+  B: { accuracy: 90, score: 50000 },
+  C: { accuracy: 80, score: 25000 },
+  D: { accuracy: 70, score: 0 },
 } as const;
 
 export const LEADERBOARD_PERIODS = {

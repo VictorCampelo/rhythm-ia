@@ -1,4 +1,4 @@
-import { GAME_CONSTANTS } from '@/lib/constants/game';
+import { GAME_CONSTANTS, RANK_BONUS_POINTS } from '@/lib/constants/game';
 import { gameResultSchema } from '@/lib/schemas/game';
 import { AchievementService } from '@/lib/services/achievement-service';
 import { GameResultService } from '@/lib/services/game-result-service';
@@ -14,6 +14,7 @@ import {
   withAuthAndValidation,
 } from '@/lib/utils/api-utils';
 import { handleServiceError } from '@/lib/utils/error-handler';
+import { calculateRank } from '@/lib/utils/game-utils';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const POST = withAuthAndValidation(
@@ -21,9 +22,19 @@ export const POST = withAuthAndValidation(
   async (_request: NextRequest, data, { user }: ApiContext) => {
     try {
       const savedResult = await GameResultService.saveGameResult({
-        userId: user.id,
         ...data,
+        userId: user.id,
+        playedAt: data.playedAt ? new Date(data.playedAt) : new Date(),
       });
+
+      // Process creator royalties if applicable
+      const { EngagementService } = await import(
+        '@/lib/services/engagement-service'
+      );
+      await EngagementService.processCreatorRoyalty(
+        savedResult.songId,
+        user.email
+      );
 
       await UserStatsService.updateStats(user.id, savedResult);
 
@@ -44,12 +55,21 @@ export const POST = withAuthAndValidation(
           savedResult
         );
 
-      await AchievementService.addPoints(
-        user.id,
-        Math.floor(savedResult.score / GAME_CONSTANTS.POINTS_PER_SCORE),
-        'Game completion',
-        'game_completion'
+      const rank = calculateRank(savedResult.score, savedResult.accuracy);
+      const basePoints = Math.floor(
+        savedResult.score / GAME_CONSTANTS.POINTS_PER_SCORE
       );
+      const bonusPoints = (RANK_BONUS_POINTS as any)[rank] || 0;
+      const totalAwarded = basePoints + bonusPoints;
+
+      if (totalAwarded > 0) {
+        await AchievementService.addPoints(
+          user.id,
+          totalAwarded,
+          `Game completion (${rank})`,
+          'game_completion'
+        );
+      }
 
       return NextResponse.json(
         createSuccessResponse({

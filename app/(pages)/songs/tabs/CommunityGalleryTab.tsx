@@ -12,6 +12,7 @@ import {
 import { useUserPoints } from '@/hooks/use-user-points';
 import { Check, Coins, Loader2, Music, Pause, Play, Plus } from 'lucide-react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -141,35 +142,50 @@ function MusicPreviewDialog({
               </Button>
             </div>
 
-            {/* Add to Collection Button */}
-            <Button
-              onClick={() => onAddToCollection(music.musicId)}
-              disabled={music.isInUserCollection || isAddingToCollection}
-              className={`w-full ${
-                music.isInUserCollection
-                  ? 'bg-green-600/20 border-green-500/50 text-green-300'
-                  : music.pointPrice > 0
-                    ? 'bg-yellow-600 hover:bg-yellow-700'
-                    : 'bg-indigo-600 hover:bg-indigo-700'
-              }`}
-              variant={music.isInUserCollection ? 'outline' : 'default'}
-            >
-              {isAddingToCollection ? (
-                <Loader2 className='w-4 h-4 mr-2 animate-spin' />
-              ) : music.isInUserCollection ? (
-                <Check className='w-4 h-4 mr-2' />
-              ) : (
-                <Plus className='w-4 h-4 mr-2' />
-              )}
-              {music.isInUserCollection
-                ? 'In Collection'
-                : music.pointPrice > 0
-                  ? `Add for ${music.pointPrice} points`
-                  : 'Add to Collection (Free)'}
-            </Button>
+            {(() => {
+              const buttonVariant = music.isInUserCollection ? 'outline' : 'default';
+              let buttonBgClass = '';
+              if (music.isInUserCollection) {
+                buttonBgClass = 'bg-green-600/20 border-green-500/50 text-green-300';
+              } else if (music.pointPrice > 0) {
+                buttonBgClass = 'bg-yellow-600 hover:bg-yellow-700';
+              } else {
+                buttonBgClass = 'bg-indigo-600 hover:bg-indigo-700';
+              }
+
+              let buttonIcon;
+              if (isAddingToCollection) {
+                buttonIcon = <Loader2 className='w-4 h-4 mr-2 animate-spin' />;
+              } else if (music.isInUserCollection) {
+                buttonIcon = <Check className='w-4 h-4 mr-2' />;
+              } else {
+                buttonIcon = <Plus className='w-4 h-4 mr-2' />;
+              }
+
+              let buttonText = 'Add to Collection (Free)';
+              if (music.isInUserCollection) {
+                buttonText = 'In Collection';
+              } else if (music.pointPrice > 0) {
+                buttonText = `Add for ${music.pointPrice} points`;
+              }
+
+              return (
+                <Button
+                  onClick={() => onAddToCollection(music.musicId)}
+                  disabled={music.isInUserCollection || isAddingToCollection}
+                  className={`w-full ${buttonBgClass}`}
+                  variant={buttonVariant}
+                >
+                  {buttonIcon}
+                  {buttonText}
+                </Button>
+              );
+            })()}
           </div>
 
-          <audio ref={audioRef} src={music.music.musicUrl} preload='metadata' />
+          <audio ref={audioRef} src={music.music.musicUrl} preload='metadata'>
+            <track kind='captions' />
+          </audio>
         </div>
       </DialogContent>
     </Dialog>
@@ -188,7 +204,8 @@ export function CommunityGalleryTab() {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [genreFilter, setGenreFilter] = useState<string>('all');
-  const { points, refreshData: refreshUserPoints } = useUserPoints();
+  const router = useRouter();
+  const { points, isAuthenticated, refreshData: refreshUserPoints } = useUserPoints();
 
   useEffect(() => {
     fetchCommunityGalleryMusic();
@@ -241,6 +258,10 @@ export function CommunityGalleryTab() {
   };
 
   const handleAddToCollection = async (musicId: string) => {
+    if (!isAuthenticated) {
+      router.push('/auth/signin');
+      return;
+    }
     setIsAddingToCollection(true);
     try {
       const response = await fetch('/api/community-gallery/add-to-collection', {
@@ -363,9 +384,9 @@ export function CommunityGalleryTab() {
       {/* Grid */}
       <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4'>
         {musics.map(music => (
-          <div
+          <button
             key={music._id}
-            className='cursor-pointer select-none group'
+            className='w-full text-left cursor-pointer select-none group focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-xl p-1'
             onClick={() => handleMusicClick(music)}
           >
             <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
@@ -422,7 +443,7 @@ export function CommunityGalleryTab() {
                 </p>
               )}
             </div>
-          </div>
+          </button>
         ))}
       </div>
 

@@ -1,48 +1,49 @@
 'use client';
 
 import {
+  ReactNode,
   createContext,
   useContext,
-  useState,
-  ReactNode,
   useEffect,
+  useState,
 } from 'react';
 
 // Import all messages synchronously at the top
-import commonMessages from '../../messages/pt/common.json';
-import songsMessages from '../../messages/pt/songs.json';
-import dailyChallengesMessages from '../../messages/pt/daily-challenges.json';
-import seasonsMessages from '../../messages/pt/seasons.json';
-import uploadsMessages from '../../messages/pt/uploads.json';
-import weeklyMessages from '../../messages/pt/weekly.json';
-import songResultsMessages from '../../messages/pt/song-results.json';
-import authMessages from '../../messages/pt/auth.json';
-import gameMessages from '../../messages/pt/game.json';
-import mainMessages from '../../messages/pt/main.json';
-import communityMessages from '../../messages/pt/community.json';
-import leaderboardsMessages from '../../messages/pt/leaderboards.json';
-import profileMessages from '../../messages/pt/profile.json';
-import resultsMessages from '../../messages/pt/results.json';
-import studioMessages from '../../messages/pt/studio.json';
-import storeMessages from '../../messages/pt/store.json';
-import exclusiveMusicMessages from '../../messages/pt/exclusive-music.json';
-import pointsMessages from '../../messages/pt/points.json';
-import subscriptionMessages from '../../messages/pt/subscription.json';
-import premiumMessages from '../../messages/pt/premium.json';
-import rhythmGameMessages from '../../messages/pt/rhythm-game.json';
-import gameCanvasMessages from '../../messages/pt/game-canvas.json';
 import adsMessages from '../../messages/pt/ads.json';
+import authMessages from '../../messages/pt/auth.json';
+import commonMessages from '../../messages/pt/common.json';
+import communityMessages from '../../messages/pt/community.json';
+import gameHistoryMessages from '../../messages/pt/components/auth/game-history.json';
+import loginButtonMessages from '../../messages/pt/components/auth/login-button.json';
 import imagePreloaderMessages from '../../messages/pt/components/image-preloader.json';
 import languageSelectorMessages from '../../messages/pt/components/language-selector.json';
 import loadingScreenMessages from '../../messages/pt/components/loading-screen.json';
+import musicMasteryDisplayMessages from '../../messages/pt/components/music-mastery/music-mastery-display.json';
 import musicUploadMessages from '../../messages/pt/components/music-upload.json';
 import resultsStatsMessages from '../../messages/pt/components/results-stats.json';
 import shareCardMessages from '../../messages/pt/components/share-card.json';
 import shareDialogMessages from '../../messages/pt/components/share-dialog.json';
-import gameHistoryMessages from '../../messages/pt/components/auth/game-history.json';
-import loginButtonMessages from '../../messages/pt/components/auth/login-button.json';
-import musicMasteryDisplayMessages from '../../messages/pt/components/music-mastery/music-mastery-display.json';
+import dailyChallengesMessages from '../../messages/pt/daily-challenges.json';
+import engagementMessages from '../../messages/pt/engagement.json';
+import exclusiveMusicMessages from '../../messages/pt/exclusive-music.json';
+import gameCanvasMessages from '../../messages/pt/game-canvas.json';
+import gameMessages from '../../messages/pt/game.json';
 import layoutMessages from '../../messages/pt/layout.json';
+import leaderboardsMessages from '../../messages/pt/leaderboards.json';
+import mainMessages from '../../messages/pt/main.json';
+import pointsMessages from '../../messages/pt/points.json';
+import premiumMessages from '../../messages/pt/premium.json';
+import profileMessages from '../../messages/pt/profile.json';
+import resultsMessages from '../../messages/pt/results.json';
+import rhythmGameMessages from '../../messages/pt/rhythm-game.json';
+import seasonsMessages from '../../messages/pt/seasons.json';
+import songResultsMessages from '../../messages/pt/song-results.json';
+import songsMessages from '../../messages/pt/songs.json';
+import storeMessages from '../../messages/pt/store.json';
+import studioMessages from '../../messages/pt/studio.json';
+import subscriptionMessages from '../../messages/pt/subscription.json';
+import uploadsMessages from '../../messages/pt/uploads.json';
+import weeklyMessages from '../../messages/pt/weekly.json';
 
 type Locale = 'pt' | 'en' | 'es' | 'ja' | 'zh';
 
@@ -98,6 +99,7 @@ const getDefaultMessages = () => ({
   loginButton: loginButtonMessages,
   musicMasteryDisplay: musicMasteryDisplayMessages,
   layout: layoutMessages,
+  engagement: engagementMessages,
 });
 
 export function IntlProvider({
@@ -149,6 +151,7 @@ export function IntlProvider({
         loginButton,
         musicMasteryDisplay,
         layout,
+        engagement,
       ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
@@ -186,6 +189,7 @@ export function IntlProvider({
           `../../messages/${newLocale}/components/music-mastery/music-mastery-display.json`
         ),
         import(`../../messages/${newLocale}/layout.json`),
+        import(`../../messages/${newLocale}/engagement.json`),
       ]);
 
       const combinedMessages = {
@@ -223,6 +227,7 @@ export function IntlProvider({
         loginButton: loginButton.default,
         musicMasteryDisplay: musicMasteryDisplay.default,
         layout: layout.default,
+        engagement: engagement.default,
       };
 
       messageCache.set(newLocale, combinedMessages);

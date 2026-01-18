@@ -22,6 +22,9 @@ export interface User {
   premiumFeatures?: string[];
   createdMusicCount?: number;
   lastMusicCreatedAt?: Date;
+  // Daily rewards
+  lastClaimedAt?: Date;
+  loginStreak?: number;
 }
 
 export interface Season {

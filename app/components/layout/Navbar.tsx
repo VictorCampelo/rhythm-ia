@@ -3,7 +3,6 @@ import { LoginButton } from '@/components/auth/LoginButton';
 import { LanguageSelector } from '@/components/common/LanguageSelector';
 import { UserPointsDisplay } from '@/components/layout/UserPointsDisplay';
 import { useIntl } from '@/providers/IntlProvider';
-import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 import {
   BarChart3,
   Crown,
@@ -12,10 +11,10 @@ import {
   Play,
   ShoppingBag,
   Star,
+  Trophy,
   User,
   Users,
-  Settings,
-  X,
+  X
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -52,6 +51,12 @@ const navLinks = [
     icon: ShoppingBag,
     labelKey: 'store',
     gradient: 'from-yellow-400 to-orange-500',
+  },
+  {
+    href: '/achievements',
+    icon: Trophy,
+    labelKey: 'achievements',
+    gradient: 'from-orange-400 to-yellow-500',
   },
   {
     href: '/profile',

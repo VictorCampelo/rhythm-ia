@@ -1,9 +1,10 @@
+import { Document } from 'mongodb';
 import {
   getGameResultsCollection,
   getUsersCollection,
 } from '../database/collections';
 import { GameResult, GameResultWithUser } from '../types/collections';
-import { Document } from 'mongodb';
+import { calculateRank } from '../utils/game-utils';
 
 export type LeaderboardFilters = {
   period?: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'all_time';
@@ -346,21 +347,11 @@ export class GameResultService {
     const totalPlays = userResults.length;
     const lastPlayed = userResults[userResults.length - 1].playedAt;
 
-    const getRank = (score: number, accuracy: number): string => {
-      if (accuracy === 100 && score > 100000) return 'S+';
-      if (accuracy > 98 && score > 90000) return 'S';
-      if (accuracy > 95 && score > 75000) return 'A';
-      if (accuracy > 90 && score > 50000) return 'B';
-      if (accuracy > 80 && score > 25000) return 'C';
-      if (accuracy > 70) return 'D';
-      return 'E';
-    };
-
     return {
       hasPlayed: true,
       bestScore: bestResult.score,
       bestAccuracy: bestResult.accuracy,
-      bestRank: getRank(bestResult.score, bestResult.accuracy),
+      bestRank: calculateRank(bestResult.score, bestResult.accuracy),
       totalPlays,
       lastPlayed,
     };

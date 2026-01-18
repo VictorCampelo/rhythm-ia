@@ -19,6 +19,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const { getUserPremiumFeatures } = await import(
+      '@/lib/services/user-service'
+    );
+    const premiumFeatures = await getUserPremiumFeatures(session.user.email);
+
+    if (!premiumFeatures.includes('studio_access')) {
+      return NextResponse.json(
+        createErrorResponse('PREMIUM_REQUIRED', 'Studio access required'),
+        { status: 403 }
+      );
+    }
+
     const body = await request.json();
     const { studioData } = body;
 

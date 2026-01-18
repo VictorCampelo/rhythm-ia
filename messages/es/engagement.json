@@ -1,0 +1,14 @@
+{
+  "dailyReward": {
+    "title": "¡Recompensa Diaria!",
+    "description": "¡Bienvenido de nuevo! Reclama tus puntos diarios.",
+    "points": "Puntos",
+    "streak": "Racha",
+    "days": "{count} Días",
+    "claiming": "Reclamando...",
+    "claim": "Reclamar Recompensa",
+    "startStreak": "¡Comienza tu racha hoy! Inicia sesión mañana para ganar un bono del 50%.",
+    "maintainStreak": "¡Has mantenido una racha de {count} días! Sigue así para obtener mejores recompensas.",
+    "success": "¡Has reclamado {amount} puntos!"
+  }
+}

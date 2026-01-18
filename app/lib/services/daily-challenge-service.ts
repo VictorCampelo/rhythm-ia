@@ -1,14 +1,15 @@
 import {
   getDailyChallengesCollection,
-  getUserDailyChallengesCollection,
   getMusicMasteryCollection,
+  getUserDailyChallengesCollection,
 } from '../database/collections';
 import {
   DailyChallenge,
-  UserDailyChallenge,
-  MusicMastery,
   GameResult,
+  MusicMastery,
+  UserDailyChallenge,
 } from '../types/collections';
+import { calculateRank, checkRankRequirement } from '../utils/game-utils';
 
 export class DailyChallengeService {
   static async getTodayChallenge(): Promise<DailyChallenge | null> {
@@ -25,9 +26,7 @@ export class DailyChallengeService {
     });
 
     // If no challenge exists for today, generate one
-    if (!challenge) {
-      challenge = await this.generateTodayChallenge();
-    }
+    challenge ??= await this.generateTodayChallenge();
 
     return challenge;
   }
@@ -182,7 +181,7 @@ export class DailyChallengeService {
     today.setHours(0, 0, 0, 0);
 
     const userChallenge = await this.getUserDailyChallenge(userId);
-    if (!userChallenge || !userChallenge.challenge) return false;
+    if (!userChallenge?.challenge) return false;
 
     const target = userChallenge.challenge.target || 0;
     const isCompleted = progress >= target;
@@ -304,7 +303,7 @@ export class DailyChallengeService {
     gameResult: GameResult
   ): Promise<number> {
     const userChallenge = await this.getUserDailyChallenge(userId);
-    if (!userChallenge || !userChallenge.challenge) return 0;
+    if (!userChallenge?.challenge) return 0;
 
     const challenge = userChallenge.challenge;
     let progress = userChallenge.progress;
@@ -332,8 +331,8 @@ export class DailyChallengeService {
         progress += gameResult.duration;
         break;
       case 'rank_achievement':
-        const rank = this.calculateRank(gameResult.score, gameResult.accuracy);
-        if (this.checkRankRequirement(rank, challenge.target.toString())) {
+        const rank = calculateRank(gameResult.score, gameResult.accuracy);
+        if (checkRankRequirement(rank, challenge.target.toString())) {
           progress = challenge.target;
         }
         break;
@@ -341,26 +340,6 @@ export class DailyChallengeService {
 
     await this.updateUserDailyChallengeProgress(userId, progress);
     return progress;
-  }
-
-  private static calculateRank(score: number, accuracy: number): string {
-    if (accuracy === 100 && score > 100000) return 'S+';
-    if (accuracy > 98 && score > 90000) return 'S';
-    if (accuracy > 95 && score > 75000) return 'A';
-    if (accuracy > 90 && score > 50000) return 'B';
-    if (accuracy > 80 && score > 25000) return 'C';
-    if (accuracy > 70) return 'D';
-    return 'E';
-  }
-
-  private static checkRankRequirement(
-    achievedRank: string,
-    requiredRank: string
-  ): boolean {
-    const rankOrder = ['E', 'D', 'C', 'B', 'A', 'S', 'S+'];
-    const achievedIndex = rankOrder.indexOf(achievedRank);
-    const requiredIndex = parseInt(requiredRank);
-    return achievedIndex >= requiredIndex;
   }
 
   static async getUserMusicMastery(userId: string): Promise<MusicMastery[]> {

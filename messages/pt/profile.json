@@ -14,11 +14,20 @@
     "gamesPlayed": "Jogos Jogados",
     "avgAccuracy": "Precisão Média",
     "timePlayed": "Tempo Jogado",
+    "level": "Nível",
+    "exp": "EXP",
+    "nextLevel": "Próximo Nível",
     "achievements": "Conquistas",
     "unlocked": "Desbloqueadas",
     "points": "Pontos",
     "totalAccumulated": "Total acumulado",
     "progress": "Progresso",
+    "trophies": "Troféus",
+    "progressCompleted": "Completado",
+    "all": "Todos",
+    "locked": "Bloqueados",
+    "previous": "Anterior",
+    "next": "Próximo",
     "achievementsCompleted": "Conquistas completadas",
     "bestScores": "Melhores Pontuações",
     "recentGames": "Jogadas Recentes",
@@ -65,6 +74,7 @@
       "preview": "Pré-visualizar",
       "publish": "Publicar",
       "remove": "Remover"
-    }
+    },
+    "viewAll": "Ver todas"
   }
 }

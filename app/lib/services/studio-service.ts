@@ -71,6 +71,28 @@ export class StudioService {
     const userMusics = await getUserMusicsCollection();
     const users = await getUsersCollection();
 
+    // 2.5 Upload Limit Check
+    if (!isUpdate) {
+      const user = await users.findOne({ email: userEmail });
+      const hasActiveSubscription = user?.hasActiveSubscription || false;
+
+      if (!hasActiveSubscription) {
+        const firstDayOfMonth = new Date();
+        firstDayOfMonth.setDate(1);
+        firstDayOfMonth.setHours(0, 0, 0, 0);
+
+        const uploadsThisMonth = await userMusics.countDocuments({
+          creatorEmail: userEmail,
+          createdAt: { $gte: firstDayOfMonth },
+        });
+
+        if (uploadsThisMonth >= 10) {
+          throw new Error('UPLOAD_LIMIT_REACHED');
+        }
+      }
+    }
+
+    // 3. Process ID and metadata
     const songId =
       isUpdate && existingSongId
         ? existingSongId

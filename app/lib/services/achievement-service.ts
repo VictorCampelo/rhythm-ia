@@ -1,17 +1,18 @@
 import {
   getAchievementsCollection,
+  getGameResultsCollection,
   getUserAchievementsCollection,
   getUserPointsCollection,
-  getGameResultsCollection,
   getUserStatsCollection,
 } from '../database/collections';
 import {
   Achievement,
+  GameResult,
   UserAchievement,
   UserPoints,
-  GameResult,
   UserStats,
 } from '../types/collections';
+import { calculateRank, checkRankRequirement } from '../utils/game-utils';
 
 export class AchievementService {
   static async getAllAchievements(): Promise<Achievement[]> {
@@ -154,6 +155,55 @@ export class AchievementService {
     return unlockedAchievements;
   }
 
+  static async validateUserAchievements(userId: string): Promise<string[]> {
+    const achievements = await this.getAllAchievements();
+    const userAchievements = await this.getUserAchievements(userId);
+    const userStats = await this.getUserStats(userId);
+    const unlockedCount = [];
+
+    // Filter achievements that depend on a specific game result (like score in a single game)
+    // and can be validated through stats (like totalGamesPlayed)
+    for (const achievement of achievements) {
+      if (userAchievements.some(ua => ua.achievementId === achievement.id)) {
+        continue;
+      }
+
+      // Some achievements can only be checked during a game (like accuracy in THIS game)
+      // but others like total games, total play time, etc can be checked anytime.
+      // We pass a dummy game result for conditions that require it but we are mostly interested in stats-based ones.
+      const dummyGameResult: Partial<GameResult> = {
+        score: userStats?.bestScore || 0,
+        accuracy: userStats?.avgAccuracy || 0,
+        maxCombo: userStats?.maxCombo || 0,
+        userId,
+        songId: '',
+        playedAt: new Date(),
+        id: '',
+        songName: '',
+        notes: { total: 0, perfect: 0, good: 0, miss: 0, ok: 0, early: 0 },
+        difficulty: 'medium',
+        duration: 0,
+        createdAt: new Date(),
+      };
+
+      if (
+        await this.checkAchievementCondition(
+          userId,
+          achievement,
+          dummyGameResult as GameResult,
+          userStats
+        )
+      ) {
+        const unlocked = await this.unlockAchievement(userId, achievement.id);
+        if (unlocked) {
+          unlockedCount.push(achievement.id);
+        }
+      }
+    }
+
+    return unlockedCount;
+  }
+
   private static async checkAchievementCondition(
     userId: string,
     achievement: Achievement,
@@ -180,17 +230,20 @@ export class AchievementService {
         if (!userStats) return false;
         return userStats.totalPlayTimeInSeconds >= requirements.value;
 
-      case 'perfect_songs':
+      case 'perfect_songs': {
         const perfectSongs = await this.getPerfectSongsCount(userId);
         return perfectSongs >= requirements.value;
+      }
 
-      case 'rank_achievement':
-        const rank = this.calculateRank(gameResult.score, gameResult.accuracy);
-        return this.checkRankRequirement(rank, requirements.value);
+      case 'rank_achievement': {
+        const rank = calculateRank(gameResult.score, gameResult.accuracy);
+        return checkRankRequirement(rank, requirements.value);
+      }
 
-      case 'consecutive_wins':
+      case 'consecutive_wins': {
         const consecutiveWins = await this.getConsecutiveWins(userId);
         return consecutiveWins >= requirements.value;
+      }
 
       case 'perfect_song':
         return (
@@ -210,17 +263,15 @@ export class AchievementService {
           requirements.songId === gameResult.songId
         );
 
-      case 'song_rank':
-        const songRank = this.calculateRank(
-          gameResult.score,
-          gameResult.accuracy
-        );
+      case 'song_rank': {
+        const songRank = calculateRank(gameResult.score, gameResult.accuracy);
         return (
-          this.checkRankRequirement(songRank, requirements.value) &&
+          checkRankRequirement(songRank, requirements.value) &&
           requirements.songId === gameResult.songId
         );
+      }
 
-      case 'music_mastery':
+      case 'music_mastery': {
         const { DailyChallengeService } = await import(
           './daily-challenge-service'
         );
@@ -229,13 +280,15 @@ export class AchievementService {
           requirements.songId || ''
         );
         return mastery ? mastery.masteryLevel >= requirements.value : false;
+      }
 
-      case 'daily_goal':
+      case 'daily_goal': {
         const { DailyChallengeService: DCService } = await import(
           './daily-challenge-service'
         );
         const userChallenge = await DCService.getUserDailyChallenge(userId);
         return userChallenge ? userChallenge.isCompleted : false;
+      }
 
       case 'season_goal':
         if (!requirements.seasonId || !gameResult.seasonId) return false;
@@ -256,25 +309,6 @@ export class AchievementService {
       accuracy: 100,
     });
     return perfectResults;
-  }
-
-  private static calculateRank(score: number, accuracy: number): string {
-    if (accuracy === 100 && score > 100000) return 'S+';
-    if (accuracy > 98 && score > 90000) return 'S';
-    if (accuracy > 95 && score > 75000) return 'A';
-    if (accuracy > 90 && score > 50000) return 'B';
-    if (accuracy > 80 && score > 25000) return 'C';
-    if (accuracy > 70) return 'D';
-    return 'E';
-  }
-
-  private static checkRankRequirement(
-    achievedRank: string,
-    requiredRank: number
-  ): boolean {
-    const rankOrder = ['E', 'D', 'C', 'B', 'A', 'S', 'S+'];
-    const achievedIndex = rankOrder.indexOf(achievedRank);
-    return achievedIndex >= requiredRank;
   }
 
   private static async getConsecutiveWins(userId: string): Promise<number> {

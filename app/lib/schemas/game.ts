@@ -12,7 +12,14 @@ export const gameResultSchema = z.object({
   maxCombo: z.number().int().nonnegative(),
   difficulty: z.enum(['easy', 'medium', 'hard']),
   duration: z.number().nonnegative(),
-  notes: z.array(z.any()), // Can be more specific if notes structure is known
+  notes: z.object({
+    total: z.number().int().nonnegative(),
+    perfect: z.number().int().nonnegative(),
+    good: z.number().int().nonnegative(),
+    miss: z.number().int().nonnegative(),
+    ok: z.number().int().nonnegative(),
+    early: z.number().int().nonnegative(),
+  }),
   playedAt: z.string().datetime().optional(),
 });
 

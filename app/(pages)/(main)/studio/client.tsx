@@ -197,7 +197,7 @@ export default function StudioClient() {
   }
 
   return (
-    <>
+    <AccessGate feature='STUDIO_BASIC' className='m-4 md:m-8'>
       <ResponsiveLayout
         controlPanel={
           <div className='space-y-2 md:space-y-4 flex flex-col'>
@@ -385,6 +385,6 @@ export default function StudioClient() {
         onDifficultyChange={applyDifficultyPreset}
         validationErrors={validationErrors}
       />
-    </>
+    </AccessGate>
   );
 }
