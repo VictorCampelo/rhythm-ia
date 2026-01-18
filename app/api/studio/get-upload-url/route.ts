@@ -39,21 +39,16 @@ export async function POST() {
       throw new Error(`R2 configuration missing: ${missingVars.join(', ')}`);
     }
 
-    const defaultHost = `${accountId}.r2.cloudflarestorage.com`;
-    const publicUrlObj = new URL(publicBaseUrl!);
-    const isCustomDomain = publicUrlObj.host !== defaultHost;
-
-    const { uploadUrl, headers } = createPresignedPutUrl({
+    const { uploadUrl, headers } = await createPresignedPutUrl({
       accountId: accountId!,
       accessKeyId: accessKeyId!,
       secretAccessKey: secretAccessKey!,
       bucketName: bucketName!,
       key,
       contentType: 'application/json',
-      customHost: isCustomDomain ? publicUrlObj.host : undefined,
-      useBucketBoundDomain: isCustomDomain,
     });
 
+    const publicUrlObj = new URL(publicBaseUrl!);
     const publicUrl = `${publicUrlObj.origin.replace(/\/$/, '')}/${key}`;
 
     return NextResponse.json(

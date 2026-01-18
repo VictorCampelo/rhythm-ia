@@ -134,10 +134,7 @@ export default function StudioSaveModal({
 
       const uploadResponse = await fetch(uploadUrl, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(uploadHeaders || {}),
-        },
+        headers: uploadHeaders,
         body: studioDataBlob,
       });
 
