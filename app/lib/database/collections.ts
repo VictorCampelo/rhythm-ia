@@ -198,3 +198,8 @@ export const getMusicPurchaseTransactionsCollection = async () => {
     .db()
     .collection<MusicPurchaseTransaction>('musicPurchaseTransactions');
 };
+
+export const getUserMusicUploadsCollection = async () => {
+  const client = await clientPromise;
+  return client.db().collection('userMusicUploads');
+};

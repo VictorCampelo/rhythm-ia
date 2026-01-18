@@ -40,9 +40,6 @@ export async function POST() {
     }
 
     const { uploadUrl, headers } = await createPresignedPutUrl({
-      accountId: accountId!,
-      accessKeyId: accessKeyId!,
-      secretAccessKey: secretAccessKey!,
       bucketName: bucketName!,
       key,
       contentType: 'application/json',

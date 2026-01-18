@@ -1,11 +1,11 @@
 import {
-  getMusicsCollection,
   getGameResultsCollection,
+  getMusicsCollection,
   getSeasonsCollection,
 } from '../database/collections';
-import { getUserPremiumFeatures } from './user-service';
-import { getSubscriptionStatus, getOwnedMusic } from './store-service';
 import { Music, Season } from '../types/collections';
+import { getOwnedMusic, getSubscriptionStatus } from './store-service';
+import { getUserPremiumFeatures } from './user-service';
 
 export interface ExclusiveMusic {
   id: string;
@@ -23,6 +23,16 @@ export interface ExclusiveMusic {
   isOwned?: boolean;
   isPremium?: boolean;
 }
+
+const calculateRank = (score: number, accuracy: number): string => {
+  if (accuracy === 100 && score > 100000) return 'S+';
+  if (accuracy > 98 && score > 90000) return 'S';
+  if (accuracy > 95 && score > 75000) return 'A';
+  if (accuracy > 90 && score > 50000) return 'B';
+  if (accuracy > 80 && score > 25000) return 'C';
+  if (accuracy > 70) return 'D';
+  return 'E';
+};
 
 export class MusicService {
   static async getAllMusic(
@@ -100,124 +110,10 @@ export class MusicService {
 
     const musics = await cursor.toArray();
 
-    const getRank = (score: number, accuracy: number): string => {
-      if (accuracy === 100 && score > 100000) return 'S+';
-      if (accuracy > 98 && score > 90000) return 'S';
-      if (accuracy > 95 && score > 75000) return 'A';
-      if (accuracy > 90 && score > 50000) return 'B';
-      if (accuracy > 80 && score > 25000) return 'C';
-      if (accuracy > 70) return 'D';
-      return 'E';
-    };
-
     const musicsWithStats = await Promise.all(
-      musics.map(async music => {
-        const userResults = await gameResultsCollection
-          .find({ userId, songId: music.songId })
-          .sort({ score: -1 })
-          .toArray();
-
-        let userStats = null;
-
-        if (userResults.length > 0) {
-          const bestResult = userResults[0];
-
-          const difficultyStats = {
-            easy: {
-              hasPlayed: false,
-              bestScore: 0,
-              bestAccuracy: 0,
-              bestRank: null as string | null,
-              totalPlays: 0,
-            },
-            medium: {
-              hasPlayed: false,
-              bestScore: 0,
-              bestAccuracy: 0,
-              bestRank: null as string | null,
-              totalPlays: 0,
-            },
-            hard: {
-              hasPlayed: false,
-              bestScore: 0,
-              bestAccuracy: 0,
-              bestRank: null as string | null,
-              totalPlays: 0,
-            },
-          };
-
-          userResults.forEach(result => {
-            const difficulty = result.difficulty as 'easy' | 'medium' | 'hard';
-            if (difficultyStats[difficulty]) {
-              if (
-                !difficultyStats[difficulty].hasPlayed ||
-                result.score > difficultyStats[difficulty].bestScore
-              ) {
-                difficultyStats[difficulty] = {
-                  hasPlayed: true,
-                  bestScore: result.score,
-                  bestAccuracy: result.accuracy,
-                  bestRank: getRank(result.score, result.accuracy),
-                  totalPlays: userResults.filter(
-                    r => r.difficulty === difficulty
-                  ).length,
-                };
-              }
-            }
-          });
-
-          const totalPlays = userResults.length;
-          const hasPlayed = totalPlays > 0;
-
-          userStats = {
-            hasPlayed,
-            bestScore: bestResult.score,
-            bestAccuracy: bestResult.accuracy,
-            bestRank: getRank(bestResult.score, bestResult.accuracy),
-            totalPlays,
-            lastPlayed: userResults[userResults.length - 1].playedAt,
-            difficultyStats,
-          };
-        } else {
-          userStats = {
-            hasPlayed: false,
-            bestScore: 0,
-            bestAccuracy: 0,
-            bestRank: null,
-            totalPlays: 0,
-            lastPlayed: null,
-            difficultyStats: {
-              easy: {
-                hasPlayed: false,
-                bestScore: 0,
-                bestAccuracy: 0,
-                bestRank: null as string | null,
-                totalPlays: 0,
-              },
-              medium: {
-                hasPlayed: false,
-                bestScore: 0,
-                bestAccuracy: 0,
-                bestRank: null as string | null,
-                totalPlays: 0,
-              },
-              hard: {
-                hasPlayed: false,
-                bestScore: 0,
-                bestAccuracy: 0,
-                bestRank: null as string | null,
-                totalPlays: 0,
-              },
-            },
-          };
-        }
-
-        return {
-          ...music,
-          _id: music._id?.toString(),
-          userStats,
-        };
-      })
+      musics.map(async music =>
+        this.enrichMusicWithStats(music, userId, gameResultsCollection)
+      )
     );
 
     return musicsWithStats;
@@ -328,122 +224,15 @@ export class MusicService {
     const seasons = await seasonsCollection.find({}).toArray();
     const seasonMap = new Map(seasons.map(season => [season.id, season]));
 
-    const getRank = (score: number, accuracy: number): string => {
-      if (accuracy === 100 && score > 100000) return 'S+';
-      if (accuracy > 98 && score > 90000) return 'S';
-      if (accuracy > 95 && score > 75000) return 'A';
-      if (accuracy > 90 && score > 50000) return 'B';
-      if (accuracy > 80 && score > 25000) return 'C';
-      if (accuracy > 70) return 'D';
-      return 'E';
-    };
-
     const musicsWithStats = await Promise.all(
       musics.map(async music => {
-        const userResults = await gameResultsCollection
-          .find({ userId, songId: music.songId })
-          .sort({ score: -1 })
-          .toArray();
-
-        let userStats = null;
-
-        if (userResults.length > 0) {
-          const bestResult = userResults[0];
-
-          const difficultyStats = {
-            easy: {
-              hasPlayed: false,
-              bestScore: 0,
-              bestAccuracy: 0,
-              bestRank: null as string | null,
-              totalPlays: 0,
-            },
-            medium: {
-              hasPlayed: false,
-              bestScore: 0,
-              bestAccuracy: 0,
-              bestRank: null as string | null,
-              totalPlays: 0,
-            },
-            hard: {
-              hasPlayed: false,
-              bestScore: 0,
-              bestAccuracy: 0,
-              bestRank: null as string | null,
-              totalPlays: 0,
-            },
-          };
-
-          userResults.forEach(result => {
-            const difficulty = result.difficulty as 'easy' | 'medium' | 'hard';
-            if (difficultyStats[difficulty]) {
-              if (
-                !difficultyStats[difficulty].hasPlayed ||
-                result.score > difficultyStats[difficulty].bestScore
-              ) {
-                difficultyStats[difficulty] = {
-                  hasPlayed: true,
-                  bestScore: result.score,
-                  bestAccuracy: result.accuracy,
-                  bestRank: getRank(result.score, result.accuracy),
-                  totalPlays: userResults.filter(
-                    r => r.difficulty === difficulty
-                  ).length,
-                };
-              }
-            }
-          });
-
-          const totalPlays = userResults.length;
-          const hasPlayed = totalPlays > 0;
-
-          userStats = {
-            hasPlayed,
-            bestScore: bestResult.score,
-            bestAccuracy: bestResult.accuracy,
-            bestRank: getRank(bestResult.score, bestResult.accuracy),
-            totalPlays,
-            lastPlayed: userResults[userResults.length - 1].playedAt,
-            difficultyStats,
-          };
-        } else {
-          userStats = {
-            hasPlayed: false,
-            bestScore: 0,
-            bestAccuracy: 0,
-            bestRank: null,
-            totalPlays: 0,
-            lastPlayed: null,
-            difficultyStats: {
-              easy: {
-                hasPlayed: false,
-                bestScore: 0,
-                bestAccuracy: 0,
-                bestRank: null as string | null,
-                totalPlays: 0,
-              },
-              medium: {
-                hasPlayed: false,
-                bestScore: 0,
-                bestAccuracy: 0,
-                bestRank: null as string | null,
-                totalPlays: 0,
-              },
-              hard: {
-                hasPlayed: false,
-                bestScore: 0,
-                bestAccuracy: 0,
-                bestRank: null as string | null,
-                totalPlays: 0,
-              },
-            },
-          };
-        }
-
+        const enriched = await this.enrichMusicWithStats(
+          music,
+          userId,
+          gameResultsCollection
+        );
         return {
-          ...music,
-          _id: music._id?.toString(),
-          userStats,
+          ...enriched,
           season: music.seasonId ? seasonMap.get(music.seasonId) : undefined,
         };
       })
@@ -462,7 +251,6 @@ export class MusicService {
           getOwnedMusic(userEmail),
         ]);
 
-      // Get all exclusive music
       const exclusiveMusic = await musicsCollection
         .find({
           $or: [{ isExclusive: true }, { isPremium: true }],
@@ -491,7 +279,7 @@ export class MusicService {
           requiredFeature: music.requiredFeature,
           previewUrl: music.previewUrl,
           coverArt: music.coverArt,
-          price: music.price || 150, // Default price if not set
+          price: music.price || 150,
           isOwned,
           isPremium: music.isPremium,
         };
@@ -539,22 +327,10 @@ export class MusicService {
     const seasons = await seasonsCollection.find({}).toArray();
     const seasonMap = new Map(seasons.map(season => [season.id, season]));
 
-    const getRank = (score: number, accuracy: number): string => {
-      if (accuracy === 100 && score > 100000) return 'S+';
-      if (accuracy > 98 && score > 90000) return 'S';
-      if (accuracy > 95 && score > 75000) return 'A';
-      if (accuracy > 90 && score > 50000) return 'B';
-      if (accuracy > 80 && score > 25000) return 'C';
-      if (accuracy > 70) return 'D';
-      return 'E';
-    };
-
     const musicsWithStats = await Promise.all(
       musics.map(async (music: any) => {
-        let userStats = null;
         let isAccessible = true;
 
-        // Check if music requires premium access
         if (music.isPremium || music.isExclusive) {
           if (!userEmail) {
             isAccessible = false;
@@ -569,119 +345,111 @@ export class MusicService {
           }
         }
 
-        if (userEmail && isAccessible) {
-          const userResults = await gameResultsCollection
-            .find({ userId: userEmail, songId: music.songId })
-            .sort({ score: -1 })
-            .toArray();
-
-          if (userResults.length > 0) {
-            const bestResult = userResults[0];
-
-            const difficultyStats = {
-              easy: {
-                hasPlayed: false,
-                bestScore: 0,
-                bestAccuracy: 0,
-                bestRank: null as string | null,
-                totalPlays: 0,
-              },
-              medium: {
-                hasPlayed: false,
-                bestScore: 0,
-                bestAccuracy: 0,
-                bestRank: null as string | null,
-                totalPlays: 0,
-              },
-              hard: {
-                hasPlayed: false,
-                bestScore: 0,
-                bestAccuracy: 0,
-                bestRank: null as string | null,
-                totalPlays: 0,
-              },
-            };
-
-            userResults.forEach(result => {
-              const difficulty = result.difficulty as
-                | 'easy'
-                | 'medium'
-                | 'hard';
-              if (difficultyStats[difficulty]) {
-                if (
-                  !difficultyStats[difficulty].hasPlayed ||
-                  result.score > difficultyStats[difficulty].bestScore
-                ) {
-                  difficultyStats[difficulty] = {
-                    hasPlayed: true,
-                    bestScore: result.score,
-                    bestAccuracy: result.accuracy,
-                    bestRank: getRank(result.score, result.accuracy),
-                    totalPlays: userResults.filter(
-                      r => r.difficulty === difficulty
-                    ).length,
-                  };
-                }
-              }
-            });
-
-            const totalPlays = userResults.length;
-            const hasPlayed = totalPlays > 0;
-
-            userStats = {
-              hasPlayed,
-              bestScore: bestResult.score,
-              bestAccuracy: bestResult.accuracy,
-              bestRank: getRank(bestResult.score, bestResult.accuracy),
-              totalPlays,
-              lastPlayed: userResults[userResults.length - 1].playedAt,
-              difficultyStats,
-            };
-          } else {
-            userStats = {
-              hasPlayed: false,
-              bestScore: 0,
-              bestAccuracy: 0,
-              bestRank: null,
-              totalPlays: 0,
-              lastPlayed: null,
-              difficultyStats: {
-                easy: {
-                  hasPlayed: false,
-                  bestScore: 0,
-                  bestAccuracy: 0,
-                  bestRank: null as string | null,
-                  totalPlays: 0,
-                },
-                medium: {
-                  hasPlayed: false,
-                  bestScore: 0,
-                  bestAccuracy: 0,
-                  bestRank: null as string | null,
-                  totalPlays: 0,
-                },
-                hard: {
-                  hasPlayed: false,
-                  bestScore: 0,
-                  bestAccuracy: 0,
-                  bestRank: null as string | null,
-                  totalPlays: 0,
-                },
-              },
-            };
-          }
-        }
-
-        return {
+        let enriched = {
           ...music,
           _id: music._id?.toString(),
-          userStats,
+          userStats: null,
           season: music.seasonId ? seasonMap.get(music.seasonId) : undefined,
           isAccessible,
         };
+
+        if (userEmail && isAccessible) {
+          enriched = await this.enrichMusicWithStats(
+            music,
+            userEmail,
+            gameResultsCollection
+          );
+          return {
+            ...enriched,
+            season: music.seasonId ? seasonMap.get(music.seasonId) : undefined,
+            isAccessible,
+          };
+        }
+
+        return enriched;
       })
     );
 
     return musicsWithStats;
+  }
+
+  private static async enrichMusicWithStats(
+    music: any,
+    userId: string,
+    gameResultsCollection: any
+  ): Promise<any> {
+    const userResults = await gameResultsCollection
+      .find({ userId, songId: music.songId })
+      .sort({ score: -1 })
+      .toArray();
+
+    let userStats = {
+      hasPlayed: false,
+      bestScore: 0,
+      bestAccuracy: 0,
+      bestRank: null as string | null,
+      totalPlays: 0,
+      lastPlayed: null as Date | null,
+      difficultyStats: {
+        easy: {
+          hasPlayed: false,
+          bestScore: 0,
+          bestAccuracy: 0,
+          bestRank: null as string | null,
+          totalPlays: 0,
+        },
+        medium: {
+          hasPlayed: false,
+          bestScore: 0,
+          bestAccuracy: 0,
+          bestRank: null as string | null,
+          totalPlays: 0,
+        },
+        hard: {
+          hasPlayed: false,
+          bestScore: 0,
+          bestAccuracy: 0,
+          bestRank: null as string | null,
+          totalPlays: 0,
+        },
+      },
+    };
+
+    if (userResults.length > 0) {
+      const bestResult = userResults[0];
+
+      userResults.forEach((result: any) => {
+        const difficulty = result.difficulty as 'easy' | 'medium' | 'hard';
+        if (userStats.difficultyStats[difficulty]) {
+          if (
+            !userStats.difficultyStats[difficulty].hasPlayed ||
+            result.score > userStats.difficultyStats[difficulty].bestScore
+          ) {
+            userStats.difficultyStats[difficulty] = {
+              hasPlayed: true,
+              bestScore: result.score,
+              bestAccuracy: result.accuracy,
+              bestRank: calculateRank(result.score, result.accuracy),
+              totalPlays: userResults.filter(
+                (r: any) => r.difficulty === difficulty
+              ).length,
+            };
+          }
+        }
+      });
+
+      userStats.hasPlayed = true;
+      userStats.bestScore = bestResult.score;
+      userStats.bestAccuracy = bestResult.accuracy;
+      userStats.bestRank = calculateRank(bestResult.score, bestResult.accuracy);
+      userStats.totalPlays = userResults.length;
+      userStats.lastPlayed = userResults[userResults.length - 1].playedAt;
+    }
+
+    return {
+      ...music,
+      _id: music._id?.toString(),
+      userStats,
+    };
   }
 }

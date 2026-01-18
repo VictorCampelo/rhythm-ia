@@ -1,14 +1,10 @@
-import { authOptions } from '@/lib/auth';
 import { MusicService } from '@/lib/services/music-service';
-import {
-  createErrorResponse,
-  createSuccessResponse,
-} from '@/lib/types/api-response';
+import { createSuccessResponse } from '@/lib/types/api-response';
+import { withOptionalAuth } from '@/lib/utils/api-utils';
 import { handleServiceError } from '@/lib/utils/error-handler';
-import { getServerSession } from 'next-auth/next';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
-export async function GET(request: NextRequest) {
+export const GET = withOptionalAuth(async (request, { user }) => {
   try {
     const { searchParams } = new URL(request.url);
     const includeUserStats = searchParams.get('includeUserStats') === 'true';
@@ -19,35 +15,28 @@ export async function GET(request: NextRequest) {
 
     let musics: any[] = [];
 
-    if (includeUserStats) {
-      const session = await getServerSession(authOptions);
-      const userId = session?.user?.id;
-
-      if (userId) {
-        if (includeSeasons) {
-          musics = await MusicService.getAllMusicWithUserStatsAndSeasons(
-            userId,
-            limit,
-            period
-          );
-        } else {
-          musics = await MusicService.getAllMusicWithUserStats(
-            userId,
-            limit,
-            period
-          );
-        }
+    if (includeUserStats && user?.id) {
+      if (includeSeasons) {
+        musics = await MusicService.getAllMusicWithUserStatsAndSeasons(
+          user.id,
+          limit,
+          period
+        );
       } else {
-        if (includeSeasons) {
-          musics = await MusicService.getMusicWithSeasons(excludePremium);
-        } else {
-          musics = await MusicService.getAllMusic(
-            limit,
-            period,
-            excludePremium
-          );
-        }
+        musics = await MusicService.getAllMusicWithUserStats(
+          user.id,
+          limit,
+          period
+        );
+      }
+    } else {
+      if (includeSeasons) {
+        musics = await MusicService.getMusicWithSeasons(excludePremium);
+      } else {
+        musics = await MusicService.getAllMusic(limit, period, excludePremium);
+      }
 
+      if (includeUserStats) {
         const mockUserStats = {
           hasPlayed: false,
           bestScore: 0,
@@ -85,29 +74,14 @@ export async function GET(request: NextRequest) {
           userStats: mockUserStats,
         }));
       }
-    } else if (includeSeasons) {
-      musics = await MusicService.getMusicWithSeasons(excludePremium);
-    } else {
-      musics = await MusicService.getAllMusic(limit, period, excludePremium);
     }
 
-    // Ensure musics is always an array
-    if (!Array.isArray(musics)) {
-      console.error('MusicService did not return an array:', musics);
-      musics = [];
-    }
-
-    const response = createSuccessResponse(musics);
-    return NextResponse.json(response);
+    return NextResponse.json(createSuccessResponse(musics));
   } catch (error) {
-    console.error('Error in GET /api/musics:', error);
     handleServiceError(error, 'GET /api/musics');
-
-    // Return a proper JSON response even on error
-    const errorResponse = createErrorResponse(
-      'INTERNAL_ERROR',
-      'Failed to fetch music catalog'
+    return NextResponse.json(
+      { error: 'Internal Server Error' },
+      { status: 500 }
     );
-    return NextResponse.json(errorResponse, { status: 500 });
   }
-}
+});

@@ -1,10 +1,8 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { s3Client } from '../r2';
 
 interface PresignOptions {
-  accountId: string;
-  accessKeyId: string;
-  secretAccessKey: string;
   bucketName: string;
   key: string;
   expiresInSeconds?: number;
@@ -12,24 +10,12 @@ interface PresignOptions {
 }
 
 export async function createPresignedPutUrl({
-  accountId,
-  accessKeyId,
-  secretAccessKey,
   bucketName,
   key,
   expiresInSeconds = 3600,
   contentType = 'application/json',
 }: PresignOptions) {
-  const endpoint = `https://${accountId}.r2.cloudflarestorage.com`;
-
-  const s3Client = new S3Client({
-    region: 'auto',
-    endpoint,
-    credentials: {
-      accessKeyId,
-      secretAccessKey,
-    },
-  });
+  // No longer need to create s3Client here
 
   const command = new PutObjectCommand({
     Bucket: bucketName,

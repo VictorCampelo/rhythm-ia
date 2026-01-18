@@ -1,7 +1,11 @@
-import { UserPoints } from '../../(pages)/(main)/store/components/types';
-import { getUsersCollection } from '../database/collections';
-import clientPromise from '../database/mongodb';
-import { UserStats } from '../types/collections';
+import { SUBSCRIPTION_FEATURES } from '../constants/auth';
+import {
+  getPointTransactionsCollection,
+  getUserPointsCollection,
+  getUserStatsCollection,
+  getUsersCollection,
+} from '../database/collections';
+import { UserPoints, UserStats } from '../types/collections';
 
 export const UserService = {
   async getUserById(userId: string) {
@@ -19,10 +23,8 @@ export const UserService = {
 
   async getUserIdByEmail(userEmail: string): Promise<string | null> {
     try {
-      const client = await clientPromise;
-      const db = client.db();
-
-      const user = await db.collection('users').findOne({ email: userEmail });
+      const users = await getUsersCollection();
+      const user = await users.findOne({ email: userEmail });
       return user?.id || null;
     } catch (error) {
       console.error('Error fetching user ID by email:', error);
@@ -35,12 +37,8 @@ export async function getUserStats(
   userEmail: string
 ): Promise<UserStats | null> {
   try {
-    const client = await clientPromise;
-    const db = client.db();
-
-    const stats = (await db
-      .collection('userStats')
-      .findOne({ userEmail })) as UserStats | null;
+    const userStatsCollection = await getUserStatsCollection();
+    const stats = await userStatsCollection.findOne({ userEmail });
 
     return stats;
   } catch (error) {
@@ -53,12 +51,8 @@ export async function getUserPoints(
   userId: string
 ): Promise<UserPoints | null> {
   try {
-    const client = await clientPromise;
-    const db = client.db();
-
-    const points = (await db
-      .collection('userPoints')
-      .findOne({ userId })) as UserPoints | null;
+    const userPointsCollection = await getUserPointsCollection();
+    const points = await userPointsCollection.findOne({ userId });
 
     return points;
   } catch (error) {
@@ -72,16 +66,15 @@ export async function updateUserStats(
   updates: Partial<UserStats>
 ) {
   try {
-    const client = await clientPromise;
-    const db = client.db();
+    const userStatsCollection = await getUserStatsCollection();
 
-    await db.collection('userStats').updateOne(
+    await userStatsCollection.updateOne(
       { userEmail },
       {
         $set: {
           ...updates,
           updatedAt: new Date(),
-        },
+        } as any,
       },
       { upsert: true }
     );
@@ -95,59 +88,14 @@ export async function getUserPremiumFeatures(
   userEmail: string
 ): Promise<string[]> {
   try {
-    const client = await clientPromise;
-    const db = client.db();
-
-    const user = await db.collection('users').findOne({ email: userEmail });
+    const usersCollection = await getUsersCollection();
+    const user = await usersCollection.findOne({ email: userEmail });
 
     const userFeatures = user?.premiumFeatures || [];
 
     if (user?.hasActiveSubscription) {
-      const SUBSCRIPTION_FEATURES: Record<string, string[]> = {
-        premium_monthly: [
-          'studio_access',
-          'practice_mode',
-          'replay_system',
-          'advanced_stats',
-          'custom_theme',
-          'early_access',
-          'double_points',
-        ],
-        premium_yearly: [
-          'studio_access',
-          'practice_mode',
-          'replay_system',
-          'advanced_stats',
-          'custom_theme',
-          'early_access',
-          'double_points',
-        ],
-        premium_plus_monthly: [
-          'studio_access',
-          'music_upload',
-          'practice_mode',
-          'replay_system',
-          'advanced_stats',
-          'custom_theme',
-          'exclusive_music',
-          'early_access',
-          'double_points',
-        ],
-        premium_plus_yearly: [
-          'studio_access',
-          'music_upload',
-          'practice_mode',
-          'replay_system',
-          'advanced_stats',
-          'custom_theme',
-          'exclusive_music',
-          'early_access',
-          'double_points',
-        ],
-      };
-
       const subscriptionFeatures =
-        SUBSCRIPTION_FEATURES[user?.subscriptionType] || [];
+        SUBSCRIPTION_FEATURES[user?.subscriptionType || ''] || [];
       return [...new Set([...userFeatures, ...subscriptionFeatures])];
     }
 
@@ -164,24 +112,24 @@ export async function addUserPoints(
   reason?: string
 ) {
   try {
-    const client = await clientPromise;
-    const db = client.db();
+    const userPointsCollection = await getUserPointsCollection();
+    const pointTransactionsCollection = await getPointTransactionsCollection();
     const userPoints = await getUserPoints(userId);
 
-    const newTotal = (userPoints?.points || 0) + points;
+    const newTotal = (userPoints?.totalPoints || 0) + points;
 
     if (userPoints) {
-      await db.collection('userPoints').updateOne(
+      await userPointsCollection.updateOne(
         { userId },
         {
           $set: {
             totalPoints: newTotal,
             updatedAt: new Date(),
-          },
+          } as any,
         }
       );
     } else {
-      await db.collection('userPoints').insertOne({
+      await userPointsCollection.insertOne({
         userId,
         totalPoints: newTotal,
         pointsHistory: [
@@ -191,20 +139,20 @@ export async function addUserPoints(
             source: 'game_completion' as const,
             createdAt: new Date(),
           },
-        ],
+        ] as any,
         createdAt: new Date(),
         updatedAt: new Date(),
-      });
+      } as any);
     }
 
     // Log points transaction
-    await db.collection('point_transactions').insertOne({
+    await pointTransactionsCollection.insertOne({
       userId,
       points,
       reason: reason || 'Game completion',
       timestamp: new Date(),
       type: 'earned',
-    });
+    } as any);
   } catch (error) {
     console.error('Error adding user points:', error);
     throw error;

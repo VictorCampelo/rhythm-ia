@@ -1,23 +1,8 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { PutObjectCommand } from '@aws-sdk/client-s3';
+import { R2_CONFIG, s3Client } from '../r2';
 
-const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID;
-const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID;
-const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY;
-const R2_BUCKET_NAME = process.env.R2_BUCKET_NAME || 'rhyffy';
-const R2_PUBLIC_URL = process.env.R2_PUBLIC_URL || 'https://data.rhyffy.com';
-
-if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY) {
-  console.warn('R2 credentials not configured. File uploads will fail.');
-}
-
-const s3Client = new S3Client({
-  region: 'auto',
-  endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-  credentials: {
-    accessKeyId: R2_ACCESS_KEY_ID || '',
-    secretAccessKey: R2_SECRET_ACCESS_KEY || '',
-  },
-});
+const R2_BUCKET_NAME = R2_CONFIG.bucketName;
+const R2_PUBLIC_URL = R2_CONFIG.publicUrl;
 
 export async function uploadToR2(file: File, path: string): Promise<string> {
   try {

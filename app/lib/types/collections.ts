@@ -8,6 +8,20 @@ export interface User {
   provider: string;
   createdAt: Date;
   updatedAt: Date;
+  // Subscription fields
+  hasActiveSubscription?: boolean;
+  subscriptionType?: string;
+  subscriptionId?: string;
+  subscriptionExpiresAt?: Date;
+  // Multiplier fields
+  pointsMultiplier?: number;
+  multiplierExpiresAt?: Date;
+  // Account status
+  isAdmin?: boolean;
+  isBanned?: boolean;
+  premiumFeatures?: string[];
+  createdMusicCount?: number;
+  lastMusicCreatedAt?: Date;
 }
 
 export interface Season {
