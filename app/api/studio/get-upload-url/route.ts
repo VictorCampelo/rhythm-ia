@@ -6,9 +6,35 @@ import {
 import { handleServiceError } from '@/lib/utils/error-handler';
 import { createPresignedPutUrl } from '@/lib/utils/r2-presign';
 import { getServerSession } from 'next-auth';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-export async function POST() {
+// Map content types to file extensions
+function getExtensionForContentType(contentType: string): string {
+  const extensionMap: Record<string, string> = {
+    'application/json': 'json',
+    'audio/mpeg': 'mp3',
+    'audio/mp3': 'mp3',
+    'audio/wav': 'wav',
+    'audio/wave': 'wav',
+    'audio/ogg': 'ogg',
+    'audio/webm': 'webm',
+    'image/jpeg': 'jpg',
+    'image/jpg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+  };
+  return extensionMap[contentType] || 'bin';
+}
+
+// Get folder based on content type
+function getFolderForContentType(contentType: string): string {
+  if (contentType.startsWith('audio/')) return 'audio';
+  if (contentType.startsWith('image/')) return 'images';
+  return 'studio-data';
+}
+
+export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
 
@@ -19,8 +45,21 @@ export async function POST() {
       );
     }
 
+    // Parse request body for contentType
+    let contentType = 'application/json';
+    try {
+      const body = await request.json();
+      if (body.contentType) {
+        contentType = body.contentType;
+      }
+    } catch {
+      // If no body or invalid JSON, default to application/json
+    }
+
     const tempId = `temp_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-    const key = `temp/studio-data/${tempId}.json`;
+    const extension = getExtensionForContentType(contentType);
+    const folder = getFolderForContentType(contentType);
+    const key = `temp/${folder}/${tempId}.${extension}`;
 
     const accountId = process.env.R2_ACCOUNT_ID;
     const accessKeyId = process.env.R2_ACCESS_KEY_ID;
@@ -42,7 +81,7 @@ export async function POST() {
     const { uploadUrl, headers } = await createPresignedPutUrl({
       bucketName: bucketName!,
       key,
-      contentType: 'application/json',
+      contentType,
     });
 
     const publicUrlObj = new URL(publicBaseUrl!);
