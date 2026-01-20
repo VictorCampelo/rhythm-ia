@@ -16,6 +16,39 @@ type PositionedGroup = {
   positions: { x: number; y: number }[];
 };
 
+// Minimum time gap between notes in seconds
+const MIN_NOTE_GAP_SECONDS = 0.15;
+
+/**
+ * Filters onsets to ensure minimum time gap between consecutive notes
+ * Keeps the stronger note when two are too close together
+ */
+function enforceMinimumTimeGap(onsets: OnsetData[]): OnsetData[] {
+  if (onsets.length <= 1) return onsets;
+
+  const sorted = [...onsets].sort((a, b) => a.time - b.time);
+  const filtered: OnsetData[] = [sorted[0]];
+
+  for (let i = 1; i < sorted.length; i++) {
+    const current = sorted[i];
+    const last = filtered[filtered.length - 1];
+    const timeDiff = current.time - last.time;
+
+    if (timeDiff >= MIN_NOTE_GAP_SECONDS) {
+      // Gap is large enough, keep this note
+      filtered.push(current);
+    } else {
+      // Notes too close - keep the stronger one
+      if (current.strength > last.strength) {
+        filtered[filtered.length - 1] = current;
+      }
+      // Otherwise keep the existing note (last)
+    }
+  }
+
+  return filtered;
+}
+
 export function generatePositionedGroups(
   onsets: OnsetData[],
   isMobile: boolean,
@@ -24,7 +57,11 @@ export function generatePositionedGroups(
 ): PositionedGroup[] {
   const margin = isMobile ? 0.12 : 0.1;
   const rng = seedrandom(seed);
-  const groups = createGroups(onsets, isMobile, settings);
+
+  // Enforce minimum time gap between notes
+  const spacedOnsets = enforceMinimumTimeGap(onsets);
+
+  const groups = createGroups(spacedOnsets, isMobile, settings);
   const manager = createSimplePositionManager(margin, isMobile, rng, settings);
 
   return groups.map((group, groupIndex) => ({

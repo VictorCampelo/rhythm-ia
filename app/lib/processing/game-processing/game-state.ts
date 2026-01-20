@@ -12,8 +12,8 @@ const AUDIO_SYNC_OFFSET_MS = 0;
 
 export const defaultSettings: GenerationSettings = {
   minGroupSize: 2,
-  maxGroupSize: 8,
-  maxTimeGapMs: 400,
+  maxGroupSize: 5,
+  maxTimeGapMs: 300,
   minSpacing: 0.12,
   groupSpacing: 0.25,
   minDist: 0.18,
@@ -56,10 +56,11 @@ const timingMultipliers: Record<
   Difficulty,
   { perfect: number; good: number; ok: number; appear: number }
 > = {
-  easy: { perfect: 1.3, good: 1.2, ok: 1.1, appear: 1.1 },
+  easy: { perfect: 1.3, good: 1.2, ok: 1.1, appear: 1.0 },
   medium: { perfect: 1.0, good: 1.0, ok: 1.0, appear: 1.0 },
-  hard: { perfect: 0.8, good: 0.85, ok: 0.9, appear: 0.95 },
+  hard: { perfect: 0.8, good: 0.85, ok: 0.9, appear: 1.0 },
 };
+
 
 export class GameState {
   private readonly points: ClickablePoint[] = [];
@@ -117,12 +118,12 @@ export class GameState {
       this.PERFECT_WINDOW = Math.round(150 * timing.perfect);
       this.GOOD_WINDOW = Math.round(300 * timing.good);
       this.OK_WINDOW = Math.round(600 * timing.ok);
-      this.APPEAR_WINDOW = Math.round(1200 * timing.appear);
+      this.APPEAR_WINDOW = Math.round(600 * timing.appear);
     } else {
       this.PERFECT_WINDOW = Math.round(400 * timing.perfect);
       this.GOOD_WINDOW = Math.round(700 * timing.good);
       this.OK_WINDOW = Math.round(900 * timing.ok);
-      this.APPEAR_WINDOW = Math.round(1200 * timing.appear);
+      this.APPEAR_WINDOW = Math.round(600 * timing.appear);
     }
 
     if (data.length > 0 && 'x' in data[0] && 'y' in data[0]) {
