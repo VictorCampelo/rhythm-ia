@@ -8,6 +8,14 @@ import { GameState } from '../../../lib/processing/game-processing/game-state';
 import { getDeviceInfo } from '../../../lib/utils/device-detection';
 import { MusicPlayer } from '../../../lib/utils/music-player';
 
+// Helper to convert R2 URLs to proxy URLs for CORS
+const getProxyUrl = (url: string, format: 'json' | 'audio'): string => {
+  if (url && url.includes('data.rhyffy.com')) {
+    return `/api/r2-proxy?url=${encodeURIComponent(url)}&format=${format}`;
+  }
+  return url;
+};
+
 interface GameSession {
   file: File | null;
   noteData: OnsetData[] | null;
@@ -209,7 +217,9 @@ export function useGameLogic({
       setAnalysis(t('gameLogic.downloading', 'rhythmGame'));
       lastFileName.current = name;
 
-      const response = await fetch(url);
+      // Use proxy for R2 URLs to avoid CORS issues
+      const audioFetchUrl = getProxyUrl(url, 'audio');
+      const response = await fetch(audioFetchUrl);
       const blob = await response.blob();
       const file = new File([blob], name, { type: blob.type });
 
@@ -252,7 +262,9 @@ export function useGameLogic({
       setProgress(90);
       setAnalysis(t('gameLogic.loadingAudio', 'rhythmGame'));
 
-      player.current = new MusicPlayer(url, handleSongEnd);
+      // Use blob URL from the fetched file instead of original URL
+      const blobUrl = URL.createObjectURL(file);
+      player.current = new MusicPlayer(blobUrl, handleSongEnd);
       await player.current.load();
 
       setProgress(100);
@@ -380,14 +392,18 @@ export function useGameLogic({
       setProgress(15);
 
       setAnalysis(t('gameLogic.downloadingData', 'rhythmGame'));
-      const res = await fetch(jsonUrl);
+      // Use proxy for R2 URLs to avoid CORS issues
+      const jsonFetchUrl = getProxyUrl(jsonUrl, 'json');
+      const res = await fetch(jsonFetchUrl);
       if (!res.ok) {
         throw new Error(
           `Failed to load song data: ${res.status} ${res.statusText}`
         );
       }
       setProgress(35);
-      const data = await res.json();
+      const responseData = await res.json();
+      // The proxy wraps the response in { success: true, data: ... }
+      const data = responseData.data || responseData;
       setProgress(50);
       setAnalysis(t('gameLogic.processingData', 'rhythmGame'));
       await new Promise(resolve => setTimeout(resolve, 100));
@@ -419,7 +435,9 @@ export function useGameLogic({
       };
       setProgress(85);
       setAnalysis(t('gameLogic.loadingAudio', 'rhythmGame'));
-      player.current = new MusicPlayer(musicUrl, handleSongEnd);
+      // Use proxy for R2 audio URLs to avoid CORS issues
+      const audioFetchUrl = getProxyUrl(musicUrl, 'audio');
+      player.current = new MusicPlayer(audioFetchUrl, handleSongEnd);
       await player.current.load();
       setProgress(100);
       setAnalysis(t('gameLogic.ready', 'rhythmGame'));

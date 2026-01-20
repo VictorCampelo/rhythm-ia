@@ -118,12 +118,12 @@ export class GameState {
       this.PERFECT_WINDOW = Math.round(150 * timing.perfect);
       this.GOOD_WINDOW = Math.round(300 * timing.good);
       this.OK_WINDOW = Math.round(600 * timing.ok);
-      this.APPEAR_WINDOW = Math.round(600 * timing.appear);
+      this.APPEAR_WINDOW = Math.round(500 * timing.appear);
     } else {
       this.PERFECT_WINDOW = Math.round(400 * timing.perfect);
       this.GOOD_WINDOW = Math.round(700 * timing.good);
       this.OK_WINDOW = Math.round(900 * timing.ok);
-      this.APPEAR_WINDOW = Math.round(600 * timing.appear);
+      this.APPEAR_WINDOW = Math.round(500 * timing.appear);
     }
 
     if (data.length > 0 && 'x' in data[0] && 'y' in data[0]) {

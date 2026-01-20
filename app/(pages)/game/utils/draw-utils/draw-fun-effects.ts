@@ -5,8 +5,8 @@ import { VisualEffects, FlyingScore, HitEffectResult } from '../types';
 // Flying Score Effect - Score numbers fly up
 // ============================================
 
-const FLYING_SCORE_LIFE = 60;
-const FLYING_SCORE_SPEED = 2;
+const FLYING_SCORE_LIFE = 50;
+const FLYING_SCORE_SPEED = 1.5;
 
 export const createFlyingScore = (
   x: number,
@@ -47,26 +47,26 @@ export const updateFlyingScores = (
 
     if (score.life > 0) {
       const progress = 1 - score.life / score.maxLife;
-      const opacity = 1 - progress;
-      const scale = score.scale * (1 + progress * 0.3);
+      // Smooth fade out
+      const opacity = Math.pow(1 - progress, 1.2);
+      // Slight scale up at start
+      const scaleBoost = progress < 0.15 ? 1 + (1 - progress / 0.15) * 0.15 : 1;
 
       ctx.save();
       ctx.globalAlpha = opacity;
 
-      const fontSize = (isMobile ? 18 : 24) * scale;
-      ctx.font = `bold ${fontSize}px system-ui, -apple-system, Arial`;
+      const fontSize = (isMobile ? 17 : 22) * score.scale * scaleBoost;
+      ctx.font = `bold ${fontSize}px system-ui, Arial`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // Glow effect for perfect scores
+      // Text with outline and subtle glow for perfect
       if (score.isPerfect) {
-        ctx.shadowColor = '#FFD700';
-        ctx.shadowBlur = 15;
+        ctx.shadowColor = score.color;
+        ctx.shadowBlur = 6;
       }
-
-      // Score text with outline
-      ctx.strokeStyle = '#000000';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)';
+      ctx.lineWidth = 2.5;
       ctx.strokeText(`+${score.score}`, score.x, score.y);
       ctx.fillStyle = score.color;
       ctx.fillText(`+${score.score}`, score.x, score.y);

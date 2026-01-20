@@ -31,6 +31,14 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { PublicationRequestForm } from '../components/PublicationRequestForm';
 
+// Helper to convert R2 URLs to proxy URLs for CORS
+const getProxyUrl = (url: string): string => {
+  if (url && url.includes('data.rhyffy.com')) {
+    return `/api/r2-proxy?url=${encodeURIComponent(url)}&format=audio`;
+  }
+  return url;
+};
+
 interface SavedMusic {
   songId: string;
   title: string;
@@ -121,7 +129,8 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
       audioRef.current?.pause();
       setPlayingMusicId(null);
     } else if (audioRef.current) {
-      audioRef.current.src = music.musicUrl;
+      // Use proxy for R2 URLs to avoid CORS issues
+      audioRef.current.src = getProxyUrl(music.musicUrl);
       audioRef.current.play();
       setPlayingMusicId(music.songId);
     }

@@ -7,7 +7,7 @@ const TEXT_MOVE_SPEED = 1.2;
 const SHOCKWAVE_LIFE_BASE = 15;
 const SHOCKWAVE_EXPANSION_RATE = 0.12;
 const SHOCKWAVE_OPACITY_BASE = 0.3;
-const FLASH_LIFE_BASE = 1;
+const FLASH_LIFE_BASE = 2;
 
 // Simplified object pools for better performance
 class ObjectPool<T> {
@@ -248,39 +248,42 @@ export const showHitEffect = (
   */
 
   if (!performanceMode) {
+    // Shockwave effect
     const shockwave = getShockwaveFromPool();
     shockwave.id = nextEffectId.current;
     shockwave.x = hitEffect.x;
     shockwave.y = hitEffect.y;
     shockwave.radius = 0;
-    shockwave.maxRadius = Math.min(canvas.width, canvas.height) * 0.2;
+    shockwave.maxRadius = Math.min(canvas.width, canvas.height) * (hitEffect.isPerfect ? 0.15 : 0.1);
     shockwave.color = hitEffect.color;
     shockwave.life = SHOCKWAVE_LIFE_BASE;
 
     shockwaves.push(shockwave);
 
-    // Add particle effects for hit
-    for (let i = 0; i < (hitEffect.isPerfect ? 10 : 5); i++) {
+    // Particles for hit feedback
+    const particleCount = hitEffect.isPerfect ? 8 : 5;
+    for (let i = 0; i < particleCount; i++) {
       const particle = getParticleFromPool();
       particle.x = hitEffect.x;
       particle.y = hitEffect.y;
-      const angle = (Math.PI * 2 * i) / (hitEffect.isPerfect ? 10 : 5);
-      const speed = 1 + Math.random() * 3;
+      const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.2;
+      const speed = 2 + Math.random() * 2.5;
       particle.vx = Math.cos(angle) * speed;
       particle.vy = Math.sin(angle) * speed;
-      particle.life = 30;
-      particle.maxLife = 30;
+      particle.life = 25;
+      particle.maxLife = 25;
       particle.color = hitEffect.color;
-      particle.size = 1 + Math.random() * 2;
+      particle.size = 1.5 + Math.random();
 
       particles.push(particle);
     }
 
+    // Flash for perfect hits
     if (hitEffect.isPerfect) {
       visualEffectsRef.current.flash = {
         life: FLASH_LIFE_BASE,
         maxLife: FLASH_LIFE_BASE,
-        opacity: 0.08,
+        opacity: 0.06,
         color: hitEffect.color,
       };
     }
@@ -361,11 +364,11 @@ export const updateVisualEffects = (
 
     if (s.life > 0) {
       ctx.save();
-      const shockOpacity =
-        (s.life / SHOCKWAVE_LIFE_BASE) * SHOCKWAVE_OPACITY_BASE;
+      const lifeRatio = s.life / SHOCKWAVE_LIFE_BASE;
+      const shockOpacity = lifeRatio * SHOCKWAVE_OPACITY_BASE;
       ctx.globalAlpha = shockOpacity;
       ctx.strokeStyle = s.color;
-      ctx.lineWidth = Math.max(1, 2 * shockOpacity);
+      ctx.lineWidth = 1.5 + lifeRatio;
       ctx.shadowColor = s.color;
       ctx.shadowBlur = 4;
       ctx.beginPath();
@@ -381,19 +384,18 @@ export const updateVisualEffects = (
   }
   shockwaves.length = shockwaveWriteIndex;
 
-  // Update and render particles
+  // Update and render particles - simple
   let particleWriteIndex = 0;
   for (let i = 0; i < particles.length; i++) {
     const p = particles[i];
     p.x += p.vx;
     p.y += p.vy;
-    p.vy += 0.1; // gravity
+    p.vy += 0.1;
     p.life--;
 
     if (p.life > 0) {
       ctx.save();
-      const particleOpacity = p.life / p.maxLife;
-      ctx.globalAlpha = particleOpacity;
+      ctx.globalAlpha = p.life / p.maxLife;
       ctx.fillStyle = p.color;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);

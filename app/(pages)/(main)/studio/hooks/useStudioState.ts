@@ -529,18 +529,52 @@ export function useStudioState(
       musicUrl: string,
       jsonUrls: { easy: string; medium: string; hard: string }
     ) => {
+      // Helper to convert R2 URLs to proxy URLs for CORS
+      const getProxyUrl = (url: string, format: 'json' | 'audio') => {
+        if (url.includes('data.rhyffy.com')) {
+          return `/api/r2-proxy?url=${encodeURIComponent(url)}&format=${format}`;
+        }
+        return url;
+      };
+
       try {
-        console.log('🎵 Loading music from URL:', musicUrl);
-        const response = await fetch(musicUrl);
-        const blob = await response.blob();
-        const file = new File([blob], 'music.mp3', { type: 'audio/mpeg' });
+        // Load audio file if URL is provided
+        if (musicUrl && musicUrl.trim() !== '') {
+          console.log('🎵 Loading music from URL:', musicUrl);
+          try {
+            // Use proxy for R2 URLs to avoid CORS issues
+            const audioFetchUrl = getProxyUrl(musicUrl, 'audio');
+            console.log('🔗 Fetching audio from:', audioFetchUrl);
 
-        currentFileRef.current = file;
-        const audioUrl = URL.createObjectURL(file);
-        setAudioSrc(audioUrl);
-        setFileName('Loaded Music');
-        console.log('✅ Audio loaded:', audioUrl);
+            const response = await fetch(audioFetchUrl);
+            if (!response.ok) {
+              console.error(
+                `❌ Failed to fetch audio: ${response.status} ${response.statusText}`
+              );
+              throw new Error(`Audio fetch failed: ${response.status}`);
+            }
+            const blob = await response.blob();
+            const file = new File([blob], 'music.mp3', { type: 'audio/mpeg' });
 
+            currentFileRef.current = file;
+            const audioUrl = URL.createObjectURL(file);
+            setAudioSrc(audioUrl);
+            setFileName('Loaded Music');
+            console.log('✅ Audio loaded:', audioUrl);
+          } catch (audioError) {
+            console.error('❌ Failed to load audio file:', audioError);
+            console.warn(
+              '⚠️ Continuing without audio - you may need to re-upload the audio file'
+            );
+            // Continue loading JSON data even if audio fails
+          }
+        } else {
+          console.warn(
+            '⚠️ No audio URL provided - you will need to upload an audio file'
+          );
+        }
+
+        // Load JSON data for all difficulties
         const results: {
           easy: GenerationResult | null;
           medium: GenerationResult | null;
@@ -553,24 +587,38 @@ export function useStudioState(
 
         for (const diff of ['easy', 'medium', 'hard'] as Difficulty[]) {
           console.log(`📥 Loading JSON for ${diff}:`, jsonUrls[diff]);
-          const jsonResponse = await fetch(jsonUrls[diff]);
-          const jsonData = await jsonResponse.json();
+          try {
+            // Use proxy for R2 URLs
+            const jsonFetchUrl = getProxyUrl(jsonUrls[diff], 'json');
+            const jsonResponse = await fetch(jsonFetchUrl);
+            if (!jsonResponse.ok) {
+              console.error(
+                `❌ Failed to fetch JSON for ${diff}: ${jsonResponse.status}`
+              );
+              continue;
+            }
+            const jsonResponseData = await jsonResponse.json();
+            // The proxy wraps the response in { success: true, data: ... }
+            const jsonData = jsonResponseData.data || jsonResponseData;
 
-          const points = jsonData.mobile || jsonData.desktop || [];
-          const loadedSettings = jsonData.settings || defaultSettings;
+            const points = jsonData.mobile || jsonData.desktop || [];
+            const loadedSettings = jsonData.settings || defaultSettings;
 
-          const gameState = new GameState(
-            points,
-            isMobile,
-            diff,
-            loadedSettings
-          );
+            const gameState = new GameState(
+              points,
+              isMobile,
+              diff,
+              loadedSettings
+            );
 
-          results[diff] = {
-            points: gameState.getPoints(),
-            groups: gameState.getGroups(),
-            settings: loadedSettings,
-          };
+            results[diff] = {
+              points: gameState.getPoints(),
+              groups: gameState.getGroups(),
+              settings: loadedSettings,
+            };
+          } catch (jsonError) {
+            console.error(`❌ Failed to load JSON for ${diff}:`, jsonError);
+          }
         }
 
         setGenerationResults(results);

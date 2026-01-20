@@ -10,6 +10,14 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { MusicPlayer } from '@/lib/utils/music-player';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
+
+// Helper to convert R2 URLs to proxy URLs for CORS
+const getProxyUrl = (url: string): string => {
+  if (url && url.includes('data.rhyffy.com')) {
+    return `/api/r2-proxy?url=${encodeURIComponent(url)}&format=audio`;
+  }
+  return url;
+};
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface MusicPreviewDialogProps {
@@ -54,8 +62,9 @@ export function MusicPreviewDialog({
           musicPlayerRef.current.dispose();
         }
 
-        // Create new player
-        const player = new MusicPlayer(musicUrl, () => {
+        // Create new player using proxy for R2 URLs
+        const audioUrl = getProxyUrl(musicUrl);
+        const player = new MusicPlayer(audioUrl, () => {
           setIsPlaying(false);
           setCurrentTime(0);
         });

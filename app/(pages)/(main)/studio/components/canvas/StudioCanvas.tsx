@@ -138,7 +138,7 @@ export default function StudioCanvas({
       return generationResult.points;
     }
 
-    const APPEAR_WINDOW = 600;
+    const APPEAR_WINDOW = 500;
     const OK_WINDOW = 900;
     const missFadeDuration = 1000;
     const totalWindow = APPEAR_WINDOW + OK_WINDOW + missFadeDuration;
@@ -383,7 +383,7 @@ export default function StudioCanvas({
           : p
       );
 
-      const APPEAR_WINDOW = 600;
+      const APPEAR_WINDOW = 500;
       const OK_WINDOW = 900;
 
       if (visualPoints.length > 1) {
@@ -430,7 +430,7 @@ export default function StudioCanvas({
       const nextPoint = getNextPoint();
       const nextGroupId = nextPoint?.groupId;
 
-      const APPEAR_WINDOW = 600;
+      const APPEAR_WINDOW = 500;
       const OK_WINDOW = 900;
 
       for (const point of visualPoints) {

@@ -3,13 +3,13 @@ import type { ClickablePoint } from '../../../../lib/types/game-canvas-types';
 import { adjustColor } from '../color-utils';
 import { VisualEffects } from '../types';
 
-const PULSE_FREQUENCY = 0.015;
-const PULSE_BASE = 0.9;
-const FADE_OUT_MISS_DURATION = 800;
-const FUSE_CURVE_AMPLITUDE = 0.15;
-const NORMAL_GROUP_OPACITY = 0.12;
-const UNBURNT_FUSE_OPACITY = 0.2;
-const BURNT_FUSE_OPACITY = 0.85;
+const PULSE_FREQUENCY = 0.005;
+const PULSE_BASE = 0.93;
+const FADE_OUT_MISS_DURATION = 500;
+const FUSE_CURVE_AMPLITUDE = 0.1;
+const NORMAL_GROUP_OPACITY = 0.18;
+const UNBURNT_FUSE_OPACITY = 0.25;
+const BURNT_FUSE_OPACITY = 0.7;
 
 // Cache DPI for performance
 let cachedDpr = 1;
@@ -26,16 +26,16 @@ const getResponsiveValues = (canvas: HTMLCanvasElement, isMobile: boolean) => {
   const scaleFactor = Math.sqrt(canvasArea / baseArea);
 
   return {
-    shadowBlur: Math.max(6, Math.min(20, 15 * scaleFactor)),
+    shadowBlur: Math.max(5, Math.min(12, 10 * scaleFactor)),
     lineWidthNext: isMobile
       ? Math.max(2, 3 * scaleFactor)
-      : Math.max(3, 4 * scaleFactor),
+      : Math.max(3, 3.5 * scaleFactor),
     lineWidthNormal: isMobile
-      ? Math.max(1, 1.5 * scaleFactor)
-      : Math.max(1.5, 2.5 * scaleFactor),
+      ? Math.max(1.2, 1.8 * scaleFactor)
+      : Math.max(1.5, 2.2 * scaleFactor),
     sparkRadius: {
-      min: Math.max(2, 3 * scaleFactor),
-      max: Math.max(4, 8 * scaleFactor),
+      min: Math.max(3, 4 * scaleFactor),
+      max: Math.max(5, 8 * scaleFactor),
     },
     dpr: cachedDpr,
     displayWidth,
@@ -68,32 +68,26 @@ const drawFuseSpark = (
   x: number,
   y: number,
   radius: number,
-  intensity: number = 1
+  intensity: number = 1,
+  _color: string = '#ffd700'
 ) => {
-  const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  const coreAlpha = Math.min(1, 0.95 * intensity);
-  const midAlpha = Math.min(1, 0.7 * intensity);
-
-  gradient.addColorStop(0, `rgba(255, 255, 255, ${coreAlpha})`);
-  gradient.addColorStop(0.3, `rgba(255, 220, 120, ${midAlpha})`);
-  gradient.addColorStop(0.7, `rgba(255, 180, 80, ${midAlpha * 0.5})`);
-  gradient.addColorStop(1, `rgba(255, 150, 50, 0)`);
-
-  ctx.fillStyle = gradient;
+  // Outer glow
+  ctx.fillStyle = `rgba(255, 200, 80, ${Math.min(0.4, intensity * 0.3)})`;
   ctx.beginPath();
-  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.arc(x, y, radius * 1.2, 0, Math.PI * 2);
   ctx.fill();
-
-  if (intensity > 1.1) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = Math.min(0.6, (intensity - 1) * 0.8);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-    ctx.beginPath();
-    ctx.arc(x, y, radius * 0.3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
+  
+  // Main spark
+  ctx.fillStyle = `rgba(255, 230, 120, ${Math.min(1, intensity * 0.85)})`;
+  ctx.beginPath();
+  ctx.arc(x, y, radius * 0.7, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // White core
+  ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, intensity * 0.7)})`;
+  ctx.beginPath();
+  ctx.arc(x, y, radius * 0.35, 0, Math.PI * 2);
+  ctx.fill();
 };
 
 const calculateQuadraticPoint = (
@@ -267,13 +261,14 @@ export const drawGroupConnections = (
             sparkIntensity *= 1 + beatProximity * 0.4;
           }
 
-          ctx.globalAlpha = Math.min(1, 0.8 * sparkIntensity);
+          ctx.globalAlpha = Math.min(1, 0.9 * sparkIntensity);
           drawFuseSpark(
             ctx,
             fuseHead.x,
             fuseHead.y,
             sparkRadius,
-            sparkIntensity
+            sparkIntensity,
+            groupColor
           );
         }
       } else {

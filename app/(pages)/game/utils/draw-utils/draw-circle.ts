@@ -1,65 +1,65 @@
 import type { ClickablePoint } from '../../../../lib/types/game-canvas-types';
 import { adjustColor } from '../color-utils';
 
-// Simplified constants for better performance
-const DESATURATION_NON_FOCUS = 0.8;
-const BRIGHTNESS_REDUCTION_NON_FOCUS = -80;
-const FADE_OUT_MISS_DURATION = 250;
-const FADE_OUT_HIT_DURATION = 80;
+// Constants for balanced visuals
+const DESATURATION_NON_FOCUS = 0.6;
+const BRIGHTNESS_REDUCTION_NON_FOCUS = -50;
+const FADE_OUT_MISS_DURATION = 350;
+const FADE_OUT_HIT_DURATION = 180;
 const MIN_RESPONSIVE_SCALE = 0.7;
 const MAX_RESPONSIVE_SCALE = 1.1;
 const MOBILE_CANVAS_DIVISOR = 350;
 const DESKTOP_CANVAS_DIVISOR = 700;
-const MOBILE_MIN_OPACITY = 0.5;
-const MOBILE_SCALE_BASE = 0.7;
-const MOBILE_SCALE_MULTIPLIER = 0.3;
-const DESKTOP_MIN_OPACITY = 0.85;
-const DESKTOP_OPACITY_MULTIPLIER = 0.6;
-const DESKTOP_SCALE_BASE = 0.4;
-const DESKTOP_SCALE_MULTIPLIER = 0.6;
-const APPROACH_SCALE_BASE = 2.2;
-const APPROACH_SCALE_REDUCTION = 1.2;
-const HIT_SCALE_EXPANSION = 0.3;
-const MISS_OPACITY_REDUCTION = 0.4;
-const MISS_SCALE_FACTOR = 0.8;
-const FADE_PROGRESS_SCALE_FACTOR = 0.03;
+const MOBILE_MIN_OPACITY = 0.55;
+const MOBILE_SCALE_BASE = 0.8;
+const MOBILE_SCALE_MULTIPLIER = 0.2;
+const DESKTOP_MIN_OPACITY = 0.6;
+const DESKTOP_OPACITY_MULTIPLIER = 0.4;
+const DESKTOP_SCALE_BASE = 0.7;
+const DESKTOP_SCALE_MULTIPLIER = 0.3;
+const APPROACH_SCALE_BASE = 2.0;
+const APPROACH_SCALE_REDUCTION = 1.0;
+const HIT_SCALE_EXPANSION = 0.25;
+const MISS_OPACITY_REDUCTION = 0.45;
+const MISS_SCALE_FACTOR = 0.88;
+const FADE_PROGRESS_SCALE_FACTOR = 0.015;
 
 // Multiplier for active group focus
 const GROUP_FOCUS_MULTIPLIER_ACTIVE = 1.0;
 // Multiplier for inactive group focus
-const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.25;
+const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.28;
 
-// Frequency of the pulse animation - increased for smoother movement
-const PULSE_FREQUENCY = 0.03;
-// Scale multiplier for pulse animation - reduced for subtlety
-const PULSE_SCALE_MULTIPLIER = 0.05;
+// Frequency of the pulse animation
+const PULSE_FREQUENCY = 0.006;
+// Scale multiplier for pulse animation
+const PULSE_SCALE_MULTIPLIER = 0.03;
 
-// Minimum base radius for circles - smaller for crisp mobile rendering
-const MIN_BASE_RADIUS = 18;
-// Maximum base radius for circles - reduced for mobile optimization
-const MAX_BASE_RADIUS = 36;
-// Base radius for circles on mobile devices - optimized for touch targets & visibility
-export const MOBILE_BASE_RADIUS = 28;
+// Minimum base radius for circles
+const MIN_BASE_RADIUS = 20;
+// Maximum base radius for circles
+const MAX_BASE_RADIUS = 40;
+// Base radius for circles on mobile devices
+export const MOBILE_BASE_RADIUS = 30;
 // Base radius for circles on desktop devices
-export const DESKTOP_BASE_RADIUS = 38;
+export const DESKTOP_BASE_RADIUS = 40;
 
 // Time threshold for approach circle visibility
-const APPROACH_CIRCLE_TIME_THRESHOLD = 0.3;
+const APPROACH_CIRCLE_TIME_THRESHOLD = 0.55;
 // Scale threshold for approach circle visibility
 const APPROACH_CIRCLE_SCALE_THRESHOLD = 1.0;
 // Opacity for next sequence approach circle
-const APPROACH_CIRCLE_NEXT_OPACITY = 0.9;
+const APPROACH_CIRCLE_NEXT_OPACITY = 0.85;
 // Opacity for normal approach circle
-const APPROACH_CIRCLE_NORMAL_OPACITY = 0.7;
-// Line width for approach circles on mobile devices - thinner for crisp rendering
-const MOBILE_APPROACH_LINE_WIDTH = 3;
+const APPROACH_CIRCLE_NORMAL_OPACITY = 0.6;
+// Line width for approach circles on mobile devices
+const MOBILE_APPROACH_LINE_WIDTH = 2.5;
 // Line width for approach circles on desktop devices
-const DESKTOP_APPROACH_LINE_WIDTH = 4;
-// Line width for normal circles on mobile devices - thinner for crisp rendering
+const DESKTOP_APPROACH_LINE_WIDTH = 3.5;
+// Line width for normal circles on mobile devices
 const MOBILE_NORMAL_LINE_WIDTH = 1.5;
 // Line width for normal circles on desktop devices
-const DESKTOP_NORMAL_LINE_WIDTH = 2.5;
-// Shadow blur for approach circles - reduced for performance
+const DESKTOP_NORMAL_LINE_WIDTH = 2;
+// Shadow blur for approach circles
 const APPROACH_SHADOW_BLUR = 8;
 
 // Multiplier for gradient offset
@@ -67,33 +67,29 @@ const GRADIENT_OFFSET_MULTIPLIER = 0.3;
 // Multiplier for gradient radius
 const GRADIENT_RADIUS_MULTIPLIER = 1.1;
 // Brightness values for gradient stops
-const GRADIENT_BRIGHTNESS_VALUES = [120, 60, -60];
+const GRADIENT_BRIGHTNESS_VALUES = [110, 50, -35];
 // Position values for gradient stops
 const GRADIENT_STOP_POSITIONS = [0, 0.3, 0.7, 1];
 
 // Border width for next sequence circles
-const NEXT_SEQUENCE_BORDER_WIDTH = 6;
+const NEXT_SEQUENCE_BORDER_WIDTH = 3;
 // Border width for normal circles
 const NORMAL_BORDER_WIDTH = 2;
 // Brightness adjustment for borders
-const BORDER_BRIGHTNESS_ADJUSTMENT = 100;
+const BORDER_BRIGHTNESS_ADJUSTMENT = 90;
 // Shadow blur for borders
 const BORDER_SHADOW_BLUR = 6;
-// Base opacity for borders
-const BORDER_OPACITY_BASE = 0.8;
-// Pulse multiplier for borders
-const BORDER_PULSE_MULTIPLIER = 0.2;
 
 // Multiplier for inner circle radius
-const INNER_RADIUS_MULTIPLIER = 0.65;
+const INNER_RADIUS_MULTIPLIER = 0.58;
 // Opacity for inner circles
-const INNER_CIRCLE_OPACITY = 0.9;
+const INNER_CIRCLE_OPACITY = 0.88;
 // Brightness values for inner gradient stops
-const INNER_GRADIENT_BRIGHTNESS_VALUES = [180, 100, 40];
+const INNER_GRADIENT_BRIGHTNESS_VALUES = [160, 90, 35];
 // Position values for inner gradient stops
 const INNER_GRADIENT_STOP_POSITIONS = [0, 0.5, 1];
 // Fallback brightness for inner circles in performance mode
-const INNER_FALLBACK_BRIGHTNESS = 50;
+const INNER_FALLBACK_BRIGHTNESS = 45;
 
 const PI2 = Math.PI * 2;
 
@@ -443,20 +439,18 @@ export const drawCircle = (
 
   ctx.save();
 
-  // Draw approach circle with optimized path
+  // Draw approach circle (smooth contracting ring)
   if (
     !isEditing &&
     timeDiff > 0 &&
     timeDiff < appearTime * APPROACH_CIRCLE_TIME_THRESHOLD &&
     approachScale > APPROACH_CIRCLE_SCALE_THRESHOLD
   ) {
-    let approachOpacity =
-      opacity *
-      (isNextInSequence
+    const approachOpacity = opacity * (isNextInSequence
         ? APPROACH_CIRCLE_NEXT_OPACITY
         : APPROACH_CIRCLE_NORMAL_OPACITY);
 
-    let approachLineWidth = isNextInSequence
+    const approachLineWidth = isNextInSequence
       ? isMobile
         ? MOBILE_APPROACH_LINE_WIDTH
         : DESKTOP_APPROACH_LINE_WIDTH
@@ -464,28 +458,20 @@ export const drawCircle = (
         ? MOBILE_NORMAL_LINE_WIDTH
         : DESKTOP_NORMAL_LINE_WIDTH;
 
-    if (isNextInSequence) {
-      // Make approach circles more prominent when close to hit time
-      const timeToHit = timeDiff;
-      if (timeToHit <= 300) {
-        const beatProximity = Math.max(0, 1 - timeToHit / 300);
-        approachOpacity *= 1 + beatProximity * 0.7;
-        approachLineWidth *= 1 + beatProximity * 0.5;
-      }
-    }
-
     ctx.globalAlpha = Math.min(1, approachOpacity);
 
-    const approachPath = getCachedPath(shape, x, y, approachRadius);
+    // Draw approach circle
+    ctx.beginPath();
+    ctx.arc(x, y, approachRadius, 0, PI2);
     ctx.strokeStyle = isNextInSequence ? '#ffd700' : adjustedColor;
     ctx.lineWidth = approachLineWidth;
 
     if (!performanceMode && isNextInSequence) {
       ctx.shadowColor = '#ffd700';
-      ctx.shadowBlur =
-        APPROACH_SHADOW_BLUR + (timeDiff <= 300 ? (300 - timeDiff) * 0.08 : 0);
+      ctx.shadowBlur = APPROACH_SHADOW_BLUR;
     }
-    ctx.stroke(approachPath);
+    ctx.stroke();
+    
     if (!performanceMode) {
       ctx.shadowBlur = 0;
     }
@@ -511,79 +497,70 @@ export const drawCircle = (
   ctx.globalAlpha = opacity;
   ctx.fill(mainPath);
 
-  // Hit animation flash effect (only for active groups)
+  // Hit animation with expanding ring
   if (
     !isEditing &&
     hitAnimationProgress >= 0 &&
-    hitAnimationProgress < 0.6 &&
+    hitAnimationProgress < 1.0 &&
     !performanceMode &&
     !isInactiveGroup
   ) {
-    const flashProgress = hitAnimationProgress / 0.6;
+    const easedFlash = 1 - Math.pow(hitAnimationProgress, 2);
+    
     ctx.save();
-    ctx.globalAlpha = opacity * (1 - flashProgress) * 0.8;
+    
+    // Expanding white ring
+    ctx.globalAlpha = easedFlash * 0.5;
     ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 2 + 6 * (1 - flashProgress);
-    ctx.shadowColor = '#FFFFFF';
-    ctx.shadowBlur = 15;
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.stroke(mainPath);
+    ctx.lineWidth = 2.5 * easedFlash + 1;
+    ctx.beginPath();
+    ctx.arc(x, y, hitRadius * (1 + hitAnimationProgress * 0.4), 0, PI2);
+    ctx.stroke();
+    
+    // Brief flash in center
+    if (hitAnimationProgress < 0.3) {
+      const flashIntensity = 1 - (hitAnimationProgress / 0.3);
+      ctx.globalAlpha = flashIntensity * 0.4;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(x, y, hitRadius * 0.6, 0, PI2);
+      ctx.fill();
+    }
+    
     ctx.restore();
   }
 
   ctx.globalAlpha = opacity;
 
-  // Draw border with optimized styling
-  if (!performanceMode && isNextInSequence && opacity > 0.5) {
-    const timeToHit = time - currentTime;
-    let borderIntensity = 1;
-    let shadowBlurAmount = 20;
-
-    if (timeToHit <= 200 && timeToHit >= -100) {
-      const beatProximity = Math.max(0, 1 - Math.abs(timeToHit) / 200);
-      borderIntensity = 1 + beatProximity * 0.7;
-      shadowBlurAmount = 20 + beatProximity * 15;
-
-      // Add pulsing effect when close to hit time for better timing feedback
-      if (timeToHit <= 100) {
-        const pulseEffect =
-          0.3 * Math.sin(currentTime * 0.01) * (1 - timeToHit / 100);
-        borderIntensity += pulseEffect;
-      }
-    }
-
-    ctx.strokeStyle = `rgba(255, 255, 255, ${borderIntensity})`;
-    ctx.lineWidth = NEXT_SEQUENCE_BORDER_WIDTH * borderIntensity;
+  // Draw border with appropriate styling
+  if (!performanceMode && isNextInSequence && opacity > 0.4) {
+    // Bright white border for next circle
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+    ctx.lineWidth = NEXT_SEQUENCE_BORDER_WIDTH;
     ctx.shadowColor = '#FFFFFF';
-    ctx.shadowBlur = shadowBlurAmount;
+    ctx.shadowBlur = 8;
     ctx.stroke(mainPath);
-
-    const pulseOpacity =
-      opacity *
-      (BORDER_OPACITY_BASE + pulse * BORDER_PULSE_MULTIPLIER * borderIntensity);
-    ctx.globalAlpha = Math.min(1, pulseOpacity);
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = `rgba(255, 255, 255, ${0.6 * borderIntensity})`;
-    ctx.lineWidth = 2 * borderIntensity;
-    const outerPath = getCachedPath(
-      shape,
-      x,
-      y,
-      hitRadius * (1.1 + (borderIntensity - 1) * 0.1)
-    );
-    ctx.stroke(outerPath);
-  } else {
-    ctx.strokeStyle = getCachedColor(
-      adjustedColor,
-      BORDER_BRIGHTNESS_ADJUSTMENT,
-      0
-    );
-    ctx.lineWidth = NORMAL_BORDER_WIDTH;
+  } else if (belongsToNextGroup) {
+    // Brighter border for same group circles
+    ctx.strokeStyle = getCachedColor(adjustedColor, BORDER_BRIGHTNESS_ADJUSTMENT + 10, 0);
+    ctx.lineWidth = NORMAL_BORDER_WIDTH + 0.5;
     if (!performanceMode) {
       ctx.shadowColor = adjustedColor;
       ctx.shadowBlur = BORDER_SHADOW_BLUR;
     }
     ctx.stroke(mainPath);
+    ctx.shadowBlur = 0;
+  } else {
+    // Standard border for other circles
+    ctx.strokeStyle = getCachedColor(adjustedColor, BORDER_BRIGHTNESS_ADJUSTMENT, 0);
+    ctx.lineWidth = NORMAL_BORDER_WIDTH;
+    if (!performanceMode) {
+      ctx.shadowColor = adjustedColor;
+      ctx.shadowBlur = BORDER_SHADOW_BLUR * 0.6;
+    }
+    ctx.stroke(mainPath);
+    ctx.shadowBlur = 0;
   }
 
   ctx.shadowBlur = 0;

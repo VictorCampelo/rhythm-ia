@@ -1,7 +1,7 @@
-const FEVER_COMBO_THRESHOLD = 30;
-const FEVER_PULSE_FREQUENCY = 0.002;
+const FEVER_COMBO_THRESHOLD = 25;
+const FEVER_PULSE_FREQUENCY = 0.0015;
 const FEVER_BASE_ALPHA = 0.02;
-const FEVER_PULSE_AMOUNT = 0.04;
+const FEVER_PULSE_AMOUNT = 0.025;
 
 let backgroundImage: HTMLImageElement | null = null;
 let lastSuccessfulUrl: string | null = null;
@@ -116,11 +116,11 @@ export const drawFeverEffect = (
 ) => {
   if (performanceMode || combo <= FEVER_COMBO_THRESHOLD) return;
 
-  const feverAmount = Math.min(1, (combo - FEVER_COMBO_THRESHOLD) / 35);
+  const feverAmount = Math.min(1, (combo - FEVER_COMBO_THRESHOLD) / 40);
   const pulse = Math.sin(currentTime * FEVER_PULSE_FREQUENCY) * 0.5 + 0.5;
   const alpha = feverAmount * (FEVER_BASE_ALPHA + pulse * FEVER_PULSE_AMOUNT);
 
-  if (alpha <= 0) return;
+  if (alpha <= 0.005) return;
 
   // Use display dimensions (CSS pixels) for proper rendering with DPI scaling
   const displayWidth = ctx.canvas.width / cachedDpr;
