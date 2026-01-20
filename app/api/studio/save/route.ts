@@ -26,8 +26,6 @@ export const POST = withAuthAndValidation(
         );
       }
 
-      const formData = await request.formData();
-
       try {
         const { songId } = await StudioService.saveMusic({
           userId: user.id,
@@ -37,8 +35,8 @@ export const POST = withAuthAndValidation(
           genre: data.genre,
           tags: data.tags,
           studioDataUrl: data.studioDataUrl,
-          backgroundImage: formData.get('backgroundImage') as File | null,
-          audioFile: formData.get('audioFile') as File | null,
+          backgroundImageUrl: data.imageUrl || null,
+          audioFileUrl: data.audioUrl || null,
           isUpdate: data.isUpdate,
           existingSongId: data.songId,
         });

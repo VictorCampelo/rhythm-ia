@@ -1,14 +1,8 @@
 import {
-  ALLOWED_AUDIO_TYPES,
-  ALLOWED_IMAGE_TYPES,
-  MAX_AUDIO_SIZE,
-  MAX_IMAGE_SIZE,
-} from '../constants/storage';
-import {
   getUserMusicsCollection,
   getUsersCollection,
 } from '../database/collections';
-import { uploadBufferToR2, uploadToR2 } from '../utils/r2-upload';
+import { uploadBufferToR2 } from '../utils/r2-upload';
 
 export interface StudioSaveParams {
   userId: string;
@@ -18,8 +12,8 @@ export interface StudioSaveParams {
   genre: string;
   tags?: string;
   studioDataUrl: string;
-  backgroundImage?: File | null;
-  audioFile?: File | null;
+  backgroundImageUrl?: string | null;
+  audioFileUrl?: string | null;
   isUpdate: boolean;
   existingSongId?: string | null;
 }
@@ -34,30 +28,15 @@ export class StudioService {
       genre,
       tags,
       studioDataUrl,
-      backgroundImage,
-      audioFile,
+      backgroundImageUrl,
+      audioFileUrl,
       isUpdate,
       existingSongId,
     } = params;
 
-    // 1. Validation Logic
-    if (audioFile && audioFile.size > MAX_AUDIO_SIZE) {
-      throw new Error('AUDIO_TOO_LARGE');
-    }
+    // 1. Validation Logic (URLs are pre-validated in frontend)
 
-    if (audioFile && !ALLOWED_AUDIO_TYPES.has(audioFile.type)) {
-      throw new Error('INVALID_AUDIO_TYPE');
-    }
-
-    if (backgroundImage && backgroundImage.size > MAX_IMAGE_SIZE) {
-      throw new Error('IMAGE_TOO_LARGE');
-    }
-
-    if (backgroundImage && !ALLOWED_IMAGE_TYPES.has(backgroundImage.type)) {
-      throw new Error('INVALID_IMAGE_TYPE');
-    }
-
-    if (!isUpdate && !audioFile) {
+    if (!isUpdate && !audioFileUrl) {
       throw new Error('MISSING_AUDIO_FILE');
     }
 
@@ -100,10 +79,9 @@ export class StudioService {
 
     // 3. Process Audio
     let musicUrl = '';
-    if (audioFile) {
-      const audioExt = audioFile.name.split('.').pop() || 'mp3';
-      const audioPath = `musics/${songId}.${audioExt}`;
-      musicUrl = await uploadToR2(audioFile, audioPath);
+    if (audioFileUrl) {
+      // Já temos a URL do arquivo de áudio
+      musicUrl = audioFileUrl;
     } else if (isUpdate) {
       const existingMusic = await userMusics.findOne({ songId });
       musicUrl = existingMusic?.musicUrl || '';
@@ -136,10 +114,9 @@ export class StudioService {
 
     // 5. Process Image
     let imageUrl = '/placeholder-logo.png';
-    if (backgroundImage && backgroundImage.size > 0) {
-      const imageExt = backgroundImage.name.split('.').pop() || 'png';
-      const imagePath = `musics/${songId}.${imageExt}`;
-      imageUrl = await uploadToR2(backgroundImage, imagePath);
+    if (backgroundImageUrl) {
+      // Já temos a URL da imagem
+      imageUrl = backgroundImageUrl;
     } else if (isUpdate) {
       const existingMusic = await userMusics.findOne({ songId });
       imageUrl = existingMusic?.imageUrl || '/placeholder-logo.png';

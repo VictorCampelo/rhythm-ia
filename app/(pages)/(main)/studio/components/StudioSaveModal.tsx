@@ -16,6 +16,38 @@ import { Loader2, Upload, X } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
+// Função helper para fazer upload direto para R2
+async function uploadFileToR2(file: File, contentType: string): Promise<string> {
+  // Obter URL de upload do R2
+  const urlResponse = await fetch('/api/studio/get-upload-url', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ contentType }),
+  });
+
+  if (!urlResponse.ok) {
+    throw new Error('Failed to get upload URL');
+  }
+
+  const urlData = await urlResponse.json();
+  const { uploadUrl, publicUrl, headers: uploadHeaders } = urlData.data;
+
+  // Fazer upload do arquivo
+  const uploadResponse = await fetch(uploadUrl, {
+    method: 'PUT',
+    headers: uploadHeaders,
+    body: file,
+  });
+
+  if (!uploadResponse.ok) {
+    throw new Error('Failed to upload file to storage');
+  }
+
+  return publicUrl;
+}
+
 interface StudioSaveModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -100,7 +132,7 @@ export default function StudioSaveModal({
   };
 
   const handleSave = async () => {
-    if (!title || !artist || !genre) {
+    if (!title.trim() || !artist.trim() || !genre.trim()) {
       setError('Please fill in all required fields');
       return;
     }
@@ -109,13 +141,19 @@ export default function StudioSaveModal({
     setError(null);
 
     try {
-      const compactData = {
+      // Dados completos - R2 pode lidar com arquivos grandes
+      const studioData = {
         easy: generationResults.easy?.points || [],
         medium: generationResults.medium?.points || [],
         hard: generationResults.hard?.points || [],
         bpm: generationSettings.bpm || 120,
         duration: generationSettings.duration || 0,
       };
+
+      const jsonString = JSON.stringify(studioData);
+      const dataSizeMB = jsonString.length / (1024 * 1024);
+
+      console.log('Studio data size:', jsonString.length, 'characters', `(${dataSizeMB.toFixed(2)} MB)`);
 
       const urlResponse = await fetch('/api/studio/get-upload-url', {
         method: 'POST',
@@ -128,9 +166,11 @@ export default function StudioSaveModal({
       const urlData = await urlResponse.json();
       const { uploadUrl, publicUrl, headers: uploadHeaders } = urlData.data;
 
-      const studioDataBlob = new Blob([JSON.stringify(compactData)], {
+      const studioDataBlob = new Blob([jsonString], {
         type: 'application/json',
       });
+
+      console.log('Uploading to R2:', (studioDataBlob.size / (1024 * 1024)).toFixed(2), 'MB');
 
       const uploadResponse = await fetch(uploadUrl, {
         method: 'PUT',
@@ -144,25 +184,45 @@ export default function StudioSaveModal({
 
       const studioDataUrl = publicUrl;
 
+      // Upload do arquivo de áudio para R2 (se existir)
+      let audioUrl: string | undefined;
+      if (audioFile) {
+        console.log('Uploading audio file to R2:', audioFile.name, (audioFile.size / (1024 * 1024)).toFixed(2), 'MB');
+        audioUrl = await uploadFileToR2(audioFile, audioFile.type);
+        console.log('Audio uploaded to:', audioUrl);
+      }
+
+      // Upload da imagem para R2 (se existir)
+      let imageUrl: string | undefined;
+      if (backgroundImage) {
+        console.log('Uploading image to R2:', backgroundImage.name, (backgroundImage.size / (1024 * 1024)).toFixed(2), 'MB');
+        imageUrl = await uploadFileToR2(backgroundImage, backgroundImage.type);
+        console.log('Image uploaded to:', imageUrl);
+      }
+
+      // Agora enviar apenas metadados + URLs para a API
+
       const formData = new FormData();
-      formData.append('title', title);
-      formData.append('artist', artist);
-      formData.append('genre', genre);
-      formData.append('tags', tags);
+      formData.append('title', title.trim());
+      formData.append('artist', artist.trim());
+      formData.append('genre', genre.trim());
+      if (tags.trim()) {
+        formData.append('tags', tags.trim());
+      }
       formData.append('studioDataUrl', studioDataUrl);
+
+      if (audioUrl) {
+        formData.append('audioUrl', audioUrl);
+      }
+
+      if (imageUrl) {
+        formData.append('imageUrl', imageUrl);
+      }
 
       if (editingMusic) {
         formData.append('songId', editingMusic.songId);
-        formData.append('isUpdate', 'true');
       }
-
-      if (backgroundImage) {
-        formData.append('backgroundImage', backgroundImage);
-      }
-
-      if (audioFile) {
-        formData.append('audioFile', audioFile);
-      }
+      formData.append('isUpdate', editingMusic ? 'true' : 'false');
 
       const response = await fetch('/api/studio/save', {
         method: 'POST',
