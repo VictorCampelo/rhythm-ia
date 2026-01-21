@@ -1,0 +1,284 @@
+'use client';
+
+import { Music as MusicType } from '@/lib/types/collections';
+import { Difficulty } from '@/lib/types/game-canvas-types';
+import { motion } from 'framer-motion';
+import {
+  ArrowUpDown,
+  ChevronLeft,
+  Filter,
+  Home,
+  Mail,
+  MessageCircle,
+  Search,
+} from 'lucide-react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { CascadingSongList } from './components/CascadingSongList';
+import { GameLikeRightPanel } from './components/GameLikeRightPanel';
+
+export default function ExperimentalPage() {
+  const router = useRouter();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedGenre, setSelectedGenre] = useState('all');
+  const [showFilters, setShowFilters] = useState(false);
+  const [detailedSong, setDetailedSong] = useState<MusicType | null>(null);
+  const [musics, setMusics] = useState<MusicType[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    const fetchMusic = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch('/api/musics?includeSeasons=true');
+
+        if (!res.ok) {
+          console.error('API response not OK:', res.status, res.statusText);
+          setMusics([]);
+          return;
+        }
+
+        const contentType = res.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+          console.error('Response is not JSON:', contentType);
+          setMusics([]);
+          return;
+        }
+
+        const text = await res.text();
+        if (!text || text.trim() === '') {
+          console.error('Response body is empty');
+          setMusics([]);
+          return;
+        }
+
+        const data = JSON.parse(text);
+        const musicArray = data?.data || data;
+        setMusics(Array.isArray(musicArray) ? musicArray : []);
+
+        // Auto-select first song if available
+        if (Array.isArray(musicArray) && musicArray.length > 0) {
+          setDetailedSong(musicArray[0]);
+        }
+      } catch (error) {
+        console.error('Failed to fetch music:', error);
+        setMusics([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMusic();
+  }, []);
+
+  const handleImageError = (songId: string) => {
+    setImageErrors(prev => new Set(prev).add(songId));
+  };
+
+  const canAccessSong = useCallback(
+    (_song: MusicType): boolean => {
+      return true;
+    },
+    []
+  );
+
+  const genres: string[] = useMemo(() => {
+    if (!Array.isArray(musics) || musics.length === 0) return [];
+    const allGenres = [...new Set(musics.map(song => song.genre))];
+    return ['all', ...allGenres];
+  }, [musics]);
+
+  const filteredSongs: MusicType[] = useMemo(() => {
+    if (!Array.isArray(musics)) return [];
+    const filtered = musics.filter(song => {
+      const matchesSearch =
+        song.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        song.artist.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesGenre =
+        selectedGenre === 'all' || song.genre === selectedGenre;
+      const hasAccess = canAccessSong(song);
+
+      return matchesSearch && matchesGenre && hasAccess;
+    });
+
+    return filtered;
+  }, [musics, searchTerm, selectedGenre, canAccessSong]);
+
+  const handleSongClick = useCallback((song: MusicType) => {
+    setDetailedSong(song);
+  }, []);
+
+  const handleStartGame = useCallback(
+    (music: MusicType, difficulty: Difficulty) => {
+      const baseJsonUrl = music.jsonUrl.replace('.json', '');
+      const jsonUrlWithDifficulty = `${baseJsonUrl}-${difficulty}.json`;
+
+      const params = new URLSearchParams({
+        songId: music.songId,
+        title: music.title,
+        artist: music.artist,
+        musicUrl: music.musicUrl,
+        imageUrl: music.imageUrl,
+        jsonUrl: jsonUrlWithDifficulty,
+        difficulty: difficulty,
+      });
+      router.push(`/game?${params.toString()}`);
+    },
+    [router]
+  );
+
+  return (
+    <div className='relative h-screen w-screen overflow-hidden'>
+      {/* Background - Will be shown through panels */}
+      {detailedSong?.imageUrl && (
+        <div className='absolute inset-0 -z-10'>
+          <Image
+            src={detailedSong.imageUrl}
+            alt={detailedSong.title}
+            fill
+            className='object-cover'
+            priority
+          />
+          <div className='absolute inset-0 bg-slate-900/20' />
+        </div>
+      )}
+
+      {/* Two Column Layout */}
+      <div className='flex w-full h-full relative'>
+        {/* Left Panel - Song List (30%) */}
+        <div className='w-[30%] flex-shrink-0 flex flex-col relative z-10 bg-slate-900/30 backdrop-blur-sm border-r border-slate-700/30'>
+          {/* Top Navigation Bar with Game-like Icons */}
+          <div className='flex-shrink-0 relative'>
+            {/* Gradient Background for Header */}
+            <div className='absolute inset-0 bg-gradient-to-r from-blue-500/10 via-yellow-500/5 to-blue-500/10' />
+            <div className='relative flex items-center gap-2 p-3 border-b border-slate-700/30'>
+              {/* Top Left Corner - Back Button (Game-like) */}
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => router.back()}
+                className='w-10 h-10 flex items-center justify-center bg-yellow-400/90 hover:bg-yellow-400 rounded-lg shadow-lg shadow-yellow-500/50 text-slate-900 transition-all'
+              >
+                <ChevronLeft className='w-5 h-5 font-bold' />
+              </motion.button>
+
+              {/* Home Button */}
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
+                className='w-10 h-10 flex items-center justify-center bg-blue-500/30 hover:bg-blue-500/40 rounded-lg text-blue-300 transition-all border border-blue-400/30'
+              >
+                <Home className='w-4 h-4' />
+              </motion.button>
+            </div>
+          </div>
+
+          {/* Search Bar */}
+          <div className='flex-shrink-0 p-4 border-b border-slate-700/30 bg-slate-900/20 backdrop-blur-sm'>
+            <div className='relative'>
+              <Search className='absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-blue-300' />
+              <input
+                type='text'
+                placeholder='Search songs...'
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                className='w-full pl-10 pr-10 py-2.5 bg-slate-800/40 backdrop-blur-sm border border-slate-700/50 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all'
+              />
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className='absolute right-3 top-1/2 transform -translate-y-1/2 text-blue-300 hover:text-blue-200'
+              >
+                <Filter className='w-5 h-5' />
+              </button>
+            </div>
+
+            {/* Filters */}
+            {showFilters && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className='mt-3 space-y-2'
+              >
+                <select
+                  value={selectedGenre}
+                  onChange={e => setSelectedGenre(e.target.value)}
+                  className='w-full px-3 py-2 bg-slate-800/60 border border-blue-500/30 rounded-lg text-white text-sm focus:outline-none focus:border-blue-400'
+                >
+                  <option value='all'>All Genres</option>
+                  {genres
+                    .filter(g => g !== 'all')
+                    .map(genre => (
+                      <option key={genre} value={genre}>
+                        {genre}
+                      </option>
+                    ))}
+                </select>
+              </motion.div>
+            )}
+          </div>
+
+          {/* Song List - Cascading */}
+          <div className='flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-blue-500/30 scrollbar-track-slate-800/30'>
+            {loading ? (
+              <div className='space-y-3 p-6'>
+                {[...Array(5)].map((_, i) => (
+                  <div
+                    key={i}
+                    className='h-24 bg-slate-800/40 rounded-xl animate-pulse border border-blue-500/10'
+                  />
+                ))}
+              </div>
+            ) : (
+              <CascadingSongList
+                songs={filteredSongs}
+                selectedSong={detailedSong}
+                onSelect={handleSongClick}
+                onStartGame={handleStartGame}
+                imageErrors={imageErrors}
+                handleImageError={handleImageError}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Right Panel - Song Details and Ranking (60%) */}
+        <div className='flex-1 relative z-10'>
+          <GameLikeRightPanel song={detailedSong} onStartGame={handleStartGame} />
+
+          {/* Top Right Corner Icons (Game-like) */}
+          <div className='absolute top-4 right-4 flex items-center gap-3 z-20'>
+            {/* Sort Icon */}
+            <motion.button
+              whileHover={{ scale: 1.1, rotate: 180 }}
+              whileTap={{ scale: 0.9 }}
+              className='w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all'
+            >
+              <ArrowUpDown className='w-5 h-5' />
+            </motion.button>
+
+            {/* Chat/Message Icon */}
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              className='w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all relative'
+            >
+              <MessageCircle className='w-5 h-5' />
+            </motion.button>
+
+            {/* Mail Icon with Notification */}
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              className='w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all relative'
+            >
+              <Mail className='w-5 h-5' />
+              <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-slate-900' />
+            </motion.button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
