@@ -19,6 +19,7 @@ import {
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { CascadingCollectionList } from './components/CascadingCollectionList';
 import { CollectionRightPanel } from './components/CollectionRightPanel';
 import { FloatingElements } from './components/FloatingElements';
@@ -55,6 +56,18 @@ export default function CollectionExperimentalPage() {
   const [loading, setLoading] = useState(true);
   const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
   const [volume, setVolume] = useState(1);
+  const [isMobile, setIsMobile] = useState(false);
+  const [showMobileModal, setShowMobileModal] = useState(false);
+
+  // Detect mobile
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth < 768 || 'ontouchstart' in window);
+    };
+    checkIsMobile();
+    window.addEventListener('resize', checkIsMobile);
+    return () => window.removeEventListener('resize', checkIsMobile);
+  }, []);
 
   const menuItems = [
     {
@@ -186,10 +199,18 @@ export default function CollectionExperimentalPage() {
         jsonUrl: jsonUrlWithDifficulty,
         difficulty: difficulty,
       });
-      router.push(`/game?${params.toString()}`);
+      // Navigate to mode selection first, then to game
+      router.push(`/game-mode-selection?${params.toString()}`);
     },
     [router]
   );
+
+  const handleSelectMusic = useCallback((music: CollectionMusic) => {
+    setDetailedMusic(music);
+    if (isMobile) {
+      setShowMobileModal(true);
+    }
+  }, [isMobile]);
 
   return (
     <div className='relative h-screen w-screen overflow-hidden'>
@@ -210,31 +231,43 @@ export default function CollectionExperimentalPage() {
       {/* Background Pattern */}
       <FloatingElements />
 
-      {/* Two Column Layout */}
-      <div className='flex w-full h-full relative p-4 md:p-6 gap-4 md:gap-6'>
-        {/* Left Panel - Collection List (30%) */}
-        <div className='w-[30%] flex-shrink-0 flex flex-col relative z-10 bg-slate-900/30 backdrop-blur-sm border-r border-slate-700/30 rounded-xl shadow-xl overflow-hidden'>
+      {/* Two Column Layout - Responsive */}
+      <div className='flex flex-col md:flex-row w-full h-screen relative p-2 sm:p-4 md:p-6 gap-2 sm:gap-4 md:gap-6 overflow-hidden'>
+        {/* Left Panel - Collection List (30% on desktop, full width on mobile) */}
+        <div className='w-full md:w-[30%] lg:w-[28%] flex-shrink-0 flex flex-col relative z-10 bg-slate-900/30 backdrop-blur-sm md:border-r border-slate-700/30 rounded-xl shadow-xl overflow-hidden h-full'>
           {/* Top Navigation Bar */}
           <div className='flex-shrink-0 relative'>
             <div className='absolute inset-0 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10' />
-            <div className='relative flex items-center gap-2 p-3 border-b border-slate-700/30'>
-              <motion.button
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => router.back()}
-                className='w-10 h-10 flex items-center justify-center bg-indigo-400/90 hover:bg-indigo-400 rounded-lg shadow-lg shadow-indigo-500/50 text-slate-900 transition-all'
-              >
-                <ChevronLeft className='w-5 h-5 font-bold' />
-              </motion.button>
+            <div className='relative flex items-center justify-between gap-1.5 sm:gap-2 p-2 sm:p-3 border-b border-slate-700/30'>
+              <div className='flex items-center gap-1.5 sm:gap-2'>
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => router.back()}
+                  className='w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-indigo-400/90 hover:bg-indigo-400 rounded-lg shadow-lg shadow-indigo-500/50 text-slate-900 transition-all'
+                >
+                  <ChevronLeft className='w-4 h-4 sm:w-5 sm:h-5 font-bold' />
+                </motion.button>
 
-              <motion.button
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => router.push('/new-home')}
-                className='w-10 h-10 flex items-center justify-center bg-purple-500/30 hover:bg-purple-500/40 rounded-lg text-purple-300 transition-all border border-purple-400/30'
-              >
-                <Home className='w-4 h-4' />
-              </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => router.push('/new-home')}
+                  className='w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-purple-500/30 hover:bg-purple-500/40 rounded-lg text-purple-300 transition-all border border-purple-400/30'
+                >
+                  <Home className='w-3.5 h-3.5 sm:w-4 sm:h-4' />
+                </motion.button>
+              </div>
+
+              {/* Header Icons - Mobile only */}
+              {isMobile && (
+                <ExperimentalHeaderIcons
+                  menuItems={menuItems}
+                  volume={volume}
+                  onVolumeChange={setVolume}
+                  inline={true}
+                />
+              )}
             </div>
           </div>
 
@@ -299,7 +332,7 @@ export default function CollectionExperimentalPage() {
           </div>
 
           {/* Collection List */}
-          <div className='flex-1 overflow-hidden'>
+          <div className='flex-1 overflow-y-auto min-h-0'>
             {loading ? (
               <div className='flex items-center justify-center h-full'>
                 <div className='text-center'>
@@ -325,7 +358,7 @@ export default function CollectionExperimentalPage() {
               <CascadingCollectionList
                 musics={filteredMusics}
                 selectedMusic={detailedMusic}
-                onSelect={setDetailedMusic}
+                onSelect={handleSelectMusic}
                 onStartGame={handleStartGame}
                 imageErrors={imageErrors}
                 handleImageError={handleImageError}
@@ -334,30 +367,70 @@ export default function CollectionExperimentalPage() {
           </div>
         </div>
 
-        {/* Right Panel - Music Details (70%) */}
-        <div className='flex-1 relative z-10 rounded-xl overflow-hidden'>
-          {detailedMusic ? (
-            <CollectionRightPanel
-              music={detailedMusic}
-              onStartGame={handleStartGame}
-              onRefresh={fetchCollection}
-            />
-          ) : (
-            <div className='absolute inset-0 flex items-center justify-center bg-slate-900/30 backdrop-blur-sm rounded-xl'>
-              <div className='text-center'>
-                <Music className='w-16 h-16 text-indigo-400/30 mx-auto mb-4' />
-                <p className='text-white/40 text-lg'>Select a music to view details</p>
+        {/* Right Panel - Music Details (70% on desktop, modal on mobile) */}
+        {isMobile ? (
+          // Mobile: Show as modal
+          <AnimatePresence>
+            {showMobileModal && detailedMusic && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className='fixed inset-0 z-50 flex items-center justify-center p-4'
+                onClick={() => setShowMobileModal(false)}
+              >
+                {/* Backdrop */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className='absolute inset-0 bg-black/80 backdrop-blur-md'
+                />
+                
+                {/* Modal Content */}
+                <motion.div
+                  initial={{ scale: 0.9, y: 20, opacity: 0 }}
+                  animate={{ scale: 1, y: 0, opacity: 1 }}
+                  exit={{ scale: 0.9, y: 20, opacity: 0 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className='relative w-full h-full max-h-[90vh] bg-slate-900/95 backdrop-blur-2xl rounded-2xl overflow-hidden border-2 border-indigo-500/40 shadow-2xl flex flex-col'
+                >
+                  <CollectionRightPanel
+                    music={detailedMusic}
+                    onStartGame={handleStartGame}
+                    onRefresh={fetchCollection}
+                    onClose={() => setShowMobileModal(false)}
+                  />
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        ) : (
+          // Desktop: Show as side panel
+          <div className='flex-1 w-full md:w-auto relative z-10 rounded-xl overflow-hidden min-h-[50vh] md:min-h-0'>
+            {detailedMusic ? (
+              <CollectionRightPanel
+                music={detailedMusic}
+                onStartGame={handleStartGame}
+                onRefresh={fetchCollection}
+              />
+            ) : (
+              <div className='absolute inset-0 flex items-center justify-center bg-slate-900/30 backdrop-blur-sm rounded-xl'>
+                <div className='text-center px-4'>
+                  <Music className='w-12 h-12 md:w-16 md:h-16 text-indigo-400/30 mx-auto mb-4' />
+                  <p className='text-white/40 text-sm md:text-lg'>Select a music to view details</p>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Top Right Corner Icons - Header Elements */}
-          <ExperimentalHeaderIcons
-            menuItems={menuItems}
-            volume={volume}
-            onVolumeChange={setVolume}
-          />
-        </div>
+            {/* Top Right Corner Icons - Header Elements */}
+            <ExperimentalHeaderIcons
+              menuItems={menuItems}
+              volume={volume}
+              onVolumeChange={setVolume}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

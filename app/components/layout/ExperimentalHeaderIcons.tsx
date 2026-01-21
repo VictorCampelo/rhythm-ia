@@ -27,12 +27,14 @@ interface ExperimentalHeaderIconsProps {
   menuItems: MenuItem[];
   volume?: number;
   onVolumeChange?: (volume: number) => void;
+  inline?: boolean; // If true, renders inline instead of absolute positioned
 }
 
 export function ExperimentalHeaderIcons({
   menuItems,
   volume = 1,
   onVolumeChange,
+  inline = false,
 }: ExperimentalHeaderIconsProps) {
   const router = useRouter();
   const { t, locale, setLocale } = useIntl();
@@ -70,16 +72,16 @@ export function ExperimentalHeaderIcons({
   };
 
   return (
-    <div className='absolute top-4 right-4 flex items-center gap-2 z-20'>
+    <div className={`${inline ? 'relative' : 'absolute top-4 right-4'} flex items-center gap-1.5 sm:gap-2 z-20 flex-wrap`}>
       {/* Volume Control */}
       <motion.button
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         onClick={handleVolumeToggle}
-        className={`w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all ${volume > 0 ? '' : 'opacity-50'}`}
+        className={`w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all ${volume > 0 ? '' : 'opacity-50'}`}
         title={t('nav.volume', 'main')}
       >
-        <Volume2 className='w-5 h-5' />
+        <Volume2 className='w-4 h-4 sm:w-5 sm:h-5' />
       </motion.button>
 
       {/* Language Selector */}
@@ -91,10 +93,10 @@ export function ExperimentalHeaderIcons({
           }}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
-          className='menu-button w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all'
+          className='menu-button w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all'
           title={t('nav.language', 'main')}
         >
-          <Globe className='w-5 h-5' />
+          <Globe className='w-4 h-4 sm:w-5 sm:h-5' />
         </motion.button>
 
         {showLanguageMenu && (
@@ -127,25 +129,25 @@ export function ExperimentalHeaderIcons({
         )}
       </div>
 
-      {/* User Points Display */}
-      {session?.user && (
-        <motion.div
-          whileHover={{ scale: 1.05 }}
-          className='flex items-center gap-1.5 px-3 py-1.5 h-10 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-lg backdrop-blur-sm'
-        >
-          <Star className='w-4 h-4 text-yellow-400' />
-          {pointsLoading ? (
-            <div className='w-12 h-3 bg-yellow-500/30 rounded animate-pulse' />
-          ) : (
-            <>
-              <span className='text-yellow-300 font-bold text-xs'>
-                {(points || 0).toLocaleString()}
-              </span>
-              <span className='text-yellow-400/70 text-[10px]'>pts</span>
-            </>
-          )}
-        </motion.div>
-      )}
+              {/* User Points Display */}
+              {session?.user && (
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  className='flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 h-8 sm:h-10 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-lg backdrop-blur-sm'
+                >
+                  <Star className='w-3 h-3 sm:w-4 sm:h-4 text-yellow-400' />
+                  {pointsLoading ? (
+                    <div className='w-8 sm:w-12 h-2 sm:h-3 bg-yellow-500/30 rounded animate-pulse' />
+                  ) : (
+                    <>
+                      <span className='text-yellow-300 font-bold text-[10px] sm:text-xs'>
+                        {(points || 0).toLocaleString()}
+                      </span>
+                      <span className='text-yellow-400/70 text-[8px] sm:text-[10px] hidden sm:inline'>pts</span>
+                    </>
+                  )}
+                </motion.div>
+              )}
 
       {/* Premium Indicator */}
       {hasActiveSubscription && (
@@ -175,12 +177,12 @@ export function ExperimentalHeaderIcons({
           }}
           whileHover={{ scale: 1.1, rotate: 90 }}
           whileTap={{ scale: 0.9 }}
-          className={`menu-button w-10 h-10 flex items-center justify-center backdrop-blur-sm rounded-lg border border-white/20 transition-all ${showMenu
-            ? 'bg-purple-500/40 text-white'
-            : 'bg-white/10 hover:bg-white/20 text-white'
-            }`}
-        >
-          <Menu className='w-5 h-5' />
+                  className={`menu-button w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center backdrop-blur-sm rounded-lg border border-white/20 transition-all ${showMenu
+                    ? 'bg-purple-500/40 text-white'
+                    : 'bg-white/10 hover:bg-white/20 text-white'
+                    }`}
+                >
+                  <Menu className='w-4 h-4 sm:w-5 sm:h-5' />
         </motion.button>
 
         {showMenu && (

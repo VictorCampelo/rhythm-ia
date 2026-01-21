@@ -166,7 +166,8 @@ export default function ExperimentalPage() {
         jsonUrl: jsonUrlWithDifficulty,
         difficulty: difficulty,
       });
-      router.push(`/game?${params.toString()}`);
+      // Navigate to mode selection first, then to game
+      router.push(`/game-mode-selection?${params.toString()}`);
     },
     [router]
   );

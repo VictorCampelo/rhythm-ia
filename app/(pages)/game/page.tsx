@@ -8,9 +8,11 @@ import { useGameLogic } from '@/(pages)/game/hooks/use-game-logic';
 import { GameMode } from '@/(pages)/game/utils/health-system';
 import { useIntl } from '@/providers/IntlProvider';
 import { useSession } from 'next-auth/react';
+import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 
 function GamePageContent() {
+  const searchParams = useSearchParams();
   const [isMobile, setIsMobile] = useState(false);
   const [showAd, setShowAd] = useState(true);
   const [hasAdFree, setHasAdFree] = useState(false);
@@ -18,6 +20,15 @@ function GamePageContent() {
   const [gameMode, setGameMode] = useState<GameMode | null>(null);
   const [showModeSelection, setShowModeSelection] = useState(true);
   const { data: session } = useSession();
+
+  // Check if gameMode is provided in URL (from experimental flow)
+  useEffect(() => {
+    const urlGameMode = searchParams.get('gameMode') as GameMode | null;
+    if (urlGameMode && (urlGameMode === 'free' || urlGameMode === 'life')) {
+      setGameMode(urlGameMode);
+      setShowModeSelection(false);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const checkIsMobile = () =>
