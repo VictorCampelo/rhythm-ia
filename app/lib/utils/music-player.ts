@@ -66,6 +66,14 @@ export class MusicPlayer {
     this.audioElement.currentTime = time;
   }
 
+  setVolume(volume: number) {
+    this.audioElement.volume = Math.max(0, Math.min(1, volume));
+  }
+
+  getVolume(): number {
+    return this.audioElement.volume;
+  }
+
   dispose() {
     this.audioElement.removeEventListener('ended', this._handleEnded);
     this.stop();

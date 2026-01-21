@@ -2,6 +2,21 @@
   "main": {
     "title": "Rhyffy",
     "subtitle": "Feel the beat, master the rhythm. A new rhythm game experience awaits you.",
-    "buttonText": "Start Playing"
+    "buttonText": "Start Playing",
+    "nav": {
+      "settings": "Settings",
+      "play": "Play",
+      "community": "Community",
+      "studio": "Studio",
+      "volume": "Volume",
+      "language": "Language",
+      "users": "Users",
+      "music": "Music"
+    },
+    "premium": {
+      "premium": "Premium",
+      "premiumPlus": "Premium+"
+    },
+    "user": "User"
   }
 }

@@ -1,36 +1,33 @@
 'use client';
 
+import { useUserData } from '@/contexts/UserDataContext';
 import { useIntl } from '@/providers/IntlProvider';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import {
+  Check,
+  ChevronRight,
+  Crown,
+  FileMusic,
+  Globe,
+  Menu,
+  Music,
   Play,
   Settings,
-  Music,
-  Users,
-  Globe,
-  MessageCircle,
-  Volume2,
-  Menu,
-  Crown,
-  Star,
   Sparkles,
-  Zap,
-  Target,
-  Calendar,
+  Star,
   UploadCloud,
-  FileMusic,
-  ChevronRight,
+  Users,
+  Volume2
 } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { useUserData } from '@/contexts/UserDataContext';
 
 // Animated particles background
 function AnimatedParticles() {
   const particles = Array.from({ length: 40 });
-  
+
   return (
     <div className='absolute inset-0 overflow-hidden pointer-events-none'>
       {particles.map((_, i) => {
@@ -49,11 +46,11 @@ function AnimatedParticles() {
               height: `${size}px`,
               left: `${left}%`,
               top: `${top}%`,
-              background: i % 3 === 0 
-                ? 'radial-gradient(circle, rgba(236, 72, 153, 0.4), transparent)' 
+              background: i % 3 === 0
+                ? 'radial-gradient(circle, rgba(236, 72, 153, 0.4), transparent)'
                 : i % 3 === 1
-                ? 'radial-gradient(circle, rgba(139, 92, 246, 0.4), transparent)'
-                : 'radial-gradient(circle, rgba(59, 130, 246, 0.4), transparent)',
+                  ? 'radial-gradient(circle, rgba(139, 92, 246, 0.4), transparent)'
+                  : 'radial-gradient(circle, rgba(59, 130, 246, 0.4), transparent)',
               boxShadow: `0 0 ${size * 3}px currentColor`,
             }}
             animate={{
@@ -99,18 +96,16 @@ function FloatingShapes() {
               height: `${size}px`,
               left: `${left}%`,
               top: `${top}%`,
-              background: `linear-gradient(135deg, ${
-                i % 4 === 0 ? 'rgba(236, 72, 153, 0.08)' :
+              background: `linear-gradient(135deg, ${i % 4 === 0 ? 'rgba(236, 72, 153, 0.08)' :
                 i % 4 === 1 ? 'rgba(139, 92, 246, 0.08)' :
-                i % 4 === 2 ? 'rgba(59, 130, 246, 0.08)' :
-                'rgba(251, 146, 60, 0.08)'
-              }, transparent)`,
-              border: `1px solid ${
-                i % 4 === 0 ? 'rgba(236, 72, 153, 0.2)' :
+                  i % 4 === 2 ? 'rgba(59, 130, 246, 0.08)' :
+                    'rgba(251, 146, 60, 0.08)'
+                }, transparent)`,
+              border: `1px solid ${i % 4 === 0 ? 'rgba(236, 72, 153, 0.2)' :
                 i % 4 === 1 ? 'rgba(139, 92, 246, 0.2)' :
-                i % 4 === 2 ? 'rgba(59, 130, 246, 0.2)' :
-                'rgba(251, 146, 60, 0.2)'
-              }`,
+                  i % 4 === 2 ? 'rgba(59, 130, 246, 0.2)' :
+                    'rgba(251, 146, 60, 0.2)'
+                }`,
             }}
             animate={{
               rotate: rotation + 360,
@@ -208,11 +203,10 @@ function MenuCard({
         onClick={handleClick}
         whileTap={{ scale: isDisabled ? 1 : 0.95 }}
         disabled={isDisabled}
-        className={`relative w-full h-36 md:h-44 rounded-3xl bg-gradient-to-br ${gradient} p-6 shadow-2xl overflow-hidden group cursor-pointer border-2 ${
-          isDisabled 
-            ? 'opacity-60 cursor-not-allowed border-slate-700/30' 
-            : 'border-white/10 hover:border-white/20'
-        }`}
+        className={`relative w-full h-36 md:h-44 rounded-3xl bg-gradient-to-br ${gradient} p-6 shadow-2xl overflow-hidden group cursor-pointer border-2 ${isDisabled
+          ? 'opacity-60 cursor-not-allowed border-slate-700/30'
+          : 'border-white/10 hover:border-white/20'
+          }`}
         style={{ transform: 'translateZ(50px)' }}
       >
         {/* Animated background glow */}
@@ -271,12 +265,15 @@ function MenuCard({
 }
 
 export default function NewHome() {
-  const { t } = useIntl();
+  const { t, locale, setLocale } = useIntl();
   const router = useRouter();
   const { data: session } = useSession();
-  const { hasActiveSubscription, subscriptionType } = useUserData();
+  const { points, hasActiveSubscription, subscriptionType, loading: pointsLoading } = useUserData();
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [showMenu, setShowMenu] = useState(false);
+  const [showLanguageMenu, setShowLanguageMenu] = useState(false);
+  const [volume, setVolume] = useState(1);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -286,10 +283,25 @@ export default function NewHome() {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
+  // Close menus when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest('.menu-dropdown') && !target.closest('.menu-button')) {
+        setShowMenu(false);
+        setShowLanguageMenu(false);
+      }
+    };
+    if (showMenu || showLanguageMenu) {
+      document.addEventListener('click', handleClickOutside);
+      return () => document.removeEventListener('click', handleClickOutside);
+    }
+  }, [showMenu, showLanguageMenu]);
+
   const mainMenuButtons = [
     {
       id: 'library',
-      label: t('tabs.library.label', 'Library'),
+      label: t('tabs.library.label', 'songs'),
       icon: Music,
       href: '/experimental',
       gradient: 'from-indigo-600 via-purple-600 to-pink-600',
@@ -297,69 +309,62 @@ export default function NewHome() {
     },
     {
       id: 'community',
-      label: 'Community Gallery',
+      label: t('tabs.community.label', 'songs'),
       icon: Users,
       href: '/community-experimental',
       gradient: 'from-emerald-600 via-teal-600 to-cyan-600',
       disabled: false,
     },
     {
-      id: 'challenges',
-      label: t('tabs.challenges.label', 'Challenges'),
-      icon: Target,
-      href: '#',
-      gradient: 'from-orange-600 via-red-600 to-rose-600',
-      disabled: true,
-    },
-    {
-      id: 'seasons',
-      label: t('tabs.seasons.label', 'Seasons'),
-      icon: Crown,
-      href: '#',
-      gradient: 'from-purple-600 via-pink-600 to-rose-600',
-      disabled: true,
-    },
-    {
-      id: 'weekly',
-      label: t('tabs.weekly.label', 'Weekly'),
-      icon: Calendar,
-      href: '#',
-      gradient: 'from-yellow-600 via-amber-600 to-orange-600',
-      disabled: true,
-    },
-    {
       id: 'uploads',
-      label: t('tabs.uploads.label', 'Uploads'),
+      label: t('tabs.uploads.label', 'songs'),
       icon: UploadCloud,
-      href: '#',
+      href: '/upload-experimental',
       gradient: 'from-blue-600 via-indigo-600 to-purple-600',
-      disabled: true,
+      disabled: false,
     },
     {
       id: 'collection',
-      label: t('tabs.collection.label', 'Collection'),
+      label: t('tabs.collection.label', 'songs'),
       icon: FileMusic,
-      href: '#',
-      gradient: 'from-slate-600 via-slate-700 to-slate-800',
-      disabled: true,
+      href: '/collection-experimental',
+      gradient: 'from-indigo-600 via-purple-600 to-pink-600',
+      disabled: false,
     },
   ];
 
   const topNavIcons = [
-    { icon: Settings, href: '/profile', label: 'Settings' },
-    { icon: Play, href: '/experimental', label: 'Play', active: true },
-    { icon: Target, href: '/experimental', label: 'Challenges' },
-    { icon: Users, href: '/community', label: 'Community' },
-    { icon: Music, href: '/studio', label: 'Studio' },
+    { icon: Settings, href: '/profile', label: t('nav.settings', 'main') },
+    { icon: Play, href: '/experimental', label: t('nav.play', 'main'), active: true },
+    { icon: Users, href: '/community-experimental', label: t('nav.community', 'main') },
+    { icon: Music, href: '/studio', label: t('nav.studio', 'main') },
   ];
 
-  const rightNavIcons = [
-    { icon: Volume2, href: '#', label: 'Volume' },
-    { icon: Globe, href: '#', label: 'Language' },
-    { icon: MessageCircle, href: '/community', label: 'Community' },
-    { icon: Users, href: '/community', label: 'Users' },
-    { icon: Music, href: '/experimental', label: 'Music' },
+  const languages = [
+    { code: 'pt', name: 'Português', flag: '🇧🇷' },
+    { code: 'en', name: 'English', flag: '🇺🇸' },
+    { code: 'es', name: 'Español', flag: '🇪🇸' },
+    { code: 'ja', name: '日本語', flag: '🇯🇵' },
+    { code: 'zh', name: '中文', flag: '🇨🇳' },
   ];
+
+  const handleNavigation = (href: string) => {
+    if (href && href !== '#') {
+      router.push(href);
+    }
+  };
+
+  const handleLanguageChange = (langCode: string) => {
+    setLocale(langCode as any);
+    setShowLanguageMenu(false);
+  };
+
+  const handleVolumeClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    // Volume control can be implemented here
+    const newVolume = volume > 0 ? 0 : 1;
+    setVolume(newVolume);
+  };
 
   // Calculate gradient position based on mouse
   const gradientX = typeof window !== 'undefined' ? (mousePosition.x / window.innerWidth) * 100 : 50;
@@ -391,43 +396,111 @@ export default function NewHome() {
           {/* Left Icons */}
           <div className='flex items-center gap-2 md:gap-3'>
             {topNavIcons.map((item, index) => (
-              <motion.a
+              <motion.button
                 key={index}
-                href={item.href}
+                onClick={() => handleNavigation(item.href)}
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ scale: 1.15, y: -2 }}
                 whileTap={{ scale: 0.9 }}
-                className={`p-2.5 md:p-3 rounded-xl transition-all ${
-                  item.active
-                    ? 'bg-gradient-to-br from-purple-500/40 to-pink-500/40 text-white shadow-lg shadow-purple-500/30'
-                    : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
-                }`}
+                className={`p-2.5 md:p-3 rounded-xl transition-all ${item.active
+                  ? 'bg-gradient-to-br from-purple-500/40 to-pink-500/40 text-white shadow-lg shadow-purple-500/30'
+                  : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                  }`}
                 title={item.label}
               >
                 <item.icon className='w-5 h-5 md:w-6 md:h-6' />
-              </motion.a>
+              </motion.button>
             ))}
           </div>
 
           {/* Right Icons & User Info */}
           <div className='flex items-center gap-2 md:gap-3'>
-            {rightNavIcons.map((item, index) => (
-              <motion.a
-                key={index}
-                href={item.href}
+            {/* Volume Control */}
+            <motion.button
+              onClick={handleVolumeClick}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.5 }}
+              whileHover={{ scale: 1.15 }}
+              whileTap={{ scale: 0.9 }}
+              className={`p-2.5 md:p-3 rounded-xl transition-all ${volume > 0
+                ? 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                : 'text-slate-500 hover:bg-slate-800/60'
+                }`}
+              title={t('nav.volume', 'main')}
+            >
+              <Volume2 className='w-5 h-5 md:w-6 md:h-6' />
+            </motion.button>
+
+            {/* Language Selector */}
+            <div className='relative'>
+              <motion.button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowLanguageMenu(!showLanguageMenu);
+                }}
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: (index + 5) * 0.1 }}
+                transition={{ delay: 0.6 }}
                 whileHover={{ scale: 1.15 }}
                 whileTap={{ scale: 0.9 }}
-                className='p-2.5 md:p-3 rounded-xl text-slate-300 hover:bg-slate-800/60 hover:text-white transition-all'
-                title={item.label}
+                className='menu-button p-2.5 md:p-3 rounded-xl text-slate-300 hover:bg-slate-800/60 hover:text-white transition-all'
+                title={t('nav.language', 'main')}
               >
-                <item.icon className='w-5 h-5 md:w-6 md:h-6' />
-              </motion.a>
-            ))}
+                <Globe className='w-5 h-5 md:w-6 md:h-6' />
+              </motion.button>
+
+              {/* Language Dropdown */}
+              {showLanguageMenu && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className='menu-dropdown absolute top-full right-0 mt-2 bg-slate-800/95 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden z-50 min-w-[180px]'
+                >
+                  {languages.map((lang) => (
+                    <button
+                      key={lang.code}
+                      onClick={() => handleLanguageChange(lang.code)}
+                      className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${locale === lang.code
+                        ? 'bg-purple-500/20 text-purple-300'
+                        : 'text-slate-300'
+                        }`}
+                    >
+                      <span className='text-xl'>{lang.flag}</span>
+                      <span className='font-medium'>{lang.name}</span>
+                      {locale === lang.code && (
+                        <Check className='w-4 h-4 ml-auto text-purple-400' />
+                      )}
+                    </button>
+                  ))}
+                </motion.div>
+              )}
+            </div>
+
+            {/* User Points Display */}
+            {session?.user && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.7 }}
+                className='flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-lg'
+              >
+                <Star className='w-4 h-4 text-yellow-400' />
+                {pointsLoading ? (
+                  <div className='w-12 h-4 bg-yellow-500/30 rounded animate-pulse' />
+                ) : (
+                  <>
+                    <span className='text-yellow-300 font-bold text-sm'>
+                      {(points || 0).toLocaleString()}
+                    </span>
+                    <span className='text-yellow-400/70 text-xs'>pts</span>
+                  </>
+                )}
+              </motion.div>
+            )}
 
             {/* Premium Indicator */}
             {hasActiveSubscription && (
@@ -436,12 +509,11 @@ export default function NewHome() {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.8 }}
                 whileHover={{ scale: 1.15, rotate: 5 }}
-                className={`p-2.5 md:p-3 rounded-xl ${
-                  subscriptionType?.includes('plus')
-                    ? 'bg-gradient-to-br from-purple-500/40 to-pink-500/40 text-purple-300'
-                    : 'bg-gradient-to-br from-yellow-500/40 to-orange-500/40 text-yellow-300'
-                }`}
-                title={subscriptionType?.includes('plus') ? 'Premium+' : 'Premium'}
+                className={`p-2.5 md:p-3 rounded-xl ${subscriptionType?.includes('plus')
+                  ? 'bg-gradient-to-br from-purple-500/40 to-pink-500/40 text-purple-300'
+                  : 'bg-gradient-to-br from-yellow-500/40 to-orange-500/40 text-yellow-300'
+                  }`}
+                title={subscriptionType?.includes('plus') ? t('premium.premiumPlus', 'main') : t('premium.premium', 'main')}
               >
                 {subscriptionType?.includes('plus') ? (
                   <Crown className='w-5 h-5 md:w-6 md:h-6' />
@@ -461,12 +533,12 @@ export default function NewHome() {
                 className='flex items-center gap-2 md:gap-3 pl-3 md:pl-4 border-l border-slate-700'
               >
                 <span className='text-white text-sm md:text-base font-medium hidden sm:block'>
-                  {session.user.name || 'User'}
+                  {session.user.name || t('user', 'main')}
                 </span>
                 {session.user.image ? (
                   <Image
                     src={session.user.image}
-                    alt={session.user.name || 'User'}
+                    alt={session.user.name || t('user', 'main')}
                     width={40}
                     height={40}
                     className='rounded-full border-2 border-purple-500/50 shadow-lg shadow-purple-500/30'
@@ -487,21 +559,61 @@ export default function NewHome() {
                 whileTap={{ scale: 0.95 }}
                 className='px-4 md:px-6 py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl text-sm font-medium hover:from-purple-600 hover:to-pink-600 transition-all shadow-lg shadow-purple-500/30'
               >
-                Sign In
+                {t('loginButton.signIn', 'auth')}
               </motion.a>
             )}
 
-            {/* Menu Icon */}
-            <motion.button
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 1 }}
-              whileHover={{ scale: 1.15, rotate: 90 }}
-              whileTap={{ scale: 0.9 }}
-              className='p-2.5 md:p-3 rounded-xl text-slate-300 hover:bg-slate-800/60 hover:text-white transition-all'
-            >
-              <Menu className='w-5 h-5 md:w-6 md:h-6' />
-            </motion.button>
+            {/* Menu Icon with Dropdown */}
+            <div className='relative'>
+              <motion.button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowMenu(!showMenu);
+                }}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 1 }}
+                whileHover={{ scale: 1.15, rotate: 90 }}
+                whileTap={{ scale: 0.9 }}
+                className={`menu-button p-2.5 md:p-3 rounded-xl transition-all ${showMenu
+                  ? 'bg-purple-500/40 text-white'
+                  : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                  }`}
+              >
+                <Menu className='w-5 h-5 md:w-6 md:h-6' />
+              </motion.button>
+
+              {/* Menu Dropdown */}
+              {showMenu && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className='menu-dropdown absolute top-full right-0 mt-2 bg-slate-800/95 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden z-50 min-w-[200px]'
+                >
+                  {mainMenuButtons.map((button) => (
+                    <button
+                      key={button.id}
+                      onClick={() => {
+                        handleNavigation(button.href);
+                        setShowMenu(false);
+                      }}
+                      disabled={button.disabled}
+                      className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${button.disabled
+                        ? 'opacity-50 cursor-not-allowed text-slate-500'
+                        : 'text-slate-300'
+                        }`}
+                    >
+                      <button.icon className='w-5 h-5' />
+                      <span className='font-medium'>{button.label}</span>
+                      {!button.disabled && (
+                        <ChevronRight className='w-4 h-4 ml-auto text-slate-500' />
+                      )}
+                    </button>
+                  ))}
+                </motion.div>
+              )}
+            </div>
           </div>
         </div>
       </motion.div>
@@ -538,7 +650,7 @@ export default function NewHome() {
               }}
               transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
             />
-            
+
             {/* Main logo */}
             <div className='relative w-36 h-36 md:w-44 md:h-44 rounded-full bg-gradient-to-br from-pink-500 via-purple-500 to-pink-600 shadow-2xl shadow-pink-500/50 border-4 border-white/20 flex items-center justify-center overflow-hidden'>
               {/* Rotating sparkles */}
@@ -556,12 +668,12 @@ export default function NewHome() {
               >
                 <Sparkles className='w-16 h-16 md:w-20 md:h-20 text-white/20' />
               </motion.div>
-              
+
               {/* Logo text */}
               <span className='relative z-10 text-white font-black text-3xl md:text-4xl drop-shadow-2xl'>
                 RHYFFY
               </span>
-              
+
               {/* Shine overlay */}
               <motion.div
                 className='absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent'
@@ -597,40 +709,6 @@ export default function NewHome() {
             ))}
           </motion.div>
         </div>
-
-        {/* Quick Start Button */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2, duration: 0.6 }}
-          className='mt-12 md:mt-16'
-        >
-          <motion.button
-            onClick={() => router.push('/experimental')}
-            whileHover={{ scale: 1.05, y: -3 }}
-            whileTap={{ scale: 0.95 }}
-            className='group relative px-10 md:px-14 py-5 md:py-6 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-600 text-white rounded-2xl text-lg md:text-xl font-bold shadow-2xl shadow-purple-500/50 hover:shadow-purple-500/70 transition-all overflow-hidden border-2 border-white/20'
-          >
-            {/* Animated background */}
-            <motion.div
-              className='absolute inset-0 bg-gradient-to-r from-purple-600 via-pink-600 to-purple-700'
-              animate={{
-                opacity: [0.5, 1, 0.5],
-              }}
-              transition={{ duration: 2, repeat: Infinity }}
-            />
-            
-            {/* Shine effect */}
-            <div className='absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000' />
-            
-            {/* Content */}
-            <div className='relative flex items-center gap-3'>
-              <Zap className='w-6 h-6 md:w-7 md:h-7' />
-              {t('main.buttonText', 'Start Playing')}
-              <ChevronRight className='w-5 h-5 md:w-6 md:h-6 group-hover:translate-x-1 transition-transform' />
-            </div>
-          </motion.button>
-        </motion.div>
       </div>
     </div>
   );

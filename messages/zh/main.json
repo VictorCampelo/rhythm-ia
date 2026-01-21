@@ -2,6 +2,21 @@
   "main": {
     "title": "Rhyffy",
     "subtitle": "感受节拍，掌握节奏。全新的节奏游戏体验正等着您。",
-    "buttonText": "开始游戏"
+    "buttonText": "开始游戏",
+    "nav": {
+      "settings": "设置",
+      "play": "游戏",
+      "community": "社区",
+      "studio": "工作室",
+      "volume": "音量",
+      "language": "语言",
+      "users": "用户",
+      "music": "音乐"
+    },
+    "premium": {
+      "premium": "高级版",
+      "premiumPlus": "高级版+"
+    },
+    "user": "用户"
   }
 }

@@ -71,6 +71,10 @@
     "collection": {
       "label": "Colección",
       "description": "Tu colección de música guardada"
+    },
+    "community": {
+      "label": "Galería de la Comunidad",
+      "description": "Descubre y compra música de la comunidad"
     }
   },
   "difficulty": "Dificultad",

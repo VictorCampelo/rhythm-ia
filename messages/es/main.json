@@ -2,6 +2,21 @@
   "main": {
     "title": "Rhyffy",
     "subtitle": "Siente el ritmo, domina la cadencia. Una nueva experiencia de juego de ritmo te espera.",
-    "buttonText": "Empezar a Jugar"
+    "buttonText": "Empezar a Jugar",
+    "nav": {
+      "settings": "Configuración",
+      "play": "Jugar",
+      "community": "Comunidad",
+      "studio": "Estudio",
+      "volume": "Volumen",
+      "language": "Idioma",
+      "users": "Usuarios",
+      "music": "Música"
+    },
+    "premium": {
+      "premium": "Premium",
+      "premiumPlus": "Premium+"
+    },
+    "user": "Usuario"
   }
 }

@@ -14,6 +14,9 @@ import {
   User,
   Volume2,
   VolumeX,
+  TrendingUp,
+  Calendar,
+  Users,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -273,13 +276,13 @@ export function CommunityRightPanel({
           initial={{ opacity: 0, scale: 1.05 }}
           animate={{ opacity: loaded ? 0.95 : 0.9, scale: 1 }}
           transition={{ duration: 0.8 }}
-          className='absolute inset-0'
+          className='absolute inset-0 pointer-events-none'
         >
           <Image
             src={music.music.imageUrl}
             alt={music.music.title || 'Background'}
             fill
-            className='object-cover blur-2xl scale-110'
+            className='object-cover blur-md scale-110'
             priority
           />
           <div className='absolute inset-0 bg-gradient-to-br from-slate-900/30 via-slate-900/20 to-slate-900/30' />
@@ -289,64 +292,82 @@ export function CommunityRightPanel({
       {/* Floating Elements */}
       <FloatingElements />
 
-      {/* Main Content - Centered */}
-      <div className='absolute inset-0 flex items-center justify-center z-10'>
-        <div className='w-full max-w-4xl px-8'>
-          {/* Large Music Cover */}
+      {/* Main Content - Compact Layout - No Scroll */}
+      <div className='relative w-full h-full flex flex-col z-10 p-3 md:p-4'>
+        <div className='flex-1 flex flex-col items-center justify-center gap-2 md:gap-3 overflow-hidden'>
+          {/* Compact Music Cover and Info */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2 }}
-            className='flex flex-col items-center mb-8'
+            className='flex flex-col items-center w-full max-w-xl'
           >
-            <div className='relative w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 mb-6'>
-              <Image
-                src={music.music.imageUrl}
-                alt={music.music.title}
-                fill
-                className='object-cover'
-              />
-              <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent' />
-            </div>
-
-            {/* Music Info */}
-            <div className='text-center mb-6'>
-              <h1 className='text-4xl md:text-5xl font-bold text-white mb-2 drop-shadow-lg'>
-                {music.music.title}
-              </h1>
-              <p className='text-xl md:text-2xl text-slate-300 mb-4'>
-                {music.music.artist}
-              </p>
-              <div className='flex items-center justify-center gap-4 text-sm text-slate-400'>
-                {music.music.duration && (
-                  <div className='flex items-center gap-1'>
-                    <Clock className='w-4 h-4' />
-                    <span>{formatTime(music.music.duration)}</span>
-                  </div>
-                )}
-                <div className='flex items-center gap-1'>
-                  <User className='w-4 h-4' />
-                  <span>{music.creatorEmail}</span>
+            {/* Image and Title Row */}
+            <div className='flex items-center gap-3 mb-2 w-full'>
+              <div className='relative w-20 h-20 md:w-24 md:h-24 flex-shrink-0 rounded-lg overflow-hidden shadow-lg border-2 border-white/20'>
+                <Image
+                  src={music.music.imageUrl}
+                  alt={music.music.title}
+                  fill
+                  className='object-cover'
+                />
+              </div>
+              <div className='flex-1 min-w-0'>
+                <h1 className='text-lg md:text-xl font-bold text-white mb-0.5 truncate drop-shadow-lg'>
+                  {music.music.title}
+                </h1>
+                <p className='text-xs md:text-sm text-slate-300 mb-1.5 truncate'>
+                  {music.music.artist}
+                </p>
+                <div className='flex items-center gap-1.5 flex-wrap'>
+                  <span className='px-2 py-0.5 bg-emerald-500/90 text-white text-[10px] md:text-xs font-semibold rounded'>
+                    {music.music.genre}
+                  </span>
+                  {music.music.difficulty && (
+                    <span className='px-2 py-0.5 bg-teal-500/90 text-white text-[10px] md:text-xs font-semibold rounded'>
+                      {typeof music.music.difficulty === 'number' ? music.music.difficulty.toFixed(2) : music.music.difficulty}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
+
+            {/* Compact Stats Row */}
+            <div className='flex items-center justify-center gap-2 text-[10px] md:text-xs text-slate-400 w-full flex-wrap'>
+              {music.music.duration && (
+                <div className='flex items-center gap-1'>
+                  <Clock className='w-3 h-3' />
+                  <span>{formatTime(music.music.duration)}</span>
+                </div>
+              )}
+              <div className='flex items-center gap-1'>
+                <User className='w-3 h-3' />
+                <span className='truncate max-w-[120px]' title={music.creatorEmail}>{music.creatorEmail}</span>
+              </div>
+              {music.totalPurchases > 0 && (
+                <div className='flex items-center gap-1'>
+                  <Users className='w-3 h-3' />
+                  <span>{music.totalPurchases}</span>
+                </div>
+              )}
+            </div>
           </motion.div>
 
-          {/* Audio Player Controls */}
+          {/* Compact Audio Player Controls */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className='bg-slate-900/80 backdrop-blur-2xl rounded-2xl p-6 border-2 border-emerald-500/40 shadow-2xl mb-6'
+            className='bg-slate-900/80 backdrop-blur-2xl rounded-lg p-2.5 md:p-3 border-2 border-emerald-500/40 shadow-xl w-full max-w-xl'
           >
             {/* Progress Bar */}
-            <div className='mb-4'>
-              <div className='flex items-center justify-between text-xs text-slate-400 mb-2'>
+            <div className='mb-2'>
+              <div className='flex items-center justify-between text-[10px] md:text-xs text-slate-400 mb-1'>
                 <span>{formatTime(currentTime)}</span>
                 <span>{formatTime(duration)}</span>
               </div>
               <div
-                className='w-full h-2 bg-slate-700/50 rounded-full cursor-pointer relative group'
+                className='w-full h-1 bg-slate-700/50 rounded-full cursor-pointer relative'
                 onClick={e => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   const percent = (e.clientX - rect.left) / rect.width;
@@ -358,25 +379,21 @@ export function CommunityRightPanel({
                   className='h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all'
                   style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
                 />
-                <div
-                  className='absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-emerald-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity'
-                  style={{ left: `${duration > 0 ? (currentTime / duration) * 100 : 0}%`, transform: 'translate(-50%, -50%)' }}
-                />
               </div>
             </div>
 
-            {/* Controls */}
-            <div className='flex items-center justify-center gap-4'>
+            {/* Compact Controls */}
+            <div className='flex items-center justify-center gap-2'>
               {/* Volume Control */}
-              <div className='flex items-center gap-2'>
+              <div className='flex items-center gap-1'>
                 <button
                   onClick={toggleMute}
-                  className='p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/50 transition-all'
+                  className='p-1 rounded text-slate-300 hover:text-white hover:bg-slate-800/50 transition-all'
                 >
                   {isMuted ? (
-                    <VolumeX className='w-5 h-5' />
+                    <VolumeX className='w-3.5 h-3.5' />
                   ) : (
-                    <Volume2 className='w-5 h-5' />
+                    <Volume2 className='w-3.5 h-3.5' />
                   )}
                 </button>
                 <input
@@ -386,7 +403,7 @@ export function CommunityRightPanel({
                   step='0.01'
                   value={volume}
                   onChange={e => handleVolumeChange(parseFloat(e.target.value))}
-                  className='w-24 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500'
+                  className='w-16 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500'
                 />
               </div>
 
@@ -395,12 +412,12 @@ export function CommunityRightPanel({
                 onClick={togglePlayPause}
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
-                className='w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-2xl shadow-emerald-500/50 border-2 border-white/20'
+                className='w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/50 border-2 border-white/20'
               >
                 {isPlaying ? (
-                  <Pause className='w-8 h-8 text-white' />
+                  <Pause className='w-5 h-5 text-white' />
                 ) : (
-                  <Play className='w-8 h-8 text-white ml-1' />
+                  <Play className='w-5 h-5 text-white ml-0.5' />
                 )}
               </motion.button>
 
@@ -409,41 +426,40 @@ export function CommunityRightPanel({
                 onClick={() => onStartGame(music, 'medium')}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className='px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-semibold shadow-lg hover:from-purple-600 hover:to-pink-600 transition-all flex items-center gap-2'
+                className='px-3 py-1.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg font-semibold text-xs md:text-sm shadow-lg hover:from-purple-600 hover:to-pink-600 transition-all flex items-center gap-1.5'
               >
-                <Play className='w-5 h-5' />
-                Play Game
+                <Play className='w-3.5 h-3.5' />
+                <span>Play</span>
               </motion.button>
             </div>
           </motion.div>
 
-          {/* Purchase Section */}
+          {/* Compact Purchase Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
-            className='bg-slate-900/80 backdrop-blur-2xl rounded-2xl p-6 border-2 border-yellow-500/40 shadow-2xl'
+            className='bg-slate-900/80 backdrop-blur-2xl rounded-lg p-2.5 md:p-3 border-2 border-yellow-500/40 shadow-xl w-full max-w-xl'
           >
-            <div className='flex items-center justify-between'>
-              <div>
-                <div className='flex items-center gap-3 mb-2'>
-                  <Coins className='w-6 h-6 text-yellow-400' />
-                  <span className='text-2xl font-bold text-yellow-400'>
-                    {music.pointPrice} Points
-                  </span>
-                </div>
+            <div className='flex items-center justify-between gap-2 flex-wrap'>
+              <div className='flex items-center gap-1.5'>
+                <Coins className='w-4 h-4 text-yellow-400' />
+                <span className='text-base md:text-lg font-bold text-yellow-400'>
+                  {music.pointPrice}
+                </span>
                 {session?.user && userPoints !== null && (
-                  <p className='text-sm text-slate-400'>
-                    You have <span className='text-blue-400 font-semibold'>{userPoints}</span> points
-                  </p>
-                )}
-                {music.isInUserCollection && (
-                  <div className='flex items-center gap-2 mt-2'>
-                    <Check className='w-5 h-5 text-emerald-400' />
-                    <span className='text-emerald-400 font-semibold'>Already in your collection</span>
-                  </div>
+                  <span className='text-[10px] md:text-xs text-slate-400'>
+                    (You: <span className='text-blue-400 font-semibold'>{userPoints}</span>)
+                  </span>
                 )}
               </div>
+
+              {music.isInUserCollection && (
+                <div className='flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/20 rounded-lg border border-emerald-500/30'>
+                  <Check className='w-3.5 h-3.5 text-emerald-400' />
+                  <span className='text-emerald-400 font-semibold text-xs'>Owned</span>
+                </div>
+              )}
 
               {session?.user && !music.isInUserCollection && (
                 <motion.button
@@ -459,21 +475,21 @@ export function CommunityRightPanel({
                       ? { scale: 0.95 }
                       : {}
                   }
-                  className={`px-8 py-4 rounded-xl font-bold text-lg transition-all flex items-center gap-3 ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold text-xs md:text-sm transition-all flex items-center gap-1.5 ${
                     userPoints !== null && userPoints >= music.pointPrice
-                      ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white hover:from-yellow-600 hover:to-orange-600 shadow-2xl shadow-yellow-500/50'
+                      ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white hover:from-yellow-600 hover:to-orange-600 shadow-lg shadow-yellow-500/50'
                       : 'bg-slate-700/50 text-slate-400 border border-slate-600/50 cursor-not-allowed'
                   }`}
                 >
                   {isAddingToCollection ? (
                     <>
-                      <div className='w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin' />
-                      Purchasing...
+                      <div className='w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin' />
+                      <span>Buying...</span>
                     </>
                   ) : (
                     <>
-                      <ShoppingBag className='w-6 h-6' />
-                      Purchase
+                      <ShoppingBag className='w-3.5 h-3.5' />
+                      <span>Buy</span>
                     </>
                   )}
                 </motion.button>
@@ -484,10 +500,10 @@ export function CommunityRightPanel({
                   href='/auth/signin'
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className='px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-bold text-lg hover:from-emerald-600 hover:to-teal-600 transition-all shadow-2xl shadow-emerald-500/50 flex items-center gap-3'
+                  className='px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-lg font-semibold text-xs md:text-sm hover:from-emerald-600 hover:to-teal-600 transition-all shadow-lg shadow-emerald-500/50 flex items-center gap-1.5'
                 >
-                  <ShoppingBag className='w-6 h-6' />
-                  Sign In to Purchase
+                  <ShoppingBag className='w-3.5 h-3.5' />
+                  <span>Sign In</span>
                 </motion.a>
               )}
             </div>

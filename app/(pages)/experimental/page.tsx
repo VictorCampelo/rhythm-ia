@@ -2,15 +2,26 @@
 
 import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
+import { useUserData } from '@/contexts/UserDataContext';
+import { useIntl } from '@/providers/IntlProvider';
+import { useSession } from 'next-auth/react';
 import { motion } from 'framer-motion';
 import {
   ArrowUpDown,
   ChevronLeft,
   Filter,
   Home,
-  Mail,
-  MessageCircle,
   Search,
+  Star,
+  Globe,
+  Crown,
+  Check,
+  Menu,
+  Volume2,
+  Music,
+  Users,
+  UploadCloud,
+  FileMusic,
 } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -20,6 +31,9 @@ import { GameLikeRightPanel } from './components/GameLikeRightPanel';
 
 export default function ExperimentalPage() {
   const router = useRouter();
+  const { t, locale, setLocale } = useIntl();
+  const { data: session } = useSession();
+  const { points, hasActiveSubscription, subscriptionType, loading: pointsLoading } = useUserData();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGenre, setSelectedGenre] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
@@ -27,6 +41,62 @@ export default function ExperimentalPage() {
   const [musics, setMusics] = useState<MusicType[]>([]);
   const [loading, setLoading] = useState(true);
   const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
+  const [showLanguageMenu, setShowLanguageMenu] = useState(false);
+  const [showMenu, setShowMenu] = useState(false);
+  const [volume, setVolume] = useState(1);
+
+  const languages = [
+    { code: 'pt', name: 'Português', flag: '🇧🇷' },
+    { code: 'en', name: 'English', flag: '🇺🇸' },
+    { code: 'es', name: 'Español', flag: '🇪🇸' },
+    { code: 'ja', name: '日本語', flag: '🇯🇵' },
+    { code: 'zh', name: '中文', flag: '🇨🇳' },
+  ];
+
+  const menuItems = [
+    {
+      id: 'library',
+      label: t('tabs.library.label', 'songs'),
+      icon: Music,
+      href: '/experimental',
+      disabled: false,
+    },
+    {
+      id: 'community',
+      label: t('tabs.community.label', 'songs'),
+      icon: Users,
+      href: '/community-experimental',
+      disabled: false,
+    },
+    {
+      id: 'uploads',
+      label: t('tabs.uploads.label', 'songs'),
+      icon: UploadCloud,
+      href: '/upload-experimental',
+      disabled: false,
+    },
+    {
+      id: 'collection',
+      label: t('tabs.collection.label', 'songs'),
+      icon: FileMusic,
+      href: '/collection-experimental',
+      disabled: false,
+    },
+  ];
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest('.menu-dropdown') && !target.closest('.menu-button')) {
+        setShowMenu(false);
+        setShowLanguageMenu(false);
+      }
+    };
+    if (showMenu || showLanguageMenu) {
+      document.addEventListener('click', handleClickOutside);
+      return () => document.removeEventListener('click', handleClickOutside);
+    }
+  }, [showMenu, showLanguageMenu]);
 
   useEffect(() => {
     const fetchMusic = async () => {
@@ -145,9 +215,9 @@ export default function ExperimentalPage() {
       )}
 
       {/* Two Column Layout */}
-      <div className='flex w-full h-full relative'>
+      <div className='flex w-full h-full relative p-4 md:p-6 gap-4 md:gap-6'>
         {/* Left Panel - Song List (30%) */}
-        <div className='w-[30%] flex-shrink-0 flex flex-col relative z-10 bg-slate-900/30 backdrop-blur-sm border-r border-slate-700/30'>
+        <div className='w-[30%] flex-shrink-0 flex flex-col relative z-10 bg-slate-900/30 backdrop-blur-sm border-r border-slate-700/30 rounded-xl shadow-xl overflow-hidden'>
           {/* Top Navigation Bar with Game-like Icons */}
           <div className='flex-shrink-0 relative'>
             {/* Gradient Background for Header */}
@@ -167,6 +237,7 @@ export default function ExperimentalPage() {
               <motion.button
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
+                onClick={() => router.push('/new-home')}
                 className='w-10 h-10 flex items-center justify-center bg-blue-500/30 hover:bg-blue-500/40 rounded-lg text-blue-300 transition-all border border-blue-400/30'
               >
                 <Home className='w-4 h-4' />
@@ -243,39 +314,151 @@ export default function ExperimentalPage() {
           </div>
         </div>
 
-        {/* Right Panel - Song Details and Ranking (60%) */}
-        <div className='flex-1 relative z-10'>
+        {/* Right Panel - Song Details and Ranking (70%) */}
+        <div className='flex-1 relative z-10 rounded-xl overflow-hidden'>
           <GameLikeRightPanel song={detailedSong} onStartGame={handleStartGame} />
 
-          {/* Top Right Corner Icons (Game-like) */}
-          <div className='absolute top-4 right-4 flex items-center gap-3 z-20'>
-            {/* Sort Icon */}
-            <motion.button
-              whileHover={{ scale: 1.1, rotate: 180 }}
-              whileTap={{ scale: 0.9 }}
-              className='w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all'
-            >
-              <ArrowUpDown className='w-5 h-5' />
-            </motion.button>
-
-            {/* Chat/Message Icon */}
+          {/* Top Right Corner Icons - Header Elements */}
+          <div className='absolute top-4 right-4 flex items-center gap-2 z-20 flex-wrap'>
+            {/* Volume Control */}
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
-              className='w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all relative'
+              onClick={() => setVolume(volume > 0 ? 0 : 1)}
+              className={`w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all ${volume > 0 ? '' : 'opacity-50'}`}
+              title={t('nav.volume', 'main')}
             >
-              <MessageCircle className='w-5 h-5' />
+              <Volume2 className='w-5 h-5' />
             </motion.button>
 
-            {/* Mail Icon with Notification */}
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className='w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all relative'
-            >
-              <Mail className='w-5 h-5' />
-              <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-slate-900' />
-            </motion.button>
+            {/* Language Selector */}
+            <div className='relative'>
+              <motion.button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowLanguageMenu(!showLanguageMenu);
+                }}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                className='menu-button w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all'
+                title={t('nav.language', 'main')}
+              >
+                <Globe className='w-5 h-5' />
+              </motion.button>
+
+              {showLanguageMenu && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className='menu-dropdown absolute top-full right-0 mt-2 bg-slate-800/95 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden z-50 min-w-[180px]'
+                >
+                  {languages.map((lang) => (
+                    <button
+                      key={lang.code}
+                      onClick={() => {
+                        setLocale(lang.code as any);
+                        setShowLanguageMenu(false);
+                      }}
+                      className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${locale === lang.code
+                        ? 'bg-purple-500/20 text-purple-300'
+                        : 'text-slate-300'
+                        }`}
+                    >
+                      <span className='text-xl'>{lang.flag}</span>
+                      <span className='font-medium'>{lang.name}</span>
+                      {locale === lang.code && (
+                        <Check className='w-4 h-4 ml-auto text-purple-400' />
+                      )}
+                    </button>
+                  ))}
+                </motion.div>
+              )}
+            </div>
+
+            {/* User Points Display */}
+            {session?.user && (
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                className='flex items-center gap-1.5 px-3 py-1.5 h-10 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-lg backdrop-blur-sm'
+              >
+                <Star className='w-4 h-4 text-yellow-400' />
+                {pointsLoading ? (
+                  <div className='w-12 h-3 bg-yellow-500/30 rounded animate-pulse' />
+                ) : (
+                  <>
+                    <span className='text-yellow-300 font-bold text-xs'>
+                      {(points || 0).toLocaleString()}
+                    </span>
+                    <span className='text-yellow-400/70 text-[10px]'>pts</span>
+                  </>
+                )}
+              </motion.div>
+            )}
+
+            {/* Premium Indicator */}
+            {hasActiveSubscription && (
+              <motion.div
+                whileHover={{ scale: 1.1, rotate: 5 }}
+                whileTap={{ scale: 0.9 }}
+                className={`w-10 h-10 flex items-center justify-center backdrop-blur-sm rounded-lg border border-white/20 transition-all ${subscriptionType?.includes('plus')
+                  ? 'bg-gradient-to-br from-purple-500/40 to-pink-500/40 text-purple-300'
+                  : 'bg-gradient-to-br from-yellow-500/40 to-orange-500/40 text-yellow-300'
+                  }`}
+                title={subscriptionType?.includes('plus') ? t('premium.premiumPlus', 'main') : t('premium.premium', 'main')}
+              >
+                {subscriptionType?.includes('plus') ? (
+                  <Crown className='w-5 h-5' />
+                ) : (
+                  <Star className='w-5 h-5' />
+                )}
+              </motion.div>
+            )}
+
+            {/* Menu Icon with Dropdown */}
+            <div className='relative'>
+              <motion.button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowMenu(!showMenu);
+                }}
+                whileHover={{ scale: 1.1, rotate: 90 }}
+                whileTap={{ scale: 0.9 }}
+                className={`menu-button w-10 h-10 flex items-center justify-center backdrop-blur-sm rounded-lg border border-white/20 transition-all ${showMenu
+                  ? 'bg-purple-500/40 text-white'
+                  : 'bg-white/10 hover:bg-white/20 text-white'
+                  }`}
+              >
+                <Menu className='w-5 h-5' />
+              </motion.button>
+
+              {showMenu && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className='menu-dropdown absolute top-full right-0 mt-2 bg-slate-800/95 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden z-50 min-w-[200px]'
+                >
+                  {menuItems.map((button) => (
+                    <button
+                      key={button.id}
+                      onClick={() => {
+                        router.push(button.href);
+                        setShowMenu(false);
+                      }}
+                      disabled={button.disabled}
+                      className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${button.disabled
+                        ? 'opacity-50 cursor-not-allowed text-slate-500'
+                        : 'text-slate-300'
+                        }`}
+                    >
+                      <button.icon className='w-5 h-5' />
+                      {button.label}
+                    </button>
+                  ))}
+                </motion.div>
+              )}
+            </div>
           </div>
         </div>
       </div>

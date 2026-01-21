@@ -71,6 +71,10 @@
     "collection": {
       "label": "\u6536\u85cf",
       "description": "\u60a8\u4fdd\u5b58\u7684\u97f3\u4e50\u6536\u85cf"
+    },
+    "community": {
+      "label": "\u793e\u533a\u753b\u5eca",
+      "description": "\u53d1\u73b0\u5e76\u8d2d\u4e70\u793e\u533a\u97f3\u4e50"
     }
   },
   "difficulty": "\u96be\u5ea6",

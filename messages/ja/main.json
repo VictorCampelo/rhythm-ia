@@ -2,6 +2,21 @@
   "main": {
     "title": "Rhyffy",
     "subtitle": "ビートを感じ、リズムをマスターしましょう。新しいリズムゲーム体験があなたを待っています。",
-    "buttonText": "ゲームを始める"
+    "buttonText": "ゲームを始める",
+    "nav": {
+      "settings": "設定",
+      "play": "プレイ",
+      "community": "コミュニティ",
+      "studio": "スタジオ",
+      "volume": "音量",
+      "language": "言語",
+      "users": "ユーザー",
+      "music": "音楽"
+    },
+    "premium": {
+      "premium": "プレミアム",
+      "premiumPlus": "プレミアム+"
+    },
+    "user": "ユーザー"
   }
 }

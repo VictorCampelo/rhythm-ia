@@ -46,7 +46,7 @@ export function CascadingCommunityList({
   handleImageError,
 }: CascadingCommunityListProps) {
   return (
-    <div className='relative h-full overflow-y-auto p-6'>
+    <div className='relative h-full overflow-y-auto p-2 md:p-4'>
       <AnimatePresence>
         {musics.map((item, index) => {
           if (!item.music) return null;
@@ -80,7 +80,7 @@ export function CascadingCommunityList({
                 stiffness: 150,
               }}
               style={{ zIndex }}
-              className='relative mb-3'
+              className='relative mb-3 md:mb-4'
             >
               <motion.button
                 onClick={() => onSelect(item)}

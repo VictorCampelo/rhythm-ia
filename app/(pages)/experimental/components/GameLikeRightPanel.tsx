@@ -254,7 +254,7 @@ export function GameLikeRightPanel({
   };
 
   return (
-    <div className='relative w-full h-full overflow-hidden'>
+    <div className='relative w-full h-full overflow-hidden bg-slate-900/30 backdrop-blur-sm rounded-xl'>
       {/* Base Background with Song Image - More Visible */}
       {song?.imageUrl && (
         <motion.div
@@ -285,7 +285,7 @@ export function GameLikeRightPanel({
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className='flex-shrink-0 p-6 space-y-4 bg-slate-900/40 backdrop-blur-xl border-b border-slate-700/30'
+            className='flex-shrink-0 p-6 space-y-4 bg-slate-900/50 backdrop-blur-xl border-b border-slate-700/30'
           >
             {/* Song Title and Artist */}
             <div className='space-y-2'>
@@ -354,7 +354,7 @@ export function GameLikeRightPanel({
           </motion.div>
 
           {/* Tabs */}
-          <div className='flex-shrink-0 border-b border-slate-700/30 bg-slate-900/30 backdrop-blur-sm'>
+          <div className='flex-shrink-0 border-b border-slate-700/30 bg-slate-900/50 backdrop-blur-xl'>
             <div className='flex'>
               <button
                 onClick={() => setActiveTab('details')}
@@ -380,11 +380,11 @@ export function GameLikeRightPanel({
           </div>
 
           {/* Content Area - Ranking or Details */}
-          <div className='flex-1 min-h-0 overflow-hidden bg-slate-900/20 backdrop-blur-sm'>
+          <div className='flex-1 min-h-0 overflow-hidden bg-slate-900/40 backdrop-blur-lg'>
             {activeTab === 'ranking' && (
               <div className='h-full flex flex-col'>
                 {/* Ranking Header */}
-                <div className='flex-shrink-0 p-4 border-b border-slate-700/50 bg-slate-900/30'>
+                <div className='flex-shrink-0 p-4 border-b border-slate-700/50 bg-slate-900/50 backdrop-blur-xl'>
                   <h3 className='text-white font-semibold text-sm'>
                     Ranking Global
                   </h3>
@@ -408,7 +408,7 @@ export function GameLikeRightPanel({
                       Estatísticas
                     </h3>
                     <div className='grid grid-cols-2 gap-3'>
-                      <div className='p-3 bg-slate-800/50 rounded-lg border border-blue-500/20'>
+                      <div className='p-3 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
                         <div className='flex items-center gap-2 mb-1'>
                           <Play className='w-4 h-4 text-blue-400' />
                           <span className='text-slate-300 text-sm'>
@@ -419,7 +419,7 @@ export function GameLikeRightPanel({
                           {stats?.totalPlays.toLocaleString() || '0'}
                         </span>
                       </div>
-                      <div className='p-3 bg-slate-800/50 rounded-lg border border-blue-500/20'>
+                      <div className='p-3 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
                         <div className='flex items-center gap-2 mb-1'>
                           <Users className='w-4 h-4 text-green-400' />
                           <span className='text-slate-300 text-sm'>Jogadores</span>
@@ -428,7 +428,7 @@ export function GameLikeRightPanel({
                           {stats?.totalPlayers.toLocaleString() || '0'}
                         </span>
                       </div>
-                      <div className='p-3 bg-slate-800/50 rounded-lg border border-blue-500/20'>
+                      <div className='p-3 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
                         <div className='flex items-center gap-2 mb-1'>
                           <Music className='w-4 h-4 text-purple-400' />
                           <span className='text-slate-300 text-sm'>
@@ -439,7 +439,7 @@ export function GameLikeRightPanel({
                           {stats?.noteCount.toLocaleString() || '0'}
                         </span>
                       </div>
-                      <div className='p-3 bg-slate-800/50 rounded-lg border border-yellow-500/30'>
+                      <div className='p-3 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-yellow-500/30 shadow-lg'>
                         <div className='flex items-center gap-2 mb-1'>
                           <Trophy className='w-4 h-4 text-yellow-400' />
                           <span className='text-slate-300 text-sm'>
@@ -457,39 +457,7 @@ export function GameLikeRightPanel({
             )}
           </div>
 
-          {/* Bottom Navigation */}
-          <div className='flex-shrink-0 border-t border-slate-700/30 p-4 bg-slate-900/30 backdrop-blur-sm'>
-            <div className='flex items-center gap-3'>
-              {/* Difficulty Selector */}
-              <div className='flex items-center gap-2 bg-slate-800/60 backdrop-blur-sm rounded-lg p-1.5 border border-slate-700/50'>
-                {(['easy', 'medium', 'hard'] as Difficulty[]).map(diff => (
-                  <button
-                    key={diff}
-                    onClick={() => setSelectedDifficulty(diff)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
-                      selectedDifficulty === diff
-                        ? diff === 'easy'
-                          ? 'bg-green-500/90 text-white shadow-md shadow-green-500/50'
-                          : diff === 'medium'
-                            ? 'bg-yellow-500/90 text-white shadow-md shadow-yellow-500/50'
-                            : 'bg-red-500/90 text-white shadow-md shadow-red-500/50'
-                        : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'
-                    }`}
-                  >
-                    {diff.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                onClick={() => onStartGame(song, selectedDifficulty)}
-                className='px-6 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg text-sm font-medium hover:from-green-600 hover:to-emerald-600 transition-colors flex items-center gap-2'
-              >
-                <Play className='w-4 h-4' />
-                Jogar
-              </button>
-            </div>
-          </div>
+          {/* Bottom Navigation - Removed, moved to bottom right */}
         </div>
       )}
 
@@ -501,14 +469,14 @@ export function GameLikeRightPanel({
           transition={{ delay: 0.5 }}
           className='absolute right-8 top-[35%] w-72 z-20'
         >
-          <div className='bg-slate-900/85 backdrop-blur-2xl rounded-xl p-5 border-2 border-blue-500/40 shadow-2xl'>
+          <div className='bg-slate-900/70 backdrop-blur-xl rounded-xl p-5 border border-blue-500/30 shadow-lg'>
             <h3 className='text-white text-lg font-bold mb-4 flex items-center gap-2'>
               <BarChart3 className='w-5 h-5 text-blue-400' />
               Estatísticas
             </h3>
 
             <div className='space-y-3'>
-              <div className='flex items-center justify-between p-2.5 bg-slate-800/50 rounded-lg border border-blue-500/20'>
+              <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
                 <div className='flex items-center gap-2'>
                   <Play className='w-4 h-4 text-blue-400' />
                   <span className='text-slate-300 text-sm'>Jogadas</span>
@@ -518,7 +486,7 @@ export function GameLikeRightPanel({
                 </span>
               </div>
 
-              <div className='flex items-center justify-between p-2.5 bg-slate-800/50 rounded-lg border border-blue-500/20'>
+              <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
                 <div className='flex items-center gap-2'>
                   <Users className='w-4 h-4 text-green-400' />
                   <span className='text-slate-300 text-sm'>Jogadores</span>
@@ -528,7 +496,7 @@ export function GameLikeRightPanel({
                 </span>
               </div>
 
-              <div className='flex items-center justify-between p-2.5 bg-slate-800/50 rounded-lg border border-blue-500/20'>
+              <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
                 <div className='flex items-center gap-2'>
                   <Music className='w-4 h-4 text-purple-400' />
                   <span className='text-slate-300 text-sm'>Notas</span>
@@ -538,7 +506,7 @@ export function GameLikeRightPanel({
                 </span>
               </div>
 
-              <div className='flex items-center justify-between p-2.5 bg-slate-800/50 rounded-lg border border-yellow-500/30'>
+              <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-yellow-500/30 shadow-lg'>
                 <div className='flex items-center gap-2'>
                   <Trophy className='w-4 h-4 text-yellow-400' />
                   <span className='text-slate-300 text-sm'>Top Score</span>
@@ -548,7 +516,7 @@ export function GameLikeRightPanel({
                 </span>
               </div>
 
-              <div className='flex items-center justify-between p-2.5 bg-slate-800/50 rounded-lg border border-blue-500/20'>
+              <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
                 <div className='flex items-center gap-2'>
                   <Target className='w-4 h-4 text-blue-400' />
                   <span className='text-slate-300 text-sm'>Média</span>
@@ -560,7 +528,7 @@ export function GameLikeRightPanel({
 
               {stats.userRank && (
                 <>
-                  <div className='flex items-center justify-between p-2.5 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-lg border border-yellow-500/40'>
+                  <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-yellow-500/30 shadow-lg'>
                     <div className='flex items-center gap-2'>
                       <Trophy className='w-4 h-4 text-yellow-400' />
                       <span className='text-slate-200 text-sm'>Seu Ranking</span>
@@ -570,7 +538,7 @@ export function GameLikeRightPanel({
                     </span>
                   </div>
                   {stats.userBestScore && (
-                    <div className='flex items-center justify-between p-2.5 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-lg border border-yellow-500/40'>
+                    <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-yellow-500/30 shadow-lg'>
                       <div className='flex items-center gap-2'>
                         <Target className='w-4 h-4 text-yellow-400' />
                         <span className='text-slate-200 text-sm'>Sua Melhor</span>
@@ -599,7 +567,7 @@ export function GameLikeRightPanel({
         </div>
       )}
 
-      {/* Bottom Right - Music Player */}
+      {/* Top Right - Music Player */}
       {song && song.musicUrl && (
         <motion.button
           initial={{ opacity: 0, scale: 0.8 }}
@@ -607,28 +575,77 @@ export function GameLikeRightPanel({
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={togglePlayPause}
-          className='fixed bottom-8 right-8 z-50 w-20 h-20 flex items-center justify-center bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-2xl shadow-2xl shadow-purple-500/50 border-2 border-white/20 hover:shadow-purple-500/70 transition-all overflow-hidden group'
+          className='absolute top-8 right-8 z-50 w-16 h-16 flex items-center justify-center bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-xl shadow-xl shadow-purple-500/50 border-2 border-white/20 hover:shadow-purple-500/70 transition-all overflow-hidden group'
         >
           {/* Animated background glow */}
           <div className='absolute inset-0 bg-gradient-to-br from-yellow-400/20 to-orange-500/20 opacity-0 group-hover:opacity-100 transition-opacity' />
           
           {/* Star decoration */}
           <div className='absolute -top-1 -right-1 z-10'>
-            <Star className='w-5 h-5 text-yellow-300' fill='currentColor' />
+            <Star className='w-4 h-4 text-yellow-300' fill='currentColor' />
           </div>
 
           {/* Play/Pause Icon */}
           <div className='relative z-10'>
             {isPlaying ? (
-              <Pause className='w-10 h-10 text-white drop-shadow-lg' />
+              <Pause className='w-8 h-8 text-white drop-shadow-lg' />
             ) : (
-              <Play className='w-10 h-10 text-white drop-shadow-lg ml-1' />
+              <Play className='w-8 h-8 text-white drop-shadow-lg ml-0.5' />
             )}
           </div>
 
           {/* Shine effect */}
           <div className='absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000' />
         </motion.button>
+      )}
+
+      {/* Bottom Right - Play and Difficulty Controls */}
+      {song && (
+        <motion.div
+          initial={{ opacity: 0, x: 50, y: 50 }}
+          animate={{ opacity: 1, x: 0, y: 0 }}
+          transition={{ delay: 0.7 }}
+          className='fixed bottom-8 right-8 z-50 flex flex-col gap-3'
+        >
+          {/* Difficulty Selector */}
+          <motion.div
+            whileHover={{ scale: 1.05 }}
+            className='bg-slate-900/80 backdrop-blur-2xl rounded-xl p-2 border-2 border-blue-500/40 shadow-xl'
+          >
+            <div className='flex items-center gap-2'>
+              {(['easy', 'medium', 'hard'] as Difficulty[]).map(diff => (
+                <motion.button
+                  key={diff}
+                  onClick={() => setSelectedDifficulty(diff)}
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                    selectedDifficulty === diff
+                      ? diff === 'easy'
+                        ? 'bg-green-500/90 text-white shadow-md shadow-green-500/50'
+                        : diff === 'medium'
+                          ? 'bg-yellow-500/90 text-white shadow-md shadow-yellow-500/50'
+                          : 'bg-red-500/90 text-white shadow-md shadow-red-500/50'
+                      : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'
+                  }`}
+                >
+                  {diff.toUpperCase()}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Play Game Button */}
+          <motion.button
+            onClick={() => onStartGame(song, selectedDifficulty)}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className='px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl text-base font-bold shadow-2xl shadow-green-500/50 hover:shadow-green-500/70 transition-all flex items-center justify-center gap-3'
+          >
+            <Play className='w-5 h-5' />
+            Jogar
+          </motion.button>
+        </motion.div>
       )}
     </div>
   );
