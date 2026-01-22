@@ -14,6 +14,7 @@ import { MusicPlayer } from '@/lib/utils/music-player';
 import { FloatingElements } from '../../experimental/components/FloatingElements';
 import { ExperimentalGameOverScreen } from './ExperimentalGameOverScreen';
 import { ExperimentalPauseScreen } from './ExperimentalPauseScreen';
+import { ExperimentalResultsScreen } from './ExperimentalResultsScreen';
 
 interface ExperimentalGameLayoutProps {
   gameState: GameState | null;
@@ -230,7 +231,9 @@ export function ExperimentalGameLayout({
 
       {/* Game Canvas - Centered with Animated Border */}
       {gameState && musicPlayer ? (
-        <div className='absolute inset-0 flex items-center justify-center z-10 p-4 md:p-6 pt-32 md:pt-40 pb-24 md:pb-32'>
+        <div className={`absolute inset-0 flex items-center justify-center z-10 p-4 md:p-6 pb-24 md:pb-32 ${
+          gameMode === 'life' ? 'pt-44 md:pt-52' : 'pt-32 md:pt-40'
+        }`}>
           <div className='w-full h-full max-w-7xl rounded-xl bg-slate-900/60 backdrop-blur-xl border-2 border-white/10 shadow-2xl relative overflow-hidden'>
             {/* Multiple Animated Border Glows */}
             {[0, 1, 2].map((ring, i) => (
@@ -286,7 +289,7 @@ export function ExperimentalGameLayout({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5, type: 'spring' }}
-        className='absolute bottom-0 left-0 right-0 z-20 p-4 md:p-6'
+        className='absolute bottom-0 left-0 right-0 z-30 p-4 md:p-6'
       >
         <div className='max-w-4xl mx-auto'>
           <div className='flex items-center justify-center gap-3 md:gap-4'>
@@ -368,7 +371,7 @@ export function ExperimentalGameLayout({
         />
       )}
 
-      {/* Game Over Modal */}
+      {/* Game Over Modal (when health reaches zero) */}
       {showGameOverModal && (
         <ExperimentalGameOverScreen
           isVisible={showGameOverModal}
@@ -378,6 +381,24 @@ export function ExperimentalGameLayout({
           onRestart={handleGameOverRestart}
           onQuit={handleGameOverQuit}
           artworkUrl={artworkUrl}
+        />
+      )}
+
+      {/* Results Screen (when game finishes normally) */}
+      {state === 'finished' && (
+        <ExperimentalResultsScreen
+          isVisible={state === 'finished'}
+          score={score}
+          maxCombo={maxCombo}
+          accuracy={accuracy}
+          onRestart={handleRestart}
+          onQuit={() => {
+            resetGame();
+            router.push('/new-home');
+          }}
+          artworkUrl={artworkUrl}
+          songTitle={songTitle}
+          songArtist={songArtist}
         />
       )}
     </div>

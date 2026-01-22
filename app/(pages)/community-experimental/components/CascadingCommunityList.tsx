@@ -46,7 +46,7 @@ export function CascadingCommunityList({
   handleImageError,
 }: CascadingCommunityListProps) {
   return (
-    <div className='relative h-full overflow-y-auto p-2 md:p-4'>
+    <div className='relative h-full overflow-y-auto p-2 md:p-4' style={{ paddingLeft: '25px', paddingRight: '25px' }}>
       <AnimatePresence>
         {musics.map((item, index) => {
           if (!item.music) return null;
@@ -71,7 +71,7 @@ export function CascadingCommunityList({
                 opacity: 1,
                 x: offsetX,
                 y: offsetY,
-                scale: isSelected ? 1.08 : 1,
+                scale: 1,
               }}
               exit={{ opacity: 0, x: -30 }}
               transition={{
@@ -84,19 +84,21 @@ export function CascadingCommunityList({
             >
               <motion.button
                 onClick={() => onSelect(item)}
-                whileHover={!isSelected ? { x: 4, scale: 1.02 } : {}}
+                animate={isSelected ? { x: 12 } : { x: 0 }}
+                whileHover={!isSelected ? { x: 4 } : {}}
                 whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                 className={`w-full text-left relative transition-all ${
                   isSelected
-                    ? 'shadow-2xl shadow-emerald-500/50'
-                    : 'shadow-lg shadow-black/20'
+                    ? 'shadow-xl shadow-emerald-500/40'
+                    : 'shadow-md shadow-black/30'
                 }`}
               >
                 <div
                   className={`relative h-20 sm:h-24 md:h-28 rounded-xl overflow-hidden transition-all ${
                     isSelected
-                      ? 'ring-4 ring-emerald-400/90 shadow-2xl shadow-emerald-500/60 border-2 border-emerald-300/50'
-                      : 'ring-1 ring-white/10'
+                      ? 'ring-2 ring-emerald-400/80 shadow-xl shadow-emerald-500/40'
+                      : 'ring-1 ring-white/20'
                   }`}
                 >
                   {/* Background Image */}
@@ -112,13 +114,14 @@ export function CascadingCommunityList({
                     />
                   )}
 
-                  {/* Overlay */}
+                  {/* Overlay - More subtle and elegant */}
                   <div
-                    className={`absolute inset-0 transition-all ${
+                    className={`absolute right-0 bottom-0 transition-all ${
                       isSelected
-                        ? 'bg-gradient-to-r from-emerald-500/90 to-teal-400/80'
-                        : 'bg-gradient-to-r from-black/70 via-black/60 to-black/70'
+                        ? 'bg-gradient-to-r from-emerald-500/40 via-emerald-500/30 to-teal-500/40'
+                        : 'bg-gradient-to-r from-black/60 via-black/50 to-black/60'
                     }`}
+                    style={{ width: '100%', height: '100%', left: 'unset', top: 'unset' }}
                   />
                   
                   {/* Selected indicator */}
@@ -129,33 +132,33 @@ export function CascadingCommunityList({
                   )}
 
                   {/* Content */}
-                  <div className='relative z-10 h-full flex items-center justify-between p-4'>
+                  <div className='relative z-10 h-full flex items-center justify-between p-3 sm:p-4' style={{ textAlign: 'left', position: 'static', verticalAlign: 'middle' }}>
                     <div className='flex-1 min-w-0'>
                       <h3
-                        className={`font-bold text-lg mb-1 truncate ${
-                          isSelected ? 'text-slate-900' : 'text-white'
+                        className={`font-bold text-base sm:text-lg mb-0.5 sm:mb-1 truncate drop-shadow-lg ${
+                          isSelected ? 'text-white' : 'text-white'
                         }`}
                       >
                         {item.music.title}
                       </h3>
                       <p
-                        className={`text-sm truncate mb-1 ${
-                          isSelected ? 'text-slate-700' : 'text-slate-300'
+                        className={`text-xs sm:text-sm truncate mb-1 sm:mb-1.5 ${
+                          isSelected ? 'text-slate-200' : 'text-slate-300'
                         }`}
                       >
                         {item.music.artist}
                       </p>
-                      <div className='flex items-center gap-2 mt-1'>
-                        <div className='flex items-center gap-1'>
-                          <Coins className={`w-3 h-3 ${isSelected ? 'text-slate-700' : 'text-yellow-400'}`} />
-                          <span className={`text-xs font-semibold ${isSelected ? 'text-slate-700' : 'text-yellow-400'}`}>
+                      <div className='flex items-center gap-2 sm:gap-2.5 mt-1'>
+                        <div className='flex items-center gap-1 px-1.5 py-0.5 bg-yellow-500/20 rounded-md backdrop-blur-sm border border-yellow-400/30'>
+                          <Coins className={`w-3 h-3 ${isSelected ? 'text-yellow-300' : 'text-yellow-400'}`} />
+                          <span className={`text-xs font-semibold ${isSelected ? 'text-yellow-300' : 'text-yellow-400'}`}>
                             {item.pointPrice}
                           </span>
                         </div>
                         {item.isInUserCollection && (
-                          <div className='flex items-center gap-1'>
-                            <Check className={`w-3 h-3 ${isSelected ? 'text-slate-700' : 'text-emerald-400'}`} />
-                            <span className={`text-xs ${isSelected ? 'text-slate-700' : 'text-emerald-400'}`}>
+                          <div className='flex items-center gap-1 px-1.5 py-0.5 bg-emerald-500/20 rounded-md backdrop-blur-sm border border-emerald-400/30'>
+                            <Check className={`w-3 h-3 ${isSelected ? 'text-emerald-300' : 'text-emerald-400'}`} />
+                            <span className={`text-xs font-medium ${isSelected ? 'text-emerald-300' : 'text-emerald-400'}`}>
                               Owned
                             </span>
                           </div>
@@ -169,15 +172,15 @@ export function CascadingCommunityList({
                         e.stopPropagation();
                         onStartGame(item, 'medium');
                       }}
-                      whileHover={{ scale: 1.15 }}
-                      whileTap={{ scale: 0.9 }}
-                      className={`flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg transition-all ml-4 ${
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.95 }}
+                      className={`flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg transition-all ml-3 sm:ml-4 shadow-lg ${
                         isSelected
-                          ? 'bg-slate-900/80 text-emerald-400 hover:bg-slate-900'
-                          : 'bg-white/20 text-white hover:bg-white/30 backdrop-blur-sm'
+                          ? 'bg-emerald-500/90 text-white hover:bg-emerald-500 border border-emerald-400/50'
+                          : 'bg-white/30 text-white hover:bg-white/40 backdrop-blur-md border border-white/20'
                       }`}
                     >
-                      <Play className='w-5 h-5' />
+                      <Play className='w-4 h-4 sm:w-5 sm:h-5' />
                     </motion.button>
                   </div>
                 </div>

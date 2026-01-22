@@ -39,6 +39,7 @@ export type GameStatus =
 interface useGameLogicProps {
   isMobile: boolean;
   canStartLoading?: boolean;
+  skipResultsRedirect?: boolean; // Skip redirect to results page (for experimental flow)
 }
 
 /**
@@ -50,6 +51,7 @@ interface useGameLogicProps {
 export function useGameLogic({
   isMobile,
   canStartLoading = true,
+  skipResultsRedirect = false,
 }: useGameLogicProps) {
   const router = useRouter();
   const params = useSearchParams();
@@ -159,9 +161,12 @@ export function useGameLogic({
         params.set('uploaded', 'true');
       }
 
-      router.push(`/results?${params.toString()}`);
+      // Only redirect if not in experimental flow
+      if (!skipResultsRedirect) {
+        router.push(`/results?${params.toString()}`);
+      }
     }
-  }, [state, score, combo, maxCombo, accuracy, router, songTitle]);
+  }, [state, score, combo, maxCombo, accuracy, router, songTitle, skipResultsRedirect]);
 
   const startFromSession = async () => {
     setState('loading');
@@ -339,36 +344,43 @@ export function useGameLogic({
 
       const savedResult = await saveGameResult(gameResultData);
 
-      if (savedResult && savedResult.id) {
-        router.push(`/results?resultId=${savedResult.id}`);
-      } else {
-        const params = new URLSearchParams({
-          score: finalScore.toString(),
-          combo: game.current.getCombo.toString(),
-          maxCombo: finalMaxCombo.toString(),
-          accuracy: finalAccuracy.toFixed(1),
-          perfect: gameStats.perfect.toString(),
-          good: gameStats.good.toString(),
-          miss: gameStats.miss.toString(),
-        });
+      // Only redirect if not in experimental flow
+      if (!skipResultsRedirect) {
+        if (savedResult && savedResult.id) {
+          router.push(`/results?resultId=${savedResult.id}`);
+        } else {
+          const params = new URLSearchParams({
+            score: finalScore.toString(),
+            combo: game.current.getCombo.toString(),
+            maxCombo: finalMaxCombo.toString(),
+            accuracy: finalAccuracy.toFixed(1),
+            perfect: gameStats.perfect.toString(),
+            good: gameStats.good.toString(),
+            miss: gameStats.miss.toString(),
+          });
 
-        if (songTitle) {
-          params.set('songName', songTitle);
-        } else if (lastFileName.current) {
-          params.set('uploaded', 'true');
+          if (songTitle) {
+            params.set('songName', songTitle);
+          } else if (lastFileName.current) {
+            params.set('uploaded', 'true');
+          }
+          router.push(`/results?${params.toString()}`);
         }
-        router.push(`/results?${params.toString()}`);
       }
     } catch (error) {
       console.error('Error saving game result:', error);
-      const params = new URLSearchParams({
-        score: score.toString(),
-        combo: combo.toString(),
-        maxCombo: maxCombo.toString(),
-        accuracy: accuracy.toFixed(1),
-      });
-      if (songTitle) params.set('songName', songTitle);
-      router.push(`/results?${params.toString()}&error=true`);
+      
+      // Only redirect if not in experimental flow
+      if (!skipResultsRedirect) {
+        const params = new URLSearchParams({
+          score: score.toString(),
+          combo: combo.toString(),
+          maxCombo: maxCombo.toString(),
+          accuracy: accuracy.toFixed(1),
+        });
+        if (songTitle) params.set('songName', songTitle);
+        router.push(`/results?${params.toString()}&error=true`);
+      }
     } finally {
       setState('finished');
       // Reset the game timer tracking when game is finished

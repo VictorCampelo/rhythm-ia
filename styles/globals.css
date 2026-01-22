@@ -92,3 +92,35 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+/* Fix Next.js portal positioning - Outside layer to ensure it applies */
+nextjs-portal {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none !important;
+  transform: none !important;
+  z-index: 0 !important;
+}
+
+nextjs-portal > * {
+  pointer-events: auto !important;
+}
+
+/* Ensure portal is at the root level */
+body > nextjs-portal,
+html > body > nextjs-portal {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}

@@ -70,22 +70,20 @@ export function CascadingCollectionList({
               style={{ zIndex }}
               className='relative mb-3'
             >
-              <motion.button
+              <motion.div
                 onClick={() => onSelect(music)}
                 whileHover={!isSelected ? { x: 4, scale: 1.02 } : {}}
                 whileTap={{ scale: 0.98 }}
-                className={`w-full text-left relative transition-all ${
-                  isSelected
+                className={`w-full text-left relative transition-all cursor-pointer ${isSelected
                     ? 'shadow-2xl shadow-indigo-500/50'
                     : 'shadow-lg shadow-black/20'
-                }`}
+                  }`}
               >
                 <div
-                  className={`relative h-20 rounded-xl overflow-hidden transition-all ${
-                    isSelected
+                  className={`relative h-20 rounded-xl overflow-hidden transition-all ${isSelected
                       ? 'ring-4 ring-indigo-400/90 shadow-2xl shadow-indigo-500/60 border-2 border-indigo-300/50'
                       : 'ring-1 ring-white/10'
-                  }`}
+                    }`}
                 >
                   {/* Background Image */}
                   {hasImageError ? (
@@ -102,56 +100,50 @@ export function CascadingCollectionList({
 
                   {/* Overlay */}
                   <div
-                    className={`absolute inset-0 ${
-                      isSelected
+                    className={`absolute inset-0 ${isSelected
                         ? 'bg-gradient-to-r from-indigo-500/80 to-purple-500/70'
                         : 'bg-gradient-to-r from-black/70 via-black/60 to-black/70'
-                    }`}
+                      }`}
                   />
 
                   {/* Content */}
                   <div className='relative z-10 flex items-center justify-between h-full p-3'>
                     <div className='flex-1 min-w-0'>
                       <h3
-                        className={`font-bold text-sm mb-1 truncate ${
-                          isSelected ? 'text-slate-900' : 'text-white'
-                        }`}
+                        className={`font-bold text-sm mb-1 truncate ${isSelected ? 'text-slate-900' : 'text-white'
+                          }`}
                       >
                         {music.title}
                       </h3>
                       <p
-                        className={`text-xs truncate mb-1 ${
-                          isSelected ? 'text-slate-700' : 'text-slate-300'
-                        }`}
+                        className={`text-xs truncate mb-1 ${isSelected ? 'text-slate-700' : 'text-slate-300'
+                          }`}
                       >
                         {music.artist}
                       </p>
                       <div className='flex items-center gap-2 text-xs flex-wrap'>
                         <span
-                          className={`px-2 py-0.5 rounded ${
-                            isSelected
+                          className={`px-2 py-0.5 rounded ${isSelected
                               ? 'bg-slate-900/30 text-slate-700'
                               : 'bg-indigo-500/20 text-indigo-300'
-                          }`}
+                            }`}
                         >
                           {music.genre}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded ${
-                            isSelected
+                          className={`px-2 py-0.5 rounded ${isSelected
                               ? 'bg-slate-900/30 text-slate-700'
                               : 'bg-purple-500/20 text-purple-300'
-                          }`}
+                            }`}
                         >
                           {music.status}
                         </span>
                         {music.bestScore !== undefined && music.bestScore > 0 && (
                           <span
-                            className={`px-2 py-0.5 rounded flex items-center gap-1 ${
-                              isSelected
+                            className={`px-2 py-0.5 rounded flex items-center gap-1 ${isSelected
                                 ? 'bg-yellow-500/30 text-yellow-700'
                                 : 'bg-yellow-500/20 text-yellow-300'
-                            }`}
+                              }`}
                           >
                             <Trophy className='w-3 h-3' />
                             {music.bestScore.toLocaleString()}
@@ -167,11 +159,10 @@ export function CascadingCollectionList({
                       }}
                       whileHover={{ scale: 1.15 }}
                       whileTap={{ scale: 0.9 }}
-                      className={`flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-lg transition-all ml-3 ${
-                        isSelected
+                      className={`flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-lg transition-all ml-3 ${isSelected
                           ? 'bg-slate-900/80 text-indigo-400 hover:bg-slate-900'
                           : 'bg-indigo-500/30 text-indigo-300 hover:bg-indigo-500/40 backdrop-blur-sm'
-                      }`}
+                        }`}
                     >
                       <Play className='w-4 h-4' />
                     </motion.button>
@@ -184,7 +175,7 @@ export function CascadingCollectionList({
                     </div>
                   )}
                 </div>
-              </motion.button>
+              </motion.div>
             </motion.div>
           );
         })}

@@ -341,20 +341,10 @@ export function ExperimentalGameOverScreen({
                   }}
                   className='absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent'
                 />
-                <motion.div
-                  animate={{
-                    rotate: [0, 360],
-                  }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    ease: 'linear',
-                  }}
-                  className='relative z-10 flex items-center gap-2'
-                >
+                <div className='relative z-10 flex items-center gap-2'>
                   <RotateCcw className='w-5 h-5' />
                   <span>Try Again</span>
-                </motion.div>
+                </div>
               </motion.button>
 
               <motion.button

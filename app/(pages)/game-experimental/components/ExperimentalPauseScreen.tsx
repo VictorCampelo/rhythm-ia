@@ -27,7 +27,7 @@ export function ExperimentalPauseScreen({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className='fixed inset-0 z-40 flex items-center justify-center p-4 md:p-6'
+      className='fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6'
     >
       {/* Backdrop with Animation */}
       <motion.div
@@ -40,6 +40,7 @@ export function ExperimentalPauseScreen({
           ease: 'easeInOut',
         }}
         className='absolute inset-0 bg-black/70 backdrop-blur-md'
+        onClick={(e) => e.stopPropagation()}
       />
 
       {/* Background with Artwork */}
@@ -62,7 +63,8 @@ export function ExperimentalPauseScreen({
         initial={{ opacity: 0, scale: 0.8, y: 30 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 150, damping: 20 }}
-        className='relative z-10 w-full max-w-md'
+        className='relative z-20 w-full max-w-md'
+        onClick={(e) => e.stopPropagation()}
       >
         <div className='bg-slate-900/90 backdrop-blur-2xl rounded-2xl p-6 md:p-8 border-2 border-blue-500/40 shadow-2xl relative overflow-hidden'>
           {/* Animated Background Glow */}
@@ -76,7 +78,7 @@ export function ExperimentalPauseScreen({
               repeat: Infinity,
               ease: 'easeInOut',
             }}
-            className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-cyan-500/20 to-blue-500/20'
+            className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-cyan-500/20 to-blue-500/20 pointer-events-none'
           />
 
           {/* Pause Title with Animation */}
@@ -118,7 +120,7 @@ export function ExperimentalPauseScreen({
           </div>
 
           {/* Action Buttons with Enhanced Animations */}
-          <div className='space-y-3'>
+          <div className='space-y-3 relative z-20'>
             <motion.button
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -137,7 +139,7 @@ export function ExperimentalPauseScreen({
                   repeat: Infinity,
                   ease: 'linear',
                 }}
-                className='absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent'
+                className='absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none'
               />
               <motion.div
                 animate={{
@@ -173,7 +175,7 @@ export function ExperimentalPauseScreen({
                   repeat: Infinity,
                   ease: 'linear',
                 }}
-                className='absolute inset-0 bg-gradient-to-r from-blue-400/20 to-cyan-400/20'
+                className='absolute inset-0 bg-gradient-to-r from-blue-400/20 to-cyan-400/20 pointer-events-none'
               />
               <div className='relative z-10 flex items-center gap-2'>
                 <RotateCcw className='w-5 h-5' />
@@ -187,8 +189,11 @@ export function ExperimentalPauseScreen({
               transition={{ delay: 0.4, type: 'spring' }}
               whileHover={{ scale: 1.05, y: -2 }}
               whileTap={{ scale: 0.95 }}
-              onClick={onQuit}
-              className='w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white rounded-xl font-semibold shadow-xl transition-all'
+              onClick={(e) => {
+                e.stopPropagation();
+                onQuit();
+              }}
+              className='relative w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white rounded-xl font-semibold shadow-xl transition-all z-20'
             >
               <Home className='w-5 h-5' />
               <span>Quit to Home</span>

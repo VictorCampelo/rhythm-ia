@@ -2,7 +2,6 @@
 
 import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
-import { MusicPlayer } from '@/lib/utils/music-player';
 import { motion } from 'framer-motion';
 import {
   Trophy,
@@ -13,23 +12,18 @@ import {
   BarChart3,
   Heart,
   Clock,
-  Star,
-  Pause,
   X,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CascadingRankingList } from './CascadingRankingList';
 import { FloatingElements } from './FloatingElements';
+import { useAccessControl } from '@/hooks/use-access-control';
+import { useIntl } from '@/providers/IntlProvider';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
-// Helper to convert R2 URLs to proxy URLs for CORS
-const getProxyUrl = (url: string): string => {
-  if (url && url.includes('data.rhyffy.com')) {
-    return `/api/r2-proxy?url=${encodeURIComponent(url)}&format=audio`;
-  }
-  return url;
-};
 
 interface SongStats {
   totalPlays: number;
@@ -53,15 +47,77 @@ export function GameLikeRightPanel({
   onClose,
 }: GameLikeRightPanelProps) {
   const { data: session } = useSession();
+  const router = useRouter();
+  const { t } = useIntl();
+  const { isPremium, isPremiumPlus } = useAccessControl();
+  
+  const isLoggedIn = !!session?.user;
+
+  const canAccessSong = (song: MusicType | null): boolean => {
+    if (!song) return false;
+    if (!song.isPremium && !song.isExclusive) return true;
+
+    if (song.accessLevel) {
+      if (song.accessLevel === 'free') return true;
+      if (song.accessLevel === 'premium' && (isPremium() || isPremiumPlus()))
+        return true;
+      if (song.accessLevel === 'premium_plus' && isPremiumPlus()) return true;
+      return false;
+    }
+
+    if (song.premiumLevel) {
+      if (song.premiumLevel === 'basic') return true;
+      if (song.premiumLevel === 'premium' && (isPremium() || isPremiumPlus()))
+        return true;
+      if (song.premiumLevel === 'premium_plus' && isPremiumPlus()) return true;
+      return false;
+    }
+
+    if (song.isExclusive) {
+      return isPremium() || isPremiumPlus();
+    }
+
+    if (song.isPremium) {
+      return isPremium() || isPremiumPlus();
+    }
+
+    return true;
+  };
+
+  const handleStartGameWithValidation = (difficulty: Difficulty) => {
+    if (!song) return;
+
+    // Check authentication
+    if (!isLoggedIn) {
+      toast.error(t('page.loginRequired', 'songs') || 'Please sign in to play');
+      router.push('/auth/signin');
+      return;
+    }
+
+    // Check access to song
+    if (!canAccessSong(song)) {
+      const isExclusive = song.isExclusive || 
+        song.accessLevel === 'premium_plus' || 
+        song.premiumLevel === 'premium_plus';
+      
+      if (isExclusive) {
+        toast.error(t('premium.exclusiveRequired', 'songs') || 'Premium Plus subscription required');
+      } else {
+        toast.error(t('premium.premiumRequired', 'songs') || 'Premium subscription required');
+      }
+      router.push('/store');
+      return;
+    }
+
+    onStartGame(song, difficulty);
+  };
   const [loaded, setLoaded] = useState(false);
   const [stats, setStats] = useState<SongStats | null>(null);
   const [loadingStats, setLoadingStats] = useState(false);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [loadingLeaderboard, setLoadingLeaderboard] = useState(false);
   const [activeTab, setActiveTab] = useState<'details' | 'ranking'>('ranking');
-  const [isPlaying, setIsPlaying] = useState(false);
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('medium');
-  const musicPlayerRef = useRef<MusicPlayer | null>(null);
 
   useEffect(() => {
     if (song?.imageUrl) {
@@ -70,60 +126,6 @@ export function GameLikeRightPanel({
       return () => clearTimeout(timer);
     }
   }, [song?.imageUrl]);
-
-  // Initialize music player when song changes
-  useEffect(() => {
-    if (!song?.musicUrl) {
-      if (musicPlayerRef.current) {
-        musicPlayerRef.current.dispose();
-        musicPlayerRef.current = null;
-      }
-      setIsPlaying(false);
-      return;
-    }
-
-    const initializePlayer = async () => {
-      try {
-        // Clean up previous player
-        if (musicPlayerRef.current) {
-          musicPlayerRef.current.dispose();
-        }
-
-        const audioUrl = getProxyUrl(song.musicUrl);
-        const player = new MusicPlayer(audioUrl, () => {
-          setIsPlaying(false);
-        });
-
-        await player.load();
-        musicPlayerRef.current = player;
-      } catch (err) {
-        console.error('Failed to load audio:', err);
-      }
-    };
-
-    initializePlayer();
-
-    return () => {
-      if (musicPlayerRef.current) {
-        musicPlayerRef.current.dispose();
-        musicPlayerRef.current = null;
-      }
-      setIsPlaying(false);
-    };
-  }, [song?.musicUrl]);
-
-  // Toggle play/pause
-  const togglePlayPause = () => {
-    if (!musicPlayerRef.current) return;
-
-    if (isPlaying) {
-      musicPlayerRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      musicPlayerRef.current.play();
-      setIsPlaying(true);
-    }
-  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -264,7 +266,7 @@ export function GameLikeRightPanel({
           initial={{ opacity: 0, scale: 1.05 }}
           animate={{ opacity: loaded ? 0.95 : 0.9, scale: 1 }}
           transition={{ duration: 0.8 }}
-          className='absolute inset-0'
+          className='absolute inset-0 z-0 pointer-events-none'
         >
           <Image
             src={song.imageUrl}
@@ -273,16 +275,18 @@ export function GameLikeRightPanel({
             className='object-cover'
             priority
           />
-          <div className='absolute inset-0 bg-gradient-to-br from-slate-900/10 via-slate-900/5 to-slate-900/10' />
+          <div className='absolute inset-0 bg-gradient-to-br from-slate-900/10 via-slate-900/5 to-slate-900/10 pointer-events-none' />
         </motion.div>
       )}
 
       {/* Floating Elements - Subtle */}
-      <FloatingElements />
+      <div className='absolute inset-0 z-0 pointer-events-none'>
+        <FloatingElements />
+      </div>
 
       {/* Main Content Container */}
       {song && (
-        <div className={`relative flex flex-col z-10 ${onClose ? 'h-full flex flex-col overflow-hidden' : 'absolute inset-0'}`}>
+        <div className={`relative flex flex-col z-10 ${onClose ? 'h-full flex flex-col overflow-hidden' : 'h-full w-full'}`}>
           {/* Close Button - Mobile only */}
           {onClose && (
             <button
@@ -300,11 +304,11 @@ export function GameLikeRightPanel({
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className={`flex-shrink-0 ${onClose ? 'p-4 sm:p-6 md:p-6' : 'p-6'} space-y-3 sm:space-y-4 bg-slate-900/50 backdrop-blur-xl border-b border-slate-700/30`}
+            className={`flex-shrink-0 ${onClose ? 'p-4 sm:p-6 md:p-6' : 'p-6'} space-y-3 sm:space-y-4 bg-slate-900/0 backdrop-blur-sm border-b border-slate-700/0`}
           >
             {/* Song Title and Artist */}
             <div className={`space-y-2 ${onClose ? 'text-center' : ''}`}>
-              <h1 className={`${onClose ? 'text-2xl sm:text-3xl md:text-3xl lg:text-4xl' : 'text-3xl lg:text-4xl'} font-bold text-white`}>
+              <h1 className={`${onClose ? 'text-2xl sm:text-3xl md:text-3xl lg:text-4xl' : 'text-3xl lg:text-4xl'} font-bold text-white`} style={{ lineHeight: '25px' }}>
                 {song.title}
               </h1>
               <p className={`${onClose ? 'text-lg sm:text-xl md:text-xl' : 'text-xl'} text-slate-300 ${onClose ? 'flex items-center justify-center' : 'flex items-center'} gap-2`}>
@@ -326,28 +330,30 @@ export function GameLikeRightPanel({
               )}
             </div>
 
-            {/* Stats Row - Real Data */}
-            <div className='flex items-center gap-6 text-sm text-slate-300'>
-              <div className='flex items-center gap-1'>
-                <Play className='w-4 h-4' />
-                <span>{stats?.totalPlays.toLocaleString() || '0'}</span>
+            {/* Stats Row - Real Data - Only show when logged in */}
+            {isLoggedIn && (
+              <div className='flex items-center gap-6 text-sm text-slate-300'>
+                <div className='flex items-center gap-1'>
+                  <Play className='w-4 h-4' />
+                  <span>{stats?.totalPlays.toLocaleString() || '0'}</span>
+                </div>
+                {song.duration && (
+                  <div className='flex items-center gap-1'>
+                    <Clock className='w-4 h-4' />
+                    <span>
+                      {Math.floor(song.duration / 60)}:
+                      {String(Math.floor(song.duration % 60)).padStart(2, '0')}
+                    </span>
+                  </div>
+                )}
+                {song.bpm && (
+                  <div className='flex items-center gap-1'>
+                    <Music className='w-4 h-4' />
+                    <span>{song.bpm} BPM</span>
+                  </div>
+                )}
               </div>
-              {song.duration && (
-                <div className='flex items-center gap-1'>
-                  <Clock className='w-4 h-4' />
-                  <span>
-                    {Math.floor(song.duration / 60)}:
-                    {String(Math.floor(song.duration % 60)).padStart(2, '0')}
-                  </span>
-                </div>
-              )}
-              {song.bpm && (
-                <div className='flex items-center gap-1'>
-                  <Music className='w-4 h-4' />
-                  <span>{song.bpm} BPM</span>
-                </div>
-              )}
-            </div>
+            )}
 
             {/* Difficulty Bar */}
             {difficultyNumber > 0 && (
@@ -406,7 +412,7 @@ export function GameLikeRightPanel({
                 </div>
 
                 {/* Cascading Ranking List */}
-                <div className='flex-1 min-h-0 overflow-y-auto p-2'>
+                <div className='flex-1 min-h-0 overflow-y-auto p-2' style={{ backdropFilter: 'blur(2px)' }}>
                   {loadingLeaderboard ? (
                     <div className='flex items-center justify-center h-full'>
                       <div className='text-center'>
@@ -415,7 +421,7 @@ export function GameLikeRightPanel({
                       </div>
                     </div>
                   ) : leaderboard.length === 0 ? (
-                    <div className='flex items-center justify-center h-full'>
+                    <div className='flex items-center justify-center h-full' style={{ backdropFilter: 'blur(8px)', boxShadow: '0px 4px 5px 0px rgba(0, 0, 0, 0.05)', border: 'none' }}>
                       <div className='text-center'>
                         <p className='text-white/60 text-sm'>No ranking data available</p>
                       </div>
@@ -613,37 +619,6 @@ export function GameLikeRightPanel({
         </div>
       )}
 
-      {/* Top Right - Music Player */}
-      {song && song.musicUrl && (
-        <motion.button
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={togglePlayPause}
-          className='absolute top-8 right-8 z-50 w-16 h-16 flex items-center justify-center bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-xl shadow-xl shadow-purple-500/50 border-2 border-white/20 hover:shadow-purple-500/70 transition-all overflow-hidden group'
-        >
-          {/* Animated background glow */}
-          <div className='absolute inset-0 bg-gradient-to-br from-yellow-400/20 to-orange-500/20 opacity-0 group-hover:opacity-100 transition-opacity' />
-          
-          {/* Star decoration */}
-          <div className='absolute -top-1 -right-1 z-10'>
-            <Star className='w-4 h-4 text-yellow-300' fill='currentColor' />
-          </div>
-
-          {/* Play/Pause Icon */}
-          <div className='relative z-10'>
-            {isPlaying ? (
-              <Pause className='w-8 h-8 text-white drop-shadow-lg' />
-            ) : (
-              <Play className='w-8 h-8 text-white drop-shadow-lg ml-0.5' />
-            )}
-          </div>
-
-          {/* Shine effect */}
-          <div className='absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000' />
-        </motion.button>
-      )}
 
       {/* Bottom Right - Play and Difficulty Controls */}
       {song && !onClose && (
@@ -683,10 +658,15 @@ export function GameLikeRightPanel({
 
           {/* Play Game Button */}
           <motion.button
-            onClick={() => onStartGame(song, selectedDifficulty)}
+            onClick={() => handleStartGameWithValidation(selectedDifficulty)}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className='px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl text-base font-bold shadow-2xl shadow-green-500/50 hover:shadow-green-500/70 transition-all flex items-center justify-center gap-3'
+            disabled={!canAccessSong(song) || !isLoggedIn}
+            className={`px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl text-base font-bold shadow-2xl shadow-green-500/50 hover:shadow-green-500/70 transition-all flex items-center justify-center gap-3 ${
+              !canAccessSong(song) || !isLoggedIn
+                ? 'opacity-50 cursor-not-allowed'
+                : ''
+            }`}
           >
             <Play className='w-5 h-5' />
             Jogar
@@ -728,18 +708,25 @@ export function GameLikeRightPanel({
           </div>
 
           {/* Play Game Button */}
-          <motion.button
-            onClick={() => {
-              onStartGame(song, selectedDifficulty);
-              if (onClose) onClose();
-            }}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className='w-full px-6 py-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl text-base font-bold shadow-2xl shadow-green-500/50 hover:shadow-green-500/70 transition-all flex items-center justify-center gap-3'
-          >
-            <Play className='w-5 h-5' />
-            Jogar
-          </motion.button>
+            <motion.button
+              onClick={() => {
+                handleStartGameWithValidation(selectedDifficulty);
+                if (onClose && canAccessSong(song) && isLoggedIn) {
+                  onClose();
+                }
+              }}
+              whileHover={canAccessSong(song) && isLoggedIn ? { scale: 1.02 } : {}}
+              whileTap={canAccessSong(song) && isLoggedIn ? { scale: 0.98 } : {}}
+              disabled={!canAccessSong(song) || !isLoggedIn}
+              className={`w-full px-6 py-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl text-base font-bold shadow-2xl shadow-green-500/50 hover:shadow-green-500/70 transition-all flex items-center justify-center gap-3 ${
+                !canAccessSong(song) || !isLoggedIn
+                  ? 'opacity-50 cursor-not-allowed'
+                  : ''
+              }`}
+            >
+              <Play className='w-5 h-5' />
+              Jogar
+            </motion.button>
         </motion.div>
       )}
     </div>

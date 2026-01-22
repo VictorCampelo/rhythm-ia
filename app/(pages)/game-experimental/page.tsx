@@ -78,6 +78,7 @@ function GameExperimentalPageContent() {
   } = useGameLogic({
     isMobile,
     canStartLoading: adCompleted && gameMode !== null,
+    skipResultsRedirect: true, // Don't redirect to results page, use experimental results screen
   });
 
   const songTitle = searchParams.get('title') || undefined;

@@ -5,6 +5,8 @@ import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useUserData } from '@/contexts/UserDataContext';
 import { useIntl } from '@/providers/IntlProvider';
 import { useSession } from 'next-auth/react';
+import { useAccessControl } from '@/hooks/use-access-control';
+import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import {
   ArrowUpDown,
@@ -30,6 +32,9 @@ export default function ExperimentalPage() {
   const { t, locale, setLocale } = useIntl();
   const { data: session } = useSession();
   const { points, hasActiveSubscription, subscriptionType, loading: pointsLoading } = useUserData();
+  const { isPremium, isPremiumPlus } = useAccessControl();
+  
+  const isLoggedIn = !!session?.user;
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGenre, setSelectedGenre] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
@@ -133,10 +138,41 @@ export default function ExperimentalPage() {
   };
 
   const canAccessSong = useCallback(
-    (_song: MusicType): boolean => {
+    (song: MusicType): boolean => {
+      // Free songs are always accessible
+      if (!song.isPremium && !song.isExclusive) return true;
+
+      // Check accessLevel
+      if (song.accessLevel) {
+        if (song.accessLevel === 'free') return true;
+        if (song.accessLevel === 'premium' && (isPremium() || isPremiumPlus()))
+          return true;
+        if (song.accessLevel === 'premium_plus' && isPremiumPlus()) return true;
+        return false;
+      }
+
+      // Check premiumLevel
+      if (song.premiumLevel) {
+        if (song.premiumLevel === 'basic') return true;
+        if (song.premiumLevel === 'premium' && (isPremium() || isPremiumPlus()))
+          return true;
+        if (song.premiumLevel === 'premium_plus' && isPremiumPlus()) return true;
+        return false;
+      }
+
+      // Check isExclusive
+      if (song.isExclusive) {
+        return isPremium() || isPremiumPlus();
+      }
+
+      // Check isPremium
+      if (song.isPremium) {
+        return isPremium() || isPremiumPlus();
+      }
+
       return true;
     },
-    []
+    [isPremium, isPremiumPlus]
   );
 
   const genres: string[] = useMemo(() => {
@@ -153,13 +189,13 @@ export default function ExperimentalPage() {
         song.artist.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesGenre =
         selectedGenre === 'all' || song.genre === selectedGenre;
-      const hasAccess = canAccessSong(song);
 
-      return matchesSearch && matchesGenre && hasAccess;
+      // Show all songs in the list, access control is handled in play buttons
+      return matchesSearch && matchesGenre;
     });
 
     return filtered;
-  }, [musics, searchTerm, selectedGenre, canAccessSong]);
+  }, [musics, searchTerm, selectedGenre]);
 
   const handleSongClick = useCallback((song: MusicType) => {
     setDetailedSong(song);
@@ -170,6 +206,28 @@ export default function ExperimentalPage() {
 
   const handleStartGame = useCallback(
     (music: MusicType, difficulty: Difficulty) => {
+      // Check authentication
+      if (!isLoggedIn) {
+        toast.error(t('page.loginRequired', 'songs') || 'Please sign in to play');
+        router.push('/auth/signin');
+        return;
+      }
+
+      // Check access to song
+      if (!canAccessSong(music)) {
+        const isExclusive = music.isExclusive || 
+          music.accessLevel === 'premium_plus' || 
+          music.premiumLevel === 'premium_plus';
+        
+        if (isExclusive) {
+          toast.error(t('premium.exclusiveRequired', 'songs') || 'Premium Plus subscription required');
+        } else {
+          toast.error(t('premium.premiumRequired', 'songs') || 'Premium subscription required');
+        }
+        router.push('/store');
+        return;
+      }
+
       const baseJsonUrl = music.jsonUrl.replace('.json', '');
       const jsonUrlWithDifficulty = `${baseJsonUrl}-${difficulty}.json`;
 
@@ -185,7 +243,7 @@ export default function ExperimentalPage() {
       // Navigate to mode selection first, then to game
       router.push(`/game-mode-selection?${params.toString()}`);
     },
-    [router]
+    [router, isLoggedIn, canAccessSong, t]
   );
 
   return (
@@ -325,7 +383,7 @@ export default function ExperimentalPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className='fixed inset-0 z-50 flex items-center justify-center p-4'
+                className='fixed top-0 left-0 right-0 bottom-0 z-[9999] flex items-center justify-center p-4'
                 onClick={() => setShowMobileModal(false)}
               >
                 {/* Backdrop */}

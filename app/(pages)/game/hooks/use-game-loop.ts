@@ -35,7 +35,10 @@ export const useGameLoop = (
   combo: number,
   performanceMode: boolean,
   animationFrameRef: RefObject<number | undefined>,
-  isStudioMode?: boolean
+  isStudioMode?: boolean,
+  mouseTrailRef?: RefObject<Array<{ x: number; y: number; life: number }>>,
+  cursorClickEffectsRef?: RefObject<Array<{ x: number; y: number; life: number; maxLife: number }>>,
+  mousePosRef?: RefObject<{ x: number; y: number }>
 ) => {
   const canvas = canvasRef.current;
   const ctx = canvas?.getContext('2d', {
@@ -146,6 +149,12 @@ export const useGameLoop = (
       drawFeverEffect(ctx, adjustedCurrentTime, combo, performanceMode);
     }
 
+    // Draw mouse trail and cursor (no click effects for performance)
+    if (!isStudioMode && !isMobile) {
+      drawMouseTrail(ctx, mouseTrailRef, displayWidth, displayHeight);
+      drawCursor(ctx, mousePosRef, displayWidth, displayHeight);
+    }
+
     // Schedule next frame
     animationFrameRef.current = requestAnimationFrame(gameLoop);
   };
@@ -222,4 +231,190 @@ const drawTimingIndicator = (
   }
 
   ctx.restore();
+};
+
+// Draw mouse trail effect - red laser style (solid lines, no bubbles)
+const drawMouseTrail = (
+  ctx: CanvasRenderingContext2D,
+  mouseTrailRef: RefObject<Array<{ x: number; y: number; life: number }>> | undefined,
+  displayWidth: number,
+  displayHeight: number
+) => {
+  if (!mouseTrailRef?.current || mouseTrailRef.current.length === 0) return;
+
+  ctx.save();
+  
+  // Update trail points (remove dead ones)
+  for (let i = mouseTrailRef.current.length - 1; i >= 0; i--) {
+    const point = mouseTrailRef.current[i];
+    point.life--;
+    
+    if (point.life <= 0) {
+      mouseTrailRef.current.splice(i, 1);
+    }
+  }
+  
+  // Draw solid red laser lines only (no bubbles/points) - subtle version
+  if (mouseTrailRef.current.length > 1) {
+    // Draw from oldest to newest for proper fade
+    for (let i = 0; i < mouseTrailRef.current.length - 1; i++) {
+      const point1 = mouseTrailRef.current[i];
+      const point2 = mouseTrailRef.current[i + 1];
+      const progress1 = point1.life / 25;
+      const progress2 = point2.life / 25;
+      const alpha = Math.min(progress1, progress2);
+      
+      // Outer glow (subtle red laser effect)
+      ctx.globalAlpha = alpha * 0.15;
+      ctx.strokeStyle = '#ff0000';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(point1.x, point1.y);
+      ctx.lineTo(point2.x, point2.y);
+      ctx.stroke();
+      
+      // Main subtle red laser line
+      ctx.globalAlpha = alpha * 0.4;
+      ctx.strokeStyle = '#ff3333';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(point1.x, point1.y);
+      ctx.lineTo(point2.x, point2.y);
+      ctx.stroke();
+      
+      // Inner subtle core
+      ctx.globalAlpha = alpha * 0.5;
+      ctx.strokeStyle = '#ff6666';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(point1.x, point1.y);
+      ctx.lineTo(point2.x, point2.y);
+      ctx.stroke();
+    }
+  }
+  
+  ctx.restore();
+};
+
+// Draw cursor at mouse position
+const drawCursor = (
+  ctx: CanvasRenderingContext2D,
+  mousePosRef: RefObject<{ x: number; y: number }> | undefined,
+  displayWidth: number,
+  displayHeight: number
+) => {
+  if (!mousePosRef?.current) return;
+  
+  const { x, y } = mousePosRef.current;
+  
+  // Check if mouse is within canvas bounds
+  if (x < 0 || x > displayWidth || y < 0 || y > displayHeight) return;
+  
+  ctx.save();
+  
+  // Draw cursor crosshair
+  const crosshairSize = 8;
+  const crosshairThickness = 2;
+  const blueColor = '#4fc3f7';
+  
+  // Horizontal line
+  ctx.strokeStyle = blueColor;
+  ctx.lineWidth = crosshairThickness;
+  ctx.beginPath();
+  ctx.moveTo(x - crosshairSize, y);
+  ctx.lineTo(x + crosshairSize, y);
+  ctx.stroke();
+  
+  // Vertical line
+  ctx.beginPath();
+  ctx.moveTo(x, y - crosshairSize);
+  ctx.lineTo(x, y + crosshairSize);
+  ctx.stroke();
+  
+  // Center dot
+  ctx.fillStyle = blueColor;
+  ctx.beginPath();
+  ctx.arc(x, y, 3, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Outer glow circle
+  ctx.strokeStyle = blueColor;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.5;
+  ctx.beginPath();
+  ctx.arc(x, y, crosshairSize * 0.8, 0, Math.PI * 2);
+  ctx.stroke();
+  
+  ctx.restore();
+};
+
+// Draw click effects (ripple) - support multiple simultaneous clicks
+const drawClickEffects = (
+  ctx: CanvasRenderingContext2D,
+  cursorClickEffectsRef: RefObject<Array<{ x: number; y: number; life: number; maxLife: number }>> | undefined,
+  displayWidth: number,
+  displayHeight: number
+) => {
+  if (!cursorClickEffectsRef?.current || cursorClickEffectsRef.current.length === 0) return;
+  
+  // Update and draw all click effects
+  for (let i = cursorClickEffectsRef.current.length - 1; i >= 0; i--) {
+    const effect = cursorClickEffectsRef.current[i];
+    effect.life--;
+    
+    if (effect.life <= 0) {
+      cursorClickEffectsRef.current.splice(i, 1);
+      continue;
+    }
+    
+    const progress = 1 - effect.life / effect.maxLife;
+    // Start larger and shrink to center - bigger overall
+    const startRadius = 60; // Much larger start
+    const endRadius = 5; // Smaller end (shrinks to center)
+    const radius = startRadius - (startRadius - endRadius) * progress;
+    const alpha = (1 - progress) * 0.8; // More visible
+    
+    ctx.save();
+    
+    // Outer glow ring
+    ctx.globalAlpha = alpha * 0.4;
+    ctx.strokeStyle = '#ff6b9d';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(effect.x, effect.y, radius * 1.1, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    // Main outer ring
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#ff6b9d';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(effect.x, effect.y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    // Middle ring
+    ctx.strokeStyle = '#ff88bb';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(effect.x, effect.y, radius * 0.75, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    // Inner bright ring
+    ctx.strokeStyle = '#ffaacc';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(effect.x, effect.y, radius * 0.5, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    // Center bright dot
+    ctx.fillStyle = '#ff6b9d';
+    ctx.globalAlpha = alpha * 1.2;
+    ctx.beginPath();
+    ctx.arc(effect.x, effect.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.restore();
+  }
 };

@@ -11,7 +11,10 @@ import {
   Crown,
   Check,
   Menu,
+  User,
+  LogIn,
 } from 'lucide-react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -73,6 +76,38 @@ export function ExperimentalHeaderIcons({
 
   return (
     <div className={`${inline ? 'relative' : 'absolute top-4 right-4'} flex items-center gap-1.5 sm:gap-2 z-20 flex-wrap`}>
+      {/* User Login/Avatar */}
+      {session?.user ? (
+        <motion.button
+          onClick={() => router.push('/profile')}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          className='relative w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg border border-white/20 transition-all overflow-hidden'
+          title={session.user.name || session.user.email || 'Profile'}
+        >
+          {session.user.image ? (
+            <Image
+              src={session.user.image}
+              alt={session.user.name || 'User'}
+              fill
+              className='object-cover'
+            />
+          ) : (
+            <User className='w-4 h-4 sm:w-5 sm:h-5 text-white' />
+          )}
+        </motion.button>
+      ) : (
+        <motion.button
+          onClick={() => router.push('/auth/signin')}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          className='w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-emerald-500/40 hover:bg-emerald-500/60 backdrop-blur-sm rounded-lg border border-emerald-400/30 transition-all text-white'
+          title={t('nav.signin', 'Sign In')}
+        >
+          <LogIn className='w-4 h-4 sm:w-5 sm:h-5' />
+        </motion.button>
+      )}
+
       {/* Volume Control */}
       <motion.button
         whileHover={{ scale: 1.1 }}
