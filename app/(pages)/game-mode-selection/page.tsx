@@ -1,9 +1,9 @@
 'use client';
 
-import { ExperimentalGameModeSelection } from '../experimental/components/ExperimentalGameModeSelection';
 import { GameMode } from '@/(pages)/game/utils/health-system';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { ExperimentalGameModeSelection } from '../experimental/components/ExperimentalGameModeSelection';
 
 function GameModeSelectionContent() {
   const router = useRouter();
@@ -14,7 +14,7 @@ function GameModeSelectionContent() {
     const params = new URLSearchParams(searchParams.toString());
     // Add game mode
     params.set('gameMode', mode);
-    
+
     // Navigate to experimental game with all params including gameMode
     router.push(`/game-experimental?${params.toString()}`);
   };

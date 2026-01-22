@@ -17,6 +17,7 @@ import {
   TrendingUp,
   Calendar,
   Users,
+  X,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -59,11 +60,13 @@ interface CommunityMusicItem {
 interface CommunityRightPanelProps {
   music: CommunityMusicItem | null;
   onStartGame: (music: CommunityMusicItem, difficulty: Difficulty) => void;
+  onClose?: () => void;
 }
 
 export function CommunityRightPanel({
   music,
   onStartGame,
+  onClose,
 }: CommunityRightPanelProps) {
   const { data: session } = useSession();
   const [loaded, setLoaded] = useState(false);
@@ -269,7 +272,7 @@ export function CommunityRightPanel({
   }
 
   return (
-    <div className='relative w-full h-full overflow-hidden'>
+    <div className={`relative w-full ${onClose ? 'h-full flex flex-col overflow-hidden' : 'h-full overflow-y-auto'} bg-slate-900/30 backdrop-blur-sm rounded-xl`}>
       {/* Base Background with Music Image */}
       {music.music.imageUrl && (
         <motion.div
@@ -292,9 +295,21 @@ export function CommunityRightPanel({
       {/* Floating Elements */}
       <FloatingElements />
 
-      {/* Main Content - Compact Layout - No Scroll */}
-      <div className='relative w-full h-full flex flex-col z-10 p-3 md:p-4'>
-        <div className='flex-1 flex flex-col items-center justify-center gap-2 md:gap-3 overflow-hidden'>
+      {/* Main Content */}
+      <div className={`relative flex flex-col z-10 ${onClose ? 'flex-1 overflow-y-auto min-h-0' : 'absolute inset-0'}`}>
+        {/* Close Button - Mobile only */}
+        {onClose && (
+          <button
+            onClick={onClose}
+            className='absolute top-4 right-4 z-50 w-10 h-10 flex items-center justify-center bg-red-500/90 hover:bg-red-500 rounded-lg text-white shadow-lg'
+          >
+            <X className='w-5 h-5' />
+          </button>
+        )}
+
+        {/* Main Content - Compact Layout */}
+        <div className={`${onClose ? 'flex-1 flex flex-col items-center justify-center gap-4 md:gap-3 p-4 sm:p-6 md:p-4' : 'relative w-full h-full flex flex-col z-10 p-3 md:p-4'}`}>
+          <div className={`${onClose ? 'flex-1 flex flex-col items-center justify-center gap-4 md:gap-3 overflow-y-auto w-full' : 'flex-1 flex flex-col items-center justify-center gap-2 md:gap-3 overflow-hidden'}`}>
           {/* Compact Music Cover and Info */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -303,37 +318,70 @@ export function CommunityRightPanel({
             className='flex flex-col items-center w-full max-w-xl'
           >
             {/* Image and Title Row */}
-            <div className='flex items-center gap-3 mb-2 w-full'>
-              <div className='relative w-20 h-20 md:w-24 md:h-24 flex-shrink-0 rounded-lg overflow-hidden shadow-lg border-2 border-white/20'>
-                <Image
-                  src={music.music.imageUrl}
-                  alt={music.music.title}
-                  fill
-                  className='object-cover'
-                />
-              </div>
-              <div className='flex-1 min-w-0'>
-                <h1 className='text-lg md:text-xl font-bold text-white mb-0.5 truncate drop-shadow-lg'>
-                  {music.music.title}
-                </h1>
-                <p className='text-xs md:text-sm text-slate-300 mb-1.5 truncate'>
-                  {music.music.artist}
-                </p>
-                <div className='flex items-center gap-1.5 flex-wrap'>
-                  <span className='px-2 py-0.5 bg-emerald-500/90 text-white text-[10px] md:text-xs font-semibold rounded'>
-                    {music.music.genre}
-                  </span>
-                  {music.music.difficulty && (
-                    <span className='px-2 py-0.5 bg-teal-500/90 text-white text-[10px] md:text-xs font-semibold rounded'>
-                      {typeof music.music.difficulty === 'number' ? music.music.difficulty.toFixed(2) : music.music.difficulty}
+            {onClose ? (
+              // Mobile: Centered layout
+              <div className='flex flex-col items-center gap-3 sm:gap-4 mb-3 sm:mb-4 w-full'>
+                <div className={`relative ${onClose ? 'w-32 h-32 sm:w-40 sm:h-40' : 'w-20 h-20 md:w-24 md:h-24'} flex-shrink-0 rounded-lg overflow-hidden shadow-lg border-2 border-white/20`}>
+                  <Image
+                    src={music.music.imageUrl}
+                    alt={music.music.title}
+                    fill
+                    className='object-cover'
+                  />
+                </div>
+                <div className='flex flex-col items-center text-center w-full'>
+                  <h1 className={`${onClose ? 'text-xl sm:text-2xl' : 'text-lg md:text-xl'} font-bold text-white mb-1 sm:mb-0.5 drop-shadow-lg px-2`}>
+                    {music.music.title}
+                  </h1>
+                  <p className={`${onClose ? 'text-sm sm:text-base' : 'text-xs md:text-sm'} text-slate-300 mb-2 sm:mb-1.5 px-2`}>
+                    {music.music.artist}
+                  </p>
+                  <div className='flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap'>
+                    <span className={`px-2 sm:px-3 py-1 ${onClose ? 'text-xs sm:text-sm' : 'text-[10px] md:text-xs'} bg-emerald-500/90 text-white font-semibold rounded`}>
+                      {music.music.genre}
                     </span>
-                  )}
+                    {music.music.difficulty && (
+                      <span className={`px-2 sm:px-3 py-1 ${onClose ? 'text-xs sm:text-sm' : 'text-[10px] md:text-xs'} bg-teal-500/90 text-white font-semibold rounded`}>
+                        {typeof music.music.difficulty === 'number' ? music.music.difficulty.toFixed(2) : music.music.difficulty}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              // Desktop: Horizontal layout
+              <div className='flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4 w-full'>
+                <div className={`relative w-20 h-20 md:w-24 md:h-24 flex-shrink-0 rounded-lg overflow-hidden shadow-lg border-2 border-white/20`}>
+                  <Image
+                    src={music.music.imageUrl}
+                    alt={music.music.title}
+                    fill
+                    className='object-cover'
+                  />
+                </div>
+                <div className='flex-1 min-w-0'>
+                  <h1 className='text-lg md:text-xl font-bold text-white mb-1 sm:mb-0.5 truncate drop-shadow-lg'>
+                    {music.music.title}
+                  </h1>
+                  <p className='text-xs md:text-sm text-slate-300 mb-2 sm:mb-1.5 truncate'>
+                    {music.music.artist}
+                  </p>
+                  <div className='flex items-center gap-1.5 sm:gap-2 flex-wrap'>
+                    <span className='px-2 sm:px-3 py-1 text-[10px] md:text-xs bg-emerald-500/90 text-white font-semibold rounded'>
+                      {music.music.genre}
+                    </span>
+                    {music.music.difficulty && (
+                      <span className='px-2 sm:px-3 py-1 text-[10px] md:text-xs bg-teal-500/90 text-white font-semibold rounded'>
+                        {typeof music.music.difficulty === 'number' ? music.music.difficulty.toFixed(2) : music.music.difficulty}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Compact Stats Row */}
-            <div className='flex items-center justify-center gap-2 text-[10px] md:text-xs text-slate-400 w-full flex-wrap'>
+            <div className={`flex items-center justify-center gap-2 sm:gap-3 ${onClose ? 'text-xs sm:text-sm' : 'text-[10px] md:text-xs'} text-slate-400 w-full flex-wrap`}>
               {music.music.duration && (
                 <div className='flex items-center gap-1'>
                   <Clock className='w-3 h-3' />
@@ -361,8 +409,8 @@ export function CommunityRightPanel({
             className='bg-slate-900/80 backdrop-blur-2xl rounded-lg p-2.5 md:p-3 border-2 border-emerald-500/40 shadow-xl w-full max-w-xl'
           >
             {/* Progress Bar */}
-            <div className='mb-2'>
-              <div className='flex items-center justify-between text-[10px] md:text-xs text-slate-400 mb-1'>
+            <div className={`${onClose ? 'mb-3 sm:mb-4' : 'mb-2'}`}>
+              <div className={`flex items-center justify-between ${onClose ? 'text-xs sm:text-sm mb-2' : 'text-[10px] md:text-xs mb-1'} text-slate-400`}>
                 <span>{formatTime(currentTime)}</span>
                 <span>{formatTime(duration)}</span>
               </div>
@@ -412,12 +460,12 @@ export function CommunityRightPanel({
                 onClick={togglePlayPause}
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
-                className='w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/50 border-2 border-white/20'
+                className={`${onClose ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-10 h-10'} rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/50 border-2 border-white/20`}
               >
                 {isPlaying ? (
-                  <Pause className='w-5 h-5 text-white' />
+                  <Pause className={`${onClose ? 'w-7 h-7 sm:w-8 sm:h-8' : 'w-5 h-5'} text-white`} />
                 ) : (
-                  <Play className='w-5 h-5 text-white ml-0.5' />
+                  <Play className={`${onClose ? 'w-7 h-7 sm:w-8 sm:h-8' : 'w-5 h-5'} text-white ${!onClose ? 'ml-0.5' : 'sm:ml-0.5'}`} />
                 )}
               </motion.button>
 
@@ -439,7 +487,7 @@ export function CommunityRightPanel({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
-            className='bg-slate-900/80 backdrop-blur-2xl rounded-lg p-2.5 md:p-3 border-2 border-yellow-500/40 shadow-xl w-full max-w-xl'
+            className={`bg-slate-900/80 backdrop-blur-2xl rounded-lg ${onClose ? 'p-4 sm:p-5 md:p-3' : 'p-2.5 md:p-3'} border-2 border-yellow-500/40 shadow-xl w-full max-w-xl`}
           >
             <div className='flex items-center justify-between gap-2 flex-wrap'>
               <div className='flex items-center gap-1.5'>
@@ -508,7 +556,33 @@ export function CommunityRightPanel({
               )}
             </div>
           </motion.div>
+          </div>
         </div>
+
+        {/* Mobile: Inline Play Game Button */}
+        {onClose && music.isInUserCollection && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.7 }}
+            className='flex-shrink-0 p-4 bg-slate-900/95 backdrop-blur-2xl border-t border-slate-700/30 flex flex-col gap-3 z-20'
+          >
+            <motion.button
+              onClick={() => {
+                if (music.music) {
+                  onStartGame(music, 'medium' as Difficulty);
+                  if (onClose) onClose();
+                }
+              }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className='w-full px-6 py-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-500 text-white rounded-xl text-base font-bold shadow-2xl shadow-emerald-500/50 hover:shadow-emerald-500/70 transition-all flex items-center justify-center gap-3'
+            >
+              <Play className='w-5 h-5' />
+              Play Game
+            </motion.button>
+          </motion.div>
+        )}
       </div>
     </div>
   );

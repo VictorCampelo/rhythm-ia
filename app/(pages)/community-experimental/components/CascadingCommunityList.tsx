@@ -80,7 +80,7 @@ export function CascadingCommunityList({
                 stiffness: 150,
               }}
               style={{ zIndex }}
-              className='relative mb-3 md:mb-4'
+              className='relative mb-2 sm:mb-3 md:mb-4'
             >
               <motion.button
                 onClick={() => onSelect(item)}
@@ -93,7 +93,7 @@ export function CascadingCommunityList({
                 }`}
               >
                 <div
-                  className={`relative h-28 rounded-xl overflow-hidden transition-all ${
+                  className={`relative h-20 sm:h-24 md:h-28 rounded-xl overflow-hidden transition-all ${
                     isSelected
                       ? 'ring-4 ring-emerald-400/90 shadow-2xl shadow-emerald-500/60 border-2 border-emerald-300/50'
                       : 'ring-1 ring-white/10'

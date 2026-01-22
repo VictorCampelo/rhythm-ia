@@ -248,7 +248,7 @@ export function CollectionRightPanel({
 
   return (
     <>
-      <div className={`relative w-full ${onClose ? 'h-full flex flex-col overflow-hidden' : 'h-full overflow-y-auto'} bg-slate-900/30 backdrop-blur-sm rounded-xl`}>
+      <div className={`relative w-full ${onClose ? 'h-full flex flex-col overflow-hidden' : 'h-full overflow-hidden'} bg-slate-900/30 backdrop-blur-sm rounded-xl`}>
         {/* Base Background with Music Image - Blurred */}
         {music?.imageUrl && (
           <motion.div
@@ -272,7 +272,7 @@ export function CollectionRightPanel({
         <FloatingElements />
 
         {/* Main Content */}
-        <div className={`relative flex flex-col z-10 ${onClose ? 'flex-1 overflow-y-auto min-h-0' : 'absolute inset-0'}`}>
+        <div className={`relative flex flex-col z-10 ${onClose ? 'flex-1 overflow-y-auto min-h-0' : 'absolute inset-0 flex flex-col overflow-hidden'}`}>
           {/* Close Button - Mobile only */}
           {onClose && (
             <button
@@ -288,7 +288,7 @@ export function CollectionRightPanel({
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className='flex-shrink-0 p-3 sm:p-4 md:p-6 space-y-3 sm:space-y-4 bg-slate-900/80 backdrop-blur-2xl border-b border-slate-700/30'
+            className={`flex-shrink-0 ${onClose ? 'p-3 sm:p-4 md:p-6' : 'p-4 md:p-6'} space-y-3 sm:space-y-4 bg-slate-900/80 backdrop-blur-2xl border-b border-slate-700/30`}
           >
             {/* Centered Image - Sharp Square */}
             {music?.imageUrl && (
@@ -424,7 +424,7 @@ export function CollectionRightPanel({
           </motion.div>
 
           {/* Spacer - Only on desktop, not on mobile modal */}
-          {!onClose && <div className='hidden md:block flex-1' />}
+          {!onClose && <div className='flex-1' />}
 
           {/* Music Player Section - Centered */}
           {music.musicUrl && (
@@ -432,7 +432,7 @@ export function CollectionRightPanel({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              className='flex-shrink-0 p-4 sm:p-6 md:p-8 bg-slate-900/80 backdrop-blur-2xl border-t border-slate-700/30'
+              className={`flex-shrink-0 ${onClose ? 'p-4 sm:p-6 md:p-8' : 'p-4 md:p-8'} bg-slate-900/80 backdrop-blur-2xl border-t border-slate-700/30`}
             >
               <div className='max-w-2xl mx-auto space-y-4 sm:space-y-6'>
                 {/* Progress Bar - Single Bar */}

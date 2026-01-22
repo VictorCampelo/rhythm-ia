@@ -55,7 +55,7 @@ export function CascadingSongList({
                 stiffness: 100,
               }}
               style={{ zIndex }}
-              className='relative mb-3'
+              className='relative mb-2 sm:mb-3'
             >
               <motion.button
                 onClick={() => onSelect(song)}
@@ -69,7 +69,7 @@ export function CascadingSongList({
               >
                 {/* Card with background image */}
                 <div
-                  className={`relative h-24 rounded-xl overflow-hidden ${
+                  className={`relative h-20 sm:h-24 md:h-28 rounded-xl overflow-hidden ${
                     isSelected
                       ? 'ring-2 ring-yellow-400/60'
                       : 'ring-1 ring-white/10'
@@ -100,24 +100,24 @@ export function CascadingSongList({
                   />
 
                   {/* Content */}
-                  <div className='relative z-10 h-full flex items-center justify-between p-4'>
+                  <div className='relative z-10 h-full flex items-center justify-between p-2 sm:p-3 md:p-4'>
                     <div className='flex-1 min-w-0'>
                       <h3
-                        className={`font-bold text-lg mb-1 truncate ${
+                        className={`font-bold text-base sm:text-lg mb-0.5 sm:mb-1 truncate ${
                           isSelected ? 'text-slate-900' : 'text-white'
                         }`}
                       >
                         {song.title}
                       </h3>
                       <p
-                        className={`text-sm truncate ${
+                        className={`text-xs sm:text-sm truncate ${
                           isSelected ? 'text-slate-700' : 'text-slate-300'
                         }`}
                       >
                         {song.artist}
                       </p>
                       {song.isPremium && (
-                        <span className='inline-block mt-1 px-2 py-0.5 bg-green-500/90 text-white text-xs rounded font-semibold'>
+                        <span className='inline-block mt-0.5 sm:mt-1 px-1.5 sm:px-2 py-0.5 bg-green-500/90 text-white text-[10px] sm:text-xs rounded font-semibold'>
                           RANKED
                         </span>
                       )}
@@ -131,13 +131,13 @@ export function CascadingSongList({
                       }}
                       whileHover={{ scale: 1.15 }}
                       whileTap={{ scale: 0.9 }}
-                      className={`flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg transition-all ml-4 ${
+                      className={`flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg transition-all ml-2 sm:ml-4 ${
                         isSelected
                           ? 'bg-slate-900/80 text-yellow-400 hover:bg-slate-900'
                           : 'bg-white/20 text-white hover:bg-white/30 backdrop-blur-sm'
                       }`}
                     >
-                      <Play className='w-5 h-5' />
+                      <Play className='w-4 h-4 sm:w-5 sm:h-5' />
                     </motion.button>
                   </div>
                 </div>
