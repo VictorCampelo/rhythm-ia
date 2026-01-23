@@ -2,7 +2,7 @@
 
 import { useUserData } from '@/contexts/UserDataContext';
 import { useIntl } from '@/providers/IntlProvider';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useSpring, useTransform, useMotionTemplate } from 'framer-motion';
 import {
   Check,
   ChevronRight,
@@ -24,9 +24,9 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-// Animated particles background
+// Animated particles background - Optimized with fewer particles
 function AnimatedParticles() {
-  const particles = Array.from({ length: 40 });
+  const particles = Array.from({ length: 20 }); // Reduced from 40 to 20
 
   return (
     <div className='absolute inset-0 overflow-hidden pointer-events-none'>
@@ -47,17 +47,18 @@ function AnimatedParticles() {
               left: `${left}%`,
               top: `${top}%`,
               background: i % 3 === 0
-                ? 'radial-gradient(circle, rgba(236, 72, 153, 0.4), transparent)'
+                ? 'radial-gradient(circle, rgba(236, 72, 153, 0.3), transparent)'
                 : i % 3 === 1
-                  ? 'radial-gradient(circle, rgba(139, 92, 246, 0.4), transparent)'
-                  : 'radial-gradient(circle, rgba(59, 130, 246, 0.4), transparent)',
-              boxShadow: `0 0 ${size * 3}px currentColor`,
+                  ? 'radial-gradient(circle, rgba(139, 92, 246, 0.3), transparent)'
+                  : 'radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent)',
+              boxShadow: `0 0 ${size * 2}px currentColor`,
+              willChange: 'transform, opacity',
             }}
             animate={{
               y: [0, -150, 0],
               x: [0, Math.random() * 60 - 30, 0],
-              opacity: [0, 0.8, 0],
-              scale: [0.3, 1.2, 0.3],
+              opacity: [0, 0.6, 0],
+              scale: [0.3, 1.0, 0.3],
             }}
             transition={{
               duration,
@@ -72,9 +73,9 @@ function AnimatedParticles() {
   );
 }
 
-// Floating geometric shapes
+// Floating geometric shapes - Optimized with fewer shapes
 function FloatingShapes() {
-  const shapes = Array.from({ length: 12 });
+  const shapes = Array.from({ length: 6 }); // Reduced from 12 to 6
 
   return (
     <div className='absolute inset-0 overflow-hidden pointer-events-none'>
@@ -96,23 +97,24 @@ function FloatingShapes() {
               height: `${size}px`,
               left: `${left}%`,
               top: `${top}%`,
-              background: `linear-gradient(135deg, ${i % 4 === 0 ? 'rgba(236, 72, 153, 0.08)' :
-                i % 4 === 1 ? 'rgba(139, 92, 246, 0.08)' :
-                  i % 4 === 2 ? 'rgba(59, 130, 246, 0.08)' :
-                    'rgba(251, 146, 60, 0.08)'
+              background: `linear-gradient(135deg, ${i % 4 === 0 ? 'rgba(236, 72, 153, 0.06)' :
+                i % 4 === 1 ? 'rgba(139, 92, 246, 0.06)' :
+                  i % 4 === 2 ? 'rgba(59, 130, 246, 0.06)' :
+                    'rgba(251, 146, 60, 0.06)'
                 }, transparent)`,
-              border: `1px solid ${i % 4 === 0 ? 'rgba(236, 72, 153, 0.2)' :
-                i % 4 === 1 ? 'rgba(139, 92, 246, 0.2)' :
-                  i % 4 === 2 ? 'rgba(59, 130, 246, 0.2)' :
-                    'rgba(251, 146, 60, 0.2)'
+              border: `1px solid ${i % 4 === 0 ? 'rgba(236, 72, 153, 0.15)' :
+                i % 4 === 1 ? 'rgba(139, 92, 246, 0.15)' :
+                  i % 4 === 2 ? 'rgba(59, 130, 246, 0.15)' :
+                    'rgba(251, 146, 60, 0.15)'
                 }`,
+              willChange: 'transform, opacity',
             }}
             animate={{
               rotate: rotation + 360,
-              scale: [1, 1.3, 1],
-              opacity: [0.15, 0.3, 0.15],
-              x: [0, Math.sin(i) * 80, 0],
-              y: [0, Math.cos(i) * 80, 0],
+              scale: [1, 1.2, 1],
+              opacity: [0.1, 0.25, 0.1],
+              x: [0, Math.sin(i) * 60, 0],
+              y: [0, Math.cos(i) * 60, 0],
             }}
             transition={{
               duration,
@@ -270,18 +272,48 @@ export default function NewHome() {
   const { data: session } = useSession();
   const { points, hasActiveSubscription, subscriptionType, loading: pointsLoading } = useUserData();
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [showMenu, setShowMenu] = useState(false);
   const [showLanguageMenu, setShowLanguageMenu] = useState(false);
   const [volume, setVolume] = useState(1);
 
+  // Use motion values for smooth, performant mouse tracking
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const springX = useSpring(mouseX, { stiffness: 50, damping: 20 });
+  const springY = useSpring(mouseY, { stiffness: 50, damping: 20 });
+
+  // Throttled mouse move handler for better performance
   useEffect(() => {
+    let rafId: number | null = null;
+    let lastUpdate = 0;
+    const throttleMs = 16; // ~60fps
+
     const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
+      const now = Date.now();
+      if (now - lastUpdate < throttleMs) {
+        if (rafId === null) {
+          rafId = requestAnimationFrame(() => {
+            mouseX.set(e.clientX);
+            mouseY.set(e.clientY);
+            lastUpdate = Date.now();
+            rafId = null;
+          });
+        }
+      } else {
+        mouseX.set(e.clientX);
+        mouseY.set(e.clientY);
+        lastUpdate = now;
+      }
     };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+    };
+  }, [mouseX, mouseY]);
 
   // Close menus when clicking outside
   useEffect(() => {
@@ -296,6 +328,7 @@ export default function NewHome() {
       document.addEventListener('click', handleClickOutside);
       return () => document.removeEventListener('click', handleClickOutside);
     }
+    return undefined;
   }, [showMenu, showLanguageMenu]);
 
   const mainMenuButtons = [
@@ -366,18 +399,25 @@ export default function NewHome() {
     setVolume(newVolume);
   };
 
-  // Calculate gradient position based on mouse
-  const gradientX = typeof window !== 'undefined' ? (mousePosition.x / window.innerWidth) * 100 : 50;
-  const gradientY = typeof window !== 'undefined' ? (mousePosition.y / window.innerHeight) * 100 : 50;
+  // Transform mouse position to percentage for gradient
+  const gradientX = useTransform(springX, (x) => {
+    if (typeof window === 'undefined') return 50;
+    return (x / window.innerWidth) * 100;
+  });
+  const gradientY = useTransform(springY, (y) => {
+    if (typeof window === 'undefined') return 50;
+    return (y / window.innerHeight) * 100;
+  });
+
+  // Use motion template for optimized background updates
+  const background = useMotionTemplate`radial-gradient(circle at ${gradientX}% ${gradientY}%, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.12), rgba(59, 130, 246, 0.08), transparent)`;
 
   return (
     <div className='relative min-h-screen w-full overflow-hidden'>
-      {/* Dynamic gradient background */}
-      <div
-        className='absolute inset-0 transition-all duration-1000'
-        style={{
-          background: `radial-gradient(circle at ${gradientX}% ${gradientY}%, rgba(139, 92, 246, 0.25), rgba(236, 72, 153, 0.15), rgba(59, 130, 246, 0.1), transparent)`,
-        }}
+      {/* Dynamic gradient background - Optimized with motion values */}
+      <motion.div
+        className='absolute inset-0'
+        style={{ background }}
       />
       <div className='absolute inset-0 bg-gradient-to-br from-slate-950 via-purple-950/50 to-slate-950' />
 
@@ -392,9 +432,9 @@ export default function NewHome() {
         transition={{ duration: 0.6, ease: 'easeOut' }}
         className='relative z-20 w-full bg-slate-900/70 backdrop-blur-2xl border-b border-slate-700/40 shadow-2xl'
       >
-        <div className='flex items-center justify-between px-4 md:px-8 py-4'>
+        <div className='flex items-center justify-between px-4 md:px-8 py-4 overflow-hidden'>
           {/* Left Icons */}
-          <div className='flex items-center gap-2 md:gap-3'>
+          <div className='flex items-center gap-2 md:gap-3 flex-shrink-0'>
             {topNavIcons.map((item, index) => (
               <motion.button
                 key={index}
@@ -404,7 +444,7 @@ export default function NewHome() {
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ scale: 1.15, y: -2 }}
                 whileTap={{ scale: 0.9 }}
-                className={`p-2.5 md:p-3 rounded-xl transition-all ${item.active
+                className={`p-2.5 md:p-3 rounded-xl transition-all flex-shrink-0 ${item.active
                   ? 'bg-gradient-to-br from-purple-500/40 to-pink-500/40 text-white shadow-lg shadow-purple-500/30'
                   : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
                   }`}
@@ -416,7 +456,7 @@ export default function NewHome() {
           </div>
 
           {/* Right Icons & User Info */}
-          <div className='flex items-center gap-2 md:gap-3'>
+          <div className='flex items-center gap-2 md:gap-3 flex-shrink-0 min-w-0'>
             {/* Volume Control */}
             <motion.button
               onClick={handleVolumeClick}
@@ -525,30 +565,34 @@ export default function NewHome() {
 
             {/* User Profile */}
             {session?.user ? (
-              <motion.div
+              <motion.button
+                onClick={() => router.push('/profile')}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.9 }}
                 whileHover={{ scale: 1.05 }}
-                className='flex items-center gap-2 md:gap-3 pl-3 md:pl-4 border-l border-slate-700'
+                whileTap={{ scale: 0.95 }}
+                className='flex items-center gap-2 md:gap-3 pl-3 md:pl-4 border-l border-slate-700 cursor-pointer transition-all hover:opacity-80 flex-shrink-0'
               >
-                <span className='text-white text-sm md:text-base font-medium hidden sm:block'>
+                <span className='text-white text-sm md:text-base font-medium hidden sm:block whitespace-nowrap overflow-hidden text-ellipsis max-w-[120px] md:max-w-[200px]'>
                   {session.user.name || t('user', 'main')}
                 </span>
                 {session.user.image ? (
-                  <Image
-                    src={session.user.image}
-                    alt={session.user.name || t('user', 'main')}
-                    width={40}
-                    height={40}
-                    className='rounded-full border-2 border-purple-500/50 shadow-lg shadow-purple-500/30'
-                  />
+                  <div className='flex-shrink-0 w-10 h-10 flex items-center justify-center'>
+                    <Image
+                      src={session.user.image}
+                      alt={session.user.name || t('user', 'main')}
+                      width={40}
+                      height={40}
+                      className='rounded-full border-2 border-purple-500/50 shadow-lg shadow-purple-500/30 object-cover w-10 h-10'
+                    />
+                  </div>
                 ) : (
-                  <div className='w-10 h-10 md:w-11 md:h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-base md:text-lg shadow-lg shadow-purple-500/30'>
+                  <div className='w-10 h-10 md:w-11 md:h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-base md:text-lg shadow-lg shadow-purple-500/30 flex-shrink-0'>
                     {(session.user.name || 'U')[0].toUpperCase()}
                   </div>
                 )}
-              </motion.div>
+              </motion.button>
             ) : (
               <motion.a
                 href='/auth/signin'

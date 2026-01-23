@@ -31,6 +31,7 @@ interface ExperimentalHeaderIconsProps {
   volume?: number;
   onVolumeChange?: (volume: number) => void;
   inline?: boolean; // If true, renders inline instead of absolute positioned
+  minimal?: boolean; // If true, shows only points, login, and language
 }
 
 export function ExperimentalHeaderIcons({
@@ -38,6 +39,7 @@ export function ExperimentalHeaderIcons({
   volume = 1,
   onVolumeChange,
   inline = false,
+  minimal = false,
 }: ExperimentalHeaderIconsProps) {
   const router = useRouter();
   const { t, locale, setLocale } = useIntl();
@@ -108,16 +110,18 @@ export function ExperimentalHeaderIcons({
         </motion.button>
       )}
 
-      {/* Volume Control */}
-      <motion.button
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        onClick={handleVolumeToggle}
-        className={`w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all ${volume > 0 ? '' : 'opacity-50'}`}
-        title={t('nav.volume', 'main')}
-      >
-        <Volume2 className='w-4 h-4 sm:w-5 sm:h-5' />
-      </motion.button>
+      {/* Volume Control - Hidden in minimal mode */}
+      {!minimal && (
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={handleVolumeToggle}
+          className={`w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all ${volume > 0 ? '' : 'opacity-50'}`}
+          title={t('nav.volume', 'main')}
+        >
+          <Volume2 className='w-4 h-4 sm:w-5 sm:h-5' />
+        </motion.button>
+      )}
 
       {/* Language Selector */}
       <div className='relative'>
@@ -184,8 +188,8 @@ export function ExperimentalHeaderIcons({
                 </motion.div>
               )}
 
-      {/* Premium Indicator */}
-      {hasActiveSubscription && (
+      {/* Premium Indicator - Hidden in minimal mode */}
+      {!minimal && hasActiveSubscription && (
         <motion.div
           whileHover={{ scale: 1.1, rotate: 5 }}
           whileTap={{ scale: 0.9 }}
@@ -203,53 +207,55 @@ export function ExperimentalHeaderIcons({
         </motion.div>
       )}
 
-      {/* Menu Icon with Dropdown */}
-      <div className='relative'>
-        <motion.button
-          onClick={(e) => {
-            e.stopPropagation();
-            setShowMenu(!showMenu);
-          }}
-          whileHover={{ scale: 1.1, rotate: 90 }}
-          whileTap={{ scale: 0.9 }}
-                  className={`menu-button w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center backdrop-blur-sm rounded-lg border border-white/20 transition-all ${showMenu
-                    ? 'bg-purple-500/40 text-white'
-                    : 'bg-white/10 hover:bg-white/20 text-white'
-                    }`}
-                >
-                  <Menu className='w-4 h-4 sm:w-5 sm:h-5' />
-        </motion.button>
-
-        {showMenu && (
-          <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            onClick={(e) => e.stopPropagation()}
-            className='menu-dropdown absolute top-full right-0 mt-2 bg-slate-800/95 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden z-50 min-w-[200px]'
+      {/* Menu Icon with Dropdown - Hidden in minimal mode */}
+      {!minimal && (
+        <div className='relative'>
+          <motion.button
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowMenu(!showMenu);
+            }}
+            whileHover={{ scale: 1.1, rotate: 90 }}
+            whileTap={{ scale: 0.9 }}
+            className={`menu-button w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center backdrop-blur-sm rounded-lg border border-white/20 transition-all ${showMenu
+              ? 'bg-purple-500/40 text-white'
+              : 'bg-white/10 hover:bg-white/20 text-white'
+              }`}
           >
-            {menuItems.map((button) => {
-              const Icon = button.icon;
-              return (
-                <button
-                  key={button.id}
-                  onClick={() => {
-                    router.push(button.href);
-                    setShowMenu(false);
-                  }}
-                  disabled={button.disabled}
-                  className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${button.disabled
-                    ? 'opacity-50 cursor-not-allowed text-slate-500'
-                    : 'text-slate-300'
-                    }`}
-                >
-                  <Icon className='w-5 h-5' />
-                  {button.label}
-                </button>
-              );
-            })}
-          </motion.div>
-        )}
-      </div>
+            <Menu className='w-4 h-4 sm:w-5 sm:h-5' />
+          </motion.button>
+
+          {showMenu && (
+            <motion.div
+              initial={{ opacity: 0, y: -10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              onClick={(e) => e.stopPropagation()}
+              className='menu-dropdown absolute top-full right-0 mt-2 bg-slate-800/95 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden z-50 min-w-[200px]'
+            >
+              {menuItems.map((button) => {
+                const Icon = button.icon;
+                return (
+                  <button
+                    key={button.id}
+                    onClick={() => {
+                      router.push(button.href);
+                      setShowMenu(false);
+                    }}
+                    disabled={button.disabled}
+                    className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${button.disabled
+                      ? 'opacity-50 cursor-not-allowed text-slate-500'
+                      : 'text-slate-300'
+                      }`}
+                  >
+                    <Icon className='w-5 h-5' />
+                    {button.label}
+                  </button>
+                );
+              })}
+            </motion.div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
