@@ -1,25 +1,23 @@
 'use client';
 
+import { GameResultWithUser } from '@/lib/types/collections';
 import { useIntl } from '@/providers/IntlProvider';
 import { motion } from 'framer-motion';
 import {
   FileMusic,
   Music,
   UploadCloud,
-  Users,
-  Flame,
-  Trophy,
+  Users
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { ExperimentalTwoColumnLayout } from '../experimental/components/ExperimentalTwoColumnLayout';
 import { CommunityResultCard } from './components/CommunityResultCard';
 import { CommunityResultsLoading } from './components/CommunityResultsLoading';
 import { CommunityStats } from './components/CommunityStats';
 import FameHall from './components/FameHall';
-import { SongStatsCard } from './components/SongStatsCard';
 import { SongStat } from './components/SongStat';
-import { GameResultWithUser } from '@/lib/types/collections';
-import { ExperimentalTwoColumnLayout } from '../experimental/components/ExperimentalTwoColumnLayout';
+import { SongStatsCard } from './components/SongStatsCard';
 
 export default function CommunityPage() {
   const router = useRouter();
@@ -44,6 +42,13 @@ export default function CommunityPage() {
       label: t('tabs.community.label', 'songs'),
       icon: Users,
       href: '/community',
+      disabled: false,
+    },
+    {
+      id: 'community-gallery',
+      label: t('tabs.communityGallery.label', 'Community Music'),
+      icon: Users,
+      href: '/community-gallery',
       disabled: false,
     },
     {

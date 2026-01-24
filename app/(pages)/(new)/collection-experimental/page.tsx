@@ -1,29 +1,23 @@
 'use client';
 
 import { Difficulty } from '@/lib/types/game-canvas-types';
-import { useUserData } from '@/contexts/UserDataContext';
 import { useIntl } from '@/providers/IntlProvider';
-import { useSession } from 'next-auth/react';
 import { motion } from 'framer-motion';
 import {
-  ChevronLeft,
-  Home,
-  Search,
-  Filter,
-  Music,
-  Loader2,
-  Users,
-  UploadCloud,
   FileMusic,
+  Filter,
+  Loader2,
+  Music,
+  Search,
+  UploadCloud,
+  Users
 } from 'lucide-react';
-import Image from 'next/image';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { ExperimentalTwoColumnLayout } from '../experimental/components/ExperimentalTwoColumnLayout';
 import { CascadingCollectionList } from './components/CascadingCollectionList';
 import { CollectionRightPanel } from './components/CollectionRightPanel';
-import { FloatingElements } from './components/FloatingElements';
-import { ExperimentalTwoColumnLayout } from '../experimental/components/ExperimentalTwoColumnLayout';
 
 interface CollectionMusic {
   songId: string;
@@ -85,6 +79,13 @@ export default function CollectionExperimentalPage() {
       disabled: false,
     },
     {
+      id: 'community-gallery',
+      label: t('tabs.communityGallery.label', 'Community Music'),
+      icon: Users,
+      href: '/community-gallery',
+      disabled: false,
+    },
+    {
       id: 'uploads',
       label: t('tabs.uploads.label', 'songs'),
       icon: UploadCloud,
@@ -113,7 +114,7 @@ export default function CollectionExperimentalPage() {
         const data = await res.json();
         if (data?.success && data?.data) {
           const musicList = data.data.musics || data.data || [];
-          
+
           // Fetch best scores for each music
           if (session?.user?.email && musicList.length > 0) {
             const scoresPromises = musicList.map(async (music: CollectionMusic) => {
@@ -138,7 +139,7 @@ export default function CollectionExperimentalPage() {
 
             const musicsWithScores = await Promise.all(scoresPromises);
             setMusics(musicsWithScores);
-            
+
             // Auto-select first music if available
             if (musicsWithScores.length > 0) {
               setDetailedMusic(musicsWithScores[0]);
@@ -231,11 +232,10 @@ export default function CollectionExperimentalPage() {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => setShowFilters(!showFilters)}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-            showFilters
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${showFilters
               ? 'bg-indigo-500/30 text-indigo-300 border border-indigo-500/50'
               : 'bg-slate-800/50 text-slate-300 border border-slate-700/50 hover:bg-slate-700/50'
-          }`}
+            }`}
         >
           <Filter className='w-3.5 h-3.5' />
           Filters

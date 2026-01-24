@@ -3,11 +3,17 @@
 import { useGameResults } from '@/hooks/use-gam-results';
 import { GameResult } from '@/lib/types/collections';
 import { useIntl } from '@/providers/IntlProvider';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Clock, Monitor, Smartphone, Zap } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 
-export function ExperimentalGameHistory() {
+interface ExperimentalGameHistoryProps {
+  variant?: 'default' | 'compact';
+}
+
+export function ExperimentalGameHistory({
+  variant = 'default',
+}: ExperimentalGameHistoryProps) {
   const { t } = useIntl();
   const { fetchGameHistory, historyLoading, isAuthenticated } =
     useGameResults();
@@ -16,7 +22,8 @@ export function ExperimentalGameHistory() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [initialLoading, setInitialLoading] = useState(true);
-  const limit = 5;
+  const isCompact = variant === 'compact';
+  const limit = isCompact ? 3 : 5;
 
   const loadHistory = useCallback(
     async (newPage: number, historyType: 'history' | 'best') => {
@@ -109,7 +116,8 @@ export function ExperimentalGameHistory() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3 }}
-      className='bg-slate-900/95 backdrop-blur-2xl rounded-xl p-2 border-2 border-white/10 shadow-2xl relative overflow-hidden h-full flex flex-col'
+      className={`bg-slate-900/95 backdrop-blur-2xl ${isCompact ? 'rounded-lg p-2' : 'rounded-xl p-3'
+        } border-2 border-white/10 shadow-2xl relative overflow-hidden h-full flex flex-col`}
     >
       {/* Animated Background */}
       <motion.div
@@ -127,7 +135,7 @@ export function ExperimentalGameHistory() {
       <div className='relative z-10 flex-1 flex flex-col min-h-0'>
         {/* Header */}
         <div className='flex justify-between items-center mb-2 flex-shrink-0'>
-          <h2 className='text-sm font-bold text-white'>
+          <h2 className={`${isCompact ? 'text-xs' : 'text-sm'} font-bold text-white`}>
             {t('title', 'gameHistory')}
           </h2>
           <div className='flex gap-2'>
@@ -136,11 +144,11 @@ export function ExperimentalGameHistory() {
               whileTap={{ scale: 0.95 }}
               onClick={() => handleTypeChange('history')}
               disabled={initialLoading || historyLoading}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                type === 'history'
+              className={`px-3 ${isCompact ? 'py-1 text-[10px]' : 'py-1.5 text-xs'
+                } rounded-lg font-semibold transition-all ${type === 'history'
                   ? 'bg-indigo-500/30 text-indigo-300 border-2 border-indigo-500/50'
                   : 'bg-slate-800/50 text-slate-400 border-2 border-slate-700/50 hover:bg-slate-700/50'
-              }`}
+                }`}
             >
               {initialLoading || historyLoading ? (
                 <div className='w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mx-auto' />
@@ -153,11 +161,11 @@ export function ExperimentalGameHistory() {
               whileTap={{ scale: 0.95 }}
               onClick={() => handleTypeChange('best')}
               disabled={initialLoading || historyLoading}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                type === 'best'
+              className={`px-3 ${isCompact ? 'py-1 text-[10px]' : 'py-1.5 text-xs'
+                } rounded-lg font-semibold transition-all ${type === 'best'
                   ? 'bg-indigo-500/30 text-indigo-300 border-2 border-indigo-500/50'
                   : 'bg-slate-800/50 text-slate-400 border-2 border-slate-700/50 hover:bg-slate-700/50'
-              }`}
+                }`}
             >
               {initialLoading || historyLoading ? (
                 <div className='w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mx-auto' />
@@ -169,7 +177,7 @@ export function ExperimentalGameHistory() {
         </div>
 
         {/* Content - Scrollable */}
-        <div className='flex-1 overflow-y-auto min-h-0'>
+        <div className='flex-1 overflow-y-auto min-h-0 space-y-2 pr-1'>
           {initialLoading || historyLoading ? (
             <div className='space-y-2'>
               {[...new Array(limit)].map((_, i) => (
@@ -209,11 +217,12 @@ export function ExperimentalGameHistory() {
               whileTap={{ scale: 0.95 }}
               onClick={() => handlePageChange(page - 1)}
               disabled={page <= 1 || historyLoading}
-              className='px-2.5 py-1 bg-slate-800/50 text-slate-300 rounded-lg text-xs font-semibold border border-slate-700/50 hover:bg-slate-700/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all'
+              className={`px-2.5 py-1 bg-slate-800/50 text-slate-300 rounded-lg ${isCompact ? 'text-[10px]' : 'text-xs'
+                } font-semibold border border-slate-700/50 hover:bg-slate-700/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all`}
             >
               {t('previous', 'gameHistory')}
             </motion.button>
-            <span className='text-xs text-slate-400'>
+            <span className={`${isCompact ? 'text-[10px]' : 'text-xs'} text-slate-400`}>
               {t('pageOf', 'gameHistory')
                 .replace('{page}', page.toString())
                 .replace('{totalPages}', totalPages.toString())}
@@ -223,7 +232,8 @@ export function ExperimentalGameHistory() {
               whileTap={{ scale: 0.95 }}
               onClick={() => handlePageChange(page + 1)}
               disabled={page >= totalPages || historyLoading}
-              className='px-2.5 py-1 bg-slate-800/50 text-slate-300 rounded-lg text-xs font-semibold border border-slate-700/50 hover:bg-slate-700/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all'
+              className={`px-2.5 py-1 bg-slate-800/50 text-slate-300 rounded-lg ${isCompact ? 'text-[10px]' : 'text-xs'
+                } font-semibold border border-slate-700/50 hover:bg-slate-700/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all`}
             >
               {t('next', 'gameHistory')}
             </motion.button>

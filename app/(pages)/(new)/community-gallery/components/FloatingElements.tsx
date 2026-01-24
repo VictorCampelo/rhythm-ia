@@ -14,7 +14,7 @@ export function FloatingElements() {
 
   return (
     <div className='absolute inset-0 pointer-events-none overflow-hidden'>
-      {/* Floating Circles - Emerald/Teal theme */}
+      {/* Floating Circles - Indigo/Purple theme */}
       {[...Array(8)].map((_, i) => {
         const size = 40 + Math.random() * 60;
         const duration = 8 + Math.random() * 4;
@@ -48,10 +48,13 @@ export function FloatingElements() {
             }}
             className='absolute rounded-full'
             style={{
+              left: `${startX}%`,
+              top: `${startY}%`,
               width: `${size}px`,
               height: `${size}px`,
-              background: 'radial-gradient(circle, rgba(16, 185, 129, 0.15), transparent)',
-              boxShadow: '0 0 15px rgba(16, 185, 129, 0.2)',
+              background:
+                'radial-gradient(circle, rgba(99, 102, 241, 0.15), transparent)',
+              boxShadow: '0 0 15px rgba(99, 102, 241, 0.2)',
             }}
           />
         );
@@ -82,7 +85,7 @@ export function FloatingElements() {
               width: '1px',
               height: `${length}px`,
               background:
-                'linear-gradient(to bottom, transparent, rgba(16, 185, 129, 0.2), transparent)',
+                'linear-gradient(to bottom, transparent, rgba(99, 102, 241, 0.2), transparent)',
               top: `${top}%`,
               left: `${left}%`,
               transformOrigin: 'center',

@@ -1,6 +1,7 @@
 'use client';
 
 import { useIntl } from '@/providers/IntlProvider';
+import { motion } from 'framer-motion';
 import {
   Calendar,
   CheckCircle,
@@ -11,7 +12,6 @@ import {
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 
 interface SubscriptionInfo {
   hasActiveSubscription: boolean;
@@ -21,13 +21,20 @@ interface SubscriptionInfo {
   subscriptionStatus?: string;
 }
 
-export function ExperimentalSubscriptionCard() {
+interface ExperimentalSubscriptionCardProps {
+  variant?: 'default' | 'compact';
+}
+
+export function ExperimentalSubscriptionCard({
+  variant = 'default',
+}: ExperimentalSubscriptionCardProps) {
   const { data: session } = useSession();
   const { t } = useIntl();
   const [subscription, setSubscription] = useState<SubscriptionInfo | null>(
     null
   );
   const [loading, setLoading] = useState(true);
+  const isCompact = variant === 'compact';
 
   useEffect(() => {
     if (session?.user?.email) {
@@ -67,7 +74,8 @@ export function ExperimentalSubscriptionCard() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
-        className='bg-slate-900/95 backdrop-blur-2xl rounded-2xl p-3 border-2 border-white/10 shadow-2xl relative overflow-hidden'
+        className={`bg-slate-900/95 backdrop-blur-2xl ${isCompact ? 'rounded-xl p-2' : 'rounded-2xl p-3'
+          } border-2 border-white/10 shadow-2xl relative overflow-hidden`}
       >
         <motion.div
           animate={{
@@ -94,14 +102,17 @@ export function ExperimentalSubscriptionCard() {
           >
             <Crown className='w-8 h-8 text-yellow-500/30 mx-auto mb-2' />
           </motion.div>
-          <h3 className='text-base font-bold text-white mb-1.5 flex items-center justify-center gap-2'>
+          <h3
+            className={`${isCompact ? 'text-sm' : 'text-base'
+              } font-bold text-white mb-1.5 flex items-center justify-center gap-2`}
+          >
             <Crown className='w-4 h-4 text-yellow-500' />
             {t('subscription.subscriptionStatus', 'premium')}
           </h3>
-          <p className='text-slate-400 mb-2 text-sm'>
+          <p className={`text-slate-400 mb-2 ${isCompact ? 'text-xs' : 'text-sm'}`}>
             {t('subscription.noActiveSubscription', 'premium')}
           </p>
-          <p className='text-xs text-slate-500'>
+          <p className='text-[10px] text-slate-500'>
             {t('subscription.subscribeToUnlock', 'premium')}
           </p>
         </div>
@@ -158,7 +169,8 @@ export function ExperimentalSubscriptionCard() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3 }}
-      className='bg-slate-900/95 backdrop-blur-2xl rounded-2xl p-3 border-2 border-white/10 shadow-2xl relative overflow-hidden group'
+      className={`bg-slate-900/95 backdrop-blur-2xl ${isCompact ? 'rounded-xl p-2' : 'rounded-2xl p-3'
+        } border-2 border-white/10 shadow-2xl relative overflow-hidden group`}
     >
       {/* Animated Background */}
       <motion.div
@@ -171,11 +183,10 @@ export function ExperimentalSubscriptionCard() {
           repeat: Infinity,
           ease: 'easeInOut',
         }}
-        className={`absolute inset-0 bg-gradient-to-br ${
-          subscription.subscriptionType?.includes('plus')
+        className={`absolute inset-0 bg-gradient-to-br ${subscription.subscriptionType?.includes('plus')
             ? 'from-purple-500/10 via-pink-500/10 to-purple-500/10'
             : 'from-yellow-500/10 via-orange-500/10 to-yellow-500/10'
-        }`}
+          }`}
       />
 
       {/* Shimmer */}
@@ -191,11 +202,11 @@ export function ExperimentalSubscriptionCard() {
         className='absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent'
       />
 
-      <div className='relative z-10 space-y-3'>
+      <div className={`relative z-10 ${isCompact ? 'space-y-2' : 'space-y-3'}`}>
         {/* Header */}
         <div className='flex items-center gap-2 mb-2'>
           {getSubscriptionIcon()}
-          <h3 className='text-base font-bold text-white'>
+          <h3 className={`${isCompact ? 'text-sm' : 'text-base'} font-bold text-white`}>
             {t('subscription.subscriptionStatus', 'premium')}
           </h3>
         </div>
@@ -204,13 +215,15 @@ export function ExperimentalSubscriptionCard() {
         <div className='flex items-center justify-between flex-wrap gap-2'>
           <motion.div
             whileHover={{ scale: 1.05 }}
-            className={`bg-gradient-to-r ${getBadgeColor()} px-3 py-1.5 rounded-lg border-2 font-semibold text-sm`}
+            className={`bg-gradient-to-r ${getBadgeColor()} px-3 ${isCompact ? 'py-1 text-xs' : 'py-1.5 text-sm'
+              } rounded-lg border-2 font-semibold`}
           >
             {getSubscriptionName()}
           </motion.div>
           <motion.div
             whileHover={{ scale: 1.05 }}
-            className='flex items-center gap-1 px-3 py-1.5 bg-green-500/20 text-green-400 border-2 border-green-500/40 rounded-lg text-sm font-semibold'
+            className={`flex items-center gap-1 px-3 ${isCompact ? 'py-1 text-xs' : 'py-1.5 text-sm'
+              } bg-green-500/20 text-green-400 border-2 border-green-500/40 rounded-lg font-semibold`}
           >
             <CheckCircle className='w-3 h-3' />
             {t('subscription.active', 'premium')}
@@ -219,13 +232,16 @@ export function ExperimentalSubscriptionCard() {
 
         {/* Info Grid */}
         <div className='grid grid-cols-2 gap-2'>
-          <div className='flex items-center gap-2 p-2 bg-slate-800/50 rounded-lg border border-slate-700/30'>
+          <div
+            className={`flex items-center gap-2 ${isCompact ? 'p-1.5' : 'p-2'
+              } bg-slate-800/50 rounded-lg border border-slate-700/30`}
+          >
             <Calendar className='w-4 h-4 text-blue-400' />
             <div>
-              <p className='text-xs font-semibold text-slate-400'>
+              <p className={`${isCompact ? 'text-[10px]' : 'text-xs'} font-semibold text-slate-400`}>
                 {t('subscription.type', 'premium')}
               </p>
-              <p className='text-xs text-slate-300'>
+              <p className={`${isCompact ? 'text-[10px]' : 'text-xs'} text-slate-300`}>
                 {subscription.isYearlySubscription
                   ? t('subscription.plans.premiumYearly', 'premium').split(' ')[1]
                   : t('subscription.plans.premiumMonthly', 'premium').split(' ')[1]}
@@ -233,13 +249,16 @@ export function ExperimentalSubscriptionCard() {
             </div>
           </div>
 
-          <div className='flex items-center gap-2 p-2 bg-slate-800/50 rounded-lg border border-slate-700/30'>
+          <div
+            className={`flex items-center gap-2 ${isCompact ? 'p-1.5' : 'p-2'
+              } bg-slate-800/50 rounded-lg border border-slate-700/30`}
+          >
             <Zap className='w-4 h-4 text-yellow-400' />
             <div>
-              <p className='text-xs font-semibold text-slate-400'>
+              <p className={`${isCompact ? 'text-[10px]' : 'text-xs'} font-semibold text-slate-400`}>
                 {t('subscription.status', 'premium')}
               </p>
-              <p className='text-xs text-slate-300 capitalize'>
+              <p className={`${isCompact ? 'text-[10px]' : 'text-xs'} text-slate-300 capitalize`}>
                 {subscription.subscriptionStatus ||
                   t('subscription.active', 'premium')}
               </p>
@@ -249,11 +268,12 @@ export function ExperimentalSubscriptionCard() {
 
         {/* Purchase Date */}
         {subscription.subscriptionPurchasedAt && (
-          <div className='p-2 bg-slate-800/50 rounded-lg border border-slate-700/30'>
-            <p className='text-xs font-semibold text-slate-400 mb-0.5'>
+          <div className={`${isCompact ? 'p-1.5' : 'p-2'
+            } bg-slate-800/50 rounded-lg border border-slate-700/30`}>
+            <p className={`${isCompact ? 'text-[10px]' : 'text-xs'} font-semibold text-slate-400 mb-0.5`}>
               {t('subscription.subscribedOn', 'premium')}
             </p>
-            <p className='text-xs text-slate-300'>
+            <p className={`${isCompact ? 'text-[10px]' : 'text-xs'} text-slate-300`}>
               {new Date(
                 subscription.subscriptionPurchasedAt
               ).toLocaleDateString('pt-BR', {
@@ -267,22 +287,26 @@ export function ExperimentalSubscriptionCard() {
 
         {/* Features */}
         <div>
-          <p className='text-sm font-semibold text-white mb-2'>
+          <p className={`${isCompact ? 'text-xs' : 'text-sm'} font-semibold text-white mb-2`}>
             {t('subscription.includedFeatures', 'premium')}
           </p>
           <div className='space-y-1.5'>
-            {getFeatures().map((feature, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.4 + index * 0.05 }}
-                className='flex items-center gap-2'
-              >
-                <CheckCircle className='w-4 h-4 text-green-400 flex-shrink-0' />
-                <span className='text-sm text-slate-300'>{feature}</span>
-              </motion.div>
-            ))}
+            {getFeatures()
+              .slice(0, isCompact ? 3 : undefined)
+              .map((feature, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.4 + index * 0.05 }}
+                  className={`flex items-center gap-2 ${isCompact ? 'text-xs' : ''}`}
+                >
+                  <CheckCircle className='w-4 h-4 text-green-400 flex-shrink-0' />
+                  <span className={`${isCompact ? 'text-xs' : 'text-sm'} text-slate-300`}>
+                    {feature}
+                  </span>
+                </motion.div>
+              ))}
           </div>
         </div>
       </div>

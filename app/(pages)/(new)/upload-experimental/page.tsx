@@ -1,26 +1,26 @@
 'use client';
 
+import { ExperimentalHeaderIcons } from '@/components/layout/ExperimentalHeaderIcons';
+import { DEBUG_MODE } from '@/constants/debug';
+import { UPLOADS_TEST_MODE } from '@/constants/feature-flags';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import { motion } from 'framer-motion';
 import {
   ChevronLeft,
-  Home,
-  UploadCloud,
   FileAudio,
-  Play,
-  X,
-  Music,
-  Users,
   FileMusic,
+  Home,
+  Music,
+  Play,
+  UploadCloud,
+  Users,
+  X,
 } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { useSession } from 'next-auth/react';
-import { DEBUG_MODE } from '@/constants/debug';
-import { UPLOADS_TEST_MODE } from '@/constants/feature-flags';
-import { ExperimentalHeaderIcons } from '@/components/layout/ExperimentalHeaderIcons';
 import { FloatingElements } from '../experimental/components/FloatingElements';
 
 export default function UploadExperimentalPage() {
@@ -48,6 +48,13 @@ export default function UploadExperimentalPage() {
       label: t('tabs.community.label', 'songs'),
       icon: Users,
       href: '/community',
+      disabled: false,
+    },
+    {
+      id: 'community-gallery',
+      label: t('tabs.communityGallery.label', 'Community Music'),
+      icon: Users,
+      href: '/community-gallery',
       disabled: false,
     },
     {
@@ -222,13 +229,12 @@ export default function UploadExperimentalPage() {
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onClick={() => !selectedFile && fileInputRef.current?.click()}
-                className={`relative border-2 border-dashed rounded-2xl p-6 md:p-8 transition-all flex-1 flex flex-col cursor-pointer ${
-                  isDragging
+                className={`relative border-2 border-dashed rounded-2xl p-6 md:p-8 transition-all flex-1 flex flex-col cursor-pointer ${isDragging
                     ? 'border-purple-400 bg-purple-500/20 scale-[1.02]'
                     : selectedFile
                       ? 'border-purple-500/50 bg-purple-500/10 cursor-default'
                       : 'border-slate-700 bg-slate-800/30 hover:border-purple-500/50 hover:bg-purple-500/10'
-                }`}
+                  }`}
               >
                 {!selectedFile ? (
                   <div className='flex-1 flex flex-col items-center justify-center text-center'>
@@ -300,15 +306,14 @@ export default function UploadExperimentalPage() {
                             onClick={() => setSelectedDifficulty(diff)}
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
-                            className={`px-4 md:px-6 py-3 md:py-4 rounded-xl text-xs md:text-sm font-bold transition-all ${
-                              selectedDifficulty === diff
+                            className={`px-4 md:px-6 py-3 md:py-4 rounded-xl text-xs md:text-sm font-bold transition-all ${selectedDifficulty === diff
                                 ? diff === 'easy'
                                   ? 'bg-green-500/90 text-white shadow-md shadow-green-500/50'
                                   : diff === 'medium'
                                     ? 'bg-yellow-500/90 text-white shadow-md shadow-yellow-500/50'
                                     : 'bg-red-500/90 text-white shadow-md shadow-red-500/50'
                                 : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'
-                            }`}
+                              }`}
                           >
                             {diff.toUpperCase()}
                           </motion.button>

@@ -1,5 +1,7 @@
 'use client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { motion } from 'framer-motion';
+import { FeaturedHero } from './FeaturedHero';
 import { StoreItemCard } from './StoreItemCard';
 import { StoreItem, UserPoints, storeItems } from './UserPoints';
 
@@ -10,61 +12,105 @@ export function StoreTabs(props: {
   purchaseItem: (item: StoreItem) => void;
   getBadgeColor: (category: string) => string;
 }) {
+  const featuredItems = storeItems.filter(item =>
+    ['exclusive_music', 'studio_access', 'early_access'].includes(item.id)
+  );
+
   return (
     <Tabs defaultValue='all' className='w-full'>
-      <div className='overflow-x-auto scrollbar-hide mb-3'>
-        <TabsList className='grid w-full grid-cols-6 min-w-[320px] gap-1 p-1 bg-slate-800/40'>
-          <TabsTrigger value='all' className='text-xs px-2 py-1.5 min-w-0'>
+      <div className='overflow-x-auto scrollbar-hide mb-6'>
+        <TabsList className='inline-flex w-auto min-w-full gap-2 p-1.5 bg-gradient-to-r from-slate-800/60 to-slate-900/60 backdrop-blur-sm border border-slate-700/50 rounded-xl'>
+          <TabsTrigger
+            value='all'
+            className='text-sm px-4 py-2 rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-600 data-[state=active]:to-pink-600 data-[state=active]:text-white transition-all'
+          >
             {props.t('all', 'store')}
           </TabsTrigger>
-          <TabsTrigger value='gameplay' className='text-xs px-2 py-1.5 min-w-0'>
+          <TabsTrigger
+            value='gameplay'
+            className='text-sm px-4 py-2 rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-cyan-600 data-[state=active]:text-white transition-all'
+          >
             {props.t('game', 'store')}
           </TabsTrigger>
-          <TabsTrigger value='cosmetic' className='text-xs px-2 py-1.5 min-w-0'>
+          <TabsTrigger
+            value='cosmetic'
+            className='text-sm px-4 py-2 rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-600 data-[state=active]:to-pink-600 data-[state=active]:text-white transition-all'
+          >
             {props.t('cosmetic', 'store')}
           </TabsTrigger>
           <TabsTrigger
             value='exclusive'
-            className='text-xs px-2 py-1.5 min-w-0'
+            className='text-sm px-4 py-2 rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-yellow-600 data-[state=active]:to-orange-600 data-[state=active]:text-white transition-all'
           >
             {props.t('exclusive', 'store')}
           </TabsTrigger>
           <TabsTrigger
             value='early_access'
-            className='text-xs px-2 py-1.5 min-w-0'
+            className='text-sm px-4 py-2 rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-600 data-[state=active]:to-emerald-600 data-[state=active]:text-white transition-all'
           >
             {props.t('early', 'store')}
           </TabsTrigger>
-          <TabsTrigger value='creator' className='text-xs px-2 py-1.5 min-w-0'>
+          <TabsTrigger
+            value='creator'
+            className='text-sm px-4 py-2 rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-600 data-[state=active]:to-red-600 data-[state=active]:text-white transition-all'
+          >
             {props.t('creator', 'store')}
           </TabsTrigger>
         </TabsList>
       </div>
 
-      <TabsContent value='all' className='mt-0'>
-        <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
-          {storeItems.map(item => (
-            <StoreItemCard
-              key={item.id}
-              item={item}
-              userPoints={props.userPoints}
-              onPurchase={props.purchaseItem}
-              purchasing={props.purchasing === item.id}
-              getBadgeColor={props.getBadgeColor}
-              t={props.t}
-            />
-          ))}
-        </div>
+      <TabsContent value='all' className='mt-0 space-y-6'>
+        <FeaturedHero
+          featuredItems={featuredItems}
+          onPurchase={props.purchaseItem}
+          t={props.t}
+          userPoints={props.userPoints}
+        />
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+        >
+          <h3 className='text-xl font-bold text-white mb-4 flex items-center gap-2'>
+            <span className='w-1 h-6 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full' />
+            {props.t('allItems', 'store')}
+          </h3>
+          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
+            {storeItems.map((item, index) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05 }}
+              >
+                <StoreItemCard
+                  item={item}
+                  userPoints={props.userPoints}
+                  onPurchase={props.purchaseItem}
+                  purchasing={props.purchasing === item.id}
+                  getBadgeColor={props.getBadgeColor}
+                  t={props.t}
+                />
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
       </TabsContent>
 
       {['gameplay', 'cosmetic', 'exclusive', 'early_access', 'creator'].map(
         category => (
           <TabsContent key={category} value={category} className='mt-0'>
-            <div className='mb-3'>
-              <h2 className='text-base font-bold mb-1 capitalize text-white'>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className='mb-6'
+            >
+              <h2 className='text-2xl font-black mb-2 capitalize text-white flex items-center gap-3'>
+                <span className='w-1.5 h-8 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full' />
                 {category.replace('_', ' ')}
               </h2>
-              <p className='text-xs text-slate-400'>
+              <p className='text-sm text-slate-300 ml-6'>
                 {props
                   .t('unlockFeatures', 'store')
                   .replace(
@@ -72,20 +118,26 @@ export function StoreTabs(props: {
                     props.t(`categories.${category}`, 'store')
                   )}
               </p>
-            </div>
-            <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
+            </motion.div>
+            <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
               {storeItems
                 .filter(item => item.category === category)
-                .map(item => (
-                  <StoreItemCard
+                .map((item, index) => (
+                  <motion.div
                     key={item.id}
-                    item={item}
-                    userPoints={props.userPoints}
-                    onPurchase={props.purchaseItem}
-                    purchasing={props.purchasing === item.id}
-                    getBadgeColor={props.getBadgeColor}
-                    t={props.t}
-                  />
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                  >
+                    <StoreItemCard
+                      item={item}
+                      userPoints={props.userPoints}
+                      onPurchase={props.purchaseItem}
+                      purchasing={props.purchasing === item.id}
+                      getBadgeColor={props.getBadgeColor}
+                      t={props.t}
+                    />
+                  </motion.div>
                 ))}
             </div>
           </TabsContent>

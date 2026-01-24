@@ -2,12 +2,14 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { motion } from 'framer-motion';
 import {
   Coins,
   Crown,
   ExternalLink,
   Loader2,
   ShoppingCart,
+  Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
 import { StoreItem, UserPoints } from './UserPoints';
@@ -177,63 +179,114 @@ export function StoreItemCard({
   const isAvailable = item.available !== false;
 
   return (
-    <Card className='relative overflow-hidden h-full flex flex-col bg-slate-800/40 border border-slate-700/50 hover:border-yellow-500/30 transition-all'>
-      <CardHeader className='pb-2'>
-        <div className='flex items-start justify-between'>
-          <div className='flex items-center space-x-2.5'>
-            <div className='p-2 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-lg border border-purple-500/30'>
-              {item.icon}
-            </div>
-            <div className='min-w-0 flex-1'>
-              <CardTitle className='text-sm font-bold truncate text-white'>
-                {t(`storeItems.${item.name}.name`, 'store')}
-              </CardTitle>
-              {item.badge && (
-                <Badge
-                  className={`mt-1 text-[10px] ${getBadgeColor(item.category)}`}
-                >
-                  {t(`categories.${item.category}`, 'store')}
-                </Badge>
-              )}
-            </div>
-          </div>
-        </div>
-      </CardHeader>
-
-      <CardContent className='pt-0 flex flex-col flex-1'>
-        <p className='text-xs text-slate-400 mb-2.5 line-clamp-2'>
-          {t(`storeItems.${item.name}.description`, 'store')}
-        </p>
-
-        {item.cost > 0 && (
-          <div className='flex items-center justify-between mb-2.5'>
-            <div className='flex items-center space-x-1.5'>
-              <Coins className='w-3.5 h-3.5 text-yellow-400' />
-              <span className='font-bold text-yellow-400 text-sm'>
-                {item.cost}
-              </span>
-            </div>
-          </div>
-        )}
-
-        <div className='flex items-center justify-center mt-auto'>
-          <ActionSection
-            item={item}
-            hasItem={hasItem}
-            isAvailable={isAvailable}
-            onPurchase={onPurchase}
-            purchasing={purchasing}
-            canAfford={canAfford}
-            t={t}
-          />
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -8, scale: 1.02 }}
+      transition={{ duration: 0.3 }}
+      className="h-full"
+    >
+      <Card className='group relative overflow-hidden h-full flex flex-col bg-gradient-to-br from-slate-800/60 to-slate-900/60 border border-slate-700/50 hover:border-purple-500/50 transition-all duration-300 backdrop-blur-sm'>
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-600/0 via-pink-600/0 to-orange-600/0 group-hover:from-purple-600/10 group-hover:via-pink-600/10 group-hover:to-orange-600/10 transition-all duration-500" />
+        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-32 h-32 bg-pink-500/20 rounded-full blur-3xl" />
         </div>
 
-        {item.availableDate && !isAvailable && (
-          <p className='text-xs text-muted-foreground mt-2 text-center'>
-            {t('availableOn', 'store').replace('{date}', item.availableDate)}
+        <CardHeader className='pb-3 relative z-10'>
+          <div className='flex items-start justify-between gap-3'>
+            <div className='flex items-start gap-3 flex-1 min-w-0'>
+              <motion.div
+                whileHover={{ rotate: [0, -10, 10, -10, 0], scale: 1.1 }}
+                transition={{ duration: 0.5 }}
+                className='p-3 bg-gradient-to-br from-purple-500/30 to-pink-500/30 rounded-xl border border-purple-500/40 group-hover:border-purple-400/60 transition-colors shrink-0'
+              >
+                <div className="text-purple-200 group-hover:text-purple-100 transition-colors">
+                  {item.icon}
+                </div>
+              </motion.div>
+              <div className='min-w-0 flex-1'>
+                <CardTitle className='text-base font-bold text-white mb-1.5 group-hover:text-purple-100 transition-colors'>
+                  {t(`storeItems.${item.name}.name`, 'store')}
+                </CardTitle>
+                {item.badge && (
+                  <Badge className={`text-[10px] ${getBadgeColor(item.category)}`}>
+                    {t(`categories.${item.category}`, 'store')}
+                  </Badge>
+                )}
+              </div>
+            </div>
+            {hasItem && (
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                className="shrink-0"
+              >
+                <div className="p-2 rounded-full bg-green-500/20 border border-green-500/40">
+                  <Crown className="w-4 h-4 text-green-400" />
+                </div>
+              </motion.div>
+            )}
+          </div>
+        </CardHeader>
+
+        <CardContent className='pt-0 flex flex-col flex-1 relative z-10'>
+          <p className='text-sm text-slate-300 mb-4 line-clamp-2 group-hover:text-slate-200 transition-colors'>
+            {t(`storeItems.${item.name}.description`, 'store')}
           </p>
+
+          {item.cost > 0 && (
+            <div className='mb-4'>
+              <div className='inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-500/30 group-hover:border-yellow-400/50 transition-colors'>
+                <Coins className='w-4 h-4 text-yellow-400' />
+                <span className='font-black text-yellow-300 text-lg'>
+                  {item.cost.toLocaleString()}
+                </span>
+                <span className='text-xs text-yellow-400/70'>{t('points', 'store')}</span>
+              </div>
+            </div>
+          )}
+
+          <div className='mt-auto'>
+            <ActionSection
+              item={item}
+              hasItem={hasItem}
+              isAvailable={isAvailable}
+              onPurchase={onPurchase}
+              purchasing={purchasing}
+              canAfford={canAfford}
+              t={t}
+            />
+          </div>
+
+          {item.availableDate && !isAvailable && (
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className='text-xs text-slate-400 mt-3 text-center'
+            >
+              {t('availableOn', 'store').replace('{date}', item.availableDate)}
+            </motion.p>
+          )}
+        </CardContent>
+
+        {!hasItem && canAfford && isAvailable && (
+          <motion.div
+            className="absolute top-2 right-2 z-20"
+            animate={{
+              scale: [1, 1.2, 1],
+              rotate: [0, 5, -5, 0]
+            }}
+            transition={{
+              duration: 2,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+          >
+            <Sparkles className="w-4 h-4 text-yellow-400" />
+          </motion.div>
         )}
-      </CardContent>
-    </Card>
+      </Card>
+    </motion.div>
   );
 }

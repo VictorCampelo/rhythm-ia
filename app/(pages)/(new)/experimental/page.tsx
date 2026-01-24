@@ -1,39 +1,32 @@
 'use client';
 
+import { useAccessControl } from '@/hooks/use-access-control';
 import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
-import { useUserData } from '@/contexts/UserDataContext';
 import { useIntl } from '@/providers/IntlProvider';
-import { useSession } from 'next-auth/react';
-import { useAccessControl } from '@/hooks/use-access-control';
-import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import {
-  ArrowUpDown,
-  ChevronLeft,
-  Filter,
-  Home,
-  Search,
-  Music,
-  Users,
-  UploadCloud,
   FileMusic,
+  Filter,
+  Music,
+  Search,
+  UploadCloud,
+  Users
 } from 'lucide-react';
-import Image from 'next/image';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { toast } from 'sonner';
 import { CascadingSongList } from './components/CascadingSongList';
-import { GameLikeRightPanel } from './components/GameLikeRightPanel';
 import { ExperimentalTwoColumnLayout } from './components/ExperimentalTwoColumnLayout';
+import { GameLikeRightPanel } from './components/GameLikeRightPanel';
 
 export default function ExperimentalPage() {
   const router = useRouter();
-  const { t, locale, setLocale } = useIntl();
+  const { t } = useIntl();
   const { data: session } = useSession();
-  const { points, hasActiveSubscription, subscriptionType, loading: pointsLoading } = useUserData();
   const { isPremium, isPremiumPlus } = useAccessControl();
-  
+
   const isLoggedIn = !!session?.user;
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGenre, setSelectedGenre] = useState('all');
@@ -70,6 +63,13 @@ export default function ExperimentalPage() {
       label: t('tabs.community.label', 'songs'),
       icon: Users,
       href: '/community',
+      disabled: false,
+    },
+    {
+      id: 'community-gallery',
+      label: t('tabs.communityGallery.label', 'Community Music'),
+      icon: Users,
+      href: '/community-gallery',
       disabled: false,
     },
     {
@@ -215,10 +215,10 @@ export default function ExperimentalPage() {
 
       // Check access to song
       if (!canAccessSong(music)) {
-        const isExclusive = music.isExclusive || 
-          music.accessLevel === 'premium_plus' || 
+        const isExclusive = music.isExclusive ||
+          music.accessLevel === 'premium_plus' ||
           music.premiumLevel === 'premium_plus';
-        
+
         if (isExclusive) {
           toast.error(t('premium.exclusiveRequired', 'songs') || 'Premium Plus subscription required');
         } else {
@@ -326,8 +326,8 @@ export default function ExperimentalPage() {
   // Right Panel Header (Desktop)
   // Mobile Modal Content
   const mobileModalContent = detailedSong ? (
-    <GameLikeRightPanel 
-      song={detailedSong} 
+    <GameLikeRightPanel
+      song={detailedSong}
       onStartGame={handleStartGame}
       onClose={() => setShowMobileModal(false)}
     />

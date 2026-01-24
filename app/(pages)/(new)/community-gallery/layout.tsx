@@ -1,6 +1,6 @@
 'use client';
 
-export default function ProfileExperimentalLayout({
+export default function CollectionExperimentalLayout({
   children,
 }: {
   children: React.ReactNode;

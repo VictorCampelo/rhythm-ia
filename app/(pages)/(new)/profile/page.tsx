@@ -3,18 +3,15 @@
 import { AccessGate } from '@/components/premium/AccessGate';
 import { useAchievements } from '@/hooks/use-achievements';
 import { useIntl } from '@/providers/IntlProvider';
-import { motion } from 'framer-motion';
-import { FloatingElements } from '../experimental/components/FloatingElements';
-import { ExperimentalProfileInfo } from '../profile-experimental/components/ExperimentalProfileInfo';
-import { ExperimentalUserStats } from '../profile-experimental/components/ExperimentalUserStats';
-import { ExperimentalSubscriptionCard } from '../profile-experimental/components/ExperimentalSubscriptionCard';
-import { ExperimentalAchievementsSection } from '../profile-experimental/components/ExperimentalAchievementsSection';
-import { ExperimentalGameHistory } from '../profile-experimental/components/ExperimentalGameHistory';
-import { ExperimentalHeaderIcons } from '@/components/layout/ExperimentalHeaderIcons';
-import { ExperimentalTwoColumnLayout } from '../experimental/components/ExperimentalTwoColumnLayout';
-import { Home, Music, Users, UploadCloud, FileMusic, ChevronLeft } from 'lucide-react';
+import { FileMusic, Music, UploadCloud, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { ExperimentalTwoColumnLayout } from '../experimental/components/ExperimentalTwoColumnLayout';
+import { ExperimentalAchievementsSection } from './components/ExperimentalAchievementsSection';
+import { ExperimentalGameHistory } from './components/ExperimentalGameHistory';
+import { ExperimentalProfileInfo } from './components/ExperimentalProfileInfo';
+import { ExperimentalSubscriptionCard } from './components/ExperimentalSubscriptionCard';
+import { ExperimentalUserStats } from './components/ExperimentalUserStats';
 
 export default function ProfilePage() {
   const { t } = useIntl();
@@ -48,6 +45,13 @@ export default function ProfilePage() {
       disabled: false,
     },
     {
+      id: 'community-gallery',
+      label: t('tabs.communityGallery.label', 'Community Music'),
+      icon: Users,
+      href: '/community-gallery',
+      disabled: false,
+    },
+    {
       id: 'uploads',
       label: t('tabs.uploads.label', 'songs'),
       icon: UploadCloud,
@@ -74,38 +78,33 @@ export default function ProfilePage() {
 
   // Left Panel Content
   const leftPanelContent = (
-    <>
+    <div className='grid h-full min-h-0 grid-rows-[auto,1fr] gap-3'>
       <ExperimentalProfileInfo />
-      <ExperimentalSubscriptionCard />
-    </>
+      <div className='min-h-0'>
+        <ExperimentalSubscriptionCard variant='compact' />
+      </div>
+    </div>
   );
 
   // Right Panel Content
   const rightPanelContent = (
-    <>
-      {/* Stats and History Row - Equal Height Cards */}
-      <div className='grid grid-cols-1 lg:grid-cols-2 gap-2 items-stretch'>
-        {/* Stats Column */}
-        <div>
-          <ExperimentalUserStats />
-        </div>
-
-        {/* Game History Column */}
-        <div>
-          <ExperimentalGameHistory />
+    <div className='grid h-full min-h-0 gap-3 lg:grid-cols-[0.6fr,0.4fr]'>
+      <div className='grid h-full min-h-0 gap-3 lg:grid-rows-[auto,1fr]'>
+        <ExperimentalUserStats />
+        <div className='min-h-0'>
+          <ExperimentalAchievementsSection
+            unlockedCount={unlockedCount}
+            totalCount={totalCount}
+            unlockedTrophiesCount={unlockedTrophiesCount}
+            loading={loading}
+            variant='compact'
+          />
         </div>
       </div>
-
-      {/* Achievements Section - Full Width Below */}
-      <div>
-        <ExperimentalAchievementsSection
-          unlockedCount={unlockedCount}
-          totalCount={totalCount}
-          unlockedTrophiesCount={unlockedTrophiesCount}
-          loading={loading}
-        />
+      <div className='h-full min-h-0'>
+        <ExperimentalGameHistory variant='compact' />
       </div>
-    </>
+    </div>
   );
 
   return (

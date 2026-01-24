@@ -4,6 +4,7 @@ import { useIntl } from '@/providers/IntlProvider';
 import { motion } from 'framer-motion';
 import {
   FileMusic,
+  Loader2,
   Music,
   ShoppingBag,
   UploadCloud,
@@ -13,12 +14,11 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { ExperimentalTwoColumnLayout } from '../experimental/components/ExperimentalTwoColumnLayout';
-import { StoreTabs } from './components/StoreTabs';
-import { StoreItem, UserPoints, storeItems } from './components/UserPoints';
-import { UserPremiumCardDetails } from './components/UserPremiumCardDetails';
-import { QuickActions } from './components/QuickActions';
 import { AccessSubscriptionsCard } from './components/AccessSubscriptionsCard';
-import { Loader2 } from 'lucide-react';
+import { QuickActions } from './components/QuickActions';
+import { StoreTabs } from './components/StoreTabs';
+import { StoreItem, UserPoints } from './components/UserPoints';
+import { UserPremiumCardDetails } from './components/UserPremiumCardDetails';
 
 export default function StorePage() {
   const { t } = useIntl();
@@ -44,6 +44,13 @@ export default function StorePage() {
       label: t('tabs.community.label', 'songs'),
       icon: Users,
       href: '/community',
+      disabled: false,
+    },
+    {
+      id: 'community-gallery',
+      label: t('tabs.communityGallery.label', 'Community Music'),
+      icon: Users,
+      href: '/community-gallery',
       disabled: false,
     },
     {
@@ -121,8 +128,8 @@ export default function StorePage() {
         const errorData = await response.json();
         toast.error(
           errorData.error?.message ||
-            errorData.error ||
-            t('errorPurchasingItem', 'store')
+          errorData.error ||
+          t('errorPurchasingItem', 'store')
         );
       }
     } catch {
@@ -151,51 +158,92 @@ export default function StorePage() {
 
   // Main Content
   const leftPanelContent = (
-    <div className='flex-1 overflow-y-auto min-h-0 scrollbar-thin scrollbar-thumb-yellow-500/20 scrollbar-track-transparent'>
+    <div className='flex-1 overflow-y-auto min-h-0 scrollbar-thin scrollbar-thumb-purple-500/20 scrollbar-track-transparent'>
       {loading ? (
-        <div className='flex items-center justify-center min-h-[50vh] p-4'>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className='flex items-center justify-center min-h-[50vh] p-4'
+        >
           <div className='text-center'>
-            <Loader2 className='w-8 h-8 animate-spin mx-auto mb-4 text-yellow-400' />
-            <p className='text-slate-400 text-sm'>{t('loading', 'store')}</p>
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+            >
+              <Loader2 className='w-10 h-10 mx-auto mb-4 text-purple-400' />
+            </motion.div>
+            <p className='text-slate-300 text-sm font-medium'>{t('loading', 'store')}</p>
           </div>
-        </div>
+        </motion.div>
       ) : !session?.user ? (
-        <div className='flex items-center justify-center min-h-[50vh] p-4'>
-          <div className='text-center'>
-            <ShoppingBag className='w-12 h-12 text-slate-500 mx-auto mb-3' />
-            <h2 className='text-lg font-bold text-white mb-2'>{t('title', 'store')}</h2>
-            <p className='text-slate-400 text-sm'>{t('loginRequired', 'store')}</p>
-          </div>
-        </div>
-      ) : (
-        <div className='space-y-4 p-4 md:p-5'>
-          {/* Page Title */}
-          <div className='mb-4 pb-4 border-b border-yellow-500/10'>
-            <div className='flex items-center gap-2 mb-2'>
-              <div className='p-2 rounded-lg bg-gradient-to-br from-yellow-500/20 to-orange-500/20 border border-yellow-500/30'>
-                <ShoppingBag className='w-5 h-5 text-yellow-300' />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className='flex items-center justify-center min-h-[50vh] p-4'
+        >
+          <div className='text-center max-w-md'>
+            <motion.div
+              animate={{ y: [0, -10, 0] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+              className='mb-6'
+            >
+              <div className='inline-block p-6 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 border border-purple-500/30'>
+                <ShoppingBag className='w-16 h-16 text-purple-300' />
               </div>
-              <h1 className='text-2xl sm:text-3xl md:text-4xl font-black bg-gradient-to-r from-yellow-300 via-orange-300 to-yellow-300 bg-clip-text text-transparent'>
-                {t('title', 'store')}
-              </h1>
-            </div>
-            <p className='text-sm text-yellow-300 font-semibold'>
-              {t('storeSubtitle', 'Unlock premium features and exclusive content')}
-            </p>
+            </motion.div>
+            <h2 className='text-2xl font-black text-white mb-3 bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent'>
+              {t('title', 'store')}
+            </h2>
+            <p className='text-slate-300 text-base'>{t('loginRequired', 'store')}</p>
           </div>
+        </motion.div>
+      ) : (
+        <div className='space-y-6 p-4 md:p-6 lg:p-8'>
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className='mb-6'
+          >
+            <div className='flex items-center gap-3 mb-3'>
+              <motion.div
+                animate={{
+                  rotate: [0, 5, -5, 0],
+                  scale: [1, 1.05, 1]
+                }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+                className='p-3 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 border border-purple-500/30'
+              >
+                <ShoppingBag className='w-6 h-6 text-purple-300' />
+              </motion.div>
+              <div>
+                <h1 className='text-3xl sm:text-4xl md:text-5xl font-black bg-gradient-to-r from-purple-300 via-pink-300 to-orange-300 bg-clip-text text-transparent'>
+                  {t('title', 'store')}
+                </h1>
+                <p className='text-sm sm:text-base text-slate-300 font-medium mt-1'>
+                  {t('storeSubtitle', 'Unlock premium features and exclusive content')}
+                </p>
+              </div>
+            </div>
+          </motion.div>
 
-          {/* User Points Card */}
           <UserPremiumCardDetails t={t} userPoints={userPoints} />
 
-          {/* Subscription Card */}
           {userPoints.hasActiveSubscription && (
-            <AccessSubscriptionsCard t={t} userPoints={userPoints} />
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <AccessSubscriptionsCard t={t} userPoints={userPoints} />
+            </motion.div>
           )}
 
-          {/* Quick Actions */}
           <QuickActions t={t} />
 
-          {/* Store Tabs */}
           <StoreTabs
             t={t}
             userPoints={userPoints}
