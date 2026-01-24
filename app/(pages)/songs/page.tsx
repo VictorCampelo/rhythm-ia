@@ -9,7 +9,7 @@ import { AccessGate } from '@/components/premium/AccessGate';
 import { Button } from '@/components/ui/button';
 import { FEATURE_ACCESS } from '@/constants/access-control';
 import { DEBUG_MODE } from '@/constants/debug';
-import { SPACING, TOUCH_TARGETS, TYPOGRAPHY } from '@/constants/design-system';
+import { SPACING } from '@/constants/design-system';
 import { UPLOADS_TEST_MODE } from '@/constants/feature-flags';
 import { useAccessControl } from '@/hooks/use-access-control';
 import { Music as MusicType } from '@/lib/types/collections';
@@ -172,134 +172,118 @@ function SongsPageContent() {
       </div>
 
       <div className='relative z-10 flex-1 flex flex-col min-h-0'>
-        <header
-          className='flex-shrink-0'
+        <div
+          className='flex flex-col md:grid md:items-stretch gap-4 md:gap-6 flex-1 min-h-0'
           style={{
             paddingTop: SPACING['2xl'],
-            paddingBottom: SPACING.lg,
-            paddingLeft: SPACING.lg,
-            paddingRight: SPACING.lg,
-          }}
-        >
-          <div className='text-center mx-auto'>
-            <div className='flex justify-center'>
-              <nav
-                className='bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50'
-                style={{ padding: SPACING.xs }}
-              >
-                <div
-                  className='flex flex-wrap justify-center'
-                  style={{ gap: SPACING.xs }}
-                >
-                  {tabs.map(tab => {
-                    const Icon = tab.icon;
-                    const isActive = activeTab === tab.id;
-                    const hasAccess = canAccess(tab.requiredFeature);
-
-                    return (
-                      <Button
-                        key={tab.id}
-                        variant='ghost'
-                        onClick={() => setActiveTab(tab.id as any)}
-                        disabled={!hasAccess}
-                        className={`
-                            relative flex items-center justify-center rounded-lg transition-all duration-300 font-medium
-                            ${(() => {
-                              if (isActive) {
-                                return `bg-gradient-to-r ${tab.gradient} text-white shadow-lg ${tab.shadowColor}`;
-                              }
-                              if (hasAccess) {
-                                return 'text-slate-400 hover:text-white hover:bg-slate-800/60';
-                              }
-                              return 'text-slate-500 opacity-50 cursor-not-allowed';
-                            })()}
-                          `}
-                        style={{
-                          minHeight: TOUCH_TARGETS.medium,
-                          paddingLeft: SPACING.md,
-                          paddingRight: SPACING.md,
-                          paddingTop: SPACING.sm,
-                          paddingBottom: SPACING.sm,
-                          gap: SPACING.xs,
-                          fontSize: TYPOGRAPHY.fontSize.sm,
-                        }}
-                      >
-                        <Icon className='w-4 h-4 flex-shrink-0' />
-                        <span className='hidden sm:inline whitespace-nowrap'>
-                          {tab.label}
-                        </span>
-                        {!hasAccess && (
-                          <Crown className='w-3 h-3 text-yellow-400 ml-1' />
-                        )}
-                      </Button>
-                    );
-                  })}
-                </div>
-              </nav>
-            </div>
-          </div>
-        </header>
-
-        <main
-          className='flex-1 min-h-0 flex flex-col overflow-y-auto scrollbar-hide'
-          style={{
             paddingLeft: SPACING.lg,
             paddingRight: SPACING.lg,
             paddingBottom: SPACING.lg,
+            gridTemplateColumns: '56px 1fr',
+            alignItems: 'stretch',
           }}
         >
-          <div className='w-full bg-slate-900/40 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden flex-1 flex flex-col'>
-            <div
-              className='h-full overflow-y-auto scrollbar-hide'
-              style={{ padding: SPACING['md'] }}
+          <aside className='flex-shrink-0 md:justify-self-start md:self-stretch w-14'>
+            <nav
+              className='bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50 px-2 py-2 md:py-3'
             >
-              {activeTab === 'library' && (
-                <AccessGate feature='MUSIC_LIBRARY_BASIC'>
-                  <LibraryTab
-                    onStartPreloaded={handleStartPreloaded}
-                    isLoggedIn={isLoggedIn}
-                  />
-                </AccessGate>
-              )}
-              {activeTab === 'community' && (
-                <AccessGate feature='MUSIC_LIBRARY_BASIC'>
-                  <CommunityGalleryTab />
-                </AccessGate>
-              )}
-              {activeTab === 'challenges' && (
-                <AccessGate feature='GAME_BASIC'>
-                  <DailyChallengesTab onStartPreloaded={handleStartPreloaded} />
-                </AccessGate>
-              )}
-              {activeTab === 'seasons' && (
-                <AccessGate feature='MUSIC_LIBRARY_FULL'>
-                  <SeasonsTab onStartPreloaded={handleStartPreloaded} />
-                </AccessGate>
-              )}
-              {activeTab === 'weekly' && (
-                <AccessGate feature='MUSIC_LIBRARY_FULL'>
-                  <WeeklyTab onStartPreloaded={handleStartPreloaded} />
-                </AccessGate>
-              )}
-              {activeTab === 'uploads' && (
-                <AccessGate feature='UPLOAD_BASIC'>
-                  <UploadsTab
-                    fileInput={fileInput as RefObject<HTMLInputElement>}
-                    isLoggedIn={isLoggedIn}
-                    onFileUpload={onFileUpload}
-                    audioFile={audioFile}
-                    startUploaded={startUploaded}
-                  />
-                </AccessGate>
-              )}
-              {activeTab === 'collection' && (
-                <AccessGate feature='STUDIO_BASIC'>
-                  <CollectionTab onStartPreloaded={handleStartPreloaded} />
-                </AccessGate>
-              )}
+              <div
+                className='flex md:flex-col md:items-stretch items-center justify-center'
+                style={{ gap: SPACING.xs }}
+              >
+                {tabs.map(tab => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  const hasAccess = canAccess(tab.requiredFeature);
+
+                  return (
+                    <Button
+                      key={tab.id}
+                      variant='ghost'
+                      onClick={() => setActiveTab(tab.id as any)}
+                      disabled={!hasAccess}
+                      className={`
+                          relative flex items-center justify-center rounded-lg transition-all duration-200 font-medium w-10 h-10
+                          ${(() => {
+                          if (isActive) {
+                            return `bg-gradient-to-br ${tab.gradient} text-white shadow-md ${tab.shadowColor}`;
+                          }
+                          if (hasAccess) {
+                            return 'text-slate-300 hover:text-white hover:bg-slate-800/60';
+                          }
+                          return 'text-slate-500 opacity-50 cursor-not-allowed';
+                        })()}
+                        `}
+                      title={tab.label}
+                    >
+                      <Icon className='w-4 h-4 flex-shrink-0' />
+                      <span className='sr-only'>{tab.label}</span>
+                      {!hasAccess && (
+                        <Crown className='w-3 h-3 text-yellow-400 absolute -top-1 -right-1' />
+                      )}
+                    </Button>
+                  );
+                })}
+              </div>
+            </nav>
+          </aside>
+
+          <main
+            className='flex-1 w-full min-w-0 min-h-0 flex flex-col overflow-y-auto scrollbar-hide'
+          >
+            <div className='w-full bg-slate-900/40 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden flex-1 flex flex-col'>
+              <div
+                className='h-full overflow-y-auto scrollbar-hide'
+                style={{ padding: SPACING['md'] }}
+              >
+                {activeTab === 'library' && (
+                  <AccessGate feature='MUSIC_LIBRARY_BASIC'>
+                    <LibraryTab
+                      onStartPreloaded={handleStartPreloaded}
+                      isLoggedIn={isLoggedIn}
+                    />
+                  </AccessGate>
+                )}
+                {activeTab === 'community' && (
+                  <AccessGate feature='MUSIC_LIBRARY_BASIC'>
+                    <CommunityGalleryTab />
+                  </AccessGate>
+                )}
+                {activeTab === 'challenges' && (
+                  <AccessGate feature='GAME_BASIC'>
+                    <DailyChallengesTab onStartPreloaded={handleStartPreloaded} />
+                  </AccessGate>
+                )}
+                {activeTab === 'seasons' && (
+                  <AccessGate feature='MUSIC_LIBRARY_FULL'>
+                    <SeasonsTab onStartPreloaded={handleStartPreloaded} />
+                  </AccessGate>
+                )}
+                {activeTab === 'weekly' && (
+                  <AccessGate feature='MUSIC_LIBRARY_FULL'>
+                    <WeeklyTab onStartPreloaded={handleStartPreloaded} />
+                  </AccessGate>
+                )}
+                {activeTab === 'uploads' && (
+                  <AccessGate feature='UPLOAD_BASIC'>
+                    <UploadsTab
+                      fileInput={fileInput as RefObject<HTMLInputElement>}
+                      isLoggedIn={isLoggedIn}
+                      onFileUpload={onFileUpload}
+                      audioFile={audioFile}
+                      startUploaded={startUploaded}
+                    />
+                  </AccessGate>
+                )}
+                {activeTab === 'collection' && (
+                  <AccessGate feature='STUDIO_BASIC'>
+                    <CollectionTab onStartPreloaded={handleStartPreloaded} />
+                  </AccessGate>
+                )}
+              </div>
             </div>
-          </div>
-        </main>
+          </main>
+        </div>
       </div>
     </div>
   );

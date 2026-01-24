@@ -1,9 +1,10 @@
 'use client';
 
-import { signIn, signOut, useSession } from 'next-auth/react';
-import { Button } from '../ui/button';
 import { useIntl } from '@/providers/IntlProvider';
+import { User } from 'lucide-react';
+import { signIn, signOut, useSession } from 'next-auth/react';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { Button } from '../ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,7 +29,12 @@ export function LoginButton() {
   };
 
   if (status === 'loading') {
-    return <Button disabled>{t('auth.loginButton.loading')}</Button>;
+    return (
+      <Button variant='ghost' size='icon' className='h-8 w-8' disabled>
+        <User className='w-4 h-4 opacity-60' />
+        <span className='sr-only'>{t('auth.loginButton.loading')}</span>
+      </Button>
+    );
   }
 
   if (session) {
@@ -41,9 +47,7 @@ export function LoginButton() {
                 src={session.user?.image || ''}
                 alt={session.user?.name || ''}
               />
-              <AvatarFallback>
-                {session.user?.name?.charAt(0) || 'U'}
-              </AvatarFallback>
+              <AvatarFallback>{session.user?.name?.charAt(0) || 'U'}</AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
@@ -59,5 +63,15 @@ export function LoginButton() {
     );
   }
 
-  return <Button onClick={handleSignIn}>{t('auth.loginButton.signIn')}</Button>;
+  return (
+    <Button
+      onClick={handleSignIn}
+      variant='ghost'
+      size='icon'
+      className='h-8 w-8'
+      aria-label={t('auth.loginButton.signIn')}
+    >
+      <User className='w-4 h-4' />
+    </Button>
+  );
 }

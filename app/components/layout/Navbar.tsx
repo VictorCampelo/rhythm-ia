@@ -94,43 +94,41 @@ export default function Navbar() {
   return (
     <>
       <nav className='fixed top-0 w-full bg-black/80 backdrop-blur-lg z-50 border-b border-white/10'>
-        <div className='container mx-auto px-4'>
-          <div className='flex justify-between items-center h-14'>
-            <Link
-              href='/'
-              className='group flex items-center gap-2 font-bold text-white'
-            >
-              <Image
-                src='/Rhyffy.png'
-                alt='Rhyffy'
-                width={28}
-                height={28}
-                className='group-hover:rotate-12 transition-transform'
-                priority
-                suppressHydrationWarning
-              />
-              <span className='bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent'>
-                Rhyffy
-              </span>
-            </Link>
+        <div className='container mx-auto px-2'>
+          <div className='flex items-center h-12 gap-2'>
+            <div className='flex items-center gap-1.5'>
+              <Link
+                href='/'
+                className='group flex items-center gap-1.5 font-semibold text-white text-sm'
+              >
+                <Image
+                  src='/Rhyffy.png'
+                  alt='Rhyffy'
+                  width={22}
+                  height={22}
+                  className='group-hover:rotate-12 transition-transform'
+                  priority
+                  suppressHydrationWarning
+                />
+                <span className='sr-only'>Rhyffy</span>
+              </Link>
+            </div>
 
-            <div className='hidden md:flex items-center gap-1'>
-              {navLinks.map(({ href, icon: Icon, labelKey, gradient }) => (
+            <div className='hidden md:flex items-center gap-1.5 flex-1'>
+              {navLinks.map(({ href, icon: Icon, labelKey }) => (
                 <Link
                   key={href}
                   href={href}
-                  className='group flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-300 hover:text-white rounded-md hover:bg-white/5 transition-all'
+                  className='group flex items-center justify-center w-8 h-8 text-gray-300 hover:text-white rounded-md hover:bg-white/5 transition-colors'
+                  aria-label={t(`layout.navbar.${labelKey}`)}
                 >
                   <Icon className='w-4 h-4' suppressHydrationWarning />
-                  <span>{t(`layout.navbar.${labelKey}`)}</span>
-                  <span
-                    className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r ${gradient} scale-x-0 group-hover:scale-x-100 transition-transform origin-left`}
-                  />
+                  <span className='sr-only'>{t(`layout.navbar.${labelKey}`)}</span>
                 </Link>
               ))}
             </div>
 
-            <div className='hidden md:flex items-center gap-2'>
+            <div className='hidden md:flex items-center gap-1.5'>
               <UserPointsDisplay />
               <PremiumIndicator />
               <LanguageSelector />
@@ -158,10 +156,10 @@ export default function Navbar() {
             className='fixed inset-0 bg-black/60'
             onClick={() => setIsOpen(false)}
           />
-          <div className='fixed top-0 right-0 h-full w-72 bg-gray-900/95 backdrop-blur-lg border-l border-white/10'>
-            <div className='p-4'>
-              <div className='flex justify-between items-center mb-4'>
-                <span className='font-semibold text-white'>
+          <div className='fixed top-0 right-0 h-full w-64 bg-gray-900/95 backdrop-blur-lg border-l border-white/10'>
+            <div className='p-3'>
+              <div className='flex justify-between items-center mb-3'>
+                <span className='font-semibold text-white text-sm'>
                   {t('layout.navbar.menu')}
                 </span>
                 <button
@@ -178,21 +176,21 @@ export default function Navbar() {
                     key={href}
                     href={href}
                     onClick={() => setIsOpen(false)}
-                    className='flex items-center gap-3 px-3 py-2.5 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-all'
+                    className='flex items-center gap-2.5 px-3 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors'
                   >
                     <div
-                      className={`w-8 h-8 bg-gradient-to-br ${gradient}/20 rounded-lg flex items-center justify-center`}
+                      className={`w-7 h-7 bg-gradient-to-br ${gradient}/15 rounded-md flex items-center justify-center`}
                     >
                       <Icon className='w-4 h-4' />
                     </div>
-                    <span className='font-medium'>
+                    <span className='font-medium text-sm truncate'>
                       {t(`layout.navbar.${labelKey}`)}
                     </span>
                   </Link>
                 ))}
               </div>
 
-              <div className='mt-4 pt-4 border-t border-white/10 space-y-3'>
+              <div className='mt-3 pt-3 border-t border-white/10 space-y-3'>
                 <div className='flex items-center justify-between'>
                   <UserPointsDisplay />
                   <PremiumIndicator />

@@ -1,8 +1,8 @@
 'use client';
 
-import { Coins } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useUserData } from '@/contexts/UserDataContext';
+import { Coins } from 'lucide-react';
 
 export function UserPointsDisplay() {
   const { points, loading, isAuthenticated } = useUserData();
@@ -21,9 +21,9 @@ export function UserPointsDisplay() {
   }
 
   return (
-    <Badge className='flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 text-yellow-300 border border-yellow-500/30 hover:from-yellow-500/30 hover:to-orange-500/30 transition-all duration-300'>
-      <Coins className='w-3.5 h-3.5' />
-      <span className='font-semibold text-sm'>
+    <Badge className='flex items-center gap-1 px-2.5 py-1 bg-gradient-to-r from-yellow-500/15 to-orange-500/15 text-yellow-200 border border-yellow-500/25 hover:from-yellow-500/25 hover:to-orange-500/25 transition-all duration-200'>
+      <Coins className='w-3 h-3' />
+      <span className='font-semibold text-xs leading-none'>
         {points?.toLocaleString() || 0}
       </span>
     </Badge>

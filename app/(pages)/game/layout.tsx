@@ -15,17 +15,19 @@ export default function GameLayout({
           maxHeight: '100dvh',
           overflow: 'hidden',
           position: 'relative',
+          paddingTop: '3.5rem',
         }}
       >
         <div className='shrink-0 flex-none'>
           <Navbar />
         </div>
         <main
-          className='flex-1 min-h-0 max-h-full overflow-hidden pt-14'
+          className='flex-1 min-h-0 max-h-full overflow-hidden'
           style={{
             flex: '1 1 0%',
-            minHeight: '0',
-            maxHeight: '100%',
+            minHeight: 'calc(100dvh - 56px)',
+            maxHeight: 'calc(100dvh - 56px)',
+            height: 'calc(100dvh - 56px)',
             overflow: 'hidden',
           }}
         >
