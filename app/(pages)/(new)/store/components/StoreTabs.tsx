@@ -12,8 +12,8 @@ export function StoreTabs(props: {
 }) {
   return (
     <Tabs defaultValue='all' className='w-full'>
-      <div className='overflow-x-auto scrollbar-hide'>
-        <TabsList className='grid w-full grid-cols-6 min-w-[320px] gap-1 p-1'>
+      <div className='overflow-x-auto scrollbar-hide mb-3'>
+        <TabsList className='grid w-full grid-cols-6 min-w-[320px] gap-1 p-1 bg-slate-800/40'>
           <TabsTrigger value='all' className='text-xs px-2 py-1.5 min-w-0'>
             {props.t('all', 'store')}
           </TabsTrigger>
@@ -41,8 +41,8 @@ export function StoreTabs(props: {
         </TabsList>
       </div>
 
-      <TabsContent value='all' className='mt-4 sm:mt-6'>
-        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6'>
+      <TabsContent value='all' className='mt-0'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
           {storeItems.map(item => (
             <StoreItemCard
               key={item.id}
@@ -59,12 +59,12 @@ export function StoreTabs(props: {
 
       {['gameplay', 'cosmetic', 'exclusive', 'early_access', 'creator'].map(
         category => (
-          <TabsContent key={category} value={category} className='mt-4 sm:mt-6'>
-            <div className='mb-4 sm:mb-6'>
-              <h2 className='text-lg sm:text-xl lg:text-2xl font-bold mb-2 capitalize'>
+          <TabsContent key={category} value={category} className='mt-0'>
+            <div className='mb-3'>
+              <h2 className='text-base font-bold mb-1 capitalize text-white'>
                 {category.replace('_', ' ')}
               </h2>
-              <p className='text-sm text-muted-foreground'>
+              <p className='text-xs text-slate-400'>
                 {props
                   .t('unlockFeatures', 'store')
                   .replace(
@@ -73,7 +73,7 @@ export function StoreTabs(props: {
                   )}
               </p>
             </div>
-            <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6'>
+            <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
               {storeItems
                 .filter(item => item.category === category)
                 .map(item => (

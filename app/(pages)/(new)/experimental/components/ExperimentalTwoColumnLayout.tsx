@@ -24,7 +24,7 @@ interface ExperimentalTwoColumnLayoutProps {
   leftPanelWidth?: string; // e.g., 'md:w-[38%] lg:w-[35%]'
   
   // Right Panel Props
-  rightPanelContent: ReactNode;
+  rightPanelContent?: ReactNode | null;
   rightPanelHeader?: ReactNode; // Optional header for right panel (e.g., header icons)
   
   // Header Props
@@ -107,7 +107,7 @@ export function ExperimentalTwoColumnLayout({
       {/* Main Layout - Two Column Responsive */}
       <div className='flex flex-col md:flex-row w-full h-screen relative p-2 sm:p-3 md:p-4 gap-2 sm:gap-3 md:gap-4 overflow-hidden'>
         {/* Left Panel */}
-        <div className={`w-full ${leftPanelWidth} flex-shrink-0 flex flex-col relative z-10 bg-slate-900/30 backdrop-blur-sm md:border-r border-slate-700/30 rounded-xl shadow-xl overflow-hidden h-full`}>
+        <div className={`w-full ${leftPanelWidth} flex-shrink-0 flex flex-col relative z-10 bg-slate-900/30 backdrop-blur-sm ${rightPanelContent ? 'md:border-r border-slate-700/30' : ''} rounded-xl shadow-xl overflow-hidden h-full`}>
           {/* Top Navigation Bar */}
           <div className='flex-shrink-0 relative'>
             <div className={`absolute inset-0 bg-gradient-to-r ${headerGradient}`} />
@@ -171,52 +171,54 @@ export function ExperimentalTwoColumnLayout({
           </div>
         </div>
 
-        {/* Right Panel */}
-        {isMobile && mobileModalContent && showMobileModal ? (
-          // Mobile: Show as modal
-          <AnimatePresence>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className='fixed top-0 left-0 right-0 bottom-0 z-[9999] flex items-center justify-center p-4'
-              onClick={onCloseMobileModal}
-            >
-              {/* Backdrop */}
+        {/* Right Panel - Only render if content is provided */}
+        {rightPanelContent && (
+          isMobile && mobileModalContent && showMobileModal ? (
+            // Mobile: Show as modal
+            <AnimatePresence>
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className='absolute inset-0 bg-black/80 backdrop-blur-md'
-              />
-              
-              {/* Modal Content */}
-              <motion.div
-                initial={{ scale: 0.9, y: 20, opacity: 0 }}
-                animate={{ scale: 1, y: 0, opacity: 1 }}
-                exit={{ scale: 0.9, y: 20, opacity: 0 }}
-                onClick={(e) => e.stopPropagation()}
-                className='relative w-full h-full max-h-[90vh] bg-slate-900/95 backdrop-blur-2xl rounded-2xl overflow-hidden border-2 border-blue-500/40 shadow-2xl flex flex-col'
+                className='fixed top-0 left-0 right-0 bottom-0 z-[9999] flex items-center justify-center p-4'
+                onClick={onCloseMobileModal}
               >
-                {mobileModalContent}
+                {/* Backdrop */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className='absolute inset-0 bg-black/80 backdrop-blur-md'
+                />
+                
+                {/* Modal Content */}
+                <motion.div
+                  initial={{ scale: 0.9, y: 20, opacity: 0 }}
+                  animate={{ scale: 1, y: 0, opacity: 1 }}
+                  exit={{ scale: 0.9, y: 20, opacity: 0 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className='relative w-full h-full max-h-[90vh] bg-slate-900/95 backdrop-blur-2xl rounded-2xl overflow-hidden border-2 border-blue-500/40 shadow-2xl flex flex-col'
+                >
+                  {mobileModalContent}
+                </motion.div>
               </motion.div>
-            </motion.div>
-          </AnimatePresence>
-        ) : (
-          // Desktop: Show as side panel
-          <div className='flex-1 w-full md:w-auto flex flex-col relative z-10 rounded-xl overflow-hidden h-full'>
-            {/* Optional Right Panel Header */}
-            {rightPanelHeader && (
-              <div className='absolute top-2 right-2 z-20'>
-                {rightPanelHeader}
-              </div>
-            )}
+            </AnimatePresence>
+          ) : (
+            // Desktop: Show as side panel
+            <div className='flex-1 w-full md:w-auto flex flex-col relative z-10 rounded-xl overflow-hidden h-full'>
+              {/* Optional Right Panel Header */}
+              {rightPanelHeader && (
+                <div className='absolute top-2 right-2 z-20'>
+                  {rightPanelHeader}
+                </div>
+              )}
 
-            {/* Scrollable Content - Full Height */}
-            <div className='flex-1 overflow-y-auto min-h-0 h-full'>
-              {rightPanelContent}
+              {/* Scrollable Content - Full Height */}
+              <div className='flex-1 overflow-y-auto min-h-0 h-full'>
+                {rightPanelContent}
+              </div>
             </div>
-          </div>
+          )
         )}
       </div>
     </div>

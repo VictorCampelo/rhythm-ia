@@ -177,20 +177,20 @@ export function StoreItemCard({
   const isAvailable = item.available !== false;
 
   return (
-    <Card className='relative overflow-hidden h-full flex flex-col'>
-      <CardHeader className='pb-3'>
+    <Card className='relative overflow-hidden h-full flex flex-col bg-slate-800/40 border border-slate-700/50 hover:border-yellow-500/30 transition-all'>
+      <CardHeader className='pb-2'>
         <div className='flex items-start justify-between'>
-          <div className='flex items-center space-x-3'>
-            <div className='p-2 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-lg'>
+          <div className='flex items-center space-x-2.5'>
+            <div className='p-2 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-lg border border-purple-500/30'>
               {item.icon}
             </div>
             <div className='min-w-0 flex-1'>
-              <CardTitle className='text-base sm:text-lg truncate'>
+              <CardTitle className='text-sm font-bold truncate text-white'>
                 {t(`storeItems.${item.name}.name`, 'store')}
               </CardTitle>
               {item.badge && (
                 <Badge
-                  className={`mt-1 text-xs ${getBadgeColor(item.category)}`}
+                  className={`mt-1 text-[10px] ${getBadgeColor(item.category)}`}
                 >
                   {t(`categories.${item.category}`, 'store')}
                 </Badge>
@@ -201,15 +201,15 @@ export function StoreItemCard({
       </CardHeader>
 
       <CardContent className='pt-0 flex flex-col flex-1'>
-        <p className='text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4 line-clamp-2'>
+        <p className='text-xs text-slate-400 mb-2.5 line-clamp-2'>
           {t(`storeItems.${item.name}.description`, 'store')}
         </p>
 
         {item.cost > 0 && (
-          <div className='flex items-center justify-between mb-3 sm:mb-4'>
-            <div className='flex items-center space-x-2'>
-              <Coins className='w-4 h-4 text-yellow-400' />
-              <span className='font-bold text-yellow-400 text-sm sm:text-base'>
+          <div className='flex items-center justify-between mb-2.5'>
+            <div className='flex items-center space-x-1.5'>
+              <Coins className='w-3.5 h-3.5 text-yellow-400' />
+              <span className='font-bold text-yellow-400 text-sm'>
                 {item.cost}
               </span>
             </div>

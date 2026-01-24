@@ -4,16 +4,14 @@ import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ChevronLeft,
   FileMusic,
   Filter,
-  Home,
   Music,
   Search,
+  ShoppingBag,
   UploadCloud,
   Users
 } from 'lucide-react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CascadingCommunityList } from './components/CascadingCommunityList';
@@ -206,38 +204,38 @@ export default function CommunityExperimentalPage() {
 
   // Search Bar and Filters Component - Store Style
   const searchBarContent = (
-    <div className='flex-shrink-0 p-4 border-b border-slate-700/30 bg-gradient-to-r from-slate-900/40 via-slate-800/30 to-slate-900/40 backdrop-blur-sm'>
+    <div className='flex-shrink-0 p-3 md:p-4 border-b border-slate-700/30 bg-slate-800/30'>
       {/* Search Bar */}
-      <div className='relative mb-3'>
-        <Search className='absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-emerald-400' />
+      <div className='relative mb-2.5'>
+        <Search className='absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-emerald-400' />
         <input
           type='text'
           placeholder='Search products...'
           value={searchTerm}
           onChange={e => setSearchTerm(e.target.value)}
-          className='w-full pl-12 pr-12 py-3 bg-slate-800/60 backdrop-blur-sm border-2 border-slate-700/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30 transition-all text-sm font-medium'
+          className='w-full pl-10 pr-10 py-2 bg-slate-800/60 backdrop-blur-sm border border-slate-700/50 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/30 transition-all text-sm'
         />
         <motion.button
           onClick={() => setShowFilters(!showFilters)}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
-          className={`absolute right-3 top-1/2 transform -translate-y-1/2 p-2 rounded-lg transition-all ${
+          className={`absolute right-2 top-1/2 transform -translate-y-1/2 p-1.5 rounded-lg transition-all ${
             showFilters
               ? 'bg-emerald-500/30 text-emerald-300 border border-emerald-500/50'
               : 'text-slate-400 hover:text-emerald-300 hover:bg-slate-700/50'
           }`}
         >
-          <Filter className='w-5 h-5' />
+          <Filter className='w-4 h-4' />
         </motion.button>
       </div>
 
       {/* Quick Filters */}
-      <div className='flex items-center gap-2 flex-wrap'>
+      <div className='flex items-center gap-1.5 flex-wrap'>
         <motion.button
           onClick={() => setSelectedSort('newest')}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
             selectedSort === 'newest'
               ? 'bg-emerald-500/30 text-emerald-300 border border-emerald-500/50'
               : 'bg-slate-800/50 text-slate-300 border border-slate-700/50 hover:bg-slate-700/50'
@@ -249,7 +247,7 @@ export default function CommunityExperimentalPage() {
           onClick={() => setSelectedSort('popular')}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
             selectedSort === 'popular'
               ? 'bg-emerald-500/30 text-emerald-300 border border-emerald-500/50'
               : 'bg-slate-800/50 text-slate-300 border border-slate-700/50 hover:bg-slate-700/50'
@@ -261,7 +259,7 @@ export default function CommunityExperimentalPage() {
           onClick={() => setSelectedSort('price')}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
             selectedSort === 'price'
               ? 'bg-emerald-500/30 text-emerald-300 border border-emerald-500/50'
               : 'bg-slate-800/50 text-slate-300 border border-slate-700/50 hover:bg-slate-700/50'
@@ -277,13 +275,13 @@ export default function CommunityExperimentalPage() {
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
           exit={{ opacity: 0, height: 0 }}
-          className='mt-3 pt-3 border-t border-slate-700/30 space-y-2'
+          className='mt-2.5 pt-2.5 border-t border-slate-700/30 space-y-2'
         >
-          <label className='block text-xs font-semibold text-slate-400 mb-1.5'>Genre</label>
+          <label className='block text-xs font-semibold text-slate-400 mb-1'>Genre</label>
           <select
             value={selectedGenre}
             onChange={e => setSelectedGenre(e.target.value)}
-            className='w-full px-4 py-2.5 bg-slate-800/60 border-2 border-slate-700/50 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30 transition-all'
+            className='w-full px-3 py-2 bg-slate-800/60 border border-slate-700/50 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/30 transition-all'
           >
             <option value='all'>All Genres</option>
             {genres
@@ -301,7 +299,7 @@ export default function CommunityExperimentalPage() {
 
   // Left Panel Content - Music List
   const leftPanelContent = (
-    <div className='flex-1 overflow-y-auto min-h-0 scrollbar-thin scrollbar-thumb-emerald-500/30 scrollbar-track-slate-800/30'>
+    <div className='flex-1 overflow-y-auto min-h-0 scrollbar-thin scrollbar-thumb-emerald-500/20 scrollbar-track-transparent'>
       {loading ? (
         <div className='space-y-3 p-4'>
           {[...Array(5)].map((_, i) => (
@@ -312,14 +310,32 @@ export default function CommunityExperimentalPage() {
           ))}
         </div>
       ) : (
-        <CascadingCommunityList
-          musics={filteredAndSortedMusics}
-          selectedMusic={selectedMusic}
-          onSelect={handleMusicClick}
-          onStartGame={handleStartGame}
-          imageErrors={imageErrors}
-          handleImageError={handleImageError}
-        />
+        <div className='space-y-4 p-4 md:p-5'>
+          {/* Page Title */}
+          <div className='mb-4 pb-4 border-b border-emerald-500/10'>
+            <div className='flex items-center gap-2 mb-2'>
+              <div className='p-2 rounded-lg bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30'>
+                <ShoppingBag className='w-5 h-5 text-emerald-300' />
+              </div>
+              <h1 className='text-2xl sm:text-3xl md:text-4xl font-black bg-gradient-to-r from-emerald-300 via-teal-300 to-emerald-300 bg-clip-text text-transparent'>
+                {t('community.store', 'Store')}
+              </h1>
+            </div>
+            <p className='text-sm text-emerald-300 font-semibold'>
+              {t('community.browseProducts', 'Browse and purchase music')}
+            </p>
+          </div>
+
+          {/* Music List */}
+          <CascadingCommunityList
+            musics={filteredAndSortedMusics}
+            selectedMusic={selectedMusic}
+            onSelect={handleMusicClick}
+            onStartGame={handleStartGame}
+            imageErrors={imageErrors}
+            handleImageError={handleImageError}
+          />
+        </div>
       )}
     </div>
   );

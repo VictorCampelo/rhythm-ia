@@ -13,6 +13,7 @@ import {
   Music,
   Play,
   Settings,
+  ShoppingBag,
   Sparkles,
   Star,
   UploadCloud,
@@ -346,6 +347,14 @@ export default function NewHome() {
       icon: Users,
       href: '/community',
       gradient: 'from-emerald-600 via-teal-600 to-cyan-600',
+      disabled: false,
+    },
+    {
+      id: 'store',
+      label: t('store.title', 'Store'),
+      icon: ShoppingBag,
+      href: '/store',
+      gradient: 'from-yellow-600 via-orange-600 to-yellow-600',
       disabled: false,
     },
     {
