@@ -87,6 +87,7 @@ export default function LibraryTab({
   const [selectedGameDifficulty, setSelectedGameDifficulty] =
     useState<Difficulty>('medium');
   const [detailedSong, setDetailedSong] = useState<MusicType | null>(null);
+  const [hoveredSong, setHoveredSong] = useState<MusicType | null>(null);
   const [musics, setMusics] = useState<MusicType[]>([]);
   const [loading, setLoading] = useState(true);
   const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
@@ -303,32 +304,33 @@ export default function LibraryTab({
           >
             {loading
               ? [...Array(12)].map((_, i) => (
-                  <motion.div
-                    key={i}
-                    variants={itemVariants}
-                    className='space-y-2'
-                  >
-                    <Skeleton className='w-full aspect-square rounded-full' />
-                    <Skeleton className='h-3 sm:h-4 w-3/4 mx-auto' />
-                    <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
-                  </motion.div>
-                ))
+                <motion.div
+                  key={i}
+                  variants={itemVariants}
+                  className='space-y-2'
+                >
+                  <Skeleton className='w-full aspect-square rounded-full' />
+                  <Skeleton className='h-3 sm:h-4 w-3/4 mx-auto' />
+                  <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
+                </motion.div>
+              ))
               : Array.isArray(filteredSongs)
                 ? filteredSongs.map(song => (
-                    <SongCard
-                      key={
-                        song._id?.toString() ||
-                        song.songId ||
-                        `song-${Math.random()}`
-                      }
-                      song={song}
-                      isLoggedIn={isLoggedIn}
-                      onClick={() => handleSongClick(song)}
-                      shouldReduceMotion={!!shouldReduceMotion}
-                      handleImageError={handleImageError}
-                      imageErrors={imageErrors}
-                    />
-                  ))
+                  <SongCard
+                    key={
+                      song._id?.toString() ||
+                      song.songId ||
+                      `song-${Math.random()}`
+                    }
+                    song={song}
+                    isLoggedIn={isLoggedIn}
+                    onClick={() => handleSongClick(song)}
+                    shouldReduceMotion={!!shouldReduceMotion}
+                    handleImageError={handleImageError}
+                    imageErrors={imageErrors}
+                    onHover={setHoveredSong}
+                  />
+                ))
                 : null}
           </motion.div>
         </div>
@@ -347,6 +349,29 @@ export default function LibraryTab({
         handleImageError={handleImageError}
         imageErrors={imageErrors}
       />
+
+      <AnimatePresence>
+        {hoveredSong && hoveredSong.imageUrl && (
+          <motion.div
+            key={
+              hoveredSong.songId || hoveredSong._id?.toString() || hoveredSong.title
+            }
+            initial={{ opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.02 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+            className='pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-2xl'
+          >
+            <Image
+              src={hoveredSong.imageUrl}
+              alt={hoveredSong.title}
+              fill
+              className='object-cover scale-110 blur-md opacity-75'
+            />
+            <div className='absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/60 to-slate-900/45' />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

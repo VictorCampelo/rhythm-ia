@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Edit,
   Globe,
@@ -93,10 +93,12 @@ function RoundTile({
   music,
   isPublic,
   onClick,
+  onHover,
 }: {
   music: SavedMusic;
   isPublic: boolean;
   onClick: () => void;
+  onHover: (music: SavedMusic | null) => void;
 }) {
   const hoverVariants = {
     hover: {
@@ -122,6 +124,8 @@ function RoundTile({
     <motion.div
       variants={hoverVariants}
       onClick={onClick}
+      onHoverStart={() => onHover(music)}
+      onHoverEnd={() => onHover(null)}
       className='cursor-pointer group relative'
     >
       <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
@@ -191,6 +195,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedDialogDifficulty, setSelectedDialogDifficulty] =
     useState<Difficulty>('medium');
+  const [hoveredMusic, setHoveredMusic] = useState<SavedMusic | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -417,6 +422,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                     music={music}
                     isPublic={music.isPublic}
                     onClick={() => handleMusicClick(music as any)}
+                    onHover={setHoveredMusic}
                   />
                 ))
                 : null}
@@ -449,6 +455,27 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
       </div>
 
       <audio ref={audioRef} className='hidden' />
+
+      <AnimatePresence>
+        {hoveredMusic && hoveredMusic.imageUrl && (
+          <motion.div
+            key={hoveredMusic.songId}
+            initial={{ opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.02 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+            className='pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-2xl'
+          >
+            <Image
+              src={hoveredMusic.imageUrl}
+              alt={hoveredMusic.title}
+              fill
+              className='object-cover scale-110 blur-lg opacity-60'
+            />
+            <div className='absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/75 to-slate-900/50' />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className='max-w-3xl'>

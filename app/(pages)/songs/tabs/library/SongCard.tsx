@@ -1,9 +1,9 @@
-import { motion } from 'framer-motion';
-import { Crown, Music, Lock } from 'lucide-react';
-import { Music as MusicType } from '@/lib/types/collections';
-import { useAccessControl } from '@/hooks/use-access-control';
 import { AccessGate } from '@/components/premium/AccessGate';
+import { useAccessControl } from '@/hooks/use-access-control';
+import { Music as MusicType } from '@/lib/types/collections';
 import { useIntl } from '@/providers/IntlProvider';
+import { motion } from 'framer-motion';
+import { Crown, Lock, Music } from 'lucide-react';
 import Image from 'next/image';
 
 interface SongCardProps {
@@ -13,6 +13,7 @@ interface SongCardProps {
   shouldReduceMotion: boolean;
   handleImageError: (songId: string) => void;
   imageErrors: Set<string>;
+  onHover?: (song: MusicType | null) => void;
 }
 
 export function SongCard({
@@ -22,6 +23,7 @@ export function SongCard({
   shouldReduceMotion,
   handleImageError,
   imageErrors,
+  onHover,
 }: SongCardProps) {
   const { t } = useIntl();
   const { isPremium, isPremiumPlus } = useAccessControl();
@@ -156,11 +158,13 @@ export function SongCard({
           <motion.div
             variants={hoverVariants}
             className='cursor-pointer group relative'
+            onHoverStart={() => onHover?.(song)}
+            onHoverEnd={() => onHover?.(null)}
           >
             <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
               <div className='absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl opacity-50'>
                 {imageErrors.has(song.songId || song._id?.toString() || '') ||
-                !song.imageUrl ? (
+                  !song.imageUrl ? (
                   <div className='w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center'>
                     <Music className='w-8 h-8 sm:w-12 sm:h-12 text-slate-400' />
                   </div>
@@ -203,13 +207,17 @@ export function SongCard({
       >
         <motion.div
           variants={hoverVariants}
+          whileHover={shouldReduceMotion ? undefined : 'hover'}
+          whileTap={shouldReduceMotion ? undefined : 'tap'}
           onClick={onClick}
+          onHoverStart={() => onHover?.(song)}
+          onHoverEnd={() => onHover?.(null)}
           className='cursor-pointer group relative'
         >
           <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
             <div className='absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300'>
               {imageErrors.has(song.songId || song._id?.toString() || '') ||
-              !song.imageUrl ? (
+                !song.imageUrl ? (
                 <div className='w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center'>
                   <Music className='w-8 h-8 sm:w-12 sm:h-12 text-slate-400' />
                 </div>
@@ -287,7 +295,7 @@ export function SongCard({
       <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
         <div className='absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300'>
           {imageErrors.has(song.songId || song._id?.toString() || '') ||
-          !song.imageUrl ? (
+            !song.imageUrl ? (
             <div className='w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center'>
               <Music className='w-8 h-8 sm:w-12 sm:h-12 text-slate-400' />
             </div>
