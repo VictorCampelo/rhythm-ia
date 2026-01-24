@@ -258,8 +258,21 @@ export function GameLikeRightPanel({
     return 'from-purple-500 to-pink-600';
   };
 
+  if (!song) {
+    return (
+      <div className='w-full h-full flex items-center justify-center bg-slate-900/30 backdrop-blur-sm rounded-xl'>
+        <div className='text-center'>
+          <p className='text-white/60 text-xl mb-2'>Select a song</p>
+          <p className='text-white/40 text-sm'>
+            Choose a song from the library
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={`relative w-full ${onClose ? 'h-full flex flex-col overflow-hidden' : 'h-full overflow-hidden'} bg-slate-900/30 backdrop-blur-sm rounded-xl`}>
+    <div className={`relative w-full h-full ${onClose ? 'flex flex-col overflow-hidden' : 'overflow-hidden'} bg-slate-900/30 backdrop-blur-sm rounded-xl`}>
       {/* Base Background with Song Image - More Visible */}
       {song?.imageUrl && (
         <motion.div
@@ -286,7 +299,7 @@ export function GameLikeRightPanel({
 
       {/* Main Content Container */}
       {song && (
-        <div className={`relative flex flex-col z-10 ${onClose ? 'h-full flex flex-col overflow-hidden' : 'h-full w-full'}`}>
+        <div className={`relative flex flex-col z-10 w-full h-full ${onClose ? 'flex-1 overflow-y-auto min-h-0' : 'overflow-y-auto'}`}>
           {/* Close Button - Mobile only */}
           {onClose && (
             <button

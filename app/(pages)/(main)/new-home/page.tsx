@@ -344,7 +344,7 @@ export default function NewHome() {
       id: 'community',
       label: t('tabs.community.label', 'songs'),
       icon: Users,
-      href: '/community-experimental',
+      href: '/community',
       gradient: 'from-emerald-600 via-teal-600 to-cyan-600',
       disabled: false,
     },
@@ -369,7 +369,7 @@ export default function NewHome() {
   const topNavIcons = [
     { icon: Settings, href: '/profile', label: t('nav.settings', 'main') },
     { icon: Play, href: '/experimental', label: t('nav.play', 'main'), active: true },
-    { icon: Users, href: '/community-experimental', label: t('nav.community', 'main') },
+    { icon: Users, href: '/community', label: t('nav.community', 'main') },
     { icon: Music, href: '/studio', label: t('nav.studio', 'main') },
   ];
 

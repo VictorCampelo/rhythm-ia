@@ -57,7 +57,7 @@ export function ExperimentalHeader({
   const defaultTopNavIcons = topNavIcons || [
     { icon: Settings, href: '/profile', label: t('nav.settings', 'main') },
     { icon: Play, href: '/experimental', label: t('nav.play', 'main'), active: pathname === '/experimental' },
-    { icon: Users, href: '/community-experimental', label: t('nav.community', 'main'), active: pathname === '/community-experimental' },
+    { icon: Users, href: '/community', label: t('nav.community', 'main'), active: pathname === '/community' },
     { icon: Music, href: '/studio', label: t('nav.studio', 'main') },
   ];
 
@@ -74,7 +74,7 @@ export function ExperimentalHeader({
       id: 'community',
       label: t('tabs.community.label', 'songs'),
       icon: Users,
-      href: '/community-experimental',
+      href: '/community',
       disabled: false,
     },
     {

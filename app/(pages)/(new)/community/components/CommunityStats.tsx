@@ -23,7 +23,6 @@ export const CommunityStats = () => {
         if (response.ok) {
           const { success, data } = await response.json();
           if (success && data) {
-            // Mapear a estrutura da API para a estrutura esperada pelo componente
             const mappedStats = {
               totalUsers: data.totalUsers || 0,
               todayGames: data.recentActivity?.results || 0,
@@ -52,23 +51,20 @@ export const CommunityStats = () => {
 
   if (loading) {
     return (
-      <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50'>
-        <CardHeader>
-          <CardTitle className='flex items-center gap-2 text-purple-300'>
-            <Users className='text-purple-400' />
+      <Card className='bg-slate-800/40 border border-slate-700/50'>
+        <CardHeader className='pb-2'>
+          <CardTitle className='flex items-center gap-2 text-sm text-purple-300 font-semibold'>
+            <Users className='w-4 h-4' />
             {t('community.communityStats', 'community')}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className='grid grid-cols-2 gap-4'>
+          <div className='grid grid-cols-2 gap-2'>
             {[...Array(4)].map((_, i) => (
               <div
                 key={i}
-                className='text-center p-3 rounded-lg bg-slate-700/30 animate-pulse'
-              >
-                <div className='h-8 bg-slate-600/50 rounded mb-2'></div>
-                <div className='h-4 bg-slate-600/50 rounded'></div>
-              </div>
+                className='h-16 bg-slate-700/30 rounded-lg animate-pulse'
+              />
             ))}
           </div>
         </CardContent>
@@ -78,20 +74,17 @@ export const CommunityStats = () => {
 
   if (!stats || !stats.hasData) {
     return (
-      <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50'>
-        <CardHeader>
-          <CardTitle className='flex items-center gap-2 text-purple-300'>
-            <Users className='text-purple-400' />
+      <Card className='bg-slate-800/40 border border-slate-700/50'>
+        <CardHeader className='pb-2'>
+          <CardTitle className='flex items-center gap-2 text-sm text-purple-300 font-semibold'>
+            <Users className='w-4 h-4' />
             {t('community.communityStats', 'community')}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className='text-center py-8'>
-            <p className='text-gray-400 text-sm'>
+          <div className='text-center py-6'>
+            <p className='text-gray-400 text-xs'>
               {t('community.statsUnavailable', 'community')}
-            </p>
-            <p className='text-gray-500 text-xs mt-1'>
-              {t('community.startPlaying', 'community')}
             </p>
           </div>
         </CardContent>
@@ -100,10 +93,10 @@ export const CommunityStats = () => {
   }
 
   return (
-    <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50'>
-      <CardHeader>
-        <CardTitle className='flex items-center gap-2 text-purple-300'>
-          <Users className='text-purple-400' />
+    <Card className='bg-slate-800/40 border border-slate-700/50'>
+      <CardHeader className='pb-2'>
+        <CardTitle className='flex items-center gap-2 text-sm text-purple-300 font-semibold'>
+          <Users className='w-4 h-4' />
           {t('community.communityStats', 'community')}
         </CardTitle>
       </CardHeader>
@@ -112,7 +105,7 @@ export const CommunityStats = () => {
           t={t}
           stats={stats}
           formatNumber={formatNumber}
-        ></CommunityResultsStats>
+        />
       </CardContent>
     </Card>
   );

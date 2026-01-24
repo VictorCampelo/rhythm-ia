@@ -43,7 +43,7 @@ export default function ProfileExperimentalPage() {
       id: 'community',
       label: t('tabs.community.label', 'songs'),
       icon: Users,
-      href: '/community-experimental',
+      href: '/community',
       disabled: false,
     },
     {

@@ -149,7 +149,7 @@ export function CascadingSongList({
               >
                 {/* Card with background image */}
                 <div
-                  className={`relative h-20 sm:h-24 md:h-28 rounded-xl overflow-hidden transition-all ring-1 ${
+                  className={`relative h-16 sm:h-18 md:h-20 rounded-xl overflow-hidden transition-all ring-1 ${
                     isSelected
                       ? 'ring-emerald-400/60'
                       : 'ring-white/10'

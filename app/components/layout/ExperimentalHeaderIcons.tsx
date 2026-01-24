@@ -77,14 +77,14 @@ export function ExperimentalHeaderIcons({
   };
 
   return (
-    <div className={`${inline ? 'relative' : 'absolute top-4 right-4'} flex items-center gap-1.5 sm:gap-2 z-20 flex-wrap`}>
+    <div className={`${inline ? '' : 'absolute top-4 right-4'} flex items-center gap-1 sm:gap-1.5 z-20 flex-shrink-0`}>
       {/* User Login/Avatar */}
       {session?.user ? (
         <motion.button
           onClick={() => router.push('/profile')}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
-          className='relative w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg border border-white/20 transition-all overflow-hidden'
+          className='relative w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg border border-white/20 transition-all overflow-hidden flex-shrink-0'
           title={session.user.name || session.user.email || 'Profile'}
         >
           {session.user.image ? (
@@ -95,7 +95,7 @@ export function ExperimentalHeaderIcons({
               className='object-cover'
             />
           ) : (
-            <User className='w-4 h-4 sm:w-5 sm:h-5 text-white' />
+            <User className='w-3.5 h-3.5 sm:w-4 sm:h-4 text-white' />
           )}
         </motion.button>
       ) : (
@@ -103,10 +103,10 @@ export function ExperimentalHeaderIcons({
           onClick={() => router.push('/auth/signin')}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
-          className='w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-emerald-500/40 hover:bg-emerald-500/60 backdrop-blur-sm rounded-lg border border-emerald-400/30 transition-all text-white'
+          className='w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-emerald-500/40 hover:bg-emerald-500/60 backdrop-blur-sm rounded-lg border border-emerald-400/30 transition-all text-white flex-shrink-0'
           title={t('nav.signin', 'Sign In')}
         >
-          <LogIn className='w-4 h-4 sm:w-5 sm:h-5' />
+          <LogIn className='w-3.5 h-3.5 sm:w-4 sm:h-4' />
         </motion.button>
       )}
 
@@ -116,10 +116,10 @@ export function ExperimentalHeaderIcons({
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={handleVolumeToggle}
-          className={`w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all ${volume > 0 ? '' : 'opacity-50'}`}
+          className={`w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all flex-shrink-0 ${volume > 0 ? '' : 'opacity-50'}`}
           title={t('nav.volume', 'main')}
         >
-          <Volume2 className='w-4 h-4 sm:w-5 sm:h-5' />
+          <Volume2 className='w-3.5 h-3.5 sm:w-4 sm:h-4' />
         </motion.button>
       )}
 
@@ -132,10 +132,10 @@ export function ExperimentalHeaderIcons({
           }}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
-          className='menu-button w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all'
+          className='menu-button w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white border border-white/20 transition-all flex-shrink-0'
           title={t('nav.language', 'main')}
         >
-          <Globe className='w-4 h-4 sm:w-5 sm:h-5' />
+          <Globe className='w-3.5 h-3.5 sm:w-4 sm:h-4' />
         </motion.button>
 
         {showLanguageMenu && (
@@ -172,14 +172,14 @@ export function ExperimentalHeaderIcons({
               {session?.user && (
                 <motion.div
                   whileHover={{ scale: 1.05 }}
-                  className='flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 h-8 sm:h-10 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-lg backdrop-blur-sm'
+                  className='flex items-center gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 h-7 sm:h-8 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-lg backdrop-blur-sm flex-shrink-0'
                 >
-                  <Star className='w-3 h-3 sm:w-4 sm:h-4 text-yellow-400' />
+                  <Star className='w-3 h-3 text-yellow-400 flex-shrink-0' />
                   {pointsLoading ? (
-                    <div className='w-8 sm:w-12 h-2 sm:h-3 bg-yellow-500/30 rounded animate-pulse' />
+                    <div className='w-8 sm:w-12 h-2 bg-yellow-500/30 rounded animate-pulse' />
                   ) : (
                     <>
-                      <span className='text-yellow-300 font-bold text-[10px] sm:text-xs'>
+                      <span className='text-yellow-300 font-bold text-[10px] sm:text-xs whitespace-nowrap'>
                         {(points || 0).toLocaleString()}
                       </span>
                       <span className='text-yellow-400/70 text-[8px] sm:text-[10px] hidden sm:inline'>pts</span>

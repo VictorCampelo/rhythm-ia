@@ -23,7 +23,7 @@ import { AnimatePresence } from 'framer-motion';
 import { CascadingCollectionList } from './components/CascadingCollectionList';
 import { CollectionRightPanel } from './components/CollectionRightPanel';
 import { FloatingElements } from './components/FloatingElements';
-import { ExperimentalHeaderIcons } from '@/components/layout/ExperimentalHeaderIcons';
+import { ExperimentalTwoColumnLayout } from '../experimental/components/ExperimentalTwoColumnLayout';
 
 interface CollectionMusic {
   songId: string;
@@ -81,7 +81,7 @@ export default function CollectionExperimentalPage() {
       id: 'community',
       label: t('tabs.community.label', 'songs'),
       icon: Users,
-      href: '/community-experimental',
+      href: '/community',
       disabled: false,
     },
     {
@@ -212,226 +212,147 @@ export default function CollectionExperimentalPage() {
     }
   }, [isMobile]);
 
-  return (
-    <div className='relative h-screen w-screen overflow-hidden'>
-      {/* Background - Will be shown through panels */}
-      {detailedMusic?.imageUrl && (
-        <div className='absolute inset-0 -z-10'>
-          <Image
-            src={detailedMusic.imageUrl}
-            alt={detailedMusic.title}
-            fill
-            className='object-cover'
-            priority
-          />
-          <div className='absolute inset-0 bg-slate-900/20' />
-        </div>
-      )}
+  // Search and Filters Component
+  const searchBarContent = (
+    <div className='flex-shrink-0 p-3 border-b border-slate-700/30 bg-slate-900/40 backdrop-blur-xl'>
+      <div className='relative mb-3'>
+        <Search className='absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400' />
+        <input
+          type='text'
+          placeholder='Search your collection...'
+          value={searchTerm}
+          onChange={e => setSearchTerm(e.target.value)}
+          className='w-full pl-10 pr-4 py-2 bg-slate-800/50 border border-slate-700/50 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 transition-all text-sm'
+        />
+      </div>
 
-      {/* Background Pattern */}
-      <FloatingElements />
+      <div className='flex items-center gap-2'>
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => setShowFilters(!showFilters)}
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            showFilters
+              ? 'bg-indigo-500/30 text-indigo-300 border border-indigo-500/50'
+              : 'bg-slate-800/50 text-slate-300 border border-slate-700/50 hover:bg-slate-700/50'
+          }`}
+        >
+          <Filter className='w-3.5 h-3.5' />
+          Filters
+        </motion.button>
 
-      {/* Two Column Layout - Responsive */}
-      <div className='flex flex-col md:flex-row w-full h-screen relative p-2 sm:p-4 md:p-6 gap-2 sm:gap-4 md:gap-6 overflow-hidden'>
-        {/* Left Panel - Collection List (30% on desktop, full width on mobile) */}
-        <div className='w-full md:w-[30%] lg:w-[28%] flex-shrink-0 flex flex-col relative z-10 bg-slate-900/30 backdrop-blur-sm md:border-r border-slate-700/30 rounded-xl shadow-xl overflow-hidden h-full'>
-          {/* Top Navigation Bar */}
-          <div className='flex-shrink-0 relative'>
-            <div className='absolute inset-0 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10' />
-            <div className='relative flex items-center justify-between gap-1.5 sm:gap-2 p-2 sm:p-3 border-b border-slate-700/30'>
-              <div className='flex items-center gap-1.5 sm:gap-2'>
-                <motion.button
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => router.back()}
-                  className='w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-indigo-400/90 hover:bg-indigo-400 rounded-lg shadow-lg shadow-indigo-500/50 text-slate-900 transition-all'
-                >
-                  <ChevronLeft className='w-4 h-4 sm:w-5 sm:h-5 font-bold' />
-                </motion.button>
-
-                <motion.button
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => router.push('/new-home')}
-                  className='w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center bg-purple-500/30 hover:bg-purple-500/40 rounded-lg text-purple-300 transition-all border border-purple-400/30'
-                >
-                  <Home className='w-3.5 h-3.5 sm:w-4 sm:h-4' />
-                </motion.button>
-              </div>
-
-              {/* Header Icons - Mobile only */}
-              {isMobile && (
-                <ExperimentalHeaderIcons
-                  menuItems={menuItems}
-                  volume={volume}
-                  onVolumeChange={setVolume}
-                  inline={true}
-                />
-              )}
-            </div>
-          </div>
-
-          {/* Search and Filters */}
-          <div className='flex-shrink-0 p-4 border-b border-slate-700/30 bg-slate-900/40 backdrop-blur-xl'>
-            <div className='relative mb-3'>
-              <Search className='absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400' />
-              <input
-                type='text'
-                placeholder='Search your collection...'
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                className='w-full pl-10 pr-4 py-2 bg-slate-800/50 border border-slate-700/50 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 transition-all text-sm'
-              />
-            </div>
-
-            <div className='flex items-center gap-2'>
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setShowFilters(!showFilters)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                  showFilters
-                    ? 'bg-indigo-500/30 text-indigo-300 border border-indigo-500/50'
-                    : 'bg-slate-800/50 text-slate-300 border border-slate-700/50 hover:bg-slate-700/50'
-                }`}
-              >
-                <Filter className='w-3.5 h-3.5' />
-                Filters
-              </motion.button>
-
-              {showFilters && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className='flex-1 flex gap-2'
-                >
-                  <select
-                    value={selectedGenre}
-                    onChange={e => setSelectedGenre(e.target.value)}
-                    className='flex-1 px-2 py-1.5 bg-slate-800/50 border border-slate-700/50 rounded-lg text-white text-xs focus:outline-none focus:border-indigo-500/50'
-                  >
-                    {genres.map(genre => (
-                      <option key={genre} value={genre}>
-                        {genre === 'all' ? 'All Genres' : genre}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={selectedStatus}
-                    onChange={e => setSelectedStatus(e.target.value)}
-                    className='flex-1 px-2 py-1.5 bg-slate-800/50 border border-slate-700/50 rounded-lg text-white text-xs focus:outline-none focus:border-indigo-500/50'
-                  >
-                    <option value='all'>All Status</option>
-                    <option value='published'>Published</option>
-                    <option value='draft'>Draft</option>
-                  </select>
-                </motion.div>
-              )}
-            </div>
-          </div>
-
-          {/* Collection List */}
-          <div className='flex-1 overflow-y-auto min-h-0'>
-            {loading ? (
-              <div className='flex items-center justify-center h-full'>
-                <div className='text-center'>
-                  <Loader2 className='w-8 h-8 text-indigo-400 animate-spin mx-auto mb-2' />
-                  <p className='text-white/60 text-sm'>Loading collection...</p>
-                </div>
-              </div>
-            ) : filteredMusics.length === 0 ? (
-              <div className='flex items-center justify-center h-full'>
-                <div className='text-center max-w-xs px-6'>
-                  <div className='w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500/20 to-purple-500/20 flex items-center justify-center mx-auto mb-4'>
-                    <Music className='w-8 h-8 text-indigo-400' />
-                  </div>
-                  <h3 className='text-lg font-bold text-white mb-2'>No music found</h3>
-                  <p className='text-slate-400 text-sm'>
-                    {musics.length === 0
-                      ? "You haven't created any music yet. Start creating in the Studio!"
-                      : 'Try adjusting your filters or search term.'}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <CascadingCollectionList
-                musics={filteredMusics}
-                selectedMusic={detailedMusic}
-                onSelect={handleSelectMusic}
-                onStartGame={handleStartGame}
-                imageErrors={imageErrors}
-                handleImageError={handleImageError}
-              />
-            )}
-          </div>
-        </div>
-
-        {/* Right Panel - Music Details (70% on desktop, modal on mobile) */}
-        {isMobile ? (
-          // Mobile: Show as modal
-          <AnimatePresence>
-            {showMobileModal && detailedMusic && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className='fixed top-0 left-0 right-0 bottom-0 z-[9999] flex items-center justify-center p-4'
-                onClick={() => setShowMobileModal(false)}
-              >
-                {/* Backdrop */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className='absolute inset-0 bg-black/80 backdrop-blur-md'
-                />
-                
-                {/* Modal Content */}
-                <motion.div
-                  initial={{ scale: 0.9, y: 20, opacity: 0 }}
-                  animate={{ scale: 1, y: 0, opacity: 1 }}
-                  exit={{ scale: 0.9, y: 20, opacity: 0 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className='relative w-full h-full max-h-[90vh] bg-slate-900/95 backdrop-blur-2xl rounded-2xl overflow-hidden border-2 border-indigo-500/40 shadow-2xl flex flex-col'
-                >
-                  <CollectionRightPanel
-                    music={detailedMusic}
-                    onStartGame={handleStartGame}
-                    onRefresh={fetchCollection}
-                    onClose={() => setShowMobileModal(false)}
-                  />
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        ) : (
-          // Desktop: Show as side panel
-          <div className='flex-1 w-full md:w-auto relative z-10 rounded-xl overflow-hidden min-h-[50vh] md:min-h-0' style={{ textAlign: 'left', verticalAlign: 'middle' }}>
-            {detailedMusic ? (
-              <CollectionRightPanel
-                music={detailedMusic}
-                onStartGame={handleStartGame}
-                onRefresh={fetchCollection}
-              />
-            ) : (
-              <div className='absolute inset-0 flex items-center justify-center bg-slate-900/30 backdrop-blur-sm rounded-xl'>
-                <div className='text-center px-4'>
-                  <Music className='w-12 h-12 md:w-16 md:h-16 text-indigo-400/30 mx-auto mb-4' />
-                  <p className='text-white/40 text-sm md:text-lg'>Select a music to view details</p>
-                </div>
-              </div>
-            )}
-
-            {/* Top Right Corner Icons - Header Elements */}
-            <ExperimentalHeaderIcons
-              menuItems={menuItems}
-              volume={volume}
-              onVolumeChange={setVolume}
-            />
-          </div>
+        {showFilters && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className='flex-1 flex gap-2'
+          >
+            <select
+              value={selectedGenre}
+              onChange={e => setSelectedGenre(e.target.value)}
+              className='flex-1 px-2 py-1.5 bg-slate-800/50 border border-slate-700/50 rounded-lg text-white text-xs focus:outline-none focus:border-indigo-500/50'
+            >
+              {genres.map(genre => (
+                <option key={genre} value={genre}>
+                  {genre === 'all' ? 'All Genres' : genre}
+                </option>
+              ))}
+            </select>
+            <select
+              value={selectedStatus}
+              onChange={e => setSelectedStatus(e.target.value)}
+              className='flex-1 px-2 py-1.5 bg-slate-800/50 border border-slate-700/50 rounded-lg text-white text-xs focus:outline-none focus:border-indigo-500/50'
+            >
+              <option value='all'>All Status</option>
+              <option value='published'>Published</option>
+              <option value='draft'>Draft</option>
+            </select>
+          </motion.div>
         )}
       </div>
     </div>
+  );
+
+  // Left Panel Content - Collection List
+  const leftPanelContent = (
+    <div className='flex-1 overflow-y-auto min-h-0'>
+      {loading ? (
+        <div className='flex items-center justify-center h-full'>
+          <div className='text-center'>
+            <Loader2 className='w-8 h-8 text-indigo-400 animate-spin mx-auto mb-2' />
+            <p className='text-white/60 text-sm'>Loading collection...</p>
+          </div>
+        </div>
+      ) : filteredMusics.length === 0 ? (
+        <div className='flex items-center justify-center h-full'>
+          <div className='text-center max-w-xs px-6'>
+            <div className='w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500/20 to-purple-500/20 flex items-center justify-center mx-auto mb-4'>
+              <Music className='w-8 h-8 text-indigo-400' />
+            </div>
+            <h3 className='text-lg font-bold text-white mb-2'>No music found</h3>
+            <p className='text-slate-400 text-sm'>
+              {musics.length === 0
+                ? "You haven't created any music yet. Start creating in the Studio!"
+                : 'Try adjusting your filters or search term.'}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <CascadingCollectionList
+          musics={filteredMusics}
+          selectedMusic={detailedMusic}
+          onSelect={handleSelectMusic}
+          onStartGame={handleStartGame}
+          imageErrors={imageErrors}
+          handleImageError={handleImageError}
+        />
+      )}
+    </div>
+  );
+
+  // Right Panel Content
+  const rightPanelContent = detailedMusic ? (
+    <CollectionRightPanel
+      music={detailedMusic}
+      onStartGame={handleStartGame}
+      onRefresh={fetchCollection}
+    />
+  ) : (
+    <div className='w-full h-full flex items-center justify-center bg-slate-900/30 backdrop-blur-sm rounded-xl'>
+      <div className='text-center px-4'>
+        <Music className='w-12 h-12 md:w-16 md:h-16 text-indigo-400/30 mx-auto mb-4' />
+        <p className='text-white/40 text-sm md:text-lg'>Select a music to view details</p>
+      </div>
+    </div>
+  );
+
+  // Mobile Modal Content
+  const mobileModalContent = detailedMusic ? (
+    <CollectionRightPanel
+      music={detailedMusic}
+      onStartGame={handleStartGame}
+      onRefresh={fetchCollection}
+      onClose={() => setShowMobileModal(false)}
+    />
+  ) : null;
+
+  return (
+    <ExperimentalTwoColumnLayout
+      leftPanelContent={leftPanelContent}
+      leftPanelExtraHeader={searchBarContent}
+      leftPanelWidth='md:w-[35%] lg:w-[32%]'
+      rightPanelContent={rightPanelContent}
+      headerGradient='from-indigo-500/10 via-purple-500/5 to-indigo-500/10'
+      backgroundImageUrl={detailedMusic?.imageUrl}
+      showFloatingElements={true}
+      volume={volume}
+      onVolumeChange={setVolume}
+      menuItems={menuItems}
+      isMobile={isMobile}
+      mobileModalContent={mobileModalContent}
+      showMobileModal={showMobileModal && !!detailedMusic}
+      onCloseMobileModal={() => setShowMobileModal(false)}
+    />
   );
 }

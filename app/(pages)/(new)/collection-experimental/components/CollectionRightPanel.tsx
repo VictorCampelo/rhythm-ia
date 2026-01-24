@@ -25,7 +25,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { FloatingElements } from './FloatingElements';
-import { PublicationRequestForm } from '../../songs/components/PublicationRequestForm';
+import { PublicationRequestForm } from '@/(pages)/songs/components/PublicationRequestForm';
 import { toast } from 'sonner';
 
 interface CollectionMusic {
@@ -290,7 +290,7 @@ export function CollectionRightPanel({
 
   return (
     <>
-      <div className={`flex w-full ${onClose ? 'h-full flex flex-col overflow-hidden' : 'h-full overflow-hidden'} bg-slate-900/30 rounded-xl`} style={{ backdropFilter: 'blur(3px)', textAlign: 'left', verticalAlign: 'middle' }}>
+      <div className={`flex w-full h-full ${onClose ? 'flex flex-col overflow-hidden' : 'overflow-hidden'} bg-slate-900/30 backdrop-blur-sm rounded-xl`}>
         {/* Base Background with Music Image - Blurred */}
         {music?.imageUrl && (
           <motion.div
@@ -318,7 +318,7 @@ export function CollectionRightPanel({
         <FloatingElements />
 
         {/* Main Content */}
-        <div className={`flex flex-col z-10 ${onClose ? 'flex-1 overflow-y-auto min-h-0' : 'w-full h-full overflow-y-auto'}`} style={{ textAlign: 'left', verticalAlign: 'middle' }}>
+        <div className={`flex flex-col z-10 ${onClose ? 'flex-1 overflow-y-auto min-h-0' : 'w-full h-full overflow-y-auto'}`}>
           {/* Close Button - Mobile only */}
           {onClose && (
             <button

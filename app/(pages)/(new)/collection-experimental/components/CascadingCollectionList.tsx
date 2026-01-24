@@ -80,7 +80,7 @@ export function CascadingCollectionList({
                   }`}
               >
                 <div
-                  className={`relative h-20 rounded-xl overflow-hidden transition-all ${isSelected
+                  className={`relative h-16 sm:h-18 md:h-20 rounded-xl overflow-hidden transition-all ${isSelected
                       ? 'ring-4 ring-indigo-400/90 shadow-2xl shadow-indigo-500/60 border-2 border-indigo-300/50'
                       : 'ring-1 ring-white/10'
                     }`}
