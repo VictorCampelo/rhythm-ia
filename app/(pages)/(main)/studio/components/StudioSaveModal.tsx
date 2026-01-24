@@ -17,7 +17,10 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
 // Função helper para fazer upload direto para R2
-async function uploadFileToR2(file: File, contentType: string): Promise<string> {
+async function uploadFileToR2(
+  file: File,
+  contentType: string
+): Promise<string> {
   // Obter URL de upload do R2
   const urlResponse = await fetch('/api/studio/get-upload-url', {
     method: 'POST',
@@ -153,7 +156,12 @@ export default function StudioSaveModal({
       const jsonString = JSON.stringify(studioData);
       const dataSizeMB = jsonString.length / (1024 * 1024);
 
-      console.log('Studio data size:', jsonString.length, 'characters', `(${dataSizeMB.toFixed(2)} MB)`);
+      console.log(
+        'Studio data size:',
+        jsonString.length,
+        'characters',
+        `(${dataSizeMB.toFixed(2)} MB)`
+      );
 
       const urlResponse = await fetch('/api/studio/get-upload-url', {
         method: 'POST',
@@ -170,7 +178,11 @@ export default function StudioSaveModal({
         type: 'application/json',
       });
 
-      console.log('Uploading to R2:', (studioDataBlob.size / (1024 * 1024)).toFixed(2), 'MB');
+      console.log(
+        'Uploading to R2:',
+        (studioDataBlob.size / (1024 * 1024)).toFixed(2),
+        'MB'
+      );
 
       const uploadResponse = await fetch(uploadUrl, {
         method: 'PUT',
@@ -187,7 +199,12 @@ export default function StudioSaveModal({
       // Upload do arquivo de áudio para R2 (se existir)
       let audioUrl: string | undefined;
       if (audioFile) {
-        console.log('Uploading audio file to R2:', audioFile.name, (audioFile.size / (1024 * 1024)).toFixed(2), 'MB');
+        console.log(
+          'Uploading audio file to R2:',
+          audioFile.name,
+          (audioFile.size / (1024 * 1024)).toFixed(2),
+          'MB'
+        );
         audioUrl = await uploadFileToR2(audioFile, audioFile.type);
         console.log('Audio uploaded to:', audioUrl);
       }
@@ -195,7 +212,12 @@ export default function StudioSaveModal({
       // Upload da imagem para R2 (se existir)
       let imageUrl: string | undefined;
       if (backgroundImage) {
-        console.log('Uploading image to R2:', backgroundImage.name, (backgroundImage.size / (1024 * 1024)).toFixed(2), 'MB');
+        console.log(
+          'Uploading image to R2:',
+          backgroundImage.name,
+          (backgroundImage.size / (1024 * 1024)).toFixed(2),
+          'MB'
+        );
         imageUrl = await uploadFileToR2(backgroundImage, backgroundImage.type);
         console.log('Image uploaded to:', imageUrl);
       }

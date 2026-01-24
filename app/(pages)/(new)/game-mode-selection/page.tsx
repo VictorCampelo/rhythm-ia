@@ -36,11 +36,13 @@ function GameModeSelectionContent() {
 
 export default function GameModeSelectionPage() {
   return (
-    <Suspense fallback={
-      <div className='h-screen w-screen flex items-center justify-center bg-slate-900'>
-        <div className='text-white'>Loading...</div>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className='h-screen w-screen flex items-center justify-center bg-slate-900'>
+          <div className='text-white'>Loading...</div>
+        </div>
+      }
+    >
       <GameModeSelectionContent />
     </Suspense>
   );

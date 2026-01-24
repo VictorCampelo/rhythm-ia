@@ -2,7 +2,22 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { RotateCcw, Home, Trophy, Zap, Target, Star, TrendingUp, Share2, Facebook, Instagram, MessageCircle, Linkedin, X, Check } from 'lucide-react';
+import {
+  RotateCcw,
+  Home,
+  Trophy,
+  Zap,
+  Target,
+  Star,
+  TrendingUp,
+  Share2,
+  Facebook,
+  Instagram,
+  MessageCircle,
+  Linkedin,
+  X,
+  Check,
+} from 'lucide-react';
 import { FloatingElements } from '../../experimental/components/FloatingElements';
 import { useState } from 'react';
 
@@ -36,9 +51,12 @@ export function ExperimentalResultsScreen({
 
   // Calculate performance rating
   const getPerformanceRating = () => {
-    if (accuracy >= 95) return { text: 'PERFECT', color: 'text-yellow-400', icon: Star };
-    if (accuracy >= 85) return { text: 'EXCELLENT', color: 'text-green-400', icon: TrendingUp };
-    if (accuracy >= 70) return { text: 'GOOD', color: 'text-blue-400', icon: Target };
+    if (accuracy >= 95)
+      return { text: 'PERFECT', color: 'text-yellow-400', icon: Star };
+    if (accuracy >= 85)
+      return { text: 'EXCELLENT', color: 'text-green-400', icon: TrendingUp };
+    if (accuracy >= 70)
+      return { text: 'GOOD', color: 'text-blue-400', icon: Target };
     return { text: 'NICE TRY', color: 'text-purple-400', icon: Trophy };
   };
 
@@ -194,7 +212,9 @@ export function ExperimentalResultsScreen({
                   }}
                   className='inline-block'
                 >
-                  <RatingIcon className={`w-16 h-16 md:w-20 md:h-20 ${rating.color} mx-auto drop-shadow-2xl`} />
+                  <RatingIcon
+                    className={`w-16 h-16 md:w-20 md:h-20 ${rating.color} mx-auto drop-shadow-2xl`}
+                  />
                 </motion.div>
               </motion.div>
 
@@ -216,7 +236,9 @@ export function ExperimentalResultsScreen({
                 >
                   <div className='font-semibold'>{songTitle}</div>
                   {songArtist && (
-                    <div className='text-slate-400 text-sm md:text-base mt-1'>{songArtist}</div>
+                    <div className='text-slate-400 text-sm md:text-base mt-1'>
+                      {songArtist}
+                    </div>
                   )}
                 </motion.div>
               )}
@@ -463,11 +485,13 @@ export function ExperimentalResultsScreen({
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              onClick={(e) => e.stopPropagation()}
+              onClick={e => e.stopPropagation()}
               className='bg-slate-900/95 backdrop-blur-2xl rounded-2xl p-6 md:p-8 border-2 border-white/10 shadow-2xl max-w-md w-full relative'
             >
               <div className='flex items-center justify-between mb-6'>
-                <h3 className='text-2xl font-bold text-white'>Share Your Score</h3>
+                <h3 className='text-2xl font-bold text-white'>
+                  Share Your Score
+                </h3>
                 <button
                   onClick={() => setShowShareModal(false)}
                   className='text-slate-400 hover:text-white transition-colors'

@@ -374,7 +374,7 @@ export class MusicService {
       .sort({ score: -1 })
       .toArray();
 
-    let userStats = {
+    const userStats = {
       hasPlayed: false,
       bestScore: 0,
       bestAccuracy: 0,

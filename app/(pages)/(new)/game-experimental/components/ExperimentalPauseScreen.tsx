@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { Play, RotateCcw, Home, Music } from 'lucide-react';
+import { Play, RotateCcw, Home } from 'lucide-react';
 import { FloatingElements } from '../../experimental/components/FloatingElements';
 
 interface ExperimentalPauseScreenProps {
@@ -40,7 +40,7 @@ export function ExperimentalPauseScreen({
           ease: 'easeInOut',
         }}
         className='absolute inset-0 bg-black/70 backdrop-blur-md'
-        onClick={(e) => e.stopPropagation()}
+        onClick={e => e.stopPropagation()}
       />
 
       {/* Background with Artwork */}
@@ -64,7 +64,7 @@ export function ExperimentalPauseScreen({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 150, damping: 20 }}
         className='relative z-20 w-full max-w-md'
-        onClick={(e) => e.stopPropagation()}
+        onClick={e => e.stopPropagation()}
       >
         <div className='bg-slate-900/90 backdrop-blur-2xl rounded-2xl p-6 md:p-8 border-2 border-blue-500/40 shadow-2xl relative overflow-hidden'>
           {/* Animated Background Glow */}
@@ -189,7 +189,7 @@ export function ExperimentalPauseScreen({
               transition={{ delay: 0.4, type: 'spring' }}
               whileHover={{ scale: 1.05, y: -2 }}
               whileTap={{ scale: 0.95 }}
-              onClick={(e) => {
+              onClick={e => {
                 e.stopPropagation();
                 onQuit();
               }}

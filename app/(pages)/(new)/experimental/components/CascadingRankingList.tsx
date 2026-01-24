@@ -225,7 +225,6 @@ export function CascadingRankingList({
               >
                 {rankInfo.rank}
               </div>
-
             </div>
           </motion.div>
         );

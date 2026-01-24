@@ -44,7 +44,9 @@ export function ExperimentalAchievementsSidebar({
             disabled={refreshing}
             className='flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-bold uppercase tracking-widest text-slate-200 hover:border-yellow-400/40 disabled:opacity-50'
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}
+            />
             Sync
           </button>
         </div>
@@ -55,23 +57,31 @@ export function ExperimentalAchievementsSidebar({
             return (
               <div
                 key={key}
-                className={`flex items-center justify-between rounded-xl border px-3 py-2 text-sm ${unlocked
-                  ? 'border-yellow-400/40 bg-yellow-500/5 text-white'
-                  : 'border-white/5 bg-white/5 text-slate-400'}`}
+                className={`flex items-center justify-between rounded-xl border px-3 py-2 text-sm ${
+                  unlocked
+                    ? 'border-yellow-400/40 bg-yellow-500/5 text-white'
+                    : 'border-white/5 bg-white/5 text-slate-400'
+                }`}
               >
                 <div className='flex items-center gap-3'>
-                  <div className='text-2xl'>{trophy ? (unlocked ? trophy.icon : '🔒') : '...'}</div>
+                  <div className='text-2xl'>
+                    {trophy ? (unlocked ? trophy.icon : '🔒') : '...'}
+                  </div>
                   <div>
                     <p className='text-xs font-black uppercase tracking-widest'>
                       {trophy ? trophy.name : 'Carregando'}
                     </p>
                     {trophy && (
-                      <p className='text-[10px] text-slate-400'>{trophy.rarity}</p>
+                      <p className='text-[10px] text-slate-400'>
+                        {trophy.rarity}
+                      </p>
                     )}
                   </div>
                 </div>
                 {unlocked && (
-                  <span className='text-[10px] font-black uppercase tracking-widest text-yellow-400'>Unlocked</span>
+                  <span className='text-[10px] font-black uppercase tracking-widest text-yellow-400'>
+                    Unlocked
+                  </span>
                 )}
               </div>
             );
@@ -99,8 +109,12 @@ export function ExperimentalAchievementsSidebar({
                   <p className='text-xs font-black uppercase tracking-widest text-slate-400'>
                     {achievement.rarity}
                   </p>
-                  <p className='text-sm font-bold text-white mt-1'>{achievement.name}</p>
-                  <p className='text-xs text-slate-400 mt-1'>{achievement.description}</p>
+                  <p className='text-sm font-bold text-white mt-1'>
+                    {achievement.name}
+                  </p>
+                  <p className='text-xs text-slate-400 mt-1'>
+                    {achievement.description}
+                  </p>
                 </>
               ) : (
                 <div className='h-12 w-full rounded-lg bg-white/10 animate-pulse' />
@@ -108,7 +122,9 @@ export function ExperimentalAchievementsSidebar({
             </div>
           ))}
           {!loading && nextUnlocks.length === 0 && (
-            <p className='text-center text-xs text-slate-500'>Todas as conquistas desbloqueadas!</p>
+            <p className='text-center text-xs text-slate-500'>
+              Todas as conquistas desbloqueadas!
+            </p>
           )}
         </div>
       </motion.div>

@@ -45,7 +45,7 @@ export function ExperimentalAchievementsGrid({
         }
 
         const unlockedAtIso = userAchievements
-          .find((ua) => ua.achievementId === achievement.id)
+          .find(ua => ua.achievementId === achievement.id)
           ?.unlockedAt?.toISOString();
 
         return (
@@ -59,7 +59,9 @@ export function ExperimentalAchievementsGrid({
       })}
 
       {!loading && achievements.length === 0 && (
-        <p className='col-span-full text-center text-xs text-slate-400'>{emptyMessage}</p>
+        <p className='col-span-full text-center text-xs text-slate-400'>
+          {emptyMessage}
+        </p>
       )}
     </div>
   );

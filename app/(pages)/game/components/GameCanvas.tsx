@@ -47,9 +47,11 @@ export default function GameCanvas({
     flyingScores: [],
   });
   const nextEffectId = useRef(0);
-  
+
   // Mouse trail and cursor effects (no click effects for performance)
-  const mouseTrailRef = useRef<Array<{ x: number; y: number; life: number }>>([]);
+  const mouseTrailRef = useRef<Array<{ x: number; y: number; life: number }>>(
+    []
+  );
 
   const [autoPerformanceMode] = useState(false);
   const effectivePerformanceMode = performanceMode || autoPerformanceMode;
@@ -148,7 +150,7 @@ export default function GameCanvas({
   const handleClickEvent = useCallback(
     (event: React.MouseEvent<HTMLCanvasElement>) => {
       // No click effect for performance
-      
+
       handleClick(
         event,
         gameState,
@@ -229,9 +231,9 @@ export default function GameCanvas({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Space') {
         e.preventDefault();
-        
+
         // No click effect for performance
-        
+
         triggerSpaceClick(
           mousePosRef,
           gameState,
@@ -250,20 +252,20 @@ export default function GameCanvas({
 
     const handleMouseMove = (e: MouseEvent) => {
       handleGlobalMouseMove(e, canvasRef, mousePosRef);
-      
+
       // Update mouse trail
       if (canvasRef.current) {
         const rect = canvasRef.current.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        
+
         // Add point to trail
         mouseTrailRef.current.push({
           x,
           y,
           life: 25, // More frames for longer trail
         });
-        
+
         // Limit trail length - more points for smoother trail
         if (mouseTrailRef.current.length > 40) {
           mouseTrailRef.current.shift();

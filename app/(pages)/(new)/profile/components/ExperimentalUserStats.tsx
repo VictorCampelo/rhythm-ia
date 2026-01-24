@@ -2,9 +2,9 @@
 
 import { useUserStats } from '@/hooks/use-user-stats';
 import { useIntl } from '@/providers/IntlProvider';
-import { useSession } from 'next-auth/react';
 import { motion } from 'framer-motion';
-import { Trophy, Target, Zap, Gamepad2 } from 'lucide-react';
+import { Gamepad2, Target, Trophy, Zap } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 
 export function ExperimentalUserStats() {
   const { t } = useIntl();
@@ -35,7 +35,7 @@ export function ExperimentalUserStats() {
       >
         <div className='space-y-4'>
           <div className='grid grid-cols-2 gap-4'>
-            {[1, 2, 3, 4].map((i) => (
+            {[1, 2, 3, 4].map(i => (
               <div
                 key={i}
                 className='h-24 bg-slate-800/50 rounded-xl animate-pulse'
@@ -67,37 +67,41 @@ export function ExperimentalUserStats() {
       icon: Gamepad2,
       value: stats.totalGamesPlayed,
       label: t('profile.gamesPlayed', 'profile'),
-      gradient: 'from-indigo-500/20 to-indigo-500/5',
-      border: 'border-indigo-500/40',
-      textColor: 'text-indigo-400',
-      iconColor: 'text-indigo-400',
+      gradient: 'from-cyan-400/35 via-blue-400/25 to-indigo-500/35',
+      border: 'border-cyan-400/60',
+      textColor: 'text-cyan-200',
+      iconColor: 'text-cyan-300',
+      shadow: 'shadow-lg',
     },
     {
       icon: Trophy,
       value: stats.bestScore.toLocaleString(),
       label: t('profile.bestScore', 'profile'),
-      gradient: 'from-purple-500/20 to-purple-500/5',
-      border: 'border-purple-500/40',
-      textColor: 'text-purple-400',
-      iconColor: 'text-purple-400',
+      gradient: 'from-amber-400/35 via-orange-400/25 to-red-400/35',
+      border: 'border-amber-400/60',
+      textColor: 'text-amber-200',
+      iconColor: 'text-amber-300',
+      shadow: 'shadow-lg',
     },
     {
       icon: Target,
       value: `${stats.avgAccuracy.toFixed(1)}%`,
       label: t('profile.avgAccuracy', 'profile'),
-      gradient: 'from-teal-500/20 to-teal-500/5',
-      border: 'border-teal-500/40',
-      textColor: 'text-teal-400',
-      iconColor: 'text-teal-400',
+      gradient: 'from-emerald-400/35 via-teal-400/25 to-cyan-500/35',
+      border: 'border-emerald-400/60',
+      textColor: 'text-emerald-200',
+      iconColor: 'text-emerald-300',
+      shadow: 'shadow-lg',
     },
     {
       icon: Zap,
       value: stats.maxCombo,
       label: t('profile.maxCombo', 'profile'),
-      gradient: 'from-yellow-500/20 to-yellow-500/5',
-      border: 'border-yellow-500/40',
-      textColor: 'text-yellow-400',
-      iconColor: 'text-yellow-400',
+      gradient: 'from-violet-400/35 via-purple-400/25 to-indigo-500/35',
+      border: 'border-violet-400/60',
+      textColor: 'text-violet-200',
+      iconColor: 'text-violet-300',
+      shadow: 'shadow-lg',
     },
   ];
 
@@ -106,7 +110,7 @@ export function ExperimentalUserStats() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
-      className='bg-slate-900/95 backdrop-blur-2xl rounded-xl p-2 border-2 border-white/10 shadow-2xl relative overflow-hidden h-full flex flex-col'
+      className='bg-gradient-to-br from-slate-900/85 via-blue-900/25 to-slate-900/85 backdrop-blur-xl rounded-xl p-2 border-2 border-blue-400/40 shadow-xl relative overflow-hidden flex flex-col w-full lg:h-full'
     >
       {/* Animated Background */}
       <motion.div
@@ -118,10 +122,10 @@ export function ExperimentalUserStats() {
           repeat: Infinity,
           ease: 'easeInOut',
         }}
-        className='absolute inset-0 bg-gradient-to-br from-purple-500/5 via-blue-500/5 to-pink-500/5'
+        className='absolute inset-0 bg-gradient-to-br from-cyan-400/8 via-blue-400/8 to-teal-400/8'
       />
 
-      <div className='relative z-10 flex-1 flex flex-col min-h-0'>
+      <div className='relative z-10 flex flex-col min-h-0 lg:flex-1'>
         <h2 className='text-sm font-bold text-white mb-2 flex-shrink-0'>
           {t('profile.statistics', 'profile')}
         </h2>
@@ -134,7 +138,7 @@ export function ExperimentalUserStats() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.3 + index * 0.1 }}
               whileHover={{ scale: 1.05, y: -5 }}
-              className={`bg-gradient-to-br ${stat.gradient} backdrop-blur-xl rounded-lg p-2 border-2 ${stat.border} shadow-xl text-center relative overflow-hidden group`}
+              className={`bg-gradient-to-br ${stat.gradient} backdrop-blur-xl rounded-lg p-2 border-2 ${stat.border} ${stat.shadow} shadow-xl text-center relative overflow-hidden group`}
             >
               <motion.div
                 animate={{

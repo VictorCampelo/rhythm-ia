@@ -22,26 +22,26 @@ interface ExperimentalTwoColumnLayoutProps {
   leftPanelExtraHeader?: ReactNode; // Additional header content (e.g., search bar)
   leftPanelContent: ReactNode;
   leftPanelWidth?: string; // e.g., 'md:w-[38%] lg:w-[35%]'
-  
+
   // Right Panel Props
   rightPanelContent?: ReactNode | null;
   rightPanelHeader?: ReactNode; // Optional header for right panel (e.g., header icons)
-  
+
   // Header Props
   headerGradient?: string; // e.g., 'from-indigo-500/10 via-purple-500/5 to-indigo-500/10'
   showBackButton?: boolean;
   showHomeButton?: boolean;
   headerIcons?: ReactNode;
-  
+
   // Background Props
   backgroundImageUrl?: string;
   showFloatingElements?: boolean;
-  
+
   // Volume control
   volume?: number;
   onVolumeChange?: (volume: number) => void;
   menuItems: MenuItem[];
-  
+
   // Mobile handling
   isMobile?: boolean;
   mobileModalContent?: ReactNode;
@@ -72,12 +72,15 @@ export function ExperimentalTwoColumnLayout({
 }: ExperimentalTwoColumnLayoutProps) {
   const router = useRouter();
   const [internalIsMobile, setInternalIsMobile] = useState(false);
-  const isMobile = externalIsMobile !== undefined ? externalIsMobile : internalIsMobile;
+  const isMobile =
+    externalIsMobile !== undefined ? externalIsMobile : internalIsMobile;
 
   useEffect(() => {
     if (externalIsMobile === undefined) {
       const checkIsMobile = () => {
-        setInternalIsMobile(window.innerWidth < 768 || 'ontouchstart' in window);
+        setInternalIsMobile(
+          window.innerWidth < 768 || 'ontouchstart' in window
+        );
       };
       checkIsMobile();
       window.addEventListener('resize', checkIsMobile);
@@ -107,10 +110,14 @@ export function ExperimentalTwoColumnLayout({
       {/* Main Layout - Two Column Responsive */}
       <div className='flex flex-col md:flex-row w-full h-screen relative p-2 sm:p-3 md:p-4 gap-2 sm:gap-3 md:gap-4 overflow-hidden'>
         {/* Left Panel */}
-        <div className={`w-full ${leftPanelWidth} flex-shrink-0 flex flex-col relative z-10 bg-slate-900/30 backdrop-blur-sm ${rightPanelContent ? 'md:border-r border-slate-700/30' : ''} rounded-xl shadow-xl overflow-hidden h-full`}>
+        <div
+          className={`w-full ${leftPanelWidth} flex-shrink-0 flex flex-col relative z-10 bg-slate-900/30 backdrop-blur-sm ${rightPanelContent ? 'md:border-r border-slate-700/30' : ''} rounded-xl shadow-xl overflow-hidden h-full`}
+        >
           {/* Top Navigation Bar */}
           <div className='flex-shrink-0 relative'>
-            <div className={`absolute inset-0 bg-gradient-to-r ${headerGradient}`} />
+            <div
+              className={`absolute inset-0 bg-gradient-to-r ${headerGradient}`}
+            />
             <div className='relative flex items-center justify-between gap-2 p-2 border-b border-slate-700/30 min-w-0'>
               <div className='flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0'>
                 {showBackButton && (
@@ -137,9 +144,7 @@ export function ExperimentalTwoColumnLayout({
 
                 {/* Custom Header Content */}
                 {leftPanelHeader && (
-                  <div className='flex-1 min-w-0'>
-                    {leftPanelHeader}
-                  </div>
+                  <div className='flex-1 min-w-0'>{leftPanelHeader}</div>
                 )}
               </div>
 
@@ -160,9 +165,7 @@ export function ExperimentalTwoColumnLayout({
 
           {/* Extra Header (e.g., Search Bar) */}
           {leftPanelExtraHeader && (
-            <div className='flex-shrink-0'>
-              {leftPanelExtraHeader}
-            </div>
+            <div className='flex-shrink-0'>{leftPanelExtraHeader}</div>
           )}
 
           {/* Scrollable Content */}
@@ -172,8 +175,8 @@ export function ExperimentalTwoColumnLayout({
         </div>
 
         {/* Right Panel - Only render if content is provided */}
-        {rightPanelContent && (
-          isMobile && mobileModalContent && showMobileModal ? (
+        {rightPanelContent &&
+          (isMobile && mobileModalContent && showMobileModal ? (
             // Mobile: Show as modal
             <AnimatePresence>
               <motion.div
@@ -190,13 +193,13 @@ export function ExperimentalTwoColumnLayout({
                   exit={{ opacity: 0 }}
                   className='absolute inset-0 bg-black/80 backdrop-blur-md'
                 />
-                
+
                 {/* Modal Content */}
                 <motion.div
                   initial={{ scale: 0.9, y: 20, opacity: 0 }}
                   animate={{ scale: 1, y: 0, opacity: 1 }}
                   exit={{ scale: 0.9, y: 20, opacity: 0 }}
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={e => e.stopPropagation()}
                   className='relative w-full h-full max-h-[90vh] bg-slate-900/95 backdrop-blur-2xl rounded-2xl overflow-hidden border-2 border-blue-500/40 shadow-2xl flex flex-col'
                 >
                   {mobileModalContent}
@@ -218,8 +221,7 @@ export function ExperimentalTwoColumnLayout({
                 {rightPanelContent}
               </div>
             </div>
-          )
-        )}
+          ))}
       </div>
     </div>
   );

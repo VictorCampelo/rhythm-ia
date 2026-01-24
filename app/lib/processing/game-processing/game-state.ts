@@ -61,7 +61,6 @@ const timingMultipliers: Record<
   hard: { perfect: 0.8, good: 0.85, ok: 0.9, appear: 1.0 },
 };
 
-
 export class GameState {
   private readonly points: ClickablePoint[] = [];
   private groups: ClickablePoint[][] = [];

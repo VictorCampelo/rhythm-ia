@@ -254,7 +254,9 @@ export const showHitEffect = (
     shockwave.x = hitEffect.x;
     shockwave.y = hitEffect.y;
     shockwave.radius = 0;
-    shockwave.maxRadius = Math.min(canvas.width, canvas.height) * (hitEffect.isPerfect ? 0.15 : 0.1);
+    shockwave.maxRadius =
+      Math.min(canvas.width, canvas.height) *
+      (hitEffect.isPerfect ? 0.15 : 0.1);
     shockwave.color = hitEffect.color;
     shockwave.life = SHOCKWAVE_LIFE_BASE;
 
@@ -266,7 +268,8 @@ export const showHitEffect = (
       const particle = getParticleFromPool();
       particle.x = hitEffect.x;
       particle.y = hitEffect.y;
-      const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.2;
+      const angle =
+        (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.2;
       const speed = 2 + Math.random() * 2.5;
       particle.vx = Math.cos(angle) * speed;
       particle.vy = Math.sin(angle) * speed;

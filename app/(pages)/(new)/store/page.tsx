@@ -128,8 +128,8 @@ export default function StorePage() {
         const errorData = await response.json();
         toast.error(
           errorData.error?.message ||
-          errorData.error ||
-          t('errorPurchasingItem', 'store')
+            errorData.error ||
+            t('errorPurchasingItem', 'store')
         );
       }
     } catch {
@@ -168,11 +168,13 @@ export default function StorePage() {
           <div className='text-center'>
             <motion.div
               animate={{ rotate: 360 }}
-              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
             >
               <Loader2 className='w-10 h-10 mx-auto mb-4 text-purple-400' />
             </motion.div>
-            <p className='text-slate-300 text-sm font-medium'>{t('loading', 'store')}</p>
+            <p className='text-slate-300 text-sm font-medium'>
+              {t('loading', 'store')}
+            </p>
           </div>
         </motion.div>
       ) : !session?.user ? (
@@ -184,7 +186,7 @@ export default function StorePage() {
           <div className='text-center max-w-md'>
             <motion.div
               animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
               className='mb-6'
             >
               <div className='inline-block p-6 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 border border-purple-500/30'>
@@ -194,63 +196,110 @@ export default function StorePage() {
             <h2 className='text-2xl font-black text-white mb-3 bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent'>
               {t('title', 'store')}
             </h2>
-            <p className='text-slate-300 text-base'>{t('loginRequired', 'store')}</p>
+            <p className='text-slate-300 text-base'>
+              {t('loginRequired', 'store')}
+            </p>
           </div>
         </motion.div>
       ) : (
-        <div className='space-y-6 p-4 md:p-6 lg:p-8'>
+        <div className='space-y-4 pb-6'>
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className='mb-6'
+            className='relative overflow-hidden rounded-2xl bg-gradient-to-br from-purple-600/30 via-pink-600/20 to-orange-600/30 border-2 border-purple-500/40 p-6 md:p-8 mx-4 mt-4'
           >
-            <div className='flex items-center gap-3 mb-3'>
+            <div className='absolute inset-0 bg-[url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%239C92AC" fill-opacity="0.05"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")] opacity-30' />
+            <div className='relative z-10 flex flex-col md:flex-row items-center justify-between gap-6'>
+              <div className='flex-1 text-center md:text-left'>
+                <motion.div
+                  animate={{
+                    scale: [1, 1.02, 1],
+                  }}
+                  transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                >
+                  <h1 className='text-4xl sm:text-5xl md:text-6xl font-black bg-gradient-to-r from-yellow-200 via-pink-200 to-purple-200 bg-clip-text text-transparent mb-3'>
+                    {t('title', 'store')}
+                  </h1>
+                </motion.div>
+                <p className='text-lg text-slate-200 font-semibold mb-4'>
+                  {t(
+                    'storeSubtitle',
+                    'Unlock premium features and exclusive content'
+                  )}
+                </p>
+                <div className='flex flex-wrap items-center justify-center md:justify-start gap-3'>
+                  <div className='flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20'>
+                    <ShoppingBag className='w-4 h-4 text-purple-200' />
+                    <span className='text-sm font-bold text-white'>
+                      {userPoints.premiumFeatures.length} Items Owned
+                    </span>
+                  </div>
+                  {userPoints.hasActiveSubscription && (
+                    <div className='flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/20 backdrop-blur-sm border border-green-400/40'>
+                      <motion.div
+                        animate={{ rotate: [0, 10, -10, 0] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                      >
+                        <ShoppingBag className='w-4 h-4 text-green-300' />
+                      </motion.div>
+                      <span className='text-sm font-bold text-green-200'>
+                        Premium Active
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
               <motion.div
                 animate={{
                   rotate: [0, 5, -5, 0],
-                  scale: [1, 1.05, 1]
+                  y: [0, -10, 0],
                 }}
                 transition={{
                   duration: 4,
                   repeat: Infinity,
-                  ease: "easeInOut"
+                  ease: 'easeInOut',
                 }}
-                className='p-3 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 border border-purple-500/30'
+                className='shrink-0'
               >
-                <ShoppingBag className='w-6 h-6 text-purple-300' />
+                <div className='p-6 rounded-2xl bg-gradient-to-br from-yellow-500/30 to-orange-500/30 border-2 border-yellow-400/50 shadow-2xl'>
+                  <ShoppingBag className='w-16 h-16 md:w-20 md:h-20 text-yellow-200' />
+                </div>
               </motion.div>
-              <div>
-                <h1 className='text-3xl sm:text-4xl md:text-5xl font-black bg-gradient-to-r from-purple-300 via-pink-300 to-orange-300 bg-clip-text text-transparent'>
-                  {t('title', 'store')}
-                </h1>
-                <p className='text-sm sm:text-base text-slate-300 font-medium mt-1'>
-                  {t('storeSubtitle', 'Unlock premium features and exclusive content')}
-                </p>
-              </div>
             </div>
           </motion.div>
 
-          <UserPremiumCardDetails t={t} userPoints={userPoints} />
+          <div className='px-4'>
+            <UserPremiumCardDetails t={t} userPoints={userPoints} />
+          </div>
 
           {userPoints.hasActiveSubscription && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
+              className='px-4'
             >
               <AccessSubscriptionsCard t={t} userPoints={userPoints} />
             </motion.div>
           )}
 
-          <QuickActions t={t} />
+          <div className='px-4'>
+            <QuickActions t={t} />
+          </div>
 
-          <StoreTabs
-            t={t}
-            userPoints={userPoints}
-            purchasing={purchasing}
-            purchaseItem={purchaseItem}
-            getBadgeColor={getBadgeColor}
-          />
+          <div className='px-4'>
+            <StoreTabs
+              t={t}
+              userPoints={userPoints}
+              purchasing={purchasing}
+              purchaseItem={purchaseItem}
+              getBadgeColor={getBadgeColor}
+            />
+          </div>
         </div>
       )}
     </div>
@@ -261,7 +310,7 @@ export default function StorePage() {
       leftPanelContent={leftPanelContent}
       leftPanelWidth='w-full'
       rightPanelContent={null}
-      headerGradient='from-yellow-500/10 via-orange-500/5 to-yellow-500/10'
+      headerGradient='from-purple-500/20 via-pink-500/15 to-orange-500/20'
       showFloatingElements={true}
       volume={volume}
       onVolumeChange={setVolume}

@@ -84,13 +84,10 @@ export default function LibraryTab({
     setImageErrors(prev => new Set(prev).add(songId));
   };
 
-  const canAccessSong = useCallback(
-    (_song: MusicType): boolean => {
-      // Simplified access check - you can expand this
-      return true;
-    },
-    []
-  );
+  const canAccessSong = useCallback((_song: MusicType): boolean => {
+    // Simplified access check - you can expand this
+    return true;
+  }, []);
 
   const genres: string[] = useMemo(() => {
     if (!Array.isArray(musics) || musics.length === 0) return [];
@@ -160,7 +157,9 @@ export default function LibraryTab({
             <div className='flex-1 flex items-center justify-center'>
               <div className='bg-white/10 px-6 py-2 rounded-lg'>
                 <div className='text-white font-semibold text-lg'>挑战</div>
-                <div className='text-slate-300 text-xs text-center'>CHALLENGE</div>
+                <div className='text-slate-300 text-xs text-center'>
+                  CHALLENGE
+                </div>
               </div>
             </div>
           </div>
@@ -201,7 +200,11 @@ export default function LibraryTab({
               <AnimatePresence>
                 {filteredSongs.map(song => (
                   <SongListItem
-                    key={song._id?.toString() || song.songId || `song-${Math.random()}`}
+                    key={
+                      song._id?.toString() ||
+                      song.songId ||
+                      `song-${Math.random()}`
+                    }
                     song={song}
                     isSelected={
                       detailedSong?.songId === song.songId ||

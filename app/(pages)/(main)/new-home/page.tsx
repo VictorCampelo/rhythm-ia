@@ -76,10 +76,12 @@ function DiagonalMenuButton({
       onMouseLeave={handleMouseLeave}
       onClick={handleClick}
       disabled={disabled}
-      className={`${sizeClasses[size]} ${color} relative overflow-hidden cursor-pointer ${disabled ? 'opacity-50 cursor-not-allowed' : ''
-        }`}
+      className={`${sizeClasses[size]} ${color} relative overflow-hidden cursor-pointer ${
+        disabled ? 'opacity-50 cursor-not-allowed' : ''
+      }`}
       style={{
-        clipPath: 'polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)',
+        clipPath:
+          'polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)',
       }}
     >
       <motion.div
@@ -220,17 +222,18 @@ export default function NewHome() {
               transition={{ delay: 0.4 }}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
-              className={`p-2 rounded-lg transition-all ${volume > 0
-                ? 'bg-white/20 text-white'
-                : 'bg-white/10 text-white/50'
-                }`}
+              className={`p-2 rounded-lg transition-all ${
+                volume > 0
+                  ? 'bg-white/20 text-white'
+                  : 'bg-white/10 text-white/50'
+              }`}
             >
               <Volume2 className='w-5 h-5' />
             </motion.button>
 
             <div className='relative'>
               <motion.button
-                onClick={(e) => {
+                onClick={e => {
                   e.stopPropagation();
                   setShowLanguageMenu(!showLanguageMenu);
                 }}
@@ -248,17 +251,18 @@ export default function NewHome() {
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={e => e.stopPropagation()}
                   className='language-dropdown absolute top-full right-0 mt-2 bg-white/95 backdrop-blur-xl rounded-xl shadow-2xl overflow-hidden z-50 min-w-[180px]'
                 >
-                  {languages.map((lang) => (
+                  {languages.map(lang => (
                     <button
                       key={lang.code}
                       onClick={() => handleLanguageChange(lang.code)}
-                      className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-black/5 transition-colors ${locale === lang.code
-                        ? 'bg-purple-500/20 text-purple-700'
-                        : 'text-slate-700'
-                        }`}
+                      className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-black/5 transition-colors ${
+                        locale === lang.code
+                          ? 'bg-purple-500/20 text-purple-700'
+                          : 'text-slate-700'
+                      }`}
                     >
                       <span className='text-xl'>{lang.flag}</span>
                       <span className='font-medium'>{lang.name}</span>
@@ -400,9 +404,7 @@ export default function NewHome() {
               color='bg-gradient-to-br from-pink-500 via-rose-500 to-fuchsia-600'
               delay={0.3}
               size='lg'
-              onHover={(hovered) =>
-                setHoveredButton(hovered ? 'library' : null)
-              }
+              onHover={hovered => setHoveredButton(hovered ? 'library' : null)}
             />
 
             <DiagonalMenuButton
@@ -412,7 +414,7 @@ export default function NewHome() {
               color='bg-gradient-to-br from-cyan-500 via-blue-500 to-indigo-600'
               delay={0.4}
               size='lg'
-              onHover={(hovered) =>
+              onHover={hovered =>
                 setHoveredButton(hovered ? 'community' : null)
               }
             />
@@ -424,7 +426,7 @@ export default function NewHome() {
               color='bg-gradient-to-br from-amber-500 via-orange-500 to-red-500'
               delay={0.5}
               size='lg'
-              onHover={(hovered) => setHoveredButton(hovered ? 'store' : null)}
+              onHover={hovered => setHoveredButton(hovered ? 'store' : null)}
             />
 
             <DiagonalMenuButton
@@ -434,9 +436,7 @@ export default function NewHome() {
               color='bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600'
               delay={0.6}
               size='lg'
-              onHover={(hovered) =>
-                setHoveredButton(hovered ? 'uploads' : null)
-              }
+              onHover={hovered => setHoveredButton(hovered ? 'uploads' : null)}
             />
 
             <DiagonalMenuButton
@@ -446,7 +446,7 @@ export default function NewHome() {
               color='bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600'
               delay={0.7}
               size='lg'
-              onHover={(hovered) =>
+              onHover={hovered =>
                 setHoveredButton(hovered ? 'collection' : null)
               }
             />

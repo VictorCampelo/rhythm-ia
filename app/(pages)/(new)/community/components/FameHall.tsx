@@ -1,11 +1,6 @@
 import { Award, Crown, Medal, Trophy } from 'lucide-react';
 import React from 'react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useIntl } from '@/providers/IntlProvider';
 
 interface FameHallProps {
@@ -34,17 +29,11 @@ const FameHall: React.FC<FameHallProps> = ({ leaderboard = [] }) => {
               <div className='w-7 h-7 rounded-lg bg-gradient-to-br from-purple-600/30 to-pink-600/30 flex items-center justify-center mr-2 border border-purple-500/30 flex-shrink-0'>
                 {(() => {
                   if (i === 0)
-                    return (
-                      <Crown className='w-3.5 h-3.5 text-yellow-400' />
-                    );
+                    return <Crown className='w-3.5 h-3.5 text-yellow-400' />;
                   if (i === 1)
-                    return (
-                      <Medal className='w-3.5 h-3.5 text-gray-300' />
-                    );
+                    return <Medal className='w-3.5 h-3.5 text-gray-300' />;
                   if (i === 2)
-                    return (
-                      <Award className='w-3.5 h-3.5 text-amber-400' />
-                    );
+                    return <Award className='w-3.5 h-3.5 text-amber-400' />;
                   return (
                     <span className='text-xs font-bold text-purple-200'>
                       #{i + 1}

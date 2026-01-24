@@ -116,26 +116,29 @@ export function ExperimentalGameHistory({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3 }}
-      className={`bg-slate-900/95 backdrop-blur-2xl ${isCompact ? 'rounded-lg p-2' : 'rounded-xl p-3'
-        } border-2 border-white/10 shadow-2xl relative overflow-hidden h-full flex flex-col`}
+      className={`bg-gradient-to-br from-cyan-400/35 via-blue-500/30 to-indigo-800/40 backdrop-blur-xl ${
+        isCompact ? 'rounded-lg p-2' : 'rounded-xl p-3'
+      } border-2 border-cyan-400/50 shadow-xl relative overflow-hidden flex flex-col w-full lg:h-full`}
     >
       {/* Animated Background */}
       <motion.div
         animate={{
-          opacity: [0.1, 0.2, 0.1],
+          opacity: [0.15, 0.25, 0.15],
         }}
         transition={{
           duration: 4,
           repeat: Infinity,
           ease: 'easeInOut',
         }}
-        className='absolute inset-0 bg-gradient-to-br from-blue-500/5 via-cyan-500/5 to-blue-500/5'
+        className='absolute inset-0 bg-gradient-to-br from-cyan-400/20 via-blue-400/20 to-indigo-400/20'
       />
 
       <div className='relative z-10 flex-1 flex flex-col min-h-0'>
         {/* Header */}
         <div className='flex justify-between items-center mb-2 flex-shrink-0'>
-          <h2 className={`${isCompact ? 'text-xs' : 'text-sm'} font-bold text-white`}>
+          <h2
+            className={`${isCompact ? 'text-xs' : 'text-sm'} font-bold text-white`}
+          >
             {t('title', 'gameHistory')}
           </h2>
           <div className='flex gap-2'>
@@ -144,11 +147,13 @@ export function ExperimentalGameHistory({
               whileTap={{ scale: 0.95 }}
               onClick={() => handleTypeChange('history')}
               disabled={initialLoading || historyLoading}
-              className={`px-3 ${isCompact ? 'py-1 text-[10px]' : 'py-1.5 text-xs'
-                } rounded-lg font-semibold transition-all ${type === 'history'
-                  ? 'bg-indigo-500/30 text-indigo-300 border-2 border-indigo-500/50'
+              className={`px-3 ${
+                isCompact ? 'py-1 text-[10px]' : 'py-1.5 text-xs'
+              } rounded-lg font-semibold transition-all ${
+                type === 'history'
+                  ? 'bg-cyan-400/45 text-cyan-100 border-2 border-cyan-300/70 shadow-lg'
                   : 'bg-slate-800/50 text-slate-400 border-2 border-slate-700/50 hover:bg-slate-700/50'
-                }`}
+              }`}
             >
               {initialLoading || historyLoading ? (
                 <div className='w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mx-auto' />
@@ -161,11 +166,13 @@ export function ExperimentalGameHistory({
               whileTap={{ scale: 0.95 }}
               onClick={() => handleTypeChange('best')}
               disabled={initialLoading || historyLoading}
-              className={`px-3 ${isCompact ? 'py-1 text-[10px]' : 'py-1.5 text-xs'
-                } rounded-lg font-semibold transition-all ${type === 'best'
-                  ? 'bg-indigo-500/30 text-indigo-300 border-2 border-indigo-500/50'
+              className={`px-3 ${
+                isCompact ? 'py-1 text-[10px]' : 'py-1.5 text-xs'
+              } rounded-lg font-semibold transition-all ${
+                type === 'best'
+                  ? 'bg-cyan-400/45 text-cyan-100 border-2 border-cyan-300/70 shadow-lg'
                   : 'bg-slate-800/50 text-slate-400 border-2 border-slate-700/50 hover:bg-slate-700/50'
-                }`}
+              }`}
             >
               {initialLoading || historyLoading ? (
                 <div className='w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mx-auto' />
@@ -217,12 +224,15 @@ export function ExperimentalGameHistory({
               whileTap={{ scale: 0.95 }}
               onClick={() => handlePageChange(page - 1)}
               disabled={page <= 1 || historyLoading}
-              className={`px-2.5 py-1 bg-slate-800/50 text-slate-300 rounded-lg ${isCompact ? 'text-[10px]' : 'text-xs'
-                } font-semibold border border-slate-700/50 hover:bg-slate-700/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all`}
+              className={`px-2.5 py-1 bg-slate-800/50 text-slate-300 rounded-lg ${
+                isCompact ? 'text-[10px]' : 'text-xs'
+              } font-semibold border border-slate-700/50 hover:bg-slate-700/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all`}
             >
               {t('previous', 'gameHistory')}
             </motion.button>
-            <span className={`${isCompact ? 'text-[10px]' : 'text-xs'} text-slate-400`}>
+            <span
+              className={`${isCompact ? 'text-[10px]' : 'text-xs'} text-slate-400`}
+            >
               {t('pageOf', 'gameHistory')
                 .replace('{page}', page.toString())
                 .replace('{totalPages}', totalPages.toString())}
@@ -232,8 +242,9 @@ export function ExperimentalGameHistory({
               whileTap={{ scale: 0.95 }}
               onClick={() => handlePageChange(page + 1)}
               disabled={page >= totalPages || historyLoading}
-              className={`px-2.5 py-1 bg-slate-800/50 text-slate-300 rounded-lg ${isCompact ? 'text-[10px]' : 'text-xs'
-                } font-semibold border border-slate-700/50 hover:bg-slate-700/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all`}
+              className={`px-2.5 py-1 bg-slate-800/50 text-slate-300 rounded-lg ${
+                isCompact ? 'text-[10px]' : 'text-xs'
+              } font-semibold border border-slate-700/50 hover:bg-slate-700/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all`}
             >
               {t('next', 'gameHistory')}
             </motion.button>
@@ -362,7 +373,8 @@ function GameResultItem({
                 </p>
                 <ul className='pl-5 space-y-1 text-slate-400 text-xs'>
                   <li>
-                    {result.deviceInfo.deviceType} ({result.deviceInfo.platform})
+                    {result.deviceInfo.deviceType} ({result.deviceInfo.platform}
+                    )
                   </li>
                   <li>
                     {result.deviceInfo.screenResolution} (

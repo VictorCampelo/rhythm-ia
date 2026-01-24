@@ -9,7 +9,7 @@ export function QuickActions(props: {
 }) {
   return (
     <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6'>
-      <Link href='/store/points'>
+      <Link href='/store'>
         <motion.div
           whileHover={{ scale: 1.03, y: -4 }}
           whileTap={{ scale: 0.98 }}
@@ -18,8 +18,8 @@ export function QuickActions(props: {
           transition={{ delay: 0.1 }}
         >
           <Card className='group relative overflow-hidden bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-500/30 hover:border-yellow-400/50 transition-all cursor-pointer h-full'>
-            <div className="absolute inset-0 bg-gradient-to-br from-yellow-600/0 to-orange-600/0 group-hover:from-yellow-600/20 group-hover:to-orange-600/20 transition-all duration-300" />
-            <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-500/10 rounded-full blur-2xl group-hover:bg-yellow-500/20 transition-all" />
+            <div className='absolute inset-0 bg-gradient-to-br from-yellow-600/0 to-orange-600/0 group-hover:from-yellow-600/20 group-hover:to-orange-600/20 transition-all duration-300' />
+            <div className='absolute top-0 right-0 w-32 h-32 bg-yellow-500/10 rounded-full blur-2xl group-hover:bg-yellow-500/20 transition-all' />
 
             <CardContent className='p-4 relative z-10'>
               <div className='flex items-start justify-between mb-2'>
@@ -47,7 +47,7 @@ export function QuickActions(props: {
         </motion.div>
       </Link>
 
-      <Link href='/store/subscription'>
+      <Link href='/store'>
         <motion.div
           whileHover={{ scale: 1.03, y: -4 }}
           whileTap={{ scale: 0.98 }}
@@ -56,8 +56,8 @@ export function QuickActions(props: {
           transition={{ delay: 0.2 }}
         >
           <Card className='group relative overflow-hidden bg-gradient-to-br from-purple-500/10 to-pink-500/10 border border-purple-500/30 hover:border-purple-400/50 transition-all cursor-pointer h-full'>
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-600/0 to-pink-600/0 group-hover:from-purple-600/20 group-hover:to-pink-600/20 transition-all duration-300" />
-            <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition-all" />
+            <div className='absolute inset-0 bg-gradient-to-br from-purple-600/0 to-pink-600/0 group-hover:from-purple-600/20 group-hover:to-pink-600/20 transition-all duration-300' />
+            <div className='absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition-all' />
 
             <CardContent className='p-4 relative z-10'>
               <div className='flex items-start justify-between mb-2'>

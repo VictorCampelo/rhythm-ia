@@ -44,7 +44,12 @@ export function ExperimentalHeaderIcons({
   const router = useRouter();
   const { t, locale, setLocale } = useIntl();
   const { data: session } = useSession();
-  const { points, hasActiveSubscription, subscriptionType, loading: pointsLoading } = useUserData();
+  const {
+    points,
+    hasActiveSubscription,
+    subscriptionType,
+    loading: pointsLoading,
+  } = useUserData();
   const [showLanguageMenu, setShowLanguageMenu] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
 
@@ -59,7 +64,10 @@ export function ExperimentalHeaderIcons({
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      if (!target.closest('.menu-dropdown') && !target.closest('.menu-button')) {
+      if (
+        !target.closest('.menu-dropdown') &&
+        !target.closest('.menu-button')
+      ) {
         setShowMenu(false);
         setShowLanguageMenu(false);
       }
@@ -77,7 +85,9 @@ export function ExperimentalHeaderIcons({
   };
 
   return (
-    <div className={`${inline ? '' : 'absolute top-4 right-4'} flex items-center gap-1 sm:gap-1.5 z-20 flex-shrink-0`}>
+    <div
+      className={`${inline ? '' : 'absolute top-4 right-4'} flex items-center gap-1 sm:gap-1.5 z-20 flex-shrink-0`}
+    >
       {/* User Login/Avatar */}
       {session?.user ? (
         <motion.button
@@ -126,7 +136,7 @@ export function ExperimentalHeaderIcons({
       {/* Language Selector */}
       <div className='relative'>
         <motion.button
-          onClick={(e) => {
+          onClick={e => {
             e.stopPropagation();
             setShowLanguageMenu(!showLanguageMenu);
           }}
@@ -142,20 +152,21 @@ export function ExperimentalHeaderIcons({
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            onClick={(e) => e.stopPropagation()}
+            onClick={e => e.stopPropagation()}
             className='menu-dropdown absolute top-full right-0 mt-2 bg-slate-800/95 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden z-50 min-w-[180px]'
           >
-            {languages.map((lang) => (
+            {languages.map(lang => (
               <button
                 key={lang.code}
                 onClick={() => {
                   setLocale(lang.code as any);
                   setShowLanguageMenu(false);
                 }}
-                className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${locale === lang.code
-                  ? 'bg-purple-500/20 text-purple-300'
-                  : 'text-slate-300'
-                  }`}
+                className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${
+                  locale === lang.code
+                    ? 'bg-purple-500/20 text-purple-300'
+                    : 'text-slate-300'
+                }`}
               >
                 <span className='text-xl'>{lang.flag}</span>
                 <span className='font-medium'>{lang.name}</span>
@@ -168,36 +179,43 @@ export function ExperimentalHeaderIcons({
         )}
       </div>
 
-              {/* User Points Display */}
-              {session?.user && (
-                <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  className='flex items-center gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 h-7 sm:h-8 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-lg backdrop-blur-sm flex-shrink-0'
-                >
-                  <Star className='w-3 h-3 text-yellow-400 flex-shrink-0' />
-                  {pointsLoading ? (
-                    <div className='w-8 sm:w-12 h-2 bg-yellow-500/30 rounded animate-pulse' />
-                  ) : (
-                    <>
-                      <span className='text-yellow-300 font-bold text-[10px] sm:text-xs whitespace-nowrap'>
-                        {(points || 0).toLocaleString()}
-                      </span>
-                      <span className='text-yellow-400/70 text-[8px] sm:text-[10px] hidden sm:inline'>pts</span>
-                    </>
-                  )}
-                </motion.div>
-              )}
+      {/* User Points Display */}
+      {session?.user && (
+        <motion.div
+          whileHover={{ scale: 1.05 }}
+          className='flex items-center gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 h-7 sm:h-8 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-lg backdrop-blur-sm flex-shrink-0'
+        >
+          <Star className='w-3 h-3 text-yellow-400 flex-shrink-0' />
+          {pointsLoading ? (
+            <div className='w-8 sm:w-12 h-2 bg-yellow-500/30 rounded animate-pulse' />
+          ) : (
+            <>
+              <span className='text-yellow-300 font-bold text-[10px] sm:text-xs whitespace-nowrap'>
+                {(points || 0).toLocaleString()}
+              </span>
+              <span className='text-yellow-400/70 text-[8px] sm:text-[10px] hidden sm:inline'>
+                pts
+              </span>
+            </>
+          )}
+        </motion.div>
+      )}
 
       {/* Premium Indicator - Hidden in minimal mode */}
       {!minimal && hasActiveSubscription && (
         <motion.div
           whileHover={{ scale: 1.1, rotate: 5 }}
           whileTap={{ scale: 0.9 }}
-          className={`w-10 h-10 flex items-center justify-center backdrop-blur-sm rounded-lg border border-white/20 transition-all ${subscriptionType?.includes('plus')
-            ? 'bg-gradient-to-br from-purple-500/40 to-pink-500/40 text-purple-300'
-            : 'bg-gradient-to-br from-yellow-500/40 to-orange-500/40 text-yellow-300'
-            }`}
-          title={subscriptionType?.includes('plus') ? t('premium.premiumPlus', 'main') : t('premium.premium', 'main')}
+          className={`w-10 h-10 flex items-center justify-center backdrop-blur-sm rounded-lg border border-white/20 transition-all ${
+            subscriptionType?.includes('plus')
+              ? 'bg-gradient-to-br from-purple-500/40 to-pink-500/40 text-purple-300'
+              : 'bg-gradient-to-br from-yellow-500/40 to-orange-500/40 text-yellow-300'
+          }`}
+          title={
+            subscriptionType?.includes('plus')
+              ? t('premium.premiumPlus', 'main')
+              : t('premium.premium', 'main')
+          }
         >
           {subscriptionType?.includes('plus') ? (
             <Crown className='w-5 h-5' />
@@ -211,16 +229,17 @@ export function ExperimentalHeaderIcons({
       {!minimal && (
         <div className='relative'>
           <motion.button
-            onClick={(e) => {
+            onClick={e => {
               e.stopPropagation();
               setShowMenu(!showMenu);
             }}
             whileHover={{ scale: 1.1, rotate: 90 }}
             whileTap={{ scale: 0.9 }}
-            className={`menu-button w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center backdrop-blur-sm rounded-lg border border-white/20 transition-all ${showMenu
-              ? 'bg-purple-500/40 text-white'
-              : 'bg-white/10 hover:bg-white/20 text-white'
-              }`}
+            className={`menu-button w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center backdrop-blur-sm rounded-lg border border-white/20 transition-all ${
+              showMenu
+                ? 'bg-purple-500/40 text-white'
+                : 'bg-white/10 hover:bg-white/20 text-white'
+            }`}
           >
             <Menu className='w-4 h-4 sm:w-5 sm:h-5' />
           </motion.button>
@@ -229,10 +248,10 @@ export function ExperimentalHeaderIcons({
             <motion.div
               initial={{ opacity: 0, y: -10, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              onClick={(e) => e.stopPropagation()}
+              onClick={e => e.stopPropagation()}
               className='menu-dropdown absolute top-full right-0 mt-2 bg-slate-800/95 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden z-50 min-w-[200px]'
             >
-              {menuItems.map((button) => {
+              {menuItems.map(button => {
                 const Icon = button.icon;
                 return (
                   <button
@@ -242,10 +261,11 @@ export function ExperimentalHeaderIcons({
                       setShowMenu(false);
                     }}
                     disabled={button.disabled}
-                    className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${button.disabled
-                      ? 'opacity-50 cursor-not-allowed text-slate-500'
-                      : 'text-slate-300'
-                      }`}
+                    className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${
+                      button.disabled
+                        ? 'opacity-50 cursor-not-allowed text-slate-500'
+                        : 'text-slate-300'
+                    }`}
                   >
                     <Icon className='w-5 h-5' />
                     {button.label}

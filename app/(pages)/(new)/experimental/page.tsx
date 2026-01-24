@@ -11,7 +11,7 @@ import {
   Music,
   Search,
   UploadCloud,
-  Users
+  Users,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -48,7 +48,6 @@ export default function ExperimentalPage() {
     window.addEventListener('resize', checkIsMobile);
     return () => window.removeEventListener('resize', checkIsMobile);
   }, []);
-
 
   const menuItems = [
     {
@@ -87,7 +86,6 @@ export default function ExperimentalPage() {
       disabled: false,
     },
   ];
-
 
   useEffect(() => {
     const fetchMusic = async () => {
@@ -156,7 +154,8 @@ export default function ExperimentalPage() {
         if (song.premiumLevel === 'basic') return true;
         if (song.premiumLevel === 'premium' && (isPremium() || isPremiumPlus()))
           return true;
-        if (song.premiumLevel === 'premium_plus' && isPremiumPlus()) return true;
+        if (song.premiumLevel === 'premium_plus' && isPremiumPlus())
+          return true;
         return false;
       }
 
@@ -197,32 +196,44 @@ export default function ExperimentalPage() {
     return filtered;
   }, [musics, searchTerm, selectedGenre]);
 
-  const handleSongClick = useCallback((song: MusicType) => {
-    setDetailedSong(song);
-    if (isMobile) {
-      setShowMobileModal(true);
-    }
-  }, [isMobile]);
+  const handleSongClick = useCallback(
+    (song: MusicType) => {
+      setDetailedSong(song);
+      if (isMobile) {
+        setShowMobileModal(true);
+      }
+    },
+    [isMobile]
+  );
 
   const handleStartGame = useCallback(
     (music: MusicType, difficulty: Difficulty) => {
       // Check authentication
       if (!isLoggedIn) {
-        toast.error(t('page.loginRequired', 'songs') || 'Please sign in to play');
+        toast.error(
+          t('page.loginRequired', 'songs') || 'Please sign in to play'
+        );
         router.push('/auth/signin');
         return;
       }
 
       // Check access to song
       if (!canAccessSong(music)) {
-        const isExclusive = music.isExclusive ||
+        const isExclusive =
+          music.isExclusive ||
           music.accessLevel === 'premium_plus' ||
           music.premiumLevel === 'premium_plus';
 
         if (isExclusive) {
-          toast.error(t('premium.exclusiveRequired', 'songs') || 'Premium Plus subscription required');
+          toast.error(
+            t('premium.exclusiveRequired', 'songs') ||
+              'Premium Plus subscription required'
+          );
         } else {
-          toast.error(t('premium.premiumRequired', 'songs') || 'Premium subscription required');
+          toast.error(
+            t('premium.premiumRequired', 'songs') ||
+              'Premium subscription required'
+          );
         }
         router.push('/store');
         return;

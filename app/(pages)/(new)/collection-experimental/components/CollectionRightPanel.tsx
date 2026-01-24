@@ -7,7 +7,6 @@ import {
   Play,
   Pause,
   Music,
-  Clock,
   Globe,
   Lock,
   Calendar,
@@ -69,7 +68,8 @@ export function CollectionRightPanel({
   const router = useRouter();
   const [loaded, setLoaded] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('medium');
+  const [selectedDifficulty, setSelectedDifficulty] =
+    useState<Difficulty>('medium');
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -229,9 +229,7 @@ export function CollectionRightPanel({
 
       if (response.ok && data?.success) {
         toast.success(
-          music.isPublic
-            ? 'Music set to private'
-            : 'Music set to public'
+          music.isPublic ? 'Music set to private' : 'Music set to public'
         );
         if (onRefresh) {
           onRefresh();
@@ -290,7 +288,9 @@ export function CollectionRightPanel({
 
   return (
     <>
-      <div className={`flex w-full h-full ${onClose ? 'flex flex-col overflow-hidden' : 'overflow-hidden'} bg-slate-900/30 backdrop-blur-sm rounded-xl`}>
+      <div
+        className={`flex w-full h-full ${onClose ? 'flex flex-col overflow-hidden' : 'overflow-hidden'} bg-slate-900/30 backdrop-blur-sm rounded-xl`}
+      >
         {/* Base Background with Music Image - Blurred */}
         {music?.imageUrl && (
           <motion.div
@@ -307,9 +307,12 @@ export function CollectionRightPanel({
               style={{ filter: 'blur(7px)' }}
               priority
             />
-            <div 
+            <div
               className='absolute inset-0 bg-gradient-to-br from-slate-900/30 via-slate-900/20 to-slate-900/30'
-              style={{ background: 'linear-gradient(135deg, rgba(0, 0, 0, 0.3) 0%, rgba(15, 23, 42, 0.2) 50%, rgba(15, 23, 42, 0.3) 100%)' }}
+              style={{
+                background:
+                  'linear-gradient(135deg, rgba(0, 0, 0, 0.3) 0%, rgba(15, 23, 42, 0.2) 50%, rgba(15, 23, 42, 0.3) 100%)',
+              }}
             />
           </motion.div>
         )}
@@ -318,7 +321,9 @@ export function CollectionRightPanel({
         <FloatingElements />
 
         {/* Main Content */}
-        <div className={`flex flex-col z-10 ${onClose ? 'flex-1 overflow-y-auto min-h-0' : 'w-full h-full overflow-y-auto'}`}>
+        <div
+          className={`flex flex-col z-10 ${onClose ? 'flex-1 overflow-y-auto min-h-0' : 'w-full h-full overflow-y-auto'}`}
+        >
           {/* Close Button - Mobile only */}
           {onClose && (
             <button
@@ -339,137 +344,147 @@ export function CollectionRightPanel({
             <div className='flex flex-col lg:flex-row gap-4 lg:gap-6 items-start'>
               {/* Left: Music Info */}
               <div className='flex-1 space-y-3 sm:space-y-4 min-w-0 w-full lg:w-auto'>
-            {/* Image - Sharp Square */}
-            {music?.imageUrl && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.4 }}
-                className='mb-3 sm:mb-4'
-              >
-                <div className='relative w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl border-2 sm:border-4 border-white/20'>
-                  <Image
-                    src={music.imageUrl}
-                    alt={music.title || 'Music Cover'}
-                    fill
-                    className='object-cover'
-                    priority
-                  />
-                </div>
-              </motion.div>
-            )}
-
-            {/* Music Title and Artist */}
-            <div className='space-y-1 sm:space-y-2'>
-              <h1 className='text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white break-words'>{music.title}</h1>
-              <p className='text-sm sm:text-base md:text-xl text-slate-300 flex items-center gap-2'>{music.artist}</p>
-            </div>
-
-            {/* Badges */}
-            <div className='flex items-center gap-1.5 sm:gap-2 flex-wrap'>
-              <span className='px-2 sm:px-3 py-1 bg-indigo-500/90 text-white text-xs sm:text-sm font-semibold rounded'>
-                {music.genre}
-              </span>
-              <span
-                className={`px-2 sm:px-3 py-1 text-white text-xs sm:text-sm font-semibold rounded ${
-                  music.status === 'published' ? 'bg-green-500/90' : 'bg-yellow-500/90'
-                }`}
-              >
-                {music.status.toUpperCase()}
-              </span>
-              {music.isPublic ? (
-                <span className='px-2 sm:px-3 py-1 bg-blue-500/90 text-white text-xs sm:text-sm font-semibold rounded flex items-center gap-1'>
-                  <Globe className='w-3 h-3' />
-                  Public
-                </span>
-              ) : (
-                <span className='px-2 sm:px-3 py-1 bg-slate-500/90 text-white text-xs sm:text-sm font-semibold rounded flex items-center gap-1'>
-                  <Lock className='w-3 h-3' />
-                  Private
-                </span>
-              )}
-            </div>
-
-            {/* Difficulty Bar */}
-            {music.difficulty > 0 && (
-              <div
-                className={`h-10 sm:h-12 md:h-14 rounded-lg bg-gradient-to-r ${getDifficultyColor(
-                  music.difficulty
-                )} p-1 flex items-center px-3 sm:px-5`}
-              >
-                <div className='flex items-center gap-2 sm:gap-3'>
-                  <span className='text-xl sm:text-2xl md:text-3xl font-bold text-white'>
-                    *{music.difficulty.toFixed(2)}
-                  </span>
-                  <span className='text-xs sm:text-sm md:text-base text-white/90'>{music.genre}</span>
-                </div>
-              </div>
-            )}
-
-            {/* Dates */}
-            <div className='flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-slate-300 flex-wrap'>
-              <div className='flex items-center gap-1'>
-                <Calendar className='w-3 h-3 sm:w-4 sm:h-4' />
-                <span>Created: {formatDate(music.createdAt)}</span>
-              </div>
-              {music.updatedAt !== music.createdAt && (
-                <div className='flex items-center gap-1'>
-                  <Edit className='w-3 h-3 sm:w-4 sm:h-4' />
-                  <span>Updated: {formatDate(music.updatedAt)}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Action Buttons - Edit and Publish */}
-            <div className='flex items-center gap-2 sm:gap-3 pt-2 sm:pt-4 flex-wrap'>
-              <motion.button
-                onClick={handleEdit}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className='flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-indigo-500/90 hover:bg-indigo-500 text-white rounded-lg text-xs sm:text-sm font-medium transition-all shadow-lg'
-              >
-                <Edit className='w-3 h-3 sm:w-4 sm:h-4' />
-                <span className='hidden sm:inline'>Edit</span>
-              </motion.button>
-
-              <motion.button
-                onClick={handleTogglePublic}
-                disabled={isUpdating}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all shadow-lg ${
-                  music.isPublic
-                    ? 'bg-slate-600/90 hover:bg-slate-600 text-white'
-                    : 'bg-blue-500/90 hover:bg-blue-500 text-white'
-                }`}
-              >
-                {isUpdating ? (
-                  <Loader2 className='w-3 h-3 sm:w-4 sm:h-4 animate-spin' />
-                ) : music.isPublic ? (
-                  <>
-                    <Lock className='w-3 h-3 sm:w-4 sm:h-4' />
-                    <span className='hidden sm:inline'>Make Private</span>
-                  </>
-                ) : (
-                  <>
-                    <Globe className='w-3 h-3 sm:w-4 sm:h-4' />
-                    <span className='hidden sm:inline'>Make Public</span>
-                  </>
+                {/* Image - Sharp Square */}
+                {music?.imageUrl && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.4 }}
+                    className='mb-3 sm:mb-4'
+                  >
+                    <div className='relative w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl border-2 sm:border-4 border-white/20'>
+                      <Image
+                        src={music.imageUrl}
+                        alt={music.title || 'Music Cover'}
+                        fill
+                        className='object-cover'
+                        priority
+                      />
+                    </div>
+                  </motion.div>
                 )}
-              </motion.button>
 
-              {music.status === 'draft' && (
-                <motion.button
-                  onClick={handleRequestPublication}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className='flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg text-xs sm:text-sm font-medium transition-all shadow-lg'
-                >
-                  <Send className='w-3 h-3 sm:w-4 sm:h-4' />
-                  <span className='hidden sm:inline'>Request Publication</span>
-                </motion.button>
-              )}
-            </div>
+                {/* Music Title and Artist */}
+                <div className='space-y-1 sm:space-y-2'>
+                  <h1 className='text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white break-words'>
+                    {music.title}
+                  </h1>
+                  <p className='text-sm sm:text-base md:text-xl text-slate-300 flex items-center gap-2'>
+                    {music.artist}
+                  </p>
+                </div>
+
+                {/* Badges */}
+                <div className='flex items-center gap-1.5 sm:gap-2 flex-wrap'>
+                  <span className='px-2 sm:px-3 py-1 bg-indigo-500/90 text-white text-xs sm:text-sm font-semibold rounded'>
+                    {music.genre}
+                  </span>
+                  <span
+                    className={`px-2 sm:px-3 py-1 text-white text-xs sm:text-sm font-semibold rounded ${
+                      music.status === 'published'
+                        ? 'bg-green-500/90'
+                        : 'bg-yellow-500/90'
+                    }`}
+                  >
+                    {music.status.toUpperCase()}
+                  </span>
+                  {music.isPublic ? (
+                    <span className='px-2 sm:px-3 py-1 bg-blue-500/90 text-white text-xs sm:text-sm font-semibold rounded flex items-center gap-1'>
+                      <Globe className='w-3 h-3' />
+                      Public
+                    </span>
+                  ) : (
+                    <span className='px-2 sm:px-3 py-1 bg-slate-500/90 text-white text-xs sm:text-sm font-semibold rounded flex items-center gap-1'>
+                      <Lock className='w-3 h-3' />
+                      Private
+                    </span>
+                  )}
+                </div>
+
+                {/* Difficulty Bar */}
+                {music.difficulty > 0 && (
+                  <div
+                    className={`h-10 sm:h-12 md:h-14 rounded-lg bg-gradient-to-r ${getDifficultyColor(
+                      music.difficulty
+                    )} p-1 flex items-center px-3 sm:px-5`}
+                  >
+                    <div className='flex items-center gap-2 sm:gap-3'>
+                      <span className='text-xl sm:text-2xl md:text-3xl font-bold text-white'>
+                        *{music.difficulty.toFixed(2)}
+                      </span>
+                      <span className='text-xs sm:text-sm md:text-base text-white/90'>
+                        {music.genre}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Dates */}
+                <div className='flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-slate-300 flex-wrap'>
+                  <div className='flex items-center gap-1'>
+                    <Calendar className='w-3 h-3 sm:w-4 sm:h-4' />
+                    <span>Created: {formatDate(music.createdAt)}</span>
+                  </div>
+                  {music.updatedAt !== music.createdAt && (
+                    <div className='flex items-center gap-1'>
+                      <Edit className='w-3 h-3 sm:w-4 sm:h-4' />
+                      <span>Updated: {formatDate(music.updatedAt)}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Action Buttons - Edit and Publish */}
+                <div className='flex items-center gap-2 sm:gap-3 pt-2 sm:pt-4 flex-wrap'>
+                  <motion.button
+                    onClick={handleEdit}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className='flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-indigo-500/90 hover:bg-indigo-500 text-white rounded-lg text-xs sm:text-sm font-medium transition-all shadow-lg'
+                  >
+                    <Edit className='w-3 h-3 sm:w-4 sm:h-4' />
+                    <span className='hidden sm:inline'>Edit</span>
+                  </motion.button>
+
+                  <motion.button
+                    onClick={handleTogglePublic}
+                    disabled={isUpdating}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all shadow-lg ${
+                      music.isPublic
+                        ? 'bg-slate-600/90 hover:bg-slate-600 text-white'
+                        : 'bg-blue-500/90 hover:bg-blue-500 text-white'
+                    }`}
+                  >
+                    {isUpdating ? (
+                      <Loader2 className='w-3 h-3 sm:w-4 sm:h-4 animate-spin' />
+                    ) : music.isPublic ? (
+                      <>
+                        <Lock className='w-3 h-3 sm:w-4 sm:h-4' />
+                        <span className='hidden sm:inline'>Make Private</span>
+                      </>
+                    ) : (
+                      <>
+                        <Globe className='w-3 h-3 sm:w-4 sm:h-4' />
+                        <span className='hidden sm:inline'>Make Public</span>
+                      </>
+                    )}
+                  </motion.button>
+
+                  {music.status === 'draft' && (
+                    <motion.button
+                      onClick={handleRequestPublication}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className='flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg text-xs sm:text-sm font-medium transition-all shadow-lg'
+                    >
+                      <Send className='w-3 h-3 sm:w-4 sm:h-4' />
+                      <span className='hidden sm:inline'>
+                        Request Publication
+                      </span>
+                    </motion.button>
+                  )}
+                </div>
               </div>
 
               {/* Right: Game Statistics */}
@@ -484,11 +499,14 @@ export function CollectionRightPanel({
                     <Trophy className='w-4 h-4 text-yellow-400' />
                     Game Statistics
                   </h3>
-                  
+
                   {loadingStats ? (
                     <div className='space-y-3'>
                       {[...Array(4)].map((_, i) => (
-                        <div key={i} className='h-12 bg-slate-700/30 rounded-lg animate-pulse' />
+                        <div
+                          key={i}
+                          className='h-12 bg-slate-700/30 rounded-lg animate-pulse'
+                        />
                       ))}
                     </div>
                   ) : songStats?.hasPlayed ? (
@@ -497,7 +515,9 @@ export function CollectionRightPanel({
                       <div className='flex items-center justify-between p-2 bg-slate-700/30 rounded-lg'>
                         <div className='flex items-center gap-2'>
                           <Star className='w-4 h-4 text-yellow-400' />
-                          <span className='text-xs text-slate-400'>Best Score</span>
+                          <span className='text-xs text-slate-400'>
+                            Best Score
+                          </span>
                         </div>
                         <span className='text-sm font-bold text-white'>
                           {songStats.bestScore.toLocaleString()}
@@ -508,7 +528,9 @@ export function CollectionRightPanel({
                       <div className='flex items-center justify-between p-2 bg-slate-700/30 rounded-lg'>
                         <div className='flex items-center gap-2'>
                           <Target className='w-4 h-4 text-emerald-400' />
-                          <span className='text-xs text-slate-400'>Accuracy</span>
+                          <span className='text-xs text-slate-400'>
+                            Accuracy
+                          </span>
                         </div>
                         <span className='text-sm font-bold text-white'>
                           {songStats.bestAccuracy.toFixed(1)}%
@@ -519,7 +541,9 @@ export function CollectionRightPanel({
                       <div className='flex items-center justify-between p-2 bg-slate-700/30 rounded-lg'>
                         <div className='flex items-center gap-2'>
                           <TrendingUp className='w-4 h-4 text-blue-400' />
-                          <span className='text-xs text-slate-400'>Total Plays</span>
+                          <span className='text-xs text-slate-400'>
+                            Total Plays
+                          </span>
                         </div>
                         <span className='text-sm font-bold text-white'>
                           {songStats.totalPlays}
@@ -531,7 +555,9 @@ export function CollectionRightPanel({
                         <div className='flex items-center justify-between p-2 bg-slate-700/30 rounded-lg'>
                           <div className='flex items-center gap-2'>
                             <Trophy className='w-4 h-4 text-purple-400' />
-                            <span className='text-xs text-slate-400'>Best Rank</span>
+                            <span className='text-xs text-slate-400'>
+                              Best Rank
+                            </span>
                           </div>
                           <span className='text-sm font-bold text-white'>
                             {songStats.bestRank}
@@ -541,8 +567,12 @@ export function CollectionRightPanel({
                     </div>
                   ) : (
                     <div className='text-center py-6'>
-                      <p className='text-xs text-slate-400 mb-2'>No plays yet</p>
-                      <p className='text-xs text-slate-500'>Start playing to see your stats!</p>
+                      <p className='text-xs text-slate-400 mb-2'>
+                        No plays yet
+                      </p>
+                      <p className='text-xs text-slate-500'>
+                        Start playing to see your stats!
+                      </p>
                     </div>
                   )}
                 </motion.div>
@@ -571,7 +601,9 @@ export function CollectionRightPanel({
                   <div className='relative h-2 bg-slate-700/50 rounded-full overflow-hidden'>
                     <motion.div
                       className='absolute inset-y-0 left-0 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full'
-                      style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
+                      style={{
+                        width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%`,
+                      }}
                     />
                     <input
                       type='range'
@@ -632,25 +664,27 @@ export function CollectionRightPanel({
                       className='bg-slate-800/60 backdrop-blur-xl rounded-lg sm:rounded-xl p-1.5 sm:p-2 border-2 border-indigo-500/40 shadow-xl'
                     >
                       <div className='flex items-center gap-1 sm:gap-2'>
-                        {(['easy', 'medium', 'hard'] as Difficulty[]).map(diff => (
-                          <motion.button
-                            key={diff}
-                            onClick={() => setSelectedDifficulty(diff)}
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.9 }}
-                            className={`px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-bold transition-all ${
-                              selectedDifficulty === diff
-                                ? diff === 'easy'
-                                  ? 'bg-green-500/90 text-white shadow-md shadow-green-500/50'
-                                  : diff === 'medium'
-                                    ? 'bg-yellow-500/90 text-white shadow-md shadow-yellow-500/50'
-                                    : 'bg-red-500/90 text-white shadow-md shadow-red-500/50'
-                                : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'
-                            }`}
-                          >
-                            {diff.toUpperCase()}
-                          </motion.button>
-                        ))}
+                        {(['easy', 'medium', 'hard'] as Difficulty[]).map(
+                          diff => (
+                            <motion.button
+                              key={diff}
+                              onClick={() => setSelectedDifficulty(diff)}
+                              whileHover={{ scale: 1.1 }}
+                              whileTap={{ scale: 0.9 }}
+                              className={`px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-bold transition-all ${
+                                selectedDifficulty === diff
+                                  ? diff === 'easy'
+                                    ? 'bg-green-500/90 text-white shadow-md shadow-green-500/50'
+                                    : diff === 'medium'
+                                      ? 'bg-yellow-500/90 text-white shadow-md shadow-yellow-500/50'
+                                      : 'bg-red-500/90 text-white shadow-md shadow-red-500/50'
+                                  : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'
+                              }`}
+                            >
+                              {diff.toUpperCase()}
+                            </motion.button>
+                          )
+                        )}
                       </div>
                     </motion.div>
 
@@ -670,7 +704,6 @@ export function CollectionRightPanel({
             </motion.div>
           )}
         </div>
-
 
         {/* Mobile: Inline Play and Difficulty Controls */}
         {onClose && (

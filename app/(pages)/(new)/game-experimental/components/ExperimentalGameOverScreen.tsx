@@ -114,7 +114,11 @@ export function ExperimentalGameOverScreen({
                 }}
                 transition={{
                   scale: { duration: 1.5, repeat: Infinity, ease: 'easeInOut' },
-                  textShadow: { duration: 1.5, repeat: Infinity, ease: 'easeInOut' },
+                  textShadow: {
+                    duration: 1.5,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  },
                   initial: { delay: 0.2, type: 'spring', stiffness: 200 },
                 }}
                 className='text-4xl md:text-5xl font-bold text-red-400 mb-2 drop-shadow-lg'
@@ -152,8 +156,16 @@ export function ExperimentalGameOverScreen({
                     rotate: [0, 5, -5, 0],
                   }}
                   transition={{
-                    opacity: { duration: 2, repeat: Infinity, ease: 'easeInOut' },
-                    rotate: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
+                    opacity: {
+                      duration: 2,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    },
+                    rotate: {
+                      duration: 3,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    },
                   }}
                   className='absolute inset-0 bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-purple-500/20'
                 />

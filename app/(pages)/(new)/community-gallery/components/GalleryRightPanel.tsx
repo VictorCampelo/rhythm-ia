@@ -248,10 +248,11 @@ export function GalleryRightPanel({
                 disabled={!canAfford || purchasing}
                 whileHover={canAfford && !purchasing ? { scale: 1.02 } : {}}
                 whileTap={canAfford && !purchasing ? { scale: 0.98 } : {}}
-                className={`w-full py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 transition-all ${canAfford && !purchasing
-                  ? 'bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white shadow-lg shadow-purple-500/50'
-                  : 'bg-slate-700/50 text-slate-500 cursor-not-allowed'
-                  }`}
+                className={`w-full py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 transition-all ${
+                  canAfford && !purchasing
+                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white shadow-lg shadow-purple-500/50'
+                    : 'bg-slate-700/50 text-slate-500 cursor-not-allowed'
+                }`}
               >
                 {purchasing ? (
                   <>
@@ -261,7 +262,9 @@ export function GalleryRightPanel({
                 ) : canAfford ? (
                   <>
                     <ShoppingCart className='w-5 h-5' />
-                    {isFree ? 'Add to Collection (Free)' : `Purchase for ${music.pointPrice} points`}
+                    {isFree
+                      ? 'Add to Collection (Free)'
+                      : `Purchase for ${music.pointPrice} points`}
                   </>
                 ) : (
                   <>
@@ -305,7 +308,11 @@ export function GalleryRightPanel({
               whileTap={{ scale: 0.9 }}
               className='w-16 h-16 flex items-center justify-center bg-gradient-to-r from-purple-600 to-pink-600 rounded-full text-white shadow-lg shadow-purple-500/50'
             >
-              {isPlaying ? <Pause className='w-7 h-7' /> : <Play className='w-7 h-7 ml-0.5' />}
+              {isPlaying ? (
+                <Pause className='w-7 h-7' />
+              ) : (
+                <Play className='w-7 h-7 ml-0.5' />
+              )}
             </motion.button>
           </div>
         </motion.div>
@@ -317,7 +324,9 @@ export function GalleryRightPanel({
             transition={{ delay: 0.5 }}
             className='bg-slate-800/30 rounded-xl p-6 border border-slate-700/50'
           >
-            <h3 className='text-lg font-bold text-white mb-4'>Select Difficulty</h3>
+            <h3 className='text-lg font-bold text-white mb-4'>
+              Select Difficulty
+            </h3>
             <div className='grid grid-cols-3 gap-3 mb-4'>
               {difficulties.map(diff => (
                 <motion.button
@@ -325,10 +334,11 @@ export function GalleryRightPanel({
                   onClick={() => setSelectedDifficulty(diff)}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className={`py-3 px-4 rounded-lg font-bold text-sm capitalize transition-all ${selectedDifficulty === diff
-                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg'
-                    : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'
-                    }`}
+                  className={`py-3 px-4 rounded-lg font-bold text-sm capitalize transition-all ${
+                    selectedDifficulty === diff
+                      ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg'
+                      : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'
+                  }`}
                 >
                   {diff}
                 </motion.button>

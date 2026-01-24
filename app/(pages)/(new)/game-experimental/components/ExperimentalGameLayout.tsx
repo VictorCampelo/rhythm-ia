@@ -232,8 +232,11 @@ export function ExperimentalGameLayout({
 
       {/* Game Canvas - Centered with Animated Border */}
       {gameState && musicPlayer ? (
-        <div className={`absolute inset-0 flex items-center justify-center z-10 p-4 md:p-6 pb-24 md:pb-32 ${gameMode === 'life' ? 'pt-44 md:pt-52' : 'pt-32 md:pt-40'
-          }`}>
+        <div
+          className={`absolute inset-0 flex items-center justify-center z-10 p-4 md:p-6 pb-24 md:pb-32 ${
+            gameMode === 'life' ? 'pt-44 md:pt-52' : 'pt-32 md:pt-40'
+          }`}
+        >
           <div className='w-full h-full max-w-7xl rounded-xl bg-slate-900/60 backdrop-blur-xl border-2 border-white/10 shadow-2xl relative overflow-hidden'>
             {/* Multiple Animated Border Glows */}
             {[0, 1, 2].map((ring, i) => (
@@ -251,15 +254,19 @@ export function ExperimentalGameLayout({
                 }}
                 className='absolute inset-0 rounded-xl border-2 pointer-events-none z-0'
                 style={{
-                  borderColor: i === 0
-                    ? 'rgba(168, 85, 247, 0.3)'
-                    : i === 1
-                      ? 'rgba(236, 72, 153, 0.2)'
-                      : 'rgba(59, 130, 246, 0.2)',
+                  borderColor:
+                    i === 0
+                      ? 'rgba(168, 85, 247, 0.3)'
+                      : i === 1
+                        ? 'rgba(236, 72, 153, 0.2)'
+                        : 'rgba(59, 130, 246, 0.2)',
                 }}
               />
             ))}
-            <div className='relative w-full h-full z-10' style={{ minHeight: '400px' }}>
+            <div
+              className='relative w-full h-full z-10'
+              style={{ minHeight: '400px' }}
+            >
               <GameCanvas
                 gameState={gameState}
                 musicPlayer={musicPlayer}
@@ -278,7 +285,8 @@ export function ExperimentalGameLayout({
           <div className='text-white text-center'>
             <p className='text-lg mb-2'>Canvas não está pronto</p>
             <p className='text-sm text-slate-400'>
-              gameState: {gameState ? '✓' : '✗'} | musicPlayer: {musicPlayer ? '✓' : '✗'} | state: {state}
+              gameState: {gameState ? '✓' : '✗'} | musicPlayer:{' '}
+              {musicPlayer ? '✓' : '✗'} | state: {state}
             </p>
           </div>
         </div>

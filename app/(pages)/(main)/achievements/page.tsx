@@ -18,7 +18,8 @@ export default function AchievementsPage() {
               {t('profile.achievements', 'profile').toUpperCase()}
             </h1>
             <p className='text-slate-400 font-medium mt-1 ml-1'>
-              Explore suas glórias, troféus e marcos alcançados na jornada rítmica.
+              Explore suas glórias, troféus e marcos alcançados na jornada
+              rítmica.
             </p>
           </div>
         </div>

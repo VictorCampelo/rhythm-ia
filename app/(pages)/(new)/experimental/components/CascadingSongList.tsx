@@ -60,7 +60,10 @@ export function CascadingSongList({
     if (song.accessLevel === 'premium' || song.accessLevel === 'premium_plus') {
       return true;
     }
-    if (song.premiumLevel === 'premium' || song.premiumLevel === 'premium_plus') {
+    if (
+      song.premiumLevel === 'premium' ||
+      song.premiumLevel === 'premium_plus'
+    ) {
       return true;
     }
     return song.isPremium || false;
@@ -150,9 +153,7 @@ export function CascadingSongList({
                 {/* Card with background image */}
                 <div
                   className={`relative h-16 sm:h-18 md:h-20 rounded-xl overflow-hidden transition-all ring-1 ${
-                    isSelected
-                      ? 'ring-emerald-400/60'
-                      : 'ring-white/10'
+                    isSelected ? 'ring-emerald-400/60' : 'ring-white/10'
                   }`}
                 >
                   {/* Background Image */}
@@ -165,7 +166,9 @@ export function CascadingSongList({
                       fill
                       className='object-cover'
                       onError={() =>
-                        handleImageError(song.songId || song._id?.toString() || '')
+                        handleImageError(
+                          song.songId || song._id?.toString() || ''
+                        )
                       }
                     />
                   )}
@@ -180,7 +183,7 @@ export function CascadingSongList({
                           : 'bg-gradient-to-r from-black/70 via-black/60 to-black/70'
                     }`}
                   />
-                  
+
                   {/* Premium/Exclusive Badge */}
                   {getPremiumBadge(song)}
 
@@ -188,16 +191,16 @@ export function CascadingSongList({
                   <div className='relative z-10 h-full flex items-center justify-between p-2 sm:p-3 md:p-4'>
                     <div className='flex-1 min-w-0'>
                       <h3
-                      className={`font-bold text-base sm:text-lg mb-0.5 sm:mb-1 truncate ${
-                        isSelected ? 'text-white' : 'text-white'
-                      }`}
+                        className={`font-bold text-base sm:text-lg mb-0.5 sm:mb-1 truncate ${
+                          isSelected ? 'text-white' : 'text-white'
+                        }`}
                       >
                         {song.title}
                       </h3>
                       <p
-                      className={`text-xs sm:text-sm truncate ${
-                        isSelected ? 'text-slate-200' : 'text-slate-300'
-                      }`}
+                        className={`text-xs sm:text-sm truncate ${
+                          isSelected ? 'text-slate-200' : 'text-slate-300'
+                        }`}
                       >
                         {song.artist}
                       </p>

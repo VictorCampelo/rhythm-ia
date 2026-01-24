@@ -50,9 +50,7 @@ export function CommunityResultsStats({
           <div className={`text-lg font-black ${item.textColor} mb-1`}>
             {item.value}
           </div>
-          <div className='text-xs text-gray-300 font-medium'>
-            {item.label}
-          </div>
+          <div className='text-xs text-gray-300 font-medium'>{item.label}</div>
         </div>
       ))}
     </div>

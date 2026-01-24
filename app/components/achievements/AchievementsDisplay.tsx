@@ -68,13 +68,19 @@ export function AchievementsDisplay() {
     return (
       <div className='space-y-4'>
         <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
-          {[1, 2, 3].map((i) => (
-            <div key={i} className='h-24 bg-slate-800/50 rounded-xl animate-pulse'></div>
+          {[1, 2, 3].map(i => (
+            <div
+              key={i}
+              className='h-24 bg-slate-800/50 rounded-xl animate-pulse'
+            ></div>
           ))}
         </div>
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className='h-32 bg-slate-800/50 rounded-xl animate-pulse'></div>
+          {[1, 2, 3, 4, 5, 6].map(i => (
+            <div
+              key={i}
+              className='h-32 bg-slate-800/50 rounded-xl animate-pulse'
+            ></div>
           ))}
         </div>
       </div>
@@ -92,14 +98,17 @@ export function AchievementsDisplay() {
             {t('profile.signInToView', 'profile')}
           </h3>
           <p className='text-slate-400'>
-            Faça login para começar a colecionar conquistas e ganhar recompensas exclusivas!
+            Faça login para começar a colecionar conquistas e ganhar recompensas
+            exclusivas!
           </p>
         </CardContent>
       </Card>
     );
   }
 
-  const unlockedAchievementIds = new Set(userAchievements.map((ua) => ua.achievementId));
+  const unlockedAchievementIds = new Set(
+    userAchievements.map(ua => ua.achievementId)
+  );
   const totalPoints = userPoints?.totalPoints || 0;
   const unlockedCount = userAchievements.length;
   const totalCount = achievements.length;
@@ -107,16 +116,17 @@ export function AchievementsDisplay() {
 
   // Trophies - Rare and Legendary achievements
   const trophyAchievements = achievements.filter(
-    (a) => a.rarity === 'epic' || a.rarity === 'legendary'
+    a => a.rarity === 'epic' || a.rarity === 'legendary'
   );
-  const unlockedTrophiesCount = trophyAchievements.filter((a) =>
+  const unlockedTrophiesCount = trophyAchievements.filter(a =>
     unlockedAchievementIds.has(a.id)
   ).length;
 
-  const filteredAchievements = achievements.filter((a) => {
+  const filteredAchievements = achievements.filter(a => {
     if (activeTab === 'unlocked') return unlockedAchievementIds.has(a.id);
     if (activeTab === 'locked') return !unlockedAchievementIds.has(a.id);
-    if (activeTab === 'trophies') return a.rarity === 'epic' || a.rarity === 'legendary';
+    if (activeTab === 'trophies')
+      return a.rarity === 'epic' || a.rarity === 'legendary';
     return true;
   });
 
@@ -204,7 +214,8 @@ export function AchievementsDisplay() {
         <div className='flex items-center justify-between mb-4'>
           <h3 className='text-xl font-bold flex items-center gap-2'>
             <Trophy className='w-6 h-6 text-yellow-500' />
-            {t('profile.trophies', 'profile')} ({unlockedTrophiesCount}/{trophyAchievements.length})
+            {t('profile.trophies', 'profile')} ({unlockedTrophiesCount}/
+            {trophyAchievements.length})
           </h3>
 
           <Button
@@ -214,27 +225,34 @@ export function AchievementsDisplay() {
             disabled={isValidating}
             className='border-indigo-500/30 bg-indigo-500/5 hover:bg-indigo-500/10 text-indigo-400 gap-2 font-bold'
           >
-            <RefreshCw className={`w-4 h-4 ${isValidating ? 'animate-spin' : ''}`} />
+            <RefreshCw
+              className={`w-4 h-4 ${isValidating ? 'animate-spin' : ''}`}
+            />
             {isValidating ? 'Sincronizando...' : 'Sincronizar Conquistas'}
           </Button>
         </div>
 
         <div className='grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4'>
-          {trophyAchievements.map((trophy) => {
+          {trophyAchievements.map(trophy => {
             const isUnlocked = unlockedAchievementIds.has(trophy.id);
             return (
               <div
                 key={trophy.id}
-                className={`relative group aspect-square rounded-2xl border flex flex-col items-center justify-center p-4 transition-all duration-300 ${isUnlocked
-                  ? 'bg-gradient-to-b from-slate-800 to-slate-900 border-yellow-500/40 shadow-lg shadow-yellow-500/10 cursor-help'
-                  : 'bg-slate-900/50 border-slate-800 grayscale opacity-60'
-                  }`}
+                className={`relative group aspect-square rounded-2xl border flex flex-col items-center justify-center p-4 transition-all duration-300 ${
+                  isUnlocked
+                    ? 'bg-gradient-to-b from-slate-800 to-slate-900 border-yellow-500/40 shadow-lg shadow-yellow-500/10 cursor-help'
+                    : 'bg-slate-900/50 border-slate-800 grayscale opacity-60'
+                }`}
                 title={trophy.name + ': ' + trophy.description}
               >
-                <div className={`text-4xl mb-2 transition-transform duration-300 ${isUnlocked ? 'group-hover:scale-110 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]' : ''}`}>
+                <div
+                  className={`text-4xl mb-2 transition-transform duration-300 ${isUnlocked ? 'group-hover:scale-110 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]' : ''}`}
+                >
                   {isUnlocked ? trophy.icon : '🔒'}
                 </div>
-                <div className={`text-[10px] font-black uppercase tracking-widest text-center leading-tight ${isUnlocked ? 'text-yellow-400' : 'text-slate-500'}`}>
+                <div
+                  className={`text-[10px] font-black uppercase tracking-widest text-center leading-tight ${isUnlocked ? 'text-yellow-400' : 'text-slate-500'}`}
+                >
                   {trophy.name}
                 </div>
                 {isUnlocked && (
@@ -248,19 +266,35 @@ export function AchievementsDisplay() {
         </div>
       </section>
 
-      <Tabs defaultValue='all' value={activeTab} onValueChange={handleTabChange}>
+      <Tabs
+        defaultValue='all'
+        value={activeTab}
+        onValueChange={handleTabChange}
+      >
         <div className='flex items-center justify-between mb-6'>
           <TabsList className='bg-slate-900 border border-slate-800 h-11 p-1'>
-            <TabsTrigger value='all' className='px-4 font-bold data-[state=active]:bg-indigo-600 data-[state=active]:text-white'>
+            <TabsTrigger
+              value='all'
+              className='px-4 font-bold data-[state=active]:bg-indigo-600 data-[state=active]:text-white'
+            >
               {t('profile.all', 'profile')} ({achievements.length})
             </TabsTrigger>
-            <TabsTrigger value='unlocked' className='px-4 font-bold data-[state=active]:bg-green-600 data-[state=active]:text-white'>
+            <TabsTrigger
+              value='unlocked'
+              className='px-4 font-bold data-[state=active]:bg-green-600 data-[state=active]:text-white'
+            >
               {t('profile.unlocked', 'profile')} ({unlockedCount})
             </TabsTrigger>
-            <TabsTrigger value='locked' className='px-4 font-bold data-[state=active]:bg-slate-700 data-[state=active]:text-white'>
+            <TabsTrigger
+              value='locked'
+              className='px-4 font-bold data-[state=active]:bg-slate-700 data-[state=active]:text-white'
+            >
               {t('profile.locked', 'profile')} ({totalCount - unlockedCount})
             </TabsTrigger>
-            <TabsTrigger value='trophies' className='px-4 font-bold data-[state=active]:bg-yellow-600 data-[state=active]:text-white'>
+            <TabsTrigger
+              value='trophies'
+              className='px-4 font-bold data-[state=active]:bg-yellow-600 data-[state=active]:text-white'
+            >
               {t('profile.trophies', 'profile')} ({trophyAchievements.length})
             </TabsTrigger>
           </TabsList>
@@ -268,30 +302,37 @@ export function AchievementsDisplay() {
 
         <TabsContent value={activeTab} className='space-y-6'>
           <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
-            {paginatedAchievements.map((achievement) => {
+            {paginatedAchievements.map(achievement => {
               const isUnlocked = unlockedAchievementIds.has(achievement.id);
               const userAchievement = userAchievements.find(
-                (ua) => ua.achievementId === achievement.id
+                ua => ua.achievementId === achievement.id
               );
 
               return (
                 <Card
                   key={achievement.id}
-                  className={`group relative overflow-hidden transition-all duration-300 border-slate-800 hover:border-slate-700 hover:shadow-xl hover:shadow-indigo-500/5 ${isUnlocked
-                    ? 'bg-slate-800/20'
-                    : 'bg-slate-900/40 opacity-60 border-dashed'
-                    }`}
+                  className={`group relative overflow-hidden transition-all duration-300 border-slate-800 hover:border-slate-700 hover:shadow-xl hover:shadow-indigo-500/5 ${
+                    isUnlocked
+                      ? 'bg-slate-800/20'
+                      : 'bg-slate-900/40 opacity-60 border-dashed'
+                  }`}
                 >
                   <CardHeader className='pb-3'>
                     <div className='flex items-center justify-between mb-2'>
-                      <div className={`text-4xl transition-transform duration-300 ${isUnlocked ? 'group-hover:scale-110 drop-shadow-[0_0_8px_rgba(255,255,255,0.2)]' : 'grayscale filter contrast-50'}`}>
+                      <div
+                        className={`text-4xl transition-transform duration-300 ${isUnlocked ? 'group-hover:scale-110 drop-shadow-[0_0_8px_rgba(255,255,255,0.2)]' : 'grayscale filter contrast-50'}`}
+                      >
                         {achievement.icon}
                       </div>
-                      <Badge className={`${rarityColors[achievement.rarity]} text-[10px] py-0.5 px-2 uppercase font-black tracking-tighter rounded-full`}>
+                      <Badge
+                        className={`${rarityColors[achievement.rarity]} text-[10px] py-0.5 px-2 uppercase font-black tracking-tighter rounded-full`}
+                      >
                         {achievement.rarity}
                       </Badge>
                     </div>
-                    <CardTitle className={`text-base font-bold tracking-tight transition-colors ${isUnlocked ? 'text-white' : 'text-slate-500'}`}>
+                    <CardTitle
+                      className={`text-base font-bold tracking-tight transition-colors ${isUnlocked ? 'text-white' : 'text-slate-500'}`}
+                    >
                       {achievement.name}
                     </CardTitle>
                   </CardHeader>
@@ -310,8 +351,7 @@ export function AchievementsDisplay() {
                         </span>
                       </div>
                       <div className='flex items-center gap-1 font-black text-yellow-500 bg-yellow-500/5 px-2 py-1 rounded-full border border-yellow-500/20'>
-                        <Coins className='w-3 h-3' />
-                        +{achievement.pointsReward}
+                        <Coins className='w-3 h-3' />+{achievement.pointsReward}
                       </div>
                     </div>
 
@@ -321,7 +361,9 @@ export function AchievementsDisplay() {
                           {t('profile.unlocked', 'profile')}
                         </span>
                         <span className='text-[9px] text-slate-500 font-bold'>
-                          {new Date(userAchievement.unlockedAt).toLocaleDateString()}
+                          {new Date(
+                            userAchievement.unlockedAt
+                          ).toLocaleDateString()}
                         </span>
                       </div>
                     )}
@@ -348,7 +390,10 @@ export function AchievementsDisplay() {
                     let pageNum = i + 1;
                     // Sliding window logic for pagination
                     if (totalPages > 5 && currentPage > 3) {
-                      pageNum = Math.min(currentPage - 2 + i, totalPages - 4 + i);
+                      pageNum = Math.min(
+                        currentPage - 2 + i,
+                        totalPages - 4 + i
+                      );
                     }
 
                     return (
@@ -372,7 +417,9 @@ export function AchievementsDisplay() {
 
                   <PaginationItem>
                     <PaginationNext
-                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                      onClick={() =>
+                        setCurrentPage(p => Math.min(totalPages, p + 1))
+                      }
                       className='cursor-pointer bg-slate-900 border-slate-800'
                     >
                       <span>{t('profile.next', 'profile')}</span>

@@ -50,7 +50,8 @@ export function FloatingElements() {
             style={{
               width: `${size}px`,
               height: `${size}px`,
-              background: 'radial-gradient(circle, rgba(168, 85, 247, 0.15), transparent)',
+              background:
+                'radial-gradient(circle, rgba(168, 85, 247, 0.15), transparent)',
               boxShadow: '0 0 15px rgba(168, 85, 247, 0.2)',
             }}
           />

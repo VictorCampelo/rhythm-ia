@@ -17,7 +17,10 @@ export function ExperimentalCountdownScreen({
   const { t } = useIntl();
 
   return (
-    <div className='relative h-screen w-screen overflow-hidden pointer-events-none' style={{ backgroundColor: 'transparent' }}>
+    <div
+      className='relative h-screen w-screen overflow-hidden pointer-events-none'
+      style={{ backgroundColor: 'transparent' }}
+    >
       {/* Background with Artwork - Semi-transparent so canvas is visible behind */}
       {artworkUrl && (
         <div className='absolute inset-0'>
@@ -60,7 +63,8 @@ export function ExperimentalCountdownScreen({
                 }}
                 className='text-8xl md:text-9xl font-bold text-white drop-shadow-2xl relative z-10'
                 style={{
-                  textShadow: '0 0 40px rgba(168, 85, 247, 0.8), 0 0 80px rgba(236, 72, 153, 0.6)',
+                  textShadow:
+                    '0 0 40px rgba(168, 85, 247, 0.8), 0 0 80px rgba(236, 72, 153, 0.6)',
                 }}
               >
                 {countdown > 0 ? countdown : 'GO!'}
@@ -128,8 +132,8 @@ export function ExperimentalCountdownScreen({
                       opacity: 0,
                     }}
                     animate={{
-                      x: `${50 + (Math.cos(angle) * 200)}%`,
-                      y: `${50 + (Math.sin(angle) * 200)}%`,
+                      x: `${50 + Math.cos(angle) * 200}%`,
+                      y: `${50 + Math.sin(angle) * 200}%`,
                       scale: [0, 1, 0],
                       opacity: [0, 0.6, 0],
                     }}

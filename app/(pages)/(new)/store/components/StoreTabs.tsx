@@ -18,41 +18,41 @@ export function StoreTabs(props: {
 
   return (
     <Tabs defaultValue='all' className='w-full'>
-      <div className='overflow-x-auto scrollbar-hide mb-6'>
-        <TabsList className='inline-flex w-auto min-w-full gap-2 p-1.5 bg-gradient-to-r from-slate-800/60 to-slate-900/60 backdrop-blur-sm border border-slate-700/50 rounded-xl'>
+      <div className='overflow-x-auto scrollbar-hide mb-8'>
+        <TabsList className='inline-flex w-auto min-w-full gap-2 p-2 bg-gradient-to-r from-slate-800/80 via-slate-900/70 to-slate-800/80 backdrop-blur-md border-2 border-slate-700/60 rounded-2xl shadow-xl'>
           <TabsTrigger
             value='all'
-            className='text-sm px-4 py-2 rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-600 data-[state=active]:to-pink-600 data-[state=active]:text-white transition-all'
+            className='text-sm font-bold px-5 py-2.5 rounded-xl data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/30 transition-all'
           >
             {props.t('all', 'store')}
           </TabsTrigger>
           <TabsTrigger
             value='gameplay'
-            className='text-sm px-4 py-2 rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-cyan-600 data-[state=active]:text-white transition-all'
+            className='text-sm font-bold px-5 py-2.5 rounded-xl data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-cyan-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-blue-500/30 transition-all'
           >
             {props.t('game', 'store')}
           </TabsTrigger>
           <TabsTrigger
             value='cosmetic'
-            className='text-sm px-4 py-2 rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-600 data-[state=active]:to-pink-600 data-[state=active]:text-white transition-all'
+            className='text-sm font-bold px-5 py-2.5 rounded-xl data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-fuchsia-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-purple-500/30 transition-all'
           >
             {props.t('cosmetic', 'store')}
           </TabsTrigger>
           <TabsTrigger
             value='exclusive'
-            className='text-sm px-4 py-2 rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-yellow-600 data-[state=active]:to-orange-600 data-[state=active]:text-white transition-all'
+            className='text-sm font-bold px-5 py-2.5 rounded-xl data-[state=active]:bg-gradient-to-r data-[state=active]:from-yellow-500 data-[state=active]:to-orange-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-yellow-500/30 transition-all'
           >
             {props.t('exclusive', 'store')}
           </TabsTrigger>
           <TabsTrigger
             value='early_access'
-            className='text-sm px-4 py-2 rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-600 data-[state=active]:to-emerald-600 data-[state=active]:text-white transition-all'
+            className='text-sm font-bold px-5 py-2.5 rounded-xl data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-green-500/30 transition-all'
           >
             {props.t('early', 'store')}
           </TabsTrigger>
           <TabsTrigger
             value='creator'
-            className='text-sm px-4 py-2 rounded-lg data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-600 data-[state=active]:to-red-600 data-[state=active]:text-white transition-all'
+            className='text-sm font-bold px-5 py-2.5 rounded-xl data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-500 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-orange-500/30 transition-all'
           >
             {props.t('creator', 'store')}
           </TabsTrigger>
@@ -72,11 +72,16 @@ export function StoreTabs(props: {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
         >
-          <h3 className='text-xl font-bold text-white mb-4 flex items-center gap-2'>
-            <span className='w-1 h-6 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full' />
-            {props.t('allItems', 'store')}
-          </h3>
-          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
+          <div className='mb-6 p-4 rounded-xl bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-orange-500/10 border border-purple-500/30'>
+            <h3 className='text-2xl font-black text-white flex items-center gap-3'>
+              <span className='w-1.5 h-8 bg-gradient-to-b from-purple-400 to-pink-400 rounded-full' />
+              {props.t('allItems', 'store')}
+            </h3>
+            <p className='text-sm text-slate-300 ml-6 mt-1'>
+              Browse all available items in the store
+            </p>
+          </div>
+          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5'>
             {storeItems.map((item, index) => (
               <motion.div
                 key={item.id}

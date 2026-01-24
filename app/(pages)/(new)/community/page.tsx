@@ -3,12 +3,7 @@
 import { GameResultWithUser } from '@/lib/types/collections';
 import { useIntl } from '@/providers/IntlProvider';
 import { motion } from 'framer-motion';
-import {
-  FileMusic,
-  Music,
-  UploadCloud,
-  Users
-} from 'lucide-react';
+import { FileMusic, Music, UploadCloud, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ExperimentalTwoColumnLayout } from '../experimental/components/ExperimentalTwoColumnLayout';
@@ -152,7 +147,9 @@ export default function CommunityPage() {
           <div className='space-y-3'>
             {results.map((result, index) => (
               <motion.div
-                key={result.id || `${result.userId}-${result.playedAt}-${index}`}
+                key={
+                  result.id || `${result.userId}-${result.playedAt}-${index}`
+                }
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05, duration: 0.3 }}

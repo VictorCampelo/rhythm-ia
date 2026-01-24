@@ -185,7 +185,8 @@ export function ExperimentalGameLoadingScreen({
                 }}
                 className='text-2xl md:text-3xl font-bold bg-gradient-to-r from-pink-400 via-purple-400 to-blue-400 bg-clip-text text-transparent bg-[length:200%_auto]'
               >
-                {analysis || t('gameLoadingScreen.analyzingMusic', 'rhythmGame')}
+                {analysis ||
+                  t('gameLoadingScreen.analyzingMusic', 'rhythmGame')}
               </motion.h2>
               <motion.div
                 animate={{

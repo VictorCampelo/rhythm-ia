@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface AdSenseAdProps {
   adSlot: string;
@@ -26,7 +26,11 @@ export function AdSenseAd({
   const hasPushedRef = useRef(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !adRef.current || !containerRef.current) {
+    if (
+      typeof window === 'undefined' ||
+      !adRef.current ||
+      !containerRef.current
+    ) {
       return;
     }
 
@@ -37,7 +41,7 @@ export function AdSenseAd({
       if (containerRef.current && adRef.current) {
         const rect = containerRef.current.getBoundingClientRect();
         const hasDimensions = rect.width > 0 && rect.height > 0;
-        
+
         if (hasDimensions) {
           try {
             (window.adsbygoogle = window.adsbygoogle || []).push({});
@@ -54,7 +58,7 @@ export function AdSenseAd({
 
     // Use ResizeObserver to detect when container gets dimensions
     let resizeObserver: ResizeObserver | null = null;
-    
+
     if (containerRef.current && typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(() => {
         checkAndLoadAd();
@@ -75,7 +79,10 @@ export function AdSenseAd({
   }, []);
 
   return (
-    <div ref={containerRef} className={`w-full flex justify-center ${className}`}>
+    <div
+      ref={containerRef}
+      className={`w-full flex justify-center ${className}`}
+    >
       <ins
         ref={adRef}
         className='adsbygoogle'

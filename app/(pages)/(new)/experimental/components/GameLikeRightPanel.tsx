@@ -10,7 +10,6 @@ import {
   Target,
   Users,
   BarChart3,
-  Heart,
   Clock,
   X,
 } from 'lucide-react';
@@ -23,7 +22,6 @@ import { useAccessControl } from '@/hooks/use-access-control';
 import { useIntl } from '@/providers/IntlProvider';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-
 
 interface SongStats {
   totalPlays: number;
@@ -50,7 +48,7 @@ export function GameLikeRightPanel({
   const router = useRouter();
   const { t } = useIntl();
   const { isPremium, isPremiumPlus } = useAccessControl();
-  
+
   const isLoggedIn = !!session?.user;
 
   const canAccessSong = (song: MusicType | null): boolean => {
@@ -96,14 +94,21 @@ export function GameLikeRightPanel({
 
     // Check access to song
     if (!canAccessSong(song)) {
-      const isExclusive = song.isExclusive || 
-        song.accessLevel === 'premium_plus' || 
+      const isExclusive =
+        song.isExclusive ||
+        song.accessLevel === 'premium_plus' ||
         song.premiumLevel === 'premium_plus';
-      
+
       if (isExclusive) {
-        toast.error(t('premium.exclusiveRequired', 'songs') || 'Premium Plus subscription required');
+        toast.error(
+          t('premium.exclusiveRequired', 'songs') ||
+            'Premium Plus subscription required'
+        );
       } else {
-        toast.error(t('premium.premiumRequired', 'songs') || 'Premium subscription required');
+        toast.error(
+          t('premium.premiumRequired', 'songs') ||
+            'Premium subscription required'
+        );
       }
       router.push('/store');
       return;
@@ -117,7 +122,8 @@ export function GameLikeRightPanel({
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [loadingLeaderboard, setLoadingLeaderboard] = useState(false);
   const [activeTab, setActiveTab] = useState<'details' | 'ranking'>('ranking');
-  const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('medium');
+  const [selectedDifficulty, setSelectedDifficulty] =
+    useState<Difficulty>('medium');
 
   useEffect(() => {
     if (song?.imageUrl) {
@@ -159,12 +165,13 @@ export function GameLikeRightPanel({
             totalPlays = leaderboardData.length;
             topScore = leaderboardData[0]?.score || 0;
             averageScore = Math.round(
-              leaderboardData.reduce((sum: number, r: any) => sum + r.score, 0) /
-                leaderboardData.length
+              leaderboardData.reduce(
+                (sum: number, r: any) => sum + r.score,
+                0
+              ) / leaderboardData.length
             );
-            uniquePlayers = new Set(
-              leaderboardData.map((r: any) => r.userId)
-            ).size;
+            uniquePlayers = new Set(leaderboardData.map((r: any) => r.userId))
+              .size;
 
             // Get note count from first result's notes.total
             if (leaderboardData[0]?.notes?.total) {
@@ -272,7 +279,9 @@ export function GameLikeRightPanel({
   }
 
   return (
-    <div className={`relative w-full h-full ${onClose ? 'flex flex-col overflow-hidden' : 'overflow-hidden'} bg-slate-900/30 backdrop-blur-sm rounded-xl`}>
+    <div
+      className={`relative w-full h-full ${onClose ? 'flex flex-col overflow-hidden' : 'overflow-hidden'} bg-slate-900/30 backdrop-blur-sm rounded-xl`}
+    >
       {/* Base Background with Song Image - More Visible */}
       {song?.imageUrl && (
         <motion.div
@@ -299,7 +308,9 @@ export function GameLikeRightPanel({
 
       {/* Main Content Container */}
       {song && (
-        <div className={`relative flex flex-col z-10 w-full h-full ${onClose ? 'flex-1 overflow-y-auto min-h-0' : 'overflow-y-auto'}`}>
+        <div
+          className={`relative flex flex-col z-10 w-full h-full ${onClose ? 'flex-1 overflow-y-auto min-h-0' : 'overflow-y-auto'}`}
+        >
           {/* Close Button - Mobile only */}
           {onClose && (
             <button
@@ -311,217 +322,249 @@ export function GameLikeRightPanel({
           )}
 
           {/* Left Side - Song Info and Ranking (50% of right panel on desktop, full on mobile) */}
-          <div className={`${onClose ? 'flex-1 overflow-y-auto min-h-0 w-full' : 'absolute left-0 top-0 bottom-0 w-[50%]'} flex flex-col z-10`}>
-          {/* Top Header - Song Info */}
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className={`flex-shrink-0 ${onClose ? 'p-4 sm:p-6 md:p-6' : 'p-6'} space-y-3 sm:space-y-4 bg-slate-900/0 backdrop-blur-sm border-b border-slate-700/0`}
+          <div
+            className={`${onClose ? 'flex-1 overflow-y-auto min-h-0 w-full' : 'absolute left-0 top-0 bottom-0 w-[50%]'} flex flex-col z-10`}
           >
-            {/* Song Title and Artist */}
-            <div className={`space-y-2 ${onClose ? 'text-center' : ''}`}>
-              <h1 className={`${onClose ? 'text-2xl sm:text-3xl md:text-3xl lg:text-4xl' : 'text-3xl lg:text-4xl'} font-bold text-white`} style={{ lineHeight: '25px' }}>
-                {song.title}
-              </h1>
-              <p className={`${onClose ? 'text-lg sm:text-xl md:text-xl' : 'text-xl'} text-slate-300 ${onClose ? 'flex items-center justify-center' : 'flex items-center'} gap-2`}>
-                {song.artist}
-              </p>
-            </div>
+            {/* Top Header - Song Info */}
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className={`flex-shrink-0 ${onClose ? 'p-4 sm:p-6 md:p-6' : 'p-6'} space-y-3 sm:space-y-4 bg-slate-900/0 backdrop-blur-sm border-b border-slate-700/0`}
+            >
+              {/* Song Title and Artist */}
+              <div className={`space-y-2 ${onClose ? 'text-center' : ''}`}>
+                <h1
+                  className={`${onClose ? 'text-2xl sm:text-3xl md:text-3xl lg:text-4xl' : 'text-3xl lg:text-4xl'} font-bold text-white`}
+                  style={{ lineHeight: '25px' }}
+                >
+                  {song.title}
+                </h1>
+                <p
+                  className={`${onClose ? 'text-lg sm:text-xl md:text-xl' : 'text-xl'} text-slate-300 ${onClose ? 'flex items-center justify-center' : 'flex items-center'} gap-2`}
+                >
+                  {song.artist}
+                </p>
+              </div>
 
-            {/* Badges */}
-            <div className={`flex items-center gap-2 flex-wrap ${onClose ? 'justify-center' : ''}`}>
-              {song.isPremium && (
-                <span className='px-3 py-1 bg-green-500/90 text-white text-sm font-semibold rounded'>
-                  RANKED
-                </span>
-              )}
-              {song.genre && (
-                <span className='px-3 py-1 bg-blue-500/90 text-white text-sm font-semibold rounded'>
-                  {song.genre}
-                </span>
-              )}
-            </div>
+              {/* Badges */}
+              <div
+                className={`flex items-center gap-2 flex-wrap ${onClose ? 'justify-center' : ''}`}
+              >
+                {song.isPremium && (
+                  <span className='px-3 py-1 bg-green-500/90 text-white text-sm font-semibold rounded'>
+                    RANKED
+                  </span>
+                )}
+                {song.genre && (
+                  <span className='px-3 py-1 bg-blue-500/90 text-white text-sm font-semibold rounded'>
+                    {song.genre}
+                  </span>
+                )}
+              </div>
 
-            {/* Stats Row - Real Data - Only show when logged in */}
-            {isLoggedIn && (
-              <div className='flex items-center gap-6 text-sm text-slate-300'>
-                <div className='flex items-center gap-1'>
-                  <Play className='w-4 h-4' />
-                  <span>{stats?.totalPlays.toLocaleString() || '0'}</span>
-                </div>
-                {song.duration && (
+              {/* Stats Row - Real Data - Only show when logged in */}
+              {isLoggedIn && (
+                <div className='flex items-center gap-6 text-sm text-slate-300'>
                   <div className='flex items-center gap-1'>
-                    <Clock className='w-4 h-4' />
-                    <span>
-                      {Math.floor(song.duration / 60)}:
-                      {String(Math.floor(song.duration % 60)).padStart(2, '0')}
+                    <Play className='w-4 h-4' />
+                    <span>{stats?.totalPlays.toLocaleString() || '0'}</span>
+                  </div>
+                  {song.duration && (
+                    <div className='flex items-center gap-1'>
+                      <Clock className='w-4 h-4' />
+                      <span>
+                        {Math.floor(song.duration / 60)}:
+                        {String(Math.floor(song.duration % 60)).padStart(
+                          2,
+                          '0'
+                        )}
+                      </span>
+                    </div>
+                  )}
+                  {song.bpm && (
+                    <div className='flex items-center gap-1'>
+                      <Music className='w-4 h-4' />
+                      <span>{song.bpm} BPM</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Difficulty Bar */}
+              {difficultyNumber > 0 && (
+                <div
+                  className={`h-14 rounded-lg bg-gradient-to-r ${getDifficultyColor(
+                    difficultyNumber
+                  )} p-1 flex items-center justify-between px-5`}
+                >
+                  <div className='flex items-center gap-3'>
+                    <span className='text-3xl font-bold text-white'>
+                      *{difficultyNumber.toFixed(2)}
+                    </span>
+                    <span className='text-base text-white/90'>
+                      {song.genre || 'Music'}
                     </span>
                   </div>
-                )}
-                {song.bpm && (
-                  <div className='flex items-center gap-1'>
-                    <Music className='w-4 h-4' />
-                    <span>{song.bpm} BPM</span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Difficulty Bar */}
-            {difficultyNumber > 0 && (
-              <div
-                className={`h-14 rounded-lg bg-gradient-to-r ${getDifficultyColor(
-                  difficultyNumber
-                )} p-1 flex items-center justify-between px-5`}
-              >
-                <div className='flex items-center gap-3'>
-                  <span className='text-3xl font-bold text-white'>
-                    *{difficultyNumber.toFixed(2)}
-                  </span>
-                  <span className='text-base text-white/90'>
-                    {song.genre || 'Music'}
-                  </span>
                 </div>
-              </div>
-            )}
-          </motion.div>
+              )}
+            </motion.div>
 
-          {/* Tabs */}
-          <div className='flex-shrink-0 border-b border-slate-700/30 bg-slate-900/50 backdrop-blur-xl'>
-            <div className='flex'>
-              <button
-                onClick={() => setActiveTab('details')}
-                className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
-                  activeTab === 'details'
-                    ? 'text-green-400 border-b-2 border-green-400'
-                    : 'text-slate-400 hover:text-slate-300'
-                }`}
-              >
-                Details
-              </button>
-              <button
-                onClick={() => setActiveTab('ranking')}
-                className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
-                  activeTab === 'ranking'
-                    ? 'text-green-400 border-b-2 border-green-400'
-                    : 'text-slate-400 hover:text-slate-300'
-                }`}
-              >
-                Ranking
-              </button>
+            {/* Tabs */}
+            <div className='flex-shrink-0 border-b border-slate-700/30 bg-slate-900/50 backdrop-blur-xl'>
+              <div className='flex'>
+                <button
+                  onClick={() => setActiveTab('details')}
+                  className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
+                    activeTab === 'details'
+                      ? 'text-green-400 border-b-2 border-green-400'
+                      : 'text-slate-400 hover:text-slate-300'
+                  }`}
+                >
+                  Details
+                </button>
+                <button
+                  onClick={() => setActiveTab('ranking')}
+                  className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
+                    activeTab === 'ranking'
+                      ? 'text-green-400 border-b-2 border-green-400'
+                      : 'text-slate-400 hover:text-slate-300'
+                  }`}
+                >
+                  Ranking
+                </button>
+              </div>
             </div>
-          </div>
 
-          {/* Content Area - Ranking or Details */}
-          <div className='flex-1 min-h-0 overflow-hidden bg-slate-900/40 backdrop-blur-lg flex flex-col'>
-            {activeTab === 'ranking' && (
-              <div className='flex-1 flex flex-col min-h-0'>
-                {/* Ranking Header */}
-                <div className='flex-shrink-0 p-4 border-b border-slate-700/50 bg-slate-900/50 backdrop-blur-xl'>
-                  <h3 className='text-white font-semibold text-sm'>
-                    Ranking Global
-                  </h3>
+            {/* Content Area - Ranking or Details */}
+            <div className='flex-1 min-h-0 overflow-hidden bg-slate-900/40 backdrop-blur-lg flex flex-col'>
+              {activeTab === 'ranking' && (
+                <div className='flex-1 flex flex-col min-h-0'>
+                  {/* Ranking Header */}
+                  <div className='flex-shrink-0 p-4 border-b border-slate-700/50 bg-slate-900/50 backdrop-blur-xl'>
+                    <h3 className='text-white font-semibold text-sm'>
+                      Ranking Global
+                    </h3>
+                  </div>
+
+                  {/* Cascading Ranking List */}
+                  <div
+                    className='flex-1 min-h-0 overflow-y-auto p-2'
+                    style={{ backdropFilter: 'blur(2px)' }}
+                  >
+                    {loadingLeaderboard ? (
+                      <div className='flex items-center justify-center h-full'>
+                        <div className='text-center'>
+                          <div className='w-8 h-8 border-2 border-blue-400 border-t-transparent rounded-full animate-spin mx-auto mb-2' />
+                          <p className='text-white/60 text-sm'>
+                            Loading ranking...
+                          </p>
+                        </div>
+                      </div>
+                    ) : leaderboard.length === 0 ? (
+                      <div
+                        className='flex items-center justify-center h-full'
+                        style={{
+                          backdropFilter: 'blur(8px)',
+                          boxShadow: '0px 4px 5px 0px rgba(0, 0, 0, 0.05)',
+                          border: 'none',
+                        }}
+                      >
+                        <div className='text-center'>
+                          <p className='text-white/60 text-sm'>
+                            No ranking data available
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <CascadingRankingList
+                        leaderboard={leaderboard}
+                        loading={loadingLeaderboard}
+                      />
+                    )}
+                  </div>
                 </div>
+              )}
 
-                {/* Cascading Ranking List */}
-                <div className='flex-1 min-h-0 overflow-y-auto p-2' style={{ backdropFilter: 'blur(2px)' }}>
-                  {loadingLeaderboard ? (
+              {activeTab === 'details' && (
+                <div className='flex-1 overflow-y-auto p-6 min-h-0'>
+                  {loadingStats ? (
                     <div className='flex items-center justify-center h-full'>
                       <div className='text-center'>
-                        <div className='w-8 h-8 border-2 border-blue-400 border-t-transparent rounded-full animate-spin mx-auto mb-2' />
-                        <p className='text-white/60 text-sm'>Loading ranking...</p>
+                        <div className='w-8 h-8 border-2 border-green-400 border-t-transparent rounded-full animate-spin mx-auto mb-2' />
+                        <p className='text-white/60 text-sm'>
+                          Loading stats...
+                        </p>
                       </div>
                     </div>
-                  ) : leaderboard.length === 0 ? (
-                    <div className='flex items-center justify-center h-full' style={{ backdropFilter: 'blur(8px)', boxShadow: '0px 4px 5px 0px rgba(0, 0, 0, 0.05)', border: 'none' }}>
+                  ) : !stats ? (
+                    <div className='flex items-center justify-center h-full'>
                       <div className='text-center'>
-                        <p className='text-white/60 text-sm'>No ranking data available</p>
+                        <p className='text-white/60 text-sm'>
+                          No statistics available
+                        </p>
                       </div>
                     </div>
                   ) : (
-                    <CascadingRankingList
-                      leaderboard={leaderboard}
-                      loading={loadingLeaderboard}
-                    />
+                    <div className='space-y-4'>
+                      <div>
+                        <h3 className='text-lg font-semibold text-white mb-3'>
+                          Estatísticas
+                        </h3>
+                        <div className='grid grid-cols-2 gap-3'>
+                          <div className='p-3 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
+                            <div className='flex items-center gap-2 mb-1'>
+                              <Play className='w-4 h-4 text-blue-400' />
+                              <span className='text-slate-300 text-sm'>
+                                Total de Jogadas
+                              </span>
+                            </div>
+                            <span className='text-white font-bold text-lg'>
+                              {stats?.totalPlays.toLocaleString() || '0'}
+                            </span>
+                          </div>
+                          <div className='p-3 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
+                            <div className='flex items-center gap-2 mb-1'>
+                              <Users className='w-4 h-4 text-green-400' />
+                              <span className='text-slate-300 text-sm'>
+                                Jogadores
+                              </span>
+                            </div>
+                            <span className='text-white font-bold text-lg'>
+                              {stats?.totalPlayers.toLocaleString() || '0'}
+                            </span>
+                          </div>
+                          <div className='p-3 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
+                            <div className='flex items-center gap-2 mb-1'>
+                              <Music className='w-4 h-4 text-purple-400' />
+                              <span className='text-slate-300 text-sm'>
+                                Número de Notas
+                              </span>
+                            </div>
+                            <span className='text-white font-bold text-lg'>
+                              {stats?.noteCount.toLocaleString() || '0'}
+                            </span>
+                          </div>
+                          <div className='p-3 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-yellow-500/30 shadow-lg'>
+                            <div className='flex items-center gap-2 mb-1'>
+                              <Trophy className='w-4 h-4 text-yellow-400' />
+                              <span className='text-slate-300 text-sm'>
+                                Melhor Pontuação
+                              </span>
+                            </div>
+                            <span className='text-yellow-400 font-bold text-lg'>
+                              {stats?.topScore.toLocaleString() || '0'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   )}
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
-            {activeTab === 'details' && (
-              <div className='flex-1 overflow-y-auto p-6 min-h-0'>
-                {loadingStats ? (
-                  <div className='flex items-center justify-center h-full'>
-                    <div className='text-center'>
-                      <div className='w-8 h-8 border-2 border-green-400 border-t-transparent rounded-full animate-spin mx-auto mb-2' />
-                      <p className='text-white/60 text-sm'>Loading stats...</p>
-                    </div>
-                  </div>
-                ) : !stats ? (
-                  <div className='flex items-center justify-center h-full'>
-                    <div className='text-center'>
-                      <p className='text-white/60 text-sm'>No statistics available</p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className='space-y-4'>
-                    <div>
-                      <h3 className='text-lg font-semibold text-white mb-3'>
-                        Estatísticas
-                      </h3>
-                      <div className='grid grid-cols-2 gap-3'>
-                        <div className='p-3 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
-                        <div className='flex items-center gap-2 mb-1'>
-                          <Play className='w-4 h-4 text-blue-400' />
-                          <span className='text-slate-300 text-sm'>
-                            Total de Jogadas
-                          </span>
-                        </div>
-                        <span className='text-white font-bold text-lg'>
-                          {stats?.totalPlays.toLocaleString() || '0'}
-                        </span>
-                      </div>
-                      <div className='p-3 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
-                        <div className='flex items-center gap-2 mb-1'>
-                          <Users className='w-4 h-4 text-green-400' />
-                          <span className='text-slate-300 text-sm'>Jogadores</span>
-                        </div>
-                        <span className='text-white font-bold text-lg'>
-                          {stats?.totalPlayers.toLocaleString() || '0'}
-                        </span>
-                      </div>
-                      <div className='p-3 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
-                        <div className='flex items-center gap-2 mb-1'>
-                          <Music className='w-4 h-4 text-purple-400' />
-                          <span className='text-slate-300 text-sm'>
-                            Número de Notas
-                          </span>
-                        </div>
-                        <span className='text-white font-bold text-lg'>
-                          {stats?.noteCount.toLocaleString() || '0'}
-                        </span>
-                      </div>
-                      <div className='p-3 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-yellow-500/30 shadow-lg'>
-                        <div className='flex items-center gap-2 mb-1'>
-                          <Trophy className='w-4 h-4 text-yellow-400' />
-                          <span className='text-slate-300 text-sm'>
-                            Melhor Pontuação
-                          </span>
-                        </div>
-                        <span className='text-yellow-400 font-bold text-lg'>
-                          {stats?.topScore.toLocaleString() || '0'}
-                        </span>
-                      </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Bottom Navigation - Removed, moved to bottom right */}
+            {/* Bottom Navigation - Removed, moved to bottom right */}
           </div>
 
           {/* Right Side - Statistics Panel - Desktop only */}
@@ -532,90 +575,94 @@ export function GameLikeRightPanel({
               transition={{ delay: 0.5 }}
               className='absolute right-8 top-[35%] w-72 z-20'
             >
-          <div className='bg-slate-900/70 backdrop-blur-xl rounded-xl p-5 border border-blue-500/30 shadow-lg'>
-            <h3 className='text-white text-lg font-bold mb-4 flex items-center gap-2'>
-              <BarChart3 className='w-5 h-5 text-blue-400' />
-              Estatísticas
-            </h3>
+              <div className='bg-slate-900/70 backdrop-blur-xl rounded-xl p-5 border border-blue-500/30 shadow-lg'>
+                <h3 className='text-white text-lg font-bold mb-4 flex items-center gap-2'>
+                  <BarChart3 className='w-5 h-5 text-blue-400' />
+                  Estatísticas
+                </h3>
 
-            <div className='space-y-3'>
-              <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
-                <div className='flex items-center gap-2'>
-                  <Play className='w-4 h-4 text-blue-400' />
-                  <span className='text-slate-300 text-sm'>Jogadas</span>
-                </div>
-                <span className='text-white font-bold'>
-                  {stats.totalPlays.toLocaleString()}
-                </span>
-              </div>
+                <div className='space-y-3'>
+                  <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
+                    <div className='flex items-center gap-2'>
+                      <Play className='w-4 h-4 text-blue-400' />
+                      <span className='text-slate-300 text-sm'>Jogadas</span>
+                    </div>
+                    <span className='text-white font-bold'>
+                      {stats.totalPlays.toLocaleString()}
+                    </span>
+                  </div>
 
-              <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
-                <div className='flex items-center gap-2'>
-                  <Users className='w-4 h-4 text-green-400' />
-                  <span className='text-slate-300 text-sm'>Jogadores</span>
-                </div>
-                <span className='text-white font-bold'>
-                  {stats.totalPlayers.toLocaleString()}
-                </span>
-              </div>
+                  <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
+                    <div className='flex items-center gap-2'>
+                      <Users className='w-4 h-4 text-green-400' />
+                      <span className='text-slate-300 text-sm'>Jogadores</span>
+                    </div>
+                    <span className='text-white font-bold'>
+                      {stats.totalPlayers.toLocaleString()}
+                    </span>
+                  </div>
 
-              <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
-                <div className='flex items-center gap-2'>
-                  <Music className='w-4 h-4 text-purple-400' />
-                  <span className='text-slate-300 text-sm'>Notas</span>
-                </div>
-                <span className='text-white font-bold'>
-                  {stats.noteCount.toLocaleString()}
-                </span>
-              </div>
+                  <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
+                    <div className='flex items-center gap-2'>
+                      <Music className='w-4 h-4 text-purple-400' />
+                      <span className='text-slate-300 text-sm'>Notas</span>
+                    </div>
+                    <span className='text-white font-bold'>
+                      {stats.noteCount.toLocaleString()}
+                    </span>
+                  </div>
 
-              <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-yellow-500/30 shadow-lg'>
-                <div className='flex items-center gap-2'>
-                  <Trophy className='w-4 h-4 text-yellow-400' />
-                  <span className='text-slate-300 text-sm'>Top Score</span>
-                </div>
-                <span className='text-yellow-400 font-bold'>
-                  {stats.topScore.toLocaleString()}
-                </span>
-              </div>
-
-              <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
-                <div className='flex items-center gap-2'>
-                  <Target className='w-4 h-4 text-blue-400' />
-                  <span className='text-slate-300 text-sm'>Média</span>
-                </div>
-                <span className='text-white font-bold'>
-                  {stats.averageScore.toLocaleString()}
-                </span>
-              </div>
-
-              {stats.userRank && (
-                <>
                   <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-yellow-500/30 shadow-lg'>
                     <div className='flex items-center gap-2'>
                       <Trophy className='w-4 h-4 text-yellow-400' />
-                      <span className='text-slate-200 text-sm'>Seu Ranking</span>
+                      <span className='text-slate-300 text-sm'>Top Score</span>
                     </div>
                     <span className='text-yellow-400 font-bold'>
-                      #{stats.userRank}
+                      {stats.topScore.toLocaleString()}
                     </span>
                   </div>
-                  {stats.userBestScore && (
-                    <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-yellow-500/30 shadow-lg'>
-                      <div className='flex items-center gap-2'>
-                        <Target className='w-4 h-4 text-yellow-400' />
-                        <span className='text-slate-200 text-sm'>Sua Melhor</span>
-                      </div>
-                      <span className='text-yellow-400 font-bold'>
-                        {stats.userBestScore.toLocaleString()}
-                      </span>
+
+                  <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-blue-500/30 shadow-lg'>
+                    <div className='flex items-center gap-2'>
+                      <Target className='w-4 h-4 text-blue-400' />
+                      <span className='text-slate-300 text-sm'>Média</span>
                     </div>
+                    <span className='text-white font-bold'>
+                      {stats.averageScore.toLocaleString()}
+                    </span>
+                  </div>
+
+                  {stats.userRank && (
+                    <>
+                      <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-yellow-500/30 shadow-lg'>
+                        <div className='flex items-center gap-2'>
+                          <Trophy className='w-4 h-4 text-yellow-400' />
+                          <span className='text-slate-200 text-sm'>
+                            Seu Ranking
+                          </span>
+                        </div>
+                        <span className='text-yellow-400 font-bold'>
+                          #{stats.userRank}
+                        </span>
+                      </div>
+                      {stats.userBestScore && (
+                        <div className='flex items-center justify-between p-2.5 bg-slate-900/60 backdrop-blur-xl rounded-lg border border-yellow-500/30 shadow-lg'>
+                          <div className='flex items-center gap-2'>
+                            <Target className='w-4 h-4 text-yellow-400' />
+                            <span className='text-slate-200 text-sm'>
+                              Sua Melhor
+                            </span>
+                          </div>
+                          <span className='text-yellow-400 font-bold'>
+                            {stats.userBestScore.toLocaleString()}
+                          </span>
+                        </div>
+                      )}
+                    </>
                   )}
-                </>
-              )}
+                </div>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
           )}
         </div>
       )}
@@ -631,7 +678,6 @@ export function GameLikeRightPanel({
           </div>
         </div>
       )}
-
 
       {/* Bottom Right - Play and Difficulty Controls */}
       {song && !onClose && (
@@ -721,25 +767,27 @@ export function GameLikeRightPanel({
           </div>
 
           {/* Play Game Button */}
-            <motion.button
-              onClick={() => {
-                handleStartGameWithValidation(selectedDifficulty);
-                if (onClose && canAccessSong(song) && isLoggedIn) {
-                  onClose();
-                }
-              }}
-              whileHover={canAccessSong(song) && isLoggedIn ? { scale: 1.02 } : {}}
-              whileTap={canAccessSong(song) && isLoggedIn ? { scale: 0.98 } : {}}
-              disabled={!canAccessSong(song) || !isLoggedIn}
-              className={`w-full px-6 py-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl text-base font-bold shadow-2xl shadow-green-500/50 hover:shadow-green-500/70 transition-all flex items-center justify-center gap-3 ${
-                !canAccessSong(song) || !isLoggedIn
-                  ? 'opacity-50 cursor-not-allowed'
-                  : ''
-              }`}
-            >
-              <Play className='w-5 h-5' />
-              Jogar
-            </motion.button>
+          <motion.button
+            onClick={() => {
+              handleStartGameWithValidation(selectedDifficulty);
+              if (onClose && canAccessSong(song) && isLoggedIn) {
+                onClose();
+              }
+            }}
+            whileHover={
+              canAccessSong(song) && isLoggedIn ? { scale: 1.02 } : {}
+            }
+            whileTap={canAccessSong(song) && isLoggedIn ? { scale: 0.98 } : {}}
+            disabled={!canAccessSong(song) || !isLoggedIn}
+            className={`w-full px-6 py-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl text-base font-bold shadow-2xl shadow-green-500/50 hover:shadow-green-500/70 transition-all flex items-center justify-center gap-3 ${
+              !canAccessSong(song) || !isLoggedIn
+                ? 'opacity-50 cursor-not-allowed'
+                : ''
+            }`}
+          >
+            <Play className='w-5 h-5' />
+            Jogar
+          </motion.button>
         </motion.div>
       )}
     </div>

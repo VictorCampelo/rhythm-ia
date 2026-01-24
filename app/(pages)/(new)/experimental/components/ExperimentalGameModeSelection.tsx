@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { GameMode } from '@/(pages)/game/utils/health-system';
-import { Heart, Music, Play, ArrowRight, Sparkles, Zap } from 'lucide-react';
+import { Heart, Music, Play, ArrowRight, Sparkles } from 'lucide-react';
 import { useIntl } from '@/providers/IntlProvider';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { FloatingElements } from './FloatingElements';
 
@@ -149,9 +149,10 @@ export function ExperimentalGameModeSelection({
                   whileTap={{ scale: 0.98 }}
                   className={`
                     relative p-6 md:p-8 rounded-2xl border-2 transition-all duration-300 overflow-hidden
-                    ${isSelected
-                      ? `${mode.borderColor} bg-slate-900/95 backdrop-blur-2xl shadow-2xl ${mode.glowColor}`
-                      : 'border-slate-700/30 bg-slate-900/80 backdrop-blur-xl hover:border-slate-600/50 hover:bg-slate-900/90'
+                    ${
+                      isSelected
+                        ? `${mode.borderColor} bg-slate-900/95 backdrop-blur-2xl shadow-2xl ${mode.glowColor}`
+                        : 'border-slate-700/30 bg-slate-900/80 backdrop-blur-xl hover:border-slate-600/50 hover:bg-slate-900/90'
                     }
                   `}
                 >
@@ -190,10 +191,14 @@ export function ExperimentalGameModeSelection({
                     {/* Mode Header */}
                     <div className='flex items-center gap-4 mb-6'>
                       <motion.div
-                        animate={isSelected ? {
-                          rotate: [0, 10, -10, 0],
-                          scale: [1, 1.1, 1],
-                        } : {}}
+                        animate={
+                          isSelected
+                            ? {
+                                rotate: [0, 10, -10, 0],
+                                scale: [1, 1.1, 1],
+                              }
+                            : {}
+                        }
                         transition={{
                           duration: 2,
                           repeat: Infinity,
@@ -220,13 +225,19 @@ export function ExperimentalGameModeSelection({
                           key={idx}
                           initial={{ opacity: 0, x: -10 }}
                           animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.6 + index * 0.15 + idx * 0.05 }}
+                          transition={{
+                            delay: 0.6 + index * 0.15 + idx * 0.05,
+                          }}
                           className='flex items-center gap-3 text-slate-200 text-sm md:text-base'
                         >
                           <motion.div
-                            animate={isSelected ? {
-                              scale: [1, 1.2, 1],
-                            } : {}}
+                            animate={
+                              isSelected
+                                ? {
+                                    scale: [1, 1.2, 1],
+                                  }
+                                : {}
+                            }
                             transition={{
                               duration: 1.5,
                               repeat: Infinity,

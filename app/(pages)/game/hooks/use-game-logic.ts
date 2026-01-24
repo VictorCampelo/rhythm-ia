@@ -166,7 +166,16 @@ export function useGameLogic({
         router.push(`/results?${params.toString()}`);
       }
     }
-  }, [state, score, combo, maxCombo, accuracy, router, songTitle, skipResultsRedirect]);
+  }, [
+    state,
+    score,
+    combo,
+    maxCombo,
+    accuracy,
+    router,
+    songTitle,
+    skipResultsRedirect,
+  ]);
 
   const startFromSession = async () => {
     setState('loading');
@@ -369,7 +378,7 @@ export function useGameLogic({
       }
     } catch (error) {
       console.error('Error saving game result:', error);
-      
+
       // Only redirect if not in experimental flow
       if (!skipResultsRedirect) {
         const params = new URLSearchParams({

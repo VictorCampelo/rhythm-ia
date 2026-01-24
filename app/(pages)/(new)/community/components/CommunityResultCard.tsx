@@ -88,10 +88,7 @@ export const CommunityResultCard = ({
   };
 
   return (
-    <motion.div
-      whileHover={{ y: -2 }}
-      transition={{ duration: 0.2 }}
-    >
+    <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
       <Card className='bg-slate-800/40 border border-slate-700/50 hover:border-purple-500/40 transition-all duration-200 group overflow-hidden'>
         <CardContent className='p-4'>
           {/* Header: User and Rank */}

@@ -29,7 +29,8 @@ export default function UploadExperimentalPage() {
   const { data: session } = useSession();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('medium');
+  const [selectedDifficulty, setSelectedDifficulty] =
+    useState<Difficulty>('medium');
   const [volume, setVolume] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -204,12 +205,15 @@ export default function UploadExperimentalPage() {
                   <Music className='w-5 h-5 text-purple-400' />
                 </div>
                 <div className='flex-1 min-w-0'>
-                  <h3 className='font-bold text-purple-300 text-sm mb-1.5'>How it works</h3>
+                  <h3 className='font-bold text-purple-300 text-sm mb-1.5'>
+                    How it works
+                  </h3>
                   <p className='text-slate-300 text-xs leading-relaxed'>
-                    Select an audio file from your device. The game will automatically analyze the
-                    music and generate beat patterns based on your selected difficulty level. No
-                    upload required - everything is processed locally in your browser for instant
-                    gameplay!
+                    Select an audio file from your device. The game will
+                    automatically analyze the music and generate beat patterns
+                    based on your selected difficulty level. No upload required
+                    - everything is processed locally in your browser for
+                    instant gameplay!
                   </p>
                 </div>
               </div>
@@ -229,23 +233,30 @@ export default function UploadExperimentalPage() {
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onClick={() => !selectedFile && fileInputRef.current?.click()}
-                className={`relative border-2 border-dashed rounded-2xl p-6 md:p-8 transition-all flex-1 flex flex-col cursor-pointer ${isDragging
+                className={`relative border-2 border-dashed rounded-2xl p-6 md:p-8 transition-all flex-1 flex flex-col cursor-pointer ${
+                  isDragging
                     ? 'border-purple-400 bg-purple-500/20 scale-[1.02]'
                     : selectedFile
                       ? 'border-purple-500/50 bg-purple-500/10 cursor-default'
                       : 'border-slate-700 bg-slate-800/30 hover:border-purple-500/50 hover:bg-purple-500/10'
-                  }`}
+                }`}
               >
                 {!selectedFile ? (
                   <div className='flex-1 flex flex-col items-center justify-center text-center'>
                     <motion.div
-                      animate={isDragging ? { scale: 1.1, rotate: 5 } : { scale: 1, rotate: 0 }}
+                      animate={
+                        isDragging
+                          ? { scale: 1.1, rotate: 5 }
+                          : { scale: 1, rotate: 0 }
+                      }
                       className='inline-flex items-center justify-center w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30 mb-4 md:mb-6'
                     >
                       <UploadCloud className='w-10 h-10 md:w-12 md:h-12 text-purple-400' />
                     </motion.div>
                     <h2 className='text-2xl md:text-3xl font-bold text-white mb-2 md:mb-3'>
-                      {isDragging ? 'Drop your audio file here' : 'Select Your Music'}
+                      {isDragging
+                        ? 'Drop your audio file here'
+                        : 'Select Your Music'}
                     </h2>
                     <p className='text-slate-400 mb-4 md:mb-6 text-sm md:text-base'>
                       Drag and drop an audio file, or click anywhere to browse
@@ -253,7 +264,7 @@ export default function UploadExperimentalPage() {
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      onClick={(e) => {
+                      onClick={e => {
                         e.stopPropagation();
                         fileInputRef.current?.click();
                       }}
@@ -282,8 +293,12 @@ export default function UploadExperimentalPage() {
                           <FileAudio className='w-6 h-6 md:w-8 md:h-8 text-purple-400' />
                         </div>
                         <div className='flex-1 min-w-0'>
-                          <h3 className='font-bold text-lg md:text-xl text-white mb-1 truncate'>{selectedFile.name}</h3>
-                          <p className='text-xs md:text-sm text-slate-400'>{formatFileSize(selectedFile.size)}</p>
+                          <h3 className='font-bold text-lg md:text-xl text-white mb-1 truncate'>
+                            {selectedFile.name}
+                          </h3>
+                          <p className='text-xs md:text-sm text-slate-400'>
+                            {formatFileSize(selectedFile.size)}
+                          </p>
                         </div>
                       </div>
                       <motion.button
@@ -298,26 +313,31 @@ export default function UploadExperimentalPage() {
 
                     {/* Difficulty Selector */}
                     <div className='bg-slate-800/60 backdrop-blur-sm rounded-xl p-4 md:p-6 border border-slate-700/50 flex-shrink-0'>
-                      <h3 className='text-base md:text-lg font-semibold text-white mb-3 md:mb-4'>Select Difficulty</h3>
+                      <h3 className='text-base md:text-lg font-semibold text-white mb-3 md:mb-4'>
+                        Select Difficulty
+                      </h3>
                       <div className='grid grid-cols-3 gap-3 md:gap-4'>
-                        {(['easy', 'medium', 'hard'] as Difficulty[]).map(diff => (
-                          <motion.button
-                            key={diff}
-                            onClick={() => setSelectedDifficulty(diff)}
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            className={`px-4 md:px-6 py-3 md:py-4 rounded-xl text-xs md:text-sm font-bold transition-all ${selectedDifficulty === diff
-                                ? diff === 'easy'
-                                  ? 'bg-green-500/90 text-white shadow-md shadow-green-500/50'
-                                  : diff === 'medium'
-                                    ? 'bg-yellow-500/90 text-white shadow-md shadow-yellow-500/50'
-                                    : 'bg-red-500/90 text-white shadow-md shadow-red-500/50'
-                                : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'
+                        {(['easy', 'medium', 'hard'] as Difficulty[]).map(
+                          diff => (
+                            <motion.button
+                              key={diff}
+                              onClick={() => setSelectedDifficulty(diff)}
+                              whileHover={{ scale: 1.05 }}
+                              whileTap={{ scale: 0.95 }}
+                              className={`px-4 md:px-6 py-3 md:py-4 rounded-xl text-xs md:text-sm font-bold transition-all ${
+                                selectedDifficulty === diff
+                                  ? diff === 'easy'
+                                    ? 'bg-green-500/90 text-white shadow-md shadow-green-500/50'
+                                    : diff === 'medium'
+                                      ? 'bg-yellow-500/90 text-white shadow-md shadow-yellow-500/50'
+                                      : 'bg-red-500/90 text-white shadow-md shadow-red-500/50'
+                                  : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'
                               }`}
-                          >
-                            {diff.toUpperCase()}
-                          </motion.button>
-                        ))}
+                            >
+                              {diff.toUpperCase()}
+                            </motion.button>
+                          )
+                        )}
                       </div>
                     </div>
 

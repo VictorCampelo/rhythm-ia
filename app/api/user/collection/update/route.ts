@@ -1,6 +1,4 @@
-import {
-  getUserMusicsCollection,
-} from '@/lib/database/collections';
+import { getUserMusicsCollection } from '@/lib/database/collections';
 import {
   createErrorResponse,
   createSuccessResponse,

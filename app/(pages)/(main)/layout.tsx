@@ -17,7 +17,9 @@ export default function MainLayout({
     <div className='flex min-h-screen flex-col'>
       {!isHomePage && !isNewHomePage && <Navbar />}
       <DailyRewardModal />
-      <main className={`relative z-10 flex-1 overflow-y-auto ${!isHomePage && !isNewHomePage ? 'pt-14' : ''}`}>
+      <main
+        className={`relative z-10 flex-1 overflow-y-auto ${!isHomePage && !isNewHomePage ? 'pt-14' : ''}`}
+      >
         {children}
       </main>
     </div>

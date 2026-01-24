@@ -10,7 +10,7 @@ import {
   Music,
   Search,
   UploadCloud,
-  Users
+  Users,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -45,7 +45,9 @@ export default function CollectionExperimentalPage() {
   const [selectedGenre, setSelectedGenre] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
-  const [detailedMusic, setDetailedMusic] = useState<CollectionMusic | null>(null);
+  const [detailedMusic, setDetailedMusic] = useState<CollectionMusic | null>(
+    null
+  );
   const [musics, setMusics] = useState<CollectionMusic[]>([]);
   const [loading, setLoading] = useState(true);
   const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
@@ -101,7 +103,6 @@ export default function CollectionExperimentalPage() {
     },
   ];
 
-
   useEffect(() => {
     fetchCollection();
   }, []);
@@ -117,25 +118,30 @@ export default function CollectionExperimentalPage() {
 
           // Fetch best scores for each music
           if (session?.user?.email && musicList.length > 0) {
-            const scoresPromises = musicList.map(async (music: CollectionMusic) => {
-              try {
-                const statsResponse = await fetch(
-                  `/api/user-song-stats?songId=${encodeURIComponent(music.songId)}`
-                );
-                if (statsResponse.ok) {
-                  const statsData = await statsResponse.json();
-                  const stats = statsData?.data || statsData;
-                  // The API returns bestScore directly
-                  return {
-                    ...music,
-                    bestScore: stats?.bestScore || stats?.score || 0,
-                  };
+            const scoresPromises = musicList.map(
+              async (music: CollectionMusic) => {
+                try {
+                  const statsResponse = await fetch(
+                    `/api/user-song-stats?songId=${encodeURIComponent(music.songId)}`
+                  );
+                  if (statsResponse.ok) {
+                    const statsData = await statsResponse.json();
+                    const stats = statsData?.data || statsData;
+                    // The API returns bestScore directly
+                    return {
+                      ...music,
+                      bestScore: stats?.bestScore || stats?.score || 0,
+                    };
+                  }
+                } catch (error) {
+                  console.error(
+                    `Failed to fetch score for ${music.songId}:`,
+                    error
+                  );
                 }
-              } catch (error) {
-                console.error(`Failed to fetch score for ${music.songId}:`, error);
+                return { ...music, bestScore: 0 };
               }
-              return { ...music, bestScore: 0 };
-            });
+            );
 
             const musicsWithScores = await Promise.all(scoresPromises);
             setMusics(musicsWithScores);
@@ -145,7 +151,10 @@ export default function CollectionExperimentalPage() {
               setDetailedMusic(musicsWithScores[0]);
             }
           } else {
-            const musicsWithScores = musicList.map((m: CollectionMusic) => ({ ...m, bestScore: 0 }));
+            const musicsWithScores = musicList.map((m: CollectionMusic) => ({
+              ...m,
+              bestScore: 0,
+            }));
             setMusics(musicsWithScores);
             // Auto-select first music if available
             if (musicsWithScores.length > 0) {
@@ -167,7 +176,9 @@ export default function CollectionExperimentalPage() {
 
   const genres: string[] = useMemo(() => {
     if (!Array.isArray(musics) || musics.length === 0) return [];
-    const allGenres = [...new Set(musics.map(music => music.genre).filter(Boolean))];
+    const allGenres = [
+      ...new Set(musics.map(music => music.genre).filter(Boolean)),
+    ];
     return ['all', ...allGenres];
   }, [musics]);
 
@@ -206,12 +217,15 @@ export default function CollectionExperimentalPage() {
     [router]
   );
 
-  const handleSelectMusic = useCallback((music: CollectionMusic) => {
-    setDetailedMusic(music);
-    if (isMobile) {
-      setShowMobileModal(true);
-    }
-  }, [isMobile]);
+  const handleSelectMusic = useCallback(
+    (music: CollectionMusic) => {
+      setDetailedMusic(music);
+      if (isMobile) {
+        setShowMobileModal(true);
+      }
+    },
+    [isMobile]
+  );
 
   // Search and Filters Component
   const searchBarContent = (
@@ -232,10 +246,11 @@ export default function CollectionExperimentalPage() {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => setShowFilters(!showFilters)}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${showFilters
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            showFilters
               ? 'bg-indigo-500/30 text-indigo-300 border border-indigo-500/50'
               : 'bg-slate-800/50 text-slate-300 border border-slate-700/50 hover:bg-slate-700/50'
-            }`}
+          }`}
         >
           <Filter className='w-3.5 h-3.5' />
           Filters
@@ -290,7 +305,9 @@ export default function CollectionExperimentalPage() {
             <div className='w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500/20 to-purple-500/20 flex items-center justify-center mx-auto mb-4'>
               <Music className='w-8 h-8 text-indigo-400' />
             </div>
-            <h3 className='text-lg font-bold text-white mb-2'>No music found</h3>
+            <h3 className='text-lg font-bold text-white mb-2'>
+              No music found
+            </h3>
             <p className='text-slate-400 text-sm'>
               {musics.length === 0
                 ? "You haven't created any music yet. Start creating in the Studio!"
@@ -322,7 +339,9 @@ export default function CollectionExperimentalPage() {
     <div className='w-full h-full flex items-center justify-center bg-slate-900/30 backdrop-blur-sm rounded-xl'>
       <div className='text-center px-4'>
         <Music className='w-12 h-12 md:w-16 md:h-16 text-indigo-400/30 mx-auto mb-4' />
-        <p className='text-white/40 text-sm md:text-lg'>Select a music to view details</p>
+        <p className='text-white/40 text-sm md:text-lg'>
+          Select a music to view details
+        </p>
       </div>
     </div>
   );

@@ -63,8 +63,14 @@ export function ExperimentalAchievementsHero({
         </div>
       </div>
       <div className='mt-4 grid grid-cols-3 gap-3 text-left'>
-        <Stat label='Coleção' value={loading ? '...' : `${unlockedCount}/${totalCount}`} />
-        <Stat label='Pontuação' value={loading ? '...' : totalPoints.toLocaleString()} />
+        <Stat
+          label='Coleção'
+          value={loading ? '...' : `${unlockedCount}/${totalCount}`}
+        />
+        <Stat
+          label='Pontuação'
+          value={loading ? '...' : totalPoints.toLocaleString()}
+        />
         <Stat label='Troféus' value={loading ? '...' : trophyCount} />
       </div>
     </motion.div>

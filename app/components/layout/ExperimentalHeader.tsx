@@ -48,7 +48,12 @@ export function ExperimentalHeader({
   const router = useRouter();
   const pathname = usePathname();
   const { data: session } = useSession();
-  const { points, hasActiveSubscription, subscriptionType, loading: pointsLoading } = useUserData();
+  const {
+    points,
+    hasActiveSubscription,
+    subscriptionType,
+    loading: pointsLoading,
+  } = useUserData();
   const [showMenu, setShowMenu] = useState(false);
   const [showLanguageMenu, setShowLanguageMenu] = useState(false);
   const [volume, setVolume] = useState(1);
@@ -56,8 +61,18 @@ export function ExperimentalHeader({
   // Default top nav icons if not provided
   const defaultTopNavIcons = topNavIcons || [
     { icon: Settings, href: '/profile', label: t('nav.settings', 'main') },
-    { icon: Play, href: '/experimental', label: t('nav.play', 'main'), active: pathname === '/experimental' },
-    { icon: Users, href: '/community', label: t('nav.community', 'main'), active: pathname === '/community' },
+    {
+      icon: Play,
+      href: '/experimental',
+      label: t('nav.play', 'main'),
+      active: pathname === '/experimental',
+    },
+    {
+      icon: Users,
+      href: '/community',
+      label: t('nav.community', 'main'),
+      active: pathname === '/community',
+    },
     { icon: Music, href: '/studio', label: t('nav.studio', 'main') },
   ];
 
@@ -104,7 +119,10 @@ export function ExperimentalHeader({
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      if (!target.closest('.menu-dropdown') && !target.closest('.menu-button')) {
+      if (
+        !target.closest('.menu-dropdown') &&
+        !target.closest('.menu-button')
+      ) {
         setShowMenu(false);
         setShowLanguageMenu(false);
       }
@@ -151,10 +169,11 @@ export function ExperimentalHeader({
               transition={{ delay: index * 0.1 }}
               whileHover={{ scale: 1.15, y: -2 }}
               whileTap={{ scale: 0.9 }}
-              className={`p-2.5 md:p-3 rounded-xl transition-all ${item.active
-                ? 'bg-gradient-to-br from-purple-500/40 to-pink-500/40 text-white shadow-lg shadow-purple-500/30'
-                : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
-                }`}
+              className={`p-2.5 md:p-3 rounded-xl transition-all ${
+                item.active
+                  ? 'bg-gradient-to-br from-purple-500/40 to-pink-500/40 text-white shadow-lg shadow-purple-500/30'
+                  : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+              }`}
               title={item.label}
             >
               <item.icon className='w-5 h-5 md:w-6 md:h-6' />
@@ -172,10 +191,11 @@ export function ExperimentalHeader({
             transition={{ delay: 0.5 }}
             whileHover={{ scale: 1.15 }}
             whileTap={{ scale: 0.9 }}
-            className={`p-2.5 md:p-3 rounded-xl transition-all ${volume > 0
-              ? 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
-              : 'text-slate-500 hover:bg-slate-800/60'
-              }`}
+            className={`p-2.5 md:p-3 rounded-xl transition-all ${
+              volume > 0
+                ? 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                : 'text-slate-500 hover:bg-slate-800/60'
+            }`}
             title={t('nav.volume', 'main')}
           >
             <Volume2 className='w-5 h-5 md:w-6 md:h-6' />
@@ -184,7 +204,7 @@ export function ExperimentalHeader({
           {/* Language Selector */}
           <div className='relative'>
             <motion.button
-              onClick={(e) => {
+              onClick={e => {
                 e.stopPropagation();
                 setShowLanguageMenu(!showLanguageMenu);
               }}
@@ -204,17 +224,18 @@ export function ExperimentalHeader({
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                onClick={(e) => e.stopPropagation()}
+                onClick={e => e.stopPropagation()}
                 className='menu-dropdown absolute top-full right-0 mt-2 bg-slate-800/95 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden z-50 min-w-[180px]'
               >
-                {languages.map((lang) => (
+                {languages.map(lang => (
                   <button
                     key={lang.code}
                     onClick={() => handleLanguageChange(lang.code)}
-                    className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${locale === lang.code
-                      ? 'bg-purple-500/20 text-purple-300'
-                      : 'text-slate-300'
-                      }`}
+                    className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${
+                      locale === lang.code
+                        ? 'bg-purple-500/20 text-purple-300'
+                        : 'text-slate-300'
+                    }`}
                   >
                     <span className='text-xl'>{lang.flag}</span>
                     <span className='font-medium'>{lang.name}</span>
@@ -256,11 +277,16 @@ export function ExperimentalHeader({
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.8 }}
               whileHover={{ scale: 1.15, rotate: 5 }}
-              className={`p-2.5 md:p-3 rounded-xl ${subscriptionType?.includes('plus')
-                ? 'bg-gradient-to-br from-purple-500/40 to-pink-500/40 text-purple-300'
-                : 'bg-gradient-to-br from-yellow-500/40 to-orange-500/40 text-yellow-300'
-                }`}
-              title={subscriptionType?.includes('plus') ? t('premium.premiumPlus', 'main') : t('premium.premium', 'main')}
+              className={`p-2.5 md:p-3 rounded-xl ${
+                subscriptionType?.includes('plus')
+                  ? 'bg-gradient-to-br from-purple-500/40 to-pink-500/40 text-purple-300'
+                  : 'bg-gradient-to-br from-yellow-500/40 to-orange-500/40 text-yellow-300'
+              }`}
+              title={
+                subscriptionType?.includes('plus')
+                  ? t('premium.premiumPlus', 'main')
+                  : t('premium.premium', 'main')
+              }
             >
               {subscriptionType?.includes('plus') ? (
                 <Crown className='w-5 h-5 md:w-6 md:h-6' />
@@ -314,7 +340,7 @@ export function ExperimentalHeader({
           {showMenuProp && (
             <div className='relative'>
               <motion.button
-                onClick={(e) => {
+                onClick={e => {
                   e.stopPropagation();
                   setShowMenu(!showMenu);
                 }}
@@ -323,10 +349,11 @@ export function ExperimentalHeader({
                 transition={{ delay: 1 }}
                 whileHover={{ scale: 1.15, rotate: 90 }}
                 whileTap={{ scale: 0.9 }}
-                className={`menu-button p-2.5 md:p-3 rounded-xl transition-all ${showMenu
-                  ? 'bg-purple-500/40 text-white'
-                  : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
-                  }`}
+                className={`menu-button p-2.5 md:p-3 rounded-xl transition-all ${
+                  showMenu
+                    ? 'bg-purple-500/40 text-white'
+                    : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                }`}
               >
                 <Menu className='w-5 h-5 md:w-6 md:h-6' />
               </motion.button>
@@ -336,10 +363,10 @@ export function ExperimentalHeader({
                 <motion.div
                   initial={{ opacity: 0, y: -10, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={e => e.stopPropagation()}
                   className='menu-dropdown absolute top-full right-0 mt-2 bg-slate-800/95 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden z-50 min-w-[200px]'
                 >
-                  {defaultMenuItems.map((button) => (
+                  {defaultMenuItems.map(button => (
                     <button
                       key={button.id}
                       onClick={() => {
@@ -347,10 +374,11 @@ export function ExperimentalHeader({
                         setShowMenu(false);
                       }}
                       disabled={button.disabled}
-                      className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${button.disabled
-                        ? 'opacity-50 cursor-not-allowed text-slate-500'
-                        : 'text-slate-300'
-                        }`}
+                      className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${
+                        button.disabled
+                          ? 'opacity-50 cursor-not-allowed text-slate-500'
+                          : 'text-slate-300'
+                      }`}
                     >
                       <button.icon className='w-5 h-5' />
                       {button.label}

@@ -4,7 +4,6 @@ import { AccessGate } from '@/components/premium/AccessGate';
 import { useAchievements } from '@/hooks/use-achievements';
 import { useIntl } from '@/providers/IntlProvider';
 import { FileMusic, Music, UploadCloud, Users } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ExperimentalTwoColumnLayout } from '../experimental/components/ExperimentalTwoColumnLayout';
 import { ExperimentalAchievementsSection } from './components/ExperimentalAchievementsSection';
@@ -15,7 +14,6 @@ import { ExperimentalUserStats } from './components/ExperimentalUserStats';
 
 export default function ProfilePage() {
   const { t } = useIntl();
-  const router = useRouter();
   const { achievements, userAchievements, loading } = useAchievements();
   const [volume, setVolume] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
@@ -70,17 +68,19 @@ export default function ProfilePage() {
   const unlockedCount = userAchievements.length;
   const totalCount = achievements.length;
   const trophyAchievements = achievements.filter(
-    (a) => a.rarity === 'epic' || a.rarity === 'legendary'
+    a => a.rarity === 'epic' || a.rarity === 'legendary'
   );
-  const unlockedTrophiesCount = trophyAchievements.filter((a) =>
-    userAchievements.some((ua) => ua.achievementId === a.id)
+  const unlockedTrophiesCount = trophyAchievements.filter(a =>
+    userAchievements.some(ua => ua.achievementId === a.id)
   ).length;
 
   // Left Panel Content
   const leftPanelContent = (
-    <div className='grid h-full min-h-0 grid-rows-[auto,1fr] gap-3'>
-      <ExperimentalProfileInfo />
-      <div className='min-h-0'>
+    <div className='flex flex-col gap-3 lg:h-full'>
+      <div className='flex-1 min-h-0'>
+        <ExperimentalProfileInfo />
+      </div>
+      <div>
         <ExperimentalSubscriptionCard variant='compact' />
       </div>
     </div>
@@ -88,10 +88,12 @@ export default function ProfilePage() {
 
   // Right Panel Content
   const rightPanelContent = (
-    <div className='grid h-full min-h-0 gap-3 lg:grid-cols-[0.6fr,0.4fr]'>
-      <div className='grid h-full min-h-0 gap-3 lg:grid-rows-[auto,1fr]'>
-        <ExperimentalUserStats />
-        <div className='min-h-0'>
+    <div className='flex flex-col gap-3 lg:grid lg:grid-cols-[0.6fr,0.4fr] lg:min-h-0 lg:h-full'>
+      <div className='flex flex-col gap-3 lg:min-h-0'>
+        <div className='lg:flex-1 lg:min-h-0 flex flex-col'>
+          <ExperimentalUserStats />
+        </div>
+        <div className='lg:flex-1 lg:min-h-0 flex flex-col'>
           <ExperimentalAchievementsSection
             unlockedCount={unlockedCount}
             totalCount={totalCount}
@@ -101,8 +103,10 @@ export default function ProfilePage() {
           />
         </div>
       </div>
-      <div className='h-full min-h-0'>
-        <ExperimentalGameHistory variant='compact' />
+      <div className='flex flex-col lg:min-h-0'>
+        <div className='lg:flex-1 lg:min-h-0 flex flex-col'>
+          <ExperimentalGameHistory variant='compact' />
+        </div>
       </div>
     </div>
   );
@@ -113,7 +117,7 @@ export default function ProfilePage() {
         leftPanelContent={leftPanelContent}
         leftPanelWidth='md:w-[40%] lg:w-[38%]'
         rightPanelContent={rightPanelContent}
-        headerGradient='from-indigo-500/10 via-purple-500/5 to-indigo-500/10'
+        headerGradient='from-pink-500/20 via-blue-500/15 to-teal-500/20'
         showFloatingElements={true}
         volume={volume}
         onVolumeChange={setVolume}
