@@ -7,9 +7,9 @@ import { Difficulty } from '@/lib/types/game-canvas-types';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { SearchFilter } from '../../../components/ui/search-filter';
 import { DetailedSongDialog } from './library/DetailedSongDialog';
 import { PremiumNotice } from './library/PremiumNotice';
-import { SearchAndFilterSection } from './library/SearchAndFilterSection';
 import { SongCard } from './library/SongCard';
 
 interface LibraryTabProps {
@@ -83,7 +83,6 @@ export default function LibraryTab({
   const [selectedGenre, setSelectedGenre] = useState('all');
   const [selectedDifficulty, setSelectedDifficulty] = useState('all');
   const [selectedSeason, setSelectedSeason] = useState('all');
-  const [showFilters, setShowFilters] = useState(false);
   const [selectedGameDifficulty, setSelectedGameDifficulty] =
     useState<Difficulty>('medium');
   const [detailedSong, setDetailedSong] = useState<MusicType | null>(null);
@@ -217,22 +216,9 @@ export default function LibraryTab({
     return filtered;
   }, [musics, searchTerm, selectedGenre, canAccessSong]);
 
-  const clearFilters = useCallback(() => {
-    setSearchTerm('');
-    setSelectedGenre('all');
-    setSelectedDifficulty('all');
-    setSelectedSeason('all');
-  }, []);
-
   const handleSongClick = useCallback((song: MusicType) => {
     setDetailedSong(song);
   }, []);
-
-  const hasActiveFilters =
-    searchTerm ||
-    selectedGenre !== 'all' ||
-    selectedDifficulty !== 'all' ||
-    selectedSeason !== 'all';
 
   return (
     <div className='relative h-full flex flex-col'>
@@ -277,22 +263,54 @@ export default function LibraryTab({
           className='flex-shrink-0 space-y-3 sm:space-y-4 mb-3 sm:mb-4 px-3 sm:px-6'
         >
           <h2 className='text-4xl font-bold text-white'>Library</h2>
-          <SearchAndFilterSection
+          <SearchFilter
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
-            showFilters={showFilters}
-            setShowFilters={setShowFilters}
-            selectedGenre={selectedGenre}
-            setSelectedGenre={setSelectedGenre}
-            selectedDifficulty={selectedDifficulty}
-            setSelectedDifficulty={setSelectedDifficulty}
-            selectedSeason={selectedSeason}
-            setSelectedSeason={setSelectedSeason}
-            genres={genres}
-            seasons={seasons}
-            clearFilters={clearFilters}
-            hasActiveFilters={!!hasActiveFilters}
-            filteredSongsCount={filteredSongs.length}
+            filters={[
+              {
+                name: 'genre',
+                value: selectedGenre,
+                options: genres.map(genre => ({
+                  value: genre,
+                  label: genre === 'all'
+                    ? 'All Genres'
+                    : genre
+                })),
+                onChange: (value) => setSelectedGenre(value)
+              },
+              {
+                name: 'difficulty',
+                value: selectedDifficulty,
+                options: [
+                  { value: 'all', label: 'All Difficulties' },
+                  { value: 'easy', label: 'Easy' },
+                  { value: 'normal', label: 'Normal' },
+                  { value: 'hard', label: 'Hard' },
+                  { value: 'expert', label: 'Expert' },
+                  { value: 'master', label: 'Master' }
+                ],
+                onChange: (value) => setSelectedDifficulty(value)
+              },
+              {
+                name: 'season',
+                value: selectedSeason,
+                options: seasons.map(season => ({
+                  value: season,
+                  label: season === 'all'
+                    ? 'All Seasons'
+                    : season
+                })),
+                onChange: (value) => setSelectedSeason(value)
+              }
+            ]}
+            clearFilters={() => {
+              setSearchTerm('');
+              setSelectedGenre('all');
+              setSelectedDifficulty('all');
+              setSelectedSeason('all');
+            }}
+            hasActiveFilters={!!(searchTerm || selectedGenre !== 'all' || selectedDifficulty !== 'all' || selectedSeason !== 'all')}
+            filteredCount={filteredSongs.length}
           />
         </motion.div>
 
@@ -305,33 +323,29 @@ export default function LibraryTab({
           >
             {loading
               ? [...Array(12)].map((_, i) => (
-                  <motion.div
-                    key={i}
-                    variants={itemVariants}
-                    className='space-y-2'
-                  >
-                    <Skeleton className='w-full aspect-square rounded-full' />
-                    <Skeleton className='h-3 sm:h-4 w-3/4 mx-auto' />
-                    <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
-                  </motion.div>
-                ))
+                <motion.div
+                  key={i}
+                  variants={itemVariants}
+                  className='space-y-2'
+                >
+                  <Skeleton className='w-full aspect-square rounded-full' />
+                  <Skeleton className='h-3 sm:h-4 w-3/4 mx-auto' />
+                  <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
+                </motion.div>
+              ))
               : Array.isArray(filteredSongs)
-                ? filteredSongs.map(song => (
-                    <SongCard
-                      key={
-                        song._id?.toString() ||
-                        song.songId ||
-                        `song-${Math.random()}`
-                      }
-                      song={song}
-                      isLoggedIn={isLoggedIn}
-                      onClick={() => handleSongClick(song)}
-                      shouldReduceMotion={!!shouldReduceMotion}
-                      handleImageError={handleImageError}
-                      imageErrors={imageErrors}
-                      onHover={setHoveredSong}
-                    />
-                  ))
+                ? filteredSongs.map((song, index) => (
+                  <SongCard
+                    key={song._id?.toString() || song.songId || `song-${index}`}
+                    song={song}
+                    isLoggedIn={isLoggedIn}
+                    onClick={() => handleSongClick(song)}
+                    shouldReduceMotion={!!shouldReduceMotion}
+                    handleImageError={handleImageError}
+                    imageErrors={imageErrors}
+                    onHover={setHoveredSong}
+                  />
+                ))
                 : null}
           </motion.div>
         </div>

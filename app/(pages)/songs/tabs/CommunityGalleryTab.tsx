@@ -9,6 +9,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { SearchFilter } from '@/components/ui/search-filter';
 import { useUserPoints } from '@/hooks/use-user-points';
 import { Check, Coins, Loader2, Music, Pause, Play, Plus } from 'lucide-react';
 import Image from 'next/image';
@@ -353,33 +354,36 @@ export function CommunityGalleryTab() {
       </div>
 
       {/* Search and Filter */}
-      <div className='flex flex-col sm:flex-row gap-3'>
-        <input
-          type='text'
-          placeholder='Search by title or artist...'
-          value={searchQuery}
-          onChange={e => {
-            setSearchQuery(e.target.value);
-            setCurrentPage(1);
-          }}
-          className='flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm'
-        />
-        <select
-          value={genreFilter}
-          onChange={e => {
-            setGenreFilter(e.target.value);
-            setCurrentPage(1);
-          }}
-          className='px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm'
-        >
-          <option value='all'>All Genres</option>
-          {genres.map(genre => (
-            <option key={genre} value={genre}>
-              {genre}
-            </option>
-          ))}
-        </select>
-      </div>
+      <SearchFilter
+        searchTerm={searchQuery}
+        setSearchTerm={(value) => {
+          setSearchQuery(value);
+          setCurrentPage(1);
+        }}
+        filters={[
+          {
+            name: 'genre',
+            value: genreFilter,
+            options: [
+              { value: 'all', label: 'All Genres' },
+              ...genres
+                .filter((genre): genre is string => Boolean(genre))
+                .map(genre => ({ value: genre, label: genre }))
+            ],
+            onChange: (value) => {
+              setGenreFilter(value);
+              setCurrentPage(1);
+            }
+          }
+        ]}
+        clearFilters={() => {
+          setSearchQuery('');
+          setGenreFilter('all');
+          setCurrentPage(1);
+        }}
+        hasActiveFilters={!!(searchQuery || genreFilter !== 'all')}
+        filteredCount={filteredMusics.length}
+      />
 
       {/* Results count */}
       <div className='text-sm text-muted-foreground'>
@@ -390,7 +394,7 @@ export function CommunityGalleryTab() {
 
       {/* Grid */}
       <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4'>
-        {musics.map(music => (
+        {musics.map((music, index) => (
           <button
             key={music._id}
             className='w-full text-left cursor-pointer select-none group focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-xl p-1'
@@ -405,6 +409,7 @@ export function CommunityGalleryTab() {
                     src={music.music?.imageUrl || '/placeholder.jpg'}
                     alt={music.music?.title || music.title}
                     fill
+                    priority={index < 4} // Prioritize first 4 images (above the fold)
                     className='object-cover rounded-full transition-transform duration-500 group-hover:scale-110'
                   />
                   <div className='absolute inset-0 rounded-full bg-gradient-to-t from-black/55 via-transparent to-transparent' />
