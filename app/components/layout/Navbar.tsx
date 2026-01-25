@@ -93,20 +93,20 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className='fixed top-0 w-full bg-black/80 backdrop-blur-lg z-50 border-b border-white/10'>
-        <div className='container mx-auto px-2'>
-          <div className='flex items-center h-12 gap-2'>
-            <div className='flex items-center gap-1.5'>
+      <nav className='fixed top-0 w-full bg-gradient-to-b from-black/90 to-black/70 backdrop-blur-lg z-50 border-b border-white/10'>
+        <div className='container mx-auto px-4'>
+          <div className='flex items-center h-14 gap-3'>
+            <div className='flex items-center gap-2'>
               <Link
                 href='/'
-                className='group flex items-center gap-1.5 font-semibold text-white text-sm'
+                className='group flex items-center gap-1.5 font-semibold text-white text-sm hover:text-opacity-80 transition-colors'
               >
                 <Image
                   src='/Rhyffy.png'
                   alt='Rhyffy'
-                  width={22}
-                  height={22}
-                  className='group-hover:rotate-12 transition-transform'
+                  width={24}
+                  height={24}
+                  className='group-hover:rotate-12 transition-transform duration-300'
                   priority
                   suppressHydrationWarning
                 />
@@ -114,21 +114,21 @@ export default function Navbar() {
               </Link>
             </div>
 
-            <div className='hidden md:flex items-center gap-1.5 flex-1'>
-              {navLinks.map(({ href, icon: Icon, labelKey }) => (
+            <div className='hidden md:flex items-center gap-2 flex-1'>
+              {navLinks.map(({ href, icon: Icon, labelKey, gradient }) => (
                 <Link
                   key={href}
                   href={href}
-                  className='group flex items-center justify-center w-8 h-8 text-gray-300 hover:text-white rounded-md hover:bg-white/5 transition-colors'
+                  className={`group flex items-center justify-center w-9 h-9 rounded-md transition-all duration-300 ${gradient} hover:bg-gradient-to-br hover:bg-opacity-20`}
                   aria-label={t(`layout.navbar.${labelKey}`)}
                 >
-                  <Icon className='w-4 h-4' suppressHydrationWarning />
+                  <Icon className={`w-4.5 h-4.5 text-gray-300 group-hover:text-white group-hover:scale-110 transition-all`} suppressHydrationWarning />
                   <span className='sr-only'>{t(`layout.navbar.${labelKey}`)}</span>
                 </Link>
               ))}
             </div>
 
-            <div className='hidden md:flex items-center gap-1.5'>
+            <div className='hidden md:flex items-center gap-2'>
               <UserPointsDisplay />
               <PremiumIndicator />
               <LanguageSelector />
@@ -137,7 +137,7 @@ export default function Navbar() {
 
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className='md:hidden p-2 text-white hover:bg-white/10 rounded-md transition-colors'
+              className='md:hidden p-2 text-white hover:bg-white/10 rounded-md transition-colors duration-200 ml-auto'
               aria-label={t('layout.navbar.toggleMenu')}
             >
               {isOpen ? (
@@ -153,33 +153,33 @@ export default function Navbar() {
       {isOpen && (
         <div className='fixed inset-0 z-40 md:hidden'>
           <div
-            className='fixed inset-0 bg-black/60'
+            className='fixed inset-0 bg-black/70 backdrop-blur-sm'
             onClick={() => setIsOpen(false)}
           />
-          <div className='fixed top-0 right-0 h-full w-64 bg-gray-900/95 backdrop-blur-lg border-l border-white/10'>
-            <div className='p-3'>
-              <div className='flex justify-between items-center mb-3'>
+          <div className='fixed top-0 right-0 h-full w-72 bg-gray-900/95 backdrop-blur-lg border-l border-white/10'>
+            <div className='p-4 flex flex-col h-full'>
+              <div className='flex justify-between items-center mb-4'>
                 <span className='font-semibold text-white text-sm'>
                   {t('layout.navbar.menu')}
                 </span>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className='p-1.5 hover:bg-white/10 rounded-md'
+                  className='p-1.5 hover:bg-white/10 rounded-md transition-colors duration-200'
                 >
                   <X className='w-5 h-5 text-white' />
                 </button>
               </div>
 
-              <div className='space-y-1'>
+              <div className='flex-1 overflow-y-auto space-y-2'>
                 {navLinks.map(({ href, icon: Icon, labelKey, gradient }) => (
                   <Link
                     key={href}
                     href={href}
                     onClick={() => setIsOpen(false)}
-                    className='flex items-center gap-2.5 px-3 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors'
+                    className='flex items-center gap-3 px-3 py-2.5 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-all duration-200'
                   >
                     <div
-                      className={`w-7 h-7 bg-gradient-to-br ${gradient}/15 rounded-md flex items-center justify-center`}
+                      className={`w-8 h-8 bg-gradient-to-br ${gradient}/20 rounded-md flex items-center justify-center`}
                     >
                       <Icon className='w-4 h-4' />
                     </div>
@@ -190,12 +190,12 @@ export default function Navbar() {
                 ))}
               </div>
 
-              <div className='mt-3 pt-3 border-t border-white/10 space-y-3'>
-                <div className='flex items-center justify-between'>
+              <div className='mt-auto pt-4 border-t border-white/10 space-y-4'>
+                <div className='flex items-center justify-between px-1'>
                   <UserPointsDisplay />
                   <PremiumIndicator />
                 </div>
-                <div className='flex items-center justify-between gap-2'>
+                <div className='flex items-center justify-between gap-3 px-1'>
                   <LanguageSelector />
                   <LoginButton />
                 </div>

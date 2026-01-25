@@ -183,12 +183,12 @@ function SongsPageContent() {
             alignItems: 'stretch',
           }}
         >
-          <aside className='flex-shrink-0 md:justify-self-start md:self-stretch w-14'>
+          <aside className='flex-shrink-0 md:justify-self-start md:self-stretch w-full md:w-14'>
             <nav
               className='bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50 px-2 py-2 md:py-3'
             >
               <div
-                className='flex md:flex-col md:items-stretch items-center justify-center'
+                className='flex md:flex-col items-center justify-between md:justify-center'
                 style={{ gap: SPACING.xs }}
               >
                 {tabs.map(tab => {
@@ -203,7 +203,8 @@ function SongsPageContent() {
                       onClick={() => setActiveTab(tab.id as any)}
                       disabled={!hasAccess}
                       className={`
-                          relative flex items-center justify-center rounded-lg transition-all duration-200 font-medium w-10 h-10
+                          relative flex items-center justify-center rounded-lg transition-all duration-200 font-medium
+                          w-10 h-10 md:w-10 md:h-10
                           ${(() => {
                           if (isActive) {
                             return `bg-gradient-to-br ${tab.gradient} text-white shadow-md ${tab.shadowColor}`;
