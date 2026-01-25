@@ -15,10 +15,10 @@ export default function ProfilePage() {
   const unlockedCount = userAchievements.length;
   const totalCount = achievements.length;
   const trophyAchievements = achievements.filter(
-    (a) => a.rarity === 'epic' || a.rarity === 'legendary'
+    a => a.rarity === 'epic' || a.rarity === 'legendary'
   );
-  const unlockedTrophiesCount = trophyAchievements.filter((a) =>
-    userAchievements.some((ua) => ua.achievementId === a.id)
+  const unlockedTrophiesCount = trophyAchievements.filter(a =>
+    userAchievements.some(ua => ua.achievementId === a.id)
   ).length;
 
   return (
@@ -38,21 +38,29 @@ export default function ProfilePage() {
                     {t('profile.title', 'profile')}
                   </h3>
                 </div>
-                <span className='text-[10px] uppercase tracking-[0.3em] text-indigo-200/70'>ID #{userAchievements.length || '000'}</span>
+                <span className='text-[10px] uppercase tracking-[0.3em] text-indigo-200/70'>
+                  ID #{userAchievements.length || '000'}
+                </span>
               </div>
               <div className='flex-1 overflow-auto px-4 py-3 space-y-3'>
                 <ProfileInfo />
                 <div className='grid grid-cols-3 gap-2 text-center text-[10px] font-bold uppercase tracking-widest text-slate-400'>
                   <div className='rounded-lg border border-white/10 bg-white/5 py-1.5'>
-                    <p className='text-[11px] text-indigo-200 font-black'>{unlockedCount}</p>
+                    <p className='text-[11px] text-indigo-200 font-black'>
+                      {unlockedCount}
+                    </p>
                     <p>{t('profile.badges', 'profile')}</p>
                   </div>
                   <div className='rounded-lg border border-white/10 bg-white/5 py-1.5'>
-                    <p className='text-[11px] text-emerald-200 font-black'>{totalCount}</p>
+                    <p className='text-[11px] text-emerald-200 font-black'>
+                      {totalCount}
+                    </p>
                     <p>{t('profile.total', 'profile')}</p>
                   </div>
                   <div className='rounded-lg border border-white/10 bg-white/5 py-1.5'>
-                    <p className='text-[11px] text-fuchsia-200 font-black'>{unlockedTrophiesCount}</p>
+                    <p className='text-[11px] text-fuchsia-200 font-black'>
+                      {unlockedTrophiesCount}
+                    </p>
                     <p>{t('profile.trophies', 'profile')}</p>
                   </div>
                 </div>
@@ -71,7 +79,9 @@ export default function ProfilePage() {
                     {t('profile.statistics', 'profile')}
                   </h3>
                 </div>
-                <span className='text-[10px] uppercase tracking-[0.3em] text-purple-200/70'>XP BOOST</span>
+                <span className='text-[10px] uppercase tracking-[0.3em] text-purple-200/70'>
+                  XP BOOST
+                </span>
               </div>
               <div className='flex-1 overflow-auto px-4 py-3'>
                 <UserStats />
@@ -90,7 +100,9 @@ export default function ProfilePage() {
                     {t('profile.subscription', 'profile')}
                   </h3>
                 </div>
-                <span className='text-[10px] uppercase tracking-[0.3em] text-amber-200/70'>VIP</span>
+                <span className='text-[10px] uppercase tracking-[0.3em] text-amber-200/70'>
+                  VIP
+                </span>
               </div>
               <div className='flex-1 overflow-auto px-4 py-3'>
                 <SubscriptionProfileCard />
@@ -119,18 +131,24 @@ export default function ProfilePage() {
                     {t('profile.achievements', 'profile')}
                   </h3>
                 </div>
-                <span className='text-[10px] uppercase tracking-[0.3em] text-orange-200/80'>LEGACY</span>
+                <span className='text-[10px] uppercase tracking-[0.3em] text-orange-200/80'>
+                  LEGACY
+                </span>
               </div>
               <div className='flex-1 overflow-auto px-4 py-4 flex flex-col justify-between text-center'>
                 <div className='grid grid-cols-2 gap-3'>
                   <div className='rounded-2xl border border-white/15 bg-white/5 p-3'>
-                    <p className='text-[10px] font-black uppercase tracking-widest text-orange-200/70'>Coleção</p>
+                    <p className='text-[10px] font-black uppercase tracking-widest text-orange-200/70'>
+                      Coleção
+                    </p>
                     <p className='text-2xl font-black bg-gradient-to-r from-orange-300 via-amber-200 to-yellow-200 bg-clip-text text-transparent'>
                       {loading ? '...' : `${unlockedCount}/${totalCount}`}
                     </p>
                   </div>
                   <div className='rounded-2xl border border-white/15 bg-white/5 p-3'>
-                    <p className='text-[10px] font-black uppercase tracking-widest text-orange-200/70'>Troféus</p>
+                    <p className='text-[10px] font-black uppercase tracking-widest text-orange-200/70'>
+                      Troféus
+                    </p>
                     <p className='text-2xl font-black bg-gradient-to-r from-orange-300 via-amber-200 to-yellow-200 bg-clip-text text-transparent flex items-center justify-center gap-1'>
                       <Trophy className='h-5 w-5 text-orange-300 drop-shadow-[0_0_10px_rgba(251,146,60,0.6)]' />
                       {loading ? '...' : unlockedTrophiesCount}

@@ -249,7 +249,9 @@ export default function StudioClient() {
                   <div className='space-y-2 md:space-y-3'>
                     <div className='flex items-center justify-between rounded-lg border p-2 md:p-3 shadow-sm'>
                       <div className='space-y-0.5'>
-                        <Label className='text-sm'>{t('studio.mobileLayout', 'studio')}</Label>
+                        <Label className='text-sm'>
+                          {t('studio.mobileLayout', 'studio')}
+                        </Label>
                         <CardDescription className='text-xs hidden md:block'>
                           {t('studio.mobileLayoutDesc', 'studio')}
                         </CardDescription>
@@ -277,7 +279,9 @@ export default function StudioClient() {
                     </div>
                     <div className='flex items-center justify-between rounded-lg border p-2 md:p-3 shadow-sm'>
                       <div className='space-y-0.5'>
-                        <Label className='text-sm'>{t('studio.showGrid', 'studio')}</Label>
+                        <Label className='text-sm'>
+                          {t('studio.showGrid', 'studio')}
+                        </Label>
                         <CardDescription className='text-xs hidden md:block'>
                           {t('studio.showGridDesc', 'studio')}
                         </CardDescription>

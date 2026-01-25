@@ -143,10 +143,13 @@ function MusicPreviewDialog({
             </div>
 
             {(() => {
-              const buttonVariant = music.isInUserCollection ? 'outline' : 'default';
+              const buttonVariant = music.isInUserCollection
+                ? 'outline'
+                : 'default';
               let buttonBgClass = '';
               if (music.isInUserCollection) {
-                buttonBgClass = 'bg-green-600/20 border-green-500/50 text-green-300';
+                buttonBgClass =
+                  'bg-green-600/20 border-green-500/50 text-green-300';
               } else if (music.pointPrice > 0) {
                 buttonBgClass = 'bg-yellow-600 hover:bg-yellow-700';
               } else {
@@ -205,7 +208,11 @@ export function CommunityGalleryTab() {
   const [searchQuery, setSearchQuery] = useState('');
   const [genreFilter, setGenreFilter] = useState<string>('all');
   const router = useRouter();
-  const { points, isAuthenticated, refreshData: refreshUserPoints } = useUserPoints();
+  const {
+    points,
+    isAuthenticated,
+    refreshData: refreshUserPoints,
+  } = useUserPoints();
 
   useEffect(() => {
     fetchCommunityGalleryMusic();

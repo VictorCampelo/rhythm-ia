@@ -47,7 +47,9 @@ export function LoginButton() {
                 src={session.user?.image || ''}
                 alt={session.user?.name || ''}
               />
-              <AvatarFallback>{session.user?.name?.charAt(0) || 'U'}</AvatarFallback>
+              <AvatarFallback>
+                {session.user?.name?.charAt(0) || 'U'}
+              </AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>

@@ -16,7 +16,9 @@ interface SubscriptionInfo {
 export function SubscriptionProfileCard() {
   const { data: session } = useSession();
   const { t } = useIntl();
-  const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
+  const [subscription, setSubscription] = useState<SubscriptionInfo | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -71,7 +73,9 @@ export function SubscriptionProfileCard() {
 
   const getSubscriptionName = () => {
     if (subscription.subscriptionType?.includes('plus')) {
-      return subscription.isYearlySubscription ? 'Premium Plus Anual' : 'Premium Plus';
+      return subscription.isYearlySubscription
+        ? 'Premium Plus Anual'
+        : 'Premium Plus';
     }
     return subscription.isYearlySubscription ? 'Premium Anual' : 'Premium';
   };
@@ -93,7 +97,10 @@ export function SubscriptionProfileCard() {
 
       {subscription.subscriptionPurchasedAt && (
         <p className='text-[8px] text-slate-500'>
-          Desde {new Date(subscription.subscriptionPurchasedAt).toLocaleDateString('pt-BR')}
+          Desde{' '}
+          {new Date(subscription.subscriptionPurchasedAt).toLocaleDateString(
+            'pt-BR'
+          )}
         </p>
       )}
     </div>

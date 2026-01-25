@@ -235,7 +235,9 @@ export function DailyChallengesTab({
 
     fetchDailyChallenges();
 
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [session?.user]);
 
   useEffect(() => {
@@ -516,27 +518,28 @@ export function DailyChallengesTab({
                                     size='sm'
                                     onClick={() => setSelectedDifficulty(diff)}
                                     className={`
-                                  h-8 text-xs transition-all duration-200 ${selectedDifficulty === diff
-                                        ? diff === 'easy'
-                                          ? 'bg-gradient-to-br from-emerald-500 to-green-600 text-white border-0'
-                                          : diff === 'medium'
-                                            ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white border-0'
-                                            : 'bg-gradient-to-br from-red-500 to-pink-600 text-white border-0'
-                                        : 'bg-slate-800/50 border-slate-600/50 text-slate-300 hover:bg-slate-700/50'
-                                      }
+                                  h-8 text-xs transition-all duration-200 ${
+                                    selectedDifficulty === diff
+                                      ? diff === 'easy'
+                                        ? 'bg-gradient-to-br from-emerald-500 to-green-600 text-white border-0'
+                                        : diff === 'medium'
+                                          ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white border-0'
+                                          : 'bg-gradient-to-br from-red-500 to-pink-600 text-white border-0'
+                                      : 'bg-slate-800/50 border-slate-600/50 text-slate-300 hover:bg-slate-700/50'
+                                  }
                                 `}
                                   >
                                     {diff === 'easy'
                                       ? t('difficulty.easy', 'dailyChallenges')
                                       : diff === 'medium'
                                         ? t(
-                                          'difficulty.medium',
-                                          'dailyChallenges'
-                                        )
+                                            'difficulty.medium',
+                                            'dailyChallenges'
+                                          )
                                         : t(
-                                          'difficulty.hard',
-                                          'dailyChallenges'
-                                        )}
+                                            'difficulty.hard',
+                                            'dailyChallenges'
+                                          )}
                                   </Button>
                                 )
                               )}

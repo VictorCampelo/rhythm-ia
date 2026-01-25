@@ -305,33 +305,33 @@ export default function LibraryTab({
           >
             {loading
               ? [...Array(12)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  variants={itemVariants}
-                  className='space-y-2'
-                >
-                  <Skeleton className='w-full aspect-square rounded-full' />
-                  <Skeleton className='h-3 sm:h-4 w-3/4 mx-auto' />
-                  <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
-                </motion.div>
-              ))
+                  <motion.div
+                    key={i}
+                    variants={itemVariants}
+                    className='space-y-2'
+                  >
+                    <Skeleton className='w-full aspect-square rounded-full' />
+                    <Skeleton className='h-3 sm:h-4 w-3/4 mx-auto' />
+                    <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
+                  </motion.div>
+                ))
               : Array.isArray(filteredSongs)
                 ? filteredSongs.map(song => (
-                  <SongCard
-                    key={
-                      song._id?.toString() ||
-                      song.songId ||
-                      `song-${Math.random()}`
-                    }
-                    song={song}
-                    isLoggedIn={isLoggedIn}
-                    onClick={() => handleSongClick(song)}
-                    shouldReduceMotion={!!shouldReduceMotion}
-                    handleImageError={handleImageError}
-                    imageErrors={imageErrors}
-                    onHover={setHoveredSong}
-                  />
-                ))
+                    <SongCard
+                      key={
+                        song._id?.toString() ||
+                        song.songId ||
+                        `song-${Math.random()}`
+                      }
+                      song={song}
+                      isLoggedIn={isLoggedIn}
+                      onClick={() => handleSongClick(song)}
+                      shouldReduceMotion={!!shouldReduceMotion}
+                      handleImageError={handleImageError}
+                      imageErrors={imageErrors}
+                      onHover={setHoveredSong}
+                    />
+                  ))
                 : null}
           </motion.div>
         </div>
@@ -355,7 +355,9 @@ export default function LibraryTab({
         {hoveredSong && hoveredSong.imageUrl && (
           <motion.div
             key={
-              hoveredSong.songId || hoveredSong._id?.toString() || hoveredSong.title
+              hoveredSong.songId ||
+              hoveredSong._id?.toString() ||
+              hoveredSong.title
             }
             initial={{ opacity: 0, scale: 1.02 }}
             animate={{ opacity: 1, scale: 1 }}

@@ -56,8 +56,10 @@ export function DailyRewardModal() {
       const data = await response.json();
 
       if (data.success) {
-        const successTitle = t('dailyReward.success', 'engagement')
-          .replace('{amount}', data.data.rewardAmount.toString());
+        const successTitle = t('dailyReward.success', 'engagement').replace(
+          '{amount}',
+          data.data.rewardAmount.toString()
+        );
         toast.success(successTitle);
         setIsOpen(false);
         await refreshData();
@@ -96,7 +98,9 @@ export function DailyRewardModal() {
                 <Coins className='w-6 h-6 text-yellow-500' />
               </div>
               <div className='text-xl font-bold'>{rewardData.rewardAmount}</div>
-              <div className='text-xs text-slate-500'>{t('dailyReward.points', 'engagement')}</div>
+              <div className='text-xs text-slate-500'>
+                {t('dailyReward.points', 'engagement')}
+              </div>
             </div>
 
             <div className='text-center'>
@@ -104,9 +108,14 @@ export function DailyRewardModal() {
                 <Flame className='w-6 h-6 text-orange-500' />
               </div>
               <div className='text-xl font-bold'>
-                {t('dailyReward.days', 'engagement').replace('{count}', rewardData.streak.toString())}
+                {t('dailyReward.days', 'engagement').replace(
+                  '{count}',
+                  rewardData.streak.toString()
+                )}
               </div>
-              <div className='text-xs text-slate-500'>{t('dailyReward.streak', 'engagement')}</div>
+              <div className='text-xs text-slate-500'>
+                {t('dailyReward.streak', 'engagement')}
+              </div>
             </div>
           </div>
 
@@ -114,7 +123,10 @@ export function DailyRewardModal() {
             <Sparkles className='w-5 h-5 text-indigo-400 mt-0.5' />
             <p className='text-sm text-slate-300'>
               {rewardData.streak > 1
-                ? t('dailyReward.maintainStreak', 'engagement').replace('{count}', rewardData.streak.toString())
+                ? t('dailyReward.maintainStreak', 'engagement').replace(
+                    '{count}',
+                    rewardData.streak.toString()
+                  )
                 : t('dailyReward.startStreak', 'engagement')}
             </p>
           </div>

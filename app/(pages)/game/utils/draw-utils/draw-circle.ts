@@ -446,7 +446,9 @@ export const drawCircle = (
     timeDiff < appearTime * APPROACH_CIRCLE_TIME_THRESHOLD &&
     approachScale > APPROACH_CIRCLE_SCALE_THRESHOLD
   ) {
-    const approachOpacity = opacity * (isNextInSequence
+    const approachOpacity =
+      opacity *
+      (isNextInSequence
         ? APPROACH_CIRCLE_NEXT_OPACITY
         : APPROACH_CIRCLE_NORMAL_OPACITY);
 
@@ -471,7 +473,7 @@ export const drawCircle = (
       ctx.shadowBlur = APPROACH_SHADOW_BLUR;
     }
     ctx.stroke();
-    
+
     if (!performanceMode) {
       ctx.shadowBlur = 0;
     }
@@ -506,9 +508,9 @@ export const drawCircle = (
     !isInactiveGroup
   ) {
     const easedFlash = 1 - Math.pow(hitAnimationProgress, 2);
-    
+
     ctx.save();
-    
+
     // Expanding white ring
     ctx.globalAlpha = easedFlash * 0.5;
     ctx.strokeStyle = '#FFFFFF';
@@ -516,17 +518,17 @@ export const drawCircle = (
     ctx.beginPath();
     ctx.arc(x, y, hitRadius * (1 + hitAnimationProgress * 0.4), 0, PI2);
     ctx.stroke();
-    
+
     // Brief flash in center
     if (hitAnimationProgress < 0.3) {
-      const flashIntensity = 1 - (hitAnimationProgress / 0.3);
+      const flashIntensity = 1 - hitAnimationProgress / 0.3;
       ctx.globalAlpha = flashIntensity * 0.4;
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
       ctx.arc(x, y, hitRadius * 0.6, 0, PI2);
       ctx.fill();
     }
-    
+
     ctx.restore();
   }
 
@@ -543,7 +545,11 @@ export const drawCircle = (
     ctx.shadowBlur = 0;
   } else if (belongsToNextGroup) {
     // Brighter border for same group circles
-    ctx.strokeStyle = getCachedColor(adjustedColor, BORDER_BRIGHTNESS_ADJUSTMENT + 10, 0);
+    ctx.strokeStyle = getCachedColor(
+      adjustedColor,
+      BORDER_BRIGHTNESS_ADJUSTMENT + 10,
+      0
+    );
     ctx.lineWidth = NORMAL_BORDER_WIDTH + 0.5;
     if (!performanceMode) {
       ctx.shadowColor = adjustedColor;
@@ -553,7 +559,11 @@ export const drawCircle = (
     ctx.shadowBlur = 0;
   } else {
     // Standard border for other circles
-    ctx.strokeStyle = getCachedColor(adjustedColor, BORDER_BRIGHTNESS_ADJUSTMENT, 0);
+    ctx.strokeStyle = getCachedColor(
+      adjustedColor,
+      BORDER_BRIGHTNESS_ADJUSTMENT,
+      0
+    );
     ctx.lineWidth = NORMAL_BORDER_WIDTH;
     if (!performanceMode) {
       ctx.shadowColor = adjustedColor;

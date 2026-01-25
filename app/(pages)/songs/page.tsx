@@ -184,9 +184,7 @@ function SongsPageContent() {
           }}
         >
           <aside className='flex-shrink-0 md:justify-self-start md:self-stretch w-full md:w-14'>
-            <nav
-              className='bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50 px-2 py-2 md:py-3'
-            >
+            <nav className='bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50 px-2 py-2 md:py-3'>
               <div
                 className='flex md:flex-col items-center justify-between md:justify-center'
                 style={{ gap: SPACING.xs }}
@@ -206,14 +204,14 @@ function SongsPageContent() {
                           relative flex items-center justify-center rounded-lg transition-all duration-200 font-medium
                           w-10 h-10 md:w-10 md:h-10
                           ${(() => {
-                          if (isActive) {
-                            return `bg-gradient-to-br ${tab.gradient} text-white shadow-md ${tab.shadowColor}`;
-                          }
-                          if (hasAccess) {
-                            return 'text-slate-300 hover:text-white hover:bg-slate-800/60';
-                          }
-                          return 'text-slate-500 opacity-50 cursor-not-allowed';
-                        })()}
+                            if (isActive) {
+                              return `bg-gradient-to-br ${tab.gradient} text-white shadow-md ${tab.shadowColor}`;
+                            }
+                            if (hasAccess) {
+                              return 'text-slate-300 hover:text-white hover:bg-slate-800/60';
+                            }
+                            return 'text-slate-500 opacity-50 cursor-not-allowed';
+                          })()}
                         `}
                       title={tab.label}
                     >
@@ -229,9 +227,7 @@ function SongsPageContent() {
             </nav>
           </aside>
 
-          <main
-            className='flex-1 w-full min-w-0 min-h-0 flex flex-col overflow-y-auto scrollbar-hide'
-          >
+          <main className='flex-1 w-full min-w-0 min-h-0 flex flex-col overflow-y-auto scrollbar-hide'>
             <div className='w-full bg-slate-900/40 backdrop-blur-xl rounded-xl border border-slate-700/50 shadow-2xl overflow-hidden flex-1 flex flex-col'>
               <div
                 className='h-full overflow-y-auto scrollbar-hide'
@@ -252,7 +248,9 @@ function SongsPageContent() {
                 )}
                 {activeTab === 'challenges' && (
                   <AccessGate feature='GAME_BASIC'>
-                    <DailyChallengesTab onStartPreloaded={handleStartPreloaded} />
+                    <DailyChallengesTab
+                      onStartPreloaded={handleStartPreloaded}
+                    />
                   </AccessGate>
                 )}
                 {activeTab === 'seasons' && (

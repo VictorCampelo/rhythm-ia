@@ -17,7 +17,9 @@ export function ProfileInfo() {
     );
   }
 
-  const levelInfo = stats ? getLevelProgress(stats.totalScore || 0) : { level: 1, percentage: 0, nextLevelExp: 1000, currentExp: 0 };
+  const levelInfo = stats
+    ? getLevelProgress(stats.totalScore || 0)
+    : { level: 1, percentage: 0, nextLevelExp: 1000, currentExp: 0 };
 
   return (
     <div className='space-y-2'>
@@ -32,14 +34,19 @@ export function ProfileInfo() {
         </div>
         <div className='flex-1 min-w-0'>
           <h3 className='text-xs font-black truncate'>{session.user.name}</h3>
-          <p className='text-[9px] text-slate-400 truncate'>{session.user.email}</p>
+          <p className='text-[9px] text-slate-400 truncate'>
+            {session.user.email}
+          </p>
         </div>
       </div>
 
       <div className='space-y-1'>
         <div className='flex justify-between text-[8px] font-bold uppercase text-slate-500'>
           <span>LVL {levelInfo.level}</span>
-          <span>{levelInfo.currentExp.toLocaleString()}/{levelInfo.nextLevelExp.toLocaleString()}</span>
+          <span>
+            {levelInfo.currentExp.toLocaleString()}/
+            {levelInfo.nextLevelExp.toLocaleString()}
+          </span>
         </div>
         <div className='h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700/50'>
           <div

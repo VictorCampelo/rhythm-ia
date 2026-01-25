@@ -18,8 +18,11 @@ export function UserStats() {
   if (loading) {
     return (
       <div className='grid grid-cols-2 gap-1'>
-        {[1, 2, 3, 4].map((i) => (
-          <div key={i} className='h-10 bg-slate-800/50 rounded animate-pulse'></div>
+        {[1, 2, 3, 4].map(i => (
+          <div
+            key={i}
+            className='h-10 bg-slate-800/50 rounded animate-pulse'
+          ></div>
         ))}
       </div>
     );

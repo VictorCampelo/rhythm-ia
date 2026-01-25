@@ -14,7 +14,7 @@ import {
   Trophy,
   User,
   Users,
-  X
+  X,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -122,8 +122,13 @@ export default function Navbar() {
                   className={`group flex items-center justify-center w-9 h-9 rounded-md transition-all duration-300 ${gradient} hover:bg-gradient-to-br hover:bg-opacity-20`}
                   aria-label={t(`layout.navbar.${labelKey}`)}
                 >
-                  <Icon className={`w-4.5 h-4.5 text-gray-300 group-hover:text-white group-hover:scale-110 transition-all`} suppressHydrationWarning />
-                  <span className='sr-only'>{t(`layout.navbar.${labelKey}`)}</span>
+                  <Icon
+                    className={`w-4.5 h-4.5 text-gray-300 group-hover:text-white group-hover:scale-110 transition-all`}
+                    suppressHydrationWarning
+                  />
+                  <span className='sr-only'>
+                    {t(`layout.navbar.${labelKey}`)}
+                  </span>
                 </Link>
               ))}
             </div>

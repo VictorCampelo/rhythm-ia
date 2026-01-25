@@ -76,13 +76,13 @@ const drawFuseSpark = (
   ctx.beginPath();
   ctx.arc(x, y, radius * 1.2, 0, Math.PI * 2);
   ctx.fill();
-  
+
   // Main spark
   ctx.fillStyle = `rgba(255, 230, 120, ${Math.min(1, intensity * 0.85)})`;
   ctx.beginPath();
   ctx.arc(x, y, radius * 0.7, 0, Math.PI * 2);
   ctx.fill();
-  
+
   // White core
   ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, intensity * 0.7)})`;
   ctx.beginPath();

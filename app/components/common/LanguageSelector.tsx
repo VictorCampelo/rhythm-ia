@@ -52,11 +52,7 @@ export function LanguageSelector() {
           >
             <span className='text-lg'>{lang.flag}</span>
             <span className='text-sm flex-1'>{lang.name}</span>
-            {locale === lang.code && (
-              <span className='text-purple-400'>
-                ✓
-              </span>
-            )}
+            {locale === lang.code && <span className='text-purple-400'>✓</span>}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

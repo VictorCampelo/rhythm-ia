@@ -110,11 +110,13 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
       opacity: 1,
       y: 0,
       scale: 1,
-      transition: shouldReduceMotion ? {} : {
-        type: 'spring',
-        stiffness: 300,
-        damping: 25,
-      },
+      transition: shouldReduceMotion
+        ? {}
+        : {
+            type: 'spring',
+            stiffness: 300,
+            damping: 25,
+          },
     },
   };
 
@@ -122,7 +124,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
     setIsLoading(true);
     try {
       const response = await fetch('/api/users/me/collection?limit=1000', {
-        credentials: 'include'
+        credentials: 'include',
       });
 
       if (response.status === 401) {
@@ -155,8 +157,8 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
 
   if (!session?.user) {
     return (
-      <div className="flex flex-col items-center justify-center h-full">
-        <p className="text-lg text-white mb-4">
+      <div className='flex flex-col items-center justify-center h-full'>
+        <p className='text-lg text-white mb-4'>
           {t('collection.loginRequired', 'songs')}
         </p>
         <LoginButton />
@@ -166,11 +168,11 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
 
   if (!hasActiveSubscription) {
     return (
-      <div className="flex flex-col items-center justify-center h-full">
-        <p className="text-lg text-white mb-4">
+      <div className='flex flex-col items-center justify-center h-full'>
+        <p className='text-lg text-white mb-4'>
           {t('collection.subscriptionRequired', 'songs')}
         </p>
-        <Link href="/premium">
+        <Link href='/premium'>
           <Button>{t('collection.upgrade', 'songs')}</Button>
         </Link>
       </div>
@@ -363,25 +365,25 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
           >
             {isLoading
               ? [...Array(6)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  variants={itemVariants}
-                  className='space-y-2'
-                >
-                  <Skeleton className='w-full aspect-square rounded-full' />
-                  <Skeleton className='h-3 sm:h-4 w-3/4 mx-auto' />
-                  <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
-                </motion.div>
-              ))
+                  <motion.div
+                    key={i}
+                    variants={itemVariants}
+                    className='space-y-2'
+                  >
+                    <Skeleton className='w-full aspect-square rounded-full' />
+                    <Skeleton className='h-3 sm:h-4 w-3/4 mx-auto' />
+                    <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
+                  </motion.div>
+                ))
               : musics.map(music => (
-                <RoundTile
-                  key={music.songId}
-                  music={music}
-                  isPublic={music.isPublic}
-                  onClick={() => handleMusicClick(music as any)}
-                  onHover={setHoveredMusic}
-                />
-              ))}
+                  <RoundTile
+                    key={music.songId}
+                    music={music}
+                    isPublic={music.isPublic}
+                    onClick={() => handleMusicClick(music as any)}
+                    onHover={setHoveredMusic}
+                  />
+                ))}
           </motion.div>
         </div>
 
@@ -455,12 +457,18 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                 </div>
                 <div className='space-y-2 flex-1'>
                   <div>
-                    <h3 className='text-lg font-semibold'>{selectedMusic.title}</h3>
-                    <p className='text-sm text-slate-500'>{selectedMusic.artist}</p>
+                    <h3 className='text-lg font-semibold'>
+                      {selectedMusic.title}
+                    </h3>
+                    <p className='text-sm text-slate-500'>
+                      {selectedMusic.artist}
+                    </p>
                   </div>
                   <div className='flex gap-2'>
                     <Badge variant='secondary'>{selectedMusic.genre}</Badge>
-                    <Badge variant='secondary'>Difficulty: {selectedMusic.difficulty}</Badge>
+                    <Badge variant='secondary'>
+                      Difficulty: {selectedMusic.difficulty}
+                    </Badge>
                   </div>
                 </div>
                 <div className='grid grid-cols-3 gap-2'>
@@ -484,8 +492,9 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                         variant={isActive ? 'default' : 'outline'}
                         size='sm'
                         onClick={() => setSelectedDialogDifficulty(diff)}
-                        className={`h-8 text-sm font-medium transition-all duration-200 ${isActive ? '' : buttonClass
-                          }`}
+                        className={`h-8 text-sm font-medium transition-all duration-200 ${
+                          isActive ? '' : buttonClass
+                        }`}
                       >
                         {t(`profile.collection.${diff}`, 'profile')}
                       </Button>
@@ -497,7 +506,10 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                     size='sm'
                     onClick={() => {
                       if (!selectedMusic) return;
-                      onStartPreloaded(selectedMusic as any, selectedDialogDifficulty);
+                      onStartPreloaded(
+                        selectedMusic as any,
+                        selectedDialogDifficulty
+                      );
                       setIsDialogOpen(false);
                     }}
                   >
