@@ -210,7 +210,6 @@ export function CommunityGalleryTab() {
   const [genreFilter, setGenreFilter] = useState<string>('all');
   const router = useRouter();
   const {
-    points,
     isAuthenticated,
     refreshData: refreshUserPoints,
   } = useUserPoints();
@@ -344,13 +343,7 @@ export function CommunityGalleryTab() {
   return (
     <div className='space-y-4'>
       <div className='flex items-center justify-between'>
-        <h2 className='text-2xl font-bold'>Community Gallery</h2>
-        <div className='flex items-center gap-2 px-3 py-2 rounded-lg bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800/50'>
-          <Coins className='w-5 h-5 text-yellow-600 dark:text-yellow-400' />
-          <span className='font-semibold text-yellow-900 dark:text-yellow-200'>
-            {points} points
-          </span>
-        </div>
+        <h2 className='text-1xl font-bold'>Community Gallery</h2>
       </div>
 
       {/* Search and Filter */}
