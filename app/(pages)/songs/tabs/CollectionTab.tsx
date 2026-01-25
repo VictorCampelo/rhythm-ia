@@ -87,7 +87,6 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
   const [selectedMusicForPublication, setSelectedMusicForPublication] =
     useState<SavedMusic | null>(null);
   const [isRemoving, setIsRemoving] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [genreFilter, setGenreFilter] = useState<string>('all');
@@ -235,8 +234,6 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
 
   const handleRemoveFromCollection = async (musicId: string) => {
     setIsRemoving(musicId);
-    setError(null);
-
     try {
       const response = await fetch(
         '/api/community-gallery/remove-from-collection',
@@ -250,17 +247,12 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
       );
 
       if (!response.ok) {
-        const data = await response.json();
-        setError(
-          data.error?.message || 'Failed to remove music from collection'
-        );
-        return;
+        return await response.json();
       }
 
       // Remove from local state
       setAllMusics(allMusics.filter(m => m.songId !== musicId));
     } catch (err) {
-      setError('An error occurred while removing the music');
       console.error('Remove from collection error:', err);
     } finally {
       setIsRemoving(null);
@@ -438,17 +430,17 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className='max-w-[95vw] w-full mx-auto sm:max-w-2xl lg:max-w-3xl max-h-[90dvh] overflow-y-auto'>
-          <DialogTitle className='text-lg sm:text-xl font-bold mb-2 flex items-center gap-2'>
+          <DialogTitle className='text-lg sm:text-xl font-bold mb-2 flex items-center justify-center gap-2'>
             <Edit className='w-4 h-4' />
             Edit Song
           </DialogTitle>
-          <DialogDescription className='text-xs sm:text-sm text-slate-500 mb-3'>
+          <DialogDescription className='text-xs sm:text-sm text-slate-500 mb-3 text-center'>
             Update your song details and manage publication status.
           </DialogDescription>
           {selectedMusic && (
             <div className='space-y-4 p-3 sm:p-4 w-full'>
-              <div className='flex flex-col sm:flex-row gap-4 items-start'>
-                <div className='relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden flex-shrink-0 border border-slate-700 mx-auto'>
+              <div className='flex flex-col gap-4 items-center text-center'>
+                <div className='relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden flex-shrink-0 border border-slate-700'>
                   <Image
                     src={selectedMusic.imageUrl}
                     alt={selectedMusic.title}
@@ -457,7 +449,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                   />
                 </div>
 
-                <div className='flex-1 min-w-0 space-y-2'>
+                <div className='space-y-2'>
                   <div>
                     <h3 className='text-base sm:text-lg font-semibold'>
                       {selectedMusic.title}
@@ -467,7 +459,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                     </p>
                   </div>
 
-                  <div className='flex flex-wrap gap-2'>
+                  <div className='flex flex-wrap gap-2 justify-center'>
                     <Badge variant='secondary' className='text-xs'>
                       {selectedMusic.genre}
                     </Badge>
@@ -476,7 +468,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                     </Badge>
                   </div>
 
-                  <div className='flex gap-2'>
+                  <div className='flex gap-2 justify-center'>
                     {(['easy', 'medium', 'hard'] as Difficulty[]).map(diff => (
                       <Button
                         key={diff}
@@ -512,7 +504,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
               </div>
 
               <div className='pt-3 border-t border-slate-800/60'>
-                <div className='grid grid-cols-2 gap-3'>
+                <div className='grid grid-cols-2 gap-3 max-w-md mx-auto'>
                   <Button
                     size='sm'
                     variant='outline'

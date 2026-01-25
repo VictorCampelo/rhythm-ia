@@ -40,9 +40,8 @@ export default function GameOverModal({
 
       {/* Modal */}
       <div
-        className={`relative bg-gradient-to-br from-slate-900 to-gray-900 border border-red-500/30 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl transform transition-all duration-300 ${
-          showModal ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
-        }`}
+        className={`relative bg-gradient-to-br from-slate-900 to-gray-900 border border-red-500/30 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl transform transition-all duration-300 ${showModal ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
+          }`}
       >
         {/* Glow effect */}
         <div className='absolute inset-0 bg-red-500/10 rounded-2xl blur-xl' />
@@ -51,7 +50,7 @@ export default function GameOverModal({
         <div className='relative z-10 text-center'>
           {/* Game Over Title */}
           <div className='mb-6'>
-            <h2 className='text-4xl font-bold text-red-400 mb-2'>GAME OVER</h2>
+            <h2 className='text-3xl font-bold text-red-400 mb-2'>GAME OVER</h2>
             <p className='text-gray-300'>Your health reached zero!</p>
           </div>
 

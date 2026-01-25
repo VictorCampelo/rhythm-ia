@@ -79,7 +79,7 @@ export function CommunityResultsContent() {
               </div>
             </div>
           </div>
-          <h1 className='text-4xl sm:text-5xl md:text-6xl font-black bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent mb-4 drop-shadow-2xl'>
+          <h1 className='text-3xl sm:text-5xl md:text-6xl font-black bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent mb-4 drop-shadow-2xl'>
             {t('community.title', 'community')}
           </h1>
           <p className='text-lg sm:text-xl text-gray-300 font-medium'>

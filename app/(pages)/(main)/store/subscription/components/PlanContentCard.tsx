@@ -40,7 +40,7 @@ export function PlanContentCard({
       <div className='relative p-4 rounded-xl bg-gradient-to-br from-purple-500/10 to-pink-500/10 border border-purple-500/20 mb-5'>
         <div className='flex items-baseline justify-center gap-1'>
           <span className='text-sm text-muted-foreground'>R$</span>
-          <span className='text-4xl font-extrabold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent'>
+          <span className='text-3xl font-extrabold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent'>
             {(plan.price / 100).toFixed(2)}
           </span>
           {plan.discount && plan.discount > 0 && (

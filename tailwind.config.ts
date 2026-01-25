@@ -90,7 +90,7 @@ const config: Config = {
         'ds-xl': ['var(--text-xl)', { lineHeight: '1.4' }],
         'ds-2xl': ['var(--text-2xl)', { lineHeight: '1.3' }],
         'ds-3xl': ['var(--text-3xl)', { lineHeight: '1.2' }],
-        'ds-4xl': ['var(--text-4xl)', { lineHeight: '1.1' }],
+        'ds-4xl': ['var(--text-3xl)', { lineHeight: '1.1' }],
       },
       // Touch Target Heights
       height: {

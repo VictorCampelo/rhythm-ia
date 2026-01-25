@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { Heart, RotateCcw, Home, Trophy } from 'lucide-react';
-import { GameMode } from '../utils/health-system';
 import { useIntl } from '@/providers/IntlProvider';
+import { Heart, Home, RotateCcw, Trophy } from 'lucide-react';
+import { useState } from 'react';
+import { GameMode } from '../utils/health-system';
 
 interface GameOverScreenProps {
   isVisible: boolean;
@@ -62,7 +62,7 @@ export default function GameOverScreen({
               <Heart className='w-12 h-12 text-red-500' />
             </div>
           </div>
-          <h1 className='text-4xl font-bold text-red-500 mb-2'>
+          <h1 className='text-3xl font-bold text-red-500 mb-2'>
             {t('gameOverScreen.title', 'rhythmGame')}
           </h1>
           <p className='text-gray-400'>

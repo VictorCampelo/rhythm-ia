@@ -1,34 +1,34 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { AnimatedBackground } from '@/components/layout/AnimatedBackground';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import {
-  Crown,
-  Star,
-  Play,
-  Lock,
-  Trophy,
-  Flame,
-  Users,
-  Target,
-  Award,
-  Sparkles,
-  ArrowRight,
-  Calendar,
-  Music,
-} from 'lucide-react';
-import { AnimatedBackground } from '@/components/layout/AnimatedBackground';
-import {
-  Season,
-  Music as MusicType,
   GameResult,
+  Music as MusicType,
+  Season,
 } from '@/lib/types/collections';
 import { useIntl } from '@/providers/IntlProvider';
+import {
+  ArrowRight,
+  Award,
+  Calendar,
+  Crown,
+  Flame,
+  Lock,
+  Music,
+  Play,
+  Sparkles,
+  Star,
+  Target,
+  Trophy,
+  Users,
+} from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useParams, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 interface SeasonData extends Season {
   musics: MusicType[];
@@ -92,9 +92,9 @@ export default function SeasonPage() {
               const bestResult =
                 userResults.length > 0
                   ? userResults.reduce(
-                      (best: GameResult, current: GameResult) =>
-                        current.score > best.score ? current : best
-                    )
+                    (best: GameResult, current: GameResult) =>
+                      current.score > best.score ? current : best
+                  )
                   : null;
 
               return {
@@ -171,7 +171,7 @@ export default function SeasonPage() {
     return (
       <div className='flex items-center justify-center p-4 sm:p-6 md:p-8 min-h-screen'>
         <div className='text-center max-w-md mx-auto'>
-          <h1 className='text-2xl sm:text-3xl md:text-4xl font-bold text-red-400 mb-4'>
+          <h1 className='text-2xl sm:text-3xl md:text-3xl font-bold text-red-400 mb-4'>
             {t('seasons.seasonNotFound', 'seasons')}
           </h1>
           <p className='text-sm sm:text-base text-gray-400 mb-6 sm:mb-8'>
@@ -195,17 +195,16 @@ export default function SeasonPage() {
         <div className='max-w-7xl mx-auto'>
           <header className='text-center mb-6 sm:mb-8 md:mb-12 rounded-xl bg-slate-900/50 p-4 sm:p-6 md:p-8 border border-slate-800 shadow-2xl shadow-purple-500/10 backdrop-blur-sm'>
             <div className='flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4'>
-              <div className='text-2xl sm:text-3xl md:text-4xl animate-bounce'>
+              <div className='text-2xl sm:text-3xl md:text-3xl animate-bounce'>
                 🎸
               </div>
               <Crown
-                className={`w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 ${
-                  seasonData.isActive
+                className={`w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 ${seasonData.isActive
                     ? 'text-yellow-400 animate-pulse'
                     : 'text-gray-500'
-                }`}
+                  }`}
               />
-              <h1 className='text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent text-center'>
+              <h1 className='text-2xl sm:text-3xl md:text-3xl lg:text-5xl font-black bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent text-center'>
                 {seasonData.name}
               </h1>
             </div>
@@ -284,13 +283,12 @@ export default function SeasonPage() {
                           className='relative flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 md:gap-6 group'
                         >
                           <div
-                            className={`z-10 flex h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16 flex-shrink-0 items-center justify-center rounded-full border-4 transition-all duration-300 self-center sm:self-auto ${
-                              seasonSong.isCompleted
+                            className={`z-10 flex h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16 flex-shrink-0 items-center justify-center rounded-full border-4 transition-all duration-300 self-center sm:self-auto ${seasonSong.isCompleted
                                 ? 'border-green-500 bg-green-900/50 shadow-lg shadow-green-500/20'
                                 : isPlayable
                                   ? 'border-purple-500 bg-purple-900/50 group-hover:scale-110 shadow-lg shadow-purple-500/20'
                                   : 'border-gray-600 bg-gray-800/50'
-                            }`}
+                              }`}
                           >
                             {seasonSong.isCompleted ? (
                               <Trophy className='h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 text-yellow-400 animate-bounce' />
@@ -301,13 +299,12 @@ export default function SeasonPage() {
                             )}
                           </div>
                           <Card
-                            className={`w-full transition-all duration-300 backdrop-blur-sm ${
-                              seasonSong.isCompleted
+                            className={`w-full transition-all duration-300 backdrop-blur-sm ${seasonSong.isCompleted
                                 ? 'border-green-800/80 bg-slate-900/50 shadow-lg shadow-green-500/10'
                                 : isPlayable
                                   ? 'border-purple-800/80 bg-slate-900/50 group-hover:border-purple-600 group-hover:shadow-lg group-hover:shadow-purple-500/20'
                                   : 'border-gray-800 bg-slate-900/30 opacity-60'
-                            }`}
+                              }`}
                           >
                             <CardContent className='p-3 sm:p-4 md:p-6'>
                               <div className='flex flex-col lg:flex-row items-start justify-between gap-3 lg:gap-4'>
@@ -377,13 +374,12 @@ export default function SeasonPage() {
 
                                 <Button
                                   size={window.innerWidth < 640 ? 'sm' : 'lg'}
-                                  className={`w-full lg:w-auto lg:ml-4 transition-all duration-300 ${
-                                    seasonSong.isCompleted
+                                  className={`w-full lg:w-auto lg:ml-4 transition-all duration-300 ${seasonSong.isCompleted
                                       ? 'bg-green-600 hover:bg-green-500 hover:scale-105'
                                       : isPlayable
                                         ? 'bg-purple-600 hover:bg-purple-500 hover:scale-105'
                                         : 'bg-gray-700'
-                                  }`}
+                                    }`}
                                   disabled={!isPlayable}
                                   onClick={() => startSong(seasonSong)}
                                 >
@@ -442,10 +438,10 @@ export default function SeasonPage() {
                       </span>
                     </div>
                   )) || (
-                    <div className='text-center text-gray-400 text-xs sm:text-sm py-4'>
-                      {t('seasons.noRewards', 'seasons')}
-                    </div>
-                  )}
+                      <div className='text-center text-gray-400 text-xs sm:text-sm py-4'>
+                        {t('seasons.noRewards', 'seasons')}
+                      </div>
+                    )}
                 </CardContent>
               </Card>
 

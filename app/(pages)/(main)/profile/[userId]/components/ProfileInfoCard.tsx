@@ -9,7 +9,7 @@ export function ProfileInfoCard({ user }: { user: User }) {
         <AvatarImage src={user.image ?? undefined} />
         <AvatarFallback>{user.name?.[0]}</AvatarFallback>
       </Avatar>
-      <h1 className='text-4xl font-bold mt-4'>{user.name}</h1>
+      <h1 className='text-3xl font-bold mt-4'>{user.name}</h1>
     </div>
   );
 }

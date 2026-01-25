@@ -13,7 +13,7 @@ export default function AchievementsPage() {
       <div className='container mx-auto px-4 py-8 max-w-7xl'>
         <div className='flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8'>
           <div>
-            <h1 className='text-4xl font-black text-white flex items-center gap-3 italic tracking-tighter'>
+            <h1 className='text-3xl font-black text-white flex items-center gap-3 italic tracking-tighter'>
               <Trophy className='w-10 h-10 text-yellow-500 drop-shadow-[0_0_15px_rgba(234,179,8,0.5)]' />
               {t('profile.achievements', 'profile').toUpperCase()}
             </h1>

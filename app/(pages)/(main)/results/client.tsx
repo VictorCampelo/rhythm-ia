@@ -65,8 +65,8 @@ function ResultsContentComponent() {
             const errorData = await response.json();
             throw new Error(
               errorData.error?.message ||
-                errorData.error ||
-                'Failed to fetch results'
+              errorData.error ||
+              'Failed to fetch results'
             );
           }
           const { success, data } = await response.json();
@@ -206,7 +206,7 @@ function ResultsContentComponent() {
 
       <div className='flex-1 flex flex-col pt-10 pb-10 px-4 max-w-lg mx-auto w-full h-[calc(100vh-100px)]'>
         <div className='text-center mb-6'>
-          <h1 className='text-3xl md:text-4xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 mb-2'>
+          <h1 className='text-3xl md:text-3xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 mb-2'>
             {t('results.title', 'results')}
           </h1>
           <p className='text-base md:text-lg text-slate-300 truncate'>

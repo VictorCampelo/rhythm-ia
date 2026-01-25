@@ -233,15 +233,14 @@ export function AchievementsDisplay() {
             return (
               <div
                 key={trophy.id}
-                className={`relative group aspect-square rounded-2xl border flex flex-col items-center justify-center p-4 transition-all duration-300 ${
-                  isUnlocked
+                className={`relative group aspect-square rounded-2xl border flex flex-col items-center justify-center p-4 transition-all duration-300 ${isUnlocked
                     ? 'bg-gradient-to-b from-slate-800 to-slate-900 border-yellow-500/40 shadow-lg shadow-yellow-500/10 cursor-help'
                     : 'bg-slate-900/50 border-slate-800 grayscale opacity-60'
-                }`}
+                  }`}
                 title={trophy.name + ': ' + trophy.description}
               >
                 <div
-                  className={`text-4xl mb-2 transition-transform duration-300 ${isUnlocked ? 'group-hover:scale-110 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]' : 'grayscale filter contrast-50'}`}
+                  className={`text-3xl mb-2 transition-transform duration-300 ${isUnlocked ? 'group-hover:scale-110 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]' : 'grayscale filter contrast-50'}`}
                 >
                   {isUnlocked ? trophy.icon : '🔒'}
                 </div>
@@ -306,16 +305,15 @@ export function AchievementsDisplay() {
               return (
                 <Card
                   key={achievement.id}
-                  className={`group relative overflow-hidden transition-all duration-300 border-slate-800 hover:border-slate-700 hover:shadow-xl hover:shadow-indigo-500/5 ${
-                    isUnlocked
+                  className={`group relative overflow-hidden transition-all duration-300 border-slate-800 hover:border-slate-700 hover:shadow-xl hover:shadow-indigo-500/5 ${isUnlocked
                       ? 'bg-slate-800/20'
                       : 'bg-slate-900/40 opacity-60 border-dashed'
-                  }`}
+                    }`}
                 >
                   <CardHeader className='pb-3'>
                     <div className='flex items-center justify-between mb-2'>
                       <div
-                        className={`text-4xl transition-transform duration-300 ${isUnlocked ? 'group-hover:scale-110 drop-shadow-[0_0_8px_rgba(255,255,255,0.2)]' : 'grayscale filter contrast-50'}`}
+                        className={`text-3xl transition-transform duration-300 ${isUnlocked ? 'group-hover:scale-110 drop-shadow-[0_0_8px_rgba(255,255,255,0.2)]' : 'grayscale filter contrast-50'}`}
                       >
                         {achievement.icon}
                       </div>
