@@ -303,7 +303,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
           className='flex-shrink-0 space-y-3 sm:space-y-4 mb-3 sm:mb-4 px-3 sm:px-6'
         >
           <div className='flex items-center justify-between gap-2'>
-            <h2 className='text-xl sm:text-2xl font-bold text-white'>
+            <h2 className='text-3xl font-bold text-white'>
               {t('profile.collection.title', 'profile')} ({allMusics.length})
             </h2>
             <Link href='/profile/collection'>

@@ -276,6 +276,7 @@ export default function LibraryTab({
           }}
           className='flex-shrink-0 space-y-3 sm:space-y-4 mb-3 sm:mb-4 px-3 sm:px-6'
         >
+          <h2 className='text-4xl font-bold text-white'>Library</h2>
           <SearchAndFilterSection
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}

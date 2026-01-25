@@ -11,7 +11,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
-import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAchievements } from '@/hooks/use-achievements';
 import { useIntl } from '@/providers/IntlProvider';
@@ -20,10 +20,10 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 const rarityColors: Record<string, string> = {
-  common: 'bg-gray-500 text-white',
-  rare: 'bg-blue-500 text-white',
-  epic: 'bg-purple-500 text-white',
-  legendary: 'bg-yellow-500 text-black',
+  common: 'bg-gray-400 dark:bg-gray-600 text-white',
+  rare: 'bg-blue-400 dark:bg-blue-600 text-white',
+  epic: 'bg-purple-400 dark:bg-purple-600 text-white',
+  legendary: 'bg-yellow-400 dark:bg-yellow-600 text-black'
 };
 
 export function AchievementsDisplay() {
@@ -69,10 +69,14 @@ export function AchievementsDisplay() {
     return (
       <div className='space-y-4'>
         <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
-          <SkeletonLoader className='h-24' count={3} />
+          {[...Array(3)].map((_, i) => (
+            <Skeleton key={i} className='h-24' />
+          ))}
         </div>
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
-          <SkeletonLoader className='h-32' count={6} />
+          {[...Array(6)].map((_, i) => (
+            <Skeleton key={i} className='h-32' />
+          ))}
         </div>
       </div>
     );
@@ -231,7 +235,7 @@ export function AchievementsDisplay() {
                 <div className={`text-4xl mb-2 transition-transform duration-300 ${isUnlocked ? 'group-hover:scale-110 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]' : 'grayscale filter contrast-50'}`}>
                   {isUnlocked ? trophy.icon : '🔒'}
                 </div>
-                <div className={`text-[10px] font-black uppercase tracking-widest text-center leading-tight ${isUnlocked ? 'text-yellow-400' : 'text-slate-500'}`}>
+                <div className={`text-xs font-semibold uppercase tracking-wide text-center ${isUnlocked ? 'text-yellow-400' : 'text-slate-500'}`}>
                   {trophy.name}
                 </div>
                 {isUnlocked && (
