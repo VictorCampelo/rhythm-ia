@@ -11,6 +11,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
+import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAchievements } from '@/hooks/use-achievements';
 import { useIntl } from '@/providers/IntlProvider';
@@ -68,14 +69,10 @@ export function AchievementsDisplay() {
     return (
       <div className='space-y-4'>
         <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
-          {[1, 2, 3].map((i) => (
-            <div key={i} className='h-24 bg-slate-800/50 rounded-xl animate-pulse'></div>
-          ))}
+          <SkeletonLoader className='h-24' count={3} />
         </div>
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className='h-32 bg-slate-800/50 rounded-xl animate-pulse'></div>
-          ))}
+          <SkeletonLoader className='h-32' count={6} />
         </div>
       </div>
     );
@@ -231,7 +228,7 @@ export function AchievementsDisplay() {
                   }`}
                 title={trophy.name + ': ' + trophy.description}
               >
-                <div className={`text-4xl mb-2 transition-transform duration-300 ${isUnlocked ? 'group-hover:scale-110 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]' : ''}`}>
+                <div className={`text-4xl mb-2 transition-transform duration-300 ${isUnlocked ? 'group-hover:scale-110 drop-shadow-[0_0_10px_rgba(234,179,8,0.5)]' : 'grayscale filter contrast-50'}`}>
                   {isUnlocked ? trophy.icon : '🔒'}
                 </div>
                 <div className={`text-[10px] font-black uppercase tracking-widest text-center leading-tight ${isUnlocked ? 'text-yellow-400' : 'text-slate-500'}`}>

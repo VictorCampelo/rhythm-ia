@@ -1,5 +1,6 @@
 'use client';
 
+import { LoginButton } from '@/components/auth/LoginButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,6 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useUserData } from '@/contexts/UserDataContext';
 import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
@@ -24,6 +26,7 @@ import {
   Trash2,
   Volume2,
 } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -60,127 +63,13 @@ interface CollectionTabProps {
 
 const ITEMS_PER_PAGE = 12;
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: {
-    opacity: 0,
-    y: 20,
-    scale: 0.95,
-  },
-  show: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: 'spring',
-      stiffness: 300,
-      damping: 25,
-    },
-  },
-};
-
-function RoundTile({
-  music,
-  isPublic,
-  onClick,
-  onHover,
-}: {
-  music: SavedMusic;
-  isPublic: boolean;
-  onClick: () => void;
-  onHover: (music: SavedMusic | null) => void;
-}) {
-  const hoverVariants = {
-    hover: {
-      y: -6,
-      scale: 1.03,
-      transition: {
-        type: 'spring',
-        stiffness: 400,
-        damping: 20,
-      },
-    },
-    tap: {
-      scale: 0.97,
-      transition: {
-        type: 'spring',
-        stiffness: 600,
-        damping: 30,
-      },
-    },
-  };
-
-  return (
-    <motion.div
-      variants={hoverVariants}
-      onClick={onClick}
-      onHoverStart={() => onHover(music)}
-      onHoverEnd={() => onHover(null)}
-      className='cursor-pointer group relative'
-    >
-      <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
-        <div className='absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300'>
-          {!music.imageUrl ? (
-            <div className='w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center'>
-              <Music className='w-8 h-8 sm:w-12 sm:h-12 text-slate-400' />
-            </div>
-          ) : (
-            <Image
-              src={music.imageUrl}
-              alt={music.title}
-              fill
-              className='object-cover rounded-full border-2 sm:border-4 border-slate-600/50 group-hover:border-indigo-400/60 transition-all duration-300 group-hover:scale-105'
-            />
-          )}
-          <div className='absolute inset-0 rounded-full bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
-
-          <div className='absolute top-1 left-1 sm:top-2 sm:left-2'>
-            {isPublic ? (
-              <div className='bg-gradient-to-r from-green-500/40 to-emerald-500/40 backdrop-blur-sm border border-green-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg'>
-                <Globe className='w-3 h-3 sm:w-4 sm:h-4 text-green-200' />
-              </div>
-            ) : (
-              <div className='bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg'>
-                <Lock className='w-3 h-3 sm:w-4 sm:h-4 text-yellow-200' />
-              </div>
-            )}
-          </div>
-
-          <div className='absolute top-1 right-1 sm:top-2 sm:right-2'>
-            <div className='text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full font-bold border backdrop-blur-sm bg-indigo-500/30 text-indigo-200 border-indigo-400/50'>
-              {music.difficulty}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className='mt-1.5 sm:mt-2 text-center space-y-0.5 sm:space-y-1'>
-        <h4 className='font-semibold text-white text-xs sm:text-sm truncate group-hover:text-indigo-300 transition-colors duration-200'>
-          {music.title}
-        </h4>
-        <p className='text-xs text-slate-400 truncate'>
-          {music.artist}
-          {music.genre ? ` · ${music.genre}` : ''}
-        </p>
-      </div>
-    </motion.div>
-  );
-}
-
 export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
+  const { data: session } = useSession();
+  const { hasActiveSubscription } = useUserData();
   const { t } = useIntl();
   const [allMusics, setAllMusics] = useState<SavedMusic[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [playingMusicId, setPlayingMusicId] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedMusic, setSelectedMusic] = useState<SavedMusic | null>(null);
@@ -198,27 +87,98 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
   const [hoveredMusic, setHoveredMusic] = useState<SavedMusic | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  useEffect(() => {
-    fetchCollection();
-  }, []);
+  const shouldReduceMotion = useReducedMotion();
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: shouldReduceMotion ? 0 : 0.05,
+        delayChildren: shouldReduceMotion ? 0 : 0.1,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: {
+      opacity: shouldReduceMotion ? 1 : 0,
+      y: shouldReduceMotion ? 0 : 20,
+      scale: shouldReduceMotion ? 1 : 0.95,
+    },
+    show: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: shouldReduceMotion ? {} : {
+        type: 'spring',
+        stiffness: 300,
+        damping: 25,
+      },
+    },
+  };
 
   const fetchCollection = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('/api/user/collection?limit=1000');
+      const response = await fetch('/api/users/me/collection?limit=1000', {
+        credentials: 'include'
+      });
+
+      if (response.status === 401) {
+        // Não autenticado
+        return;
+      }
+
+      if (response.status === 403) {
+        // Assinatura necessária
+        return;
+      }
+
       const data = await response.json();
 
-      if (response.ok && data.success) {
+      if (data.success) {
         setAllMusics(data.data?.musics || []);
-        setCurrentPage(1);
-      } else {
-        console.error('Failed to fetch collection:', data.error);
       }
     } catch (error) {
       console.error('Failed to fetch collection:', error);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  useEffect(() => {
+    if (session?.user && hasActiveSubscription) {
+      fetchCollection();
+    }
+  }, [session, hasActiveSubscription]);
+
+  if (!session?.user) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full">
+        <p className="text-lg text-white mb-4">
+          {t('collection.loginRequired', 'songs')}
+        </p>
+        <LoginButton />
+      </div>
+    );
+  }
+
+  if (!hasActiveSubscription) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full">
+        <p className="text-lg text-white mb-4">
+          {t('collection.subscriptionRequired', 'songs')}
+        </p>
+        <Link href="/premium">
+          <Button>{t('collection.upgrade', 'songs')}</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  const refreshCollection = () => {
+    setIsInitialLoad(true);
   };
 
   // Filter and search logic
@@ -304,8 +264,6 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
     setIsPublicationFormOpen(false);
     setSelectedMusicForPublication(null);
   };
-
-  const shouldReduceMotion = useReducedMotion();
 
   if (musics.length === 0 && allMusics.length === 0 && !isLoading) {
     return (
@@ -404,7 +362,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
             className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-10 pt-10'
           >
             {isLoading
-              ? [...Array(12)].map((_, i) => (
+              ? [...Array(6)].map((_, i) => (
                 <motion.div
                   key={i}
                   variants={itemVariants}
@@ -415,17 +373,15 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                   <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
                 </motion.div>
               ))
-              : Array.isArray(musics)
-                ? musics.map(music => (
-                  <RoundTile
-                    key={music.songId}
-                    music={music}
-                    isPublic={music.isPublic}
-                    onClick={() => handleMusicClick(music as any)}
-                    onHover={setHoveredMusic}
-                  />
-                ))
-                : null}
+              : musics.map(music => (
+                <RoundTile
+                  key={music.songId}
+                  music={music}
+                  isPublic={music.isPublic}
+                  onClick={() => handleMusicClick(music as any)}
+                  onHover={setHoveredMusic}
+                />
+              ))}
           </motion.div>
         </div>
 
@@ -642,5 +598,94 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+function RoundTile({
+  music,
+  isPublic,
+  onClick,
+  onHover,
+}: {
+  music: SavedMusic;
+  isPublic: boolean;
+  onClick: () => void;
+  onHover: (music: SavedMusic | null) => void;
+}) {
+  const hoverVariants = {
+    hover: {
+      y: -6,
+      scale: 1.03,
+      transition: {
+        type: 'spring',
+        stiffness: 400,
+        damping: 20,
+      },
+    },
+    tap: {
+      scale: 0.97,
+      transition: {
+        type: 'spring',
+        stiffness: 600,
+        damping: 30,
+      },
+    },
+  };
+
+  return (
+    <motion.div
+      variants={hoverVariants}
+      onClick={onClick}
+      onHoverStart={() => onHover(music)}
+      onHoverEnd={() => onHover(null)}
+      className='cursor-pointer group relative'
+    >
+      <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
+        <div className='absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300'>
+          {!music.imageUrl ? (
+            <div className='w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center'>
+              <Music className='w-8 h-8 sm:w-12 sm:h-12 text-slate-400' />
+            </div>
+          ) : (
+            <Image
+              src={music.imageUrl}
+              alt={music.title}
+              fill
+              loading='lazy'
+              className='object-cover rounded-full border-2 sm:border-4 border-slate-600/50 group-hover:border-indigo-400/60 transition-all duration-300 group-hover:scale-105'
+            />
+          )}
+          <div className='absolute inset-0 rounded-full bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
+
+          <div className='absolute top-1 left-1 sm:top-2 sm:left-2'>
+            {isPublic ? (
+              <div className='bg-gradient-to-r from-green-500/40 to-emerald-500/40 backdrop-blur-sm border border-green-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg'>
+                <Globe className='w-3 h-3 sm:w-4 sm:h-4 text-green-200' />
+              </div>
+            ) : (
+              <div className='bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg'>
+                <Lock className='w-3 h-3 sm:w-4 sm:h-4 text-yellow-200' />
+              </div>
+            )}
+          </div>
+
+          <div className='absolute top-1 right-1 sm:top-2 sm:right-2'>
+            <div className='text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full font-bold border backdrop-blur-sm bg-indigo-500/30 text-indigo-200 border-indigo-400/50'>
+              {music.difficulty}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className='mt-1.5 sm:mt-2 text-center space-y-0.5 sm:space-y-1'>
+        <h4 className='font-semibold text-white text-xs sm:text-sm truncate group-hover:text-indigo-300 transition-colors duration-200'>
+          {music.title}
+        </h4>
+        <p className='text-xs text-slate-400 truncate'>
+          {music.artist}
+          {music.genre ? ` · ${music.genre}` : ''}
+        </p>
+      </div>
+    </motion.div>
   );
 }

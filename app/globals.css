@@ -17,14 +17,8 @@
     sans-serif;
 }
 
-body,
-button,
-input,
-textarea,
-select {
-  font-family: inherit;
-  letter-spacing: 0.012em;
-  font-size: 0.95rem;
+body {
+  @apply bg-black text-cyan-400;
 }
 
 h1,
@@ -32,12 +26,8 @@ h2,
 h3,
 h4,
 h5,
-h6,
-.game-heading {
-  font-family: 'Orbitron', 'Rajdhani', 'Space Grotesk', 'Inter', sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 600;
+h6 {
+  @apply font-bold text-neon-pink;
 }
 
 .game-layout {
@@ -439,7 +429,7 @@ h6,
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-black text-cyan-400;
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
