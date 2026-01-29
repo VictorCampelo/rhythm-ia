@@ -4,14 +4,25 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Play, User, Music, Target, Trophy } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Play, User, Music, Target, Trophy, BarChart3 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Music as MusicType } from '@/lib/types/collections';
+import type { GameResultWithUser } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
 import { DEBUG_MODE } from '@/constants/debug';
 
 interface DetailedSongDialogProps {
@@ -38,6 +49,32 @@ export function DetailedSongDialog({
   imageErrors,
 }: DetailedSongDialogProps) {
   const { t } = useIntl();
+  const router = useRouter();
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [leaderboardData, setLeaderboardData] = useState<GameResultWithUser[]>(
+    []
+  );
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+
+  useEffect(() => {
+    if (!showLeaderboard || !detailedSong?.songId) return;
+    setLeaderboardLoading(true);
+    fetch(`/api/leaderboard/${detailedSong.songId}?limit=10`)
+      .then(res => res.json())
+      .then(data => {
+        setLeaderboardData(data.leaderboard || []);
+      })
+      .catch(() => setLeaderboardData([]))
+      .finally(() => setLeaderboardLoading(false));
+  }, [showLeaderboard, detailedSong?.songId]);
+
+  const handleViewFullResults = useCallback(() => {
+    if (detailedSong?.songId) {
+      setShowLeaderboard(false);
+      onClose();
+      router.push(`/songs/${detailedSong.songId}/results`);
+    }
+  }, [detailedSong?.songId, onClose, router]);
 
   if (!detailedSong) return null;
 
@@ -334,6 +371,16 @@ export function DetailedSongDialog({
                 {t('play.button', 'songs.tabs.library')}
               </Button>
 
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={() => setShowLeaderboard(true)}
+                className='w-full h-8 border-slate-600 text-slate-200 hover:bg-slate-700/50 hover:text-white'
+              >
+                <BarChart3 className='mr-2 h-4 w-4' />
+                {t('viewLeaderboard', 'songs.tabs.library')}
+              </Button>
+
               {!isLoggedIn && DEBUG_MODE && (
                 <p className='text-center text-red-300 text-xs bg-red-500/10 border border-red-500/20 rounded-lg p-2'>
                   {t('play.loginRequired', 'songs.tabs.library')}
@@ -345,6 +392,70 @@ export function DetailedSongDialog({
           </div>
         </motion.div>
       </DialogContent>
+      <Sheet open={showLeaderboard} onOpenChange={setShowLeaderboard}>
+        <SheetContent
+          side='right'
+          className='w-full sm:max-w-md bg-slate-900 border-slate-700 text-white'
+        >
+          <SheetHeader>
+            <SheetTitle className='text-left text-lg'>
+              {t('leaderboardTitle', 'songs.tabs.library')} – {detailedSong.title}
+            </SheetTitle>
+          </SheetHeader>
+          <div className='mt-4 flex flex-col h-[calc(100vh-8rem)]'>
+            {leaderboardLoading ? (
+              <div className='space-y-2'>
+                {[...Array(5)].map((_, i) => (
+                  <Skeleton
+                    key={i}
+                    className='h-14 w-full rounded-lg bg-slate-700/50'
+                  />
+                ))}
+              </div>
+            ) : leaderboardData.length === 0 ? (
+              <p className='text-sm text-slate-400 py-4'>
+                {t('stats.neverPlayed', 'songs.tabs.library')}
+              </p>
+            ) : (
+              <ScrollArea className='flex-1 pr-2'>
+                <div className='space-y-2'>
+                  {leaderboardData.map((result, i) => (
+                    <div
+                      key={result.id}
+                      className='flex items-center justify-between p-2 rounded-lg bg-slate-800/50 border border-slate-700/50'
+                    >
+                      <div className='flex items-center gap-2 min-w-0'>
+                        <span className='text-sm font-bold text-slate-400 w-6'>
+                          #{i + 1}
+                        </span>
+                        <span className='text-sm font-medium truncate'>
+                          {result.user?.name || '—'}
+                        </span>
+                      </div>
+                      <div className='flex items-center gap-3 flex-shrink-0'>
+                        <span className='text-xs text-slate-400'>
+                          {result.accuracy.toFixed(1)}%
+                        </span>
+                        <span className='text-sm font-bold text-indigo-300'>
+                          {result.score.toLocaleString()}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            )}
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={handleViewFullResults}
+              className='mt-4 w-full border-slate-600 text-slate-200 hover:bg-slate-700/50'
+            >
+              {t('viewFullResults', 'songs.tabs.library')}
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
     </Dialog>
   );
 }

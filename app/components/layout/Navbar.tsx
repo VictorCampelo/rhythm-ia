@@ -4,7 +4,6 @@ import { LanguageSelector } from '@/components/common/LanguageSelector';
 import { UserPointsDisplay } from '@/components/layout/UserPointsDisplay';
 import { useIntl } from '@/providers/IntlProvider';
 import {
-  BarChart3,
   Crown,
   Menu,
   Music,
@@ -27,12 +26,6 @@ const navLinks = [
     icon: Play,
     labelKey: 'play',
     gradient: 'from-purple-400 to-pink-500',
-  },
-  {
-    href: '/leaderboards',
-    icon: BarChart3,
-    labelKey: 'leaderboards',
-    gradient: 'from-yellow-400 to-red-500',
   },
   {
     href: '/studio',

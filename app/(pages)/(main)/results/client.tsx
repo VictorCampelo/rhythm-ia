@@ -244,11 +244,9 @@ function ResultsContentComponent() {
             <Button
               onClick={() => {
                 if (result?.songId && result.songId !== 'local') {
-                  router.push(
-                    `/leaderboards?song=${encodeURIComponent(result.songId)}`
-                  );
+                  router.push(`/songs/${result.songId}/results`);
                 } else {
-                  router.push(`/leaderboards`);
+                  router.push('/songs');
                 }
               }}
               variant='outline'

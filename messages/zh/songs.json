@@ -50,7 +50,11 @@
         "button": "播放",
         "difficulty": "难度",
         "loginRequired": "请登录以播放此歌曲"
-      }
+      },
+      "viewLeaderboard": "查看排行榜",
+      "leaderboardTitle": "排行榜",
+      "viewFullResults": "查看完整结果",
+      "leaderboardPlayer": "玩家"
     },
     "challenges": {
       "label": "挑战",

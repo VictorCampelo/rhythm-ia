@@ -50,7 +50,11 @@
         "button": "JUGAR",
         "difficulty": "Dificultad",
         "loginRequired": "Por favor inicia sesión para jugar esta canción"
-      }
+      },
+      "viewLeaderboard": "Ver clasificación",
+      "leaderboardTitle": "Clasificación",
+      "viewFullResults": "Ver resultados completos",
+      "leaderboardPlayer": "Jugador"
     },
     "challenges": {
       "label": "Desafíos",

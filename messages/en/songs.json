@@ -50,7 +50,11 @@
         "button": "PLAY",
         "difficulty": "Difficulty",
         "loginRequired": "Please login to play this song"
-      }
+      },
+      "viewLeaderboard": "View leaderboard",
+      "leaderboardTitle": "Leaderboard",
+      "viewFullResults": "View full results",
+      "leaderboardPlayer": "Player"
     },
     "challenges": {
       "label": "Challenges",

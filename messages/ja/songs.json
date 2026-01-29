@@ -50,7 +50,11 @@
         "button": "プレイ",
         "difficulty": "難易度",
         "loginRequired": "この楽曲をプレイするにはログインしてください"
-      }
+      },
+      "viewLeaderboard": "リーダーボードを見る",
+      "leaderboardTitle": "リーダーボード",
+      "viewFullResults": "完全な結果を見る",
+      "leaderboardPlayer": "プレイヤー"
     },
     "challenges": {
       "label": "チャレンジ",

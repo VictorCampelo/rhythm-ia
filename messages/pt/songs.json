@@ -50,7 +50,11 @@
         "button": "JOGAR",
         "difficulty": "Dificuldade",
         "loginRequired": "Faça login para jogar esta música"
-      }
+      },
+      "viewLeaderboard": "Ver leaderboard",
+      "leaderboardTitle": "Leaderboard",
+      "viewFullResults": "Ver resultados completos",
+      "leaderboardPlayer": "Jogador"
     },
     "challenges": {
       "label": "Desafios",
