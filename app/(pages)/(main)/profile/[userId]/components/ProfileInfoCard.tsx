@@ -4,7 +4,7 @@ import { User } from '@/lib/types/collections';
 
 export function ProfileInfoCard({ user }: { user: User }) {
   return (
-    <div className='flex flex-col items-center'>
+    <div className='flex flex-col items-center mb-6 sm:mb-8'>
       <Avatar className='w-32 h-32 text-6xl'>
         <AvatarImage src={user.image ?? undefined} />
         <AvatarFallback>{user.name?.[0]}</AvatarFallback>

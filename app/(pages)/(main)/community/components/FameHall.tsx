@@ -15,16 +15,16 @@ interface FameHallProps {
 const FameHall: React.FC<FameHallProps> = ({ leaderboard = [] }) => {
   const { t } = useIntl();
   return (
-    <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50'>
-      <CardHeader className='pb-3'>
-        <CardTitle className='flex items-center gap-2 text-purple-300 text-base sm:text-lg'>
-          <Trophy className='text-yellow-400 w-5 h-5 flex-shrink-0' />
+    <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50 overflow-hidden min-w-0'>
+      <CardHeader className='pb-2 sm:pb-3 p-3 sm:p-6'>
+        <CardTitle className='flex items-center gap-2 text-purple-300 text-base sm:text-lg min-w-0'>
+          <Trophy className='text-yellow-400 w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0' />
           <span className='truncate'>
             {t('community.hallOfFame', 'community')}
           </span>
         </CardTitle>
       </CardHeader>
-      <CardContent className='space-y-2 px-3 sm:px-6'>
+      <CardContent className='space-y-2 px-3 sm:px-6 pb-3 sm:pb-6 min-w-0'>
         {leaderboard && leaderboard.length > 0 ? (
           leaderboard.slice(0, 5).map((result, i) => (
             <div
@@ -53,7 +53,7 @@ const FameHall: React.FC<FameHallProps> = ({ leaderboard = [] }) => {
                 })()}
               </div>
               <div className='flex-1 min-w-0 overflow-hidden'>
-                <p className='font-bold text-xs sm:text-sm text-purple-300 group-hover:text-purple-200 truncate max-w-[120px] sm:max-w-[180px]'>
+                <p className='font-bold text-xs sm:text-sm text-purple-300 group-hover:text-purple-200 truncate' title={result.user?.name || t('community.unknownUser', 'community')}>
                   {result.user?.name || t('community.unknownUser', 'community')}
                 </p>
                 <span className='text-[10px] sm:text-xs text-gray-400'>

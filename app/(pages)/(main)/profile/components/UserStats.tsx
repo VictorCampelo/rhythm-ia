@@ -37,9 +37,9 @@ export function UserStats() {
   }
 
   return (
-    <div className='space-y-1'>
-      <div className='grid grid-cols-2 gap-1'>
-        <div className='text-center p-1.5 bg-indigo-500/10 rounded border border-indigo-500/20'>
+    <div className='space-y-2'>
+      <div className='grid grid-cols-2 gap-2'>
+        <div className='text-center p-2 sm:p-2.5 bg-indigo-500/10 rounded border border-indigo-500/20'>
           <div className='text-sm font-black text-indigo-400'>
             {stats.totalGamesPlayed}
           </div>
@@ -47,7 +47,7 @@ export function UserStats() {
             {t('profile.gamesPlayed', 'profile')}
           </div>
         </div>
-        <div className='text-center p-1.5 bg-purple-500/10 rounded border border-purple-500/20'>
+        <div className='text-center p-2 sm:p-2.5 bg-purple-500/10 rounded border border-purple-500/20'>
           <div className='text-sm font-black text-purple-400'>
             {stats.bestScore.toLocaleString()}
           </div>
@@ -55,7 +55,7 @@ export function UserStats() {
             {t('profile.bestScore', 'profile')}
           </div>
         </div>
-        <div className='text-center p-1.5 bg-teal-500/10 rounded border border-teal-500/20'>
+        <div className='text-center p-2 sm:p-2.5 bg-teal-500/10 rounded border border-teal-500/20'>
           <div className='text-sm font-black text-teal-400'>
             {stats.avgAccuracy.toFixed(1)}%
           </div>
@@ -63,7 +63,7 @@ export function UserStats() {
             {t('profile.avgAccuracy', 'profile')}
           </div>
         </div>
-        <div className='text-center p-1.5 bg-yellow-500/10 rounded border border-yellow-500/20'>
+        <div className='text-center p-2 sm:p-2.5 bg-yellow-500/10 rounded border border-yellow-500/20'>
           <div className='text-sm font-black text-yellow-400'>
             {stats.maxCombo}
           </div>
@@ -74,8 +74,8 @@ export function UserStats() {
       </div>
 
       {stats.totalGamesPlayed > 0 && (
-        <div className='grid grid-cols-2 gap-1'>
-          <div className='text-center p-1 bg-slate-800/50 rounded border border-slate-700/30'>
+        <div className='grid grid-cols-2 gap-2'>
+          <div className='text-center p-2 sm:p-2.5 bg-slate-800/50 rounded border border-slate-700/30'>
             <div className='text-xs font-black text-slate-300'>
               {stats.webGames}
             </div>
@@ -83,7 +83,7 @@ export function UserStats() {
               {t('profile.webGames', 'profile')}
             </div>
           </div>
-          <div className='text-center p-1 bg-slate-800/50 rounded border border-slate-700/30'>
+          <div className='text-center p-2 sm:p-2.5 bg-slate-800/50 rounded border border-slate-700/30'>
             <div className='text-xs font-black text-slate-300'>
               {stats.mobileGames}
             </div>
@@ -95,7 +95,7 @@ export function UserStats() {
       )}
 
       {stats.favoriteDevice && (
-        <div className='text-center p-1 bg-indigo-500/5 rounded border border-indigo-500/10'>
+        <div className='text-center p-2 sm:p-2.5 bg-indigo-500/5 rounded border border-indigo-500/10'>
           <div className='text-[8px] font-bold uppercase text-indigo-400'>
             {t('profile.favoriteDevice', 'profile')}
           </div>

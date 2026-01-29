@@ -26,12 +26,12 @@ export default function ProfilePage() {
       <div className='relative h-full w-full overflow-hidden bg-slate-950'>
         <div className='absolute inset-0 opacity-70 bg-[radial-gradient(circle_at_top,_rgba(99,102,241,0.25),_transparent_45%),_radial-gradient(circle_at_bottom,_rgba(236,72,153,0.18),_transparent_40%)]' />
         <div className='absolute inset-0 pointer-events-none mix-blend-screen opacity-40 bg-[conic-gradient(from_90deg,_rgba(14,165,233,0.15),_rgba(99,102,241,0.05),_rgba(236,72,153,0.12),_rgba(14,165,233,0.15))]' />
-        <div className='relative z-10 grid h-full grid-cols-1 md:grid-cols-2 grid-rows-2 gap-2.5 p-2 md:p-3'>
+        <div className='relative z-10 grid h-full grid-cols-1 md:grid-cols-2 grid-rows-2 gap-3 sm:gap-4 p-3 sm:p-4 md:p-5'>
           {/* Profile Card */}
           <div className='group relative min-h-0 overflow-hidden rounded-2xl border border-indigo-500/30 bg-indigo-950/40 backdrop-blur-md flex flex-col shadow-[0_20px_60px_rgba(30,64,175,0.25)]'>
             <div className='absolute inset-0 opacity-0 group-hover:opacity-60 transition-opacity duration-500 bg-[radial-gradient(circle_at_top,_rgba(99,102,241,0.45),_transparent_60%)] blur-2xl' />
             <div className='relative z-10 flex flex-col h-full'>
-              <div className='px-4 py-3 border-b border-indigo-500/25 bg-gradient-to-r from-indigo-600/30 via-transparent to-transparent flex items-center justify-between'>
+              <div className='px-4 py-3 sm:px-5 sm:py-4 border-b border-indigo-500/25 bg-gradient-to-r from-indigo-600/30 via-transparent to-transparent flex items-center justify-between'>
                 <div className='flex items-center gap-2'>
                   <Zap className='h-4 w-4 text-indigo-300' />
                   <h3 className='text-sm font-black uppercase tracking-[0.2em] text-indigo-100'>
@@ -42,22 +42,22 @@ export default function ProfilePage() {
                   ID #{userAchievements.length || '000'}
                 </span>
               </div>
-              <div className='flex-1 overflow-auto px-4 py-3 space-y-3'>
+              <div className='flex-1 overflow-auto px-4 py-3 sm:px-5 sm:py-4 space-y-3'>
                 <ProfileInfo />
-                <div className='grid grid-cols-3 gap-2 text-center text-[10px] font-bold uppercase tracking-widest text-slate-400'>
-                  <div className='rounded-lg border border-white/10 bg-white/5 py-1.5'>
+                <div className='grid grid-cols-3 gap-2 sm:gap-3 text-center text-[10px] font-bold uppercase tracking-widest text-slate-400'>
+                  <div className='rounded-lg border border-white/10 bg-white/5 py-2 sm:py-2.5'>
                     <p className='text-[11px] text-indigo-200 font-black'>
                       {unlockedCount}
                     </p>
                     <p>{t('profile.badges', 'profile')}</p>
                   </div>
-                  <div className='rounded-lg border border-white/10 bg-white/5 py-1.5'>
+                  <div className='rounded-lg border border-white/10 bg-white/5 py-2 sm:py-2.5'>
                     <p className='text-[11px] text-emerald-200 font-black'>
                       {totalCount}
                     </p>
                     <p>{t('profile.total', 'profile')}</p>
                   </div>
-                  <div className='rounded-lg border border-white/10 bg-white/5 py-1.5'>
+                  <div className='rounded-lg border border-white/10 bg-white/5 py-2 sm:py-2.5'>
                     <p className='text-[11px] text-fuchsia-200 font-black'>
                       {unlockedTrophiesCount}
                     </p>
@@ -72,7 +72,7 @@ export default function ProfilePage() {
           <div className='group relative min-h-0 overflow-hidden rounded-2xl border border-purple-500/25 bg-purple-950/40 backdrop-blur-md flex flex-col shadow-[0_20px_60px_rgba(109,40,217,0.25)]'>
             <div className='absolute inset-0 opacity-0 group-hover:opacity-50 transition-opacity duration-500 bg-[radial-gradient(circle_at_bottom,_rgba(168,85,247,0.4),_transparent_55%)] blur-2xl' />
             <div className='relative z-10 flex flex-col h-full'>
-              <div className='px-4 py-3 border-b border-purple-500/25 bg-gradient-to-r from-purple-600/25 via-transparent to-transparent flex items-center justify-between'>
+              <div className='px-4 py-3 sm:px-5 sm:py-4 border-b border-purple-500/25 bg-gradient-to-r from-purple-600/25 via-transparent to-transparent flex items-center justify-between'>
                 <div className='flex items-center gap-2'>
                   <Flame className='h-4 w-4 text-purple-300' />
                   <h3 className='text-sm font-black uppercase tracking-[0.2em] text-purple-100'>
@@ -80,10 +80,10 @@ export default function ProfilePage() {
                   </h3>
                 </div>
                 <span className='text-[10px] uppercase tracking-[0.3em] text-purple-200/70'>
-                  XP BOOST
+                  {t('profile.xpBoost', 'profile')}
                 </span>
               </div>
-              <div className='flex-1 overflow-auto px-4 py-3'>
+              <div className='flex-1 overflow-auto px-4 py-3 sm:px-5 sm:py-4'>
                 <UserStats />
               </div>
             </div>
@@ -93,7 +93,7 @@ export default function ProfilePage() {
           <div className='group relative min-h-0 overflow-hidden rounded-2xl border border-yellow-500/25 bg-yellow-950/30 backdrop-blur-md flex flex-col shadow-[0_20px_60px_rgba(217,119,6,0.25)]'>
             <div className='absolute inset-0 opacity-0 group-hover:opacity-60 transition-opacity duration-500 bg-[radial-gradient(circle_at_top,_rgba(234,179,8,0.4),_transparent_55%)] blur-2xl' />
             <div className='relative z-10 flex flex-col h-full'>
-              <div className='px-4 py-3 border-b border-yellow-500/25 bg-gradient-to-r from-yellow-500/25 via-transparent to-transparent flex items-center justify-between'>
+              <div className='px-4 py-3 sm:px-5 sm:py-4 border-b border-yellow-500/25 bg-gradient-to-r from-yellow-500/25 via-transparent to-transparent flex items-center justify-between'>
                 <div className='flex items-center gap-2'>
                   <Star className='h-4 w-4 text-amber-300' />
                   <h3 className='text-sm font-black uppercase tracking-[0.2em] text-amber-50'>
@@ -101,10 +101,10 @@ export default function ProfilePage() {
                   </h3>
                 </div>
                 <span className='text-[10px] uppercase tracking-[0.3em] text-amber-200/70'>
-                  VIP
+                  {t('profile.vip', 'profile')}
                 </span>
               </div>
-              <div className='flex-1 overflow-auto px-4 py-3'>
+              <div className='flex-1 overflow-auto px-4 py-3 sm:px-5 sm:py-4'>
                 <SubscriptionProfileCard />
                 <div className='mt-3 grid grid-cols-2 gap-2 text-[10px] font-bold uppercase tracking-widest text-amber-200/80'>
                   <div className='rounded-lg border border-amber-400/30 bg-amber-500/10 p-2 text-center'>
@@ -112,7 +112,7 @@ export default function ProfilePage() {
                     <p>{t('profile.rewardBoost', 'profile')}</p>
                   </div>
                   <div className='rounded-lg border border-amber-400/30 bg-amber-500/10 p-2 text-center'>
-                    <p className='text-sm font-black text-amber-200'>Elite</p>
+                    <p className='text-sm font-black text-amber-200'>{t('profile.elite', 'profile')}</p>
                     <p>{t('profile.access', 'profile')}</p>
                   </div>
                 </div>
@@ -124,7 +124,7 @@ export default function ProfilePage() {
           <div className='group relative min-h-0 overflow-hidden rounded-2xl border border-orange-500/25 bg-orange-950/30 backdrop-blur-md flex flex-col shadow-[0_20px_60px_rgba(251,146,60,0.25)]'>
             <div className='absolute inset-0 opacity-0 group-hover:opacity-60 transition-opacity duration-500 bg-[radial-gradient(circle_at_center,_rgba(251,191,36,0.35),_transparent_60%)] blur-2xl' />
             <div className='relative z-10 flex flex-col h-full'>
-              <div className='px-4 py-3 border-b border-orange-500/25 bg-gradient-to-r from-orange-500/25 via-transparent to-transparent flex items-center justify-between'>
+              <div className='px-4 py-3 sm:px-5 sm:py-4 border-b border-orange-500/25 bg-gradient-to-r from-orange-500/25 via-transparent to-transparent flex items-center justify-between'>
                 <div className='flex items-center gap-2'>
                   <Trophy className='h-4 w-4 text-orange-300' />
                   <h3 className='text-sm font-black uppercase tracking-[0.2em] text-orange-50'>
@@ -132,14 +132,14 @@ export default function ProfilePage() {
                   </h3>
                 </div>
                 <span className='text-[10px] uppercase tracking-[0.3em] text-orange-200/80'>
-                  LEGACY
+                  {t('profile.legacy', 'profile')}
                 </span>
               </div>
-              <div className='flex-1 overflow-auto px-4 py-4 flex flex-col justify-between text-center'>
+              <div className='flex-1 overflow-auto px-4 py-3 sm:px-5 sm:py-4 flex flex-col justify-between text-center'>
                 <div className='grid grid-cols-2 gap-3'>
                   <div className='rounded-2xl border border-white/15 bg-white/5 p-3'>
                     <p className='text-[10px] font-black uppercase tracking-widest text-orange-200/70'>
-                      Coleção
+                      {t('profile.collectionShort', 'profile')}
                     </p>
                     <p className='text-2xl font-black bg-gradient-to-r from-orange-300 via-amber-200 to-yellow-200 bg-clip-text text-transparent'>
                       {loading ? '...' : `${unlockedCount}/${totalCount}`}
@@ -147,7 +147,7 @@ export default function ProfilePage() {
                   </div>
                   <div className='rounded-2xl border border-white/15 bg-white/5 p-3'>
                     <p className='text-[10px] font-black uppercase tracking-widest text-orange-200/70'>
-                      Troféus
+                      {t('profile.trophies', 'profile')}
                     </p>
                     <p className='text-2xl font-black bg-gradient-to-r from-orange-300 via-amber-200 to-yellow-200 bg-clip-text text-transparent flex items-center justify-center gap-1'>
                       <Trophy className='h-5 w-5 text-orange-300 drop-shadow-[0_0_10px_rgba(251,146,60,0.6)]' />

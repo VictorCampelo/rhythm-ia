@@ -22,7 +22,7 @@ interface UserAchievementsProps {
 }
 export function UserAchievements(props: UserAchievementsProps) {
   return (
-    <div className='mt-8'>
+    <div className='mt-6 sm:mt-8'>
       <Tabs defaultValue='achievements' className='w-full'>
         <TabsList className='grid w-full grid-cols-3'>
           <TabsTrigger value='achievements'>
@@ -36,7 +36,7 @@ export function UserAchievements(props: UserAchievementsProps) {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value='achievements' className='mt-6'>
+        <TabsContent value='achievements' className='mt-4 sm:mt-6'>
           <Card>
             <CardHeader>
               <CardTitle className='flex items-center gap-2'>
@@ -93,7 +93,7 @@ export function UserAchievements(props: UserAchievementsProps) {
           </Card>
         </TabsContent>
 
-        <TabsContent value='best-scores' className='mt-6'>
+        <TabsContent value='best-scores' className='mt-4 sm:mt-6'>
           <Card>
             <CardHeader>
               <CardTitle>{props.t('profile.bestScores', 'profile')}</CardTitle>
@@ -136,7 +136,7 @@ export function UserAchievements(props: UserAchievementsProps) {
           </Card>
         </TabsContent>
 
-        <TabsContent value='recent-games' className='mt-6'>
+        <TabsContent value='recent-games' className='mt-4 sm:mt-6'>
           <Card>
             <CardHeader>
               <CardTitle>{props.t('profile.recentGames', 'profile')}</CardTitle>

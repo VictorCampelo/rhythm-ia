@@ -16,6 +16,8 @@ export const GET = withAuth(
       const status = searchParams.get('status');
       const isPublic = searchParams.get('isPublic');
       const tag = searchParams.get('tag');
+      const search = searchParams.get('search')?.trim();
+      const genre = searchParams.get('genre');
       const page = Number.parseInt(searchParams.get('page') || '1');
       const limit = Number.parseInt(searchParams.get('limit') || '12');
       const skip = (page - 1) * limit;
@@ -36,7 +38,19 @@ export const GET = withAuth(
         query.tags = { $in: [tag] };
       }
 
-      const [musics, total] = await Promise.all([
+      if (genre && genre !== 'all') {
+        query.genre = genre;
+      }
+
+      if (search) {
+        query.$or = [
+          { title: { $regex: search, $options: 'i' } },
+          { artist: { $regex: search, $options: 'i' } },
+        ];
+      }
+
+      const baseQuery = { userId: user.id };
+      const [musics, total, genres] = await Promise.all([
         userMusics
           .find(query)
           .sort({ createdAt: -1 })
@@ -44,7 +58,10 @@ export const GET = withAuth(
           .limit(limit)
           .toArray(),
         userMusics.countDocuments(query),
+        userMusics.distinct('genre', baseQuery),
       ]);
+
+      const genresSorted = (genres as string[]).filter(Boolean).sort();
 
       return NextResponse.json(
         createSuccessResponse({
@@ -71,6 +88,7 @@ export const GET = withAuth(
           page,
           limit,
           totalPages: Math.ceil(total / limit),
+          genres: genresSorted,
         })
       );
     } catch (error) {

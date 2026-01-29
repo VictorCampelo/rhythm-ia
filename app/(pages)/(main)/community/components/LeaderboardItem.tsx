@@ -74,32 +74,32 @@ export function LeaderboardItem({ result, rank }: LeaderboardItemProps) {
     : null;
 
   return (
-    <div className='flex items-center justify-between p-3 bg-slate-700/20 rounded-lg border border-slate-600/30 hover:bg-slate-700/30 transition-colors'>
-      <div className='flex items-center gap-3'>
-        <div className='flex items-center gap-1'>
+    <div className='flex items-center justify-between gap-2 p-2 sm:p-3 bg-slate-700/20 rounded-lg border border-slate-600/30 hover:bg-slate-700/30 transition-colors min-w-0 overflow-hidden'>
+      <div className='flex items-center gap-2 sm:gap-3 min-w-0 flex-1'>
+        <div className='flex items-center gap-1 flex-shrink-0'>
           {getMedalIcon()}
-          <span className={`font-bold ${rankInfo.color}`}>#{rank}</span>
+          <span className={`font-bold text-xs sm:text-sm ${rankInfo.color}`}>#{rank}</span>
         </div>
-        <div className='min-w-0'>
-          <div className='flex items-center gap-2'>
-            <span className='font-medium text-white truncate max-w-[100px]'>
+        <div className='min-w-0 flex-1 overflow-hidden'>
+          <div className='flex items-center gap-1.5 sm:gap-2 flex-wrap'>
+            <span className='font-medium text-white text-xs sm:text-sm truncate min-w-0' title={result.user?.name || t('community.user', 'community')}>
               {result.user?.name || t('community.user', 'community')}
             </span>
             <span
-              className={`text-xs px-2 py-0.5 rounded-full ${rankInfo.bgColor} ${rankInfo.color}`}
+              className={`text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-full flex-shrink-0 ${rankInfo.bgColor} ${rankInfo.color}`}
             >
               {rankInfo.rank}
             </span>
           </div>
           <div
-            className='text-xs text-gray-400 truncate max-w-[100px]'
+            className='text-[10px] sm:text-xs text-gray-400 truncate min-w-0'
             title={result.songName}
           >
             {result.songName}
           </div>
         </div>
       </div>
-      <div className='text-right'>
+      <div className='text-right flex-shrink-0'>
         <div className='font-bold text-white'>
           {result.score.toLocaleString()}
         </div>

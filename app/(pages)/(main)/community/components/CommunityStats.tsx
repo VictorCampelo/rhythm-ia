@@ -52,22 +52,22 @@ export const CommunityStats = () => {
 
   if (loading) {
     return (
-      <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50'>
-        <CardHeader>
-          <CardTitle className='flex items-center gap-2 text-purple-300'>
-            <Users className='text-purple-400' />
-            {t('community.communityStats', 'community')}
+      <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50 overflow-hidden min-w-0'>
+        <CardHeader className='p-3 sm:p-6'>
+          <CardTitle className='flex items-center gap-2 text-purple-300 text-base sm:text-lg truncate min-w-0'>
+            <Users className='text-purple-400 flex-shrink-0 w-4 h-4 sm:w-5 sm:h-5' />
+            <span className='truncate'>{t('community.communityStats', 'community')}</span>
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className='grid grid-cols-2 gap-4'>
+        <CardContent className='p-3 sm:p-6 pt-0 min-w-0'>
+          <div className='grid grid-cols-2 gap-2 sm:gap-4 min-w-0'>
             {[...Array(4)].map((_, i) => (
               <div
                 key={i}
-                className='text-center p-3 rounded-lg bg-slate-700/30 animate-pulse'
+                className='text-center p-2 sm:p-3 rounded-lg bg-slate-700/30 animate-pulse min-w-0 overflow-hidden'
               >
-                <div className='h-8 bg-slate-600/50 rounded mb-2'></div>
-                <div className='h-4 bg-slate-600/50 rounded'></div>
+                <div className='h-6 sm:h-8 bg-slate-600/50 rounded mb-2'></div>
+                <div className='h-3 sm:h-4 bg-slate-600/50 rounded'></div>
               </div>
             ))}
           </div>
@@ -78,19 +78,19 @@ export const CommunityStats = () => {
 
   if (!stats || !stats.hasData) {
     return (
-      <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50'>
-        <CardHeader>
-          <CardTitle className='flex items-center gap-2 text-purple-300'>
-            <Users className='text-purple-400' />
-            {t('community.communityStats', 'community')}
+      <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50 overflow-hidden min-w-0'>
+        <CardHeader className='p-3 sm:p-6'>
+          <CardTitle className='flex items-center gap-2 text-purple-300 text-base sm:text-lg truncate min-w-0'>
+            <Users className='text-purple-400 flex-shrink-0 w-4 h-4 sm:w-5 sm:h-5' />
+            <span className='truncate'>{t('community.communityStats', 'community')}</span>
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className='text-center py-8'>
-            <p className='text-gray-400 text-sm'>
+        <CardContent className='p-3 sm:p-6 pt-0 min-w-0'>
+          <div className='text-center py-6 sm:py-8'>
+            <p className='text-gray-400 text-xs sm:text-sm break-words'>
               {t('community.statsUnavailable', 'community')}
             </p>
-            <p className='text-gray-500 text-xs mt-1'>
+            <p className='text-gray-500 text-[10px] sm:text-xs mt-1 break-words'>
               {t('community.startPlaying', 'community')}
             </p>
           </div>
@@ -100,14 +100,14 @@ export const CommunityStats = () => {
   }
 
   return (
-    <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50'>
-      <CardHeader>
-        <CardTitle className='flex items-center gap-2 text-purple-300'>
-          <Users className='text-purple-400' />
-          {t('community.communityStats', 'community')}
+    <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50 overflow-hidden min-w-0'>
+      <CardHeader className='p-3 sm:p-6'>
+        <CardTitle className='flex items-center gap-2 text-purple-300 text-base sm:text-lg truncate min-w-0'>
+          <Users className='text-purple-400 flex-shrink-0 w-4 h-4 sm:w-5 sm:h-5' />
+          <span className='truncate'>{t('community.communityStats', 'community')}</span>
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className='p-3 sm:p-6 pt-0 min-w-0'>
         <CommunityResultsStats
           t={t}
           stats={stats}

@@ -53,8 +53,8 @@ export const CommentsSection = ({
   };
 
   return (
-    <div className='space-y-3'>
-      <h4 className='text-sm font-bold text-purple-300 mb-3'>
+    <div className='space-y-3 min-w-0'>
+      <h4 className='text-sm font-bold text-purple-300 mb-3 truncate'>
         {t('community.comments', 'community')} ({comments.length})
       </h4>
 
@@ -63,30 +63,30 @@ export const CommentsSection = ({
           {t('community.noComments', 'community')}
         </p>
       ) : (
-        <div className='space-y-3'>
+        <div className='space-y-3 min-w-0'>
           {comments.map(comment => (
             <div
               key={comment.id}
-              className='bg-slate-700/30 rounded-lg p-3 border border-slate-600/30'
+              className='bg-slate-700/30 rounded-lg p-3 border border-slate-600/30 min-w-0 overflow-hidden'
             >
-              <div className='flex items-start justify-between mb-2'>
-                <div className='flex items-center gap-2'>
-                  <div className='w-6 h-6 rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30 flex items-center justify-center'>
+              <div className='flex items-start justify-between gap-2 mb-2 flex-wrap'>
+                <div className='flex items-center gap-2 min-w-0 flex-1'>
+                  <div className='w-6 h-6 rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30 flex items-center justify-center flex-shrink-0'>
                     <span className='text-xs font-bold text-purple-200'>
                       {comment.user?.name
                         ? comment.user.name.charAt(0).toUpperCase()
                         : 'U'}
                     </span>
                   </div>
-                  <span className='text-sm font-medium text-purple-300'>
+                  <span className='text-sm font-medium text-purple-300 truncate min-w-0'>
                     {comment.user?.name || t('community.user', 'community')}
                   </span>
-                  <span className='text-xs text-gray-500'>
+                  <span className='text-xs text-gray-500 flex-shrink-0'>
                     {new Date(comment.createdAt).toLocaleDateString('pt-BR')}
                   </span>
                 </div>
               </div>
-              <p className='text-sm text-gray-300 leading-relaxed'>
+              <p className='text-sm text-gray-300 leading-relaxed break-words break-words'>
                 {comment.content}
               </p>
             </div>

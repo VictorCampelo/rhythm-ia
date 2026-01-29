@@ -122,79 +122,79 @@ export const CommunityResultCard = ({
   };
 
   return (
-    <Card className='bg-gradient-to-br from-slate-800/80 via-slate-800/60 to-purple-900/20 border border-slate-700/50 hover:border-purple-500/50 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10 group'>
-      <CardContent className='p-0'>
-        <div className='p-4 border-b border-slate-700/50'>
-          <div className='flex items-center justify-between mb-3'>
-            <div className='flex items-center gap-3'>
-              <div className='w-10 h-10 rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30 flex items-center justify-center border-2 border-purple-400/50'>
-                <span className='text-sm font-bold text-purple-200'>
+    <Card className='bg-gradient-to-br from-slate-800/80 via-slate-800/60 to-purple-900/20 border border-slate-700/50 hover:border-purple-500/50 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10 group overflow-hidden'>
+      <CardContent className='p-0 min-w-0'>
+        <div className='p-3 sm:p-4 border-b border-slate-700/50 min-w-0'>
+          <div className='flex items-start sm:items-center justify-between gap-2 mb-3 flex-wrap'>
+            <div className='flex items-center gap-2 sm:gap-3 min-w-0 flex-1'>
+              <div className='w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-purple-500/30 to-pink-500/30 flex items-center justify-center border-2 border-purple-400/50 flex-shrink-0'>
+                <span className='text-xs sm:text-sm font-bold text-purple-200'>
                   {result.user?.name
                     ? result.user.name.charAt(0).toUpperCase()
                     : 'U'}
                 </span>
               </div>
-              <div>
-                <div className='flex items-center gap-2'>
-                  <p className='font-bold text-purple-300'>
+              <div className='min-w-0 flex-1'>
+                <div className='flex items-center gap-2 flex-wrap'>
+                  <p className='font-bold text-purple-300 truncate min-w-0' title={result.user?.name || t('community.unknownUser', 'community')}>
                     {result.user?.name ||
                       t('community.unknownUser', 'community')}
                   </p>
                   {platformIcon}
                 </div>
-                <div className='flex items-center gap-2 text-xs text-gray-400'>
-                  <Clock className='w-3 h-3' />
-                  <span>
+                <div className='flex items-center gap-2 text-xs text-gray-400 min-w-0'>
+                  <Clock className='w-3 h-3 flex-shrink-0' />
+                  <span className='truncate'>
                     {new Date(result.playedAt).toLocaleString('pt-BR')}
                   </span>
                 </div>
               </div>
             </div>
             <div
-              className={`w-12 h-12 rounded-xl ${bgColor} flex items-center justify-center text-xl font-black ${color} shadow-lg`}
+              className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl ${bgColor} flex items-center justify-center text-lg sm:text-xl font-black ${color} shadow-lg flex-shrink-0`}
             >
               {rank}
             </div>
           </div>
 
-          <div className='mb-4'>
-            <div className='flex items-center gap-2 mb-2'>
-              <Music className='w-4 h-4 text-purple-400' />
+          <div className='mb-4 min-w-0'>
+            <div className='flex items-center gap-2 mb-2 flex-wrap min-w-0'>
+              <Music className='w-4 h-4 text-purple-400 flex-shrink-0' />
               <span
-                className='font-bold text-white truncate'
+                className='font-bold text-white truncate min-w-0 flex-1'
                 title={result.songName}
               >
                 {result.songName}
               </span>
               {achievement && (
                 <Badge
-                  className={`${achievement.color} border text-xs font-bold`}
+                  className={`${achievement.color} border text-xs font-bold flex-shrink-0 whitespace-nowrap`}
                 >
                   {achievement.icon}
                   <span className='ml-1'>{achievement.text}</span>
                 </Badge>
               )}
             </div>
-            <div className='grid grid-cols-2 gap-4'>
-              <div className='text-center p-3 rounded-lg bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-500/20'>
+            <div className='grid grid-cols-2 gap-3 sm:gap-4 min-w-0'>
+              <div className='text-center p-2 sm:p-3 rounded-lg bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-500/20 min-w-0 overflow-hidden'>
                 <div className='flex items-center justify-center gap-1 mb-1'>
-                  <Flame className='w-4 h-4 text-yellow-400' />
-                  <span className='text-xs text-yellow-300 font-medium'>
+                  <Flame className='w-3 h-3 sm:w-4 sm:h-4 text-yellow-400 flex-shrink-0' />
+                  <span className='text-[10px] sm:text-xs text-yellow-300 font-medium truncate'>
                     {t('community.score', 'community')}
                   </span>
                 </div>
-                <p className='text-xl font-black text-yellow-400'>
+                <p className='text-base sm:text-xl font-black text-yellow-400 truncate' title={result.score.toLocaleString()}>
                   {result.score.toLocaleString()}
                 </p>
               </div>
-              <div className='text-center p-3 rounded-lg bg-gradient-to-br from-blue-500/10 to-purple-500/10 border border-blue-500/20'>
+              <div className='text-center p-2 sm:p-3 rounded-lg bg-gradient-to-br from-blue-500/10 to-purple-500/10 border border-blue-500/20 min-w-0 overflow-hidden'>
                 <div className='flex items-center justify-center gap-1 mb-1'>
-                  <Target className='w-4 h-4 text-blue-400' />
-                  <span className='text-xs text-blue-300 font-medium'>
+                  <Target className='w-3 h-3 sm:w-4 sm:h-4 text-blue-400 flex-shrink-0' />
+                  <span className='text-[10px] sm:text-xs text-blue-300 font-medium truncate'>
                     {t('community.accuracy', 'community')}
                   </span>
                 </div>
-                <p className='text-xl font-black text-blue-400'>
+                <p className='text-base sm:text-xl font-black text-blue-400'>
                   {result.accuracy.toFixed(1)}%
                 </p>
               </div>
@@ -202,13 +202,13 @@ export const CommunityResultCard = ({
           </div>
         </div>
 
-        <div className='p-4'>
-          <div className='flex items-center justify-between'>
-            <div className='flex items-center gap-4'>
+        <div className='p-3 sm:p-4 min-w-0'>
+          <div className='flex items-center justify-between gap-2 flex-wrap'>
+            <div className='flex items-center gap-2 sm:gap-4 flex-wrap'>
               <button
                 onClick={handleLike}
                 disabled={isLiking}
-                className={`flex items-center gap-2 px-3 py-2 rounded-full transition-all duration-200 ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full transition-all duration-200 text-sm whitespace-nowrap ${
                   isLiking
                     ? 'bg-slate-600/50 text-gray-500 border border-slate-500/50 cursor-not-allowed'
                     : liked
@@ -227,12 +227,12 @@ export const CommunityResultCard = ({
               </button>
               <button
                 onClick={() => setShowComments(!showComments)}
-                className='flex items-center gap-2 px-3 py-2 rounded-full bg-slate-700/50 text-gray-400 hover:bg-blue-500/10 hover:text-blue-400 transition-all duration-200 border border-slate-600/50'
+                className='flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full bg-slate-700/50 text-gray-400 hover:bg-blue-500/10 hover:text-blue-400 transition-all duration-200 border border-slate-600/50 text-sm whitespace-nowrap'
               >
-                <MessageCircle className='w-4 h-4' />
-                <span className='text-sm font-medium'>{comments}</span>
+                <MessageCircle className='w-4 h-4 flex-shrink-0' />
+                <span className='font-medium'>{comments}</span>
               </button>
-              <button className='flex items-center gap-2 px-3 py-2 rounded-full bg-slate-700/50 text-gray-400 hover:bg-green-500/10 hover:text-green-400 transition-all duration-200 border border-slate-600/50'>
+              <button className='flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full bg-slate-700/50 text-gray-400 hover:bg-green-500/10 hover:text-green-400 transition-all duration-200 border border-slate-600/50 flex-shrink-0'>
                 <Share2 className='w-4 h-4' />
               </button>
             </div>
@@ -240,15 +240,15 @@ export const CommunityResultCard = ({
         </div>
 
         {showComments && (
-          <div className='border-t border-slate-700/50 p-4 bg-slate-800/30'>
-            <div className='mb-4'>
-              <div className='flex gap-3'>
-                <div className='flex-1'>
+          <div className='border-t border-slate-700/50 p-3 sm:p-4 bg-slate-800/30 min-w-0 overflow-hidden'>
+            <div className='mb-4 min-w-0'>
+              <div className='flex gap-3 min-w-0'>
+                <div className='flex-1 min-w-0'>
                   <textarea
                     value={newComment}
                     onChange={e => setNewComment(e.target.value)}
                     placeholder={t('community.addComment', 'community')}
-                    className='w-full p-3 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white placeholder-gray-400 resize-none focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50'
+                    className='w-full min-w-0 p-3 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white placeholder-gray-400 resize-none focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 max-w-full'
                     rows={3}
                     maxLength={500}
                   />

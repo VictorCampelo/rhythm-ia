@@ -90,14 +90,14 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
 
   if (!user) {
     return (
-      <div className='text-center p-8'>
+      <div className='text-center p-6 sm:p-8'>
         {t('profile.userNotFound', 'profile')}
       </div>
     );
   }
 
   return (
-    <div className='container mx-auto p-4'>
+    <div className='container mx-auto p-4 sm:p-6 lg:p-8'>
       <ProfileInfoCard user={user} />
 
       <UserPlayStats t={t} stats={stats} length={userAchievements.length} />

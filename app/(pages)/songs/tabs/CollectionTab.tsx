@@ -29,7 +29,7 @@ import {
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SearchFilter } from '../../../components/ui/search-filter';
 import { PublicationRequestForm } from '../components/PublicationRequestForm';
 
@@ -78,8 +78,13 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
   const { data: session } = useSession();
   const { hasActiveSubscription } = useUserData();
   const { t } = useIntl();
-  const [allMusics, setAllMusics] = useState<SavedMusic[]>([]);
+  const [musics, setMusics] = useState<SavedMusic[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [genresFromApi, setGenresFromApi] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const [playingMusicId, setPlayingMusicId] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedMusic, setSelectedMusic] = useState<SavedMusic | null>(null);
@@ -89,12 +94,18 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
   const [isRemoving, setIsRemoving] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const [genreFilter, setGenreFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedDialogDifficulty, setSelectedDialogDifficulty] =
     useState<Difficulty>('medium');
   const [hoveredMusic, setHoveredMusic] = useState<SavedMusic | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearchQuery(searchQuery), 400);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
 
   const shouldReduceMotion = useReducedMotion();
 
@@ -129,40 +140,80 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
     },
   };
 
-  const fetchCollection = async () => {
-    setIsLoading(true);
-    try {
-      const response = await fetch('/api/users/me/collection?limit=1000', {
-        credentials: 'include',
-      });
+  const fetchCollection = useCallback(
+    async (overridePage?: number, append = false) => {
+      if (append) setIsLoadingMore(true);
+      else setIsLoading(true);
+      try {
+        const page = overridePage ?? currentPage;
+        const params = new URLSearchParams();
+        params.set('page', String(page));
+        params.set('limit', String(ITEMS_PER_PAGE));
+        if (debouncedSearchQuery) params.set('search', debouncedSearchQuery);
+        if (genreFilter !== 'all') params.set('genre', genreFilter);
+        if (statusFilter !== 'all') params.set('status', statusFilter);
 
-      if (response.status === 401) {
-        // Não autenticado
-        return;
+        const response = await fetch(
+          `/api/users/me/collection?${params.toString()}`,
+          { credentials: 'include' }
+        );
+
+        if (response.status === 401) return;
+        if (response.status === 403) return;
+
+        const data = await response.json();
+
+        if (data.success) {
+          const newMusics = data.data?.musics || [];
+          if (append) {
+            setMusics(prev => [...prev, ...newMusics]);
+            setCurrentPage(p => p + 1);
+          } else {
+            setMusics(newMusics);
+            setTotal(data.data?.total ?? 0);
+            setTotalPages(data.data?.totalPages ?? 0);
+            setGenresFromApi(data.data?.genres || []);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch collection:', error);
+      } finally {
+        setIsLoading(false);
+        setIsLoadingMore(false);
       }
+    },
+    [
+      currentPage,
+      debouncedSearchQuery,
+      genreFilter,
+      statusFilter,
+    ]
+  );
 
-      if (response.status === 403) {
-        // Assinatura necessária
-        return;
-      }
+  const loadMore = useCallback(() => {
+    if (currentPage >= totalPages || isLoading || isLoadingMore) return;
+    fetchCollection(currentPage + 1, true);
+  }, [currentPage, totalPages, isLoading, isLoadingMore, fetchCollection]);
 
-      const data = await response.json();
-
-      if (data.success) {
-        setAllMusics(data.data?.musics || []);
-      }
-    } catch (error) {
-      console.error('Failed to fetch collection:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  useEffect(() => {
+    const sentinel = loadMoreSentinelRef.current;
+    if (!sentinel || currentPage >= totalPages || isLoading || isLoadingMore)
+      return;
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries[0]?.isIntersecting) loadMore();
+      },
+      { rootMargin: '200px', threshold: 0.1 }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [currentPage, totalPages, isLoading, isLoadingMore, loadMore]);
 
   useEffect(() => {
     if (session?.user && hasActiveSubscription) {
-      fetchCollection();
+      fetchCollection(1);
     }
-  }, [session, hasActiveSubscription]);
+  }, [session, hasActiveSubscription, debouncedSearchQuery, genreFilter, statusFilter, fetchCollection]);
 
   if (!session?.user) {
     return (
@@ -187,27 +238,6 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
       </div>
     );
   }
-
-  // Filter and search logic
-  const filteredMusics = allMusics.filter(music => {
-    const matchesSearch =
-      music.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      music.artist.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesGenre = genreFilter === 'all' || music.genre === genreFilter;
-    const matchesStatus =
-      statusFilter === 'all' || music.status === statusFilter;
-    return matchesSearch && matchesGenre && matchesStatus;
-  });
-
-  // Get unique genres for filter
-  const genres = Array.from(
-    new Set(allMusics.map(m => m.genre).filter(Boolean))
-  ).sort();
-
-  // Pagination
-  const totalPages = Math.ceil(filteredMusics.length / ITEMS_PER_PAGE);
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const musics = filteredMusics.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   const toggleAudioPreview = (music: SavedMusic) => {
     if (playingMusicId === music.songId) {
@@ -250,8 +280,12 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
         return await response.json();
       }
 
-      // Remove from local state
-      setAllMusics(allMusics.filter(m => m.songId !== musicId));
+      const wasLastOnPage = musics.length === 1;
+      const pageToFetch = wasLastOnPage
+        ? Math.max(1, currentPage - 1)
+        : currentPage;
+      if (wasLastOnPage) setCurrentPage(pageToFetch);
+      await fetchCollection(pageToFetch);
     } catch (err) {
       console.error('Remove from collection error:', err);
     } finally {
@@ -265,7 +299,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
     setSelectedMusicForPublication(null);
   };
 
-  if (musics.length === 0 && allMusics.length === 0 && !isLoading) {
+  if (total === 0 && !isLoading) {
     return (
       <div className='relative h-full flex flex-col'>
         <div className='absolute inset-0 bg-slate-900/85 -z-20' />
@@ -304,7 +338,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
         >
           <div className='flex items-center justify-between gap-2'>
             <h2 className='text-2xl font-bold text-white'>
-              {t('profile.collection.title', 'profile')} ({allMusics.length})
+              {t('profile.collection.title', 'profile')} ({total})
             </h2>
           </div>
 
@@ -317,7 +351,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                 value: genreFilter,
                 options: [
                   { value: 'all', label: 'All Genres' },
-                  ...genres.map(genre => ({ value: genre, label: genre }))
+                  ...genresFromApi.map(genre => ({ value: genre, label: genre }))
                 ],
                 onChange: (value) => {
                   setGenreFilter(value);
@@ -344,7 +378,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
               setCurrentPage(1);
             }}
             hasActiveFilters={genreFilter !== 'all' || statusFilter !== 'all'}
-            filteredCount={filteredMusics.length}
+            filteredCount={total}
           />
 
         </motion.div>
@@ -377,30 +411,33 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                   onHover={setHoveredMusic}
                 />
               ))}
+            <div ref={loadMoreSentinelRef} className='h-4 w-full' aria-hidden />
           </motion.div>
         </div>
 
         {totalPages > 1 && (
-          <div className='flex justify-center gap-2 px-3 sm:px-6'>
-            <Button
-              variant='outline'
-              size='sm'
-              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-            >
-              Previous
-            </Button>
-            <span className='text-sm text-slate-400 self-center'>
-              Page {currentPage} of {totalPages}
+          <div className='flex flex-col sm:flex-row items-center justify-center gap-3 px-3 sm:px-6 py-3'>
+            <span className='text-sm text-slate-400'>
+              {t('collection.showing', 'songs')} {musics.length} {t('collection.of', 'songs')} {total}
             </span>
-            <Button
-              variant='outline'
-              size='sm'
-              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-              disabled={currentPage === totalPages}
-            >
-              Next
-            </Button>
+            {currentPage < totalPages && (
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={loadMore}
+                disabled={isLoadingMore}
+                className='min-w-[140px]'
+              >
+                {isLoadingMore ? (
+                  <>
+                    <Loader2 className='w-4 h-4 mr-2 animate-spin' />
+                    {t('collection.loading', 'songs')}
+                  </>
+                ) : (
+                  t('collection.loadMore', 'songs')
+                )}
+              </Button>
+            )}
           </div>
         )}
       </div>

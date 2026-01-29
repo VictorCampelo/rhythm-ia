@@ -1,6 +1,7 @@
 import { Document } from 'mongodb';
 import {
   getGameResultsCollection,
+  getMusicsCollection,
   getUsersCollection,
 } from '../database/collections';
 import { GameResult, GameResultWithUser } from '../types/collections';
@@ -290,9 +291,17 @@ export class GameResultService {
   }
 
   static async getSongsStats() {
+    const musicsCollection = await getMusicsCollection();
+    const publicMusics = await musicsCollection
+      .find({ isPublic: true }, { projection: { songId: 1 } })
+      .toArray();
+    const publicSongIds = publicMusics.map(m => m.songId);
+    if (publicSongIds.length === 0) return [];
+
     const gameResultsCollection = await getGameResultsCollection();
     const stats = await gameResultsCollection
       .aggregate([
+        { $match: { songId: { $in: publicSongIds } } },
         {
           $group: {
             _id: '$songId',

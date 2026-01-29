@@ -80,5 +80,14 @@
   "access": {
     "noAccess": "Sin acceso",
     "premiumRequired": "Premium requerido"
+  },
+  "collection": {
+    "loginRequired": "Inicia sesión para acceder a tu colección.",
+    "subscriptionRequired": "Se requiere suscripción para acceder a tu colección.",
+    "upgrade": "Suscribirse",
+    "showing": "Mostrando",
+    "of": "de",
+    "loading": "Cargando...",
+    "loadMore": "Cargar más"
   }
 }

@@ -9,7 +9,7 @@ export function UserPointsProgress(props: {
   userPoints: UserPoints | null;
 }) {
   return (
-    <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mt-8'>
+    <div className='grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mt-6 sm:mt-8'>
       <Card>
         <CardHeader>
           <CardTitle className='flex items-center gap-2'>

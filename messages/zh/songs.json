@@ -80,5 +80,14 @@
   "access": {
     "noAccess": "无访问权限",
     "premiumRequired": "需要高级版"
+  },
+  "collection": {
+    "loginRequired": "请登录以访问您的收藏。",
+    "subscriptionRequired": "需要订阅才能访问您的收藏。",
+    "upgrade": "升级",
+    "showing": "显示",
+    "of": "/",
+    "loading": "加载中...",
+    "loadMore": "加载更多"
   }
 }
