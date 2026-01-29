@@ -38,7 +38,9 @@ export const preloadBackgroundImage = (
 
     // Timeout para evitar bloqueio indefinido
     const timeoutId = setTimeout(() => {
-      console.warn(`[draw-background] Image load timeout for: ${url}`);
+      if (process.env.NODE_ENV === 'development') {
+        console.warn(`[draw-background] Image load timeout for: ${url}`);
+      }
       if (loadingUrl === url) {
         loadingUrl = null;
         imageLoadPromise = null;
@@ -53,7 +55,9 @@ export const preloadBackgroundImage = (
         lastSuccessfulUrl = url;
         loadingUrl = null;
         imageLoadPromise = null;
-        console.log(`[draw-background] Successfully loaded image: ${url}`);
+        if (process.env.NODE_ENV === 'development') {
+          console.log(`[draw-background] Successfully loaded image: ${url}`);
+        }
         resolve(img);
       }
     };
@@ -63,7 +67,9 @@ export const preloadBackgroundImage = (
       if (loadingUrl === url) {
         loadingUrl = null;
         imageLoadPromise = null;
-        console.warn(`[draw-background] Failed to load image: ${url}`);
+        if (process.env.NODE_ENV === 'development') {
+          console.warn(`[draw-background] Failed to load image: ${url}`);
+        }
         // Em caso de erro, resolve com null em vez de rejeitar
         // Isso permite que o jogo continue mesmo se a imagem falhar
         resolve(null);
@@ -75,7 +81,9 @@ export const preloadBackgroundImage = (
       img.src = url;
     } catch (error) {
       clearTimeout(timeoutId);
-      console.warn(`[draw-background] Error setting image src: ${url}`, error);
+      if (process.env.NODE_ENV === 'development') {
+        console.warn(`[draw-background] Error setting image src: ${url}`, error);
+      }
       if (loadingUrl === url) {
         loadingUrl = null;
         imageLoadPromise = null;

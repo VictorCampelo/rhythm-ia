@@ -24,9 +24,6 @@ export default function GameLoadingScreen({
   // Pré-carrega a imagem de fundo se disponível
   useEffect(() => {
     if (artworkUrl) {
-      console.log(
-        `[GameLoadingScreen] Preloading background image: ${artworkUrl}`
-      );
       const loadImage = async () => {
         try {
           // Define um timeout de 10 segundos para não bloquear indefinidamente
@@ -42,13 +39,17 @@ export default function GameLoadingScreen({
             timeoutPromise,
           ]);
 
-          console.log(
-            `[GameLoadingScreen] Successfully preloaded image: ${artworkUrl}`
-          );
+          if (process.env.NODE_ENV === 'development') {
+            console.log(
+              `[GameLoadingScreen] Successfully preloaded image: ${artworkUrl}`
+            );
+          }
         } catch (error) {
-          console.error(
-            `[GameLoadingScreen] Error preloading image: ${error instanceof Error ? error.message : 'Unknown error'}`
-          );
+          if (process.env.NODE_ENV === 'development') {
+            console.error(
+              `[GameLoadingScreen] Error preloading image: ${error instanceof Error ? error.message : 'Unknown error'}`
+            );
+          }
           // Não bloqueamos o jogo mesmo que a imagem falhe no carregamento
         }
       };

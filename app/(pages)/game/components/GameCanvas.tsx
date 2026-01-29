@@ -164,8 +164,7 @@ export default function GameCanvas({
   const handleStudioMouseUp = useCallback(
     (event: React.MouseEvent<HTMLCanvasElement>) => {
       if (isDraggingRef.current && draggedPointRef.current) {
-        // Studio mode functionality - not used in health system
-        console.log('Studio mode point update');
+        // Studio mode point update
       } else if (!isDraggingRef.current) {
         handleClickEvent(event);
       }
@@ -273,7 +272,7 @@ export default function GameCanvas({
     visualEffectsRef,
     nextEffectId,
     isMobile,
-    combo,
+    comboRef,
     effectivePerformanceMode,
     animationFrameRef,
     isStudioMode

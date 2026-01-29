@@ -110,27 +110,34 @@ function getCachedColor(
   return colorCache.get(key)!;
 }
 
+const MIN_GRADIENT_RADIUS = 1;
+
+// Cache gradient by (color, type, radius) only - gradient is defined at origin (0,0).
+// Draw with ctx.translate(x,y) so we reuse the same gradient for all circles.
 function getCachedGradient(
   ctx: CanvasRenderingContext2D,
-  key: string,
-  x: number,
-  y: number,
   radius: number,
   color: string,
   type: 'main' | 'inner'
 ): CanvasGradient {
-  const cacheKey = `${key}_${x}_${y}_${radius}_${color}_${type}`;
+  const safeRadius = Math.max(
+    MIN_GRADIENT_RADIUS,
+    Math.round(Number(radius) || MIN_GRADIENT_RADIUS)
+  );
+  const cacheKey = `${color}_${type}_${safeRadius}`;
   if (!gradientCache.has(cacheKey)) {
     let gradient: CanvasGradient;
+    const cx = 0;
+    const cy = 0;
 
     if (type === 'main') {
       gradient = ctx.createRadialGradient(
-        x - radius * GRADIENT_OFFSET_MULTIPLIER,
-        y - radius * GRADIENT_OFFSET_MULTIPLIER,
+        cx - safeRadius * GRADIENT_OFFSET_MULTIPLIER,
+        cy - safeRadius * GRADIENT_OFFSET_MULTIPLIER,
         0,
-        x,
-        y,
-        radius * GRADIENT_RADIUS_MULTIPLIER
+        cx,
+        cy,
+        safeRadius * GRADIENT_RADIUS_MULTIPLIER
       );
       gradient.addColorStop(
         GRADIENT_STOP_POSITIONS[0],
@@ -146,7 +153,7 @@ function getCachedGradient(
         getCachedColor(color, GRADIENT_BRIGHTNESS_VALUES[2], 0)
       );
     } else {
-      gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, safeRadius);
       gradient.addColorStop(
         INNER_GRADIENT_STOP_POSITIONS[0],
         getCachedColor(color, INNER_GRADIENT_BRIGHTNESS_VALUES[0], 0)
@@ -166,34 +173,34 @@ function getCachedGradient(
   return gradientCache.get(cacheKey)!;
 }
 
-function getCachedPath(
-  shape: number,
-  x: number,
-  y: number,
-  radius: number
-): Path2D {
-  const key = `${shape}_${x}_${y}_${radius}`;
+// Cache path by (shape, radius) only - path is centered at origin (0,0).
+// Draw with ctx.translate(x,y) so we reuse the same path for all circles.
+function getCachedPath(shape: number, radius: number): Path2D {
+  const safeRadius = Math.max(
+    MIN_GRADIENT_RADIUS,
+    Math.round(Number(radius) || MIN_GRADIENT_RADIUS)
+  );
+  const key = `${shape}_${safeRadius}`;
   if (!pathCache.has(key)) {
     const path = new Path2D();
+    const x = 0;
+    const y = 0;
 
     if (shape === 0) {
-      // Circle
-      path.arc(x, y, radius, 0, PI2);
+      path.arc(x, y, safeRadius, 0, PI2);
     } else if (shape === 1) {
-      // Diamond
-      path.moveTo(x, y - radius);
-      path.lineTo(x + radius, y);
-      path.lineTo(x, y + radius);
-      path.lineTo(x - radius, y);
+      path.moveTo(x, y - safeRadius);
+      path.lineTo(x + safeRadius, y);
+      path.lineTo(x, y + safeRadius);
+      path.lineTo(x - safeRadius, y);
       path.closePath();
     } else {
-      // Hexagon
       const angleStep = Math.PI / 3;
-      path.moveTo(x + radius, y);
+      path.moveTo(x + safeRadius, y);
       for (let i = 1; i < 6; i++) {
         const angle = i * angleStep;
-        const pointX = x + Math.cos(angle) * radius;
-        const pointY = y + Math.sin(angle) * radius;
+        const pointX = x + Math.cos(angle) * safeRadius;
+        const pointY = y + Math.sin(angle) * safeRadius;
         path.lineTo(pointX, pointY);
       }
       path.closePath();
@@ -226,28 +233,16 @@ let lastCanvasHeight = 0;
 let cachedResponsiveScale = 1;
 let cachedIsMobile = false;
 
-// Clear caches periodically to prevent memory leaks
-const CACHE_CLEANUP_INTERVAL = 30000; // 30 seconds
+// Clear caches periodically to prevent memory growth
+const CACHE_CLEANUP_INTERVAL = 10000; // 10 seconds
 let lastCacheCleanup = Date.now();
 
 function cleanupCaches() {
   const now = Date.now();
   if (now - lastCacheCleanup > CACHE_CLEANUP_INTERVAL) {
-    // Clear color cache if it gets too large
-    if (colorCache.size > 1000) {
-      colorCache.clear();
-    }
-
-    // Clear gradient cache if it gets too large
-    if (gradientCache.size > 500) {
-      gradientCache.clear();
-    }
-
-    // Clear path cache if it gets too large
-    if (pathCache.size > 1000) {
-      pathCache.clear();
-    }
-
+    if (colorCache.size > 200) colorCache.clear();
+    if (gradientCache.size > 150) gradientCache.clear();
+    if (pathCache.size > 50) pathCache.clear();
     lastCacheCleanup = now;
   }
 }
@@ -434,7 +429,7 @@ export const drawCircle = (
         cachedResponsiveScale
     )
   );
-  const hitRadius = baseRadius * scale;
+  const hitRadius = Math.max(MIN_GRADIENT_RADIUS, baseRadius * scale);
   const approachRadius = hitRadius * approachScale;
 
   ctx.save();
@@ -479,25 +474,17 @@ export const drawCircle = (
     }
   }
 
-  // Draw main circle with cached gradient/color
-  const mainPath = getCachedPath(shape, x, y, hitRadius);
-
+  // Draw main circle with cached gradient/color (path and gradient at origin, translate to x,y)
+  ctx.globalAlpha = opacity;
+  ctx.save();
+  ctx.translate(x, y);
   if (!performanceMode) {
-    ctx.fillStyle = getCachedGradient(
-      ctx,
-      'main',
-      x,
-      y,
-      hitRadius,
-      adjustedColor,
-      'main'
-    );
+    ctx.fillStyle = getCachedGradient(ctx, hitRadius, adjustedColor, 'main');
   } else {
     ctx.fillStyle = adjustedColor;
   }
-
-  ctx.globalAlpha = opacity;
-  ctx.fill(mainPath);
+  ctx.fill(getCachedPath(shape, hitRadius));
+  ctx.restore();
 
   // Hit animation with expanding ring
   if (
@@ -534,17 +521,18 @@ export const drawCircle = (
 
   ctx.globalAlpha = opacity;
 
-  // Draw border with appropriate styling
+  // Draw border with appropriate styling (path is at origin, translate to x,y)
+  ctx.save();
+  ctx.translate(x, y);
+  const borderPath = getCachedPath(shape, hitRadius);
   if (!performanceMode && isNextInSequence && opacity > 0.4) {
-    // Bright white border for next circle
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
     ctx.lineWidth = NEXT_SEQUENCE_BORDER_WIDTH;
     ctx.shadowColor = '#FFFFFF';
     ctx.shadowBlur = 8;
-    ctx.stroke(mainPath);
+    ctx.stroke(borderPath);
     ctx.shadowBlur = 0;
   } else if (belongsToNextGroup) {
-    // Brighter border for same group circles
     ctx.strokeStyle = getCachedColor(
       adjustedColor,
       BORDER_BRIGHTNESS_ADJUSTMENT + 10,
@@ -555,10 +543,9 @@ export const drawCircle = (
       ctx.shadowColor = adjustedColor;
       ctx.shadowBlur = BORDER_SHADOW_BLUR;
     }
-    ctx.stroke(mainPath);
+    ctx.stroke(borderPath);
     ctx.shadowBlur = 0;
   } else {
-    // Standard border for other circles
     ctx.strokeStyle = getCachedColor(
       adjustedColor,
       BORDER_BRIGHTNESS_ADJUSTMENT,
@@ -569,32 +556,25 @@ export const drawCircle = (
       ctx.shadowColor = adjustedColor;
       ctx.shadowBlur = BORDER_SHADOW_BLUR * 0.6;
     }
-    ctx.stroke(mainPath);
+    ctx.stroke(borderPath);
     ctx.shadowBlur = 0;
   }
+  ctx.restore();
 
   ctx.shadowBlur = 0;
 
-  // Draw inner circle with cached gradient
+  // Draw inner circle with cached gradient (path and gradient at origin, translate to x,y)
   const innerRadius = hitRadius * INNER_RADIUS_MULTIPLIER;
-  const innerPath = getCachedPath(shape, x, y, innerRadius);
-
+  ctx.globalAlpha = opacity * INNER_CIRCLE_OPACITY;
+  ctx.save();
+  ctx.translate(x, y);
   if (!performanceMode) {
-    ctx.fillStyle = getCachedGradient(
-      ctx,
-      'inner',
-      x,
-      y,
-      innerRadius,
-      adjustedColor,
-      'inner'
-    );
+    ctx.fillStyle = getCachedGradient(ctx, innerRadius, adjustedColor, 'inner');
   } else {
     ctx.fillStyle = getCachedColor(adjustedColor, INNER_FALLBACK_BRIGHTNESS, 0);
   }
-
-  ctx.globalAlpha = opacity * INNER_CIRCLE_OPACITY;
-  ctx.fill(innerPath);
+  ctx.fill(getCachedPath(shape, innerRadius));
+  ctx.restore();
 
   // Draw text with optimized font handling
   if (baseOpacity > 0.15) {

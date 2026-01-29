@@ -32,11 +32,16 @@ export function useHealthSystem({
 
   const lastUpdateTimeRef = useRef<number>(Date.now());
   const animationFrameRef = useRef<number | undefined>(undefined);
+  const lastRenderedHealthRef = useRef<number | null>(null);
+  const lastRenderedGameOverRef = useRef<boolean>(false);
 
   // Update health system when game mode changes
   useEffect(() => {
     healthSystemRef.current.reset(gameMode);
-    setHealthState(healthSystemRef.current.getState());
+    const state = healthSystemRef.current.getState();
+    lastRenderedHealthRef.current = state.currentHealth;
+    lastRenderedGameOverRef.current = state.isGameOver;
+    setHealthState(state);
   }, [gameMode]);
 
   // Apply time-based health decay
@@ -48,28 +53,31 @@ export function useHealthSystem({
       const deltaTime = now - lastUpdateTimeRef.current;
       lastUpdateTimeRef.current = now;
 
-      // Only apply decay if game is actually playing
       if (deltaTime > 100) {
-        // Prevent huge decay spikes
         healthSystemRef.current.applyTimeDecay(deltaTime);
         const newState = healthSystemRef.current.getState();
 
-        console.log('Health decay - Current health:', newState.currentHealth);
+        const healthChanged =
+          lastRenderedHealthRef.current !== null &&
+          Math.floor(newState.currentHealth) !==
+            Math.floor(lastRenderedHealthRef.current);
+        const gameOverChanged =
+          newState.isGameOver !== lastRenderedGameOverRef.current;
 
-        setHealthState(newState);
-        onHealthChange?.(newState);
-
-        // Check for game over
-        if (newState.isGameOver && !healthState.isGameOver) {
-          console.log('GAME OVER FROM DECAY!');
-          onGameOver?.();
+        if (healthChanged || gameOverChanged) {
+          lastRenderedHealthRef.current = newState.currentHealth;
+          lastRenderedGameOverRef.current = newState.isGameOver;
+          setHealthState(newState);
+          onHealthChange?.(newState);
+          if (newState.isGameOver && gameOverChanged) {
+            onGameOver?.();
+          }
         }
       }
 
       animationFrameRef.current = requestAnimationFrame(updateHealthDecay);
     };
 
-    // Start decay after 2 seconds delay
     const startDelay = setTimeout(() => {
       animationFrameRef.current = requestAnimationFrame(updateHealthDecay);
     }, 2000);
@@ -80,47 +88,33 @@ export function useHealthSystem({
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [gameMode, healthState.isGameOver, onGameOver, onHealthChange]);
+  }, [gameMode, onGameOver, onHealthChange]);
 
   // Process hit results
   const processHit = useCallback(
     (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => {
-      console.log(
-        'Processing hit:',
-        accuracy,
-        'Current health before:',
-        healthState.currentHealth
-      );
-
       healthSystemRef.current.processHit(accuracy);
       const newState = healthSystemRef.current.getState();
-      console.log(
-        'Health after hit:',
-        newState.currentHealth,
-        'Game over:',
-        newState.isGameOver
-      );
 
+      lastRenderedHealthRef.current = newState.currentHealth;
+      lastRenderedGameOverRef.current = newState.isGameOver;
       setHealthState(newState);
       onHealthChange?.(newState);
 
       if (newState.isGameOver && !healthState.isGameOver) {
-        console.log('GAME OVER TRIGGERED!');
         onGameOver?.();
       }
     },
-    [
-      healthState.isGameOver,
-      healthState.currentHealth,
-      onGameOver,
-      onHealthChange,
-    ]
+    [healthState.isGameOver, onGameOver, onHealthChange]
   );
 
   // Reset health system
   const reset = useCallback((newGameMode?: GameMode) => {
     healthSystemRef.current.reset(newGameMode);
-    setHealthState(healthSystemRef.current.getState());
+    const state = healthSystemRef.current.getState();
+    lastRenderedHealthRef.current = state.currentHealth;
+    lastRenderedGameOverRef.current = state.isGameOver;
+    setHealthState(state);
     lastUpdateTimeRef.current = Date.now();
   }, []);
 

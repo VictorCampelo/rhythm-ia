@@ -1,4 +1,4 @@
-import { RefObject } from 'react';
+import { RefObject, useEffect } from 'react';
 import { GameState } from '../../../lib/processing/game-processing/game-state';
 import { ClickablePoint } from '../../../lib/types/game-canvas-types';
 import { MusicPlayer } from '../../../lib/utils/music-player';
@@ -32,128 +32,129 @@ export const useGameLoop = (
   visualEffectsRef: RefObject<VisualEffects>,
   _nextEffectId: RefObject<number>,
   isMobile: boolean,
-  combo: number,
+  comboRef: RefObject<number>,
   performanceMode: boolean,
   animationFrameRef: RefObject<number | undefined>,
   isStudioMode?: boolean
 ) => {
-  const canvas = canvasRef.current;
-  const ctx = canvas?.getContext('2d', {
-    alpha: true,
-    desynchronized: true, // Reduces input latency
-  });
-  if (!canvas || !ctx) return;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d', {
+      alpha: true,
+      desynchronized: true, // Reduces input latency
+    });
+    if (!canvas || !ctx || !gameState || !musicPlayer) return;
 
-  // Don't clear canvas at the start - let game loop handle it
-  if (!gameState || !musicPlayer) return;
+    const dpr = cachedDpr;
+    const displayWidth = canvas.width / dpr;
+    const displayHeight = canvas.height / dpr;
 
-  // Get DPI for coordinate calculations
-  const dpr = cachedDpr;
-  // Calculate display dimensions (CSS pixels, not canvas pixels)
-  const displayWidth = canvas.width / dpr;
-  const displayHeight = canvas.height / dpr;
+    const gameLoop = (timestamp: number) => {
+      const deltaTime = timestamp - lastFrameTime;
 
-  const gameLoop = (timestamp: number) => {
-    const deltaTime = timestamp - lastFrameTime;
+      const adjustedFrameTime = isStudioMode ? FRAME_TIME : FRAME_TIME * 0.95;
+      if (deltaTime < adjustedFrameTime && !isStudioMode) {
+        animationFrameRef.current = requestAnimationFrame(gameLoop);
+        return;
+      }
 
-    // Adaptive frame rate limiting - more lenient for high-refresh displays
-    const adjustedFrameTime = isStudioMode ? FRAME_TIME : FRAME_TIME * 0.95;
-    if (deltaTime < adjustedFrameTime && !isStudioMode) {
-      animationFrameRef.current = requestAnimationFrame(gameLoop);
-      return;
-    }
+      lastFrameTime = timestamp;
 
-    lastFrameTime = timestamp;
+      const musicCurrentTime = isPlaying
+        ? musicPlayer.getCurrentTime() * 1000
+        : 0;
 
-    // Get precise timing for better synchronization
-    const musicCurrentTime = isPlaying
-      ? musicPlayer.getCurrentTime() * 1000
-      : 0;
+      const renderingDelayBuffer = isMobile ? 5 : 3;
+      const adjustedCurrentTime = musicCurrentTime + renderingDelayBuffer;
 
-    // Apply a small buffer to compensate for rendering delay
-    // Reduced delay for tighter sync with higher FPS
-    const renderingDelayBuffer = isMobile ? 5 : 3;
-    const adjustedCurrentTime = musicCurrentTime + renderingDelayBuffer;
+      ctx.clearRect(0, 0, displayWidth, displayHeight);
 
-    // Clear canvas with transparency (use display dimensions)
-    ctx.clearRect(0, 0, displayWidth, displayHeight);
+      gameState.update(adjustedCurrentTime);
 
-    gameState.update(adjustedCurrentTime);
-
-    const pointsToDraw = gameState.getActivePoints(adjustedCurrentTime);
-    const nextPoint = gameState.getNextPoint();
-    const nextGroupId = nextPoint?.groupId;
-
-    // Always draw group connections for better visual feedback
-    if (pointsToDraw.length > 1) {
-      drawGroupConnections(
-        ctx,
-        pointsToDraw,
-        adjustedCurrentTime,
-        gameState.APPEAR_WINDOW,
-        gameState.OK_WINDOW,
-        isMobile,
-        performanceMode,
-        _nextEffectId,
-        visualEffectsRef,
-        isStudioMode
-      );
-    }
-
-    // Render all points for better gameplay
-    const pointsToRender = pointsToDraw;
-
-    for (const point of pointsToRender) {
-      drawCircle(
-        ctx,
-        point,
-        adjustedCurrentTime,
-        gameState.APPEAR_WINDOW,
-        gameState.OK_WINDOW,
-        nextGroupId,
-        isMobile,
-        performanceMode,
-        isStudioMode
-      );
-    }
-
-    // Draw timing indicator for better gameplay
-    if (!isStudioMode) {
+      const pointsToDraw = gameState.getActivePoints(adjustedCurrentTime);
       const nextPoint = gameState.getNextPoint();
-      if (nextPoint) {
-        const timeToHit = nextPoint.time - adjustedCurrentTime;
-        if (timeToHit > 0 && timeToHit <= 1000) {
-          // Within 1 second
-          // Use display dimensions (CSS pixels) for DPI-aware rendering
-          drawTimingIndicator(
-            ctx,
-            nextPoint,
-            timeToHit,
-            displayWidth,
-            displayHeight,
-            isMobile
-          );
+      const nextGroupId = nextPoint?.groupId;
+
+      if (pointsToDraw.length > 1) {
+        drawGroupConnections(
+          ctx,
+          pointsToDraw,
+          adjustedCurrentTime,
+          gameState.APPEAR_WINDOW,
+          gameState.OK_WINDOW,
+          isMobile,
+          performanceMode,
+          _nextEffectId,
+          visualEffectsRef,
+          isStudioMode
+        );
+      }
+
+      const pointsToRender = pointsToDraw;
+
+      for (const point of pointsToRender) {
+        drawCircle(
+          ctx,
+          point,
+          adjustedCurrentTime,
+          gameState.APPEAR_WINDOW,
+          gameState.OK_WINDOW,
+          nextGroupId,
+          isMobile,
+          performanceMode,
+          isStudioMode
+        );
+      }
+
+      if (!isStudioMode) {
+        const nextPoint = gameState.getNextPoint();
+        if (nextPoint) {
+          const timeToHit = nextPoint.time - adjustedCurrentTime;
+          if (timeToHit > 0 && timeToHit <= 1000) {
+            drawTimingIndicator(
+              ctx,
+              nextPoint,
+              timeToHit,
+              displayWidth,
+              displayHeight,
+              isMobile
+            );
+          }
         }
       }
-    }
 
-    updateVisualEffects(ctx, visualEffectsRef, isMobile);
+      updateVisualEffects(ctx, visualEffectsRef, isMobile);
 
-    // Update fun effects (fire, flying text, etc)
-    updateFunEffects(ctx, visualEffectsRef, isMobile, performanceMode);
+      updateFunEffects(ctx, visualEffectsRef, isMobile, performanceMode);
 
-    if (!performanceMode) {
-      drawFeverEffect(ctx, adjustedCurrentTime, combo, performanceMode);
-    }
+      if (!performanceMode) {
+        drawFeverEffect(
+          ctx,
+          adjustedCurrentTime,
+          comboRef.current,
+          performanceMode
+        );
+      }
 
-    // Schedule next frame
+      animationFrameRef.current = requestAnimationFrame(gameLoop);
+    };
+
     animationFrameRef.current = requestAnimationFrame(gameLoop);
-  };
 
-  if (animationFrameRef.current) {
-    cancelAnimationFrame(animationFrameRef.current);
-  }
-  animationFrameRef.current = requestAnimationFrame(gameLoop);
+    return () => {
+      if (animationFrameRef.current !== undefined) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = undefined;
+      }
+    };
+  }, [
+    isPlaying,
+    isStudioMode,
+    gameState,
+    musicPlayer,
+    isMobile,
+    performanceMode,
+  ]);
 };
 
 const drawTimingIndicator = (

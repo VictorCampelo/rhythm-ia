@@ -58,7 +58,6 @@ export default function GameLayout({
     healthState,
     processHit,
     reset: resetHealth,
-    isInDangerZone,
   } = useHealthSystem({
     gameMode,
     onGameOver: () => {
@@ -75,12 +74,6 @@ export default function GameLayout({
   // Process hits and update health
   const handleHitWithHealth = useCallback(
     (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => {
-      console.log(
-        'RhythmGameLayout handleHitWithHealth:',
-        accuracy,
-        'Game mode:',
-        gameMode
-      );
       if (gameMode === 'life') {
         processHit(accuracy);
       }
