@@ -2,20 +2,20 @@
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { SearchFilter } from '@/components/ui/search-filter';
 import { useUserPoints } from '@/hooks/use-user-points';
+import { useIntl } from '@/providers/IntlProvider';
 import { Check, Coins, Loader2, Music, Pause, Play, Plus } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { MusicCard } from './shared/MusicCard';
+import { TabEmptyState } from './shared/TabEmptyState';
+import { TabFilterHeader } from './shared/TabFilterHeader';
+import { SongDetailModalShell } from './shared/SongDetailModalShell';
+import { TabLayout } from './shared/TabLayout';
 
 interface CommunityGalleryMusicItem {
   _id: string;
@@ -58,6 +58,7 @@ function MusicPreviewDialog({
   onAddToCollection,
   isAddingToCollection,
 }: MusicPreviewDialogProps) {
+  const { t } = useIntl();
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -86,37 +87,35 @@ function MusicPreviewDialog({
   if (!music?.music) return null;
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className='bg-transparent border-0 p-0 text-white max-w-[95vw] sm:max-w-md max-h-[85vh] mx-auto'>
-        <div className='bg-slate-900/90 backdrop-blur-md border border-indigo-400/30 rounded-xl shadow-2xl max-h-full flex flex-col'>
-          <div className='relative flex-shrink-0'>
-            <div className='relative w-full aspect-[4/3]'>
-              <Image
-                src={music.music.imageUrl}
-                alt={music.music.title}
-                fill
-                className='object-cover rounded-t-xl'
-              />
-              <div className='absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent rounded-t-xl' />
-            </div>
-
-            <div className='absolute top-2 right-2 flex gap-2'>
-              <Badge
-                variant='secondary'
-                className='bg-slate-700/80 text-white border-slate-600/50'
-              >
-                {music.music.genre}
-              </Badge>
-              {music.pointPrice > 0 && (
-                <Badge className='bg-yellow-600/80 text-white border-yellow-500/50'>
-                  <Coins className='w-3 h-3 mr-1' />
-                  {music.pointPrice}
-                </Badge>
-              )}
-            </div>
-          </div>
-
-          <div className='flex-1 min-h-0 overflow-y-auto p-4 space-y-4'>
+    <SongDetailModalShell
+      open={isOpen}
+      onOpenChange={onClose}
+      imageSlot={
+        <Image
+          src={music.music.imageUrl}
+          alt={music.music.title}
+          fill
+          className='object-cover rounded-t-xl'
+        />
+      }
+      topRightSlot={
+        <div className='flex gap-2'>
+          <Badge
+            variant='secondary'
+            className='bg-slate-700/80 text-white border-slate-600/50'
+          >
+            {music.music.genre}
+          </Badge>
+          {music.pointPrice > 0 && (
+            <Badge className='bg-yellow-600/80 text-white border-yellow-500/50'>
+              <Coins className='w-3 h-3 mr-1' />
+              {music.pointPrice}
+            </Badge>
+          )}
+        </div>
+      }
+    >
+      <div className='p-4 space-y-4'>
             <div className='text-left space-y-1'>
               <DialogTitle className='text-lg font-bold text-white'>
                 {music.music.title}
@@ -166,11 +165,14 @@ function MusicPreviewDialog({
                 buttonIcon = <Plus className='w-4 h-4 mr-2' />;
               }
 
-              let buttonText = 'Add to Collection (Free)';
+              let buttonText = t('tabs.communityGallery.addToCollectionFree', 'songs');
               if (music.isInUserCollection) {
-                buttonText = 'In Collection';
+                buttonText = t('tabs.communityGallery.inCollection', 'songs');
               } else if (music.pointPrice > 0) {
-                buttonText = `Add for ${music.pointPrice} points`;
+                buttonText = t('tabs.communityGallery.addForPoints', 'songs').replace(
+                  '{points}',
+                  String(music.pointPrice)
+                );
               }
 
               return (
@@ -185,20 +187,19 @@ function MusicPreviewDialog({
                 </Button>
               );
             })()}
-          </div>
 
           <audio ref={audioRef} src={music.music.musicUrl} preload='metadata'>
             <track kind='captions' />
           </audio>
-        </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </SongDetailModalShell>
   );
 }
 
 const ITEMS_PER_PAGE = 12;
 
 export function CommunityGalleryTab() {
+  const { t } = useIntl();
   const [allMusics, setAllMusics] = useState<CommunityGalleryMusicItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedMusic, setSelectedMusic] =
@@ -229,11 +230,11 @@ export function CommunityGalleryTab() {
         setCurrentPage(1);
       } else {
         console.error('Failed to fetch community gallery music:', data.error);
-        toast.error('Failed to load community gallery music');
+        toast.error(t('tabs.communityGallery.errors.loadFailed', 'songs'));
       }
     } catch (error) {
       console.error('Failed to fetch community gallery music:', error);
-      toast.error('Failed to load community gallery music');
+      toast.error(t('tabs.communityGallery.errors.loadFailed', 'songs'));
     } finally {
       setIsLoading(false);
     }
@@ -306,11 +307,11 @@ export function CommunityGalleryTab() {
         // Close preview dialog
         setIsPreviewOpen(false);
       } else {
-        toast.error(data.error?.message || 'Failed to add music to collection');
+        toast.error(data.error?.message || t('tabs.communityGallery.errors.addFailed', 'songs'));
       }
     } catch (error) {
       console.error('Failed to add music to collection:', error);
-      toast.error('Failed to add music to collection');
+      toast.error(t('tabs.communityGallery.errors.addFailed', 'songs'));
     } finally {
       setIsAddingToCollection(false);
     }
@@ -318,137 +319,113 @@ export function CommunityGalleryTab() {
 
   if (isLoading) {
     return (
-      <div className='flex items-center justify-center py-12'>
-        <Loader2 className='w-8 h-8 animate-spin text-muted-foreground' />
-      </div>
+      <TabLayout showBackground header={null}>
+        <div className='flex items-center justify-center py-12'>
+          <Loader2 className='w-8 h-8 animate-spin text-slate-400' />
+        </div>
+      </TabLayout>
     );
   }
 
   if (musics.length === 0) {
     return (
-      <Card>
-        <CardContent className='flex flex-col items-center justify-center py-12'>
-          <Music className='w-16 h-16 text-muted-foreground mb-4' />
-          <h3 className='text-lg font-semibold mb-2'>
-            No Community Music Available
-          </h3>
-          <p className='text-muted-foreground text-center'>
-            Check back later for new music from the community!
-          </p>
-        </CardContent>
-      </Card>
+      <TabLayout showBackground header={null}>
+        <TabEmptyState
+          icon={Music}
+          title={t('tabs.communityGallery.empty.title', 'songs')}
+          description={t('tabs.communityGallery.empty.description', 'songs')}
+        />
+      </TabLayout>
     );
   }
 
   return (
-    <div className='space-y-4'>
-      <div className='flex items-center justify-between'>
-        <h2 className='text-1xl font-bold'>Community Gallery</h2>
-      </div>
-
-      {/* Search and Filter */}
-      <SearchFilter
-        searchTerm={searchQuery}
-        setSearchTerm={(value) => {
-          setSearchQuery(value);
-          setCurrentPage(1);
-        }}
-        filters={[
-          {
-            name: 'genre',
-            value: genreFilter,
-            options: [
-              { value: 'all', label: 'All Genres' },
-              ...genres
-                .filter((genre): genre is string => Boolean(genre))
-                .map(genre => ({ value: genre, label: genre }))
-            ],
-            onChange: (value) => {
-              setGenreFilter(value);
+    <>
+    <TabLayout
+      showBackground
+      header={
+        <TabFilterHeader title={t('tabs.communityGallery.label', 'songs')}>
+          <SearchFilter
+            searchTerm={searchQuery}
+            setSearchTerm={(value) => {
+              setSearchQuery(value);
               setCurrentPage(1);
-            }
-          }
-        ]}
-        clearFilters={() => {
-          setSearchQuery('');
-          setGenreFilter('all');
-          setCurrentPage(1);
-        }}
-        hasActiveFilters={!!(searchQuery || genreFilter !== 'all')}
-        filteredCount={filteredMusics.length}
-      />
-
-      {/* Results count */}
-      <div className='text-sm text-muted-foreground'>
-        Showing {musics.length > 0 ? startIndex + 1 : 0}-
-        {Math.min(startIndex + ITEMS_PER_PAGE, filteredMusics.length)} of{' '}
-        {filteredMusics.length} results
+            }}
+            filters={[
+              {
+                name: 'genre',
+                value: genreFilter,
+                options: [
+                  { value: 'all', label: t('tabs.communityGallery.allGenres', 'songs') },
+                  ...genres
+                    .filter((genre): genre is string => Boolean(genre))
+                    .map(genre => ({ value: genre, label: genre })),
+                ],
+                onChange: (value) => {
+                  setGenreFilter(value);
+                  setCurrentPage(1);
+                },
+              },
+            ]}
+            clearFilters={() => {
+              setSearchQuery('');
+              setGenreFilter('all');
+              setCurrentPage(1);
+            }}
+            hasActiveFilters={!!(searchQuery || genreFilter !== 'all')}
+            filteredCount={filteredMusics.length}
+          />
+        </TabFilterHeader>
+      }
+    >
+      <div className='text-sm text-slate-400 mb-2'>
+        {t('tabs.communityGallery.showingResults', 'songs')
+          .replace('{start}', String(musics.length > 0 ? startIndex + 1 : 0))
+          .replace('{end}', String(Math.min(startIndex + ITEMS_PER_PAGE, filteredMusics.length)))
+          .replace('{total}', String(filteredMusics.length))}
       </div>
-
-      {/* Grid */}
-      <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4'>
+      <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-10 pt-2'>
         {musics.map((music, index) => (
-          <button
+          <MusicCard
             key={music._id}
-            className='w-full text-left cursor-pointer select-none group focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-xl p-1'
+            imageUrl={music.music?.imageUrl || '/placeholder.jpg'}
+            title={music.music?.title || music.title}
+            artist={music.music?.artist || music.artist}
             onClick={() => handleMusicClick(music)}
-          >
-            <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
-              <div className='absolute inset-0 rounded-full bg-gradient-to-br from-slate-400/50 via-slate-700 to-slate-950 shadow-2xl border border-slate-700/60 group-hover:shadow-indigo-500/40 transition-all duration-300'>
-                <div className='absolute inset-1 rounded-full border border-white/5' />
-                <div className='absolute inset-2 rounded-full border border-white/10 opacity-70' />
-                <div className='absolute inset-3 rounded-full overflow-hidden shadow-inner'>
-                  <Image
-                    src={music.music?.imageUrl || '/placeholder.jpg'}
-                    alt={music.music?.title || music.title}
-                    fill
-                    priority={index < 4} // Prioritize first 4 images (above the fold)
-                    className='object-cover rounded-full transition-transform duration-500 group-hover:scale-110'
-                  />
-                  <div className='absolute inset-0 rounded-full bg-gradient-to-t from-black/55 via-transparent to-transparent' />
-                </div>
-                <div className='absolute inset-7 rounded-full border border-white/15 animate-spin-slow group-hover:animate-[spin_6s_linear_infinite]' />
-
-                <div className='absolute top-3 left-3 flex flex-col gap-1 text-[11px]'>
-                  {music.isInUserCollection && (
-                    <Badge className='bg-green-500/90 border border-green-400/30 text-white shadow-lg backdrop-blur-sm'>
-                      <Check className='w-3 h-3 mr-1' />
-                      Owned
-                    </Badge>
-                  )}
-                </div>
-                {music.pointPrice > 0 && (
-                  <div className='absolute top-3 right-3'>
-                    <Badge className='bg-yellow-500/90 border border-yellow-400/30 text-white shadow-lg backdrop-blur-sm'>
-                      <Coins className='w-3 h-3 mr-1' />
-                      {music.pointPrice}
-                    </Badge>
-                  </div>
+            imagePriority={index < 4}
+            badgesLeft={
+              music.isInUserCollection ? (
+                <Badge className='bg-green-500/90 border border-green-400/30 text-white shadow-lg backdrop-blur-sm'>
+                  <Check className='w-3 h-3 mr-1' />
+                  {t('tabs.communityGallery.owned', 'songs')}
+                </Badge>
+              ) : null
+            }
+            badgesRight={
+              music.pointPrice > 0 ? (
+                <Badge className='bg-yellow-500/90 border border-yellow-400/30 text-white shadow-lg backdrop-blur-sm'>
+                  <Coins className='w-3 h-3 mr-1' />
+                  {music.pointPrice}
+                </Badge>
+              ) : null
+            }
+            subtitle={
+              <>
+                <p className='text-[11px] uppercase tracking-wide text-slate-500'>
+                  {music.music?.genre || t('tabs.communityGallery.unknownGenre', 'songs')}
+                </p>
+                {music.pointPrice > 0 ? (
+                  <p className='text-[11px] text-yellow-300 font-semibold'>
+                    {music.pointPrice} {t('tabs.communityGallery.points', 'songs')}
+                  </p>
+                ) : (
+                  <p className='text-[11px] text-green-300 font-semibold'>
+                    {t('tabs.communityGallery.freeToAdd', 'songs')}
+                  </p>
                 )}
-              </div>
-            </div>
-
-            <div className='mt-2 text-center space-y-1'>
-              <h4 className='font-semibold text-white text-sm truncate group-hover:text-indigo-300 transition-colors duration-200'>
-                {music.music?.title || music.title}
-              </h4>
-              <p className='text-xs text-slate-400 truncate'>
-                {music.music?.artist || music.artist}
-              </p>
-              <p className='text-[11px] uppercase tracking-wide text-slate-500'>
-                {music.music?.genre || 'Unknown'}
-              </p>
-              {music.pointPrice > 0 ? (
-                <p className='text-[11px] text-yellow-300 font-semibold'>
-                  {music.pointPrice} points
-                </p>
-              ) : (
-                <p className='text-[11px] text-green-300 font-semibold'>
-                  Free to add
-                </p>
-              )}
-            </div>
-          </button>
+              </>
+            }
+          />
         ))}
       </div>
 
@@ -461,7 +438,7 @@ export function CommunityGalleryTab() {
             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
             disabled={currentPage === 1}
           >
-            Previous
+            {t('previous', 'common')}
           </Button>
           <div className='flex items-center gap-1'>
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
@@ -482,18 +459,19 @@ export function CommunityGalleryTab() {
             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages}
           >
-            Next
+            {t('next', 'common')}
           </Button>
         </div>
       )}
+    </TabLayout>
 
-      <MusicPreviewDialog
-        music={selectedMusic}
-        isOpen={isPreviewOpen}
-        onClose={() => setIsPreviewOpen(false)}
-        onAddToCollection={handleAddToCollection}
-        isAddingToCollection={isAddingToCollection}
-      />
-    </div>
+    <MusicPreviewDialog
+      music={selectedMusic}
+      isOpen={isPreviewOpen}
+      onClose={() => setIsPreviewOpen(false)}
+      onAddToCollection={handleAddToCollection}
+      isAddingToCollection={isAddingToCollection}
+    />
+    </>
   );
 }

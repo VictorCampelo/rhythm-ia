@@ -9,7 +9,6 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useUserData } from '@/contexts/UserDataContext';
 import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
@@ -31,6 +30,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SearchFilter } from '../../../components/ui/search-filter';
+import { containerVariants } from './shared/tab-motion-variants';
+import { MusicCard } from './shared/MusicCard';
+import { TabEmptyState } from './shared/TabEmptyState';
+import { TabFilterHeader } from './shared/TabFilterHeader';
+import { TabLayout } from './shared/TabLayout';
+import { TabLoadingGrid } from './shared/TabLoadingGrid';
 import { PublicationRequestForm } from '../components/PublicationRequestForm';
 
 // Helper to convert R2 URLs to proxy URLs for CORS
@@ -108,37 +113,6 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
   }, [searchQuery]);
 
   const shouldReduceMotion = useReducedMotion();
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: shouldReduceMotion ? 0 : 0.05,
-        delayChildren: shouldReduceMotion ? 0 : 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: {
-      opacity: shouldReduceMotion ? 1 : 0,
-      y: shouldReduceMotion ? 0 : 20,
-      scale: shouldReduceMotion ? 1 : 0.95,
-    },
-    show: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: shouldReduceMotion
-        ? {}
-        : {
-          type: 'spring',
-          stiffness: 300,
-          damping: 25,
-        },
-    },
-  };
 
   const fetchCollection = useCallback(
     async (overridePage?: number, append = false) => {
@@ -303,20 +277,16 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
     return (
       <div className='relative h-full flex flex-col'>
         <div className='absolute inset-0 bg-slate-900/85 -z-20' />
-        <div className='relative z-10 flex flex-col h-full items-center justify-center'>
-          <Music className='w-16 h-16 text-slate-400 mb-4' />
-          <h3 className='text-lg font-semibold text-white mb-2'>
-            {t('profile.collection.empty', 'profile')}
-          </h3>
-          <p className='text-slate-400 text-center mb-4'>
-            {t('profile.collection.emptyDescription', 'profile')}
-          </p>
-          <Link href='/studio'>
-            <Button>
-              <Music className='w-4 h-4 mr-2' />
-              {t('profile.collection.createFirst', 'profile')}
-            </Button>
-          </Link>
+        <div className='relative z-10 flex flex-col h-full'>
+          <TabEmptyState
+            icon={Music}
+            title={t('tabs.collection.empty', 'songs')}
+            description={t('tabs.collection.emptyDescription', 'songs')}
+            action={{
+              label: t('tabs.collection.createFirst', 'songs'),
+              href: '/studio',
+            }}
+          />
         </div>
       </div>
     );
@@ -324,101 +294,137 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
 
   return (
     <div className='relative h-full flex flex-col'>
-      <div className='absolute inset-0 bg-slate-900/85 -z-20' />
-
-      <div className='relative z-10 flex flex-col h-full mt-4 sm:mt-6 mb-4 sm:mb-6'>
-        <motion.div
-          initial={{ opacity: 0, y: -15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: shouldReduceMotion ? 0.1 : 0.4,
-            ease: 'easeOut',
-          }}
-          className='flex-shrink-0 space-y-3 sm:space-y-4 mb-3 sm:mb-4 px-3 sm:px-6'
-        >
-          <div className='flex items-center justify-between gap-2'>
-            <h2 className='text-2xl font-bold text-white'>
-              {t('profile.collection.title', 'profile')} ({total})
-            </h2>
-          </div>
-
-          <SearchFilter
-            searchTerm={searchQuery}
-            setSearchTerm={setSearchQuery}
-            filters={[
-              {
-                name: 'genre',
-                value: genreFilter,
-                options: [
-                  { value: 'all', label: 'All Genres' },
-                  ...genresFromApi.map(genre => ({ value: genre, label: genre }))
-                ],
-                onChange: (value) => {
-                  setGenreFilter(value);
-                  setCurrentPage(1);
-                }
-              },
-              {
-                name: 'status',
-                value: statusFilter,
-                options: [
-                  { value: 'all', label: 'All Status' },
-                  { value: 'draft', label: 'Draft' },
-                  { value: 'published', label: 'Published' }
-                ],
-                onChange: (value) => {
-                  setStatusFilter(value);
-                  setCurrentPage(1);
-                }
-              }
-            ]}
-            clearFilters={() => {
-              setGenreFilter('all');
-              setStatusFilter('all');
-              setCurrentPage(1);
-            }}
-            hasActiveFilters={genreFilter !== 'all' || statusFilter !== 'all'}
-            filteredCount={total}
-          />
-
-        </motion.div>
-
-        <div className='flex-1 overflow-y-auto min-h-0 px-3 sm:px-6 mb-4 sm:mb-6'>
+      <TabLayout
+        showBackground
+        header={
           <motion.div
-            variants={containerVariants}
-            initial='hidden'
-            animate='show'
-            className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-10 pt-10'
+            initial={{ opacity: 0, y: -15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: shouldReduceMotion ? 0.1 : 0.4,
+              ease: 'easeOut',
+            }}
           >
-            {isLoading
-              ? [...Array(6)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  variants={itemVariants}
-                  className='space-y-2'
-                >
-                  <Skeleton className='w-full aspect-square rounded-full' />
-                  <Skeleton className='h-3 sm:h-4 w-3/4 mx-auto' />
-                  <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
-                </motion.div>
-              ))
-              : musics.map(music => (
-                <RoundTile
-                  key={music.songId}
-                  music={music}
-                  isPublic={music.isPublic}
-                  onClick={() => handleMusicClick(music as any)}
-                  onHover={setHoveredMusic}
-                />
-              ))}
-            <div ref={loadMoreSentinelRef} className='h-4 w-full' aria-hidden />
+            <TabFilterHeader
+              title={
+                <>
+                  {t('tabs.collection.title', 'songs')} ({total})
+                </>
+              }
+            >
+              <SearchFilter
+                searchTerm={searchQuery}
+                setSearchTerm={setSearchQuery}
+                filters={[
+                  {
+                    name: 'genre',
+                    value: genreFilter,
+                    options: [
+                      { value: 'all', label: t('tabs.collection.allGenres', 'songs') },
+                      ...genresFromApi.map(genre => ({
+                        value: genre,
+                        label: genre,
+                      })),
+                    ],
+                    onChange: (value) => {
+                      setGenreFilter(value);
+                      setCurrentPage(1);
+                    },
+                  },
+                  {
+                    name: 'status',
+                    value: statusFilter,
+                    options: [
+                      { value: 'all', label: t('tabs.collection.allStatus', 'songs') },
+                      { value: 'draft', label: t('tabs.collection.draft', 'songs') },
+                      { value: 'published', label: t('tabs.collection.published', 'songs') },
+                    ],
+                    onChange: (value) => {
+                      setStatusFilter(value);
+                      setCurrentPage(1);
+                    },
+                  },
+                ]}
+                clearFilters={() => {
+                  setGenreFilter('all');
+                  setStatusFilter('all');
+                  setCurrentPage(1);
+                }}
+                hasActiveFilters={
+                  genreFilter !== 'all' || statusFilter !== 'all'
+                }
+                filteredCount={total}
+              />
+            </TabFilterHeader>
           </motion.div>
-        </div>
-
+        }
+      >
+        <motion.div
+          variants={containerVariants(!!shouldReduceMotion)}
+          initial='hidden'
+          animate='show'
+          className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-10 pt-10'
+        >
+            {isLoading ? (
+              <TabLoadingGrid
+                count={6}
+                shouldReduceMotion={!!shouldReduceMotion}
+              />
+            ) : (
+              musics.map(music => (
+              <MusicCard
+                key={music.songId}
+                imageUrl={music.imageUrl}
+                title={music.title}
+                artist={music.artist}
+                onClick={() => handleMusicClick(music as any)}
+                onHoverStart={() => setHoveredMusic(music)}
+                onHoverEnd={() => setHoveredMusic(null)}
+                badgesLeft={
+                  music.isPublic ? (
+                    <div className='bg-gradient-to-r from-green-500/40 to-emerald-500/40 backdrop-blur-sm border border-green-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg'>
+                      <Globe className='w-3 h-3 sm:w-4 sm:h-4 text-green-200' />
+                    </div>
+                  ) : (
+                    <div className='bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg'>
+                      <Lock className='w-3 h-3 sm:w-4 sm:h-4 text-yellow-200' />
+                    </div>
+                  )
+                }
+                badgesRight={
+                  <div className='text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full font-bold border backdrop-blur-sm bg-indigo-500/30 text-indigo-200 border-indigo-400/50'>
+                    {music.difficulty}
+                  </div>
+                }
+                subtitle={
+                  <>
+                    {music.genre ? (
+                      <span className='text-slate-400'>{music.genre}</span>
+                    ) : null}
+                    <span className='font-semibold'>
+                      {music.pointPrice > 0 ? (
+                        <span className='text-yellow-300'>
+                          {POINT_VALUES[music.rarity as keyof typeof POINT_VALUES] ||
+                            music.pointPrice}{' '}
+                          points
+                        </span>
+                      ) : (
+                        <span className='text-green-300'>FREE</span>
+                      )}
+                    </span>
+                  </>
+                }
+                imagePriority
+              />
+            ))
+            )}
+          <div ref={loadMoreSentinelRef} className='h-4 w-full' aria-hidden />
+        </motion.div>
         {totalPages > 1 && (
-          <div className='flex flex-col sm:flex-row items-center justify-center gap-3 px-3 sm:px-6 py-3'>
+          <div className='flex flex-col sm:flex-row items-center justify-center gap-3 py-3'>
             <span className='text-sm text-slate-400'>
-              {t('collection.showing', 'songs')} {musics.length} {t('collection.of', 'songs')} {total}
+              {t('collection.showing', 'songs')} {musics.length}{' '}
+              {t('collection.of', 'songs')} {total}
             </span>
             {currentPage < totalPages && (
               <Button
@@ -440,7 +446,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
             )}
           </div>
         )}
-      </div>
+      </TabLayout>
 
       <audio ref={audioRef} className='hidden' />
 
@@ -466,142 +472,151 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
       </AnimatePresence>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className='max-w-[95vw] w-full mx-auto sm:max-w-2xl lg:max-w-3xl max-h-[90dvh] overflow-y-auto'>
-          <DialogTitle className='text-lg sm:text-xl font-bold mb-2 flex items-center justify-center gap-2'>
-            <Edit className='w-4 h-4' />
-            Edit Song
-          </DialogTitle>
-          <DialogDescription className='text-xs sm:text-sm text-slate-500 mb-3 text-center'>
-            Update your song details and manage publication status.
-          </DialogDescription>
-          {selectedMusic && (
-            <div className='space-y-4 p-3 sm:p-4 w-full'>
-              <div className='flex flex-col gap-4 items-center text-center'>
-                <div className='relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden flex-shrink-0 border border-slate-700'>
-                  <Image
-                    src={selectedMusic.imageUrl}
-                    alt={selectedMusic.title}
-                    fill
-                    className='object-cover'
-                  />
-                </div>
-
-                <div className='space-y-2'>
-                  <div>
-                    <h3 className='text-base sm:text-lg font-semibold'>
-                      {selectedMusic.title}
-                    </h3>
-                    <p className='text-sm text-slate-400'>
-                      {selectedMusic.artist}
-                    </p>
-                  </div>
-
-                  <div className='flex flex-wrap gap-2 justify-center'>
-                    <Badge variant='secondary' className='text-xs'>
-                      {selectedMusic.genre}
-                    </Badge>
-                    <Badge variant='secondary' className='text-xs'>
-                      Difficulty: {selectedMusic.difficulty}/5
-                    </Badge>
-                  </div>
-
-                  <div className='flex gap-2 justify-center'>
-                    {(['easy', 'medium', 'hard'] as Difficulty[]).map(diff => (
-                      <Button
-                        key={diff}
-                        variant={selectedDialogDifficulty === diff ? 'default' : 'outline'}
-                        size='sm'
-                        onClick={() => setSelectedDialogDifficulty(diff)}
-                        className={`min-w-[70px] ${selectedDialogDifficulty === diff ? '' :
-                          diff === 'easy' ? 'bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300' :
-                            diff === 'medium' ? 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300' :
-                              'bg-red-600/20 hover:bg-red-600/30 text-red-300'
-                          }`}
-                      >
-                        {t(`profile.collection.${diff}`, 'profile')}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-
-                <Button
-                  size='sm'
-                  onClick={() => {
-                    if (!selectedMusic) return;
-                    onStartPreloaded(
-                      selectedMusic as any,
-                      selectedDialogDifficulty
-                    );
-                    setIsDialogOpen(false);
-                  }}
-                  className='w-full sm:w-auto'
-                >
-                  {t('profile.collection.play', 'profile')}
-                </Button>
-              </div>
-
-              <div className='pt-3 border-t border-slate-800/60'>
-                <div className='grid grid-cols-2 gap-3 max-w-md mx-auto'>
-                  <Button
-                    size='sm'
-                    variant='outline'
-                    onClick={() => toggleAudioPreview(selectedMusic)}
-                    className='h-10'
-                  >
-                    {playingMusicId === selectedMusic.songId ? (
-                      <Pause className='w-4 h-4 mr-1' />
-                    ) : (
-                      <Volume2 className='w-4 h-4 mr-1' />
-                    )}
-                    Preview
-                  </Button>
-
-                  <Button
-                    size='sm'
-                    variant='outline'
-                    className='h-10'
-                    asChild
-                  >
-                    <Link
-                      href={`/studio?edit=${selectedMusic.songId}`}
-                      onClick={() => setIsDialogOpen(false)}
-                      className='flex items-center justify-center gap-1'
-                    >
-                      <Edit className='w-4 h-4 mr-1' />
-                      Edit
-                    </Link>
-                  </Button>
-
-                  <Button
-                    size='sm'
-                    variant='outline'
-                    className='h-10'
-                    onClick={() => handleRequestPublication(selectedMusic)}
-                  >
-                    <Send className='w-4 h-4 mr-1' />
-                    Publish
-                  </Button>
-
-                  <Button
-                    size='sm'
-                    variant='outline'
-                    className='h-10'
-                    disabled={isRemoving === selectedMusic.songId}
-                    onClick={() =>
-                      handleRemoveFromCollection(selectedMusic.songId)
-                    }
-                  >
-                    {isRemoving === selectedMusic.songId ? (
-                      <Loader2 className='w-4 h-4 mr-1 animate-spin' />
-                    ) : (
-                      <Trash2 className='w-4 h-4 mr-1' />
-                    )}
-                    Remove
-                  </Button>
-                </div>
-              </div>
+        <DialogContent className='max-w-[95vw] w-full mx-auto sm:max-w-2xl lg:max-w-3xl max-h-[90dvh] overflow-y-auto border-slate-700/80 bg-slate-900/95 backdrop-blur-sm'>
+          <div className='space-y-5'>
+            <div className='text-center space-y-1'>
+              <DialogTitle className='text-lg sm:text-xl font-bold flex items-center justify-center gap-2 text-white'>
+                <Edit className='w-4 h-4 shrink-0 text-indigo-400' />
+                {t('tabs.collection.editSongTitle', 'songs')}
+              </DialogTitle>
+              <DialogDescription className='text-xs sm:text-sm text-slate-400'>
+                {t('tabs.collection.editSongDescription', 'songs')}
+              </DialogDescription>
             </div>
-          )}
+
+            {selectedMusic && (
+              <>
+                <div className='rounded-xl border border-slate-700/60 bg-slate-800/40 p-4 sm:p-5 space-y-4'>
+                  <div className='flex flex-col sm:flex-row gap-4 items-center sm:items-start text-center sm:text-left'>
+                    <div className='relative w-28 h-28 sm:w-32 sm:h-32 rounded-xl overflow-hidden flex-shrink-0 border-2 border-slate-600/50 shadow-lg ring-1 ring-slate-500/20'>
+                      <Image
+                        src={selectedMusic.imageUrl}
+                        alt={selectedMusic.title}
+                        fill
+                        className='object-cover'
+                      />
+                    </div>
+                    <div className='flex-1 min-w-0 space-y-3'>
+                      <div>
+                        <h3 className='text-base sm:text-lg font-semibold text-white truncate'>
+                          {selectedMusic.title}
+                        </h3>
+                        <p className='text-sm text-slate-400 truncate'>
+                          {selectedMusic.artist}
+                        </p>
+                      </div>
+                      <div className='flex flex-wrap gap-2'>
+                        <Badge variant='secondary' className='text-xs bg-slate-700/80 text-slate-200 border-slate-600'>
+                          {selectedMusic.genre}
+                        </Badge>
+                        <Badge variant='secondary' className='text-xs bg-slate-700/80 text-slate-200 border-slate-600'>
+                          {t('tabs.collection.difficultyLabel', 'songs').replace('{level}', String(selectedMusic.difficulty))}
+                        </Badge>
+                      </div>
+                      <div className='flex flex-wrap gap-2'>
+                        {(['easy', 'medium', 'hard'] as Difficulty[]).map(diff => (
+                          <Button
+                            key={diff}
+                            variant={selectedDialogDifficulty === diff ? 'default' : 'outline'}
+                            size='sm'
+                            onClick={() => setSelectedDialogDifficulty(diff)}
+                            className={`min-w-[72px] transition-colors ${selectedDialogDifficulty === diff
+                              ? 'bg-indigo-600 hover:bg-indigo-700'
+                              : diff === 'easy'
+                                ? 'bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border-emerald-500/30'
+                                : diff === 'medium'
+                                  ? 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border-blue-500/30'
+                                  : 'bg-red-600/20 hover:bg-red-600/30 text-red-300 border-red-500/30'
+                              }`}
+                          >
+                            {t(`tabs.collection.difficulty.${diff}`, 'songs')}
+                          </Button>
+                        ))}
+                      </div>
+                      <Button
+                        size='sm'
+                        onClick={() => {
+                          if (!selectedMusic) return;
+                          onStartPreloaded(
+                            selectedMusic as any,
+                            selectedDialogDifficulty
+                          );
+                          setIsDialogOpen(false);
+                        }}
+                        className='w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 font-medium'
+                      >
+                        {t('tabs.collection.play', 'songs')}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className='rounded-xl border border-slate-700/60 bg-slate-800/30 p-4'>
+                  <p className='text-xs font-medium text-slate-400 uppercase tracking-wider mb-3'>
+                    {t('tabs.collection.actionsLabel', 'songs')}
+                  </p>
+                  <div className='grid grid-cols-2 sm:grid-cols-4 gap-2'>
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      onClick={() => toggleAudioPreview(selectedMusic)}
+                      className='h-9 justify-center gap-1.5 border-slate-600 text-slate-200 hover:bg-slate-700/50 hover:text-white'
+                    >
+                      {playingMusicId === selectedMusic.songId ? (
+                        <Pause className='w-4 h-4 shrink-0' />
+                      ) : (
+                        <Volume2 className='w-4 h-4 shrink-0' />
+                      )}
+                      <span className='truncate'>{t('tabs.collection.preview', 'songs')}</span>
+                    </Button>
+
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      className='h-9 justify-center gap-1.5 border-slate-600 text-slate-200 hover:bg-slate-700/50 hover:text-white'
+                      asChild
+                    >
+                      <Link
+                        href={`/studio?edit=${selectedMusic.songId}`}
+                        onClick={() => setIsDialogOpen(false)}
+                        className='flex items-center justify-center gap-1.5'
+                      >
+                        <Edit className='w-4 h-4 shrink-0' />
+                        <span className='truncate'>{t('tabs.collection.edit', 'songs')}</span>
+                      </Link>
+                    </Button>
+
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      className='h-9 justify-center gap-1.5 border-slate-600 text-slate-200 hover:bg-slate-700/50 hover:text-white'
+                      onClick={() => handleRequestPublication(selectedMusic)}
+                    >
+                      <Send className='w-4 h-4 shrink-0' />
+                      <span className='truncate'>{t('tabs.collection.publish', 'songs')}</span>
+                    </Button>
+
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      className='h-9 justify-center gap-1.5 border-red-500/40 text-red-300 hover:bg-red-500/20 hover:text-red-200 hover:border-red-400/50'
+                      disabled={isRemoving === selectedMusic.songId}
+                      onClick={() =>
+                        handleRemoveFromCollection(selectedMusic.songId)
+                      }
+                    >
+                      {isRemoving === selectedMusic.songId ? (
+                        <Loader2 className='w-4 h-4 shrink-0 animate-spin' />
+                      ) : (
+                        <Trash2 className='w-4 h-4 shrink-0' />
+                      )}
+                      <span className='truncate'>{t('tabs.collection.remove', 'songs')}</span>
+                    </Button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -632,104 +647,5 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-function RoundTile({
-  music,
-  isPublic,
-  onClick,
-  onHover,
-}: {
-  music: SavedMusic;
-  isPublic: boolean;
-  onClick: () => void;
-  onHover: (music: SavedMusic | null) => void;
-}) {
-  const hoverVariants = {
-    hover: {
-      y: -6,
-      scale: 1.03,
-      transition: {
-        type: 'spring',
-        stiffness: 400,
-        damping: 20,
-      },
-    },
-    tap: {
-      scale: 0.97,
-      transition: {
-        type: 'spring',
-        stiffness: 600,
-        damping: 30,
-      },
-    },
-  };
-
-  return (
-    <motion.div
-      variants={hoverVariants}
-      onClick={onClick}
-      onHoverStart={() => onHover(music)}
-      onHoverEnd={() => onHover(null)}
-      className='cursor-pointer group relative'
-    >
-      <div className='relative w-full aspect-square max-w-[220px] mx-auto'>
-        <div className='absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-2xl group-hover:shadow-indigo-500/30 transition-shadow duration-300'>
-          {!music.imageUrl ? (
-            <div className='w-full h-full rounded-full border-2 sm:border-4 border-slate-600/50 bg-slate-700 flex items-center justify-center'>
-              <Music className='w-8 h-8 sm:w-12 sm:h-12 text-slate-400' />
-            </div>
-          ) : (
-            <Image
-              src={music.imageUrl}
-              alt={music.title}
-              fill
-              priority={true}
-              loading='eager'
-              className='object-cover rounded-full border-2 sm:border-4 border-slate-600/50 group-hover:border-indigo-400/60 transition-all duration-300 group-hover:scale-105'
-            />
-          )}
-          <div className='absolute inset-0 rounded-full bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
-
-          <div className='absolute top-1 left-1 sm:top-2 sm:left-2'>
-            {isPublic ? (
-              <div className='bg-gradient-to-r from-green-500/40 to-emerald-500/40 backdrop-blur-sm border border-green-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg'>
-                <Globe className='w-3 h-3 sm:w-4 sm:h-4 text-green-200' />
-              </div>
-            ) : (
-              <div className='bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg'>
-                <Lock className='w-3 h-3 sm:w-4 sm:h-4 text-yellow-200' />
-              </div>
-            )}
-          </div>
-
-          <div className='absolute top-1 right-1 sm:top-2 sm:right-2'>
-            <div className='text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full font-bold border backdrop-blur-sm bg-indigo-500/30 text-indigo-200 border-indigo-400/50'>
-              {music.difficulty}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className='mt-1.5 sm:mt-2 text-center space-y-0.5 sm:space-y-1'>
-        <h4 className='font-semibold text-white text-xs sm:text-sm truncate group-hover:text-indigo-300 transition-colors duration-200'>
-          {music.title}
-        </h4>
-        <p className='text-xs text-slate-400 truncate'>
-          {music.artist}
-          {music.genre ? ` · ${music.genre}` : ''}
-        </p>
-        <p className='text-[11px] font-semibold'>
-          {music.pointPrice > 0 ? (
-            <span className='text-yellow-300'>
-              {POINT_VALUES[music.rarity as keyof typeof POINT_VALUES] || music.pointPrice} points
-            </span>
-          ) : (
-            <span className='text-green-300'>FREE</span>
-          )}
-        </p>
-      </div>
-    </motion.div>
   );
 }

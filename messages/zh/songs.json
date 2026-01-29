@@ -73,8 +73,50 @@
       "description": "\u60a8\u7684\u81ea\u5b9a\u4e49\u97f3\u4e50"
     },
     "collection": {
-      "label": "\u6536\u85cf",
-      "description": "\u60a8\u4fdd\u5b58\u7684\u97f3\u4e50\u6536\u85cf"
+      "label": "收藏",
+      "description": "您保存的音乐收藏",
+      "allGenres": "所有类型",
+      "allStatus": "所有状态",
+      "draft": "草稿",
+      "published": "已发布",
+      "empty": "您的收藏中还没有音乐",
+      "emptyDescription": "在工作室创建您的第一首歌曲即可在此查看",
+      "createFirst": "创建您的第一首歌曲",
+      "title": "您的收藏",
+      "play": "播放",
+      "difficulty": {
+        "easy": "简单",
+        "medium": "中等",
+        "hard": "困难"
+      },
+      "editSongTitle": "编辑歌曲",
+      "editSongDescription": "更新歌曲详情并管理发布状态。",
+      "difficultyLabel": "难度：{level}/5",
+      "preview": "预览",
+      "edit": "编辑",
+      "publish": "发布",
+      "remove": "移除",
+      "actionsLabel": "操作"
+    },
+    "communityGallery": {
+      "label": "社区画廊",
+      "empty": {
+        "title": "暂无社区音乐",
+        "description": "请稍后再来查看社区新音乐！"
+      },
+      "addToCollectionFree": "添加到收藏（免费）",
+      "inCollection": "已收藏",
+      "addForPoints": "使用 {points} 积分添加",
+      "allGenres": "所有类型",
+      "showingResults": "显示第 {start}-{end} 条，共 {total} 条结果",
+      "owned": "已拥有",
+      "freeToAdd": "免费添加",
+      "points": "积分",
+      "unknownGenre": "未知",
+      "errors": {
+        "loadFailed": "加载社区画廊音乐失败",
+        "addFailed": "添加音乐到收藏失败"
+      }
     }
   },
   "difficulty": "\u96be\u5ea6",

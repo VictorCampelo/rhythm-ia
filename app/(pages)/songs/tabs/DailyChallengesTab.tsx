@@ -28,39 +28,15 @@ import {
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import { TabLayout } from './shared/TabLayout';
+import {
+  containerVariants,
+  itemVariants,
+} from './shared/tab-motion-variants';
 
 interface DailyChallengesTabProps {
   onStartPreloaded: (music: Music, difficulty: Difficulty) => void;
 }
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: {
-    opacity: 0,
-    y: 20,
-    scale: 0.95,
-  },
-  show: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: 'spring',
-      stiffness: 300,
-      damping: 25,
-    },
-  },
-};
 
 const getChallengeTypeIcon = (type: string) => {
   switch (type) {
@@ -329,10 +305,9 @@ export function DailyChallengesTab({
   }
 
   return (
-    <div className='relative h-full flex flex-col'>
-      <div className='absolute inset-0 bg-slate-900/85 -z-20' />
-
-      <div className='relative z-10 flex flex-col h-full mt-4 sm:mt-6'>
+    <TabLayout
+      showBackground
+      header={
         <motion.div
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -340,7 +315,6 @@ export function DailyChallengesTab({
             duration: shouldReduceMotion ? 0.1 : 0.4,
             ease: 'easeOut',
           }}
-          className='flex-shrink-0 px-3 sm:px-6 mb-4'
         >
           <div className='text-center space-y-2'>
             <h2 className='text-xl font-bold bg-gradient-to-r from-orange-300 via-red-300 to-orange-300 bg-clip-text text-transparent'>
@@ -351,17 +325,17 @@ export function DailyChallengesTab({
             </p>
           </div>
         </motion.div>
-
-        <div className='flex-1 overflow-y-auto min-h-0 px-3 sm:px-6'>
-          <motion.div
-            variants={containerVariants}
+      }
+    >
+      <motion.div
+            variants={containerVariants(!!shouldReduceMotion)}
             initial='hidden'
             animate='show'
             className='space-y-6 pb-10'
           >
             {/* Today's Challenge */}
             {todayChallenge && (
-              <motion.div variants={itemVariants}>
+              <motion.div variants={itemVariants(!!shouldReduceMotion)}>
                 <Card className='bg-slate-800/50 border-slate-700 overflow-hidden'>
                   <div
                     className={`h-2 bg-gradient-to-r ${getChallengeTypeColor(todayChallenge.type)}`}
@@ -447,7 +421,7 @@ export function DailyChallengesTab({
             )}
 
             {/* Recommended Music */}
-            <motion.div variants={itemVariants}>
+            <motion.div variants={itemVariants(!!shouldReduceMotion)}>
               <div className='space-y-4'>
                 <h3 className='text-lg font-bold text-white flex items-center gap-2'>
                   <Star className='w-5 h-5 text-yellow-400' />
@@ -567,7 +541,7 @@ export function DailyChallengesTab({
             </motion.div>
 
             {/* Challenge Tips */}
-            <motion.div variants={itemVariants}>
+            <motion.div variants={itemVariants(!!shouldReduceMotion)}>
               <Card className='bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-slate-700'>
                 <CardHeader>
                   <CardTitle className='text-lg text-white flex items-center gap-2'>
@@ -613,9 +587,7 @@ export function DailyChallengesTab({
                 </CardContent>
               </Card>
             </motion.div>
-          </motion.div>
-        </div>
-      </div>
-    </div>
+      </motion.div>
+    </TabLayout>
   );
 }

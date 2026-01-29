@@ -74,7 +74,49 @@
     },
     "collection": {
       "label": "Collection",
-      "description": "Your saved music collection"
+      "description": "Your saved music collection",
+      "allGenres": "All Genres",
+      "allStatus": "All Status",
+      "draft": "Draft",
+      "published": "Published",
+      "empty": "No music in your collection yet",
+      "emptyDescription": "Create your first song in the studio to see it here",
+      "createFirst": "Create your first song",
+      "title": "Your Collection",
+      "play": "Play",
+      "difficulty": {
+        "easy": "easy",
+        "medium": "medium",
+        "hard": "hard"
+      },
+      "editSongTitle": "Edit Song",
+      "editSongDescription": "Update your song details and manage publication status.",
+      "difficultyLabel": "Difficulty: {level}/5",
+      "preview": "Preview",
+      "edit": "Edit",
+      "publish": "Publish",
+      "remove": "Remove",
+      "actionsLabel": "Actions"
+    },
+    "communityGallery": {
+      "label": "Community Gallery",
+      "empty": {
+        "title": "No Community Music Available",
+        "description": "Check back later for new music from the community!"
+      },
+      "addToCollectionFree": "Add to Collection (Free)",
+      "inCollection": "In Collection",
+      "addForPoints": "Add for {points} points",
+      "allGenres": "All Genres",
+      "showingResults": "Showing {start}-{end} of {total} results",
+      "owned": "Owned",
+      "freeToAdd": "Free to add",
+      "points": "points",
+      "unknownGenre": "Unknown",
+      "errors": {
+        "loadFailed": "Failed to load community gallery music",
+        "addFailed": "Failed to add music to collection"
+      }
     }
   },
   "difficulty": "Difficulty",

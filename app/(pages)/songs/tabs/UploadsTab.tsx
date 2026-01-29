@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { AccessGate } from '@/components/premium/AccessGate';
 import { useIntl } from '@/providers/IntlProvider';
+import { TabLayout } from './shared/TabLayout';
 
 interface UploadsTabProps {
   fileInput: React.RefObject<HTMLInputElement>;
@@ -32,7 +33,7 @@ export function UploadsTab({
   const { t } = useIntl();
 
   return (
-    <div className='h-full overflow-y-auto'>
+    <TabLayout showBackground header={null}>
       <div className='grid grid-cols-1 lg:grid-cols-3 gap-6'>
         <div className='lg:col-span-2'>
           <Card className='bg-slate-800/50 border-slate-700'>
@@ -210,6 +211,6 @@ export function UploadsTab({
           )}
         </div>
       </div>
-    </div>
+    </TabLayout>
   );
 }

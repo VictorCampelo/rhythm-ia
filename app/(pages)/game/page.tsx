@@ -141,7 +141,7 @@ function GamePageContent() {
   };
 
   return (
-    <div className='h-full bg-gradient-to-br from-slate-900 to-gray-900 text-white overflow-hidden'>
+    <div className='h-full min-h-0 flex flex-col bg-gradient-to-br from-slate-900 to-gray-900 text-white overflow-hidden'>
       <RhythmGameLayout {...layoutProps} />
     </div>
   );

@@ -74,7 +74,49 @@
     },
     "collection": {
       "label": "Coleção",
-      "description": "Sua coleção de músicas salvas"
+      "description": "Sua coleção de músicas salvas",
+      "allGenres": "Todos os Gêneros",
+      "allStatus": "Todos os Status",
+      "draft": "Rascunho",
+      "published": "Publicado",
+      "empty": "Nenhuma música na sua coleção ainda",
+      "emptyDescription": "Crie sua primeira música no estúdio para ver aqui",
+      "createFirst": "Crie sua primeira música",
+      "title": "Sua Coleção",
+      "play": "Tocar",
+      "difficulty": {
+        "easy": "fácil",
+        "medium": "médio",
+        "hard": "difícil"
+      },
+      "editSongTitle": "Editar Música",
+      "editSongDescription": "Atualize os detalhes da música e gerencie o status de publicação.",
+      "difficultyLabel": "Dificuldade: {level}/5",
+      "preview": "Prévia",
+      "edit": "Editar",
+      "publish": "Publicar",
+      "remove": "Remover",
+      "actionsLabel": "Ações"
+    },
+    "communityGallery": {
+      "label": "Galeria da Comunidade",
+      "empty": {
+        "title": "Nenhuma Música da Comunidade Disponível",
+        "description": "Volte mais tarde para novas músicas da comunidade!"
+      },
+      "addToCollectionFree": "Adicionar à Coleção (Grátis)",
+      "inCollection": "Na Coleção",
+      "addForPoints": "Adicionar por {points} pontos",
+      "allGenres": "Todos os Gêneros",
+      "showingResults": "Mostrando {start}-{end} de {total} resultados",
+      "owned": "Adquirido",
+      "freeToAdd": "Grátis para adicionar",
+      "points": "pontos",
+      "unknownGenre": "Desconhecido",
+      "errors": {
+        "loadFailed": "Falha ao carregar músicas da galeria da comunidade",
+        "addFailed": "Falha ao adicionar música à coleção"
+      }
     }
   },
   "difficulty": "Dificuldade",

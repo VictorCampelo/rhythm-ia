@@ -1,13 +1,20 @@
 'use client';
 
-import { Skeleton } from '@/components/ui/skeleton';
 import { useAccessControl } from '@/hooks/use-access-control';
 import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
+import { useIntl } from '@/providers/IntlProvider';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SearchFilter } from '../../../components/ui/search-filter';
+import {
+  backdropVariants,
+  containerVariants,
+} from './shared/tab-motion-variants';
+import { TabFilterHeader } from './shared/TabFilterHeader';
+import { TabLayout } from './shared/TabLayout';
+import { TabLoadingGrid } from './shared/TabLoadingGrid';
 import { DetailedSongDialog } from './library/DetailedSongDialog';
 import { PremiumNotice } from './library/PremiumNotice';
 import { SongCard } from './library/SongCard';
@@ -17,65 +24,11 @@ interface LibraryTabProps {
   isLoggedIn: boolean;
 }
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: {
-    opacity: 0,
-    y: 20,
-    scale: 0.95,
-  },
-  show: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: 'spring',
-      stiffness: 300,
-      damping: 25,
-    },
-  },
-};
-
-const backdropVariants = {
-  hidden: {
-    opacity: 0,
-    scale: 1.05,
-    filter: 'blur(10px)',
-  },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    filter: 'blur(20px)',
-    transition: {
-      duration: 0.6,
-      ease: [0.25, 0.46, 0.45, 0.94],
-    },
-  },
-  exit: {
-    opacity: 0,
-    scale: 1.05,
-    filter: 'blur(10px)',
-    transition: {
-      duration: 0.4,
-      ease: [0.25, 0.46, 0.45, 0.94],
-    },
-  },
-};
-
 export default function LibraryTab({
   onStartPreloaded,
   isLoggedIn,
 }: LibraryTabProps) {
+  const { t } = useIntl();
   const shouldReduceMotion = useReducedMotion();
   const { isPremium, isPremiumPlus } = useAccessControl();
 
@@ -250,108 +203,95 @@ export default function LibraryTab({
           </motion.div>
         )}
       </AnimatePresence>
-      <div className='absolute inset-0 bg-slate-900/85 -z-20' />
-
-      <div className='relative z-10 flex flex-col h-full mt-4 sm:mt-6 mb-4 sm:mb-6'>
-        <motion.div
-          initial={{ opacity: 0, y: -15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: shouldReduceMotion ? 0.1 : 0.4,
-            ease: 'easeOut',
-          }}
-          className='flex-shrink-0 space-y-3 sm:space-y-4 mb-3 sm:mb-4 px-3 sm:px-6'
-        >
-          <h2 className='text-3xl font-bold text-white'>Library</h2>
-          <SearchFilter
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            filters={[
-              {
-                name: 'genre',
-                value: selectedGenre,
-                options: genres.map(genre => ({
-                  value: genre,
-                  label: genre === 'all'
-                    ? 'All Genres'
-                    : genre
-                })),
-                onChange: (value) => setSelectedGenre(value)
-              },
-              {
-                name: 'difficulty',
-                value: selectedDifficulty,
-                options: [
-                  { value: 'all', label: 'All Difficulties' },
-                  { value: 'easy', label: 'Easy' },
-                  { value: 'normal', label: 'Normal' },
-                  { value: 'hard', label: 'Hard' },
-                  { value: 'expert', label: 'Expert' },
-                  { value: 'master', label: 'Master' }
-                ],
-                onChange: (value) => setSelectedDifficulty(value)
-              },
-              {
-                name: 'season',
-                value: selectedSeason,
-                options: seasons.map(season => ({
-                  value: season,
-                  label: season === 'all'
-                    ? 'All Seasons'
-                    : season
-                })),
-                onChange: (value) => setSelectedSeason(value)
-              }
-            ]}
-            clearFilters={() => {
-              setSearchTerm('');
-              setSelectedGenre('all');
-              setSelectedDifficulty('all');
-              setSelectedSeason('all');
-            }}
-            hasActiveFilters={!!(searchTerm || selectedGenre !== 'all' || selectedDifficulty !== 'all' || selectedSeason !== 'all')}
-            filteredCount={filteredSongs.length}
-          />
-        </motion.div>
-
-        <div className='flex-1 overflow-y-auto min-h-0 px-3 sm:px-6 mb-4 sm:mb-6'>
+      <TabLayout
+        showBackground
+        header={
           <motion.div
-            variants={containerVariants}
-            initial='hidden'
-            animate='show'
-            className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-10 pt-10'
+            initial={{ opacity: 0, y: -15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: shouldReduceMotion ? 0.1 : 0.4,
+              ease: 'easeOut',
+            }}
           >
-            {loading
-              ? [...Array(12)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  variants={itemVariants}
-                  className='space-y-2'
-                >
-                  <Skeleton className='w-full aspect-square rounded-full' />
-                  <Skeleton className='h-3 sm:h-4 w-3/4 mx-auto' />
-                  <Skeleton className='h-3 sm:h-4 w-1/2 mx-auto' />
-                </motion.div>
-              ))
-              : Array.isArray(filteredSongs)
-                ? filteredSongs.map((song, index) => (
-                  <SongCard
-                    key={song._id?.toString() || song.songId || `song-${index}`}
-                    song={song}
-                    isLoggedIn={isLoggedIn}
-                    onClick={() => handleSongClick(song)}
-                    shouldReduceMotion={!!shouldReduceMotion}
-                    handleImageError={handleImageError}
-                    imageErrors={imageErrors}
-                    onHover={setHoveredSong}
-                  />
-                ))
-                : null}
+            <TabFilterHeader title={t('tabs.library.label', 'songs')}>
+              <SearchFilter
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              filters={[
+                {
+                  name: 'genre',
+                  value: selectedGenre,
+                  options: genres.map(genre => ({
+                    value: genre,
+                    label: genre === 'all' ? t('tabs.library.filters.allGenres', 'songs') : genre,
+                  })),
+                  onChange: (value) => setSelectedGenre(value),
+                },
+                {
+                  name: 'difficulty',
+                  value: selectedDifficulty,
+                  options: [
+                    { value: 'all', label: t('tabs.library.filters.allDifficulties', 'songs') },
+                    { value: 'easy', label: t('tabs.library.difficulty.easy', 'songs') },
+                    { value: 'normal', label: t('tabs.library.difficulty.normal', 'songs') },
+                    { value: 'hard', label: t('tabs.library.difficulty.hard', 'songs') },
+                    { value: 'expert', label: t('tabs.library.difficulty.expert', 'songs') },
+                    { value: 'master', label: t('tabs.library.difficulty.master', 'songs') },
+                  ],
+                  onChange: (value) => setSelectedDifficulty(value),
+                },
+                {
+                  name: 'season',
+                  value: selectedSeason,
+                  options: seasons.map(season => ({
+                    value: season,
+                    label: season === 'all' ? t('tabs.library.filters.allSeasons', 'songs') : season,
+                  })),
+                  onChange: (value) => setSelectedSeason(value),
+                },
+              ]}
+              clearFilters={() => {
+                setSearchTerm('');
+                setSelectedGenre('all');
+                setSelectedDifficulty('all');
+                setSelectedSeason('all');
+              }}
+              hasActiveFilters={!!(searchTerm || selectedGenre !== 'all' || selectedDifficulty !== 'all' || selectedSeason !== 'all')}
+              filteredCount={filteredSongs.length}
+            />
+            </TabFilterHeader>
           </motion.div>
-        </div>
-
-        <PremiumNotice isLoggedIn={isLoggedIn} />
-      </div>
+        }
+        footer={<PremiumNotice isLoggedIn={isLoggedIn} />}
+      >
+        <motion.div
+          variants={containerVariants(!!shouldReduceMotion)}
+          initial='hidden'
+          animate='show'
+          className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-10 pt-10'
+        >
+          {loading ? (
+            <TabLoadingGrid
+              count={12}
+              shouldReduceMotion={!!shouldReduceMotion}
+            />
+          ) : Array.isArray(filteredSongs) ? (
+            filteredSongs.map((song, index) => (
+              <SongCard
+                key={song._id?.toString() || song.songId || `song-${index}`}
+                song={song}
+                isLoggedIn={isLoggedIn}
+                onClick={() => handleSongClick(song)}
+                shouldReduceMotion={!!shouldReduceMotion}
+                handleImageError={handleImageError}
+                imageErrors={imageErrors}
+                onHover={setHoveredSong}
+              />
+            ))
+          ) : null}
+        </motion.div>
+      </TabLayout>
 
       <DetailedSongDialog
         detailedSong={detailedSong}

@@ -113,6 +113,8 @@ export const COMPONENT_SPACING = {
     sectionGap: SPACING['3xl'], // Gap between page sections
     contentMaxWidth: '1200px', // Maximum content width
   },
+  // Songs tab layout: background, header padding, and scroll area live in
+  // app/(pages)/songs/tabs/shared/TabLayout.tsx for single-place theming.
 } as const;
 
 // Animation and Transition Values

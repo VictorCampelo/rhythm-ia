@@ -105,11 +105,9 @@ export const handleCanvasClick = (
     audioFeedback.playClickSound();
 
     // Update health system
-    console.log('Hit result:', result.accuracy);
     onHit?.(result.accuracy === 'early' ? 'miss' : result.accuracy);
   } else {
     // Miss - no hit result
-    console.log('Miss - no hit result');
     onHit?.('miss');
   }
 };

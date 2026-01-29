@@ -1,9 +1,4 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import {
   Sheet,
   SheetContent,
@@ -15,7 +10,6 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Play, User, Music, Target, Trophy, BarChart3 } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { Music as MusicType } from '@/lib/types/collections';
 import type { GameResultWithUser } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
@@ -23,6 +17,7 @@ import { useIntl } from '@/providers/IntlProvider';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+import { SongDetailModalShell } from '../shared/SongDetailModalShell';
 import { DEBUG_MODE } from '@/constants/debug';
 
 interface DetailedSongDialogProps {
@@ -97,96 +92,53 @@ export function DetailedSongDialog({
     return t('difficulty.master', 'songs.tabs.library');
   };
 
-  const dialogVariants = {
-    hidden: {
-      opacity: 0,
-      scale: 0.85,
-      y: 30,
-      filter: 'blur(2px)',
-    },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      filter: 'blur(0px)',
-      transition: {
-        type: 'spring',
-        stiffness: 300,
-        damping: 30,
-        mass: 0.8,
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.9,
-      y: 20,
-      filter: 'blur(2px)',
-      transition: {
-        duration: 0.2,
-        ease: 'easeInOut',
-      },
-    },
-  };
-
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className='bg-transparent border-0 p-0 text-white max-w-[95vw] sm:max-w-sm md:max-w-md max-h-[85vh] mx-auto'>
-        <motion.div
-          variants={dialogVariants}
-          initial='hidden'
-          animate='visible'
-          exit='exit'
-          className='bg-slate-900/90 backdrop-blur-md border border-indigo-400/30 rounded-xl shadow-2xl will-change-transform max-h-full flex flex-col'
-        >
-          <div className='relative flex-shrink-0'>
-            <div className='relative w-full aspect-[4/3]'>
-              {imageErrors.has(detailedSong.songId) ||
-              !detailedSong.imageUrl ? (
-                <div className='w-full h-full bg-slate-700 flex items-center justify-center'>
-                  <Music className='w-12 h-12 text-slate-400' />
-                </div>
-              ) : (
-                <Image
-                  src={detailedSong.imageUrl}
-                  alt={detailedSong.title}
-                  fill
-                  className='object-cover'
-                  onError={() =>
-                    handleImageError(
-                      detailedSong.songId || detailedSong._id?.toString() || ''
-                    )
-                  }
-                />
-              )}
-              <div className='absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent' />
-            </div>
-
-            {isLoggedIn && detailedSong.userStats?.hasPlayed && (
-              <div className='absolute top-2 left-2'>
-                <div className='bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-lg px-2 py-1'>
-                  <div className='flex items-center gap-1 text-yellow-200'>
-                    <Trophy className='w-3 h-3' />
-                    <span className='text-xs font-bold'>
-                      {detailedSong.userStats.bestRank}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className='absolute top-2 right-2'>
-              <div
-                className={`px-2 py-1 rounded-lg text-xs font-bold border backdrop-blur-sm ${getDifficultyColor(
-                  detailedSong.difficulty
-                )}`}
-              >
-                {getDifficultyText(detailedSong.difficulty)}
-              </div>
+    <>
+    <SongDetailModalShell
+      open={open}
+      onOpenChange={onClose}
+      imageSlot={
+        imageErrors.has(detailedSong.songId) || !detailedSong.imageUrl ? (
+          <div className='w-full h-full bg-slate-700 flex items-center justify-center'>
+            <Music className='w-12 h-12 text-slate-400' />
+          </div>
+        ) : (
+          <Image
+            src={detailedSong.imageUrl}
+            alt={detailedSong.title}
+            fill
+            className='object-cover'
+            onError={() =>
+              handleImageError(
+                detailedSong.songId || detailedSong._id?.toString() || ''
+              )
+            }
+          />
+        )
+      }
+      topLeftSlot={
+        isLoggedIn && detailedSong.userStats?.hasPlayed ? (
+          <div className='bg-gradient-to-r from-yellow-500/40 to-orange-500/40 backdrop-blur-sm border border-yellow-400/60 rounded-lg px-2 py-1'>
+            <div className='flex items-center gap-1 text-yellow-200'>
+              <Trophy className='w-3 h-3' />
+              <span className='text-xs font-bold'>
+                {detailedSong.userStats.bestRank}
+              </span>
             </div>
           </div>
-
-          <div className='flex-1 min-h-0 overflow-y-auto'>
-            <div className='p-2 sm:p-3 space-y-2 sm:space-y-3'>
+        ) : undefined
+      }
+      topRightSlot={
+        <div
+          className={`px-2 py-1 rounded-lg text-xs font-bold border backdrop-blur-sm ${getDifficultyColor(
+            detailedSong.difficulty
+          )}`}
+        >
+          {getDifficultyText(detailedSong.difficulty)}
+        </div>
+      }
+    >
+      <div className='p-2 sm:p-3 space-y-2 sm:space-y-3'>
               <div className='text-left space-y-0.5'>
                 <DialogTitle className='text-sm font-bold bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent line-clamp-2'>
                   {detailedSong.title}
@@ -388,10 +340,8 @@ export function DetailedSongDialog({
               )}
 
               <div className='h-2'></div>
-            </div>
-          </div>
-        </motion.div>
-      </DialogContent>
+      </div>
+    </SongDetailModalShell>
       <Sheet open={showLeaderboard} onOpenChange={setShowLeaderboard}>
         <SheetContent
           side='right'
@@ -456,6 +406,6 @@ export function DetailedSongDialog({
           </div>
         </SheetContent>
       </Sheet>
-    </Dialog>
+    </>
   );
 }

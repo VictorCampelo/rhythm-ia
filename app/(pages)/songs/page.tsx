@@ -112,7 +112,7 @@ function SongsPageContent() {
     },
     {
       id: 'community',
-      label: 'Community Gallery',
+      label: t('tabs.communityGallery.label', 'songs'),
       icon: Users,
       gradient: 'from-green-600 to-emerald-600',
       shadowColor: 'shadow-green-500/25',

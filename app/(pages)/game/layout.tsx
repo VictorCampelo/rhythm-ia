@@ -1,6 +1,8 @@
 import GameLayoutWrapper from '@/components/layout/GameLayoutWrapper';
 import Navbar from '@/components/layout/Navbar';
 
+const NAVBAR_HEIGHT_PX = 56;
+
 export default function GameLayout({
   children,
 }: {
@@ -9,26 +11,30 @@ export default function GameLayout({
   return (
     <GameLayoutWrapper>
       <div
-        className='flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden'
+        className='flex flex-col overflow-hidden min-h-[100dvh] h-[100dvh] max-h-[100dvh]'
         style={{
           height: '100dvh',
+          minHeight: '100dvh',
           maxHeight: '100dvh',
-          overflow: 'hidden',
-          position: 'relative',
-          paddingTop: '3.5rem',
+          paddingTop: NAVBAR_HEIGHT_PX,
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+          paddingLeft: 'env(safe-area-inset-left, 0px)',
+          paddingRight: 'env(safe-area-inset-right, 0px)',
         }}
       >
-        <div className='shrink-0 flex-none'>
+        <div
+          className='shrink-0 flex-none absolute left-0 right-0 z-20 top-0'
+          style={{ height: NAVBAR_HEIGHT_PX }}
+        >
           <Navbar />
         </div>
         <main
-          className='flex-1 min-h-0 max-h-full overflow-hidden'
+          className='flex-1 min-h-0 overflow-hidden relative'
           style={{
             flex: '1 1 0%',
-            minHeight: 'calc(100dvh - 56px)',
-            maxHeight: 'calc(100dvh - 56px)',
-            height: 'calc(100dvh - 56px)',
-            overflow: 'hidden',
+            minHeight: 0,
+            height: `calc(100dvh - ${NAVBAR_HEIGHT_PX}px)`,
+            maxHeight: `calc(100dvh - ${NAVBAR_HEIGHT_PX}px)`,
           }}
         >
           {children}

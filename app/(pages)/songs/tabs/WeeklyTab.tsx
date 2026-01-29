@@ -9,62 +9,20 @@ import { Music } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Clock, Filter, Play, Search, Star, Target, X } from 'lucide-react';
+import { Clock, Play, Star, Target } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { TabLayout } from './shared/TabLayout';
+import { TabSearchHeader } from './shared/TabSearchHeader';
+import {
+  containerVariants,
+  hoverVariants,
+  itemVariants,
+} from './shared/tab-motion-variants';
 
 interface WeeklyTabProps {
   onStartPreloaded: (music: Music, difficulty: Difficulty) => void;
 }
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: {
-    opacity: 0,
-    y: 20,
-    scale: 0.95,
-  },
-  show: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: 'spring',
-      stiffness: 300,
-      damping: 25,
-    },
-  },
-};
-
-const hoverVariants = {
-  hover: {
-    y: -6,
-    scale: 1.03,
-    transition: {
-      type: 'spring',
-      stiffness: 400,
-      damping: 20,
-    },
-  },
-  tap: {
-    scale: 0.97,
-    transition: {
-      type: 'spring',
-      stiffness: 600,
-      damping: 30,
-    },
-  },
-};
 
 export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
   const { data: session } = useSession();
@@ -77,7 +35,6 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
   );
   const [songStats, setSongStats] = useState<Record<string, any>>({});
   const [searchTerm, setSearchTerm] = useState('');
-  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -196,10 +153,9 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
   }
 
   return (
-    <div className='relative h-full flex flex-col'>
-      <div className='absolute inset-0 bg-slate-900/85 -z-20' />
-
-      <div className='relative z-10 flex flex-col h-full mt-4 sm:mt-6'>
+    <TabLayout
+      showBackground
+      header={
         <motion.div
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -207,66 +163,18 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
             duration: shouldReduceMotion ? 0.1 : 0.4,
             ease: 'easeOut',
           }}
-          className='flex-shrink-0 space-y-3 sm:space-y-4 mb-3 sm:mb-4 px-3 sm:px-6'
         >
-          <div className='flex flex-col gap-3 sm:gap-4'>
-            <div className='relative'>
-              <Search className='absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4 sm:w-5 sm:h-5' />
-              <input
-                type='text'
-                placeholder={t('page.search', 'weekly')}
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                className='w-full pl-10 sm:pl-12 pr-12 sm:pr-16 py-2.5 sm:py-3 bg-slate-800/60 backdrop-blur-xl border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-400/20 transition-all duration-200 text-sm'
-              />
-              <Button
-                variant='ghost'
-                size='sm'
-                onClick={() => setShowFilters(!showFilters)}
-                className='absolute right-1.5 sm:right-2 top-1/2 transform -translate-y-1/2 h-7 w-7 sm:h-8 sm:w-8 p-0 hover:bg-slate-700/50 rounded-lg transition-colors duration-200'
-              >
-                <Filter className='w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400' />
-              </Button>
-            </div>
-
-            <AnimatePresence>
-              {showFilters && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0, y: -10 }}
-                  animate={{ opacity: 1, height: 'auto', y: 0 }}
-                  exit={{ opacity: 0, height: 0, y: -10 }}
-                  transition={{
-                    duration: shouldReduceMotion ? 0.1 : 0.25,
-                    ease: 'easeInOut',
-                  }}
-                  className='overflow-hidden'
-                >
-                  <div className='bg-slate-800/40 backdrop-blur-xl rounded-xl p-3 sm:p-4 border border-slate-600/30'>
-                    <div className='flex flex-col gap-2.5 sm:gap-3'>
-                      {hasActiveFilters && (
-                        <Button
-                          variant='outline'
-                          size='sm'
-                          onClick={clearFilters}
-                          className='px-2.5 sm:px-3 py-2 border-slate-600/50 hover:bg-slate-700/50 text-slate-300 hover:text-white text-sm transition-colors duration-200'
-                        >
-                          <X className='w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2' />
-                          {t('page.clear', 'weekly')}
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: shouldReduceMotion ? 0 : 0.15 }}
-              className='flex items-center justify-between'
-            >
-              <div className='text-slate-400 text-xs sm:text-sm'>
+          <TabSearchHeader
+            searchValue={searchTerm}
+            onSearchChange={setSearchTerm}
+            searchPlaceholder={t('page.search', 'weekly')}
+            filterPanelContent={null}
+            onClearFilters={clearFilters}
+            hasActiveFilters={hasActiveFilters}
+            clearButtonLabel={t('page.clear', 'weekly')}
+            activeFiltersLabel={t('page.activeFilters', 'weekly')}
+            countLabel={
+              <>
                 <span className='font-medium text-white'>
                   {filteredMusic.length}
                 </span>{' '}
@@ -276,38 +184,23 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                 {filteredMusic.length === 1
                   ? t('stats.found', 'weekly')
                   : t('stats.foundPlural', 'weekly')}
-              </div>
-              {hasActiveFilters && (
-                <div className='flex items-center gap-1.5 sm:gap-2'>
-                  <motion.div
-                    className='w-1.5 h-1.5 sm:w-2 sm:h-2 bg-indigo-400 rounded-full'
-                    animate={{ scale: [1, 1.2, 1] }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    }}
-                  />
-                  <span className='text-xs text-indigo-300'>
-                    {t('page.activeFilters', 'weekly')}
-                  </span>
-                </div>
-              )}
-            </motion.div>
-          </div>
+              </>
+            }
+            shouldReduceMotion={!!shouldReduceMotion}
+          />
         </motion.div>
-
-        <div className='flex-1 overflow-y-auto min-h-0 px-3 sm:px-6'>
-          <motion.div
-            variants={containerVariants}
-            initial='hidden'
-            animate='show'
-            className='grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pb-10 pt-10'
-          >
+      }
+    >
+      <motion.div
+        variants={containerVariants(!!shouldReduceMotion)}
+        initial='hidden'
+        animate='show'
+        className='grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pb-10 pt-10'
+      >
             {filteredMusic.map(music => (
               <motion.div
                 key={music.songId}
-                variants={itemVariants}
+                variants={itemVariants(!!shouldReduceMotion)}
                 whileHover={shouldReduceMotion ? {} : 'hover'}
                 whileTap={shouldReduceMotion ? {} : 'tap'}
                 className='will-change-transform'
@@ -497,9 +390,7 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                 </motion.div>
               </motion.div>
             ))}
-          </motion.div>
-        </div>
-      </div>
-    </div>
+      </motion.div>
+    </TabLayout>
   );
 }

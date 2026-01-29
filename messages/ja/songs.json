@@ -73,8 +73,50 @@
       "description": "\u3042\u306a\u305f\u306e\u30ab\u30b9\u30bf\u30e0\u97f3\u697d"
     },
     "collection": {
-      "label": "\u30b3\u30ec\u30af\u30b7\u30e7\u30f3",
-      "description": "\u4fdd\u5b58\u3055\u308c\u305f\u97f3\u697d\u30b3\u30ec\u30af\u30b7\u30e7\u30f3"
+      "label": "コレクション",
+      "description": "保存した音楽コレクション",
+      "allGenres": "すべてのジャンル",
+      "allStatus": "すべてのステータス",
+      "draft": "下書き",
+      "published": "公開済み",
+      "empty": "コレクションに音楽がまだありません",
+      "emptyDescription": "スタジオで最初の曲を作成するとここに表示されます",
+      "createFirst": "最初の曲を作成",
+      "title": "あなたのコレクション",
+      "play": "再生",
+      "difficulty": {
+        "easy": "簡単",
+        "medium": "普通",
+        "hard": "難しい"
+      },
+      "editSongTitle": "曲を編集",
+      "editSongDescription": "曲の詳細を更新し、公開状況を管理します。",
+      "difficultyLabel": "難易度: {level}/5",
+      "preview": "プレビュー",
+      "edit": "編集",
+      "publish": "公開",
+      "remove": "削除",
+      "actionsLabel": "操作"
+    },
+    "communityGallery": {
+      "label": "コミュニティギャラリー",
+      "empty": {
+        "title": "コミュニティ音楽はありません",
+        "description": "コミュニティの新しい音楽をお楽しみに！"
+      },
+      "addToCollectionFree": "コレクションに追加（無料）",
+      "inCollection": "コレクションに追加済み",
+      "addForPoints": "{points}ポイントで追加",
+      "allGenres": "すべてのジャンル",
+      "showingResults": "{total}件中{start}-{end}件を表示",
+      "owned": "所持済み",
+      "freeToAdd": "無料で追加",
+      "points": "ポイント",
+      "unknownGenre": "不明",
+      "errors": {
+        "loadFailed": "コミュニティギャラリーの音楽の読み込みに失敗しました",
+        "addFailed": "コレクションに音楽を追加できませんでした"
+      }
     }
   },
   "difficulty": "\u96e3\u6613\u5ea6",
