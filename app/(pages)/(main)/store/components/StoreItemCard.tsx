@@ -1,13 +1,14 @@
-'use client';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
+import { motion } from 'framer-motion';
 import {
+  CheckCircle2,
   Coins,
-  Crown,
   ExternalLink,
   Loader2,
   ShoppingCart,
+  Sparkles,
+  Timer,
 } from 'lucide-react';
 import Link from 'next/link';
 import { StoreItem, UserPoints } from './UserPoints';
@@ -19,149 +20,6 @@ interface StoreItemCardProps {
   purchasing: boolean;
   getBadgeColor: (category: string) => string;
   t: (key: string, scope?: string) => string;
-}
-
-function ExploreButton({
-  link,
-  t,
-}: {
-  link: string;
-  t: (key: string, scope?: string) => string;
-}) {
-  return (
-    <Link href={link} className='w-full'>
-      <Button size='sm' className='w-full text-xs sm:text-sm'>
-        <ExternalLink className='w-3 h-3 sm:w-4 sm:h-4 mr-1' />
-        {t('explore', 'store')}
-      </Button>
-    </Link>
-  );
-}
-
-function OwnedBadge({
-  link,
-  t,
-}: {
-  link?: string;
-  t: (key: string, scope?: string) => string;
-}) {
-  return (
-    <div className='w-full space-y-2'>
-      <Badge className='bg-green-500/20 text-green-400 border-green-500/30 w-full justify-center text-xs'>
-        <Crown className='w-3 h-3 mr-1' />
-        {t('owned', 'store')}
-      </Badge>
-      {link && (
-        <Link href={link} className='w-full'>
-          <Button
-            size='sm'
-            variant='outline'
-            className='w-full text-xs sm:text-sm'
-          >
-            <ExternalLink className='w-3 h-3 sm:w-4 sm:h-4 mr-1' />
-            {t('viewDetails', 'store')}
-          </Button>
-        </Link>
-      )}
-    </div>
-  );
-}
-
-function ComingSoonBadge({
-  t,
-}: {
-  t: (key: string, scope?: string) => string;
-}) {
-  return (
-    <Badge
-      variant='outline'
-      className='text-muted-foreground w-full justify-center text-xs'
-    >
-      {t('comingSoon', 'store')}
-    </Badge>
-  );
-}
-
-function PurchaseButton({
-  item,
-  onPurchase,
-  purchasing,
-  canAfford,
-  t,
-}: {
-  item: StoreItem;
-  onPurchase: (item: StoreItem) => void;
-  purchasing: boolean;
-  canAfford: boolean;
-  t: (key: string, scope?: string) => string;
-}) {
-  const getButtonContent = () => {
-    if (purchasing) {
-      return (
-        <>
-          <Loader2 className='w-3 h-3 sm:w-4 sm:h-4 mr-1 animate-spin' />
-          {t('processing', 'store')}
-        </>
-      );
-    }
-    if (!canAfford) {
-      return t('insufficientPoints', 'store');
-    }
-    return (
-      <>
-        <ShoppingCart className='w-3 h-3 sm:w-4 sm:h-4 mr-1' />
-        {t('purchase', 'store')}
-      </>
-    );
-  };
-
-  return (
-    <Button
-      size='sm'
-      onClick={() => onPurchase(item)}
-      disabled={purchasing || !canAfford}
-      className='w-full text-xs sm:text-sm'
-    >
-      {getButtonContent()}
-    </Button>
-  );
-}
-
-function ActionSection({
-  item,
-  hasItem,
-  isAvailable,
-  onPurchase,
-  purchasing,
-  canAfford,
-  t,
-}: {
-  item: StoreItem;
-  hasItem: boolean;
-  isAvailable: boolean;
-  onPurchase: (item: StoreItem) => void;
-  purchasing: boolean;
-  canAfford: boolean;
-  t: (key: string, scope?: string) => string;
-}) {
-  if (item.link && item.cost === 0) {
-    return <ExploreButton link={item.link} t={t} />;
-  }
-  if (hasItem) {
-    return <OwnedBadge link={item.link} t={t} />;
-  }
-  if (!isAvailable) {
-    return <ComingSoonBadge t={t} />;
-  }
-  return (
-    <PurchaseButton
-      item={item}
-      onPurchase={onPurchase}
-      purchasing={purchasing}
-      canAfford={canAfford}
-      t={t}
-    />
-  );
 }
 
 export function StoreItemCard({
@@ -176,64 +34,141 @@ export function StoreItemCard({
   const canAfford = userPoints.points >= item.cost;
   const isAvailable = item.available !== false;
 
+  // Button Content Helper
+  const getButtonContent = () => {
+    if (purchasing) return <Loader2 className='w-4 h-4 animate-spin' />;
+    return (
+      <>
+        <ShoppingCart className='w-3.5 h-3.5 mr-2' />
+        {t('purchase', 'store')}
+      </>
+    );
+  };
+
+  // Button Styles Helper
+  const getButtonStyles = () => {
+    if (canAfford) {
+      return 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 border-t border-white/20 shadow-purple-500/20 active:scale-95';
+    }
+    return 'bg-white/5 border border-white/10 text-slate-600';
+  };
+
   return (
-    <Card className='relative overflow-hidden h-full flex flex-col'>
-      <CardHeader className='pb-3'>
-        <div className='flex items-start justify-between'>
-          <div className='flex items-center space-x-3'>
-            <div className='p-2 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-lg'>
-              {item.icon}
-            </div>
-            <div className='min-w-0 flex-1'>
-              <CardTitle className='text-base sm:text-lg truncate'>
-                {t(`storeItems.${item.name}.name`, 'store')}
-              </CardTitle>
-              {item.badge && (
-                <Badge
-                  className={`mt-1 text-xs ${getBadgeColor(item.category)}`}
-                >
+    <motion.div
+      whileHover={{ y: -5 }}
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className='group h-full'
+    >
+      <Card className='relative h-full overflow-hidden bg-slate-900/40 border-white/5 backdrop-blur-xl flex flex-col group-hover:bg-slate-900/60 group-hover:border-white/10 transition-all duration-300 shadow-2xl shadow-black/20'>
+        {/* Animated Background Pulse for Special Items */}
+        {item.category === 'exclusive' && (
+          <div className='absolute inset-0 bg-yellow-500/5 opacity-0 group-hover:opacity-100 transition-opacity animate-pulse pointer-events-none' />
+        )}
+
+        <div className='relative p-5 space-y-4 flex flex-col flex-1'>
+          {/* Header Area */}
+          <div className='flex items-start justify-between gap-4'>
+            <div className='flex-1 min-w-0 space-y-1'>
+              <div className='flex items-center gap-2'>
+                {item.category === 'exclusive' && (
+                  <Sparkles className='w-3 h-3 text-yellow-500 animate-spin-slow' />
+                )}
+                <span className={`text-[10px] font-black uppercase tracking-widest ${getBadgeColor(item.category)} px-2 py-0.5 rounded-md border inline-block`}>
                   {t(`categories.${item.category}`, 'store')}
-                </Badge>
-              )}
+                </span>
+              </div>
+              <h3 className='text-lg font-black text-white uppercase tracking-tighter leading-tight truncate group-hover:text-purple-400 transition-colors'>
+                {t(`storeItems.${item.name}.name`, 'store')}
+              </h3>
+            </div>
+
+            <div className='shrink-0 w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center p-2.5 group-hover:rotate-12 transition-transform shadow-inner'>
+              <div className='text-purple-400'>
+                {item.icon}
+              </div>
             </div>
           </div>
-        </div>
-      </CardHeader>
 
-      <CardContent className='pt-0 flex flex-col flex-1'>
-        <p className='text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4 line-clamp-2'>
-          {t(`storeItems.${item.name}.description`, 'store')}
-        </p>
-
-        {item.cost > 0 && (
-          <div className='flex items-center justify-between mb-3 sm:mb-4'>
-            <div className='flex items-center space-x-2'>
-              <Coins className='w-4 h-4 text-yellow-400' />
-              <span className='font-bold text-yellow-400 text-sm sm:text-base'>
-                {item.cost}
-              </span>
-            </div>
-          </div>
-        )}
-
-        <div className='flex items-center justify-center mt-auto'>
-          <ActionSection
-            item={item}
-            hasItem={hasItem}
-            isAvailable={isAvailable}
-            onPurchase={onPurchase}
-            purchasing={purchasing}
-            canAfford={canAfford}
-            t={t}
-          />
-        </div>
-
-        {item.availableDate && !isAvailable && (
-          <p className='text-xs text-muted-foreground mt-2 text-center'>
-            {t('availableOn', 'store').replace('{date}', item.availableDate)}
+          {/* Description */}
+          <p className='text-xs font-bold text-slate-500 line-clamp-2 leading-relaxed'>
+            {t(`storeItems.${item.name}.description`, 'store')}
           </p>
+
+          {/* Pricing Section */}
+          <div className='flex items-center justify-between pt-2'>
+            <div className='flex items-center gap-2'>
+              <div className='p-1.5 rounded-lg bg-yellow-500/10 border border-yellow-500/20'>
+                <Coins className='w-3 h-3 text-yellow-500' />
+              </div>
+              <div className='flex flex-col'>
+                <span className={`text-sm font-black tabular-nums ${canAfford || hasItem ? 'text-white' : 'text-red-400'}`}>
+                  {item.cost.toLocaleString()}
+                </span>
+                <span className='text-[8px] font-black text-slate-500 uppercase tracking-widest'>PTS</span>
+              </div>
+            </div>
+
+            {hasItem && (
+              <div className='flex items-center gap-1.5 text-emerald-400'>
+                <CheckCircle2 className='w-3.5 h-3.5' />
+                <span className='text-[10px] font-black uppercase tracking-widest'>{t('owned', 'store')}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Actions */}
+          <div className='mt-auto pt-4'>
+            {hasItem ? (
+              item.link ? (
+                <Link href={item.link} className='w-full'>
+                  <Button
+                    variant='outline'
+                    className='w-full h-11 rounded-xl bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 text-xs font-black uppercase tracking-widest group/btn'
+                  >
+                    <ExternalLink className='w-3.5 h-3.5 mr-2 group-hover/btn:scale-110 transition-transform' />
+                    {t('viewDetails', 'store')}
+                  </Button>
+                </Link>
+              ) : (
+                <Button
+                  disabled
+                  className='w-full h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-black uppercase tracking-widest opacity-100 cursor-default'
+                >
+                  JÁ ADQUIRIDO
+                </Button>
+              )
+            ) : !isAvailable ? (
+              <Button
+                disabled
+                className='w-full h-11 rounded-xl bg-white/5 border border-white/10 text-slate-600 text-xs font-black uppercase tracking-widest'
+              >
+                EM BREVE
+              </Button>
+            ) : (
+              <Button
+                onClick={() => onPurchase(item)}
+                disabled={purchasing || !canAfford}
+                className={`w-full h-11 rounded-xl text-xs font-black uppercase tracking-widest shadow-xl transition-all ${getButtonStyles()}`}
+              >
+                {getButtonContent()}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Available Date Overlay */}
+        {item.availableDate && !isAvailable && (
+          <div className='absolute inset-0 flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-6 text-center'>
+            <div className='space-y-2'>
+              <Timer className='w-6 h-6 text-slate-500 mx-auto' />
+              <p className='text-[10px] font-black text-slate-500 uppercase tracking-widest'>
+                {t('availableOn', 'store').replace('{date}', item.availableDate)}
+              </p>
+            </div>
+          </div>
         )}
-      </CardContent>
-    </Card>
+      </Card>
+    </motion.div>
   );
 }
