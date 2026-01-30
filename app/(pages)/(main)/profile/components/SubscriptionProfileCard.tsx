@@ -55,9 +55,9 @@ export function SubscriptionProfileCard() {
 
   if (!subscription?.hasActiveSubscription) {
     return (
-      <div className='text-center p-2'>
-        <Crown className='w-6 h-6 text-muted-foreground mx-auto mb-1' />
-        <p className='text-[9px] text-slate-400'>
+      <div className='text-center p-3'>
+        <Crown className='w-8 h-8 text-muted-foreground mx-auto mb-2' />
+        <p className='text-xs text-slate-400'>
           {t('subscription.noActiveSubscription', 'premium')}
         </p>
       </div>
@@ -66,9 +66,9 @@ export function SubscriptionProfileCard() {
 
   const getSubscriptionIcon = () => {
     if (subscription.subscriptionType?.includes('plus')) {
-      return <Sparkles className='w-3 h-3 text-purple-500' />;
+      return <Sparkles className='w-4 h-4 text-purple-500' />;
     }
-    return <Star className='w-3 h-3 text-yellow-500' />;
+    return <Star className='w-4 h-4 text-yellow-500' />;
   };
 
   const getSubscriptionName = () => {
@@ -81,22 +81,22 @@ export function SubscriptionProfileCard() {
   };
 
   return (
-    <div className='space-y-1'>
+    <div className='space-y-2'>
       <div className='flex items-center justify-between gap-1'>
-        <div className='flex items-center gap-1'>
+        <div className='flex items-center gap-2'>
           {getSubscriptionIcon()}
-          <span className='text-[9px] font-bold text-slate-300'>
+          <span className='text-xs font-bold text-slate-300'>
             {getSubscriptionName()}
           </span>
         </div>
-        <div className='flex items-center gap-0.5 text-green-500'>
-          <CheckCircle className='w-3 h-3' />
-          <span className='text-[8px] font-bold'>Ativo</span>
+        <div className='flex items-center gap-1 text-green-500'>
+          <CheckCircle className='w-3.5 h-3.5' />
+          <span className='text-[10px] font-bold uppercase'>Ativo</span>
         </div>
       </div>
 
       {subscription.subscriptionPurchasedAt && (
-        <p className='text-[8px] text-slate-500'>
+        <p className='text-[10px] text-slate-500'>
           Desde{' '}
           {new Date(subscription.subscriptionPurchasedAt).toLocaleDateString(
             'pt-BR'

@@ -8,11 +8,12 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
   _request: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const userId = decodeURIComponent(params.userId);
-    const stats = await UserStatsService.getStats(userId);
+    const { userId } = await params;
+    const decodedUserId = decodeURIComponent(userId);
+    const stats = await UserStatsService.getStats(decodedUserId);
     if (!stats) {
       return NextResponse.json(
         createErrorResponse('NOT_FOUND', 'Stats not found'),

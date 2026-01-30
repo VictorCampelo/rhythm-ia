@@ -24,14 +24,14 @@ export function UserAchievements(props: UserAchievementsProps) {
   return (
     <div className='mt-6 sm:mt-8'>
       <Tabs defaultValue='achievements' className='w-full'>
-        <TabsList className='grid w-full grid-cols-3'>
-          <TabsTrigger value='achievements'>
+        <TabsList className='grid w-full grid-cols-3 h-12 bg-slate-900/50 p-1'>
+          <TabsTrigger value='achievements' className='text-sm font-bold uppercase tracking-wider'>
             {props.t('profile.achievements', 'profile')}
           </TabsTrigger>
-          <TabsTrigger value='best-scores'>
+          <TabsTrigger value='best-scores' className='text-sm font-bold uppercase tracking-wider'>
             {props.t('profile.bestScores', 'profile')}
           </TabsTrigger>
-          <TabsTrigger value='recent-games'>
+          <TabsTrigger value='recent-games' className='text-sm font-bold uppercase tracking-wider'>
             {props.t('profile.recentGames', 'profile')}
           </TabsTrigger>
         </TabsList>
@@ -39,8 +39,8 @@ export function UserAchievements(props: UserAchievementsProps) {
         <TabsContent value='achievements' className='mt-4 sm:mt-6'>
           <Card>
             <CardHeader>
-              <CardTitle className='flex items-center gap-2'>
-                <Trophy className='w-5 h-5 text-yellow-500' />
+              <CardTitle className='flex items-center gap-3 text-xl'>
+                <Trophy className='w-6 h-6 text-yellow-500' />
                 {props.t('profile.unlockedAchievements', 'profile')}
               </CardTitle>
             </CardHeader>
@@ -54,22 +54,22 @@ export function UserAchievements(props: UserAchievementsProps) {
                     >
                       <CardContent className='p-4'>
                         <div className='flex items-center gap-3'>
-                          <div className='text-2xl'>
+                          <div className='text-4xl'>
                             {userAchievement.achievement?.icon || '🏆'}
                           </div>
-                          <div>
-                            <h3 className='font-semibold'>
+                          <div className='space-y-1'>
+                            <h3 className='text-base font-black text-slate-100'>
                               {userAchievement.achievement?.name ||
                                 props.t('profile.achievement', 'profile')}
                             </h3>
-                            <p className='text-sm text-muted-foreground'>
+                            <p className='text-xs text-muted-foreground leading-relaxed'>
                               {userAchievement.achievement?.description ||
                                 props.t(
                                   'profile.descriptionNotAvailable',
                                   'profile'
                                 )}
                             </p>
-                            <p className='text-xs text-muted-foreground mt-1'>
+                            <p className='text-[10px] uppercase font-bold text-slate-500 mt-2 tracking-wider'>
                               {props.t('profile.unlockedOn', 'profile')}{' '}
                               {new Date(
                                 userAchievement.unlockedAt

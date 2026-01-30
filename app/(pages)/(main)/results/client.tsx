@@ -9,12 +9,12 @@ import {
   ArrowLeft,
   Check,
   Facebook,
-  Home,
   Instagram,
   Linkedin,
   MessageCircle,
   RotateCw,
-  X,
+  Trophy,
+  X
 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
@@ -65,8 +65,8 @@ function ResultsContentComponent() {
             const errorData = await response.json();
             throw new Error(
               errorData.error?.message ||
-                errorData.error ||
-                'Failed to fetch results'
+              errorData.error ||
+              'Failed to fetch results'
             );
           }
           const { success, data } = await response.json();
@@ -84,14 +84,14 @@ function ResultsContentComponent() {
       };
       fetchResult();
     } else {
-      const score = parseInt(params.get('score') || '0', 10);
-      const maxCombo = parseInt(params.get('maxCombo') || '0', 10);
-      const accuracy = parseFloat(params.get('accuracy') || '0');
-      const perfect = parseInt(params.get('perfect') || '0', 10);
-      const good = parseInt(params.get('good') || '0', 10);
-      const miss = parseInt(params.get('miss') || '0', 10);
-      const ok = parseInt(params.get('ok') || '0', 10);
-      const early = parseInt(params.get('early') || '0', 10);
+      const score = Number.parseInt(params.get('score') || '0', 10);
+      const maxCombo = Number.parseInt(params.get('maxCombo') || '0', 10);
+      const accuracy = Number.parseFloat(params.get('accuracy') || '0');
+      const perfect = Number.parseInt(params.get('perfect') || '0', 10);
+      const good = Number.parseInt(params.get('good') || '0', 10);
+      const miss = Number.parseInt(params.get('miss') || '0', 10);
+      const ok = Number.parseInt(params.get('ok') || '0', 10);
+      const early = Number.parseInt(params.get('early') || '0', 10);
 
       setResult({
         id: 'local',
@@ -150,7 +150,7 @@ function ResultsContentComponent() {
   };
 
   const getShareUrl = () => {
-    return `${window.location.origin}/results?${params.toString()}`;
+    return `${globalThis.location.origin}/results?${params.toString()}`;
   };
 
   const getShareText = () => {
@@ -243,7 +243,7 @@ function ResultsContentComponent() {
 
             <Button
               onClick={() => {
-                if (result?.songId && result.songId !== 'local') {
+                if (result?.songId && result.songId !== 'local' && !result.songId.startsWith('uploaded-')) {
                   router.push(`/songs/${result.songId}/results`);
                 } else {
                   router.push('/songs');
@@ -251,9 +251,11 @@ function ResultsContentComponent() {
               }}
               variant='outline'
               size='sm'
-              className='bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white'
+              className={`bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white ${result?.songId?.startsWith('uploaded-') ? 'opacity-50 cursor-not-allowed' : ''}`}
+              disabled={result?.songId?.startsWith('uploaded-')}
+              title={result?.songId?.startsWith('uploaded-') ? t('results.rankingUnavailable', 'results') : ''}
             >
-              <Home className='mr-1 h-4 w-4' />
+              <Trophy className='mr-1 h-4 w-4' />
               <span className='hidden sm:inline'>
                 {t('results.board', 'results')}
               </span>

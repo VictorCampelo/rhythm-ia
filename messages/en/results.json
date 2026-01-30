@@ -12,6 +12,7 @@
     "copyLink": "Copy Link",
     "copy": "Copy",
     "copied": "Copied!",
-    "unknownSong": "Unknown Song"
+    "unknownSong": "Unknown Song",
+    "rankingUnavailable": "Ranking unavailable for uploaded songs."
   }
 }

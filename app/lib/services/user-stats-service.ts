@@ -51,6 +51,7 @@ export const UserStatsService = {
         favoriteDevice: gameResult.deviceInfo?.userAgent ?? 'unknown',
         createdAt: new Date(),
         updatedAt: new Date(),
+        totalPlayTimeInSeconds: 0,
       });
     }
   },

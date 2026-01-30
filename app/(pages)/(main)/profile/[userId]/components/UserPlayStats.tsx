@@ -18,8 +18,8 @@ export function UserPlayStats({
         <CardHeader>
           <CardTitle>{t('profile.totalScore', 'profile')}</CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className='text-3xl font-bold'>
+        <CardContent className='p-6'>
+          <p className='text-4xl font-black text-indigo-400'>
             {stats?.totalScore.toLocaleString() ?? 0}
           </p>
         </CardContent>
@@ -28,16 +28,16 @@ export function UserPlayStats({
         <CardHeader>
           <CardTitle>{t('profile.gamesPlayed', 'profile')}</CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className='text-3xl font-bold'>{stats?.totalGamesPlayed ?? 0}</p>
+        <CardContent className='p-6'>
+          <p className='text-4xl font-black text-purple-400'>{stats?.totalGamesPlayed ?? 0}</p>
         </CardContent>
       </Card>
       <Card>
         <CardHeader>
           <CardTitle>{t('profile.avgAccuracy', 'profile')}</CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className='text-3xl font-bold'>
+        <CardContent className='p-6'>
+          <p className='text-4xl font-black text-teal-400'>
             {stats?.avgAccuracy.toFixed(2) ?? 0}%
           </p>
         </CardContent>
@@ -46,8 +46,8 @@ export function UserPlayStats({
         <CardHeader>
           <CardTitle>{t('profile.timePlayed', 'profile')}</CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className='text-3xl font-bold'>
+        <CardContent className='p-6'>
+          <p className='text-4xl font-black text-blue-400'>
             {Math.floor((stats?.totalPlayTimeInSeconds ?? 0) / 3600)}h
           </p>
         </CardContent>
@@ -59,8 +59,8 @@ export function UserPlayStats({
             {t('profile.achievements', 'profile')}
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className='text-3xl font-bold'>{length}</p>
+        <CardContent className='p-6'>
+          <p className='text-4xl font-black text-orange-400'>{length}</p>
           <p className='text-sm text-muted-foreground'>
             {t('profile.unlocked', 'profile')}
           </p>
