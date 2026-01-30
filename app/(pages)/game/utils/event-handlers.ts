@@ -3,6 +3,7 @@ import { GameState } from '../../../lib/processing/game-processing/game-state';
 import { audioFeedback } from '../../../lib/utils/audio-feedback';
 import { MusicPlayer } from '../../../lib/utils/music-player';
 import { getCanvasCoordinates } from './canvas-coords';
+import { addCursorTrailPoint } from './draw-utils/draw-cursor-trail';
 import { triggerHitEffects } from './draw-utils/draw-fun-effects';
 import { showHitEffect } from './draw-utils/draw-visual-effects';
 import { HitEffectResult, MousePosition, VisualEffects } from './types';
@@ -44,13 +45,20 @@ export const handleMouseMoveCoords = (
   clientX: number,
   clientY: number,
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  mousePosRef: RefObject<MousePosition>
+  mousePosRef: RefObject<MousePosition>,
+  visualEffectsRef?: RefObject<VisualEffects>
 ) => {
   const canvas = canvasRef.current;
   if (!canvas) return;
   const coords = getCanvasCoordinates(clientX, clientY, canvas);
   if (coords) {
     mousePosRef.current = coords;
+    if (visualEffectsRef?.current && !visualEffectsRef.current.cursorTrail) {
+      visualEffectsRef.current.cursorTrail = [];
+    }
+    if (visualEffectsRef?.current) {
+      addCursorTrailPoint(visualEffectsRef, coords.x, coords.y);
+    }
   }
 };
 

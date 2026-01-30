@@ -1,4 +1,5 @@
 'use client';
+import { STORE_ITEMS } from '@/lib/constants/economy';
 import {
   BarChart3,
   Mic,
@@ -29,98 +30,45 @@ export interface StoreItem {
   availableDate?: string;
   link?: string;
 }
-export const storeItems: StoreItem[] = [
-  {
-    id: 'exclusive_music_access',
-    name: 'exclusiveMusicAccess',
-    description: 'exclusiveMusicAccess',
-    cost: 0,
-    category: 'exclusive',
-    icon: <Music className='w-6 h-6' />,
-    badge: 'exclusive',
-    link: '/store/exclusive-music',
-  },
-  {
-    id: 'double_points',
-    name: 'doublePoints',
-    description: 'doublePoints',
-    cost: 500,
-    category: 'gameplay',
-    icon: <Zap className='w-6 h-6' />,
-    badge: 'gameplay',
-  },
-  {
-    id: 'practice_mode',
-    name: 'practiceMode',
-    description: 'practiceMode',
-    cost: 500,
-    category: 'gameplay',
-    icon: <Target className='w-6 h-6' />,
-    badge: 'gameplay',
-  },
-  {
-    id: 'replay_system',
-    name: 'replaySystem',
-    description: 'replaySystem',
-    cost: 600, // Kept or adjusted to 500? Plan said Gameplay ~500.
-    category: 'gameplay',
-    icon: <Repeat className='w-6 h-6' />,
-    badge: 'gameplay',
-  },
-  {
-    id: 'advanced_stats',
-    name: 'advancedStats',
-    description: 'advancedStats',
-    cost: 800,
-    category: 'gameplay',
-    icon: <BarChart3 className='w-6 h-6' />,
-    badge: 'gameplay',
-  },
-  {
-    id: 'custom_theme',
-    name: 'customTheme',
-    description: 'customTheme',
-    cost: 1000,
-    category: 'cosmetic',
-    icon: <Palette className='w-6 h-6' />,
-    badge: 'cosmetic',
-  },
-  {
-    id: 'exclusive_music',
-    name: 'exclusiveMusic',
-    description: 'exclusiveMusic',
-    cost: 1500,
-    category: 'exclusive',
-    icon: <Music className='w-6 h-6' />,
-    badge: 'exclusive',
-    link: '/store/exclusive-music',
-  },
-  {
-    id: 'early_access',
-    name: 'earlyAccess',
-    description: 'earlyAccess',
-    cost: 2000,
-    category: 'early_access',
-    icon: <Rocket className='w-6 h-6' />,
-    badge: 'early_access',
-    link: '/store/exclusive-music',
-  },
-  {
-    id: 'music_upload',
-    name: 'musicUpload',
-    description: 'musicUpload',
-    cost: 3000,
-    category: 'creator',
-    icon: <Upload className='w-6 h-6' />,
-    badge: 'creator',
-  },
-  {
-    id: 'studio_access',
-    name: 'studioAccess',
-    description: 'studioAccess',
-    cost: 5000,
-    category: 'creator',
-    icon: <Mic className='w-6 h-6' />,
-    badge: 'creator',
-  },
-];
+
+const STORE_ITEM_NAME_BY_ID: Record<string, string> = {
+  exclusive_music_access: 'exclusiveMusicAccess',
+  double_points: 'doublePoints',
+  practice_mode: 'practiceMode',
+  replay_system: 'replaySystem',
+  advanced_stats: 'advancedStats',
+  custom_theme: 'customTheme',
+  exclusive_music: 'exclusiveMusic',
+  early_access: 'earlyAccess',
+  music_upload: 'musicUpload',
+  studio_access: 'studioAccess',
+  ad_free: 'adFree',
+};
+
+const STORE_ITEM_ICON_BY_ID: Record<string, React.ReactNode> = {
+  exclusive_music_access: <Music className='w-6 h-6' />,
+  double_points: <Zap className='w-6 h-6' />,
+  practice_mode: <Target className='w-6 h-6' />,
+  replay_system: <Repeat className='w-6 h-6' />,
+  advanced_stats: <BarChart3 className='w-6 h-6' />,
+  custom_theme: <Palette className='w-6 h-6' />,
+  exclusive_music: <Music className='w-6 h-6' />,
+  early_access: <Rocket className='w-6 h-6' />,
+  music_upload: <Upload className='w-6 h-6' />,
+  studio_access: <Mic className='w-6 h-6' />,
+  ad_free: <Zap className='w-6 h-6' />,
+};
+
+/** Store items for main store grid (excludes ad_free, which is purchased via dedicated flow). */
+export const storeItems: StoreItem[] = STORE_ITEMS.filter(
+  item => item.id !== 'ad_free'
+).map(item => ({
+  id: item.id,
+  name: STORE_ITEM_NAME_BY_ID[item.id] ?? item.id,
+  description: STORE_ITEM_NAME_BY_ID[item.id] ?? item.id,
+  cost: item.cost,
+  category: item.category,
+  icon: STORE_ITEM_ICON_BY_ID[item.id] ?? <Music className='w-6 h-6' />,
+  badge: item.category,
+  link: item.link,
+}));

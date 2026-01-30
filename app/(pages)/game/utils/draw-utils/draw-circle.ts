@@ -25,7 +25,7 @@ const FADE_PROGRESS_SCALE_FACTOR = 0.015;
 // Multiplier for active group focus
 const GROUP_FOCUS_MULTIPLIER_ACTIVE = 1.0;
 // Multiplier for inactive group focus (higher so all notes show circles/animations when not clicking)
-const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.72;
+const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.95;
 
 // Frequency of the pulse animation
 const PULSE_FREQUENCY = 0.006;
@@ -265,11 +265,12 @@ export function getBaseRadiusForPoint(
   const noteFactor = NOTE_TYPE_SIZE[point.noteType] ?? 0.6;
   const raw =
     point.intensity ??
-    (0.25 +
-      0.7 *
-        (((point.groupNumber * 11 + (point.number ?? 0)) % 101) / 100));
+    0.25 + 0.7 * (((point.groupNumber * 11 + (point.number ?? 0)) % 101) / 100);
   const intensity = Math.max(0, Math.min(1, raw));
-  const sizeFactor = Math.max(0, Math.min(1, noteFactor + (intensity - 0.5) * 0.2));
+  const sizeFactor = Math.max(
+    0,
+    Math.min(1, noteFactor + (intensity - 0.5) * 0.2)
+  );
   const baseFromSize =
     MIN_BASE_RADIUS + (MAX_BASE_RADIUS - MIN_BASE_RADIUS) * sizeFactor;
   return Math.max(
@@ -348,10 +349,13 @@ export const drawCircle = (
 
   const timeDiff = time - currentTime;
 
+  const exceededAppearWindow = timeDiff > appearTime && !belongsToNextGroup;
+  const exceededFadeWindow = timeDiff < -(hitWindow + FADE_OUT_MISS_DURATION);
+
   if (
     !isEditing &&
     !wasClicked &&
-    (timeDiff > appearTime || timeDiff < -(hitWindow + FADE_OUT_MISS_DURATION))
+    (exceededAppearWindow || exceededFadeWindow)
   ) {
     return;
   }

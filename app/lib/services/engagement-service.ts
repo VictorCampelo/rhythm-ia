@@ -126,8 +126,10 @@ export const EngagementService = {
       const creator = await users.findOne({ email: creatorEmail });
       if (!creator) return { success: false, reason: 'Creator not found' };
 
-      // Reward: 10 points per play (adjustable)
-      const royaltyAmount = 10;
+      const { CREATOR_ROYALTY_POINTS } = await import(
+        '@/lib/constants/economy'
+      );
+      const royaltyAmount = CREATOR_ROYALTY_POINTS;
 
       await addUserPoints(
         creator.id,

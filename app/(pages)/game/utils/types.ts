@@ -67,6 +67,7 @@ export interface VisualEffects {
   travelingParticles: any[];
   // New fun effects
   flyingScores: FlyingScore[];
+  cursorTrail: CursorTrailPoint[];
 }
 
 export interface HitEffectResult {
@@ -82,4 +83,11 @@ export interface HitEffectResult {
 export interface MousePosition {
   x: number;
   y: number;
+}
+
+export interface CursorTrailPoint {
+  x: number;
+  y: number;
+  life: number;
+  maxLife: number;
 }

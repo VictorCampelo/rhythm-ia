@@ -1,4 +1,5 @@
 import { authOptions } from '@/lib/auth';
+import { STORE_ITEM_COST_BY_ID } from '@/lib/constants/economy';
 import { purchasePremiumFeature } from '@/lib/services/store-service';
 import {
   createErrorResponse,
@@ -19,12 +20,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const AD_FREE_COST = 500; // 500 points for ad-free experience
+    const adFreeCost = STORE_ITEM_COST_BY_ID['ad_free'] ?? 500;
 
     const result = await purchasePremiumFeature(
       session.user.email,
       'ad_free',
-      AD_FREE_COST
+      adFreeCost
     );
 
     if (!result.success) {

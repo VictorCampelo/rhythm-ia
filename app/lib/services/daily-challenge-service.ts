@@ -1,3 +1,4 @@
+import { DAILY_CHALLENGE_TEMPLATES } from '@/lib/constants/daily-challenges';
 import {
   getDailyChallengesCollection,
   getMusicMasteryCollection,
@@ -10,6 +11,25 @@ import {
   UserDailyChallenge,
 } from '../types/collections';
 import { calculateRank, checkRankRequirement } from '../utils/game-utils';
+
+const CHALLENGE_TEMPLATE_KEYS = [
+  'SCORE',
+  'ACCURACY',
+  'COMBO',
+  'PERFECT_SONGS',
+  'PLAY_TIME',
+] as const;
+type ChallengeTemplateKey = (typeof CHALLENGE_TEMPLATE_KEYS)[number];
+const TEMPLATE_TYPE_MAP: Record<
+  ChallengeTemplateKey,
+  DailyChallenge['type']
+> = {
+  SCORE: 'score',
+  ACCURACY: 'accuracy',
+  COMBO: 'combo',
+  PERFECT_SONGS: 'perfect_songs',
+  PLAY_TIME: 'play_time',
+};
 
 export class DailyChallengeService {
   static async getTodayChallenge(): Promise<DailyChallenge | null> {
@@ -36,39 +56,16 @@ export class DailyChallengeService {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    // Generate a random challenge based on the day
-    const challengeTemplates = [
-      {
-        type: 'score' as const,
-        titles: ['Pontuador Diário', 'Caçador de Pontos', 'Score Master'],
-        targets: [30000, 50000, 75000, 100000],
-        rewards: [80, 100, 150, 200],
-      },
-      {
-        type: 'accuracy' as const,
-        titles: ['Precisão Perfeita', 'Mira Certeira', 'Acerto Total'],
-        targets: [90, 95, 98],
-        rewards: [120, 150, 180],
-      },
-      {
-        type: 'combo' as const,
-        titles: ['Combo Master', 'Sequência Perfeita', 'Ritmo Constante'],
-        targets: [50, 100, 150, 200],
-        rewards: [100, 120, 160, 200],
-      },
-      {
-        type: 'perfect_songs' as const,
-        titles: ['Perfeccionista', 'Sem Erros', 'Maestria Total'],
-        targets: [1, 2, 3],
-        rewards: [150, 200, 300],
-      },
-      {
-        type: 'play_time' as const,
-        titles: ['Maratonista', 'Dedicação Total', 'Tempo de Jogo'],
-        targets: [300, 600, 900], // seconds
-        rewards: [80, 120, 180],
-      },
-    ];
+    // Generate a random challenge based on the day (templates from economy via daily-challenges)
+    const challengeTemplates = CHALLENGE_TEMPLATE_KEYS.map(key => {
+      const t = DAILY_CHALLENGE_TEMPLATES[key];
+      return {
+        type: TEMPLATE_TYPE_MAP[key],
+        titles: t.titles,
+        targets: t.targets,
+        rewards: t.rewards,
+      };
+    });
 
     // Use date as seed for consistent daily challenges
     const dayOfYear = Math.floor(

@@ -1,5 +1,9 @@
 import { authOptions } from '@/lib/auth';
-import { purchaseMusic } from '@/lib/services/store-service';
+import { STORE_ITEM_COST_BY_ID } from '@/lib/constants/economy';
+import {
+  purchaseMusic,
+  purchasePremiumFeature,
+} from '@/lib/services/store-service';
 import {
   createErrorResponse,
   createSuccessResponse,
@@ -19,27 +23,52 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { musicId, cost } = await request.json();
+    const body = await request.json();
+    const { itemId, musicId, cost: clientCost } = body;
 
-    if (!musicId || !cost) {
-      return NextResponse.json(
-        createErrorResponse('BAD_REQUEST', 'Missing required fields'),
-        { status: 400 }
+    if (itemId) {
+      const cost = STORE_ITEM_COST_BY_ID[itemId];
+      if (cost === undefined) {
+        return NextResponse.json(
+          createErrorResponse('BAD_REQUEST', 'Invalid item'),
+          { status: 400 }
+        );
+      }
+      const result = await purchasePremiumFeature(
+        session.user.email,
+        itemId,
+        cost
       );
+      if (!result.success) {
+        return NextResponse.json(
+          createErrorResponse('BAD_REQUEST', result.error || 'Purchase failed'),
+          { status: 400 }
+        );
+      }
+      return NextResponse.json(createSuccessResponse({ success: true }));
     }
 
-    const result = await purchaseMusic(session.user.email, musicId, cost);
-
-    if (!result.success) {
-      return NextResponse.json(
-        createErrorResponse('BAD_REQUEST', result.error || 'Purchase failed'),
-        { status: 400 }
+    if (musicId != null && clientCost != null) {
+      const result = await purchaseMusic(
+        session.user.email,
+        musicId,
+        Number(clientCost)
       );
+      if (!result.success) {
+        return NextResponse.json(
+          createErrorResponse('BAD_REQUEST', result.error || 'Purchase failed'),
+          { status: 400 }
+        );
+      }
+      return NextResponse.json(createSuccessResponse({ success: true }));
     }
 
-    return NextResponse.json(createSuccessResponse({ success: true }));
+    return NextResponse.json(
+      createErrorResponse('BAD_REQUEST', 'Missing itemId or musicId'),
+      { status: 400 }
+    );
   } catch (error) {
-    handleServiceError(error, 'Error processing music purchase');
+    handleServiceError(error, 'Error processing purchase');
     return NextResponse.json(
       createErrorResponse('INTERNAL_ERROR', 'Internal server error'),
       { status: 500 }

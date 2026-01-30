@@ -44,6 +44,7 @@ export default function GameCanvas({
     flash: null,
     // New fun effects
     flyingScores: [],
+    cursorTrail: [],
   });
   const nextEffectId = useRef(0);
 
@@ -250,7 +251,13 @@ export default function GameCanvas({
       mouseRafRef.current = requestAnimationFrame(() => {
         mouseRafRef.current = null;
         const { clientX, clientY } = lastMouseRef.current;
-        handleMouseMoveCoords(clientX, clientY, canvasRef, mousePosRef);
+        handleMouseMoveCoords(
+          clientX,
+          clientY,
+          canvasRef,
+          mousePosRef,
+          visualEffectsRef
+        );
       });
     };
 
@@ -290,6 +297,7 @@ export default function GameCanvas({
     nextEffectId,
     isMobile,
     comboRef,
+    mousePosRef,
     effectivePerformanceMode,
     animationFrameRef,
     isStudioMode

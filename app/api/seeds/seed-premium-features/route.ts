@@ -1,80 +1,65 @@
 import { connectToDatabase } from '@/lib/database/connection';
+import {
+  STORE_ITEMS,
+  STORE_ITEM_COST_BY_ID,
+} from '@/lib/constants/economy';
 import { NextResponse } from 'next/server';
 
-const premiumFeatures = [
-  {
-    id: 'double_points',
+const premiumFeatureMeta: Record<
+  string,
+  { name: string; description: string; category: string }
+> = {
+  double_points: {
     name: 'Double Points',
     description: 'Earn double points for 24 hours',
-    cost: 300,
     category: 'gameplay',
-    active: true,
   },
-  {
-    id: 'practice_mode',
+  practice_mode: {
     name: 'Practice Mode',
     description: 'Practice songs without affecting your official score',
-    cost: 400,
     category: 'gameplay',
-    active: true,
   },
-  {
-    id: 'replay_system',
+  replay_system: {
     name: 'Replay System',
     description: 'Save and watch replays of your best performances',
-    cost: 600,
     category: 'gameplay',
-    active: true,
   },
-  {
-    id: 'advanced_stats',
+  advanced_stats: {
     name: 'Advanced Statistics',
     description: 'Detailed analytics and performance tracking',
-    cost: 800,
     category: 'gameplay',
-    active: true,
   },
-  {
-    id: 'custom_theme',
+  custom_theme: {
     name: 'Custom Themes',
     description: 'Unlock exclusive visual themes and customization',
-    cost: 500,
     category: 'cosmetic',
-    active: true,
   },
-  {
-    id: 'exclusive_music',
+  exclusive_music: {
     name: 'Exclusive Music Access',
     description: 'Full access to premium exclusive song library',
-    cost: 750,
     category: 'exclusive',
-    active: true,
   },
-  {
-    id: 'early_access',
+  early_access: {
     name: 'Early Access',
     description: 'Play new songs before official release',
-    cost: 1000,
     category: 'early_access',
-    active: true,
   },
-  {
-    id: 'music_upload',
+  music_upload: {
     name: 'Music Upload',
     description: 'Upload your own music tracks (10 per month)',
-    cost: 1500,
     category: 'creator',
-    active: true,
   },
-  {
-    id: 'studio_access',
+  studio_access: {
     name: 'Studio Access',
     description: 'Use the studio to create and submit music',
-    cost: 2000,
     category: 'creator',
-    active: true,
   },
-];
+  ad_free: {
+    name: 'Ad-free Experience',
+    description: 'Remove all advertisements',
+    category: 'gameplay',
+  },
+};
 
 export async function POST() {
   try {
@@ -83,13 +68,27 @@ export async function POST() {
     // Clear existing premium features
     await db.collection('premiumFeatures').deleteMany({});
 
+    const premiumFeatures = STORE_ITEMS.filter(item => item.cost > 0).map(
+      item => {
+        const meta = premiumFeatureMeta[item.id];
+        const pointsCost = STORE_ITEM_COST_BY_ID[item.id] ?? item.cost;
+        return {
+          id: item.id,
+          name: meta?.name ?? item.id,
+          description: meta?.description ?? '',
+          icon: 'Music',
+          category: meta?.category ?? item.category,
+          pointsCost,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
+      }
+    );
+
     // Insert new premium features
     const result = await db.collection('premiumFeatures').insertMany(
-      premiumFeatures.map(feature => ({
-        ...feature,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      }))
+      premiumFeatures
     );
 
     return NextResponse.json({

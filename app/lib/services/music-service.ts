@@ -1,3 +1,4 @@
+import { DEFAULT_EXCLUSIVE_MUSIC_PRICE } from '@/lib/constants/economy';
 import {
   getGameResultsCollection,
   getMusicsCollection,
@@ -270,7 +271,7 @@ export class MusicService {
           requiredFeature: music.requiredFeature,
           previewUrl: music.previewUrl,
           coverArt: music.coverArt,
-          price: music.price || 150,
+          price: music.price ?? DEFAULT_EXCLUSIVE_MUSIC_PRICE,
           isOwned,
           isPremium: music.isPremium,
         };

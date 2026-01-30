@@ -1,5 +1,10 @@
+import {
+  POINTS_PER_SCORE as ECONOMY_POINTS_PER_SCORE,
+  RANK_BONUS_POINTS as ECONOMY_RANK_BONUS_POINTS,
+} from './economy';
+
 export const GAME_CONSTANTS = {
-  POINTS_PER_SCORE: 5000,
+  POINTS_PER_SCORE: ECONOMY_POINTS_PER_SCORE,
   MIN_ACCURACY: 0,
   MAX_ACCURACY: 100,
   DEFAULT_PAGE_SIZE: 10,
@@ -8,11 +13,7 @@ export const GAME_CONSTANTS = {
   RECENT_RESULTS_LIMIT: 10,
 } as const;
 
-export const RANK_BONUS_POINTS = {
-  S: 50,
-  'S+': 100,
-  A: 20,
-} as const;
+export const RANK_BONUS_POINTS = ECONOMY_RANK_BONUS_POINTS;
 
 export const DIFFICULTY_LEVELS = {
   EASY: 'easy',

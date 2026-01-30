@@ -1,5 +1,6 @@
 import { authOptions } from '@/lib/auth';
 import { connectToDatabase } from '@/lib/database/connection';
+import { POINTS_PACKAGE_BY_ID } from '@/lib/constants/economy';
 import {
   createErrorResponse,
   createSuccessResponse,
@@ -32,10 +33,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { type, amount, planId, stripePriceId, interval } =
+    const { type, amount, packageId, planId, stripePriceId, interval } =
       await request.json();
 
-    if (!type || !amount) {
+    if (!type) {
       return NextResponse.json(
         createErrorResponse('BAD_REQUEST', 'Missing required fields'),
         { status: 400 }
@@ -45,8 +46,19 @@ export async function POST(request: NextRequest) {
     let checkoutSession;
 
     if (type === 'points') {
-      // Points purchase - calculate points based on price
-      const pointsToGive = Math.round(amount / 10); // 10 cents per point
+      const pkg = packageId ? POINTS_PACKAGE_BY_ID[packageId] : null;
+      const priceCents = pkg ? pkg.price : Number(amount);
+      const pointsToGive = pkg ? pkg.points : Math.round(Number(amount) / 10);
+
+      if (!pkg && (amount == null || amount === '')) {
+        return NextResponse.json(
+          createErrorResponse(
+            'BAD_REQUEST',
+            'Missing amount or packageId for points purchase'
+          ),
+          { status: 400 }
+        );
+      }
 
       checkoutSession = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
@@ -59,7 +71,7 @@ export async function POST(request: NextRequest) {
                 description: 'Rhyffy Game Points',
                 images: ['https://rhyffy.com/placeholder-logo.png'],
               },
-              unit_amount: amount, // Amount is already in cents
+              unit_amount: priceCents,
             },
             quantity: 1,
           },
@@ -75,6 +87,12 @@ export async function POST(request: NextRequest) {
         },
       });
     } else if (type === 'subscription') {
+      if (amount == null || amount === '') {
+        return NextResponse.json(
+          createErrorResponse('BAD_REQUEST', 'Missing required fields'),
+          { status: 400 }
+        );
+      }
       // Validate subscription plan from database
       if (!planId) {
         return NextResponse.json(

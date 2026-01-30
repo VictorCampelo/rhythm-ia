@@ -602,7 +602,32 @@ export class GameState {
   getActivePoints(currentTime: number): ClickablePoint[] {
     const missFadeDuration = 1000;
 
+    const activeGroupIds = new Set<string>();
+
+    for (const point of this.points) {
+      const timeDiff = point.time - currentTime;
+      if (
+        timeDiff <= this.APPEAR_WINDOW &&
+        timeDiff >= -(this.OK_WINDOW + missFadeDuration)
+      ) {
+        if (point.groupId) {
+          activeGroupIds.add(point.groupId);
+        }
+      }
+    }
+
     return this.points.filter(point => {
+      if (point.groupId && activeGroupIds.has(point.groupId)) {
+        const group = this.groups.find(g =>
+          g.some(p => p.groupId === point.groupId)
+        );
+        if (group) {
+          const lastNoteTime = Math.max(...group.map(p => p.time));
+          const timeDiffLast = lastNoteTime - currentTime;
+          return timeDiffLast >= -(this.OK_WINDOW + missFadeDuration);
+        }
+      }
+
       const timeDiff = point.time - currentTime;
       return (
         timeDiff <= this.APPEAR_WINDOW &&
