@@ -53,7 +53,12 @@ const FameHall: React.FC<FameHallProps> = ({ leaderboard = [] }) => {
                 })()}
               </div>
               <div className='flex-1 min-w-0 overflow-hidden'>
-                <p className='font-bold text-xs sm:text-sm text-purple-300 group-hover:text-purple-200 truncate' title={result.user?.name || t('community.unknownUser', 'community')}>
+                <p
+                  className='font-bold text-xs sm:text-sm text-purple-300 group-hover:text-purple-200 truncate'
+                  title={
+                    result.user?.name || t('community.unknownUser', 'community')
+                  }
+                >
                   {result.user?.name || t('community.unknownUser', 'community')}
                 </p>
                 <span className='text-[10px] sm:text-xs text-gray-400'>

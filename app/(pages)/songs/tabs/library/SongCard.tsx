@@ -55,10 +55,7 @@ export function SongCard({
   const isPremiumSong = (): boolean => {
     if (song.accessLevel === 'premium' || song.accessLevel === 'premium_plus')
       return true;
-    if (
-      song.premiumLevel === 'premium' ||
-      song.premiumLevel === 'premium_plus'
-    )
+    if (song.premiumLevel === 'premium' || song.premiumLevel === 'premium_plus')
       return true;
     return song.isPremium || false;
   };

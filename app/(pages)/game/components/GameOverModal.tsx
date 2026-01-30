@@ -40,8 +40,9 @@ export default function GameOverModal({
 
       {/* Modal */}
       <div
-        className={`relative bg-gradient-to-br from-slate-900 to-gray-900 border border-red-500/30 rounded-xl sm:rounded-2xl p-5 sm:p-8 max-w-md w-full shadow-2xl transform transition-all duration-300 max-h-[90dvh] overflow-y-auto ${showModal ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
-          }`}
+        className={`relative bg-gradient-to-br from-slate-900 to-gray-900 border border-red-500/30 rounded-xl sm:rounded-2xl p-5 sm:p-8 max-w-md w-full shadow-2xl transform transition-all duration-300 max-h-[90dvh] overflow-y-auto ${
+          showModal ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
+        }`}
       >
         {/* Glow effect */}
         <div className='absolute inset-0 bg-red-500/10 rounded-xl sm:rounded-2xl blur-xl pointer-events-none' />

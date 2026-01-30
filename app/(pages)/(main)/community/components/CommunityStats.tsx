@@ -56,7 +56,9 @@ export const CommunityStats = () => {
         <CardHeader className='p-3 sm:p-6'>
           <CardTitle className='flex items-center gap-2 text-purple-300 text-base sm:text-lg truncate min-w-0'>
             <Users className='text-purple-400 flex-shrink-0 w-4 h-4 sm:w-5 sm:h-5' />
-            <span className='truncate'>{t('community.communityStats', 'community')}</span>
+            <span className='truncate'>
+              {t('community.communityStats', 'community')}
+            </span>
           </CardTitle>
         </CardHeader>
         <CardContent className='p-3 sm:p-6 pt-0 min-w-0'>
@@ -82,7 +84,9 @@ export const CommunityStats = () => {
         <CardHeader className='p-3 sm:p-6'>
           <CardTitle className='flex items-center gap-2 text-purple-300 text-base sm:text-lg truncate min-w-0'>
             <Users className='text-purple-400 flex-shrink-0 w-4 h-4 sm:w-5 sm:h-5' />
-            <span className='truncate'>{t('community.communityStats', 'community')}</span>
+            <span className='truncate'>
+              {t('community.communityStats', 'community')}
+            </span>
           </CardTitle>
         </CardHeader>
         <CardContent className='p-3 sm:p-6 pt-0 min-w-0'>
@@ -104,7 +108,9 @@ export const CommunityStats = () => {
       <CardHeader className='p-3 sm:p-6'>
         <CardTitle className='flex items-center gap-2 text-purple-300 text-base sm:text-lg truncate min-w-0'>
           <Users className='text-purple-400 flex-shrink-0 w-4 h-4 sm:w-5 sm:h-5' />
-          <span className='truncate'>{t('community.communityStats', 'community')}</span>
+          <span className='truncate'>
+            {t('community.communityStats', 'community')}
+          </span>
         </CardTitle>
       </CardHeader>
       <CardContent className='p-3 sm:p-6 pt-0 min-w-0'>

@@ -65,8 +65,8 @@ function ResultsContentComponent() {
             const errorData = await response.json();
             throw new Error(
               errorData.error?.message ||
-              errorData.error ||
-              'Failed to fetch results'
+                errorData.error ||
+                'Failed to fetch results'
             );
           }
           const { success, data } = await response.json();

@@ -112,7 +112,9 @@ export default function ProfilePage() {
                     <p>{t('profile.rewardBoost', 'profile')}</p>
                   </div>
                   <div className='rounded-lg border border-amber-400/30 bg-amber-500/10 p-2 text-center'>
-                    <p className='text-sm font-black text-amber-200'>{t('profile.elite', 'profile')}</p>
+                    <p className='text-sm font-black text-amber-200'>
+                      {t('profile.elite', 'profile')}
+                    </p>
                     <p>{t('profile.access', 'profile')}</p>
                   </div>
                 </div>

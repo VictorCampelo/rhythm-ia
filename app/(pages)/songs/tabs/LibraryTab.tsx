@@ -216,50 +216,84 @@ export default function LibraryTab({
           >
             <TabFilterHeader title={t('tabs.library.label', 'songs')}>
               <SearchFilter
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              filters={[
-                {
-                  name: 'genre',
-                  value: selectedGenre,
-                  options: genres.map(genre => ({
-                    value: genre,
-                    label: genre === 'all' ? t('tabs.library.filters.allGenres', 'songs') : genre,
-                  })),
-                  onChange: (value) => setSelectedGenre(value),
-                },
-                {
-                  name: 'difficulty',
-                  value: selectedDifficulty,
-                  options: [
-                    { value: 'all', label: t('tabs.library.filters.allDifficulties', 'songs') },
-                    { value: 'easy', label: t('tabs.library.difficulty.easy', 'songs') },
-                    { value: 'normal', label: t('tabs.library.difficulty.normal', 'songs') },
-                    { value: 'hard', label: t('tabs.library.difficulty.hard', 'songs') },
-                    { value: 'expert', label: t('tabs.library.difficulty.expert', 'songs') },
-                    { value: 'master', label: t('tabs.library.difficulty.master', 'songs') },
-                  ],
-                  onChange: (value) => setSelectedDifficulty(value),
-                },
-                {
-                  name: 'season',
-                  value: selectedSeason,
-                  options: seasons.map(season => ({
-                    value: season,
-                    label: season === 'all' ? t('tabs.library.filters.allSeasons', 'songs') : season,
-                  })),
-                  onChange: (value) => setSelectedSeason(value),
-                },
-              ]}
-              clearFilters={() => {
-                setSearchTerm('');
-                setSelectedGenre('all');
-                setSelectedDifficulty('all');
-                setSelectedSeason('all');
-              }}
-              hasActiveFilters={!!(searchTerm || selectedGenre !== 'all' || selectedDifficulty !== 'all' || selectedSeason !== 'all')}
-              filteredCount={filteredSongs.length}
-            />
+                searchTerm={searchTerm}
+                setSearchTerm={setSearchTerm}
+                filters={[
+                  {
+                    name: 'genre',
+                    value: selectedGenre,
+                    options: genres.map(genre => ({
+                      value: genre,
+                      label:
+                        genre === 'all'
+                          ? t('tabs.library.filters.allGenres', 'songs')
+                          : genre,
+                    })),
+                    onChange: value => setSelectedGenre(value),
+                  },
+                  {
+                    name: 'difficulty',
+                    value: selectedDifficulty,
+                    options: [
+                      {
+                        value: 'all',
+                        label: t(
+                          'tabs.library.filters.allDifficulties',
+                          'songs'
+                        ),
+                      },
+                      {
+                        value: 'easy',
+                        label: t('tabs.library.difficulty.easy', 'songs'),
+                      },
+                      {
+                        value: 'normal',
+                        label: t('tabs.library.difficulty.normal', 'songs'),
+                      },
+                      {
+                        value: 'hard',
+                        label: t('tabs.library.difficulty.hard', 'songs'),
+                      },
+                      {
+                        value: 'expert',
+                        label: t('tabs.library.difficulty.expert', 'songs'),
+                      },
+                      {
+                        value: 'master',
+                        label: t('tabs.library.difficulty.master', 'songs'),
+                      },
+                    ],
+                    onChange: value => setSelectedDifficulty(value),
+                  },
+                  {
+                    name: 'season',
+                    value: selectedSeason,
+                    options: seasons.map(season => ({
+                      value: season,
+                      label:
+                        season === 'all'
+                          ? t('tabs.library.filters.allSeasons', 'songs')
+                          : season,
+                    })),
+                    onChange: value => setSelectedSeason(value),
+                  },
+                ]}
+                clearFilters={() => {
+                  setSearchTerm('');
+                  setSelectedGenre('all');
+                  setSelectedDifficulty('all');
+                  setSelectedSeason('all');
+                }}
+                hasActiveFilters={
+                  !!(
+                    searchTerm ||
+                    selectedGenre !== 'all' ||
+                    selectedDifficulty !== 'all' ||
+                    selectedSeason !== 'all'
+                  )
+                }
+                filteredCount={filteredSongs.length}
+              />
             </TabFilterHeader>
           </motion.div>
         }

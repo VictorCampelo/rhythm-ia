@@ -12,7 +12,9 @@ export const SongStatsCard = ({ stats }: { stats: SongStat[] }) => {
       <CardHeader className='p-3 sm:p-6'>
         <CardTitle className='flex items-center gap-2 text-purple-300 text-base sm:text-lg truncate min-w-0'>
           <TrendingUp className='text-green-400 flex-shrink-0 w-4 h-4 sm:w-5 sm:h-5' />
-          <span className='truncate'>{t('community.trendingSongs', 'community')}</span>
+          <span className='truncate'>
+            {t('community.trendingSongs', 'community')}
+          </span>
         </CardTitle>
       </CardHeader>
       <CardContent className='space-y-2 sm:space-y-3 p-3 sm:p-6 pt-0 min-w-0'>
@@ -26,7 +28,10 @@ export const SongStatsCard = ({ stats }: { stats: SongStat[] }) => {
                 <div className='w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-green-500/30 to-blue-500/30 flex items-center justify-center text-[10px] sm:text-xs font-bold text-green-300 flex-shrink-0'>
                   {index + 1}
                 </div>
-                <p className='font-bold text-xs sm:text-sm text-green-300 truncate min-w-0' title={stat._id}>
+                <p
+                  className='font-bold text-xs sm:text-sm text-green-300 truncate min-w-0'
+                  title={stat._id}
+                >
                   {stat._id}
                 </p>
               </div>

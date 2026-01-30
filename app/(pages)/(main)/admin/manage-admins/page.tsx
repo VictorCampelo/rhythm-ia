@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { Search, Plus, Trash2, Edit, CheckCircle, XCircle } from 'lucide-react';
+import { Search, Plus, Trash2, CheckCircle, XCircle } from 'lucide-react';
 
 interface AdminUser {
   email: string;

@@ -5,9 +5,10 @@ import { MusicPlayer } from '../../../lib/utils/music-player';
 import { drawFeverEffect } from '../utils/draw-utils/draw-background';
 import { drawCircle } from '../utils/draw-utils/draw-circle';
 import { drawGroupConnections } from '../utils/draw-utils/draw-connections';
+import { drawCursorTrail } from '../utils/draw-utils/draw-cursor-trail';
 import { updateFunEffects } from '../utils/draw-utils/draw-fun-effects';
 import { updateVisualEffects } from '../utils/draw-utils/draw-visual-effects';
-import { VisualEffects } from '../utils/types';
+import { MousePosition, VisualEffects } from '../utils/types';
 
 // High FPS management for smooth animations
 // Target 120 FPS when the device supports it, falls back to 60 FPS
@@ -33,6 +34,7 @@ export const useGameLoop = (
   _nextEffectId: RefObject<number>,
   isMobile: boolean,
   comboRef: RefObject<number>,
+  _mousePosRef: RefObject<MousePosition>,
   performanceMode: boolean,
   animationFrameRef: RefObject<number | undefined>,
   isStudioMode?: boolean
@@ -126,6 +128,10 @@ export const useGameLoop = (
       updateVisualEffects(ctx, visualEffectsRef, isMobile);
 
       updateFunEffects(ctx, visualEffectsRef, isMobile, performanceMode);
+
+      if (!isMobile && !isStudioMode) {
+        drawCursorTrail(ctx, visualEffectsRef, true);
+      }
 
       if (!performanceMode) {
         drawFeverEffect(

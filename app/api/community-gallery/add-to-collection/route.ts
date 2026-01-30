@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
     const userCollectionCollection = await getUserMusicCollectionCollection();
 
     // Check if music exists in community gallery
-    let galleryMusic = await communityGalleryCollection.findOne({
+    const galleryMusic = await communityGalleryCollection.findOne({
       musicId,
       status: 'published',
     });

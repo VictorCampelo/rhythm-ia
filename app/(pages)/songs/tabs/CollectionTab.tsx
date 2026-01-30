@@ -156,12 +156,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
         setIsLoadingMore(false);
       }
     },
-    [
-      currentPage,
-      debouncedSearchQuery,
-      genreFilter,
-      statusFilter,
-    ]
+    [currentPage, debouncedSearchQuery, genreFilter, statusFilter]
   );
 
   const loadMore = useCallback(() => {
@@ -187,7 +182,14 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
     if (session?.user && hasActiveSubscription) {
       fetchCollection(1);
     }
-  }, [session, hasActiveSubscription, debouncedSearchQuery, genreFilter, statusFilter, fetchCollection]);
+  }, [
+    session,
+    hasActiveSubscription,
+    debouncedSearchQuery,
+    genreFilter,
+    statusFilter,
+    fetchCollection,
+  ]);
 
   if (!session?.user) {
     return (
@@ -320,13 +322,16 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                     name: 'genre',
                     value: genreFilter,
                     options: [
-                      { value: 'all', label: t('tabs.collection.allGenres', 'songs') },
+                      {
+                        value: 'all',
+                        label: t('tabs.collection.allGenres', 'songs'),
+                      },
                       ...genresFromApi.map(genre => ({
                         value: genre,
                         label: genre,
                       })),
                     ],
-                    onChange: (value) => {
+                    onChange: value => {
                       setGenreFilter(value);
                       setCurrentPage(1);
                     },
@@ -335,11 +340,20 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                     name: 'status',
                     value: statusFilter,
                     options: [
-                      { value: 'all', label: t('tabs.collection.allStatus', 'songs') },
-                      { value: 'draft', label: t('tabs.collection.draft', 'songs') },
-                      { value: 'published', label: t('tabs.collection.published', 'songs') },
+                      {
+                        value: 'all',
+                        label: t('tabs.collection.allStatus', 'songs'),
+                      },
+                      {
+                        value: 'draft',
+                        label: t('tabs.collection.draft', 'songs'),
+                      },
+                      {
+                        value: 'published',
+                        label: t('tabs.collection.published', 'songs'),
+                      },
                     ],
-                    onChange: (value) => {
+                    onChange: value => {
                       setStatusFilter(value);
                       setCurrentPage(1);
                     },
@@ -365,13 +379,13 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
           animate='show'
           className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-10 pt-10'
         >
-            {isLoading ? (
-              <TabLoadingGrid
-                count={6}
-                shouldReduceMotion={!!shouldReduceMotion}
-              />
-            ) : (
-              musics.map(music => (
+          {isLoading ? (
+            <TabLoadingGrid
+              count={6}
+              shouldReduceMotion={!!shouldReduceMotion}
+            />
+          ) : (
+            musics.map(music => (
               <MusicCard
                 key={music.songId}
                 imageUrl={music.imageUrl}
@@ -404,8 +418,9 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                     <span className='font-semibold'>
                       {music.pointPrice > 0 ? (
                         <span className='text-yellow-300'>
-                          {POINT_VALUES[music.rarity as keyof typeof POINT_VALUES] ||
-                            music.pointPrice}{' '}
+                          {POINT_VALUES[
+                            music.rarity as keyof typeof POINT_VALUES
+                          ] || music.pointPrice}{' '}
                           points
                         </span>
                       ) : (
@@ -417,7 +432,7 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                 imagePriority
               />
             ))
-            )}
+          )}
           <div ref={loadMoreSentinelRef} className='h-4 w-full' aria-hidden />
         </motion.div>
         {totalPages > 1 && (
@@ -506,32 +521,51 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                         </p>
                       </div>
                       <div className='flex flex-wrap gap-2'>
-                        <Badge variant='secondary' className='text-xs bg-slate-700/80 text-slate-200 border-slate-600'>
+                        <Badge
+                          variant='secondary'
+                          className='text-xs bg-slate-700/80 text-slate-200 border-slate-600'
+                        >
                           {selectedMusic.genre}
                         </Badge>
-                        <Badge variant='secondary' className='text-xs bg-slate-700/80 text-slate-200 border-slate-600'>
-                          {t('tabs.collection.difficultyLabel', 'songs').replace('{level}', String(selectedMusic.difficulty))}
+                        <Badge
+                          variant='secondary'
+                          className='text-xs bg-slate-700/80 text-slate-200 border-slate-600'
+                        >
+                          {t(
+                            'tabs.collection.difficultyLabel',
+                            'songs'
+                          ).replace(
+                            '{level}',
+                            String(selectedMusic.difficulty)
+                          )}
                         </Badge>
                       </div>
                       <div className='flex flex-wrap gap-2'>
-                        {(['easy', 'medium', 'hard'] as Difficulty[]).map(diff => (
-                          <Button
-                            key={diff}
-                            variant={selectedDialogDifficulty === diff ? 'default' : 'outline'}
-                            size='sm'
-                            onClick={() => setSelectedDialogDifficulty(diff)}
-                            className={`min-w-[72px] transition-colors ${selectedDialogDifficulty === diff
-                              ? 'bg-indigo-600 hover:bg-indigo-700'
-                              : diff === 'easy'
-                                ? 'bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border-emerald-500/30'
-                                : diff === 'medium'
-                                  ? 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border-blue-500/30'
-                                  : 'bg-red-600/20 hover:bg-red-600/30 text-red-300 border-red-500/30'
+                        {(['easy', 'medium', 'hard'] as Difficulty[]).map(
+                          diff => (
+                            <Button
+                              key={diff}
+                              variant={
+                                selectedDialogDifficulty === diff
+                                  ? 'default'
+                                  : 'outline'
+                              }
+                              size='sm'
+                              onClick={() => setSelectedDialogDifficulty(diff)}
+                              className={`min-w-[72px] transition-colors ${
+                                selectedDialogDifficulty === diff
+                                  ? 'bg-indigo-600 hover:bg-indigo-700'
+                                  : diff === 'easy'
+                                    ? 'bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border-emerald-500/30'
+                                    : diff === 'medium'
+                                      ? 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border-blue-500/30'
+                                      : 'bg-red-600/20 hover:bg-red-600/30 text-red-300 border-red-500/30'
                               }`}
-                          >
-                            {t(`tabs.collection.difficulty.${diff}`, 'songs')}
-                          </Button>
-                        ))}
+                            >
+                              {t(`tabs.collection.difficulty.${diff}`, 'songs')}
+                            </Button>
+                          )
+                        )}
                       </div>
                       <Button
                         size='sm'
@@ -567,7 +601,9 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                       ) : (
                         <Volume2 className='w-4 h-4 shrink-0' />
                       )}
-                      <span className='truncate'>{t('tabs.collection.preview', 'songs')}</span>
+                      <span className='truncate'>
+                        {t('tabs.collection.preview', 'songs')}
+                      </span>
                     </Button>
 
                     <Button
@@ -582,7 +618,9 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                         className='flex items-center justify-center gap-1.5'
                       >
                         <Edit className='w-4 h-4 shrink-0' />
-                        <span className='truncate'>{t('tabs.collection.edit', 'songs')}</span>
+                        <span className='truncate'>
+                          {t('tabs.collection.edit', 'songs')}
+                        </span>
                       </Link>
                     </Button>
 
@@ -593,7 +631,9 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                       onClick={() => handleRequestPublication(selectedMusic)}
                     >
                       <Send className='w-4 h-4 shrink-0' />
-                      <span className='truncate'>{t('tabs.collection.publish', 'songs')}</span>
+                      <span className='truncate'>
+                        {t('tabs.collection.publish', 'songs')}
+                      </span>
                     </Button>
 
                     <Button
@@ -610,7 +650,9 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
                       ) : (
                         <Trash2 className='w-4 h-4 shrink-0' />
                       )}
-                      <span className='truncate'>{t('tabs.collection.remove', 'songs')}</span>
+                      <span className='truncate'>
+                        {t('tabs.collection.remove', 'songs')}
+                      </span>
                     </Button>
                   </div>
                 </div>

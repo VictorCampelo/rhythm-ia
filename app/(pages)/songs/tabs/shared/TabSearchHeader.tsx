@@ -108,7 +108,9 @@ export function TabSearchHeader({
                 ease: 'easeInOut',
               }}
             />
-            <span className='text-xs text-indigo-300'>{activeFiltersLabel}</span>
+            <span className='text-xs text-indigo-300'>
+              {activeFiltersLabel}
+            </span>
           </div>
         )}
       </motion.div>

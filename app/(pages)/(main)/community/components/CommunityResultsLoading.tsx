@@ -46,7 +46,10 @@ export function CommunityResultsLoading() {
                   <div className='h-5 sm:h-6 bg-slate-700/50 rounded mb-4'></div>
                   <div className='space-y-2 sm:space-y-3'>
                     {Array.from({ length: 4 }).map((_, j) => (
-                      <div key={j} className='h-10 sm:h-12 bg-slate-700/50 rounded'></div>
+                      <div
+                        key={j}
+                        className='h-10 sm:h-12 bg-slate-700/50 rounded'
+                      ></div>
                     ))}
                   </div>
                 </CardContent>

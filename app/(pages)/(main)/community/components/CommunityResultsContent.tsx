@@ -100,7 +100,9 @@ export function CommunityResultsContent() {
               <div className='flex items-center justify-between gap-2 mb-4 sm:mb-6 flex-wrap'>
                 <h2 className='text-xl sm:text-2xl font-black text-white flex items-center gap-2 sm:gap-3 min-w-0 truncate'>
                   <div className='w-2 h-2 bg-green-400 rounded-full animate-pulse flex-shrink-0'></div>
-                  <span className='truncate'>{t('community.communityFeed', 'community')}</span>
+                  <span className='truncate'>
+                    {t('community.communityFeed', 'community')}
+                  </span>
                 </h2>
                 <Badge className='bg-gradient-to-r from-purple-600/30 to-pink-600/30 text-purple-200 border border-purple-400/50 px-2 sm:px-3 py-1 text-xs sm:text-sm flex-shrink-0 whitespace-nowrap'>
                   {results.length}{' '}
@@ -125,7 +127,10 @@ export function CommunityResultsContent() {
                   variant='outline'
                   className='border-2 border-purple-500/50 text-purple-300 hover:bg-purple-900/50 font-bold px-3 sm:px-6 py-2 sm:py-3 disabled:opacity-50 text-sm sm:text-base flex-1 sm:flex-initial min-w-0'
                 >
-                  ← <span className='hidden sm:inline'>{t('community.previous', 'community')}</span>
+                  ←{' '}
+                  <span className='hidden sm:inline'>
+                    {t('community.previous', 'community')}
+                  </span>
                 </Button>
                 <div className='flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-slate-700/50 rounded-full border border-slate-600 flex-shrink-0'>
                   <span className='text-xs sm:text-sm text-gray-300 font-bold'>

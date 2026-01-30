@@ -82,7 +82,10 @@ export const preloadBackgroundImage = (
     } catch (error) {
       clearTimeout(timeoutId);
       if (process.env.NODE_ENV === 'development') {
-        console.warn(`[draw-background] Error setting image src: ${url}`, error);
+        console.warn(
+          `[draw-background] Error setting image src: ${url}`,
+          error
+        );
       }
       if (loadingUrl === url) {
         loadingUrl = null;

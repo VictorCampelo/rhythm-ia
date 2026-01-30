@@ -42,14 +42,29 @@ export interface EconomyStoreItem {
 }
 
 export const STORE_ITEMS: EconomyStoreItem[] = [
-  { id: 'exclusive_music_access', cost: 0, category: 'exclusive', link: '/store/exclusive-music' },
+  {
+    id: 'exclusive_music_access',
+    cost: 0,
+    category: 'exclusive',
+    link: '/store/exclusive-music',
+  },
   { id: 'double_points', cost: 500, category: 'gameplay' },
   { id: 'practice_mode', cost: 500, category: 'gameplay' },
   { id: 'replay_system', cost: 600, category: 'gameplay' },
   { id: 'advanced_stats', cost: 800, category: 'gameplay' },
   { id: 'custom_theme', cost: 1000, category: 'cosmetic' },
-  { id: 'exclusive_music', cost: 1500, category: 'exclusive', link: '/store/exclusive-music' },
-  { id: 'early_access', cost: 2000, category: 'early_access', link: '/store/exclusive-music' },
+  {
+    id: 'exclusive_music',
+    cost: 1500,
+    category: 'exclusive',
+    link: '/store/exclusive-music',
+  },
+  {
+    id: 'early_access',
+    cost: 2000,
+    category: 'early_access',
+    link: '/store/exclusive-music',
+  },
   { id: 'music_upload', cost: 3000, category: 'creator' },
   { id: 'studio_access', cost: 5000, category: 'creator' },
   { id: 'ad_free', cost: 500, category: 'gameplay' },

@@ -1,8 +1,5 @@
 import { connectToDatabase } from '@/lib/database/connection';
-import {
-  STORE_ITEMS,
-  STORE_ITEM_COST_BY_ID,
-} from '@/lib/constants/economy';
+import { STORE_ITEMS, STORE_ITEM_COST_BY_ID } from '@/lib/constants/economy';
 import { NextResponse } from 'next/server';
 
 const premiumFeatureMeta: Record<
@@ -87,9 +84,9 @@ export async function POST() {
     );
 
     // Insert new premium features
-    const result = await db.collection('premiumFeatures').insertMany(
-      premiumFeatures
-    );
+    const result = await db
+      .collection('premiumFeatures')
+      .insertMany(premiumFeatures);
 
     return NextResponse.json({
       message: 'Premium features seeded successfully',

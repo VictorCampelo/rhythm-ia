@@ -78,11 +78,16 @@ export function LeaderboardItem({ result, rank }: LeaderboardItemProps) {
       <div className='flex items-center gap-2 sm:gap-3 min-w-0 flex-1'>
         <div className='flex items-center gap-1 flex-shrink-0'>
           {getMedalIcon()}
-          <span className={`font-bold text-xs sm:text-sm ${rankInfo.color}`}>#{rank}</span>
+          <span className={`font-bold text-xs sm:text-sm ${rankInfo.color}`}>
+            #{rank}
+          </span>
         </div>
         <div className='min-w-0 flex-1 overflow-hidden'>
           <div className='flex items-center gap-1.5 sm:gap-2 flex-wrap'>
-            <span className='font-medium text-white text-xs sm:text-sm truncate min-w-0' title={result.user?.name || t('community.user', 'community')}>
+            <span
+              className='font-medium text-white text-xs sm:text-sm truncate min-w-0'
+              title={result.user?.name || t('community.user', 'community')}
+            >
               {result.user?.name || t('community.user', 'community')}
             </span>
             <span

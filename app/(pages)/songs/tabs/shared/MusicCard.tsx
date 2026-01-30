@@ -99,9 +99,7 @@ export function MusicCard({
           {title}
         </h4>
         <p className='text-xs text-slate-400 truncate'>{artist}</p>
-        {subtitle && (
-          <div className='text-xs text-slate-400'>{subtitle}</div>
-        )}
+        {subtitle && <div className='text-xs text-slate-400'>{subtitle}</div>}
       </div>
     </motion.div>
   );

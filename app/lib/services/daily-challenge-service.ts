@@ -20,16 +20,14 @@ const CHALLENGE_TEMPLATE_KEYS = [
   'PLAY_TIME',
 ] as const;
 type ChallengeTemplateKey = (typeof CHALLENGE_TEMPLATE_KEYS)[number];
-const TEMPLATE_TYPE_MAP: Record<
-  ChallengeTemplateKey,
-  DailyChallenge['type']
-> = {
-  SCORE: 'score',
-  ACCURACY: 'accuracy',
-  COMBO: 'combo',
-  PERFECT_SONGS: 'perfect_songs',
-  PLAY_TIME: 'play_time',
-};
+const TEMPLATE_TYPE_MAP: Record<ChallengeTemplateKey, DailyChallenge['type']> =
+  {
+    SCORE: 'score',
+    ACCURACY: 'accuracy',
+    COMBO: 'combo',
+    PERFECT_SONGS: 'perfect_songs',
+    PLAY_TIME: 'play_time',
+  };
 
 export class DailyChallengeService {
   static async getTodayChallenge(): Promise<DailyChallenge | null> {

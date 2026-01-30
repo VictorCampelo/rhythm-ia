@@ -34,7 +34,7 @@ export function SearchFilter({
           type='text'
           placeholder='Search...'
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={e => setSearchTerm(e.target.value)}
           className='w-full pl-10 pr-10 py-2 bg-slate-800/60 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 text-sm'
         />
         <Button
@@ -49,14 +49,14 @@ export function SearchFilter({
 
       {showFilters && (
         <div className='bg-slate-800/40 border border-slate-700 rounded-lg p-3 space-y-2'>
-          {filters.map((filter) => (
+          {filters.map(filter => (
             <select
               key={filter.name}
               value={filter.value}
-              onChange={(e) => filter.onChange(e.target.value)}
+              onChange={e => filter.onChange(e.target.value)}
               className='w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white text-sm'
             >
-              {filter.options.map((option) => (
+              {filter.options.map(option => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
@@ -79,7 +79,8 @@ export function SearchFilter({
       )}
 
       <div className='text-slate-400 text-xs'>
-        <span className='font-medium text-white'>{filteredCount}</span> items found
+        <span className='font-medium text-white'>{filteredCount}</span> items
+        found
       </div>
     </div>
   );

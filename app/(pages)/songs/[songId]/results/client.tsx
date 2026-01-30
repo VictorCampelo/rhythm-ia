@@ -58,8 +58,9 @@ const LeaderboardItem = ({
       };
       return (
         <div
-          className={`w-10 h-10 flex items-center justify-center rounded-full font-bold text-lg border ${colors[rank as keyof typeof colors]
-            }`}
+          className={`w-10 h-10 flex items-center justify-center rounded-full font-bold text-lg border ${
+            colors[rank as keyof typeof colors]
+          }`}
         >
           <Medal className='w-6 h-6' />
         </div>
@@ -74,16 +75,18 @@ const LeaderboardItem = ({
 
   return (
     <div
-      className={`flex items-center p-3 rounded-lg transition-all duration-300 ${isCurrentUser
+      className={`flex items-center p-3 rounded-lg transition-all duration-300 ${
+        isCurrentUser
           ? 'bg-purple-500/20 scale-105 border-2 border-purple-400 shadow-lg shadow-purple-500/20'
           : 'bg-slate-800/50 hover:bg-slate-800/80'
-        }`}
+      }`}
     >
       <RankBadge rank={rank} />
       <div className='flex-1 ml-4'>
         <p
-          className={`font-bold ${isCurrentUser ? 'text-white' : 'text-slate-200'
-            }`}
+          className={`font-bold ${
+            isCurrentUser ? 'text-white' : 'text-slate-200'
+          }`}
         >
           {result.user?.name || t('leaderboard.unknownUser', 'songResults')}
         </p>

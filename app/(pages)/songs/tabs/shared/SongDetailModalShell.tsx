@@ -1,9 +1,6 @@
 'use client';
 
-import {
-  Dialog,
-  DialogContent,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 interface SongDetailModalShellProps {
   open: boolean;

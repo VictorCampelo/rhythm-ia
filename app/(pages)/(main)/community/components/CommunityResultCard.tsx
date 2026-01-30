@@ -136,7 +136,13 @@ export const CommunityResultCard = ({
               </div>
               <div className='min-w-0 flex-1'>
                 <div className='flex items-center gap-2 flex-wrap'>
-                  <p className='font-bold text-purple-300 truncate min-w-0' title={result.user?.name || t('community.unknownUser', 'community')}>
+                  <p
+                    className='font-bold text-purple-300 truncate min-w-0'
+                    title={
+                      result.user?.name ||
+                      t('community.unknownUser', 'community')
+                    }
+                  >
                     {result.user?.name ||
                       t('community.unknownUser', 'community')}
                   </p>
@@ -183,7 +189,10 @@ export const CommunityResultCard = ({
                     {t('community.score', 'community')}
                   </span>
                 </div>
-                <p className='text-base sm:text-xl font-black text-yellow-400 truncate' title={result.score.toLocaleString()}>
+                <p
+                  className='text-base sm:text-xl font-black text-yellow-400 truncate'
+                  title={result.score.toLocaleString()}
+                >
                   {result.score.toLocaleString()}
                 </p>
               </div>
