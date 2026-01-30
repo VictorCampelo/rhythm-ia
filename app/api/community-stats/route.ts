@@ -11,41 +11,51 @@ export async function GET() {
     const client = await clientPromise;
     const db = client.db();
 
-    // Get total users count
+    // Total counts
     const totalUsers = await db.collection('users').countDocuments();
-
-    // Get total songs count
     const totalSongs = await db.collection('musics').countDocuments();
-
-    // Get total game results count
     const totalResults = await db.collection('gameResults').countDocuments();
-
-    // Get total achievements count
     const totalAchievements = await db
       .collection('achievements')
       .countDocuments();
 
-    // Get recent activity (last 7 days)
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    // Start of today
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
 
-    const recentResults = await db.collection('gameResults').countDocuments({
-      createdAt: { $gte: sevenDaysAgo },
+    // Get today's games
+    const todayResultsCount = await db
+      .collection('gameResults')
+      .countDocuments({
+        playedAt: { $gte: startOfToday.toISOString() },
+      });
+
+    // Get today's S-Ranks
+    const todaySRanks = await db.collection('gameResults').countDocuments({
+      playedAt: { $gte: startOfToday.toISOString() },
+      rank: 'S',
     });
 
-    const recentUsers = await db.collection('users').countDocuments({
-      createdAt: { $gte: sevenDaysAgo },
-    });
-
-    // Get top genres
-    const topGenres = await db
-      .collection('musics')
+    // Calculate average accuracy (last 1000 games for performance)
+    const recentAccuracyAgg = await db
+      .collection('gameResults')
       .aggregate([
-        { $group: { _id: '$genre', count: { $sum: 1 } } },
-        { $sort: { count: -1 } },
-        { $limit: 5 },
+        { $sort: { playedAt: -1 } },
+        { $limit: 1000 },
+        { $group: { _id: null, avgAcc: { $avg: '$accuracy' } } },
       ])
       .toArray();
+
+    const avgAccuracy = recentAccuracyAgg[0]?.avgAcc || 0;
+
+    // Get active users (results in last 1 hour)
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+    const activeUsersCount = await db
+      .collection('gameResults')
+      .distinct('userId', {
+        playedAt: { $gte: oneHourAgo.toISOString() },
+      })
+      .then(users => users.length);
 
     // Get community stats
     const communityStats = {
@@ -53,14 +63,12 @@ export async function GET() {
       totalSongs,
       totalResults,
       totalAchievements,
-      recentActivity: {
-        results: recentResults,
-        newUsers: recentUsers,
+      todayStats: {
+        games: todayResultsCount,
+        sRanks: todaySRanks,
+        avgAccuracy: Math.round(avgAccuracy * 10) / 10,
+        activeNow: activeUsersCount,
       },
-      topGenres: topGenres.map(genre => ({
-        name: genre._id,
-        count: genre.count,
-      })),
       lastUpdated: new Date().toISOString(),
     };
 

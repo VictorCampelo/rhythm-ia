@@ -1,7 +1,7 @@
 'use client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useIntl } from '@/providers/IntlProvider';
-import { Users } from 'lucide-react';
+import { BarChart2, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CommunityResultsStats } from './CommunityResultsStats';
 
@@ -26,10 +26,10 @@ export const CommunityStats = () => {
             // Mapear a estrutura da API para a estrutura esperada pelo componente
             const mappedStats = {
               totalUsers: data.totalUsers || 0,
-              todayGames: data.recentActivity?.results || 0,
-              avgAccuracy: 0,
-              todaySRanks: 0,
-              hasData: data.totalUsers > 0 || data.recentActivity?.results > 0,
+              todayGames: data.todayStats?.games || 0,
+              avgAccuracy: data.todayStats?.avgAccuracy || 0,
+              todaySRanks: data.todayStats?.sRanks || 0,
+              hasData: data.totalUsers > 0,
             };
             setStats(mappedStats);
           }
@@ -104,21 +104,26 @@ export const CommunityStats = () => {
   }
 
   return (
-    <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50 overflow-hidden min-w-0'>
-      <CardHeader className='p-3 sm:p-6'>
-        <CardTitle className='flex items-center gap-2 text-purple-300 text-base sm:text-lg truncate min-w-0'>
-          <Users className='text-purple-400 flex-shrink-0 w-4 h-4 sm:w-5 sm:h-5' />
-          <span className='truncate'>
+    <Card className='relative bg-slate-900/40 border border-white/5 rounded-3xl overflow-hidden backdrop-blur-md shadow-2xl'>
+      <div className='absolute -top-12 -right-12 w-24 h-24 bg-indigo-500/10 rounded-full blur-[40px]' />
+
+      <CardHeader className='p-6 pb-2'>
+        <CardTitle className='flex items-center gap-3 text-white'>
+          <div className='p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20'>
+            <BarChart2 className='w-5 h-5 text-indigo-400' />
+          </div>
+          <span className='text-lg font-black tracking-tight'>
             {t('community.communityStats', 'community')}
           </span>
         </CardTitle>
       </CardHeader>
-      <CardContent className='p-3 sm:p-6 pt-0 min-w-0'>
+
+      <CardContent className='p-6'>
         <CommunityResultsStats
           t={t}
           stats={stats}
           formatNumber={formatNumber}
-        ></CommunityResultsStats>
+        />
       </CardContent>
     </Card>
   );

@@ -2,58 +2,72 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useIntl } from '@/providers/IntlProvider';
-import { TrendingUp } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Play, Star, TrendingUp } from 'lucide-react';
 import { SongStat } from './SongStat';
 
 export const SongStatsCard = ({ stats }: { stats: SongStat[] }) => {
   const { t } = useIntl();
   return (
-    <Card className='bg-gradient-to-br from-slate-800/60 via-slate-800/40 to-purple-900/20 border border-slate-700/50 overflow-hidden min-w-0'>
-      <CardHeader className='p-3 sm:p-6'>
-        <CardTitle className='flex items-center gap-2 text-purple-300 text-base sm:text-lg truncate min-w-0'>
-          <TrendingUp className='text-green-400 flex-shrink-0 w-4 h-4 sm:w-5 sm:h-5' />
-          <span className='truncate'>
+    <Card className='relative bg-slate-900/40 border border-white/5 rounded-3xl overflow-hidden backdrop-blur-md shadow-2xl'>
+      <div className='absolute -top-12 -left-12 w-24 h-24 bg-emerald-500/10 rounded-full blur-[40px]' />
+
+      <CardHeader className='p-6 pb-2'>
+        <CardTitle className='flex items-center gap-3 text-white'>
+          <div className='p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20'>
+            <TrendingUp className='w-5 h-5 text-emerald-400' />
+          </div>
+          <span className='text-lg font-black tracking-tight'>
             {t('community.trendingSongs', 'community')}
           </span>
         </CardTitle>
       </CardHeader>
-      <CardContent className='space-y-2 sm:space-y-3 p-3 sm:p-6 pt-0 min-w-0'>
+
+      <CardContent className='p-4 sm:p-6 space-y-4'>
         {stats.slice(0, 5).map((stat, index) => (
-          <div
+          <motion.div
             key={stat._id}
-            className='p-2 sm:p-3 rounded-lg bg-slate-700/30 hover:bg-slate-700/50 transition-all duration-200 border border-slate-600/30 min-w-0 overflow-hidden'
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
+            className='group p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-white/10 transition-all cursor-default'
           >
-            <div className='flex items-center justify-between gap-2 mb-2 min-w-0'>
-              <div className='flex items-center gap-2 min-w-0 flex-1'>
-                <div className='w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-br from-green-500/30 to-blue-500/30 flex items-center justify-center text-[10px] sm:text-xs font-bold text-green-300 flex-shrink-0'>
-                  {index + 1}
+            <div className='flex items-center justify-between gap-4 mb-3'>
+              <div className='flex items-center gap-3 min-w-0 flex-1'>
+                <div className='w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20'>
+                  <span className='text-xs font-black text-emerald-400'>{index + 1}</span>
                 </div>
-                <p
-                  className='font-bold text-xs sm:text-sm text-green-300 truncate min-w-0'
-                  title={stat._id}
-                >
+                <p className='font-black text-sm text-white truncate group-hover:text-emerald-400 transition-colors' title={stat._id}>
                   {stat._id}
                 </p>
               </div>
-              <Badge className='bg-yellow-500/20 text-yellow-300 border-yellow-500/50 text-[10px] sm:text-xs flex-shrink-0 whitespace-nowrap'>
+              <Badge className='bg-yellow-500/10 text-yellow-500 border-yellow-500/20 font-black px-2 py-0.5 rounded-lg'>
                 {stat.sRanks} S
               </Badge>
             </div>
-            <div className='grid grid-cols-2 gap-1 sm:gap-2 text-[10px] sm:text-xs min-w-0'>
-              <div className='text-gray-400 truncate'>
-                <span className='text-purple-300 font-medium'>
-                  {stat.totalPlays}
-                </span>{' '}
-                {t('community.plays', 'community')}
+
+            <div className='grid grid-cols-2 gap-4'>
+              <div className='flex items-center gap-2'>
+                <div className='p-1.5 rounded-lg bg-indigo-500/10'>
+                  <Play className='w-3 h-3 text-indigo-400' />
+                </div>
+                <div className='min-w-0'>
+                  <p className='text-sm font-black text-white tabular-nums'>{stat.totalPlays}</p>
+                  <p className='text-[8px] font-black text-slate-600 uppercase tracking-widest leading-none'>{t('community.plays', 'community')}</p>
+                </div>
               </div>
-              <div className='text-gray-400 truncate'>
-                <span className='text-blue-300 font-medium'>
-                  {stat.avgScore.toFixed(0)}
-                </span>{' '}
-                {t('community.pts (avg)', 'community')}
+
+              <div className='flex items-center gap-2'>
+                <div className='p-1.5 rounded-lg bg-amber-500/10'>
+                  <Star className='w-3 h-3 text-amber-500' />
+                </div>
+                <div className='min-w-0'>
+                  <p className='text-sm font-black text-white tabular-nums'>{stat.avgScore.toFixed(0)}</p>
+                  <p className='text-[8px] font-black text-slate-600 uppercase tracking-widest leading-none'>AVG PTS</p>
+                </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         ))}
       </CardContent>
     </Card>

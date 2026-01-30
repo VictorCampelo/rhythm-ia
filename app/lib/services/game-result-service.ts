@@ -210,13 +210,15 @@ export class GameResultService {
 
   static async getCommunityFeed(
     limit = 20,
-    userId?: string
+    userId?: string,
+    skip = 0
   ): Promise<GameResultWithUser[]> {
     const gameResultsCollection = await getGameResultsCollection();
 
     // Single aggregation pipeline to get all data efficiently
-    const pipeline: Document[] = [
+    const pipeline: any[] = [
       { $sort: { playedAt: -1 } },
+      { $skip: skip },
       { $limit: limit },
       {
         $lookup: {
