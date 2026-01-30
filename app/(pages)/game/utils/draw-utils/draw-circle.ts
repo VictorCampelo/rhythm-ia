@@ -17,8 +17,6 @@ const DESKTOP_MIN_OPACITY = 0.6;
 const DESKTOP_OPACITY_MULTIPLIER = 0.4;
 const DESKTOP_SCALE_BASE = 0.7;
 const DESKTOP_SCALE_MULTIPLIER = 0.3;
-const APPROACH_SCALE_BASE = 2.0;
-const APPROACH_SCALE_REDUCTION = 1.0;
 const HIT_SCALE_EXPANSION = 0.25;
 const MISS_OPACITY_REDUCTION = 0.45;
 const MISS_SCALE_FACTOR = 0.88;
@@ -26,41 +24,41 @@ const FADE_PROGRESS_SCALE_FACTOR = 0.015;
 
 // Multiplier for active group focus
 const GROUP_FOCUS_MULTIPLIER_ACTIVE = 1.0;
-// Multiplier for inactive group focus
-const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.28;
+// Multiplier for inactive group focus (higher so all notes show circles/animations when not clicking)
+const GROUP_FOCUS_MULTIPLIER_INACTIVE = 0.72;
 
 // Frequency of the pulse animation
 const PULSE_FREQUENCY = 0.006;
 // Scale multiplier for pulse animation
 const PULSE_SCALE_MULTIPLIER = 0.03;
 
-// Minimum base radius for circles
-const MIN_BASE_RADIUS = 20;
+// Minimum base radius for circles (increased for better visibility)
+const MIN_BASE_RADIUS = 28;
 // Maximum base radius for circles
-const MAX_BASE_RADIUS = 40;
+const MAX_BASE_RADIUS = 56;
 // Base radius for circles on mobile devices
-export const MOBILE_BASE_RADIUS = 30;
+export const MOBILE_BASE_RADIUS = 38;
 // Base radius for circles on desktop devices
-export const DESKTOP_BASE_RADIUS = 40;
+export const DESKTOP_BASE_RADIUS = 52;
 
-// Time threshold for approach circle visibility
-const APPROACH_CIRCLE_TIME_THRESHOLD = 0.55;
-// Scale threshold for approach circle visibility
-const APPROACH_CIRCLE_SCALE_THRESHOLD = 1.0;
+// Approach circle: larger ring that shrinks to the note (visible for full approach)
+const APPROACH_SCALE_BASE = 2.8;
+const APPROACH_SCALE_REDUCTION = 1.8;
+// Show approach circle for the full approach window (all notes)
+const APPROACH_CIRCLE_TIME_THRESHOLD = 1.0;
+const APPROACH_CIRCLE_SCALE_THRESHOLD = 0.95;
 // Opacity for next sequence approach circle
-const APPROACH_CIRCLE_NEXT_OPACITY = 0.85;
+const APPROACH_CIRCLE_NEXT_OPACITY = 0.88;
 // Opacity for normal approach circle
-const APPROACH_CIRCLE_NORMAL_OPACITY = 0.6;
-// Line width for approach circles on mobile devices
-const MOBILE_APPROACH_LINE_WIDTH = 2.5;
-// Line width for approach circles on desktop devices
-const DESKTOP_APPROACH_LINE_WIDTH = 3.5;
-// Line width for normal circles on mobile devices
-const MOBILE_NORMAL_LINE_WIDTH = 1.5;
-// Line width for normal circles on desktop devices
-const DESKTOP_NORMAL_LINE_WIDTH = 2;
-// Shadow blur for approach circles
-const APPROACH_SHADOW_BLUR = 8;
+const APPROACH_CIRCLE_NORMAL_OPACITY = 0.65;
+// Line width for approach circles (thicker ring)
+const MOBILE_APPROACH_LINE_WIDTH = 3.5;
+const DESKTOP_APPROACH_LINE_WIDTH = 4.5;
+// Line width for normal (non-next) approach circles
+const MOBILE_NORMAL_LINE_WIDTH = 2.5;
+const DESKTOP_NORMAL_LINE_WIDTH = 3;
+// Shadow blur for approach circles (more visible glow)
+const APPROACH_SHADOW_BLUR = 14;
 
 // Multiplier for gradient offset
 const GRADIENT_OFFSET_MULTIPLIER = 0.3;
@@ -247,6 +245,39 @@ function cleanupCaches() {
   }
 }
 
+// Size by note type: graves (bass) larger, médios (mid) medium, agudos (treble) smaller
+const NOTE_TYPE_SIZE: Record<'bass' | 'mid' | 'treble' | 'full', number> = {
+  bass: 0.88,
+  mid: 0.6,
+  treble: 0.35,
+  full: 0.6,
+};
+
+/**
+ * Base radius for a note: graves (bass) larger, médios (mid) medium, agudos (treble) smaller.
+ * Intensity adds a small variation on top. Used for drawing and for Studio hit detection.
+ */
+export function getBaseRadiusForPoint(
+  point: ClickablePoint,
+  _isMobile: boolean,
+  responsiveScale: number
+): number {
+  const noteFactor = NOTE_TYPE_SIZE[point.noteType] ?? 0.6;
+  const raw =
+    point.intensity ??
+    (0.25 +
+      0.7 *
+        (((point.groupNumber * 11 + (point.number ?? 0)) % 101) / 100));
+  const intensity = Math.max(0, Math.min(1, raw));
+  const sizeFactor = Math.max(0, Math.min(1, noteFactor + (intensity - 0.5) * 0.2));
+  const baseFromSize =
+    MIN_BASE_RADIUS + (MAX_BASE_RADIUS - MIN_BASE_RADIUS) * sizeFactor;
+  return Math.max(
+    MIN_BASE_RADIUS,
+    Math.min(MAX_BASE_RADIUS, baseFromSize * responsiveScale)
+  );
+}
+
 export const drawCircle = (
   ctx: CanvasRenderingContext2D,
   point: ClickablePoint,
@@ -400,34 +431,30 @@ export const drawCircle = (
       : GROUP_FOCUS_MULTIPLIER_INACTIVE;
   opacity *= groupFocusMultiplier;
 
-  if (!isEditing && isNextInSequence) {
+  // Pulse for all approaching notes (timeDiff > 0), not only next-in-sequence
+  if (!isEditing && timeDiff > 0 && !performanceMode) {
     const timeToHit = time - currentTime;
+    const isNext = isNextInSequence;
 
     if (timeToHit <= 300 && timeToHit >= -150) {
-      // Extended window for smoother rhythm
       const beatProximity = Math.max(0, 1 - Math.abs(timeToHit) / 300);
-      const enhancedPulseFreq = PULSE_FREQUENCY * (1 + beatProximity * 1.5); // Reduced multiplier
+      const enhancedPulseFreq = PULSE_FREQUENCY * (1 + beatProximity * 1.5);
       pulse = (Math.sin(currentTime * enhancedPulseFreq) + 1) * 0.5;
-      const pulseIntensity = PULSE_SCALE_MULTIPLIER * (1 + beatProximity * 0.6); // Reduced intensity
+      const pulseIntensity =
+        PULSE_SCALE_MULTIPLIER * (1 + beatProximity * 0.6) * (isNext ? 1 : 0.7);
 
-      if (!performanceMode) {
-        scale *= 1 + pulse * pulseIntensity;
-      }
+      scale *= 1 + pulse * pulseIntensity;
     } else {
       pulse = (Math.sin(currentTime * PULSE_FREQUENCY) + 1) * 0.5;
-      if (!performanceMode) {
-        scale *= 1 + pulse * PULSE_SCALE_MULTIPLIER;
-      }
+      const pulseScale = PULSE_SCALE_MULTIPLIER * (isNext ? 1 : 0.7);
+      scale *= 1 + pulse * pulseScale;
     }
   }
 
-  const baseRadius = Math.max(
-    MIN_BASE_RADIUS,
-    Math.min(
-      MAX_BASE_RADIUS,
-      (isMobile ? MOBILE_BASE_RADIUS : DESKTOP_BASE_RADIUS) *
-        cachedResponsiveScale
-    )
+  const baseRadius = getBaseRadiusForPoint(
+    point,
+    isMobile,
+    cachedResponsiveScale
   );
   const hitRadius = Math.max(MIN_GRADIENT_RADIUS, baseRadius * scale);
   const approachRadius = hitRadius * approachScale;
@@ -441,11 +468,13 @@ export const drawCircle = (
     timeDiff < appearTime * APPROACH_CIRCLE_TIME_THRESHOLD &&
     approachScale > APPROACH_CIRCLE_SCALE_THRESHOLD
   ) {
-    const approachOpacity =
+    const approachOpacity = Math.max(
+      0.4,
       opacity *
-      (isNextInSequence
-        ? APPROACH_CIRCLE_NEXT_OPACITY
-        : APPROACH_CIRCLE_NORMAL_OPACITY);
+        (isNextInSequence
+          ? APPROACH_CIRCLE_NEXT_OPACITY
+          : APPROACH_CIRCLE_NORMAL_OPACITY)
+    );
 
     const approachLineWidth = isNextInSequence
       ? isMobile

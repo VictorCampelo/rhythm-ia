@@ -39,6 +39,21 @@ export const handleMouseMove = (
   }
 };
 
+/** Same as handleMouseMove but takes coords directly (for throttled handlers). */
+export const handleMouseMoveCoords = (
+  clientX: number,
+  clientY: number,
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  mousePosRef: RefObject<MousePosition>
+) => {
+  const canvas = canvasRef.current;
+  if (!canvas) return;
+  const coords = getCanvasCoordinates(clientX, clientY, canvas);
+  if (coords) {
+    mousePosRef.current = coords;
+  }
+};
+
 export const handleCanvasClick = (
   x: number,
   y: number,
@@ -104,11 +119,13 @@ export const handleCanvasClick = (
     // Play audio feedback
     audioFeedback.playClickSound();
 
-    // Update health system
-    onHit?.(result.accuracy === 'early' ? 'miss' : result.accuracy);
+    // Defer health/UI callback to next frame to avoid click stutter from React re-render
+    const accuracyForHealth =
+      result.accuracy === 'early' ? 'miss' : result.accuracy;
+    requestAnimationFrame(() => onHit?.(accuracyForHealth));
   } else {
     // Miss - no hit result
-    onHit?.('miss');
+    requestAnimationFrame(() => onHit?.('miss'));
   }
 };
 
@@ -130,20 +147,24 @@ export const handleClick = (
   const coords = getCanvasCoordinates(event.clientX, event.clientY, canvas);
   if (!coords) return;
 
-  handleCanvasClick(
-    coords.x,
-    coords.y,
-    gameState,
-    musicPlayer,
-    isPlaying,
-    canvasRef,
-    visualEffectsRef,
-    nextEffectId,
-    isMobile,
-    performanceMode,
-    t,
-    onHit
-  );
+  // Defer full handling to next frame so the click handler returns immediately.
+  // Reduces trackpad/mouse click stutter by not blocking the main thread.
+  requestAnimationFrame(() => {
+    handleCanvasClick(
+      coords.x,
+      coords.y,
+      gameState,
+      musicPlayer,
+      isPlaying,
+      canvasRef,
+      visualEffectsRef,
+      nextEffectId,
+      isMobile,
+      performanceMode,
+      t,
+      onHit
+    );
+  });
 };
 
 export const handleTouch = (

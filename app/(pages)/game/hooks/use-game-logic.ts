@@ -1,7 +1,7 @@
 import { Difficulty, OnsetData } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useGameResults } from '../../../hooks/use-gam-results';
 import CoreAudioProcessor from '../../../lib/processing/audio-processing';
 import { GameState } from '../../../lib/processing/game-processing/game-state';
@@ -86,6 +86,17 @@ export function useGameLogic({
   const game = useRef<GameState | null>(null);
   const player = useRef<MusicPlayer | null>(null);
   const countdownTimer = useRef<number | null>(null);
+
+  // Defer score/combo/accuracy state updates to next frame to avoid click stutter:
+  // hit effects and audio run immediately; React re-render happens after the next paint.
+  const scheduleScoreUpdate = useCallback((s: number, c: number, a: number) => {
+    requestAnimationFrame(() => {
+      setScore(s);
+      setCombo(c);
+      setMaxCombo(m => Math.max(m, c));
+      setAccuracy(a);
+    });
+  }, []);
 
   useEffect(() => {
     // This effect ensures the music player is properly disposed of when the game is over or the user navigates away.
@@ -185,12 +196,7 @@ export function useGameLogic({
       await new Promise(resolve => setTimeout(resolve, 100));
 
       game.current = new GameState(gameSession.noteData, isMobile, difficulty);
-      game.current.onScoreUpdate = (s, c, a) => {
-        setScore(s);
-        setCombo(c);
-        setMaxCombo(m => Math.max(m, c));
-        setAccuracy(a);
-      };
+      game.current.onScoreUpdate = scheduleScoreUpdate;
 
       setProgress(70);
       setAnalysis(t('gameLogic.loadingAudio', 'rhythmGame'));
@@ -252,12 +258,7 @@ export function useGameLogic({
       setAnalysis(t('gameLogic.preparingGame', 'rhythmGame'));
 
       game.current = new GameState(noteData, isMobile, difficulty);
-      game.current.onScoreUpdate = (s, c, a) => {
-        setScore(s);
-        setCombo(c);
-        setMaxCombo(m => Math.max(m, c));
-        setAccuracy(a);
-      };
+      game.current.onScoreUpdate = scheduleScoreUpdate;
 
       setProgress(90);
       setAnalysis(t('gameLogic.loadingAudio', 'rhythmGame'));
@@ -427,12 +428,7 @@ export function useGameLogic({
       await new Promise(resolve => setTimeout(resolve, 100));
 
       game.current = new GameState(noteData, isMobile, difficulty);
-      game.current.onScoreUpdate = (s, c, a) => {
-        setScore(s);
-        setCombo(c);
-        setMaxCombo(m => Math.max(m, c));
-        setAccuracy(a);
-      };
+      game.current.onScoreUpdate = scheduleScoreUpdate;
       setProgress(85);
       setAnalysis(t('gameLogic.loadingAudio', 'rhythmGame'));
       // Use proxy for R2 audio URLs to avoid CORS issues

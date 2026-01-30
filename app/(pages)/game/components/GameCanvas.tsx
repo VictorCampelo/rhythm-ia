@@ -2,13 +2,12 @@
 
 import { getCanvasCoordinates } from '@/(pages)/game/utils/canvas-coords';
 import {
-  DESKTOP_BASE_RADIUS,
-  MOBILE_BASE_RADIUS,
+  getBaseRadiusForPoint,
   getResponsiveScale,
 } from '@/(pages)/game/utils/draw-utils/draw-circle';
 import {
   handleClick,
-  handleMouseMove as handleGlobalMouseMove,
+  handleMouseMoveCoords,
   handleTouch,
   triggerSpaceClick,
 } from '@/(pages)/game/utils/event-handlers';
@@ -53,6 +52,8 @@ export default function GameCanvas({
 
   const draggedPointRef = useRef<any>(null);
   const isDraggingRef = useRef(false);
+  const lastMouseRef = useRef({ clientX: 0, clientY: 0 });
+  const mouseRafRef = useRef<number | null>(null);
 
   const gameStateRef = useRef(gameState);
   const musicPlayerRef = useRef(musicPlayer);
@@ -91,9 +92,6 @@ export default function GameCanvas({
       const { x: canvasX, y: canvasY } = coords;
 
       const responsiveScale = getResponsiveScale(canvas.width, isMobile);
-      const baseRadius =
-        (isMobile ? MOBILE_BASE_RADIUS : DESKTOP_BASE_RADIUS) * responsiveScale;
-      const hitRadius = baseRadius * 1.2;
 
       let closestPoint = null;
       let closestDistance = Infinity;
@@ -110,6 +108,10 @@ export default function GameCanvas({
         }
       }
 
+      const hitRadius =
+        closestPoint != null
+          ? getBaseRadiusForPoint(closestPoint, isMobile, responsiveScale) * 1.2
+          : 0;
       if (closestPoint && closestDistance < hitRadius) {
         draggedPointRef.current = closestPoint;
         isDraggingRef.current = false;
@@ -223,34 +225,49 @@ export default function GameCanvas({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Space') {
         e.preventDefault();
-        triggerSpaceClick(
-          mousePosRef,
-          gameState,
-          musicPlayer,
-          isPlaying,
-          canvasRef,
-          visualEffectsRef,
-          nextEffectId,
-          isMobile,
-          effectivePerformanceMode,
-          t,
-          onHit
-        );
+        // Defer to next frame so keydown returns immediately (avoids trackpad+space stutter)
+        requestAnimationFrame(() => {
+          triggerSpaceClick(
+            mousePosRef,
+            gameState,
+            musicPlayer,
+            isPlaying,
+            canvasRef,
+            visualEffectsRef,
+            nextEffectId,
+            isMobile,
+            effectivePerformanceMode,
+            t,
+            onHit
+          );
+        });
       }
     };
 
-    const handleMouseMove = (e: MouseEvent) =>
-      handleGlobalMouseMove(e, canvasRef, mousePosRef);
+    const handleMouseMove = (e: MouseEvent) => {
+      lastMouseRef.current = { clientX: e.clientX, clientY: e.clientY };
+      if (mouseRafRef.current !== null) return;
+      mouseRafRef.current = requestAnimationFrame(() => {
+        mouseRafRef.current = null;
+        const { clientX, clientY } = lastMouseRef.current;
+        handleMouseMoveCoords(clientX, clientY, canvasRef, mousePosRef);
+      });
+    };
 
     globalThis.addEventListener('keydown', handleKeyDown);
     if (!isStudioMode) {
-      globalThis.addEventListener('mousemove', handleMouseMove);
+      globalThis.addEventListener('mousemove', handleMouseMove, {
+        passive: true,
+      });
     }
 
     return () => {
       globalThis.removeEventListener('keydown', handleKeyDown);
       if (!isStudioMode) {
         globalThis.removeEventListener('mousemove', handleMouseMove);
+      }
+      if (mouseRafRef.current !== null) {
+        cancelAnimationFrame(mouseRafRef.current);
       }
     };
   }, [
