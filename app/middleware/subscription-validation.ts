@@ -123,7 +123,6 @@ const FEATURE_ACCESS_LEVELS: Record<
   GAME_REPLAY_SYSTEM: 'premium',
   GAME_ADVANCED_STATS: 'premium',
   COMMUNITY_COMMENTS: 'premium',
-  POINTS_DOUBLE: 'premium',
 
   // Premium Plus features
   STUDIO_CREATOR_TOOLS: 'premium_plus',
@@ -132,7 +131,6 @@ const FEATURE_ACCESS_LEVELS: Record<
   MUSIC_EXCLUSIVE_SONGS: 'premium_plus',
   GAME_CREATOR_MODE: 'premium_plus',
   COMMUNITY_CREATOR_CONTENT: 'premium_plus',
-  POINTS_BONUS: 'premium_plus',
 };
 
 // Check if user has access to a specific feature

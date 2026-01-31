@@ -33,7 +33,7 @@ export interface StoreItem {
 
 const STORE_ITEM_NAME_BY_ID: Record<string, string> = {
   exclusive_music_access: 'exclusiveMusicAccess',
-  double_points: 'doublePoints',
+
   practice_mode: 'practiceMode',
   replay_system: 'replaySystem',
   advanced_stats: 'advancedStats',
@@ -47,7 +47,7 @@ const STORE_ITEM_NAME_BY_ID: Record<string, string> = {
 
 const STORE_ITEM_ICON_BY_ID: Record<string, React.ReactNode> = {
   exclusive_music_access: <Music className='w-6 h-6' />,
-  double_points: <Zap className='w-6 h-6' />,
+
   practice_mode: <Target className='w-6 h-6' />,
   replay_system: <Repeat className='w-6 h-6' />,
   advanced_stats: <BarChart3 className='w-6 h-6' />,

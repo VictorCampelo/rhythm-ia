@@ -6,7 +6,6 @@ export const SUBSCRIPTION_FEATURES: Record<string, string[]> = {
     'advanced_stats',
     'custom_theme',
     'early_access',
-    'double_points',
   ],
   premium_yearly: [
     'studio_access',
@@ -15,7 +14,6 @@ export const SUBSCRIPTION_FEATURES: Record<string, string[]> = {
     'advanced_stats',
     'custom_theme',
     'early_access',
-    'double_points',
   ],
   premium_plus_monthly: [
     'studio_access',
@@ -26,7 +24,6 @@ export const SUBSCRIPTION_FEATURES: Record<string, string[]> = {
     'custom_theme',
     'exclusive_music',
     'early_access',
-    'double_points',
   ],
   premium_plus_yearly: [
     'studio_access',
@@ -37,6 +34,5 @@ export const SUBSCRIPTION_FEATURES: Record<string, string[]> = {
     'custom_theme',
     'exclusive_music',
     'early_access',
-    'double_points',
   ],
 };

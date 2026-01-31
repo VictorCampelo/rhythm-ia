@@ -416,19 +416,7 @@ export async function POST() {
         createdAt: new Date(),
         updatedAt: new Date(),
       },
-      {
-        id: 'double_points',
-        name: 'Pontos Duplos',
-        description: 'Ganhe o dobro de pontos por 24 horas',
-        icon: '⚡',
-        category: 'gameplay' as const,
-        pointsCost: STORE_ITEM_COST_BY_ID['double_points'] ?? 500,
-        isActive: true,
-        isLimited: true,
-        availableUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
+
       {
         id: 'practice_mode',
         name: 'Modo Prática',
