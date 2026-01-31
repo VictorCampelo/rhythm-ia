@@ -279,92 +279,119 @@ export default function StudioSaveModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className='sm:max-w-[500px]'>
+      <DialogContent className='sm:max-w-[500px] bg-slate-900 border-slate-800 text-white'>
         <DialogHeader>
-          <DialogTitle>{t('studio.saveModal.title', 'studio')}</DialogTitle>
-          <DialogDescription>
-            {t('studio.saveModal.description', 'studio')}
+          <DialogTitle className='text-xl font-black uppercase tracking-widest bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent'>
+            {t('saveModal.title', 'studio')}
+          </DialogTitle>
+          <DialogDescription className='text-slate-400'>
+            {t('saveModal.description', 'studio')}
           </DialogDescription>
         </DialogHeader>
 
         <div className='space-y-4 py-4'>
-          <div className='space-y-2'>
-            <Label htmlFor='title'>
-              {t('studio.saveModal.titleLabel', 'studio')} *
-            </Label>
-            <Input
-              id='title'
-              value={title}
-              onChange={e => setTitle(e.target.value)}
-              placeholder={t('studio.saveModal.titlePlaceholder', 'studio')}
-            />
+          <div className='grid grid-cols-2 gap-4'>
+            <div className='space-y-2'>
+              <Label
+                htmlFor='title'
+                className='text-[10px] text-slate-500 uppercase font-black tracking-tighter'
+              >
+                {t('saveModal.titleLabel', 'studio')} *
+              </Label>
+              <Input
+                id='title'
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                placeholder={t('saveModal.titlePlaceholder', 'studio')}
+                className='bg-slate-950/50 border-slate-800 focus:border-indigo-500/50 transition-colors'
+              />
+            </div>
+
+            <div className='space-y-2'>
+              <Label
+                htmlFor='artist'
+                className='text-[10px] text-slate-500 uppercase font-black tracking-tighter'
+              >
+                {t('saveModal.artistLabel', 'studio')} *
+              </Label>
+              <Input
+                id='artist'
+                value={artist}
+                onChange={e => setArtist(e.target.value)}
+                placeholder={t('saveModal.artistPlaceholder', 'studio')}
+                className='bg-slate-950/50 border-slate-800 focus:border-indigo-500/50 transition-colors'
+              />
+            </div>
+          </div>
+
+          <div className='grid grid-cols-2 gap-4'>
+            <div className='space-y-2'>
+              <Label
+                htmlFor='genre'
+                className='text-[10px] text-slate-500 uppercase font-black tracking-tighter'
+              >
+                {t('saveModal.genreLabel', 'studio')} *
+              </Label>
+              <Input
+                id='genre'
+                value={genre}
+                onChange={e => setGenre(e.target.value)}
+                placeholder={t('saveModal.genrePlaceholder', 'studio')}
+                className='bg-slate-950/50 border-slate-800 focus:border-indigo-500/50 transition-colors'
+              />
+            </div>
+
+            <div className='space-y-2'>
+              <Label
+                htmlFor='tags'
+                className='text-[10px] text-slate-500 uppercase font-black tracking-tighter'
+              >
+                {t('saveModal.tagsLabel', 'studio')}
+              </Label>
+              <Input
+                id='tags'
+                value={tags}
+                onChange={e => setTags(e.target.value)}
+                placeholder={t('saveModal.tagsPlaceholder', 'studio')}
+                className='bg-slate-950/50 border-slate-800 focus:border-indigo-500/50 transition-colors'
+              />
+            </div>
           </div>
 
           <div className='space-y-2'>
-            <Label htmlFor='artist'>
-              {t('studio.saveModal.artistLabel', 'studio')} *
-            </Label>
-            <Input
-              id='artist'
-              value={artist}
-              onChange={e => setArtist(e.target.value)}
-              placeholder={t('studio.saveModal.artistPlaceholder', 'studio')}
-            />
-          </div>
-
-          <div className='space-y-2'>
-            <Label htmlFor='genre'>
-              {t('studio.saveModal.genreLabel', 'studio')} *
-            </Label>
-            <Input
-              id='genre'
-              value={genre}
-              onChange={e => setGenre(e.target.value)}
-              placeholder={t('studio.saveModal.genrePlaceholder', 'studio')}
-            />
-          </div>
-
-          <div className='space-y-2'>
-            <Label htmlFor='tags'>
-              {t('studio.saveModal.tagsLabel', 'studio')}
-            </Label>
-            <Input
-              id='tags'
-              value={tags}
-              onChange={e => setTags(e.target.value)}
-              placeholder={t('studio.saveModal.tagsPlaceholder', 'studio')}
-            />
-          </div>
-
-          <div className='space-y-2'>
-            <Label htmlFor='backgroundImage'>
-              {t('studio.saveModal.backgroundLabel', 'studio')}
+            <Label
+              htmlFor='backgroundImage'
+              className='text-[10px] text-slate-500 uppercase font-black tracking-tighter'
+            >
+              {t('saveModal.backgroundLabel', 'studio')}
             </Label>
             {imagePreview ? (
-              <div className='relative w-full h-40 rounded-lg overflow-hidden border border-border'>
+              <div className='relative w-full h-32 rounded-xl overflow-hidden border border-slate-800 group'>
                 <Image
                   src={imagePreview}
                   alt='Background preview'
                   fill
-                  className='object-cover'
+                  className='object-cover transition-transform duration-500 group-hover:scale-110'
                 />
-                <Button
-                  size='icon'
-                  variant='destructive'
-                  className='absolute top-2 right-2'
-                  onClick={removeImage}
-                >
-                  <X className='w-4 h-4' />
-                </Button>
+                <div className='absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center'>
+                  <Button
+                    size='icon'
+                    variant='destructive'
+                    className='h-8 w-8 rounded-full'
+                    onClick={removeImage}
+                  >
+                    <X className='w-4 h-4' />
+                  </Button>
+                </div>
               </div>
             ) : (
               <label
                 htmlFor='backgroundImage'
-                className='flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-lg cursor-pointer hover:bg-accent/50 transition-colors'
+                className='flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-800 rounded-xl cursor-pointer hover:bg-slate-800/30 hover:border-indigo-500/50 transition-all group'
               >
-                <Upload className='w-8 h-8 mb-2 text-muted-foreground' />
-                <span className='text-sm text-muted-foreground'>
-                  {t('studio.saveModal.uploadImage', 'studio')}
+                <Upload className='w-6 h-6 mb-2 text-slate-600 group-hover:text-indigo-400 transition-colors' />
+                <span className='text-[10px] font-bold text-slate-500 group-hover:text-slate-400 uppercase tracking-widest'>
+                  {t('saveModal.uploadImage', 'studio')}
                 </span>
                 <input
                   id='backgroundImage'
@@ -377,31 +404,40 @@ export default function StudioSaveModal({
             )}
           </div>
 
-          <div className='bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-md p-3'>
-            <p className='text-sm text-blue-900 dark:text-blue-100'>
-              {t('studio.saveModal.publicationInfo', 'studio')}
+          <div className='bg-indigo-500/5 border border-indigo-500/20 rounded-xl p-3'>
+            <p className='text-[10px] text-indigo-300 leading-relaxed italic'>
+              {t('saveModal.publicationInfo', 'studio')}
             </p>
           </div>
 
           {error && (
-            <div className='text-sm text-destructive bg-destructive/10 p-3 rounded-md'>
+            <div className='text-[10px] font-bold uppercase tracking-widest text-red-400 bg-red-500/10 p-3 rounded-xl border border-red-500/20'>
               {error}
             </div>
           )}
         </div>
 
-        <DialogFooter>
-          <Button variant='outline' onClick={onClose} disabled={isSaving}>
-            {t('studio.saveModal.cancel', 'studio')}
+        <DialogFooter className='gap-2'>
+          <Button
+            variant='ghost'
+            onClick={onClose}
+            disabled={isSaving}
+            className='text-slate-400 hover:text-white hover:bg-slate-800'
+          >
+            {t('saveModal.cancel', 'studio')}
           </Button>
-          <Button onClick={handleSave} disabled={isSaving}>
+          <Button
+            onClick={handleSave}
+            disabled={isSaving}
+            className='bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white border-0 shadow-lg shadow-indigo-500/20'
+          >
             {isSaving ? (
               <>
                 <Loader2 className='w-4 h-4 mr-2 animate-spin' />
-                {t('studio.saveModal.saving', 'studio')}
+                {t('saveModal.saving', 'studio')}
               </>
             ) : (
-              t('studio.saveModal.save', 'studio')
+              t('saveModal.save', 'studio')
             )}
           </Button>
         </DialogFooter>

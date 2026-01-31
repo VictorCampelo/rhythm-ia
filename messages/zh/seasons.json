@@ -1,6 +1,7 @@
 {
   "seasons": {
     "page": {
+      "title": "赛季",
       "loading": "加载赛季中..."
     },
     "search": {

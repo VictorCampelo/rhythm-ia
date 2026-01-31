@@ -29,7 +29,9 @@ export function UserPlayStats({
           <CardTitle>{t('profile.gamesPlayed', 'profile')}</CardTitle>
         </CardHeader>
         <CardContent className='p-6'>
-          <p className='text-4xl font-black text-purple-400'>{stats?.totalGamesPlayed ?? 0}</p>
+          <p className='text-4xl font-black text-purple-400'>
+            {stats?.totalGamesPlayed ?? 0}
+          </p>
         </CardContent>
       </Card>
       <Card>

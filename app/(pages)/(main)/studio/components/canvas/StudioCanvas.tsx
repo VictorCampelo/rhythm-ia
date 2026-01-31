@@ -1,7 +1,11 @@
 'use client';
 
 import { getCanvasCoordinates } from '@/(pages)/game/utils/canvas-coords';
-import { drawCircle } from '@/(pages)/game/utils/draw-utils/draw-circle';
+import {
+  drawCircle,
+  getBaseRadiusForPoint,
+  getResponsiveScale,
+} from '@/(pages)/game/utils/draw-utils/draw-circle';
 import { drawGroupConnections } from '@/(pages)/game/utils/draw-utils/draw-connections';
 import { updateVisualEffects } from '@/(pages)/game/utils/draw-utils/draw-visual-effects';
 import { VisualEffects } from '@/(pages)/game/utils/types';
@@ -20,8 +24,12 @@ interface StudioCanvasProps {
   editMode?: 'view' | 'add' | 'remove';
   viewMode?: 'all' | 'group';
   selectedGroupIndex?: number | null;
+  selectedPointId?: string | null;
   isMobile?: boolean;
   showGrid?: boolean;
+  onPointDurationChange: (pointId: string, duration: number) => void;
+  onPointIntensityChange: (pointId: string, intensity: number) => void;
+  onPointSelect?: (pointId: string | null) => void;
 }
 
 interface DragState {
@@ -40,10 +48,15 @@ export default function StudioCanvas({
   editMode = 'view',
   viewMode = 'all',
   selectedGroupIndex = null,
+  selectedPointId = null,
   isMobile = false,
   showGrid = true,
+  onPointDurationChange,
+  onPointIntensityChange,
+  onPointSelect,
 }: StudioCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const offscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const animationFrameRef = useRef<number | undefined>(undefined);
   const visualEffectsRef = useRef<VisualEffects>({
     texts: [],
@@ -53,6 +66,7 @@ export default function StudioCanvas({
     travelingParticles: [],
     flash: null,
     flyingScores: [],
+    cursorTrail: [],
   });
   const nextEffectId = useRef(0);
 
@@ -66,16 +80,92 @@ export default function StudioCanvas({
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
+  const [mousePos, setMousePos] = useState<{ x: number; y: number } | null>(
+    null
+  );
+
+  const drawBackground = useCallback(
+    (ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D) => {
+      const canvas = ctx.canvas;
+      if (!canvas) return;
+
+      const gradient = ctx.createLinearGradient(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+      gradient.addColorStop(0, '#020617'); // slate-950
+      gradient.addColorStop(1, '#0f172a'); // slate-900
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    },
+    []
+  );
+
+  const drawGridLines = useCallback(
+    (ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D) => {
+      const canvas = ctx.canvas;
+      if (!canvas) return;
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.lineWidth = 1;
+
+      const gridSize = 40;
+      ctx.beginPath();
+      for (let x = 0; x <= canvas.width; x += gridSize) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+      }
+      for (let y = 0; y <= canvas.height; y += gridSize) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+      }
+      ctx.stroke();
+    },
+    []
+  );
+
+  const updateOffscreenCanvas = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    if (!offscreenCanvasRef.current) {
+      offscreenCanvasRef.current = document.createElement('canvas');
+    }
+
+    const offscreen = offscreenCanvasRef.current;
+    offscreen.width = canvas.width;
+    offscreen.height = canvas.height;
+
+    const ctx = offscreen.getContext('2d');
+    if (!ctx) return;
+
+    drawBackground(ctx);
+    if (showGrid) {
+      drawGridLines(ctx);
+    }
+  }, [drawBackground, drawGridLines, showGrid]);
 
   const resizeCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     const container = canvas?.parentElement;
     if (canvas && container) {
-      const renderScale = isMobile ? 0.65 : 0.78;
-      canvas.width = container.clientWidth * renderScale;
-      canvas.height = container.clientHeight * renderScale;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = container.clientWidth * dpr;
+      canvas.height = container.clientHeight * dpr;
+      canvas.style.width = `${container.clientWidth}px`;
+      canvas.style.height = `${container.clientHeight}px`;
+
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(dpr, dpr);
+      }
+
+      updateOffscreenCanvas();
     }
-  }, [isMobile]);
+  }, [updateOffscreenCanvas]);
 
   useEffect(() => {
     resizeCanvas();
@@ -209,12 +299,16 @@ export default function StudioCanvas({
       }
 
       if (editMode === 'view' && point) {
+        if (onPointSelect) onPointSelect(point.id);
+
         setDragState({
           isDragging: false,
           draggedPoint: point,
           startX: coords.x,
           startY: coords.y,
         });
+      } else if (editMode === 'view' && !point) {
+        if (onPointSelect) onPointSelect(null);
       }
     },
     [findPointAtPosition, editMode, onPointRemove, onPointAdd, audioRef]
@@ -223,10 +317,17 @@ export default function StudioCanvas({
   const handleMouseMove = useCallback(
     (event: React.MouseEvent<HTMLCanvasElement>) => {
       const canvas = canvasRef.current;
-      if (!canvas || !dragState.draggedPoint || editMode !== 'view') return;
+      if (!canvas) return;
 
       const coords = getCanvasCoordinates(event.clientX, event.clientY, canvas);
       if (!coords) return;
+
+      setMousePos({
+        x: coords.x / canvas.clientWidth,
+        y: coords.y / canvas.clientHeight,
+      });
+
+      if (!dragState.draggedPoint || editMode !== 'view') return;
 
       if (!dragState.isDragging) {
         setDragState(prev => ({ ...prev, isDragging: true }));
@@ -333,45 +434,6 @@ export default function StudioCanvas({
     dragPositionRef.current = null;
   }, [dragState.draggedPoint, onPointPositionChange]);
 
-  const drawBackground = useCallback((ctx: CanvasRenderingContext2D) => {
-    const canvas = ctx.canvas;
-    if (!canvas) return;
-
-    const gradient = ctx.createLinearGradient(
-      0,
-      0,
-      canvas.width,
-      canvas.height
-    );
-    gradient.addColorStop(0, '#0f0f23');
-    gradient.addColorStop(1, '#1a1a2e');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-  }, []);
-
-  const drawGridLines = useCallback((ctx: CanvasRenderingContext2D) => {
-    const canvas = ctx.canvas;
-    if (!canvas) return;
-
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-    ctx.lineWidth = 1;
-
-    const gridSize = 50;
-    for (let x = 0; x <= canvas.width; x += gridSize) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, canvas.height);
-      ctx.stroke();
-    }
-
-    for (let y = 0; y <= canvas.height; y += gridSize) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(canvas.width, y);
-      ctx.stroke();
-    }
-  }, []);
-
   const drawStudioConnections = useCallback(
     (ctx: CanvasRenderingContext2D) => {
       const pointsToDraw = getActivePoints;
@@ -421,6 +483,30 @@ export default function StudioCanvas({
       const pointsToDraw = getActivePoints;
       if (!pointsToDraw) return;
 
+      const canvas = ctx.canvas;
+      const dpr = window.devicePixelRatio || 1;
+      const displayWidth = canvas.width / dpr;
+      const displayHeight = canvas.height / dpr;
+      const responsiveScale = getResponsiveScale(canvas.width, isMobile);
+
+      // Draw Ghost Point in Add Mode
+      if (editMode === 'add' && mousePos && !isPlaying) {
+        ctx.save();
+        ctx.globalAlpha = 0.4;
+        ctx.beginPath();
+        ctx.arc(
+          mousePos.x * displayWidth,
+          mousePos.y * displayHeight,
+          20 * responsiveScale,
+          0,
+          Math.PI * 2
+        );
+        ctx.strokeStyle = '#818cf8'; // indigo-400
+        ctx.setLineDash([5, 5]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       const visualPoints = pointsToDraw.map((p: ClickablePoint) =>
         dragState.draggedPoint?.id === p.id && dragPositionRef.current
           ? { ...p, x: dragPositionRef.current.x, y: dragPositionRef.current.y }
@@ -434,6 +520,12 @@ export default function StudioCanvas({
       const OK_WINDOW = 900;
 
       for (const point of visualPoints) {
+        const baseRadius = getBaseRadiusForPoint(
+          point,
+          isMobile,
+          responsiveScale
+        );
+
         drawCircle(
           ctx,
           point,
@@ -473,28 +565,40 @@ export default function StudioCanvas({
       ctx.save();
       if (!ctx.canvas) return;
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-      ctx.font = '16px Arial';
+      const dpr = window.devicePixelRatio || 1;
+      const displayWidth = ctx.canvas.width / dpr;
+      const displayHeight = ctx.canvas.height / dpr;
+
+      // Draw a subtle overlay for the info panel
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.6)'; // slate-950
+      ctx.beginPath();
+      ctx.roundRect(10, 10, 180, isPlaying ? 80 : 60, 8);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc'; // slate-50
+      ctx.font = 'bold 12px Inter, system-ui, sans-serif';
       ctx.textAlign = 'left';
 
       let yOffset = 30;
 
       if (isPlaying) {
-        ctx.fillText(`Time: ${(currentTime / 1000).toFixed(2)}s`, 10, yOffset);
-        yOffset += 25;
-      }
-
-      if (viewMode === 'group' && selectedGroupIndex !== null) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-        ctx.font = '15px Arial';
-        const groupInfo = `Group ${selectedGroupIndex + 1} / ${generationResult.groups.length}`;
-        ctx.fillText(groupInfo, 10, yOffset);
+        ctx.fillStyle = '#818cf8'; // indigo-400
+        ctx.fillText(`TIME: ${(currentTime / 1000).toFixed(2)}s`, 20, yOffset);
         yOffset += 20;
       }
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      ctx.font = '14px Arial';
-      ctx.fillText(getModeText(), 10, yOffset);
+      if (viewMode === 'group' && selectedGroupIndex !== null) {
+        ctx.fillStyle = '#f8fafc';
+        const groupInfo = `GROUP ${selectedGroupIndex + 1} / ${generationResult.groups.length}`;
+        ctx.fillText(groupInfo, 20, yOffset);
+        yOffset += 20;
+      }
+
+      ctx.fillStyle = '#94a3b8'; // slate-400
+      ctx.font = '9px Inter, sans-serif';
+      ctx.fillText(getModeText().toUpperCase(), 20, yOffset);
       ctx.restore();
     },
     [
@@ -527,10 +631,26 @@ export default function StudioCanvas({
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    drawBackground(ctx);
-    if (showGrid) {
-      drawGridLines(ctx);
+    if (offscreenCanvasRef.current) {
+      const dpr = window.devicePixelRatio || 1;
+      ctx.drawImage(
+        offscreenCanvasRef.current,
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+        0,
+        0,
+        canvas.width / dpr,
+        canvas.height / dpr
+      );
+    } else {
+      drawBackground(ctx);
+      if (showGrid) {
+        drawGridLines(ctx);
+      }
     }
+
     drawStudioConnections(ctx);
     drawPoints(ctx);
     updateVisualEffects(ctx, visualEffectsRef, isMobile);
@@ -573,17 +693,19 @@ export default function StudioCanvas({
   };
 
   return (
-    <canvas
-      ref={canvasRef}
-      className={`w-full h-full border rounded-lg touch-none ${getCursorStyle()}`}
-      style={{ backgroundColor: '#0f0f23' }}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-    />
+    <div className='relative w-full h-full'>
+      <canvas
+        ref={canvasRef}
+        className={`w-full h-full border rounded-lg touch-none ${getCursorStyle()}`}
+        style={{ backgroundColor: '#0f0f23' }}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      />
+    </div>
   );
 }

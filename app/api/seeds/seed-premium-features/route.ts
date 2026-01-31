@@ -1,16 +1,11 @@
-import { connectToDatabase } from '@/lib/database/connection';
 import { STORE_ITEMS, STORE_ITEM_COST_BY_ID } from '@/lib/constants/economy';
+import { connectToDatabase } from '@/lib/database/connection';
 import { NextResponse } from 'next/server';
 
 const premiumFeatureMeta: Record<
   string,
   { name: string; description: string; category: string }
 > = {
-  double_points: {
-    name: 'Double Points',
-    description: 'Earn double points for 24 hours',
-    category: 'gameplay',
-  },
   practice_mode: {
     name: 'Practice Mode',
     description: 'Practice songs without affecting your official score',

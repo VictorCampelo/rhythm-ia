@@ -3,7 +3,6 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
   DailyChallenge,
   Music,
@@ -29,6 +28,8 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { TabLayout } from './shared/TabLayout';
+import { TabFilterHeader } from './shared/TabFilterHeader';
+import { TabLoadingGrid } from './shared/TabLoadingGrid';
 import { containerVariants, itemVariants } from './shared/tab-motion-variants';
 
 interface DailyChallengesTabProps {
@@ -283,21 +284,32 @@ export function DailyChallengesTab({
 
   if (loading) {
     return (
-      <div className='relative h-full flex flex-col'>
-        <div className='absolute inset-0 bg-slate-900/85 -z-20' />
-        <div className='relative z-10 flex flex-col h-full mt-4 sm:mt-6'>
-          <div className='flex-1 overflow-y-auto min-h-0 px-3 sm:px-6'>
-            <div className='space-y-4 pb-10 pt-10'>
-              <Skeleton className='h-48 w-full' />
-              <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
-                <Skeleton className='h-32 w-full' />
-                <Skeleton className='h-32 w-full' />
-                <Skeleton className='h-32 w-full' />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <TabLayout
+        showBackground
+        header={
+          <motion.div
+            initial={{ opacity: 0, y: -15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: shouldReduceMotion ? 0.1 : 0.4,
+              ease: 'easeOut',
+            }}
+          >
+            <TabFilterHeader title={t('page.title', 'dailyChallenges')}>
+              <div className='h-10 w-full' />
+            </TabFilterHeader>
+          </motion.div>
+        }
+      >
+        <motion.div
+          variants={containerVariants(!!shouldReduceMotion)}
+          initial='hidden'
+          animate='show'
+          className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-10 pt-10'
+        >
+          <TabLoadingGrid count={6} shouldReduceMotion={!!shouldReduceMotion} />
+        </motion.div>
+      </TabLayout>
     );
   }
 
@@ -313,14 +325,11 @@ export function DailyChallengesTab({
             ease: 'easeOut',
           }}
         >
-          <div className='text-center space-y-2'>
-            <h2 className='text-xl font-bold bg-gradient-to-r from-orange-300 via-red-300 to-orange-300 bg-clip-text text-transparent'>
-              {t('page.title', 'dailyChallenges')}
-            </h2>
+          <TabFilterHeader title={t('page.title', 'dailyChallenges')}>
             <p className='text-slate-400 text-sm'>
               {t('page.subtitle', 'dailyChallenges')}
             </p>
-          </div>
+          </TabFilterHeader>
         </motion.div>
       }
     >

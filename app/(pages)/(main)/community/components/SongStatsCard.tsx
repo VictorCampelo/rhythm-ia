@@ -35,9 +35,14 @@ export const SongStatsCard = ({ stats }: { stats: SongStat[] }) => {
             <div className='flex items-center justify-between gap-4 mb-3'>
               <div className='flex items-center gap-3 min-w-0 flex-1'>
                 <div className='w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20'>
-                  <span className='text-xs font-black text-emerald-400'>{index + 1}</span>
+                  <span className='text-xs font-black text-emerald-400'>
+                    {index + 1}
+                  </span>
                 </div>
-                <p className='font-black text-sm text-white truncate group-hover:text-emerald-400 transition-colors' title={stat._id}>
+                <p
+                  className='font-black text-sm text-white truncate group-hover:text-emerald-400 transition-colors'
+                  title={stat._id}
+                >
                   {stat._id}
                 </p>
               </div>
@@ -52,8 +57,12 @@ export const SongStatsCard = ({ stats }: { stats: SongStat[] }) => {
                   <Play className='w-3 h-3 text-indigo-400' />
                 </div>
                 <div className='min-w-0'>
-                  <p className='text-sm font-black text-white tabular-nums'>{stat.totalPlays}</p>
-                  <p className='text-[8px] font-black text-slate-600 uppercase tracking-widest leading-none'>{t('community.plays', 'community')}</p>
+                  <p className='text-sm font-black text-white tabular-nums'>
+                    {stat.totalPlays}
+                  </p>
+                  <p className='text-[8px] font-black text-slate-600 uppercase tracking-widest leading-none'>
+                    {t('community.plays', 'community')}
+                  </p>
                 </div>
               </div>
 
@@ -62,8 +71,12 @@ export const SongStatsCard = ({ stats }: { stats: SongStat[] }) => {
                   <Star className='w-3 h-3 text-amber-500' />
                 </div>
                 <div className='min-w-0'>
-                  <p className='text-sm font-black text-white tabular-nums'>{stat.avgScore.toFixed(0)}</p>
-                  <p className='text-[8px] font-black text-slate-600 uppercase tracking-widest leading-none'>AVG PTS</p>
+                  <p className='text-sm font-black text-white tabular-nums'>
+                    {stat.avgScore.toFixed(0)}
+                  </p>
+                  <p className='text-[8px] font-black text-slate-600 uppercase tracking-widest leading-none'>
+                    AVG PTS
+                  </p>
                 </div>
               </div>
             </div>

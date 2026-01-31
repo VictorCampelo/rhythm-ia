@@ -280,6 +280,7 @@ export default class CoreAudioProcessor {
     }
 
     const onsets = detectOnsets(audioData, sampleRate, difficulty);
+
     onProgress?.(PROGRESS.REFINE);
 
     const refined = refineTimingPrecision(onsets, audioData, sampleRate);

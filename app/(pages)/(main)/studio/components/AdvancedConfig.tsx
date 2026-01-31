@@ -8,8 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { GenerationSettings } from '@/lib/types/game-canvas-types';
 
-export function AdvancedConfig(props: {
-  t: (key: string, locale?: string) => string;
+export default function AdvancedConfig(props: {
+  t: (key: string, namespace?: string) => string;
   settings: GenerationSettings;
   handleSettingsChange: (key: keyof GenerationSettings, value: any) => void;
 }) {
@@ -17,14 +17,14 @@ export function AdvancedConfig(props: {
     <Accordion type='multiple' className='w-full'>
       <AccordionItem value='advanced'>
         <AccordionTrigger>
-          {props.t('studio.advancedSettings', 'studio')}
+          {props.t('advancedSettings', 'studio')}
         </AccordionTrigger>
         <AccordionContent>
           <div className='grid grid-cols-1 gap-4'>
             <div>
               <Label>
                 {props
-                  .t('studio.groupSizeMin', 'studio')
+                  .t('groupSizeMin', 'studio')
                   .replace('{value}', props.settings.minGroupSize.toString())}
               </Label>
               <Slider
@@ -40,7 +40,7 @@ export function AdvancedConfig(props: {
             <div>
               <Label>
                 {props
-                  .t('studio.groupSizeMax', 'studio')
+                  .t('groupSizeMax', 'studio')
                   .replace('{value}', props.settings.maxGroupSize.toString())}
               </Label>
               <Slider
@@ -56,7 +56,7 @@ export function AdvancedConfig(props: {
             <div>
               <Label>
                 {props
-                  .t('studio.groupSpacing', 'studio')
+                  .t('groupSpacing', 'studio')
                   .replace('{value}', props.settings.groupSpacing.toFixed(2))}
               </Label>
               <Slider
@@ -72,7 +72,7 @@ export function AdvancedConfig(props: {
             <div>
               <Label>
                 {props
-                  .t('studio.flowDamping', 'studio')
+                  .t('flowDamping', 'studio')
                   .replace('{value}', props.settings.flowDamping.toFixed(2))}
               </Label>
               <Slider
@@ -88,7 +88,7 @@ export function AdvancedConfig(props: {
             <div>
               <Label>
                 {props
-                  .t('studio.angleMinDegrees', 'studio')
+                  .t('angleMinDegrees', 'studio')
                   .replace(
                     '{value}',
                     props.settings.angleMinDegrees.toString()
@@ -107,7 +107,7 @@ export function AdvancedConfig(props: {
             <div>
               <Label>
                 {props
-                  .t('studio.groupAngleCosine', 'studio')
+                  .t('groupAngleCosine', 'studio')
                   .replace(
                     '{value}',
                     props.settings.groupAngleCosineThreshold.toFixed(2)

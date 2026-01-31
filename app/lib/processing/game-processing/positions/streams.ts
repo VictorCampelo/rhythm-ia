@@ -11,13 +11,23 @@ export function detectStreams(
   const result: OnsetData[] = [];
   let i = 0;
 
-  const streamTimeGap =
+  // Apply flowStrength to adjust stream time gap sensitivity
+  const baseStreamTimeGap =
     STREAM_TIME_GAP_MS * Math.min(1.5, settings.maxTimeGapMs / 400);
+  const streamTimeGap = baseStreamTimeGap * (1 + settings.flowStrength);
+
   const minStreamSize = Math.max(
     2,
     Math.min(4, Math.round(MIN_STREAM_SIZE * (settings.minGroupSize / 2)))
   );
-  const strengthThreshold = STRENGTH_THRESHOLD;
+
+  // Apply flowDamping to strength threshold - higher damping = more strict
+  const strengthThreshold =
+    STRENGTH_THRESHOLD * (1 + settings.flowDamping * 0.5);
+
+  // Use groupAngleCosineThreshold to determine strength similarity tolerance
+  const strengthSimilarityTolerance =
+    0.4 * (1 - settings.groupAngleCosineThreshold);
 
   while (i < onsets.length) {
     const streamGroup = [onsets[i]];
@@ -25,7 +35,8 @@ export function detectStreams(
     while (
       j < onsets.length &&
       (onsets[j].time - onsets[j - 1].time) * 1000 <= streamTimeGap &&
-      Math.abs(onsets[j].strength - onsets[j - 1].strength) < 0.4
+      Math.abs(onsets[j].strength - onsets[j - 1].strength) <
+        strengthSimilarityTolerance
     ) {
       streamGroup.push(onsets[j]);
       j++;

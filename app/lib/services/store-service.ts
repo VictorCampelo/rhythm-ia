@@ -263,18 +263,6 @@ async function handleSpecialFeature(
   db: any
 ) {
   switch (itemId) {
-    case 'double_points':
-      // Set double points expiry (24 hours)
-      await db.collection('users').updateOne(
-        { email: userEmail },
-        {
-          $set: {
-            doublePointsExpiry: new Date(Date.now() + 24 * 60 * 60 * 1000),
-          },
-        }
-      );
-      break;
-
     case 'music_upload':
       // Enable music upload capability
       await db.collection('users').updateOne(
@@ -371,24 +359,6 @@ export async function getStorePurchases(userEmail: string) {
   } catch (error) {
     console.error('Error fetching purchases:', error);
     return [];
-  }
-}
-
-export async function hasActiveDoublePoints(
-  userEmail: string
-): Promise<boolean> {
-  try {
-    const { db } = await connectToDatabase();
-
-    const user = await db.collection('users').findOne({
-      email: userEmail,
-      doublePointsExpiry: { $gt: new Date() },
-    });
-
-    return !!user;
-  } catch (error) {
-    console.error('Error checking double points:', error);
-    return false;
   }
 }
 

@@ -3,9 +3,6 @@ import { SimplePositionManager } from './manager';
 
 type Point = { x: number; y: number };
 
-const MIN_DISTANCE_WITHIN_GROUP = 0.12;
-const MIN_DISTANCE_BETWEEN_GROUPS = 0.15;
-
 const isValidPosition = (
   pos: Point,
   existingPositions: Point[],
@@ -105,11 +102,11 @@ export const generateSimplePositions = (
     const time = group[i].time * 1000;
     const preferredPos = allGroupPositions[i];
 
-    // Find a non-overlapping position
+    // Find a non-overlapping position using settings.minSpacing
     const finalPos = findNonOverlappingPosition(
       preferredPos,
       allPlacedPositions,
-      MIN_DISTANCE_WITHIN_GROUP,
+      settings.minSpacing,
       rng
     );
 

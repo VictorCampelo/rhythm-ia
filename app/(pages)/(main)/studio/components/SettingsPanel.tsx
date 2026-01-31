@@ -48,13 +48,11 @@ export function SettingsPanel({
     <div className='lg:col-span-1 flex flex-col gap-4'>
       <Card>
         <CardHeader>
-          <CardTitle>{t('studio.audioFile', 'studio')}</CardTitle>
+          <CardTitle>{t('studio.audioFile')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className='flex flex-col gap-2'>
-            <Label htmlFor='audio-upload'>
-              {t('studio.selectAudio', 'studio')}
-            </Label>
+            <Label htmlFor='audio-upload'>{t('studio.selectAudio')}</Label>
             <Input
               id='audio-upload'
               type='file'

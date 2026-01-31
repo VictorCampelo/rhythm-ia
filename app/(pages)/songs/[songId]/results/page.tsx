@@ -11,9 +11,7 @@ export async function generateMetadata({
   params: Promise<{ songId: string }>;
 }): Promise<Metadata> {
   const { songId } = await params;
-  const song = await MusicService.getMusicById(
-    decodeURIComponent(songId)
-  );
+  const song = await MusicService.getMusicById(decodeURIComponent(songId));
   if (!song) {
     return {
       title: 'Song Not Found',

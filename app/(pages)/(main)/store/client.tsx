@@ -88,8 +88,8 @@ export function StoreClient() {
         const errorData = await response.json();
         toast.error(
           errorData.error?.message ||
-          errorData.error ||
-          t('errorPurchasingItem', 'store')
+            errorData.error ||
+            t('errorPurchasingItem', 'store')
         );
       }
     } catch {
@@ -122,8 +122,12 @@ export function StoreClient() {
         <div className='text-center space-y-4'>
           <div className='p-6 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-xl'>
             <ShoppingBag className='w-12 h-12 text-slate-500 mx-auto mb-4' />
-            <h1 className='text-2xl font-black text-white uppercase tracking-tighter'>{t('title', 'store')}</h1>
-            <p className='text-slate-500 font-bold'>{t('loginRequired', 'store')}</p>
+            <h1 className='text-2xl font-black text-white uppercase tracking-tighter'>
+              {t('title', 'store')}
+            </h1>
+            <p className='text-slate-500 font-bold'>
+              {t('loginRequired', 'store')}
+            </p>
           </div>
         </div>
       </div>
@@ -135,7 +139,9 @@ export function StoreClient() {
       <div className='h-[calc(100vh-3.5rem)] flex items-center justify-center bg-slate-950'>
         <div className='text-center'>
           <Loader2 className='w-12 h-12 animate-spin text-purple-500 mx-auto mb-4' />
-          <p className='text-slate-500 font-black uppercase tracking-widest text-xs'>{t('loading', 'store')}</p>
+          <p className='text-slate-500 font-black uppercase tracking-widest text-xs'>
+            {t('loading', 'store')}
+          </p>
         </div>
       </div>
     );
@@ -194,7 +200,9 @@ export function StoreClient() {
                   <div className='p-2 rounded-xl bg-green-500/10 border border-green-500/20 group-hover/btn:bg-green-500/20 transition-colors'>
                     <Sparkles className='w-4 h-4 text-green-400' />
                   </div>
-                  <span className='text-[7px] font-black text-green-400 uppercase tracking-widest leading-none'>COMPRAR</span>
+                  <span className='text-[7px] font-black text-green-400 uppercase tracking-widest leading-none'>
+                    COMPRAR
+                  </span>
                 </button>
               </Link>
 
@@ -237,7 +245,9 @@ export function StoreClient() {
                       SEJA UM MEMBRO PREMIUM
                     </h2>
                     <p className='text-white/70 font-bold max-w-md'>
-                      Desbloqueie acesso instantâneo a todas as músicas exclusivas, ganhe o dobro de pontos e remova todos os anúncios hoje mesmo.
+                      Desbloqueie acesso instantâneo a todas as músicas
+                      exclusivas, ganhe o dobro de pontos e remova todos os
+                      anúncios hoje mesmo.
                     </p>
                   </div>
                   <button className='h-14 px-10 rounded-2xl bg-white text-indigo-600 font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-xl shadow-white/10'>

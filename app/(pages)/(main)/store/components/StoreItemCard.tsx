@@ -74,7 +74,9 @@ export function StoreItemCard({
                 {item.category === 'exclusive' && (
                   <Sparkles className='w-3 h-3 text-yellow-500 animate-spin-slow' />
                 )}
-                <span className={`text-[10px] font-black uppercase tracking-widest ${getBadgeColor(item.category)} px-2 py-0.5 rounded-md border inline-block`}>
+                <span
+                  className={`text-[10px] font-black uppercase tracking-widest ${getBadgeColor(item.category)} px-2 py-0.5 rounded-md border inline-block`}
+                >
                   {t(`categories.${item.category}`, 'store')}
                 </span>
               </div>
@@ -84,9 +86,7 @@ export function StoreItemCard({
             </div>
 
             <div className='shrink-0 w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center p-2.5 group-hover:rotate-12 transition-transform shadow-inner'>
-              <div className='text-purple-400'>
-                {item.icon}
-              </div>
+              <div className='text-purple-400'>{item.icon}</div>
             </div>
           </div>
 
@@ -102,17 +102,23 @@ export function StoreItemCard({
                 <Coins className='w-3 h-3 text-yellow-500' />
               </div>
               <div className='flex flex-col'>
-                <span className={`text-sm font-black tabular-nums ${canAfford || hasItem ? 'text-white' : 'text-red-400'}`}>
+                <span
+                  className={`text-sm font-black tabular-nums ${canAfford || hasItem ? 'text-white' : 'text-red-400'}`}
+                >
                   {item.cost.toLocaleString()}
                 </span>
-                <span className='text-[8px] font-black text-slate-500 uppercase tracking-widest'>PTS</span>
+                <span className='text-[8px] font-black text-slate-500 uppercase tracking-widest'>
+                  PTS
+                </span>
               </div>
             </div>
 
             {hasItem && (
               <div className='flex items-center gap-1.5 text-emerald-400'>
                 <CheckCircle2 className='w-3.5 h-3.5' />
-                <span className='text-[10px] font-black uppercase tracking-widest'>{t('owned', 'store')}</span>
+                <span className='text-[10px] font-black uppercase tracking-widest'>
+                  {t('owned', 'store')}
+                </span>
               </div>
             )}
           </div>
@@ -163,7 +169,10 @@ export function StoreItemCard({
             <div className='space-y-2'>
               <Timer className='w-6 h-6 text-slate-500 mx-auto' />
               <p className='text-[10px] font-black text-slate-500 uppercase tracking-widest'>
-                {t('availableOn', 'store').replace('{date}', item.availableDate)}
+                {t('availableOn', 'store').replace(
+                  '{date}',
+                  item.availableDate
+                )}
               </p>
             </div>
           </div>

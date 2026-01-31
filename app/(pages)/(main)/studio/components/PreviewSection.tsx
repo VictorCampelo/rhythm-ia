@@ -22,6 +22,8 @@ interface PreviewSectionProps {
   viewMode: 'all' | 'group';
   selectedGroupIndex: number | null;
   onPointPositionChange: (pointId: string, x: number, y: number) => void;
+  onPointDurationChange: (pointId: string, duration: number) => void;
+  onPointIntensityChange: (pointId: string, intensity: number) => void;
   onPointAdd: (x: number, y: number, time: number) => void;
   onPointRemove: (pointId: string) => void;
 }
@@ -37,6 +39,8 @@ export function PreviewSection({
   viewMode,
   selectedGroupIndex,
   onPointPositionChange,
+  onPointDurationChange,
+  onPointIntensityChange,
   onPointAdd,
   onPointRemove,
 }: PreviewSectionProps) {
@@ -46,13 +50,11 @@ export function PreviewSection({
     <div className='flex flex-col'>
       <Card className='h-full flex flex-col min-h-[500px]'>
         <CardHeader className='flex-shrink-0'>
-          <CardTitle>{t('studio.interactivePreview', 'studio')}</CardTitle>
-          <CardDescription>
-            {t('studio.previewDescription', 'studio')}
-          </CardDescription>
+          <CardTitle>{t('interactivePreview', 'studio')}</CardTitle>
+          <CardDescription>{t('previewDescription', 'studio')}</CardDescription>
           <div className='text-xs text-muted-foreground mt-2'>
-            <strong>{t('studio.shortcuts', 'studio')}</strong>{' '}
-            {t('studio.shortcutsList', 'studio')}
+            <strong>{t('shortcuts', 'studio')}</strong>{' '}
+            {t('shortcutsList', 'studio')}
           </div>
         </CardHeader>
         <CardContent className='flex-grow relative min-h-0'>
@@ -70,6 +72,8 @@ export function PreviewSection({
                     viewMode={viewMode}
                     selectedGroupIndex={selectedGroupIndex}
                     onPointPositionChange={onPointPositionChange}
+                    onPointDurationChange={onPointDurationChange}
+                    onPointIntensityChange={onPointIntensityChange}
                     onPointAdd={onPointAdd}
                     onPointRemove={onPointRemove}
                   />
@@ -78,11 +82,10 @@ export function PreviewSection({
                 <div className='absolute inset-0 flex items-center justify-center bg-background/50 rounded-lg'>
                   <div className='text-center p-4'>
                     <p className='font-semibold'>
-                      {t('studio.noPointsGenerated', 'studio')}
+                      {t('noPointsGenerated', 'studio')}
                     </p>
                     <p className='text-sm text-muted-foreground'>
-                      {' '}
-                      {t('studio.noPointsDesc', 'studio')}{' '}
+                      {t('noPointsDesc', 'studio')}
                     </p>
                   </div>
                 </div>
@@ -93,11 +96,10 @@ export function PreviewSection({
               <div className='text-center'>
                 <Music2 className='mx-auto h-12 w-12 text-muted-foreground' />
                 <h3 className='mt-4 text-lg font-medium'>
-                  {t('studio.noAudioFile', 'studio')}
+                  {t('noAudioFile', 'studio')}
                 </h3>
                 <p className='mt-1 text-sm text-muted-foreground'>
-                  {' '}
-                  {t('studio.noAudioFileDesc', 'studio')}{' '}
+                  {t('noAudioFileDesc', 'studio')}
                 </p>
               </div>
             </div>

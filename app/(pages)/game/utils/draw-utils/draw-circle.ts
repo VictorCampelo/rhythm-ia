@@ -266,17 +266,11 @@ export function getBaseRadiusForPoint(
   const raw =
     point.intensity ??
     0.25 + 0.7 * (((point.groupNumber * 11 + (point.number ?? 0)) % 101) / 100);
-  const intensity = Math.max(0, Math.min(1, raw));
-  const sizeFactor = Math.max(
-    0,
-    Math.min(1, noteFactor + (intensity - 0.5) * 0.2)
-  );
+  const intensity = Math.max(0, raw);
+  const sizeFactor = Math.max(0, noteFactor + (intensity - 1.0) * 0.8);
   const baseFromSize =
     MIN_BASE_RADIUS + (MAX_BASE_RADIUS - MIN_BASE_RADIUS) * sizeFactor;
-  return Math.max(
-    MIN_BASE_RADIUS,
-    Math.min(MAX_BASE_RADIUS, baseFromSize * responsiveScale)
-  );
+  return Math.max(MIN_BASE_RADIUS, baseFromSize * responsiveScale);
 }
 
 export const drawCircle = (

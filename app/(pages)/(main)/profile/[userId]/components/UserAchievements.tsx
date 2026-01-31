@@ -25,13 +25,22 @@ export function UserAchievements(props: UserAchievementsProps) {
     <div className='mt-6 sm:mt-8'>
       <Tabs defaultValue='achievements' className='w-full'>
         <TabsList className='grid w-full grid-cols-3 h-12 bg-slate-900/50 p-1'>
-          <TabsTrigger value='achievements' className='text-sm font-bold uppercase tracking-wider'>
+          <TabsTrigger
+            value='achievements'
+            className='text-sm font-bold uppercase tracking-wider'
+          >
             {props.t('profile.achievements', 'profile')}
           </TabsTrigger>
-          <TabsTrigger value='best-scores' className='text-sm font-bold uppercase tracking-wider'>
+          <TabsTrigger
+            value='best-scores'
+            className='text-sm font-bold uppercase tracking-wider'
+          >
             {props.t('profile.bestScores', 'profile')}
           </TabsTrigger>
-          <TabsTrigger value='recent-games' className='text-sm font-bold uppercase tracking-wider'>
+          <TabsTrigger
+            value='recent-games'
+            className='text-sm font-bold uppercase tracking-wider'
+          >
             {props.t('profile.recentGames', 'profile')}
           </TabsTrigger>
         </TabsList>

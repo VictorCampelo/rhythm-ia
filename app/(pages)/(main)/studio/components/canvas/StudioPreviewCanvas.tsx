@@ -13,7 +13,11 @@ interface Props {
   editMode?: 'view' | 'add' | 'remove';
   viewMode?: 'all' | 'group';
   selectedGroupIndex?: number | null;
+  selectedPointId?: string | null;
   onPointPositionChange: (pointId: string, x: number, y: number) => void;
+  onPointDurationChange: (pointId: string, duration: number) => void;
+  onPointIntensityChange: (pointId: string, intensity: number) => void;
+  onPointSelect?: (pointId: string | null) => void;
   onPointAdd?: (x: number, y: number, time: number) => void;
   onPointRemove?: (pointId: string) => void;
   backgroundImageUrl?: string;
@@ -27,7 +31,11 @@ export default function StudioPreviewCanvas({
   editMode = 'view',
   viewMode = 'all',
   selectedGroupIndex = null,
+  selectedPointId = null,
   onPointPositionChange,
+  onPointDurationChange,
+  onPointIntensityChange,
+  onPointSelect,
   onPointAdd,
   onPointRemove,
   backgroundImageUrl,
@@ -113,7 +121,11 @@ export default function StudioPreviewCanvas({
           editMode={editMode}
           viewMode={viewMode}
           selectedGroupIndex={selectedGroupIndex}
+          selectedPointId={selectedPointId}
           onPointPositionChange={onPointPositionChange}
+          onPointDurationChange={onPointDurationChange}
+          onPointIntensityChange={onPointIntensityChange}
+          onPointSelect={onPointSelect}
           onPointAdd={onPointAdd}
           onPointRemove={onPointRemove}
         />

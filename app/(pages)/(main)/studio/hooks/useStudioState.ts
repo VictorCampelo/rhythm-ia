@@ -37,6 +37,7 @@ interface StudioState {
   processingProgress: number;
   editMode: EditMode;
   selectedGroupIndex: number | null;
+  selectedPointId: string | null;
   viewMode: ViewMode;
   settings: GenerationSettings;
   difficulty: Difficulty;
@@ -57,6 +58,9 @@ interface StudioActions {
 
   // Point manipulation
   handlePointPositionChange: (pointId: string, x: number, y: number) => void;
+  handlePointDurationChange: (pointId: string, duration: number) => void;
+  handlePointIntensityChange: (pointId: string, intensity: number) => void;
+  setSelectedPointId: (pointId: string | null) => void;
   addPoint: (x: number, y: number, time: number) => void;
   removePoint: (pointId: string) => void;
 
@@ -119,6 +123,7 @@ export function useStudioState(
   const [selectedGroupIndex, setSelectedGroupIndex] = useState<number | null>(
     null
   );
+  const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'all' | 'group'>('all');
   const [settings, setSettings] = useState<GenerationSettings>(defaultSettings);
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
@@ -241,6 +246,66 @@ export function useStudioState(
         const newResult = { ...prev, points: newPoints, groups: newGroups };
 
         // Sync changes to generationResults
+        setGenerationResults(prevResults => ({
+          ...prevResults,
+          [difficulty]: newResult,
+        }));
+
+        return newResult;
+      });
+    },
+    [difficulty]
+  );
+
+  const handlePointDurationChange = useCallback(
+    (pointId: string, duration: number) => {
+      setGenerationResult(prev => {
+        if (!prev) return null;
+
+        const updatePoint = (p: ClickablePoint) => {
+          if (p.id === pointId) {
+            const newDuration = Math.max(0, duration);
+            return {
+              ...p,
+              duration: newDuration,
+              endTime:
+                newDuration > 0 ? p.time + newDuration * 1000 : undefined,
+              noteStyle:
+                newDuration > 0 ? ('hold' as const) : ('single' as const),
+            };
+          }
+          return p;
+        };
+
+        const newPoints = prev.points.map(updatePoint);
+        const newGroups = prev.groups.map(g => g.map(updatePoint));
+
+        const newResult = { ...prev, points: newPoints, groups: newGroups };
+
+        setGenerationResults(prevResults => ({
+          ...prevResults,
+          [difficulty]: newResult,
+        }));
+
+        return newResult;
+      });
+    },
+    [difficulty]
+  );
+
+  const handlePointIntensityChange = useCallback(
+    (pointId: string, intensity: number) => {
+      setGenerationResult(prev => {
+        if (!prev) return null;
+
+        const updatePoint = (p: ClickablePoint) =>
+          p.id === pointId ? { ...p, intensity } : p;
+
+        const newPoints = prev.points.map(updatePoint);
+        const newGroups = prev.groups.map(g => g.map(updatePoint));
+
+        const newResult = { ...prev, points: newPoints, groups: newGroups };
+
         setGenerationResults(prevResults => ({
           ...prevResults,
           [difficulty]: newResult,
@@ -647,6 +712,7 @@ export function useStudioState(
     processingProgress,
     editMode,
     selectedGroupIndex,
+    selectedPointId,
     viewMode,
     settings,
     difficulty,
@@ -661,6 +727,9 @@ export function useStudioState(
     clearAll,
     improveLayout,
     handlePointPositionChange,
+    handlePointDurationChange,
+    handlePointIntensityChange,
+    setSelectedPointId,
     addPoint,
     removePoint,
     selectGroup,

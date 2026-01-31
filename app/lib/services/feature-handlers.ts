@@ -80,22 +80,6 @@ abstract class BaseFeatureHandler implements FeatureHandler {
   }
 }
 
-// Double Points Handler
-class DoublePointsHandler extends BaseFeatureHandler {
-  getConfig(): FeatureConfig {
-    return {
-      id: 'double_points',
-      name: 'Double Points',
-      description: 'Earn double points for 24 hours',
-      duration: 24 * 60 * 60 * 1000, // 24 hours
-      fields: {
-        hasDoublePoints: true,
-        doublePointsExpiry: new Date(Date.now() + 24 * 60 * 60 * 1000),
-      },
-    };
-  }
-}
-
 // Music Upload Handler
 class MusicUploadHandler extends BaseFeatureHandler {
   getConfig(): FeatureConfig {
@@ -288,7 +272,6 @@ class MusicPurchaseHandler extends BaseFeatureHandler {
 
 // Feature Handler Registry
 export const featureHandlers: Record<string, FeatureHandler> = {
-  double_points: new DoublePointsHandler(),
   music_upload: new MusicUploadHandler(),
   studio_access: new StudioAccessHandler(),
   practice_mode: new PracticeModeHandler(),
@@ -322,7 +305,6 @@ export const SUBSCRIPTION_FEATURE_SETS = {
     'exclusive_music',
     'practice_mode',
     'custom_theme',
-    'double_points',
     'early_access',
     'ad_free',
   ],
@@ -330,7 +312,6 @@ export const SUBSCRIPTION_FEATURE_SETS = {
     'exclusive_music',
     'practice_mode',
     'custom_theme',
-    'double_points',
     'early_access',
     'ad_free',
     'music_upload',

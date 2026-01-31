@@ -20,14 +20,7 @@ import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  BarChart3,
-  Play,
-  Star,
-  Trophy,
-  User,
-  X
-} from 'lucide-react';
+import { BarChart3, Play, Star, Trophy, User, X } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -213,8 +206,8 @@ export function DetailedSongDialog({
                           onError={() =>
                             handleImageError(
                               detailedSong.songId ||
-                              detailedSong._id?.toString() ||
-                              ''
+                                detailedSong._id?.toString() ||
+                                ''
                             )
                           }
                         />
@@ -233,7 +226,9 @@ export function DetailedSongDialog({
                                 Number(detailedSong.difficulty)
                               )}`}
                             >
-                              {getDifficultyText(Number(detailedSong.difficulty))}
+                              {getDifficultyText(
+                                Number(detailedSong.difficulty)
+                              )}
                             </Badge>
                           </div>
                           <DialogTitle className='text-2xl sm:text-4xl font-black text-white leading-tight drop-shadow-lg break-words'>
@@ -249,7 +244,7 @@ export function DetailedSongDialog({
                             {(() => {
                               const diffStats =
                                 detailedSong.userStats?.difficultyStats?.[
-                                selectedGameDifficulty
+                                  selectedGameDifficulty
                                 ];
                               const hasPlayed = diffStats?.hasPlayed || false;
 
@@ -257,7 +252,10 @@ export function DetailedSongDialog({
                                 <>
                                   <div className='flex flex-col'>
                                     <span className='text-[10px] text-slate-500 uppercase font-black tracking-tighter'>
-                                      {t('stats.accuracy', 'songs.tabs.library')}
+                                      {t(
+                                        'stats.accuracy',
+                                        'songs.tabs.library'
+                                      )}
                                     </span>
                                     <span className='text-lg font-bold text-white'>
                                       {hasPlayed
@@ -283,16 +281,18 @@ export function DetailedSongDialog({
                                     </span>
                                     <div className='flex items-center gap-1'>
                                       <Star
-                                        className={`w-4 h-4 ${hasPlayed
-                                          ? 'text-yellow-400 fill-yellow-400'
-                                          : 'text-slate-600 fill-slate-600'
-                                          }`}
+                                        className={`w-4 h-4 ${
+                                          hasPlayed
+                                            ? 'text-yellow-400 fill-yellow-400'
+                                            : 'text-slate-600 fill-slate-600'
+                                        }`}
                                       />
                                       <span
-                                        className={`text-lg font-bold ${hasPlayed
-                                          ? 'text-white'
-                                          : 'text-slate-600'
-                                          }`}
+                                        className={`text-lg font-bold ${
+                                          hasPlayed
+                                            ? 'text-white'
+                                            : 'text-slate-600'
+                                        }`}
                                       >
                                         {hasPlayed ? diffStats?.bestRank : '-'}
                                       </span>
@@ -338,10 +338,11 @@ export function DetailedSongDialog({
                                 {t(`difficulty.${diff}`, 'songs.tabs.library')}
                               </span>
                               <div
-                                className={`text-xl sm:text-2xl font-black ${selectedGameDifficulty === diff
-                                  ? 'text-white'
-                                  : 'text-slate-600'
-                                  }`}
+                                className={`text-xl sm:text-2xl font-black ${
+                                  selectedGameDifficulty === diff
+                                    ? 'text-white'
+                                    : 'text-slate-600'
+                                }`}
                               >
                                 {diff === 'easy'
                                   ? 'I'
@@ -365,7 +366,10 @@ export function DetailedSongDialog({
                       <Button
                         size='lg'
                         onClick={() => {
-                          onStartPreloaded(detailedSong, selectedGameDifficulty);
+                          onStartPreloaded(
+                            detailedSong,
+                            selectedGameDifficulty
+                          );
                           onClose();
                         }}
                         disabled={!isLoggedIn && !DEBUG_MODE}

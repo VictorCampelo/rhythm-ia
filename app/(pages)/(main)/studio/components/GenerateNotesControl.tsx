@@ -7,7 +7,7 @@ import { Difficulty } from '@/lib/types/game-canvas-types';
 import { Minus, Plus, Wand2 } from 'lucide-react';
 
 interface GenerateNotesControlProps {
-  t: (key: string, scope?: string) => string;
+  t: (key: string, namespace?: string) => string;
   difficulty: Difficulty;
   setDifficulty: (value: Difficulty) => void;
   isProcessing: boolean;
@@ -24,29 +24,27 @@ export function GenerateNotesControl(props: GenerateNotesControlProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{props.t('studio.generation', 'studio')}</CardTitle>
+        <CardTitle>{props.t('generation', 'studio')}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className='flex flex-col gap-4'>
           <div className='flex flex-col gap-2'>
-            <Label>{props.t('studio.difficulty', 'studio')}</Label>
+            <Label>{props.t('difficulty', 'studio')}</Label>
             <RadioGroup
               value={props.difficulty}
               onValueChange={value => props.setDifficulty(value as Difficulty)}
             >
               <div className='flex items-center gap-2'>
                 <RadioGroupItem value='easy' id='easy' />
-                <Label htmlFor='easy'>{props.t('studio.easy', 'studio')}</Label>
+                <Label htmlFor='easy'>{props.t('easy', 'studio')}</Label>
               </div>
               <div className='flex items-center gap-2'>
                 <RadioGroupItem value='medium' id='medium' />
-                <Label htmlFor='medium'>
-                  {props.t('studio.medium', 'studio')}
-                </Label>
+                <Label htmlFor='medium'>{props.t('medium', 'studio')}</Label>
               </div>
               <div className='flex items-center gap-2'>
                 <RadioGroupItem value='hard' id='hard' />
-                <Label htmlFor='hard'>{props.t('studio.hard', 'studio')}</Label>
+                <Label htmlFor='hard'>{props.t('hard', 'studio')}</Label>
               </div>
             </RadioGroup>
           </div>
@@ -61,7 +59,7 @@ export function GenerateNotesControl(props: GenerateNotesControlProps) {
             <Wand2 className='w-4 h-4 mr-2' />
             {props.isProcessing
               ? `${Math.round(props.processingProgress)}%`
-              : props.t('studio.generate', 'studio')}
+              : props.t('generate', 'studio')}
           </Button>
 
           <div className='flex gap-2'>
@@ -71,7 +69,7 @@ export function GenerateNotesControl(props: GenerateNotesControlProps) {
               onClick={() => props.setEditMode('add')}
             >
               <Plus className='w-4 h-4 mr-1' />
-              {props.t('studio.add', 'studio')}
+              {props.t('add', 'studio')}
             </Button>
             <Button
               variant={props.editMode === 'remove' ? 'default' : 'outline'}
@@ -79,14 +77,14 @@ export function GenerateNotesControl(props: GenerateNotesControlProps) {
               onClick={() => props.setEditMode('remove')}
             >
               <Minus className='w-4 h-4 mr-1' />
-              {props.t('studio.remove', 'studio')}
+              {props.t('remove', 'studio')}
             </Button>
             <Button
               variant={props.editMode === 'view' ? 'default' : 'outline'}
               size='sm'
               onClick={() => props.setEditMode('view')}
             >
-              {props.t('studio.view', 'studio')}
+              {props.t('view', 'studio')}
             </Button>
           </div>
 
@@ -95,7 +93,7 @@ export function GenerateNotesControl(props: GenerateNotesControlProps) {
               checked={props.highQualityPreview}
               onCheckedChange={props.setHighQualityPreview}
             />
-            <Label>{props.t('studio.highQuality', 'studio')}</Label>
+            <Label>{props.t('highQuality', 'studio')}</Label>
           </div>
 
           <div className='flex items-center gap-2'>
@@ -103,7 +101,7 @@ export function GenerateNotesControl(props: GenerateNotesControlProps) {
               checked={props.showGrid}
               onCheckedChange={props.setShowGrid}
             />
-            <Label>{props.t('studio.showGrid', 'studio')}</Label>
+            <Label>{props.t('showGrid', 'studio')}</Label>
           </div>
         </div>
       </CardContent>

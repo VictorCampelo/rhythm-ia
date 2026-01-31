@@ -2,18 +2,19 @@
 
 import { AccessGate } from '@/components/premium/AccessGate';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { useIntl } from '@/providers/IntlProvider';
-import { Loader2, Save, XCircle } from 'lucide-react';
+import { Clock, Loader2, Maximize2, Save, Settings2, Trash2, Volume2, XCircle, XCircle as XCircleIcon } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ClickablePoint } from '../../../lib/types/game-canvas-types';
 import { ResponsiveLayout } from './components/ResponsiveLayout';
 import { SettingsPreviewModal } from './components/SettingsPreviewModal';
 import CanvasPreviewContent from './components/StudioCanvasPreviewContent';
 import StudioFileConfig from './components/StudioFileImportConfig';
-import StudioNotesGenerationResult from './components/StudioNotesGenerationResult';
 import StudioSaveModal from './components/StudioSaveModal';
 import StudioSetTimeStamp from './components/StudioSetTImestamp';
 import { useAudioProcessor } from './hooks/useAudioProcessor';
@@ -25,11 +26,6 @@ export default function StudioClient() {
   const searchParams = useSearchParams();
   const editMusicId = searchParams.get('edit');
 
-  // Debug: Log editMusicId
-  useEffect(() => {
-    console.log('📍 Current editMusicId:', editMusicId);
-  }, [editMusicId]);
-
   const [isLoadingMusic, setIsLoadingMusic] = useState(false);
   const [editingMusicData, setEditingMusicData] = useState<any>(null);
   const [isViewportMobile, setIsViewportMobile] = useState(false);
@@ -39,11 +35,6 @@ export default function StudioClient() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const audioProcessorRef = useAudioProcessor();
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-
-  // Debug: Log editingMusicData
-  useEffect(() => {
-    console.log('🎵 editingMusicData:', editingMusicData);
-  }, [editingMusicData]);
 
   // Settings manager for the modal
   const {
@@ -68,6 +59,7 @@ export default function StudioClient() {
     processingProgress,
     editMode,
     selectedGroupIndex,
+    selectedPointId,
     viewMode,
     settings,
     difficulty,
@@ -81,6 +73,9 @@ export default function StudioClient() {
     clearAll,
     improveLayout,
     handlePointPositionChange,
+    handlePointDurationChange,
+    handlePointIntensityChange,
+    setSelectedPointId,
     addPoint,
     removePoint,
     selectGroup,
@@ -99,7 +94,32 @@ export default function StudioClient() {
     loadExistingMusic,
   } = useStudioState(audioProcessorRef);
 
-  // Wrapper for handleFileChange to track file uploads
+  const playNoteSound = useCallback(
+    (point: ClickablePoint) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+
+      audio.currentTime = point.time / 1000;
+      audio.play();
+
+      if (point.duration && point.duration > 0) {
+        setTimeout(() => {
+          audio.pause();
+        }, point.duration * 1000);
+      } else {
+        setTimeout(() => {
+          audio.pause();
+        }, 300); // Default short burst for single notes
+      }
+    },
+    [audioRef]
+  );
+
+  const selectedPoint = useMemo(
+    () => generationResult?.points.find(p => p.id === selectedPointId) || null,
+    [generationResult?.points, selectedPointId]
+  );
+
   const handleFileChangeWithTracking = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       handleFileChange(event);
@@ -108,7 +128,6 @@ export default function StudioClient() {
     [handleFileChange]
   );
 
-  // Generate points after settings are synced
   useEffect(() => {
     if (shouldGenerateAfterSync) {
       autoGeneratePoints();
@@ -188,9 +207,7 @@ export default function StudioClient() {
       <div className='flex items-center justify-center h-screen'>
         <div className='flex flex-col items-center gap-4'>
           <Loader2 className='w-8 h-8 animate-spin text-primary' />
-          <p className='text-muted-foreground'>
-            {t('studio.loadingMusic', 'studio') || 'Loading music...'}
-          </p>
+          <p className='text-muted-foreground'>{t('loadingMusic', 'studio')}</p>
         </div>
       </div>
     );
@@ -220,76 +237,136 @@ export default function StudioClient() {
               timestamps={timestamps}
             ></StudioFileConfig>
 
-            {generationResult && (
-              <StudioNotesGenerationResult
-                t={t}
-                length={generationResult.groups.length}
-                editMode={editMode}
-                selectedGroupIndex={selectedGroupIndex}
-                viewMode={viewMode}
-                showAllGroups={showAllGroups}
-                navigateGroup={navigateGroup}
-                playGroup={playGroup}
-                setEditMode={setEditMode}
-              ></StudioNotesGenerationResult>
+            {selectedPoint && (
+              <Card className='bg-slate-900/40 border-indigo-500/30 backdrop-blur-sm overflow-hidden animate-in slide-in-from-left duration-300'>
+                <div className='p-4 border-b border-slate-800 bg-indigo-500/10 flex items-center justify-between'>
+                  <div className='flex items-center gap-2'>
+                    <Settings2 className='w-4 h-4 text-indigo-400' />
+                    <h3 className='text-sm font-bold text-white uppercase tracking-wider'>
+                      {t('editNote', 'studio')}
+                    </h3>
+                  </div>
+                  <div className='flex gap-1'>
+                    <Button
+                      variant='ghost'
+                      size='icon'
+                      className='h-6 w-6 text-red-400 hover:text-red-300 hover:bg-red-400/10'
+                      onClick={() => {
+                        removePoint(selectedPoint.id);
+                        setSelectedPointId(null);
+                      }}
+                    >
+                      <Trash2 className='h-3.5 w-3.5' />
+                    </Button>
+                    <Button
+                      variant='ghost'
+                      size='icon'
+                      className='h-6 w-6 text-slate-400 hover:text-white'
+                      onClick={() => setSelectedPointId(null)}
+                    >
+                      <XCircleIcon className='h-3.5 w-3.5' />
+                    </Button>
+                  </div>
+                </div>
+                <CardContent className='p-4 space-y-4'>
+                  <div className='space-y-3'>
+                    <div className='flex items-center justify-between text-[10px] text-slate-500 font-bold uppercase'>
+                      <div className='flex items-center gap-1.5'>
+                        <Clock className='h-3 w-3' />
+                        {t('duration', 'studio').replace('{value}', (selectedPoint.duration || 0).toFixed(2))}
+                      </div>
+                    </div>
+                    <Slider
+                      value={[selectedPoint.duration || 0]}
+                      min={0}
+                      max={2}
+                      step={0.05}
+                      onValueChange={([val]) =>
+                        handlePointDurationChange(selectedPoint.id, val)
+                      }
+                      className='py-2'
+                    />
+                  </div>
+
+                  <div className='space-y-3'>
+                    <div className='flex items-center justify-between text-[10px] text-slate-500 font-bold uppercase'>
+                      <div className='flex items-center gap-1.5'>
+                        <Maximize2 className='h-3 w-3' />
+                        {t('size', 'studio').replace('{value}', (selectedPoint.intensity || 1).toFixed(2))}
+                      </div>
+                    </div>
+                    <Slider
+                      value={[selectedPoint.intensity || 1]}
+                      min={0.1}
+                      max={3}
+                      step={0.05}
+                      onValueChange={([val]) =>
+                        handlePointIntensityChange(selectedPoint.id, val)
+                      }
+                      className='py-2'
+                    />
+                  </div>
+
+                  <Button
+                    variant='secondary'
+                    size='sm'
+                    className='w-full h-9 bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 hover:bg-indigo-500/20 text-[10px] font-bold uppercase tracking-widest'
+                    onClick={() => playNoteSound(selectedPoint)}
+                  >
+                    <Volume2 className='h-3.5 w-3.5 mr-2' />
+                    {t('listenNote', 'studio')}
+                  </Button>
+                </CardContent>
+              </Card>
             )}
 
-            <StudioSetTimeStamp
-              t={t}
-              isViewportMobile={isViewportMobile}
-              timestamps={timestamps}
-              generationResult={generationResult}
-              selectedGroupIndex={selectedGroupIndex ?? 0}
-              selectGroup={selectGroup}
-            />
-
-            <Card>
-              <CardContent className='p-3 md:p-4 space-y-3 md:space-y-4'>
+            <Card className='bg-slate-900/40 border-slate-800 backdrop-blur-sm overflow-hidden'>
+              <div className='p-4 border-b border-slate-800 bg-slate-800/20 flex items-center gap-2'>
+                <Settings2 className='w-4 h-4 text-indigo-400' />
+                <h3 className='text-sm font-bold text-white uppercase tracking-wider'>
+                  {t('previewOptions', 'studio')}
+                </h3>
+              </div>
+              <CardContent className='p-4 space-y-3'>
                 <AccessGate feature='STUDIO_ADVANCED'>
-                  <div className='space-y-2 md:space-y-3'>
-                    <div className='flex items-center justify-between rounded-lg border p-2 md:p-3 shadow-sm'>
+                  <div className='space-y-2'>
+                    <div className='flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/30 p-2.5 transition-all hover:bg-slate-800/30'>
                       <div className='space-y-0.5'>
-                        <Label className='text-sm'>
-                          {t('studio.mobileLayout', 'studio')}
+                        <Label className='text-[10px] font-black text-slate-400 uppercase tracking-tighter'>
+                          {t('mobileLayout', 'studio')}
                         </Label>
-                        <CardDescription className='text-xs hidden md:block'>
-                          {t('studio.mobileLayoutDesc', 'studio')}
-                        </CardDescription>
                       </div>
                       <Switch
                         id='mobile-mode'
                         checked={isMobile}
                         onCheckedChange={setIsMobile}
+                        className='data-[state=checked]:bg-indigo-600'
                       />
                     </div>
-                    <div className='flex items-center justify-between rounded-lg border p-2 md:p-3 shadow-sm'>
+                    <div className='flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/30 p-2.5 transition-all hover:bg-slate-800/30'>
                       <div className='space-y-0.5'>
-                        <Label className='text-sm'>
-                          {t('studio.highQualityPreview', 'studio')}
+                        <Label className='text-[10px] font-black text-slate-400 uppercase tracking-tighter'>
+                          {t('highQualityPreview', 'studio')}
                         </Label>
-                        <CardDescription className='text-xs hidden md:block'>
-                          {t('studio.highQualityPreviewDesc', 'studio')}
-                        </CardDescription>
                       </div>
                       <Switch
                         id='hq-preview'
                         checked={highQualityPreview}
                         onCheckedChange={setHighQualityPreview}
+                        className='data-[state=checked]:bg-indigo-600'
                       />
                     </div>
-                    <div className='flex items-center justify-between rounded-lg border p-2 md:p-3 shadow-sm'>
+                    <div className='flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/30 p-2.5 transition-all hover:bg-slate-800/30'>
                       <div className='space-y-0.5'>
-                        <Label className='text-sm'>
-                          {t('studio.showGrid', 'studio')}
+                        <Label className='text-[10px] font-black text-slate-400 uppercase tracking-tighter'>
+                          {t('showGrid', 'studio')}
                         </Label>
-                        <CardDescription className='text-xs hidden md:block'>
-                          {t('studio.showGridDesc', 'studio')}
-                        </CardDescription>
                       </div>
                       <Switch
                         id='show-grid'
                         checked={showGrid}
                         onCheckedChange={setShowGrid}
+                        className='data-[state=checked]:bg-indigo-600'
                       />
                     </div>
                   </div>
@@ -299,33 +376,32 @@ export default function StudioClient() {
 
             <div className='flex-grow hidden md:block'></div>
 
-            <Card>
-              <CardContent className='p-2 md:p-3'>
-                <div className='flex flex-col gap-2'>
-                  <Button
-                    onClick={() => setIsSaveModalOpen(true)}
-                    disabled={!audioSrc && !generationResult}
-                    className='w-full h-9 md:h-10 text-sm'
-                    variant='default'
-                  >
-                    <Save className='w-4 h-4 mr-2' />
-                    {t('studio.saveToCollection', 'studio')}
-                  </Button>
+            <Card className='bg-slate-900/40 border-slate-800 backdrop-blur-sm overflow-hidden mt-auto'>
+              <CardContent className='p-3 space-y-2'>
+                <Button
+                  onClick={() => setIsSaveModalOpen(true)}
+                  disabled={!audioSrc && !generationResult}
+                  className='w-full h-10 bg-indigo-600 hover:bg-indigo-500 text-white border-0 shadow-lg shadow-indigo-500/20 transition-all font-bold uppercase tracking-widest text-[10px]'
+                >
+                  <Save className='w-4 h-4 mr-2' />
+                  {t('save', 'studio')}
+                </Button>
+                <div className='grid grid-cols-2 gap-2'>
                   <Button
                     onClick={downloadJson}
                     disabled={timestamps.length === 0}
-                    className='w-full h-9 md:h-10 text-sm'
-                    variant='secondary'
+                    className='h-9 bg-slate-800/50 border-slate-700 text-slate-300 hover:bg-slate-700/50 text-[10px] font-bold uppercase tracking-widest'
+                    variant='outline'
                   >
-                    {t('studio.downloadJson', 'studio')}
+                    JSON
                   </Button>
                   <Button
                     onClick={clearAll}
-                    variant='destructive'
-                    className='w-full h-9 md:h-10 text-sm'
+                    variant='outline'
+                    className='h-9 border-red-900/30 bg-red-950/10 text-red-400 hover:bg-red-950/20 text-[10px] font-bold uppercase tracking-widest'
                   >
-                    <XCircle className='w-4 h-4 mr-2' />
-                    {t('studio.clearAll', 'studio')}
+                    <XCircle className='w-3.5 h-3.5 mr-1.5' />
+                    {t('clear', 'studio')}
                   </Button>
                 </div>
               </CardContent>
@@ -343,11 +419,29 @@ export default function StudioClient() {
             showGrid={showGrid}
             editMode={editMode}
             selectedGroupIndex={selectedGroupIndex}
+            selectedPointId={selectedPointId}
             viewMode={viewMode}
             backgroundImageUrl={backgroundImageUrl}
             handlePointPositionChange={handlePointPositionChange}
+            handlePointDurationChange={handlePointDurationChange}
+            handlePointIntensityChange={handlePointIntensityChange}
+            setSelectedPointId={setSelectedPointId}
             addPoint={addPoint}
             removePoint={removePoint}
+            setEditMode={setEditMode}
+            showAllGroups={showAllGroups}
+            navigateGroup={navigateGroup}
+            playGroup={playGroup}
+          />
+        }
+        bottomPanel={
+          <StudioSetTimeStamp
+            t={t}
+            isViewportMobile={isViewportMobile}
+            timestamps={timestamps}
+            generationResult={generationResult}
+            selectedGroupIndex={selectedGroupIndex ?? 0}
+            selectGroup={selectGroup}
           />
         }
       />

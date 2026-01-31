@@ -4,7 +4,8 @@ export function generatePatternPositions(
   centerY: number,
   radius: number,
   totalNotes: number,
-  rng: () => number
+  rng: () => number,
+  minDist: number = 0.08
 ): { x: number; y: number }[] {
   const positions: { x: number; y: number }[] = [];
 
@@ -40,7 +41,7 @@ export function generatePatternPositions(
           y: Math.max(0.1, Math.min(0.9, y)),
         });
       }
-      fixOverlaps(positions);
+      fixOverlaps(positions, minDist);
       break;
 
     case 'triangle':
@@ -150,8 +151,11 @@ export function generatePatternPositions(
   });
 }
 
-function fixOverlaps(positions: { x: number; y: number }[]): void {
-  const minDistance = 0.3;
+function fixOverlaps(
+  positions: { x: number; y: number }[],
+  minDist: number = 0.08
+): void {
+  const minDistance = minDist * 3.75; // Scale to match previous 0.3 default when minDist=0.08
 
   for (let i = 0; i < positions.length; i++) {
     if (!isFinite(positions[i].x) || !isFinite(positions[i].y)) {

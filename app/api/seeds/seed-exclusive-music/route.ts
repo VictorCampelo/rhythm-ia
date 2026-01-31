@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/database/connection';
+import { NextResponse } from 'next/server';
 
 export async function POST() {
   try {
@@ -25,7 +25,7 @@ export async function POST() {
           hard: [
             { time: 1000, position: 0, type: 'tap' },
             { time: 1500, position: 1, type: 'tap' },
-            { time: 2000, position: 2, type: 'hold', duration: 500 },
+            { time: 2000, position: 2, type: 'tap' },
             { time: 3000, position: 3, type: 'tap' },
           ],
         },
@@ -77,7 +77,7 @@ export async function POST() {
           hard: [
             { time: 500, position: 0, type: 'tap' },
             { time: 750, position: 1, type: 'tap' },
-            { time: 1000, position: 2, type: 'hold', duration: 750 },
+            { time: 1000, position: 2, type: 'tap' },
             { time: 1500, position: 3, type: 'tap' },
             { time: 1750, position: 0, type: 'tap' },
           ],
@@ -130,7 +130,7 @@ export async function POST() {
           hard: [
             { time: 800, position: 0, type: 'tap' },
             { time: 1000, position: 1, type: 'tap' },
-            { time: 1200, position: 2, type: 'hold', duration: 600 },
+            { time: 1200, position: 2, type: 'tap' },
             { time: 1800, position: 3, type: 'tap' },
             { time: 2000, position: 0, type: 'tap' },
           ],
@@ -156,7 +156,7 @@ export async function POST() {
           medium: [
             { time: 1200, position: 0, type: 'tap' },
             { time: 1600, position: 1, type: 'tap' },
-            { time: 2000, position: 2, type: 'hold', duration: 400 },
+            { time: 2000, position: 2, type: 'tap' },
             { time: 2800, position: 3, type: 'tap' },
           ],
           hard: [],

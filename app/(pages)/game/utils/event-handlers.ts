@@ -44,15 +44,24 @@ export const handleMouseMove = (
 export const handleMouseMoveCoords = (
   clientX: number,
   clientY: number,
+  gameState: GameState | null,
+  musicPlayer: MusicPlayer | null,
+  isPlaying: boolean,
   canvasRef: RefObject<HTMLCanvasElement | null>,
   mousePosRef: RefObject<MousePosition>,
-  visualEffectsRef?: RefObject<VisualEffects>
+  visualEffectsRef?: RefObject<VisualEffects>,
+  nextEffectId?: RefObject<number>,
+  isMobile?: boolean,
+  performanceMode?: boolean,
+  t?: (key: string, namespace?: string) => string,
+  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void
 ) => {
   const canvas = canvasRef.current;
   if (!canvas) return;
   const coords = getCanvasCoordinates(clientX, clientY, canvas);
   if (coords) {
     mousePosRef.current = coords;
+
     if (visualEffectsRef?.current && !visualEffectsRef.current.cursorTrail) {
       visualEffectsRef.current.cursorTrail = [];
     }
@@ -211,6 +220,25 @@ export const handleTouch = (
       t,
       onHit
     );
+  }
+};
+
+export const handleTouchMove = (
+  event: React.TouchEvent<HTMLCanvasElement>,
+  gameState: GameState | null,
+  musicPlayer: MusicPlayer | null,
+  isPlaying: boolean,
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  mousePosRef: RefObject<MousePosition>
+) => {
+  if (event.touches.length > 0) {
+    const touch = event.touches[0];
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const coords = getCanvasCoordinates(touch.clientX, touch.clientY, canvas);
+    if (coords) {
+      mousePosRef.current = coords;
+    }
   }
 };
 

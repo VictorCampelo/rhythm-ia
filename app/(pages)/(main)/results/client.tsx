@@ -14,7 +14,7 @@ import {
   MessageCircle,
   RotateCw,
   Trophy,
-  X
+  X,
 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
@@ -65,8 +65,8 @@ function ResultsContentComponent() {
             const errorData = await response.json();
             throw new Error(
               errorData.error?.message ||
-              errorData.error ||
-              'Failed to fetch results'
+                errorData.error ||
+                'Failed to fetch results'
             );
           }
           const { success, data } = await response.json();
@@ -243,7 +243,11 @@ function ResultsContentComponent() {
 
             <Button
               onClick={() => {
-                if (result?.songId && result.songId !== 'local' && !result.songId.startsWith('uploaded-')) {
+                if (
+                  result?.songId &&
+                  result.songId !== 'local' &&
+                  !result.songId.startsWith('uploaded-')
+                ) {
                   router.push(`/songs/${result.songId}/results`);
                 } else {
                   router.push('/songs');
@@ -253,7 +257,11 @@ function ResultsContentComponent() {
               size='sm'
               className={`bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white ${result?.songId?.startsWith('uploaded-') ? 'opacity-50 cursor-not-allowed' : ''}`}
               disabled={result?.songId?.startsWith('uploaded-')}
-              title={result?.songId?.startsWith('uploaded-') ? t('results.rankingUnavailable', 'results') : ''}
+              title={
+                result?.songId?.startsWith('uploaded-')
+                  ? t('results.rankingUnavailable', 'results')
+                  : ''
+              }
             >
               <Trophy className='mr-1 h-4 w-4' />
               <span className='hidden sm:inline'>

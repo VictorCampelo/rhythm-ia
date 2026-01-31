@@ -10,6 +10,7 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { MusicPlayer } from '@/lib/utils/music-player';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Helper to convert R2 URLs to proxy URLs for CORS
 const getProxyUrl = (url: string): string => {
@@ -18,7 +19,6 @@ const getProxyUrl = (url: string): string => {
   }
   return url;
 };
-import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface MusicPreviewDialogProps {
   isOpen: boolean;
@@ -190,6 +190,7 @@ export function MusicPreviewDialog({
 
       if (event.code === 'Space') {
         event.preventDefault();
+        if (event.repeat) return;
         togglePlayPause();
       }
     };

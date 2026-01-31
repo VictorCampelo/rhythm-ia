@@ -49,19 +49,25 @@ export default function ProfilePage() {
                     <p className='text-base text-indigo-200 font-black'>
                       {unlockedCount}
                     </p>
-                    <p className='text-[10px]'>{t('profile.badges', 'profile')}</p>
+                    <p className='text-[10px]'>
+                      {t('profile.badges', 'profile')}
+                    </p>
                   </div>
                   <div className='rounded-xl border border-white/10 bg-white/5 py-3'>
                     <p className='text-base text-emerald-200 font-black'>
                       {totalCount}
                     </p>
-                    <p className='text-[10px]'>{t('profile.total', 'profile')}</p>
+                    <p className='text-[10px]'>
+                      {t('profile.total', 'profile')}
+                    </p>
                   </div>
                   <div className='rounded-xl border border-white/10 bg-white/5 py-3'>
                     <p className='text-base text-fuchsia-200 font-black'>
                       {unlockedTrophiesCount}
                     </p>
-                    <p className='text-[10px]'>{t('profile.trophies', 'profile')}</p>
+                    <p className='text-[10px]'>
+                      {t('profile.trophies', 'profile')}
+                    </p>
                   </div>
                 </div>
               </div>

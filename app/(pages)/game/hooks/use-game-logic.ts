@@ -319,6 +319,10 @@ export function useGameLogic({
         songName: currentSongName,
         score: finalScore,
         accuracy: finalAccuracy,
+        perfect: gameStats.perfect,
+        great: 0, // Not tracked separately in game state yet
+        good: gameStats.good,
+        miss: gameStats.miss,
         maxCombo: finalMaxCombo,
         notes: {
           total: game.current.getTotalNotes(),
@@ -331,7 +335,7 @@ export function useGameLogic({
         duration: duration, // This is now the actual play time in seconds
         difficulty: difficulty,
         seasonId: seasonId || undefined,
-        playedAt: new Date(),
+        playedAt: new Date().toISOString(),
         deviceInfo: {
           ...deviceInfo,
           isMobile: isMobile,

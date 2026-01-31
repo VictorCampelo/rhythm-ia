@@ -1,5 +1,5 @@
 import { GenerationSettings } from '@/lib/types/game-canvas-types';
-import { findGroupCenter, MIN_DISTANCE_BETWEEN_GROUPS } from './center';
+import { findGroupCenter } from './center';
 import { generatePatternPositions } from './layout';
 import { selectPatternForGroup } from './patterns';
 import { isPositionValid } from './validation';
@@ -34,12 +34,13 @@ export class SimplePositionManager {
   }
 
   findGroupCenter(groupId: number, _time: number): { x: number; y: number } {
-    const result = findGroupCenter(
+    const result = findGroupCenter({
       groupId,
-      this.currentSector,
-      this.usedPositions,
-      this.rng
-    );
+      currentSector: this.currentSector,
+      usedPositions: this.usedPositions,
+      rng: this.rng,
+      settings: this.settings,
+    });
     this.currentSector = result.nextSector;
     return result.center;
   }
@@ -82,7 +83,8 @@ export class SimplePositionManager {
       centerY,
       radius,
       totalNotes,
-      this.rng
+      this.rng,
+      this.settings.minDist
     );
 
     this.groupPositionsCache.set(groupId, positions);
@@ -128,7 +130,8 @@ export class SimplePositionManager {
       y,
       groupId,
       this.usedPositions,
-      MIN_DISTANCE_BETWEEN_GROUPS
+      this.settings.groupSpacing,
+      this.settings.minSpacing
     );
   }
 

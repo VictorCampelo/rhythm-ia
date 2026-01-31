@@ -14,7 +14,7 @@ import {
   Music,
   Share2,
   Smartphone,
-  Target
+  Target,
 } from 'lucide-react';
 import { useState } from 'react';
 import { CommentsSection } from './CommentsSection';
@@ -91,7 +91,9 @@ export const CommunityResultCard = ({
       if (navigator.share) {
         await navigator.share(shareData);
       } else {
-        await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+        await navigator.clipboard.writeText(
+          `${shareData.text} ${shareData.url}`
+        );
         toast({
           title: t('community.linkCopied', 'community'),
           description: t('community.linkCopiedDesc', 'community'),
@@ -122,8 +124,8 @@ export const CommunityResultCard = ({
         const error = await response.json();
         alert(
           error.error?.message ||
-          error.error ||
-          t('community.errorAddingComment', 'community')
+            error.error ||
+            t('community.errorAddingComment', 'community')
         );
       }
     } catch (error) {
@@ -139,7 +141,7 @@ export const CommunityResultCard = ({
       day: '2-digit',
       month: 'short',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   };
 
@@ -153,16 +155,25 @@ export const CommunityResultCard = ({
               <div className='relative shrink-0'>
                 <div className='w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-white/10 overflow-hidden flex items-center justify-center shadow-inner'>
                   {result.user?.image ? (
-                    <img src={result.user.image} alt='' className='w-full h-full object-cover' />
+                    <img
+                      src={result.user.image}
+                      alt=''
+                      className='w-full h-full object-cover'
+                    />
                   ) : (
-                    <span className='text-sm font-black text-indigo-300'>{result.user?.name?.charAt(0) || '?'}</span>
+                    <span className='text-sm font-black text-indigo-300'>
+                      {result.user?.name?.charAt(0) || '?'}
+                    </span>
                   )}
                 </div>
                 <div className='absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 border-2 border-slate-900 rounded-full' />
               </div>
               <div className='min-w-0'>
                 <div className='flex items-center gap-2 mb-0.5'>
-                  <h3 className='font-black text-white text-sm truncate uppercase tracking-tight' title={result.user?.name}>
+                  <h3
+                    className='font-black text-white text-sm truncate uppercase tracking-tight'
+                    title={result.user?.name}
+                  >
                     {result.user?.name || t('community.anonymous', 'community')}
                   </h3>
                   {platformIcon}
@@ -174,8 +185,14 @@ export const CommunityResultCard = ({
               </div>
             </div>
 
-            <div className={`p-1.5 rounded-lg ${bgColor} border border-current/20 shadow-lg min-w-[32px] text-center shrink-0`}>
-              <span className={`text-base font-black ${color} tracking-tighter`}>{rank}</span>
+            <div
+              className={`p-1.5 rounded-lg ${bgColor} border border-current/20 shadow-lg min-w-[32px] text-center shrink-0`}
+            >
+              <span
+                className={`text-base font-black ${color} tracking-tighter`}
+              >
+                {rank}
+              </span>
             </div>
           </div>
 
@@ -185,12 +202,19 @@ export const CommunityResultCard = ({
               <div className='p-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 shrink-0'>
                 <Music className='w-3.5 h-3.5 text-indigo-400' />
               </div>
-              <p className='font-black text-white truncate text-xs flex-1' title={result.songName}>
+              <p
+                className='font-black text-white truncate text-xs flex-1'
+                title={result.songName}
+              >
                 {result.songName}
               </p>
               {achievement && (
-                <div className={`${achievement.color} px-2 py-0.5 rounded-full border border-current/20 flex items-center gap-1 shrink-0`}>
-                  <span className='text-[8px] font-black uppercase tracking-widest'>{achievement.text}</span>
+                <div
+                  className={`${achievement.color} px-2 py-0.5 rounded-full border border-current/20 flex items-center gap-1 shrink-0`}
+                >
+                  <span className='text-[8px] font-black uppercase tracking-widest'>
+                    {achievement.text}
+                  </span>
                 </div>
               )}
             </div>
@@ -198,11 +222,15 @@ export const CommunityResultCard = ({
             <div className='flex items-center gap-4 shrink-0 px-2 border-l border-white/5 hidden sm:flex'>
               <div className='flex items-center gap-1.5'>
                 <Flame className='w-3 h-3 text-orange-500' />
-                <span className='text-xs font-black text-white tabular-nums'>{result.score.toLocaleString()}</span>
+                <span className='text-xs font-black text-white tabular-nums'>
+                  {result.score.toLocaleString()}
+                </span>
               </div>
               <div className='flex items-center gap-1.5'>
                 <Target className='w-3 h-3 text-emerald-500' />
-                <span className='text-xs font-black text-white tabular-nums'>{result.accuracy.toFixed(1)}%</span>
+                <span className='text-xs font-black text-white tabular-nums'>
+                  {result.accuracy.toFixed(1)}%
+                </span>
               </div>
             </div>
           </div>
@@ -211,11 +239,15 @@ export const CommunityResultCard = ({
           <div className='flex items-center justify-between gap-4 px-2 sm:hidden'>
             <div className='flex items-center gap-1.5'>
               <Flame className='w-3 h-3 text-orange-500' />
-              <span className='text-xs font-black text-white tabular-nums'>{result.score.toLocaleString()}</span>
+              <span className='text-xs font-black text-white tabular-nums'>
+                {result.score.toLocaleString()}
+              </span>
             </div>
             <div className='flex items-center gap-1.5'>
               <Target className='w-3 h-3 text-emerald-500' />
-              <span className='text-xs font-black text-white tabular-nums'>{result.accuracy.toFixed(1)}%</span>
+              <span className='text-xs font-black text-white tabular-nums'>
+                {result.accuracy.toFixed(1)}%
+              </span>
             </div>
           </div>
 
@@ -225,24 +257,32 @@ export const CommunityResultCard = ({
               <button
                 onClick={handleLike}
                 disabled={isLiking}
-                className={`group/btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-300 ${liked
-                  ? 'bg-rose-500/10 text-rose-400'
-                  : 'text-slate-500 hover:bg-rose-500/5 hover:text-rose-400'
-                  }`}
+                className={`group/btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-300 ${
+                  liked
+                    ? 'bg-rose-500/10 text-rose-400'
+                    : 'text-slate-500 hover:bg-rose-500/5 hover:text-rose-400'
+                }`}
               >
-                <Heart className={`w-3.5 h-3.5 transition-transform group-active/btn:scale-125 ${liked ? 'fill-current' : ''}`} />
-                <span className='text-[10px] font-black tabular-nums'>{likes}</span>
+                <Heart
+                  className={`w-3.5 h-3.5 transition-transform group-active/btn:scale-125 ${liked ? 'fill-current' : ''}`}
+                />
+                <span className='text-[10px] font-black tabular-nums'>
+                  {likes}
+                </span>
               </button>
 
               <button
                 onClick={() => setShowComments(!showComments)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-300 ${showComments
-                  ? 'bg-indigo-500/10 text-indigo-400'
-                  : 'text-slate-500 hover:bg-indigo-500/5 hover:text-indigo-400'
-                  }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-300 ${
+                  showComments
+                    ? 'bg-indigo-500/10 text-indigo-400'
+                    : 'text-slate-500 hover:bg-indigo-500/5 hover:text-indigo-400'
+                }`}
               >
                 <MessageCircle className='w-3.5 h-3.5' />
-                <span className='text-[10px] font-black tabular-nums'>{comments}</span>
+                <span className='text-[10px] font-black tabular-nums'>
+                  {comments}
+                </span>
               </button>
             </div>
 
@@ -293,7 +333,10 @@ export const CommunityResultCard = ({
                 </div>
 
                 <div className='pt-2'>
-                  <CommentsSection resultId={result.id} refreshTrigger={comments} />
+                  <CommentsSection
+                    resultId={result.id}
+                    refreshTrigger={comments}
+                  />
                 </div>
               </div>
             </motion.div>

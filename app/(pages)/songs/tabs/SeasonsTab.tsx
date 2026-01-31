@@ -8,11 +8,13 @@ import { Music as MusicType, Season } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Crown, Gift, Loader2, Music, Play } from 'lucide-react';
+import { Crown, Gift, Music, Play } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TabLayout } from './shared/TabLayout';
 import { TabSearchHeader } from './shared/TabSearchHeader';
+import { TabLoadingGrid } from './shared/TabLoadingGrid';
+import { TabFilterHeader } from './shared/TabFilterHeader';
 import {
   containerVariants,
   hoverVariants,
@@ -105,27 +107,32 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
 
   if (loading) {
     return (
-      <div className='relative h-full flex flex-col'>
-        <div className='absolute inset-0 bg-slate-900/85 -z-20' />
-        <div className='relative z-10 flex-1 flex items-center justify-center'>
+      <TabLayout
+        showBackground
+        header={
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.3 }}
-            className='flex flex-col items-center gap-4'
+            initial={{ opacity: 0, y: -15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: shouldReduceMotion ? 0.1 : 0.4,
+              ease: 'easeOut',
+            }}
           >
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-            >
-              <Loader2 className='w-8 h-8 text-indigo-400' />
-            </motion.div>
-            <p className='text-slate-300 text-sm'>
-              {t('seasons.page.loading', 'seasons')}
-            </p>
+            <TabFilterHeader title={t('seasons.page.title', 'seasons')}>
+              <div className='h-10 w-full' />
+            </TabFilterHeader>
           </motion.div>
-        </div>
-      </div>
+        }
+      >
+        <motion.div
+          variants={containerVariants(!!shouldReduceMotion)}
+          initial='hidden'
+          animate='show'
+          className='grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 pb-10 pt-10'
+        >
+          <TabLoadingGrid count={4} shouldReduceMotion={!!shouldReduceMotion} />
+        </motion.div>
+      </TabLayout>
     );
   }
 
@@ -141,46 +148,48 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
             ease: 'easeOut',
           }}
         >
-          <TabSearchHeader
-            searchValue={searchTerm}
-            onSearchChange={setSearchTerm}
-            searchPlaceholder={t('seasons.search.placeholder', 'seasons')}
-            filterPanelContent={
-              <select
-                value={selectedStatus}
-                onChange={e => setSelectedStatus(e.target.value)}
-                className='w-full px-2.5 sm:px-3 py-2 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white focus:outline-none focus:border-indigo-400/60 transition-all duration-200 text-sm'
-              >
-                <option value='all' className='bg-slate-800'>
-                  {t('seasons.filters.allSeasons', 'seasons')}
-                </option>
-                <option value='active' className='bg-slate-800'>
-                  {t('seasons.filters.active', 'seasons')}
-                </option>
-                <option value='completed' className='bg-slate-800'>
-                  {t('seasons.filters.completed', 'seasons')}
-                </option>
-              </select>
-            }
-            onClearFilters={clearFilters}
-            hasActiveFilters={hasActiveFilters}
-            clearButtonLabel={t('seasons.search.clear', 'seasons')}
-            activeFiltersLabel={t('seasons.filters.activeFilters', 'seasons')}
-            countLabel={
-              <>
-                <span className='font-medium text-white'>
-                  {filteredSeasons.length}
-                </span>{' '}
-                {filteredSeasons.length === 1
-                  ? t('seasons.stats.season', 'seasons')
-                  : t('seasons.stats.seasons', 'seasons')}{' '}
-                {filteredSeasons.length === 1
-                  ? t('seasons.stats.found', 'seasons')
-                  : t('seasons.stats.foundPlural', 'seasons')}
-              </>
-            }
-            shouldReduceMotion={!!shouldReduceMotion}
-          />
+          <TabFilterHeader title={t('seasons.page.title', 'seasons')}>
+            <TabSearchHeader
+              searchValue={searchTerm}
+              onSearchChange={setSearchTerm}
+              searchPlaceholder={t('seasons.search.placeholder', 'seasons')}
+              filterPanelContent={
+                <select
+                  value={selectedStatus}
+                  onChange={e => setSelectedStatus(e.target.value)}
+                  className='w-full px-2.5 sm:px-3 py-2 bg-slate-700/50 border border-slate-600/50 rounded-lg text-white focus:outline-none focus:border-indigo-400/60 transition-all duration-200 text-sm'
+                >
+                  <option value='all' className='bg-slate-800'>
+                    {t('seasons.filters.allSeasons', 'seasons')}
+                  </option>
+                  <option value='active' className='bg-slate-800'>
+                    {t('seasons.filters.active', 'seasons')}
+                  </option>
+                  <option value='completed' className='bg-slate-800'>
+                    {t('seasons.filters.completed', 'seasons')}
+                  </option>
+                </select>
+              }
+              onClearFilters={clearFilters}
+              hasActiveFilters={!!hasActiveFilters}
+              clearButtonLabel={t('seasons.search.clear', 'seasons')}
+              activeFiltersLabel={t('seasons.filters.activeFilters', 'seasons')}
+              countLabel={
+                <>
+                  <span className='font-medium text-white'>
+                    {filteredSeasons.length}
+                  </span>{' '}
+                  {filteredSeasons.length === 1
+                    ? t('seasons.stats.season', 'seasons')
+                    : t('seasons.stats.seasons', 'seasons')}{' '}
+                  {filteredSeasons.length === 1
+                    ? t('seasons.stats.found', 'seasons')
+                    : t('seasons.stats.foundPlural', 'seasons')}
+                </>
+              }
+              shouldReduceMotion={!!shouldReduceMotion}
+            />
+          </TabFilterHeader>
         </motion.div>
       }
     >

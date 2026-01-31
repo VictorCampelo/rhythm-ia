@@ -1,3 +1,5 @@
+import { GenerationSettings } from '@/lib/types/game-canvas-types';
+
 export const SECTORS = [
   { x: 0.2, y: 0.2 },
   { x: 0.5, y: 0.2 },
@@ -10,15 +12,27 @@ export const SECTORS = [
   { x: 0.8, y: 0.8 },
 ];
 
-export const MIN_DISTANCE_BETWEEN_GROUPS = 0.3;
 export const SECTOR_VARIATION = 0.06;
 
-export function findGroupCenter(
-  groupId: number,
-  currentSector: number,
-  usedPositions: { x: number; y: number; groupId: number; time: number }[],
-  rng: () => number
-): { center: { x: number; y: number }; nextSector: number } {
+interface FindGroupCenterParams {
+  groupId: number;
+  currentSector: number;
+  usedPositions: { x: number; y: number; groupId: number; time: number }[];
+  rng: () => number;
+  settings: GenerationSettings;
+}
+
+export function findGroupCenter({
+  groupId,
+  currentSector,
+  usedPositions,
+  rng,
+  settings,
+}: FindGroupCenterParams): {
+  center: { x: number; y: number };
+  nextSector: number;
+} {
+  const minDistanceBetweenGroups = settings.groupSpacing;
   for (let attempt = 0; attempt < SECTORS.length; attempt++) {
     const sectorIndex = (currentSector + attempt) % SECTORS.length;
     const sector = SECTORS[sectorIndex];
@@ -39,7 +53,7 @@ export function findGroupCenter(
     for (const existing of usedPositions) {
       if (existing.groupId !== groupId) {
         const distance = Math.hypot(x - existing.x, y - existing.y);
-        if (distance < MIN_DISTANCE_BETWEEN_GROUPS) {
+        if (distance < minDistanceBetweenGroups) {
           validPosition = false;
           break;
         }
@@ -62,7 +76,7 @@ export function findGroupCenter(
     for (const existing of usedPositions) {
       if (existing.groupId !== groupId) {
         const distance = Math.hypot(x - existing.x, y - existing.y);
-        if (distance < MIN_DISTANCE_BETWEEN_GROUPS) {
+        if (distance < minDistanceBetweenGroups) {
           validPosition = false;
           break;
         }

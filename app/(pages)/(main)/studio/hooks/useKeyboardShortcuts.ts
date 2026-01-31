@@ -31,6 +31,7 @@ export function useKeyboardShortcuts({
       switch (e.key) {
         case ' ':
           e.preventDefault();
+          if (e.repeat) return;
           recordTimestamp();
           break;
         case 'a':

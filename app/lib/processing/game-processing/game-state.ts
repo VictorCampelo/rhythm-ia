@@ -6,6 +6,7 @@ import {
   OnsetData,
 } from '@/lib/types/game-canvas-types';
 import { groupColor } from './colors';
+import { normalizeIntensity } from './intensity-normalizer';
 import { generatePositionedGroups } from './positions/';
 
 const AUDIO_SYNC_OFFSET_MS = 0;
@@ -195,6 +196,9 @@ export class GameState {
         return {
           id: `point-${globalIndex++}`,
           time: onset.time * 1000 - AUDIO_SYNC_OFFSET_MS,
+          endTime: onset.endTime
+            ? onset.endTime * 1000 - AUDIO_SYNC_OFFSET_MS
+            : undefined,
           x: position?.x ?? 0.5,
           y: position?.y ?? 0.5,
           isActive: false,
@@ -208,7 +212,7 @@ export class GameState {
           requiredHits: isStream ? onset.subOnsets?.length : undefined,
           hits: isStream ? 0 : undefined,
           color: groupCurrentColor,
-          intensity: Math.min(1, onset.strength * 2),
+          intensity: normalizeIntensity(Math.min(1, onset.strength * 2)),
           spawnTime: performance.now(),
           isGroupComplete: false,
           isClickable: false,

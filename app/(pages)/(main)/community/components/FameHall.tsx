@@ -1,7 +1,4 @@
-import {
-  Card,
-  CardContent
-} from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { useIntl } from '@/providers/IntlProvider';
 import { motion } from 'framer-motion';
 import { Award, Crown, Medal, Sparkles, Trophy, Users } from 'lucide-react';
@@ -36,10 +33,17 @@ const FameHall: React.FC<FameHallProps> = ({ leaderboard = [] }) => {
                     <Medal className='w-12 h-12 text-slate-400 drop-shadow-lg' />
                   </div>
                   <CardContent className='p-6 text-center'>
-                    <p className='font-black text-white truncate mb-1'>{top3[1].user?.name || t('community.unknownUser', 'community')}</p>
-                    <p className='text-xs font-black text-slate-500 uppercase tracking-widest'>{top3[1].score?.toLocaleString()} PTS</p>
+                    <p className='font-black text-white truncate mb-1'>
+                      {top3[1].user?.name ||
+                        t('community.unknownUser', 'community')}
+                    </p>
+                    <p className='text-xs font-black text-slate-500 uppercase tracking-widest'>
+                      {top3[1].score?.toLocaleString()} PTS
+                    </p>
                     <div className='mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-400/10 border border-slate-400/20'>
-                      <span className='text-[10px] font-black text-slate-400'>2ND PLACE</span>
+                      <span className='text-[10px] font-black text-slate-400'>
+                        2ND PLACE
+                      </span>
                     </div>
                   </CardContent>
                 </Card>
@@ -63,11 +67,18 @@ const FameHall: React.FC<FameHallProps> = ({ leaderboard = [] }) => {
                     <Crown className='w-16 h-16 text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)] relative z-10' />
                   </div>
                   <CardContent className='p-6 text-center'>
-                    <p className='font-black text-lg text-white truncate mb-1'>{top3[0].user?.name || t('community.unknownUser', 'community')}</p>
-                    <p className='text-sm font-black text-yellow-500 uppercase tracking-widest leading-none'>{top3[0].score?.toLocaleString()} PTS</p>
+                    <p className='font-black text-lg text-white truncate mb-1'>
+                      {top3[0].user?.name ||
+                        t('community.unknownUser', 'community')}
+                    </p>
+                    <p className='text-sm font-black text-yellow-500 uppercase tracking-widest leading-none'>
+                      {top3[0].score?.toLocaleString()} PTS
+                    </p>
                     <div className='mt-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-500/20 border border-yellow-500/30 shadow-lg shadow-yellow-500/10'>
                       <Sparkles className='w-3 h-3 text-yellow-400' />
-                      <span className='text-xs font-black text-yellow-400'>LEADER</span>
+                      <span className='text-xs font-black text-yellow-400'>
+                        LEADER
+                      </span>
                     </div>
                   </CardContent>
                 </Card>
@@ -90,10 +101,17 @@ const FameHall: React.FC<FameHallProps> = ({ leaderboard = [] }) => {
                     <Award className='w-12 h-12 text-orange-400 drop-shadow-lg' />
                   </div>
                   <CardContent className='p-6 text-center'>
-                    <p className='font-black text-white truncate mb-1'>{top3[2].user?.name || t('community.unknownUser', 'community')}</p>
-                    <p className='text-xs font-black text-slate-500 uppercase tracking-widest'>{top3[2].score?.toLocaleString()} PTS</p>
+                    <p className='font-black text-white truncate mb-1'>
+                      {top3[2].user?.name ||
+                        t('community.unknownUser', 'community')}
+                    </p>
+                    <p className='text-xs font-black text-slate-500 uppercase tracking-widest'>
+                      {top3[2].score?.toLocaleString()} PTS
+                    </p>
                     <div className='mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-400/10 border border-orange-400/20'>
-                      <span className='text-[10px] font-black text-orange-400'>3RD PLACE</span>
+                      <span className='text-[10px] font-black text-orange-400'>
+                        3RD PLACE
+                      </span>
                     </div>
                   </CardContent>
                 </Card>
@@ -122,11 +140,18 @@ const FameHall: React.FC<FameHallProps> = ({ leaderboard = [] }) => {
                   <div className='w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shrink-0'>
                     <Users className='w-4 h-4 text-indigo-400' />
                   </div>
-                  <span className='font-black text-white truncate'>{result.user?.name || t('community.unknownUser', 'community')}</span>
+                  <span className='font-black text-white truncate'>
+                    {result.user?.name ||
+                      t('community.unknownUser', 'community')}
+                  </span>
                 </div>
                 <div className='text-right'>
-                  <p className='font-black text-white tabular-nums'>{result.score?.toLocaleString()}</p>
-                  <p className='text-[9px] font-black text-slate-600 uppercase tracking-widest leading-none'>PTS</p>
+                  <p className='font-black text-white tabular-nums'>
+                    {result.score?.toLocaleString()}
+                  </p>
+                  <p className='text-[9px] font-black text-slate-600 uppercase tracking-widest leading-none'>
+                    PTS
+                  </p>
                 </div>
               </motion.div>
             ))}

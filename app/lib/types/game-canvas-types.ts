@@ -17,6 +17,8 @@ export interface OnsetData {
   flux: number;
   noteStyle?: 'single' | 'stream';
   subOnsets?: OnsetData[];
+  endTime?: number;
+  duration?: number;
 }
 
 export interface ClickablePoint {
@@ -34,6 +36,8 @@ export interface ClickablePoint {
   noteStyle: 'single' | 'stream';
   requiredHits?: number;
   hits?: number;
+  endTime?: number;
+  duration?: number;
   color: string;
   intensity: number;
   spawnTime: number;

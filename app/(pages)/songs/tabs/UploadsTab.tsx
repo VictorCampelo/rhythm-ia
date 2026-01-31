@@ -12,6 +12,9 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { AccessGate } from '@/components/premium/AccessGate';
 import { useIntl } from '@/providers/IntlProvider';
 import { TabLayout } from './shared/TabLayout';
+import { TabFilterHeader } from './shared/TabFilterHeader';
+import { motion, useReducedMotion } from 'framer-motion';
+import { containerVariants, itemVariants } from './shared/tab-motion-variants';
 
 interface UploadsTabProps {
   fileInput: React.RefObject<HTMLInputElement>;
@@ -31,11 +34,38 @@ export function UploadsTab({
   const router = useRouter();
   const [difficulty, setDifficulty] = useState('medium');
   const { t } = useIntl();
+  const shouldReduceMotion = useReducedMotion();
 
   return (
-    <TabLayout showBackground header={null}>
-      <div className='grid grid-cols-1 lg:grid-cols-3 gap-6'>
-        <div className='lg:col-span-2'>
+    <TabLayout
+      showBackground
+      header={
+        <motion.div
+          initial={{ opacity: 0, y: -15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: shouldReduceMotion ? 0.1 : 0.4,
+            ease: 'easeOut',
+          }}
+        >
+          <TabFilterHeader title={t('page.title', 'uploads')}>
+            <p className='text-sm text-slate-400'>
+              {t('page.description', 'uploads')}
+            </p>
+          </TabFilterHeader>
+        </motion.div>
+      }
+    >
+      <motion.div
+        variants={containerVariants(!!shouldReduceMotion)}
+        initial='hidden'
+        animate='show'
+        className='grid grid-cols-1 lg:grid-cols-3 gap-6 pb-10 pt-10'
+      >
+        <motion.div
+          variants={itemVariants(!!shouldReduceMotion)}
+          className='lg:col-span-2'
+        >
           <Card className='bg-slate-800/50 border-slate-700'>
             <CardHeader className='pb-3'>
               <CardTitle className='text-lg font-bold text-white mb-2'>
@@ -154,9 +184,12 @@ export function UploadsTab({
               </AccessGate>
             </CardContent>
           </Card>
-        </div>
+        </motion.div>
 
-        <div className='lg:col-span-1 space-y-4'>
+        <motion.div
+          variants={itemVariants(!!shouldReduceMotion)}
+          className='lg:col-span-1 space-y-4'
+        >
           {!isLoggedIn && !UPLOADS_TEST_MODE ? (
             <Card className='bg-gradient-to-br from-yellow-950/80 to-orange-950/80 border-orange-700/50 p-4 text-center'>
               <div className='mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-orange-500/20'>
@@ -209,8 +242,8 @@ export function UploadsTab({
               </div>
             </Card>
           )}
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </TabLayout>
   );
 }

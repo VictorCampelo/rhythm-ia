@@ -4,7 +4,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GameResultWithUser } from '@/lib/types/collections';
 import { useIntl } from '@/providers/IntlProvider';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BarChart3, Clock, Play, Sparkles, TrendingUp, Users } from 'lucide-react';
+import {
+  BarChart3,
+  Clock,
+  Play,
+  Sparkles,
+  TrendingUp,
+  Users,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CommunityResultCard } from './CommunityResultCard';
 import { CommunityResultsLoading } from './CommunityResultsLoading';
@@ -41,7 +48,8 @@ export function CommunityResultsContent() {
         // Only update these on first load to avoid jumping or unnecessary fetches
         if (page === 1) {
           setLeaderboard(
-            leaderboardResponse.success && Array.isArray(leaderboardResponse.data)
+            leaderboardResponse.success &&
+              Array.isArray(leaderboardResponse.data)
               ? leaderboardResponse.data
               : []
           );
@@ -108,7 +116,9 @@ export function CommunityResultsContent() {
                   </h1>
                   <div className='flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest'>
                     <div className='w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse' />
-                    {results.length > 0 ? `${results.length} ${t('community.realTimeActivities', 'community')}` : t('community.connectingFeed', 'community')}
+                    {results.length > 0
+                      ? `${results.length} ${t('community.realTimeActivities', 'community')}`
+                      : t('community.connectingFeed', 'community')}
                   </div>
                 </div>
               </div>
@@ -139,9 +149,13 @@ export function CommunityResultsContent() {
                   </div>
                   <div className='flex flex-col'>
                     <span className='text-xs font-black text-white leading-none'>
-                      {communityStats?.totalUsers >= 1000 ? `${(communityStats.totalUsers / 1000).toFixed(1)}K+` : communityStats?.totalUsers || '...'}
+                      {communityStats?.totalUsers >= 1000
+                        ? `${(communityStats.totalUsers / 1000).toFixed(1)}K+`
+                        : communityStats?.totalUsers || '...'}
                     </span>
-                    <span className='text-[8px] font-black text-slate-500 uppercase tracking-tighter'>{t('community.players', 'community')}</span>
+                    <span className='text-[8px] font-black text-slate-500 uppercase tracking-tighter'>
+                      {t('community.players', 'community')}
+                    </span>
                   </div>
                 </div>
                 <div className='flex items-center gap-3'>
@@ -150,9 +164,13 @@ export function CommunityResultsContent() {
                   </div>
                   <div className='flex flex-col'>
                     <span className='text-xs font-black text-white leading-none'>
-                      {communityStats?.totalResults >= 1000 ? `${(communityStats.totalResults / 1000).toFixed(1)}K+` : communityStats?.totalResults || '...'}
+                      {communityStats?.totalResults >= 1000
+                        ? `${(communityStats.totalResults / 1000).toFixed(1)}K+`
+                        : communityStats?.totalResults || '...'}
                     </span>
-                    <span className='text-[8px] font-black text-slate-500 uppercase tracking-tighter'>{t('community.matches', 'community')}</span>
+                    <span className='text-[8px] font-black text-slate-500 uppercase tracking-tighter'>
+                      {t('community.matches', 'community')}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -163,15 +181,42 @@ export function CommunityResultsContent() {
               {/* Community Stats Badges */}
               <div className='flex items-center gap-2 overflow-x-auto scrollbar-hide py-1 pr-4 border-r border-white/5'>
                 {[
-                  { label: t('community.averageAccuracy', 'community'), value: communityStats?.todayStats?.avgAccuracy ? `${communityStats.todayStats.avgAccuracy}%` : '...', icon: BarChart3, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-                  { label: t('community.todaySRanks', 'community'), value: communityStats?.todayStats?.sRanks ?? '...', icon: Sparkles, color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
-                  { label: t('community.activeNow', 'community'), value: communityStats?.todayStats?.activeNow ?? '...', icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/10' },
-                ].map((stat) => (
-                  <div key={stat.label} className='flex-shrink-0 flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors'>
+                  {
+                    label: t('community.averageAccuracy', 'community'),
+                    value: communityStats?.todayStats?.avgAccuracy
+                      ? `${communityStats.todayStats.avgAccuracy}%`
+                      : '...',
+                    icon: BarChart3,
+                    color: 'text-emerald-400',
+                    bg: 'bg-emerald-500/10',
+                  },
+                  {
+                    label: t('community.todaySRanks', 'community'),
+                    value: communityStats?.todayStats?.sRanks ?? '...',
+                    icon: Sparkles,
+                    color: 'text-yellow-400',
+                    bg: 'bg-yellow-500/10',
+                  },
+                  {
+                    label: t('community.activeNow', 'community'),
+                    value: communityStats?.todayStats?.activeNow ?? '...',
+                    icon: Users,
+                    color: 'text-blue-400',
+                    bg: 'bg-blue-500/10',
+                  },
+                ].map(stat => (
+                  <div
+                    key={stat.label}
+                    className='flex-shrink-0 flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors'
+                  >
                     <stat.icon className={`w-3 h-3 ${stat.color}`} />
                     <div className='flex flex-col'>
-                      <span className='text-[10px] font-black text-white leading-none'>{stat.value}</span>
-                      <span className='text-[7px] font-bold text-slate-500 uppercase tracking-widest'>{stat.label}</span>
+                      <span className='text-[10px] font-black text-white leading-none'>
+                        {stat.value}
+                      </span>
+                      <span className='text-[7px] font-bold text-slate-500 uppercase tracking-widest'>
+                        {stat.label}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -181,11 +226,16 @@ export function CommunityResultsContent() {
               <div className='flex-1 flex items-center gap-3 overflow-hidden bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 backdrop-blur-md'>
                 <div className='flex items-center gap-2 shrink-0 border-r border-white/10 pr-3'>
                   <TrendingUp className='w-3.5 h-3.5 text-pink-400' />
-                  <span className='text-[8px] font-black text-slate-500 uppercase tracking-widest'>{t('community.trending', 'community')}</span>
+                  <span className='text-[8px] font-black text-slate-500 uppercase tracking-widest'>
+                    {t('community.trending', 'community')}
+                  </span>
                 </div>
                 <div className='p-1.5 flex items-center gap-4 overflow-x-auto scrollbar-hide w-full'>
-                  {songStats.slice(0, 4).map((song) => (
-                    <div key={song._id} className='flex-shrink-0 flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white/5 transition-colors cursor-default group'>
+                  {songStats.slice(0, 4).map(song => (
+                    <div
+                      key={song._id}
+                      className='flex-shrink-0 flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white/5 transition-colors cursor-default group'
+                    >
                       <div className='w-5 h-5 rounded-md bg-pink-500/10 border border-pink-500/20 flex items-center justify-center shrink-0'>
                         <Play className='w-2.5 h-2.5 text-pink-400 group-hover:scale-110 transition-transform' />
                       </div>
@@ -202,13 +252,19 @@ export function CommunityResultsContent() {
           {/* Scrollable Main Content Container */}
           <div className='flex-1 overflow-y-auto custom-scrollbar'>
             <div className='p-4 sm:p-6 lg:p-8 max-w-[1800px] mx-auto w-full'>
-              <TabsContent value='feed' className='m-0 space-y-8 focus-visible:outline-none'>
+              <TabsContent
+                value='feed'
+                className='m-0 space-y-8 focus-visible:outline-none'
+              >
                 {/* Results Grid */}
                 <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
                   <AnimatePresence mode='popLayout'>
                     {results.map((result, index) => (
                       <motion.div
-                        key={result.id || `${result.userId}-${result.playedAt}-${index}`}
+                        key={
+                          result.id ||
+                          `${result.userId}-${result.playedAt}-${index}`
+                        }
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4, delay: index * 0.03 }}
@@ -224,8 +280,12 @@ export function CommunityResultsContent() {
                     <div className='w-16 h-16 rounded-3xl bg-indigo-500/20 flex items-center justify-center mx-auto mb-6 border border-indigo-500/20'>
                       <Clock className='w-8 h-8 text-indigo-400' />
                     </div>
-                    <h3 className='text-xl font-black text-white mb-2 uppercase tracking-tight'>{t('community.emptyForNow', 'community')}</h3>
-                    <p className='text-slate-500 font-bold'>{t('community.noResults', 'community')}</p>
+                    <h3 className='text-xl font-black text-white mb-2 uppercase tracking-tight'>
+                      {t('community.emptyForNow', 'community')}
+                    </h3>
+                    <p className='text-slate-500 font-bold'>
+                      {t('community.noResults', 'community')}
+                    </p>
                   </div>
                 )}
 
@@ -244,8 +304,12 @@ export function CommunityResultsContent() {
 
                   <div className='flex items-center gap-4 bg-slate-950/50 px-5 py-2.5 rounded-xl ring-1 ring-white/10 shadow-inner'>
                     <div className='flex flex-col items-center'>
-                      <span className='text-[8px] font-black text-slate-600 uppercase tracking-tighter leading-none mb-1'>{t('community.page', 'community')}</span>
-                      <span className='text-xl font-black text-indigo-400 leading-none'>{page}</span>
+                      <span className='text-[8px] font-black text-slate-600 uppercase tracking-tighter leading-none mb-1'>
+                        {t('community.page', 'community')}
+                      </span>
+                      <span className='text-xl font-black text-indigo-400 leading-none'>
+                        {page}
+                      </span>
                     </div>
                   </div>
 
@@ -262,7 +326,10 @@ export function CommunityResultsContent() {
                 </div>
               </TabsContent>
 
-              <TabsContent value='rankings' className='m-0 space-y-8 focus-visible:outline-none'>
+              <TabsContent
+                value='rankings'
+                className='m-0 space-y-8 focus-visible:outline-none'
+              >
                 <div className='grid grid-cols-1 lg:grid-cols-12 gap-8 items-start'>
                   <div className='lg:col-span-4 space-y-8'>
                     <div className='sticky top-0'>

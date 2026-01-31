@@ -7,8 +7,10 @@ import {
 } from '@/(pages)/game/utils/draw-utils/draw-circle';
 import {
   handleClick,
+  handleMouseMove,
   handleMouseMoveCoords,
   handleTouch,
+  handleTouchMove,
   triggerSpaceClick,
 } from '@/(pages)/game/utils/event-handlers';
 import {
@@ -226,6 +228,9 @@ export default function GameCanvas({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Space') {
         e.preventDefault();
+        // Prevent multiple clicks from key repeat
+        if (e.repeat) return;
+
         // Defer to next frame so keydown returns immediately (avoids trackpad+space stutter)
         requestAnimationFrame(() => {
           triggerSpaceClick(
@@ -245,6 +250,8 @@ export default function GameCanvas({
       }
     };
 
+
+
     const handleMouseMove = (e: MouseEvent) => {
       lastMouseRef.current = { clientX: e.clientX, clientY: e.clientY };
       if (mouseRafRef.current !== null) return;
@@ -254,9 +261,17 @@ export default function GameCanvas({
         handleMouseMoveCoords(
           clientX,
           clientY,
+          gameState,
+          musicPlayer,
+          isPlaying,
           canvasRef,
           mousePosRef,
-          visualEffectsRef
+          visualEffectsRef,
+          nextEffectId,
+          isMobile,
+          effectivePerformanceMode,
+          t,
+          onHit
         );
       });
     };
@@ -322,9 +337,30 @@ export default function GameCanvas({
     [gameState, musicPlayer, isMobile, t, onHit]
   );
 
+
+
+  const handleTouchMoveEvent = useCallback(
+    (event: React.TouchEvent<HTMLCanvasElement>) => {
+      handleTouchMove(
+        event,
+        gameState,
+        musicPlayer,
+        isPlayingRef.current,
+        canvasRef,
+        mousePosRef
+      );
+    },
+    [gameState, musicPlayer]
+  );
+
+
+
   const eventHandlers = useMemo(() => {
     if (isMobile) {
-      return { onTouchStart: handleTouchEvent };
+      return {
+        onTouchStart: handleTouchEvent,
+        onTouchMove: handleTouchMoveEvent,
+      };
     }
     if (isStudioMode) {
       return {
@@ -334,11 +370,16 @@ export default function GameCanvas({
         onMouseLeave: handleStudioMouseUp,
       };
     }
-    return { onClick: handleClickEvent };
+    return {
+      onMouseDown: handleClickEvent,
+      onMouseMove: (e: any) =>
+        handleMouseMove(e.nativeEvent, canvasRef, mousePosRef),
+    };
   }, [
     isMobile,
     isStudioMode,
     handleTouchEvent,
+    handleTouchMoveEvent,
     handleStudioMouseDown,
     handleStudioMouseMove,
     handleStudioMouseUp,

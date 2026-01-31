@@ -5,7 +5,7 @@ import { XCircle } from 'lucide-react';
 export function DownloadContent(props: {
   downloadJson: () => void;
   clearAll: () => void;
-  t: (key: string, locale?: string) => string;
+  t: (key: string, namespace?: string) => string;
   timestamps: number[];
 }) {
   return (
@@ -19,7 +19,7 @@ export function DownloadContent(props: {
             variant='secondary'
           >
             {' '}
-            {props.t('studio.downloadJson', 'studio')}{' '}
+            {props.t('download', 'studio')}{' '}
           </Button>
           <Button
             onClick={props.clearAll}
@@ -28,7 +28,7 @@ export function DownloadContent(props: {
           >
             {' '}
             <XCircle className='w-4 h-4 mr-2' />{' '}
-            {props.t('studio.clearAll', 'studio')}{' '}
+            {props.t('clear', 'studio')}{' '}
           </Button>
         </div>
       </CardContent>

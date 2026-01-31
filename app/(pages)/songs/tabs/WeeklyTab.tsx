@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Music } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
@@ -14,6 +13,8 @@ import { useSession } from 'next-auth/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TabLayout } from './shared/TabLayout';
 import { TabSearchHeader } from './shared/TabSearchHeader';
+import { TabLoadingGrid } from './shared/TabLoadingGrid';
+import { TabFilterHeader } from './shared/TabFilterHeader';
 import {
   containerVariants,
   hoverVariants,
@@ -138,17 +139,32 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
 
   if (loading) {
     return (
-      <div className='relative h-full flex flex-col'>
-        <div className='absolute inset-0 bg-slate-900/85 -z-20' />
-        <div className='relative z-10 flex flex-col h-full mt-4 sm:mt-6'>
-          <div className='flex-1 overflow-y-auto min-h-0 px-3 sm:px-6'>
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-4 pb-10 pt-10'>
-              <Skeleton className='h-64 w-full' />
-              <Skeleton className='h-64 w-full' />
-            </div>
-          </div>
-        </div>
-      </div>
+      <TabLayout
+        showBackground
+        header={
+          <motion.div
+            initial={{ opacity: 0, y: -15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: shouldReduceMotion ? 0.1 : 0.4,
+              ease: 'easeOut',
+            }}
+          >
+            <TabFilterHeader title={t('page.title', 'weekly')}>
+              <div className='h-10 w-full' />
+            </TabFilterHeader>
+          </motion.div>
+        }
+      >
+        <motion.div
+          variants={containerVariants(!!shouldReduceMotion)}
+          initial='hidden'
+          animate='show'
+          className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-10 pt-10'
+        >
+          <TabLoadingGrid count={2} shouldReduceMotion={!!shouldReduceMotion} />
+        </motion.div>
+      </TabLayout>
     );
   }
 
@@ -164,30 +180,32 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
             ease: 'easeOut',
           }}
         >
-          <TabSearchHeader
-            searchValue={searchTerm}
-            onSearchChange={setSearchTerm}
-            searchPlaceholder={t('page.search', 'weekly')}
-            filterPanelContent={null}
-            onClearFilters={clearFilters}
-            hasActiveFilters={hasActiveFilters}
-            clearButtonLabel={t('page.clear', 'weekly')}
-            activeFiltersLabel={t('page.activeFilters', 'weekly')}
-            countLabel={
-              <>
-                <span className='font-medium text-white'>
-                  {filteredMusic.length}
-                </span>{' '}
-                {filteredMusic.length === 1
-                  ? t('stats.music', 'weekly')
-                  : t('stats.musics', 'weekly')}{' '}
-                {filteredMusic.length === 1
-                  ? t('stats.found', 'weekly')
-                  : t('stats.foundPlural', 'weekly')}
-              </>
-            }
-            shouldReduceMotion={!!shouldReduceMotion}
-          />
+          <TabFilterHeader title={t('page.title', 'weekly')}>
+            <TabSearchHeader
+              searchValue={searchTerm}
+              onSearchChange={setSearchTerm}
+              searchPlaceholder={t('page.search', 'weekly')}
+              filterPanelContent={null}
+              onClearFilters={clearFilters}
+              hasActiveFilters={!!hasActiveFilters}
+              clearButtonLabel={t('page.clear', 'weekly')}
+              activeFiltersLabel={t('page.activeFilters', 'weekly')}
+              countLabel={
+                <>
+                  <span className='font-medium text-white'>
+                    {filteredMusic.length}
+                  </span>{' '}
+                  {filteredMusic.length === 1
+                    ? t('stats.music', 'weekly')
+                    : t('stats.musics', 'weekly')}{' '}
+                  {filteredMusic.length === 1
+                    ? t('stats.found', 'weekly')
+                    : t('stats.foundPlural', 'weekly')}
+                </>
+              }
+              shouldReduceMotion={!!shouldReduceMotion}
+            />
+          </TabFilterHeader>
         </motion.div>
       }
     >

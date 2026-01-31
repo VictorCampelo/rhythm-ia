@@ -1,6 +1,7 @@
 {
   "seasons": {
     "page": {
+      "title": "Seasons",
       "loading": "Loading seasons..."
     },
     "search": {

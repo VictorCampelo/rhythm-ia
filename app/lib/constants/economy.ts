@@ -48,7 +48,6 @@ export const STORE_ITEMS: EconomyStoreItem[] = [
     category: 'exclusive',
     link: '/store/exclusive-music',
   },
-  { id: 'double_points', cost: 500, category: 'gameplay' },
   { id: 'practice_mode', cost: 500, category: 'gameplay' },
   { id: 'replay_system', cost: 600, category: 'gameplay' },
   { id: 'advanced_stats', cost: 800, category: 'gameplay' },
