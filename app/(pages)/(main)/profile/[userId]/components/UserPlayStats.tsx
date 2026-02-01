@@ -16,7 +16,7 @@ export function UserPlayStats({
     <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 mt-6 sm:mt-8'>
       <Card>
         <CardHeader>
-          <CardTitle>{t('totalScore', 'profile')}</CardTitle>
+          <CardTitle>{t('profile.totalScore')}</CardTitle>
         </CardHeader>
         <CardContent className='p-6'>
           <p className='text-4xl font-black text-indigo-400'>
@@ -26,7 +26,7 @@ export function UserPlayStats({
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>{t('gamesPlayed', 'profile')}</CardTitle>
+          <CardTitle>{t('profile.gamesPlayed')}</CardTitle>
         </CardHeader>
         <CardContent className='p-6'>
           <p className='text-4xl font-black text-purple-400'>
@@ -36,7 +36,7 @@ export function UserPlayStats({
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>{t('avgAccuracy', 'profile')}</CardTitle>
+          <CardTitle>{t('profile.avgAccuracy')}</CardTitle>
         </CardHeader>
         <CardContent className='p-6'>
           <p className='text-4xl font-black text-teal-400'>
@@ -46,7 +46,7 @@ export function UserPlayStats({
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>{t('timePlayed', 'profile')}</CardTitle>
+          <CardTitle>{t('profile.timePlayed')}</CardTitle>
         </CardHeader>
         <CardContent className='p-6'>
           <p className='text-4xl font-black text-blue-400'>
@@ -58,13 +58,13 @@ export function UserPlayStats({
         <CardHeader>
           <CardTitle className='flex items-center gap-2'>
             <Trophy className='w-4 h-4 text-yellow-500' />
-            {t('achievements', 'profile')}
+            {t('profile.achievements')}
           </CardTitle>
         </CardHeader>
         <CardContent className='p-6'>
           <p className='text-4xl font-black text-orange-400'>{length}</p>
           <p className='text-sm text-muted-foreground'>
-            {t('unlocked', 'profile')}
+            {t('profile.unlocked')}
           </p>
         </CardContent>
       </Card>

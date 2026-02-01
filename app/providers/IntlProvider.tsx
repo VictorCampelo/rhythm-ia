@@ -77,7 +77,7 @@ const getDefaultMessages = () => ({
   main: mainMessages,
   community: communityMessages,
   leaderboards: leaderboardsMessages,
-  profile: profileMessages,
+  profile: profileMessages.profile ?? profileMessages,
   results: resultsMessages,
   studio: studioMessages,
   store: storeMessages,
