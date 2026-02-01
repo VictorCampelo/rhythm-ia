@@ -8,36 +8,40 @@
 ### Criar 4 produtos:
 
 #### 1. Premium Monthly
+
 - **Name**: Premium Monthly
 - **Description**: Premium subscription - Monthly billing
-- **Pricing**: 
+- **Pricing**:
   - Price: R$ 49.90 (4990 centavos)
   - Billing period: Monthly
   - Currency: BRL
 - Após criar, copie o **Price ID** (começa com `price_`)
 
 #### 2. Premium Yearly
+
 - **Name**: Premium Yearly
 - **Description**: Premium subscription - Yearly billing
-- **Pricing**: 
+- **Pricing**:
   - Price: R$ 239.20 (23920 centavos)
   - Billing period: Yearly
   - Currency: BRL
 - Após criar, copie o **Price ID**
 
 #### 3. Premium Plus Monthly
+
 - **Name**: Premium Plus Monthly
 - **Description**: Premium Plus subscription - Monthly billing
-- **Pricing**: 
+- **Pricing**:
   - Price: R$ 49.90 (4990 centavos)
   - Billing period: Monthly
   - Currency: BRL
 - Após criar, copie o **Price ID**
 
 #### 4. Premium Plus Yearly
+
 - **Name**: Premium Plus Yearly
 - **Description**: Premium Plus subscription - Yearly billing
-- **Pricing**: 
+- **Pricing**:
   - Price: R$ 399.20 (39920 centavos)
   - Billing period: Yearly
   - Currency: BRL
@@ -74,11 +78,13 @@ Isso atualizará os planos no banco de dados com os Price IDs corretos.
 ## Troubleshooting
 
 ### Erro: "Valid Stripe Price ID is required"
+
 - Verifique se as variáveis de ambiente estão configuradas
 - Verifique se você executou o re-seed dos planos
 - Confirme que os Price IDs no banco de dados não são placeholders
 
 ### Stripe não abre
+
 - Verifique o console do navegador para erros
 - Confirme que `STRIPE_SECRET_KEY` e `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` estão configurados
 - Teste os Price IDs diretamente no Stripe Dashboard

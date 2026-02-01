@@ -84,16 +84,30 @@ export function SubscriptionClient() {
 
       if (response.ok) {
         const { success, data } = await response.json();
+        console.log('Checkout session response:', { success, data });
         if (success && data) {
           const stripe = await getStripe();
+          console.log('Stripe instance:', stripe);
           if (stripe) {
+            console.log(
+              'Redirecting to checkout with sessionId:',
+              data.sessionId
+            );
             const { error } = await stripe.redirectToCheckout({
               sessionId: data.sessionId,
             });
-            if (error) toast.error(error.message);
+            if (error) {
+              console.error('Stripe redirect error:', error);
+              toast.error(error.message);
+            }
+          } else {
+            console.error('Stripe instance is null');
+            toast.error('Failed to initialize Stripe');
           }
         }
       } else {
+        const errorData = await response.json();
+        console.error('Checkout session error:', errorData);
         toast.error('Error creating checkout session');
       }
     } catch {
