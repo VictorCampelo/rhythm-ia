@@ -1,8 +1,8 @@
 import { authOptions } from '@/lib/auth';
 import { connectToDatabase } from '@/lib/database/connection';
 import {
-    createErrorResponse,
-    createSuccessResponse,
+  createErrorResponse,
+  createSuccessResponse,
 } from '@/lib/types/api-response';
 import { getServerSession } from 'next-auth/next';
 import { NextRequest, NextResponse } from 'next/server';
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
           subscriptionId: user?.subscriptionId,
           subscriptionPurchasedAt: user?.subscriptionPurchasedAt,
         },
-        webhookEvents: webhookEvents.map((e) => ({
+        webhookEvents: webhookEvents.map(e => ({
           eventType: e.eventType,
           success: e.success,
           message: e.message,

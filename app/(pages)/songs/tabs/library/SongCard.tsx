@@ -5,20 +5,29 @@ import { useIntl } from '@/providers/IntlProvider';
 import { motion } from 'framer-motion';
 import { Crown, Lock, Music } from 'lucide-react';
 import Image from 'next/image';
+import { memo } from 'react';
 import { MusicCard } from '../shared/MusicCard';
 import { hoverVariants } from '../shared/tab-motion-variants';
 
+interface MusicWithUserStats extends MusicType {
+  userStats?: {
+    hasPlayed: boolean;
+    bestScore: number;
+    bestRank: string;
+  };
+}
+
 interface SongCardProps {
-  song: MusicType;
+  song: MusicWithUserStats;
   isLoggedIn: boolean;
   onClick: () => void;
   shouldReduceMotion: boolean;
   handleImageError: (songId: string) => void;
   imageErrors: Set<string>;
-  onHover?: (song: MusicType | null) => void;
+  onHover?: (song: MusicWithUserStats | null) => void;
 }
 
-export function SongCard({
+export const SongCard = memo(function SongCard({
   song,
   isLoggedIn,
   onClick,
@@ -85,6 +94,8 @@ export function SongCard({
     return t('difficulty.master', 'songs.tabs.library');
   };
 
+  const difficultyValue = Number(song.difficulty);
+
   const getPremiumBadge = () => {
     if (isExclusiveSong()) {
       return (
@@ -115,10 +126,10 @@ export function SongCard({
   const difficultyBadge = (
     <div
       className={`text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full font-bold border backdrop-blur-sm ${getDifficultyColor(
-        song.difficulty
+        difficultyValue
       )}`}
     >
-      {getDifficultyText(song.difficulty)}
+      {getDifficultyText(difficultyValue)}
     </div>
   );
 
@@ -227,4 +238,4 @@ export function SongCard({
   }
 
   return fullCard;
-}
+});

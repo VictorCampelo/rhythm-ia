@@ -62,7 +62,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { type, amount, packageId, planId, stripePriceId, interval } = requestData;
+    const { type, amount, packageId, planId, stripePriceId, interval } =
+      requestData;
 
     if (!type || !['points', 'subscription'].includes(type)) {
       return NextResponse.json(
@@ -94,7 +95,10 @@ export async function POST(request: NextRequest) {
 
     if (!checkoutSession) {
       return NextResponse.json(
-        createErrorResponse('INTERNAL_ERROR', 'Failed to create checkout session'),
+        createErrorResponse(
+          'INTERNAL_ERROR',
+          'Failed to create checkout session'
+        ),
         { status: 500 }
       );
     }
@@ -102,7 +106,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       createSuccessResponse({
         sessionId: checkoutSession.id,
-        url: checkoutSession.url
+        url: checkoutSession.url,
       })
     );
   } catch (error) {

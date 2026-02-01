@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Music } from 'lucide-react';
 import Image from 'next/image';
+import { memo } from 'react';
 import { hoverVariants } from './tab-motion-variants';
 
 export interface MusicCardProps {
@@ -26,7 +27,7 @@ export interface MusicCardProps {
   imageContainerClassName?: string;
 }
 
-export function MusicCard({
+export const MusicCard = memo(function MusicCard({
   imageUrl,
   title,
   artist,
@@ -103,4 +104,4 @@ export function MusicCard({
       </div>
     </motion.div>
   );
-}
+});

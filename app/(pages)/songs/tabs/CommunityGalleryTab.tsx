@@ -12,9 +12,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { MusicCard } from './shared/MusicCard';
+import { SongDetailModalShell } from './shared/SongDetailModalShell';
 import { TabEmptyState } from './shared/TabEmptyState';
 import { TabFilterHeader } from './shared/TabFilterHeader';
-import { SongDetailModalShell } from './shared/SongDetailModalShell';
 import { TabLayout } from './shared/TabLayout';
 
 interface CommunityGalleryMusicItem {
@@ -285,14 +285,18 @@ export function CommunityGalleryTab() {
       if (response.ok && data.success) {
         toast.success(data.data.message);
 
-        // Update the music item in the list
-        setAllMusics(prev =>
-          prev.map(music =>
-            music.musicId === musicId
-              ? { ...music, isInUserCollection: true }
-              : music
-          )
-        );
+        // Update the music item in the list - optimized to prevent all cards re-rendering
+        const musicIndex = allMusics.findIndex(m => m.musicId === musicId);
+        if (musicIndex !== -1) {
+          setAllMusics(prev => {
+            const newMusics = [...prev];
+            newMusics[musicIndex] = {
+              ...newMusics[musicIndex],
+              isInUserCollection: true,
+            };
+            return newMusics;
+          });
+        }
 
         // Update selected music if it's the same one
         if (selectedMusic?.musicId === musicId) {

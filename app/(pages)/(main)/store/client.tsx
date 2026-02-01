@@ -103,8 +103,8 @@ export function StoreClient() {
         const errorData = await response.json();
         toast.error(
           errorData.error?.message ||
-          errorData.error ||
-          t('errorPurchasingItem', 'store')
+            errorData.error ||
+            t('errorPurchasingItem', 'store')
         );
       }
     } catch {

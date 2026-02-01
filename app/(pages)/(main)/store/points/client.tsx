@@ -15,13 +15,16 @@ import { PointsPackage, UserPoints } from './components/UserPoints';
 export function PointsClient() {
   const { t } = useIntl();
   const { data: session, status } = useSession();
-  const { createCheckoutSession, isLoading: stripeLoading } = useStripeCheckout();
+  const { createCheckoutSession, isLoading: stripeLoading } =
+    useStripeCheckout();
   const [userPoints, setUserPoints] = useState<UserPoints>({
     points: 0,
     premiumFeatures: [],
   });
   const [loading, setLoading] = useState(true);
-  const [currentPurchasing, setCurrentPurchasing] = useState<string | null>(null);
+  const [currentPurchasing, setCurrentPurchasing] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     if (session?.user?.email) {

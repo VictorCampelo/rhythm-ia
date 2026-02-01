@@ -1,8 +1,8 @@
 import { authOptions } from '@/lib/auth';
 import { connectToDatabase } from '@/lib/database/connection';
 import {
-    createErrorResponse,
-    createSuccessResponse,
+  createErrorResponse,
+  createSuccessResponse,
 } from '@/lib/types/api-response';
 import { stripe } from '@/lib/utils/stripe-server';
 import { getServerSession } from 'next-auth/next';
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
     // Find subscription for this user
     const userSubscription = subscriptions.data.find(
-      (sub) => sub.metadata?.userEmail === session.user.email
+      sub => sub.metadata?.userEmail === session.user.email
     );
 
     if (!userSubscription) {

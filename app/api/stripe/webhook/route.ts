@@ -71,11 +71,13 @@ export async function POST(request: NextRequest) {
 
     if (existingEvent) {
       console.log(`Webhook event ${event.id} already processed, skipping`);
-      return NextResponse.json(createSuccessResponse({
-        received: true,
-        processed: false,
-        message: 'Event already processed'
-      }));
+      return NextResponse.json(
+        createSuccessResponse({
+          received: true,
+          processed: false,
+          message: 'Event already processed',
+        })
+      );
     }
 
     let result: WebhookProcessingResult;
@@ -92,7 +94,10 @@ export async function POST(request: NextRequest) {
         break;
       default:
         console.log(`Unhandled webhook event type: ${event.type}`);
-        result = { success: true, message: `Unhandled event type: ${event.type}` };
+        result = {
+          success: true,
+          message: `Unhandled event type: ${event.type}`,
+        };
     }
 
     // Record the event as processed
@@ -105,18 +110,23 @@ export async function POST(request: NextRequest) {
     });
 
     if (!result.success) {
-      console.error(`Webhook processing failed for event ${event.id}:`, result.message);
+      console.error(
+        `Webhook processing failed for event ${event.id}:`,
+        result.message
+      );
       return NextResponse.json(
         createErrorResponse('INTERNAL_ERROR', result.message),
         { status: 500 }
       );
     }
 
-    return NextResponse.json(createSuccessResponse({
-      received: true,
-      processed: true,
-      message: result.message
-    }));
+    return NextResponse.json(
+      createSuccessResponse({
+        received: true,
+        processed: true,
+        message: result.message,
+      })
+    );
   } catch (error) {
     console.error('Error processing webhook:', error);
     handleServiceError(error, 'Error processing webhook');
@@ -132,7 +142,8 @@ async function handleCheckoutSessionCompleted(
   db: any
 ): Promise<WebhookProcessingResult> {
   const session = event.data.object as Stripe.Checkout.Session;
-  const { type, userId, userEmail, amount, planId, packageId } = session.metadata || {};
+  const { type, userId, userEmail, amount, planId, packageId } =
+    session.metadata || {};
 
   console.log('Processing checkout session:', {
     sessionId: session.id,
@@ -143,7 +154,10 @@ async function handleCheckoutSessionCompleted(
   });
 
   if (!userId || !userEmail) {
-    return { success: false, message: 'Missing user information in session metadata' };
+    return {
+      success: false,
+      message: 'Missing user information in session metadata',
+    };
   }
 
   if (type === 'points') {
@@ -172,7 +186,10 @@ async function handleCheckoutSessionCompleted(
     });
 
     console.log(`Successfully added ${pointsToAdd} points to ${userEmail}`);
-    return { success: true, message: `Added ${pointsToAdd} points to user ${userEmail}` };
+    return {
+      success: true,
+      message: `Added ${pointsToAdd} points to user ${userEmail}`,
+    };
   }
 
   if (type === 'subscription') {
@@ -183,10 +200,12 @@ async function handleCheckoutSessionCompleted(
     // For subscriptions, we need to wait for the subscription to be created
     // The subscription ID might not be available immediately in checkout.session.completed
     // We'll retrieve it from the session or wait for invoice.payment_succeeded
-    let subscriptionId = session.subscription as string | null;
+    const subscriptionId = session.subscription as string | null;
 
     if (!subscriptionId) {
-      console.log(`Subscription ID not yet available in session ${session.id}, will be processed by invoice.payment_succeeded`);
+      console.log(
+        `Subscription ID not yet available in session ${session.id}, will be processed by invoice.payment_succeeded`
+      );
       // Store the session info for later processing
       await db.collection('pending_subscriptions').insertOne({
         sessionId: session.id,
@@ -195,7 +214,10 @@ async function handleCheckoutSessionCompleted(
         planId,
         createdAt: new Date(),
       });
-      return { success: true, message: 'Subscription pending, will be activated on payment' };
+      return {
+        success: true,
+        message: 'Subscription pending, will be activated on payment',
+      };
     }
 
     // Handle subscription activation
@@ -230,7 +252,10 @@ async function handleCheckoutSessionCompleted(
       stripeSessionId: session.id,
     });
 
-    return { success: true, message: `Activated subscription ${planId} for user ${userEmail}` };
+    return {
+      success: true,
+      message: `Activated subscription ${planId} for user ${userEmail}`,
+    };
   }
 
   return { success: false, message: `Unknown checkout session type: ${type}` };
@@ -245,7 +270,10 @@ async function handleInvoicePaymentSucceeded(
   // Check if invoice is related to a subscription
   const subscriptionId = invoice.subscription as string | null;
   if (!subscriptionId) {
-    return { success: true, message: 'Invoice not related to subscription, skipping' };
+    return {
+      success: true,
+      message: 'Invoice not related to subscription, skipping',
+    };
   }
 
   console.log(`Processing invoice payment for subscription ${subscriptionId}`);
@@ -258,13 +286,20 @@ async function handleInvoicePaymentSucceeded(
   const userId = subscription.metadata?.userId;
 
   if (!customerEmail) {
-    return { success: false, message: 'No user email found in subscription metadata' };
+    return {
+      success: false,
+      message: 'No user email found in subscription metadata',
+    };
   }
 
-  console.log(`Activating subscription for ${customerEmail}, planId: ${planId}`);
+  console.log(
+    `Activating subscription for ${customerEmail}, planId: ${planId}`
+  );
 
   // Check if this is the first payment (initial subscription)
-  const existingUser = await db.collection('users').findOne({ email: customerEmail });
+  const existingUser = await db
+    .collection('users')
+    .findOne({ email: customerEmail });
 
   if (!existingUser?.hasActiveSubscription) {
     // First payment - activate subscription
@@ -324,7 +359,10 @@ async function handleInvoicePaymentSucceeded(
     renewedAt: new Date(),
   });
 
-  return { success: true, message: `Processed subscription payment for ${customerEmail}` };
+  return {
+    success: true,
+    message: `Processed subscription payment for ${customerEmail}`,
+  };
 }
 
 async function handleSubscriptionDeleted(
@@ -335,7 +373,10 @@ async function handleSubscriptionDeleted(
   const userEmail = subscription.metadata?.userEmail;
 
   if (!userEmail) {
-    return { success: false, message: 'No user email found in subscription metadata' };
+    return {
+      success: false,
+      message: 'No user email found in subscription metadata',
+    };
   }
 
   await db.collection('users').updateOne(
@@ -350,5 +391,8 @@ async function handleSubscriptionDeleted(
     }
   );
 
-  return { success: true, message: `Canceled subscription for user ${userEmail}` };
+  return {
+    success: true,
+    message: `Canceled subscription for user ${userEmail}`,
+  };
 }

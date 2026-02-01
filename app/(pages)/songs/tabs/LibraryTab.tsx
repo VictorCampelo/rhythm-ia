@@ -8,6 +8,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SearchFilter } from '../../../components/ui/search-filter';
+import { DetailedSongDialog } from './library/DetailedSongDialog';
+import { PremiumNotice } from './library/PremiumNotice';
+import { SongCard } from './library/SongCard';
 import {
   backdropVariants,
   containerVariants,
@@ -15,9 +18,6 @@ import {
 import { TabFilterHeader } from './shared/TabFilterHeader';
 import { TabLayout } from './shared/TabLayout';
 import { TabLoadingGrid } from './shared/TabLoadingGrid';
-import { DetailedSongDialog } from './library/DetailedSongDialog';
-import { PremiumNotice } from './library/PremiumNotice';
-import { SongCard } from './library/SongCard';
 
 interface LibraryTabProps {
   onStartPreloaded: (music: MusicType, difficulty: Difficulty) => void;
@@ -173,6 +173,10 @@ export default function LibraryTab({
     setDetailedSong(song);
   }, []);
 
+  const handleHoverSong = useCallback((song: MusicType | null) => {
+    setHoveredSong(song);
+  }, []);
+
   return (
     <div className='relative h-full flex flex-col'>
       <AnimatePresence mode='wait'>
@@ -320,7 +324,7 @@ export default function LibraryTab({
                 shouldReduceMotion={!!shouldReduceMotion}
                 handleImageError={handleImageError}
                 imageErrors={imageErrors}
-                onHover={setHoveredSong}
+                onHover={handleHoverSong}
               />
             ))
           ) : null}
@@ -336,7 +340,6 @@ export default function LibraryTab({
         setSelectedGameDifficulty={setSelectedGameDifficulty}
         onStartPreloaded={onStartPreloaded}
         handleImageError={handleImageError}
-        imageErrors={imageErrors}
       />
 
       <AnimatePresence>
@@ -360,6 +363,35 @@ export default function LibraryTab({
               className='object-cover scale-110 blur-md opacity-75'
             />
             <div className='absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/60 to-slate-900/45' />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {detailedSong && detailedSong.imageUrl && (
+          <motion.div
+            key='backdrop'
+            variants={backdropVariants}
+            initial='hidden'
+            animate='visible'
+            exit='exit'
+            className='absolute inset-0 w-full h-full -z-10 will-change-transform'
+          >
+            {detailedSong.imageUrl && (
+              <Image
+                src={detailedSong.imageUrl}
+                alt='Song artwork background'
+                fill
+                className='object-cover scale-110'
+                loading='lazy'
+                onError={() =>
+                  handleImageError(
+                    detailedSong.songId || detailedSong._id?.toString() || ''
+                  )
+                }
+              />
+            )}
+            <div className='absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/90 to-slate-900/60' />
           </motion.div>
         )}
       </AnimatePresence>

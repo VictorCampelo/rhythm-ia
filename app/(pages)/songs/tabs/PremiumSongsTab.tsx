@@ -275,11 +275,15 @@ export function PremiumSongsTab() {
       if (response.ok && data.success) {
         toast.success(data.data.message);
 
-        setAllSongs(prev =>
-          prev.map(song =>
-            song.songId === songId ? { ...song, isPurchased: true } : song
-          )
-        );
+        // Update the song item in the list - optimized to prevent all cards re-rendering
+        const songIndex = allSongs.findIndex(s => s.songId === songId);
+        if (songIndex !== -1) {
+          setAllSongs(prev => {
+            const newSongs = [...prev];
+            newSongs[songIndex] = { ...newSongs[songIndex], isPurchased: true };
+            return newSongs;
+          });
+        }
 
         if (selectedSong?.songId === songId) {
           setSelectedSong(prev =>

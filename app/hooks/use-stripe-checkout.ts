@@ -33,7 +33,9 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error?.message || 'Failed to create checkout session');
+        throw new Error(
+          errorData.error?.message || 'Failed to create checkout session'
+        );
       }
 
       const { success, data: sessionData } = await response.json();
@@ -64,7 +66,9 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
       }
     } catch (error) {
       console.error('Checkout error:', error);
-      toast.error(error instanceof Error ? error.message : 'Payment processing failed');
+      toast.error(
+        error instanceof Error ? error.message : 'Payment processing failed'
+      );
     } finally {
       setIsLoading(false);
     }
@@ -79,7 +83,9 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
 
     if (success === 'true') {
       if (type === 'points' && amount) {
-        toast.success(`Compra realizada com sucesso! Você recebeu ${amount} pontos.`);
+        toast.success(
+          `Compra realizada com sucesso! Você recebeu ${amount} pontos.`
+        );
       } else if (type === 'subscription' && plan) {
         toast.success('Assinatura ativada com sucesso! Bem-vindo ao Premium!');
         // Trigger subscription activation endpoint
@@ -98,7 +104,9 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
 
       router.replace(newUrl.pathname + newUrl.search);
     } else if (canceled === 'true') {
-      toast.error('Pagamento cancelado. Você pode tentar novamente a qualquer momento.');
+      toast.error(
+        'Pagamento cancelado. Você pode tentar novamente a qualquer momento.'
+      );
 
       // Clean up URL parameters
       const newUrl = new URL(window.location.href);
