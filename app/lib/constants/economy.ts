@@ -39,6 +39,8 @@ export interface EconomyStoreItem {
   category: StoreItemCategory;
   /** Optional link (e.g. /store/exclusive-music). */
   link?: string;
+  isConsumable?: boolean;
+  isComingSoon?: boolean;
 }
 
 export const STORE_ITEMS: EconomyStoreItem[] = [
@@ -64,8 +66,18 @@ export const STORE_ITEMS: EconomyStoreItem[] = [
     category: 'early_access',
     link: '/store/exclusive-music',
   },
-  { id: 'music_upload', cost: 3000, category: 'creator' },
-  { id: 'studio_access', cost: 5000, category: 'creator' },
+  { id: 'music_upload', cost: 3000, category: 'creator', isConsumable: true },
+  { id: 'studio_access', cost: 5000, category: 'creator', isConsumable: true },
+  // Blocked / Coming Soon features
+  { id: 'multiplayer_beta', cost: 0, category: 'gameplay', isComingSoon: true },
+  { id: 'tournaments', cost: 0, category: 'gameplay', isComingSoon: true },
+  { id: 'clan_system', cost: 0, category: 'gameplay', isComingSoon: true },
+  {
+    id: 'visualizer_editor',
+    cost: 0,
+    category: 'cosmetic',
+    isComingSoon: true,
+  },
   { id: 'ad_free', cost: 500, category: 'gameplay' },
 ];
 

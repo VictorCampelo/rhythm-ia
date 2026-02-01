@@ -1,6 +1,6 @@
 import { authOptions } from '@/lib/auth';
-import { connectToDatabase } from '@/lib/database/connection';
 import { POINTS_PACKAGE_BY_ID } from '@/lib/constants/economy';
+import { connectToDatabase } from '@/lib/database/connection';
 import {
   createErrorResponse,
   createSuccessResponse,
@@ -10,6 +10,16 @@ import { handleServiceError } from '@/lib/utils/error-handler';
 import { stripe } from '@/lib/utils/stripe-server';
 import { getServerSession } from 'next-auth/next';
 import { NextRequest, NextResponse } from 'next/server';
+
+const isLikelyStripePriceId = (
+  value: unknown,
+  planId: unknown
+): value is string => {
+  if (typeof value !== 'string' || value.length === 0) return false;
+  if (!/^price_[A-Za-z0-9]+$/.test(value)) return false;
+  if (typeof planId === 'string' && value === `price_${planId}`) return false;
+  return true;
+};
 
 export async function POST(request: NextRequest) {
   try {
@@ -139,9 +149,14 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      const shouldUseStripePriceId = isLikelyStripePriceId(
+        stripePriceId,
+        planId
+      );
+
       checkoutSession = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
-        line_items: stripePriceId
+        line_items: shouldUseStripePriceId
           ? [
               {
                 price: stripePriceId,

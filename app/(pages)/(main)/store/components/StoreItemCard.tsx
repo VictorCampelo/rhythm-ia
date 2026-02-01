@@ -125,7 +125,36 @@ export function StoreItemCard({
 
           {/* Actions */}
           <div className='mt-auto pt-4'>
-            {hasItem ? (
+            {item.isComingSoon ? (
+              <Button
+                disabled
+                className='w-full h-11 rounded-xl bg-white/5 border border-white/10 text-slate-500 text-xs font-black uppercase tracking-widest'
+              >
+                EM BREVE
+              </Button>
+            ) : item.isConsumable ? (
+              userPoints.hasActiveSubscription ? (
+                <Button
+                  disabled
+                  className='w-full h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-black uppercase tracking-widest opacity-100 cursor-default'
+                >
+                  INCLUSO PREMIUM
+                </Button>
+              ) : (
+                <div className='space-y-2'>
+                  <Button
+                    onClick={() => onPurchase(item)}
+                    disabled={purchasing || !canAfford}
+                    className={`w-full h-11 rounded-xl text-xs font-black uppercase tracking-widest shadow-xl transition-all ${getButtonStyles()}`}
+                  >
+                    {getButtonContent()} (+1)
+                  </Button>
+                  <p className='text-[10px] text-center font-bold text-slate-500 uppercase tracking-wider'>
+                    Seus créditos: {userPoints.consumableBalances?.[item.id] || 0}
+                  </p>
+                </div>
+              )
+            ) : hasItem ? (
               item.link ? (
                 <Link href={item.link} className='w-full'>
                   <Button

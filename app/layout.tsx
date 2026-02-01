@@ -1,12 +1,12 @@
+import { AuthProvider } from '@/components/auth/AuthProvider';
+import { ImagePreloader } from '@/components/common/ImagePreloader';
+import { Toaster } from '@/components/ui/toaster';
+import { UserDataProvider } from '@/contexts/UserDataContext';
+import '@/globals.css';
+import { cn } from '@/lib/utils/tw-merge';
+import { ThemeProvider } from '@/providers/themeProvider';
 import type { Metadata, Viewport } from 'next';
 import { Inter as FontSans } from 'next/font/google';
-import '@/globals.css';
-import { ThemeProvider } from '@/providers/themeProvider';
-import { AuthProvider } from '@/components/auth/AuthProvider';
-import { UserDataProvider } from '@/contexts/UserDataContext';
-import { Toaster } from '@/components/ui/toaster';
-import { ImagePreloader } from '@/components/common/ImagePreloader';
-import { cn } from '@/lib/utils/tw-merge';
 import { IntlProvider } from './providers/IntlProvider';
 
 const fontSans = FontSans({ subsets: ['latin'], variable: '--font-inter' });

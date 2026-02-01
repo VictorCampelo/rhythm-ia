@@ -1,3 +1,4 @@
+import { SubscriptionGuard } from '@/components/auth/SubscriptionGuard';
 import { DailyRewardModal } from '@/components/engagement/DailyRewardModal';
 import Navbar from '@/components/layout/Navbar';
 
@@ -11,7 +12,7 @@ export default function MainLayout({
       <Navbar />
       <DailyRewardModal />
       <main className='relative z-10 flex-1 overflow-y-auto pt-14'>
-        {children}
+        <SubscriptionGuard>{children}</SubscriptionGuard>
       </main>
     </div>
   );

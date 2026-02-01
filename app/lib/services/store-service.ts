@@ -21,6 +21,7 @@ export const PURCHASE_ERROR_CODES = {
   MUSIC_ALREADY_OWNED: 'MUSIC_ALREADY_OWNED',
   INVALID_FEATURE: 'INVALID_FEATURE',
   TRANSACTION_FAILED: 'TRANSACTION_FAILED',
+  FEATURE_COMING_SOON: 'FEATURE_COMING_SOON',
 } as const;
 
 export type PurchaseErrorCode = keyof typeof PURCHASE_ERROR_CODES;
@@ -85,7 +86,7 @@ async function validateUserPoints(
     };
   }
 
-  if (userPoints.points < requiredPoints) {
+  if ((userPoints.totalPoints || 0) < requiredPoints) {
     return {
       valid: false,
       error: 'Insufficient points',
@@ -93,7 +94,7 @@ async function validateUserPoints(
     };
   }
 
-  return { valid: true, userPoints };
+  return { valid: true, userPoints: { points: userPoints.totalPoints || 0 } };
 }
 
 // Audit logging function
@@ -152,14 +153,32 @@ export async function purchasePremiumFeature(
   }
   const previousBalance = pointsValidation.userPoints!.points;
 
-  // Check if user already has this feature
-  const premiumFeatures = await getUserPremiumFeatures(userEmail);
-  if (premiumFeatures.includes(itemId)) {
+  // Check if feature allows purchase
+  const featureMetadata = await db
+    .collection('premiumFeatures')
+    .findOne({ id: itemId });
+
+  if (featureMetadata?.isComingSoon) {
     return {
       success: false,
-      error: 'Feature already owned',
-      errorCode: 'FEATURE_ALREADY_OWNED',
+      error: 'This feature is coming soon',
+      errorCode: 'FEATURE_COMING_SOON',
     };
+  }
+
+  // Check if user already has this feature (only if NOT consumable)
+  // Consumable features can be purchased multiple times
+  const isConsumable = featureMetadata?.isConsumable || false;
+
+  if (!isConsumable) {
+    const premiumFeatures = await getUserPremiumFeatures(userEmail);
+    if (premiumFeatures.includes(itemId)) {
+      return {
+        success: false,
+        error: 'Feature already owned',
+        errorCode: 'FEATURE_ALREADY_OWNED',
+      };
+    }
   }
 
   // Validate feature exists using feature handler
@@ -178,22 +197,53 @@ export async function purchasePremiumFeature(
   // Process purchase with transaction
   const client = await clientPromise;
   const session = client.startSession();
-  const transactionId = `txn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  const transactionId = `txn_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 
   try {
     await session.withTransaction(async () => {
       // Deduct points using consolidated function
       await deductPoints(db, userId, previousBalance, cost);
 
-      // Add premium feature
-      await db.collection('users').updateOne(
-        { email: userEmail },
-        {
-          $addToSet: { premiumFeatures: itemId },
-          $set: { updatedAt: new Date() },
-        },
-        { upsert: true }
-      );
+      if (featureMetadata?.isConsumable) {
+        // Increment usage count for consumable features in userPremiumFeatures collection
+        await db.collection('userPremiumFeatures').updateOne(
+          { userId, featureId: itemId },
+          {
+            $inc: { remainingUses: 1 },
+            $set: {
+              isActive: true,
+              purchasedAt: new Date(),
+              updatedAt: new Date(),
+            },
+            $setOnInsert: {
+              createdAt: new Date(),
+              totalUsed: 0,
+            },
+          },
+          { upsert: true }
+        );
+
+        // Also ensure it's in the users.premiumFeatures array for backward compatibility checks
+        // though consumption logic should primarily check userPremiumFeatures
+        await db.collection('users').updateOne(
+          { email: userEmail },
+          {
+            $addToSet: { premiumFeatures: itemId },
+            $set: { updatedAt: new Date() },
+          },
+          { upsert: true }
+        );
+      } else {
+        // Standard permanent unlock
+        await db.collection('users').updateOne(
+          { email: userEmail },
+          {
+            $addToSet: { premiumFeatures: itemId },
+            $set: { updatedAt: new Date() },
+          },
+          { upsert: true }
+        );
+      }
 
       // Log purchase
       await db.collection('purchases').insertOne({
@@ -203,12 +253,13 @@ export async function purchasePremiumFeature(
         purchasedAt: new Date(),
         type: 'premium_feature',
         transactionId,
+        isConsumable: !!featureMetadata?.isConsumable,
       });
 
-      // Apply feature using handler if available
-      if (featureHandler) {
+      // Apply feature using handler if available (non-consumable only or immediate effect)
+      if (featureHandler && !featureMetadata?.isConsumable) {
         await featureHandler.apply(userEmail, db);
-      } else {
+      } else if (!featureMetadata?.isConsumable) {
         // Fallback to legacy handler for backward compatibility
         await handleSpecialFeature(userEmail, itemId, db);
       }
@@ -225,7 +276,10 @@ export async function purchasePremiumFeature(
         newBalance: previousBalance - cost,
         timestamp: new Date(),
         success: true,
-        metadata: { transactionId },
+        metadata: {
+          transactionId,
+          isConsumable: !!featureMetadata?.isConsumable,
+        },
       });
     });
 
@@ -458,7 +512,7 @@ export async function purchaseSubscription(
   // Process subscription purchase
   const client = await clientPromise;
   const session = client.startSession();
-  const transactionId = `sub_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  const transactionId = `sub_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 
   try {
     await session.withTransaction(async () => {

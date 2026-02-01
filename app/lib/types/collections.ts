@@ -278,6 +278,10 @@ export interface PremiumFeature {
   isActive: boolean;
   isLimited?: boolean;
   availableUntil?: Date;
+  // New fields for consumption and blocked features
+  isConsumable?: boolean;
+  usageLimit?: number; // How many uses providing one time purchase (usually 1)
+  isComingSoon?: boolean; // If true, cannot be purchased, just display
   createdAt: Date;
   updatedAt: Date;
 }
@@ -290,6 +294,9 @@ export interface UserPremiumFeature {
   purchasedAt: Date;
   expiresAt?: Date;
   isActive: boolean;
+  // Consumption fields
+  remainingUses?: number;
+  totalUsed?: number;
   createdAt: Date;
   updatedAt: Date;
 }

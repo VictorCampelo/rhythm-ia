@@ -16,19 +16,19 @@
   "alreadySubscribed": "Já Assinado",
   "subscribeNow": "Assinar Agora",
   "plans": {
-    "premiumMonthly": {
+    "premium_monthly": {
       "name": "Premium Mensal",
       "description": "Desbloqueie todos os recursos premium mensalmente"
     },
-    "premiumYearly": {
+    "premium_yearly": {
       "name": "Premium Anual",
       "description": "Desbloqueie todos os recursos premium anualmente (Economize 20%)"
     },
-    "premiumPlusMonthly": {
+    "premium_plus_monthly": {
       "name": "Premium Plus Mensal",
       "description": "Tudo + Ferramentas de criador mensalmente"
     },
-    "premiumPlusYearly": {
+    "premium_plus_yearly": {
       "name": "Premium Plus Anual",
       "description": "Tudo + Ferramentas de criador anualmente (Economize 25%)"
     }
@@ -84,6 +84,20 @@
     "popular": "Popular",
     "bestValue": "Melhor Valor",
     "save": "Economize {discount}%"
+  },
+  "trust": {
+    "instantAccess": {
+      "title": "Acesso Imediato",
+      "text": "Comece a jogar conteúdo premium imediatamente após o checkout."
+    },
+    "keepProgress": {
+      "title": "Mantenha seu Progresso",
+      "text": "Todas as suas estatísticas e pontuações são preservadas quando você atualiza."
+    },
+    "cancelAnytime": {
+      "title": "Cancele a Qualquer Momento",
+      "text": "Sem contratos de fidelidade. Você decide quanto tempo fica."
+    }
   },
   "buttons": {
     "subscribeNow": "Assinar Agora",

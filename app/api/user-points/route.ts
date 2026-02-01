@@ -1,6 +1,7 @@
 import { authOptions } from '@/lib/auth';
 import { getSubscriptionStatus } from '@/lib/services/store-service';
 import {
+  getUserConsumableBalances,
   getUserPoints,
   getUserPremiumFeatures,
 } from '@/lib/services/user-service';
@@ -20,18 +21,23 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const [premiumFeatures, subscriptionStatus, userPoints] = await Promise.all(
-      [
-        getUserPremiumFeatures(session.user.email || ''),
-        getSubscriptionStatus(session.user.email || ''),
-        getUserPoints(session.user.id),
-      ]
-    );
+    const [
+      premiumFeatures,
+      subscriptionStatus,
+      userPoints,
+      consumableBalances,
+    ] = await Promise.all([
+      getUserPremiumFeatures(session.user.email || ''),
+      getSubscriptionStatus(session.user.email || ''),
+      getUserPoints(session.user.id),
+      getUserConsumableBalances(session.user.id),
+    ]);
 
     return NextResponse.json(
       createSuccessResponse({
         points: userPoints?.totalPoints || 0,
         premiumFeatures: premiumFeatures || [],
+        consumableBalances: consumableBalances || {},
         ...subscriptionStatus,
       })
     );

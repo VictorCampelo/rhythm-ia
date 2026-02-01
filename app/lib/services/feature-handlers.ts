@@ -10,6 +10,8 @@ export interface FeatureHandler {
   getConfig: () => FeatureConfig;
 }
 
+import { PREMIUM_LIMITS } from '@/lib/config/subscription';
+
 export interface FeatureConfig {
   id: string;
   name: string;
@@ -344,10 +346,15 @@ export async function applySubscriptionFeatures(
     }
   }
 
-  // Set upload limits based on plan
-  updateFields.canUploadMusic = isPremiumPlus;
-  updateFields.hasStudioAccess = isPremiumPlus;
-  updateFields.uploadLimit = isPremiumPlus ? 50 : 10;
+  // Set limits based on config (Simplified based on user feedback)
+
+  // Note: isPremiumPlus is already defined above
+  updateFields.canUploadMusic = true; // Unlimited for all plans as per user request
+  updateFields.hasStudioAccess = true;
+  updateFields.studioSongLimit = isPremiumPlus
+    ? PREMIUM_LIMITS.studio_songs.premium_plus
+    : PREMIUM_LIMITS.studio_songs.premium;
+  updateFields.uploadLimit = -1; // Unlimited
   updateFields.hasPracticeMode = true;
   updateFields.hasExclusiveMusicAccess = true;
   updateFields.hasAdFree = true;

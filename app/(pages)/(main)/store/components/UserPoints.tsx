@@ -7,8 +7,12 @@ import {
   Palette,
   Repeat,
   Rocket,
+  Shield,
   Target,
+  Trophy,
   Upload,
+  Users,
+  Wand2,
   Zap,
 } from 'lucide-react';
 
@@ -17,6 +21,7 @@ export interface UserPoints {
   premiumFeatures: string[];
   hasActiveSubscription?: boolean;
   subscriptionType?: string;
+  consumableBalances?: Record<string, number>;
 }
 export interface StoreItem {
   id: string;
@@ -29,6 +34,8 @@ export interface StoreItem {
   available?: boolean;
   availableDate?: string;
   link?: string;
+  isConsumable?: boolean;
+  isComingSoon?: boolean;
 }
 
 const STORE_ITEM_NAME_BY_ID: Record<string, string> = {
@@ -43,6 +50,10 @@ const STORE_ITEM_NAME_BY_ID: Record<string, string> = {
   music_upload: 'musicUpload',
   studio_access: 'studioAccess',
   ad_free: 'adFree',
+  multiplayer_beta: 'multiplayerBeta',
+  tournaments: 'tournaments',
+  clan_system: 'clanSystem',
+  visualizer_editor: 'visualizerEditor',
 };
 
 const STORE_ITEM_ICON_BY_ID: Record<string, React.ReactNode> = {
@@ -57,6 +68,10 @@ const STORE_ITEM_ICON_BY_ID: Record<string, React.ReactNode> = {
   music_upload: <Upload className='w-6 h-6' />,
   studio_access: <Mic className='w-6 h-6' />,
   ad_free: <Zap className='w-6 h-6' />,
+  multiplayer_beta: <Users className='w-6 h-6' />,
+  tournaments: <Trophy className='w-6 h-6' />,
+  clan_system: <Shield className='w-6 h-6' />,
+  visualizer_editor: <Wand2 className='w-6 h-6' />,
 };
 
 /** Store items for main store grid (excludes ad_free, which is purchased via dedicated flow). */
@@ -71,4 +86,6 @@ export const storeItems: StoreItem[] = STORE_ITEMS.filter(
   icon: STORE_ITEM_ICON_BY_ID[item.id] ?? <Music className='w-6 h-6' />,
   badge: item.category,
   link: item.link,
+  isConsumable: item.isConsumable,
+  isComingSoon: item.isComingSoon,
 }));

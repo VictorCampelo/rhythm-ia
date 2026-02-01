@@ -2,6 +2,7 @@ import { SUBSCRIPTION_FEATURES } from '../constants/auth';
 import {
   getPointTransactionsCollection,
   getUserPointsCollection,
+  getUserPremiumFeaturesCollection,
   getUserStatsCollection,
   getUsersCollection,
 } from '../database/collections';
@@ -156,5 +157,30 @@ export async function addUserPoints(
   } catch (error) {
     console.error('Error adding user points:', error);
     throw error;
+  }
+}
+
+export async function getUserConsumableBalances(
+  userId: string
+): Promise<Record<string, number>> {
+  try {
+    const userPremiumFeaturesCollection =
+      await getUserPremiumFeaturesCollection();
+    const userFeatures = await userPremiumFeaturesCollection
+      .find({
+        userId,
+        remainingUses: { $gt: 0 },
+      })
+      .toArray();
+
+    const balances: Record<string, number> = {};
+    userFeatures.forEach(feat => {
+      balances[feat.featureId] = feat.remainingUses || 0;
+    });
+
+    return balances;
+  } catch (error) {
+    console.error('Error fetching user consumable balances:', error);
+    return {};
   }
 }

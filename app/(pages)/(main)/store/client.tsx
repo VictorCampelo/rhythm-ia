@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { AccessSubscriptionsCard } from './components/AccessSubscriptionsCard';
@@ -21,6 +22,7 @@ import { UserPremiumCardDetails } from './components/UserPremiumCardDetails';
 
 export function StoreClient() {
   const { t } = useIntl();
+  const router = useRouter();
   const { data: session } = useSession();
   const [userPoints, setUserPoints] = useState<UserPoints>({
     points: 0,
@@ -88,8 +90,8 @@ export function StoreClient() {
         const errorData = await response.json();
         toast.error(
           errorData.error?.message ||
-            errorData.error ||
-            t('errorPurchasingItem', 'store')
+          errorData.error ||
+          t('errorPurchasingItem', 'store')
         );
       }
     } catch {
@@ -250,7 +252,10 @@ export function StoreClient() {
                       anúncios hoje mesmo.
                     </p>
                   </div>
-                  <button className='h-14 px-10 rounded-2xl bg-white text-indigo-600 font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-xl shadow-white/10'>
+                  <button
+                    onClick={() => router.push('/store/subscription')}
+                    className='h-14 px-10 rounded-2xl bg-white text-indigo-600 font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-xl shadow-white/10'
+                  >
                     QUERO SER PREMIUM
                   </button>
                 </div>
@@ -290,6 +295,6 @@ export function StoreClient() {
           background: rgba(168, 85, 247, 0.4);
         }
       `}</style>
-    </div>
+    </div >
   );
 }
