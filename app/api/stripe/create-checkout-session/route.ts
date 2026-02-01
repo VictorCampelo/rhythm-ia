@@ -155,8 +155,8 @@ async function createPointsCheckoutSession({
       },
     ],
     mode: 'payment',
-    success_url: `${process.env.NEXTAUTH_URL}/store?success=true&type=points&amount=${pointsToGive}`,
-    cancel_url: `${process.env.NEXTAUTH_URL}/store?canceled=true`,
+    success_url: `${process.env.NEXTAUTH_URL}/store/points?success=true&type=points&amount=${pointsToGive}`,
+    cancel_url: `${process.env.NEXTAUTH_URL}/store/points?canceled=true`,
     metadata: {
       userId,
       userEmail,
@@ -225,8 +225,8 @@ async function createSubscriptionCheckoutSession({
       },
     ],
     mode: 'subscription',
-    success_url: `${process.env.NEXTAUTH_URL}/store?success=true&type=subscription&plan=${planId}`,
-    cancel_url: `${process.env.NEXTAUTH_URL}/store?canceled=true`,
+    success_url: `${process.env.NEXTAUTH_URL}/store/subscription?success=true&type=subscription&plan=${planId}`,
+    cancel_url: `${process.env.NEXTAUTH_URL}/store/subscription?canceled=true`,
     subscription_data: {
       metadata: {
         userId,
