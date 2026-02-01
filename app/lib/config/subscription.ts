@@ -9,7 +9,7 @@ export const SUBSCRIPTION_PLANS = [
   {
     id: 'premium_monthly',
     name: 'Premium Mensal',
-    price: 2990,
+    price: 990,
     interval: 'monthly',
     features: [
       { name: 'premiumSongs', icon: 'Music' },
@@ -27,9 +27,9 @@ export const SUBSCRIPTION_PLANS = [
   {
     id: 'premium_yearly',
     name: 'Premium Anual',
-    price: 23920,
-    originalPrice: 29900,
-    discount: 20,
+    price: 9920,
+    originalPrice: 11880,
+    discount: 16,
     interval: 'yearly',
     popular: true,
     features: [
@@ -48,7 +48,7 @@ export const SUBSCRIPTION_PLANS = [
   {
     id: 'premium_plus_monthly',
     name: 'Premium Plus Mensal',
-    price: 4990,
+    price: 1990,
     interval: 'monthly',
     features: [
       { name: 'premiumSongs', icon: 'Music' },
@@ -67,9 +67,9 @@ export const SUBSCRIPTION_PLANS = [
   {
     id: 'premium_plus_yearly',
     name: 'Premium Plus Anual',
-    price: 37420,
-    originalPrice: 49900,
-    discount: 25,
+    price: 19920,
+    originalPrice: 23880,
+    discount: 16,
     interval: 'yearly',
     bestValue: true,
     features: [

@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
         line_items: [
           {
             price_data: {
-              currency: 'brl',
+              currency: 'usd',
               product_data: {
                 name: `${pointsToGive} Points`,
                 description: 'Rhyffy Game Points',
