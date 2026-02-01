@@ -11,10 +11,10 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Clock, Play, Star, Target } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { TabLayout } from './shared/TabLayout';
-import { TabSearchHeader } from './shared/TabSearchHeader';
-import { TabLoadingGrid } from './shared/TabLoadingGrid';
 import { TabFilterHeader } from './shared/TabFilterHeader';
+import { TabLayout } from './shared/TabLayout';
+import { TabLoadingGrid } from './shared/TabLoadingGrid';
+import { TabSearchHeader } from './shared/TabSearchHeader';
 import {
   containerVariants,
   hoverVariants,
@@ -213,7 +213,7 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
         variants={containerVariants(!!shouldReduceMotion)}
         initial='hidden'
         animate='show'
-        className='grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pb-10 pt-10'
+        className='grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pb-10 pt-10 max-w-5xl mx-auto px-3 md:px-4'
       >
         {filteredMusic.map(music => (
           <motion.div
@@ -263,11 +263,10 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                         }
                         size='sm'
                         onClick={() => updateDifficulty(music.songId, 'easy')}
-                        className={`h-12 text-xs font-medium transition-all duration-300 ${
-                          difficulties.get(music.songId) === 'easy'
+                        className={`h-12 text-xs font-medium transition-all duration-300 ${difficulties.get(music.songId) === 'easy'
                             ? 'bg-gradient-to-br from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white border-0 shadow-lg shadow-emerald-500/25'
                             : 'bg-slate-800/50 border-slate-600/50 text-emerald-300 hover:bg-emerald-600/20 hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/10'
-                        }`}
+                          }`}
                       >
                         <div className='flex flex-col items-center gap-1'>
                           <div className='w-1.5 h-1.5 rounded-full bg-current'></div>
@@ -282,11 +281,10 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                         }
                         size='sm'
                         onClick={() => updateDifficulty(music.songId, 'medium')}
-                        className={`h-12 text-xs font-medium transition-all duration-300 ${
-                          difficulties.get(music.songId) === 'medium'
+                        className={`h-12 text-xs font-medium transition-all duration-300 ${difficulties.get(music.songId) === 'medium'
                             ? 'bg-gradient-to-br from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white border-0 shadow-lg shadow-blue-500/25'
                             : 'bg-slate-800/50 border-slate-600/50 text-blue-300 hover:bg-blue-600/20 hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/10'
-                        }`}
+                          }`}
                       >
                         <div className='flex flex-col items-center gap-1'>
                           <div className='w-1.5 h-1.5 rounded-full bg-current'></div>
@@ -301,11 +299,10 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                         }
                         size='sm'
                         onClick={() => updateDifficulty(music.songId, 'hard')}
-                        className={`h-12 text-xs font-medium transition-all duration-300 ${
-                          difficulties.get(music.songId) === 'hard'
+                        className={`h-12 text-xs font-medium transition-all duration-300 ${difficulties.get(music.songId) === 'hard'
                             ? 'bg-gradient-to-br from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white border-0 shadow-lg shadow-red-500/25'
                             : 'bg-slate-800/50 border-slate-600/50 text-red-300 hover:bg-red-600/20 hover:border-red-500/50 hover:shadow-lg hover:shadow-red-500/10'
-                        }`}
+                          }`}
                       >
                         <div className='flex flex-col items-center gap-1'>
                           <div className='w-1.5 h-1.5 rounded-full bg-current'></div>
@@ -369,9 +366,9 @@ export function WeeklyTab({ onStartPreloaded }: WeeklyTabProps) {
                     <span>
                       {session?.user && songStats[music.songId]?.hasPlayed
                         ? t('playInfo.playedTimes', 'weekly').replace(
-                            '{times}',
-                            songStats[music.songId].totalPlays.toString()
-                          )
+                          '{times}',
+                          songStats[music.songId].totalPlays.toString()
+                        )
                         : t('playInfo.playedMany', 'weekly')}
                     </span>
                   </div>

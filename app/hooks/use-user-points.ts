@@ -1,7 +1,7 @@
 import { useSession } from 'next-auth/react';
 import { useCallback, useEffect, useState } from 'react';
 
-interface UserPointsData {
+export interface UserPointsData {
   points: number;
   premiumFeatures: string[];
   hasActiveSubscription?: boolean;

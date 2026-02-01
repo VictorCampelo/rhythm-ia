@@ -59,7 +59,7 @@ export function UploadsTab({
         variants={containerVariants(!!shouldReduceMotion)}
         initial='hidden'
         animate='show'
-        className='grid grid-cols-1 lg:grid-cols-3 gap-6 pb-10 pt-10'
+        className='grid grid-cols-1 lg:grid-cols-3 gap-6 pb-10 pt-10 max-w-6xl mx-auto px-3 md:px-4'
       >
         <motion.div
           variants={itemVariants(!!shouldReduceMotion)}
@@ -76,13 +76,13 @@ export function UploadsTab({
             </CardHeader>
 
             <CardContent className='space-y-4'>
-              <div className='flex items-center gap-4'>
+              <div className='flex flex-col sm:flex-row items-center gap-4'>
                 <Button
                   variant='outline'
                   size='lg'
                   onClick={() => fileInput.current?.click()}
                   disabled={!isLoggedIn && !DEBUG_MODE && !UPLOADS_TEST_MODE}
-                  className='w-full bg-gradient-to-r from-purple-600/20 to-pink-600/20 border-purple-500/50 hover:from-purple-600/30 hover:to-pink-600/30 text-sm'
+                  className='w-full sm:w-auto min-w-[200px] bg-gradient-to-r from-purple-600/20 to-pink-600/20 border-purple-500/50 hover:from-purple-600/30 hover:to-pink-600/30 text-sm'
                 >
                   <UploadCloud className='mr-2 h-5 w-5' />
                   {t('actions.selectFile', 'uploads')}
@@ -146,7 +146,7 @@ export function UploadsTab({
 
                   <Button
                     onClick={() => startUploaded(difficulty)}
-                    className='w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white'
+                    className='w-full sm:w-auto bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white'
                   >
                     <Play className='mr-2 h-5 w-5' />
                     {t('actions.playMusic', 'uploads')}

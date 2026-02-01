@@ -1,7 +1,17 @@
 'use client';
+import { DailyChallengesTab } from '@/(pages)/songs/tabs/DailyChallengesTab';
 import { LoginButton } from '@/components/auth/LoginButton';
 import { LanguageSelector } from '@/components/common/LanguageSelector';
 import { UserPointsDisplay } from '@/components/layout/UserPointsDisplay';
+import { AccessGate } from '@/components/premium/AccessGate';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { useAccessControl } from '@/hooks/use-access-control';
 import { useIntl } from '@/providers/IntlProvider';
 import {
   Crown,
@@ -10,6 +20,7 @@ import {
   Play,
   ShoppingBag,
   Star,
+  Target,
   Trophy,
   User,
   Users,
@@ -17,6 +28,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useUserData } from '../../contexts/UserDataContext';
 import {
@@ -88,7 +100,31 @@ function PremiumIndicator() {
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [showChallenges, setShowChallenges] = useState(false);
   const { t } = useIntl();
+  const router = useRouter();
+  const { canAccess } = useAccessControl();
+
+  const handleStartPreloaded = (
+    music: any,
+    difficulty: 'easy' | 'medium' | 'hard'
+  ) => {
+    const baseJsonUrl = music.jsonUrl.replace('.json', '');
+    const jsonUrlWithDifficulty = `${baseJsonUrl}-${difficulty}.json`;
+
+    const params = new URLSearchParams({
+      songId: music.songId,
+      title: music.title,
+      artist: music.artist,
+      musicUrl: music.musicUrl,
+      imageUrl: music.imageUrl,
+      jsonUrl: jsonUrlWithDifficulty,
+      difficulty,
+    });
+
+    router.push(`/game?${params.toString()}`);
+    setShowChallenges(false);
+  };
 
   return (
     <TooltipProvider>
@@ -143,6 +179,16 @@ export default function Navbar() {
 
             <div className='hidden md:flex items-center gap-2'>
               <UserPointsDisplay />
+              <Button
+                variant='secondary'
+                size='sm'
+                onClick={() => setShowChallenges(true)}
+                className='h-9 w-9 p-0 flex items-center justify-center bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-white shadow-sm'
+                disabled={!canAccess('GAME_BASIC')}
+              >
+                <Target className='w-4 h-4' />
+                <span className='sr-only'>{t('tabs.challenges.label', 'songs')}</span>
+              </Button>
               <PremiumIndicator />
               <LanguageSelector />
               <LoginButton />
@@ -201,6 +247,21 @@ export default function Navbar() {
                     </span>
                   </Link>
                 ))}
+                <button
+                  onClick={() => {
+                    setShowChallenges(true);
+                    setIsOpen(false);
+                  }}
+                  className='w-full flex items-center gap-3 px-3 py-2.5 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-all duration-200'
+                  disabled={!canAccess('GAME_BASIC')}
+                >
+                  <div className='w-8 h-8 bg-gradient-to-br from-orange-600/20 to-red-600/20 rounded-md flex items-center justify-center'>
+                    <Target className='w-4 h-4 text-orange-300' />
+                  </div>
+                  <span className='font-medium text-sm truncate'>
+                    {t('tabs.challenges.label', 'songs')}
+                  </span>
+                </button>
               </div>
 
               <div className='mt-auto pt-4 border-t border-white/10 space-y-4'>
@@ -217,6 +278,24 @@ export default function Navbar() {
           </div>
         </div>
       )}
+
+      <Dialog open={showChallenges} onOpenChange={setShowChallenges}>
+        <DialogContent className='max-w-5xl w-full p-0 sm:p-0 px-3 bg-transparent border-none shadow-2xl backdrop-blur-none data-[state=open]:animate-none'>
+          <DialogHeader className='hidden'>
+            <DialogTitle>{t('tabs.challenges.label', 'songs')}</DialogTitle>
+          </DialogHeader>
+          <div className='bg-slate-900/85 backdrop-blur-xl rounded-xl border border-slate-700/50 overflow-hidden max-h-[80vh] flex flex-col'>
+            <div className='flex-1 overflow-y-auto'>
+              <AccessGate feature='GAME_BASIC'>
+                <DailyChallengesTab
+                  onStartPreloaded={handleStartPreloaded}
+                  compact
+                />
+              </AccessGate>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </TooltipProvider>
   );
 }
