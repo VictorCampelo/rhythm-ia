@@ -631,7 +631,11 @@ export default function StudioCanvas({
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (offscreenCanvasRef.current) {
+    if (
+      offscreenCanvasRef.current &&
+      offscreenCanvasRef.current.width > 0 &&
+      offscreenCanvasRef.current.height > 0
+    ) {
       const dpr = window.devicePixelRatio || 1;
       ctx.drawImage(
         offscreenCanvasRef.current,

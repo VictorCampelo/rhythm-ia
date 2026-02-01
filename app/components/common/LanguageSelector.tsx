@@ -30,13 +30,9 @@ export function LanguageSelector() {
           variant='ghost'
           size='icon'
           className='h-9 w-9 flex items-center justify-center rounded-md hover:bg-white/10 transition-all duration-200 group'
+          title={currentLanguage?.name ?? 'Language'}
         >
-          <div className='relative'>
-            <span className='text-lg leading-none group-hover:scale-110 transition-transform'>
-              {currentLanguage?.flag ?? '🌐'}
-            </span>
-            <Globe className='w-3 h-3 text-gray-400 absolute -bottom-1 -right-1 opacity-70 group-hover:opacity-100 transition-opacity' />
-          </div>
+          <Globe className='w-5 h-5 text-gray-300 group-hover:text-white group-hover:scale-105 transition-all duration-300' />
           <span className='sr-only'>{currentLanguage?.name}</span>
         </Button>
       </DropdownMenuTrigger>

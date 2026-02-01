@@ -1,20 +1,19 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check, Info, Lock, Play, UploadCloud, Crown } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { DEBUG_MODE } from '@/constants/debug';
-import { UPLOADS_TEST_MODE } from '@/constants/feature-flags';
-import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { AccessGate } from '@/components/premium/AccessGate';
+import { DEBUG_MODE } from '@/constants/debug';
+import { UPLOADS_TEST_MODE } from '@/constants/feature-flags';
 import { useIntl } from '@/providers/IntlProvider';
-import { TabLayout } from './shared/TabLayout';
-import { TabFilterHeader } from './shared/TabFilterHeader';
 import { motion, useReducedMotion } from 'framer-motion';
+import { Check, Crown, Info, Lock, Play, UploadCloud } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { containerVariants, itemVariants } from './shared/tab-motion-variants';
+import { TabFilterHeader } from './shared/TabFilterHeader';
+import { TabLayout } from './shared/TabLayout';
 
 interface UploadsTabProps {
   fileInput: React.RefObject<HTMLInputElement>;
@@ -77,27 +76,25 @@ export function UploadsTab({
             </CardHeader>
 
             <CardContent className='space-y-4'>
-              <AccessGate feature='UPLOAD_BASIC'>
-                <div className='flex items-center gap-4'>
-                  <Button
-                    variant='outline'
-                    size='lg'
-                    onClick={() => fileInput.current?.click()}
-                    disabled={!isLoggedIn && !DEBUG_MODE && !UPLOADS_TEST_MODE}
-                    className='w-full bg-gradient-to-r from-purple-600/20 to-pink-600/20 border-purple-500/50 hover:from-purple-600/30 hover:to-pink-600/30 text-sm'
-                  >
-                    <UploadCloud className='mr-2 h-5 w-5' />
-                    {t('actions.selectFile', 'uploads')}
-                  </Button>
-                  <input
-                    type='file'
-                    accept='audio/*'
-                    ref={fileInput}
-                    onChange={onFileUpload}
-                    className='hidden'
-                  />
-                </div>
-              </AccessGate>
+              <div className='flex items-center gap-4'>
+                <Button
+                  variant='outline'
+                  size='lg'
+                  onClick={() => fileInput.current?.click()}
+                  disabled={!isLoggedIn && !DEBUG_MODE && !UPLOADS_TEST_MODE}
+                  className='w-full bg-gradient-to-r from-purple-600/20 to-pink-600/20 border-purple-500/50 hover:from-purple-600/30 hover:to-pink-600/30 text-sm'
+                >
+                  <UploadCloud className='mr-2 h-5 w-5' />
+                  {t('actions.selectFile', 'uploads')}
+                </Button>
+                <input
+                  type='file'
+                  accept='audio/*'
+                  ref={fileInput}
+                  onChange={onFileUpload}
+                  className='hidden'
+                />
+              </div>
 
               {audioFile && (
                 <div className='mt-4 space-y-4'>
@@ -147,41 +144,27 @@ export function UploadsTab({
                     </div>
                   </RadioGroup>
 
-                  {isLoggedIn || DEBUG_MODE || UPLOADS_TEST_MODE ? (
-                    <Button
-                      onClick={() => startUploaded(difficulty)}
-                      className='w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white'
-                    >
-                      <Play className='mr-2 h-5 w-5' />
-                      {t('actions.playMusic', 'uploads')}
-                    </Button>
-                  ) : (
-                    <AccessGate feature='UPLOAD_UNLIMITED'>
-                      <Button
-                        onClick={() => startUploaded(difficulty)}
-                        className='w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white'
-                      >
-                        <Play className='mr-2 h-5 w-5' />
-                        {t('actions.playMusic', 'uploads')}
-                      </Button>
-                    </AccessGate>
-                  )}
+                  <Button
+                    onClick={() => startUploaded(difficulty)}
+                    className='w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white'
+                  >
+                    <Play className='mr-2 h-5 w-5' />
+                    {t('actions.playMusic', 'uploads')}
+                  </Button>
                 </div>
               )}
 
-              <AccessGate feature='UPLOAD_PRIORITY' showUpgradeButton={false}>
-                <div className='mt-4 p-3 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-lg border border-purple-500/20'>
-                  <div className='flex items-center gap-2 mb-2'>
-                    <Crown className='w-4 h-4 text-purple-500' />
-                    <span className='text-sm font-medium text-purple-400'>
-                      {t('features.priorityProcessing', 'uploads')}
-                    </span>
-                  </div>
-                  <p className='text-xs text-muted-foreground'>
-                    {t('features.priorityDescription', 'uploads')}
-                  </p>
+              <div className='mt-4 p-3 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-lg border border-purple-500/20'>
+                <div className='flex items-center gap-2 mb-2'>
+                  <Crown className='w-4 h-4 text-purple-500' />
+                  <span className='text-sm font-medium text-purple-400'>
+                    {t('features.priorityProcessing', 'uploads')}
+                  </span>
                 </div>
-              </AccessGate>
+                <p className='text-xs text-muted-foreground'>
+                  {t('features.priorityDescription', 'uploads')}
+                </p>
+              </div>
             </CardContent>
           </Card>
         </motion.div>

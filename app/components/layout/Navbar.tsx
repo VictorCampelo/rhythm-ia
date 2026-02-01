@@ -19,6 +19,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useUserData } from '../../contexts/UserDataContext';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '../ui/tooltip';
 
 const navLinks = [
   {
@@ -85,7 +91,7 @@ export default function Navbar() {
   const { t } = useIntl();
 
   return (
-    <>
+    <TooltipProvider>
       <nav className='fixed top-0 w-full bg-gradient-to-b from-black/90 to-black/70 backdrop-blur-lg z-50 border-b border-white/10'>
         <div className='container mx-auto px-4'>
           <div className='flex items-center h-14 gap-3'>
@@ -109,20 +115,29 @@ export default function Navbar() {
 
             <div className='hidden md:flex items-center gap-2 flex-1'>
               {navLinks.map(({ href, icon: Icon, labelKey, gradient }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className={`group flex items-center justify-center w-9 h-9 rounded-md transition-all duration-300 ${gradient} hover:bg-gradient-to-br hover:bg-opacity-20`}
-                  aria-label={t(`layout.navbar.${labelKey}`)}
-                >
-                  <Icon
-                    className={`w-4.5 h-4.5 text-gray-300 group-hover:text-white group-hover:scale-110 transition-all`}
-                    suppressHydrationWarning
-                  />
-                  <span className='sr-only'>
-                    {t(`layout.navbar.${labelKey}`)}
-                  </span>
-                </Link>
+                <Tooltip key={href}>
+                  <TooltipTrigger asChild>
+                    <Link
+                      href={href}
+                      className={`group flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-300 ${gradient} hover:bg-gradient-to-br hover:shadow-lg hover:shadow-current/20 hover:scale-105 hover:bg-opacity-25`}
+                      aria-label={t(`layout.navbar.${labelKey}`)}
+                    >
+                      <Icon
+                        className={`w-5 h-5 text-gray-300 group-hover:text-white group-hover:drop-shadow-sm transition-all duration-300`}
+                        suppressHydrationWarning
+                      />
+                      <span className='sr-only'>
+                        {t(`layout.navbar.${labelKey}`)}
+                      </span>
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side='bottom'
+                    className='bg-black/90 text-white border-white/20'
+                  >
+                    <p>{t(`layout.navbar.${labelKey}`)}</p>
+                  </TooltipContent>
+                </Tooltip>
               ))}
             </div>
 
@@ -202,6 +217,6 @@ export default function Navbar() {
           </div>
         </div>
       )}
-    </>
+    </TooltipProvider>
   );
 }

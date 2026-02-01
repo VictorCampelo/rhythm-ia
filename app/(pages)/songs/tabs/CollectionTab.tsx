@@ -9,7 +9,6 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { useUserData } from '@/contexts/UserDataContext';
 import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
@@ -29,7 +28,6 @@ import {
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SearchFilter } from '../../../components/ui/search-filter';
 import { PublicationRequestForm } from '../components/PublicationRequestForm';
@@ -83,7 +81,6 @@ const POINT_VALUES = {
 
 export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
   const { data: session } = useSession();
-  const { hasActiveSubscription } = useUserData();
   const { t } = useIntl();
   const [musics, setMusics] = useState<SavedMusic[]>([]);
   const [total, setTotal] = useState(0);
@@ -181,12 +178,11 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
   }, [currentPage, totalPages, isLoading, isLoadingMore, loadMore]);
 
   useEffect(() => {
-    if (session?.user && hasActiveSubscription) {
+    if (session?.user) {
       fetchCollection(1);
     }
   }, [
     session,
-    hasActiveSubscription,
     debouncedSearchQuery,
     genreFilter,
     statusFilter,
@@ -200,19 +196,6 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
           {t('collection.loginRequired', 'songs')}
         </p>
         <LoginButton />
-      </div>
-    );
-  }
-
-  if (!hasActiveSubscription) {
-    return (
-      <div className='flex flex-col items-center justify-center h-full'>
-        <p className='text-lg text-white mb-4'>
-          {t('collection.subscriptionRequired', 'songs')}
-        </p>
-        <Link href='/premium'>
-          <Button>{t('collection.upgrade', 'songs')}</Button>
-        </Link>
       </div>
     );
   }
@@ -490,6 +473,9 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className='max-w-[95vw] w-full mx-auto sm:max-w-2xl lg:max-w-3xl max-h-[90dvh] overflow-y-auto border-slate-700/50 bg-slate-950/90 backdrop-blur-xl p-0 gap-0 overflow-hidden shadow-2xl shadow-purple-500/10'>
+          <DialogTitle className='sr-only'>
+            {selectedMusic?.title || 'Music Details'}
+          </DialogTitle>
           <AnimatePresence mode='wait'>
             {selectedMusic && (
               <motion.div
@@ -717,16 +703,14 @@ export function CollectionTab({ onStartPreloaded }: CollectionTabProps) {
 
                       <Button
                         variant='outline'
-                        asChild
+                        onClick={() => {
+                          setIsDialogOpen(false);
+                          window.location.href = `/studio?edit=${selectedMusic.songId}`;
+                        }}
                         className='h-12 justify-center gap-2 bg-slate-900/50 border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white transition-all font-bold rounded-xl'
                       >
-                        <Link
-                          href={`/studio?edit=${selectedMusic.songId}`}
-                          onClick={() => setIsDialogOpen(false)}
-                        >
-                          <Edit className='w-4 h-4' />
-                          {t('tabs.collection.edit', 'songs')}
-                        </Link>
+                        <Edit className='w-4 h-4' />
+                        {t('tabs.collection.edit', 'songs')}
                       </Button>
 
                       <Button
