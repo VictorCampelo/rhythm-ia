@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { useStripeCheckout } from '../../../hooks/use-stripe-checkout';
 import { AccessSubscriptionsCard } from './components/AccessSubscriptionsCard';
 import { StoreTabs } from './components/StoreTabs';
 import { StoreItem, UserPoints } from './components/UserPoints';
@@ -24,6 +25,7 @@ export function StoreClient() {
   const { t } = useIntl();
   const router = useRouter();
   const { data: session } = useSession();
+  const { handlePaymentResult } = useStripeCheckout();
   const [userPoints, setUserPoints] = useState<UserPoints>({
     points: 0,
     premiumFeatures: [],
@@ -36,6 +38,17 @@ export function StoreClient() {
       fetchUserPoints();
     }
   }, [session]);
+
+  useEffect(() => {
+    handlePaymentResult();
+    if (session?.user?.email) {
+      const timer = setTimeout(() => {
+        fetchUserPoints();
+      }, 2000); // Increased delay to allow webhook to process
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [handlePaymentResult, session]);
 
   const fetchUserPoints = async () => {
     setLoading(true);
@@ -90,8 +103,8 @@ export function StoreClient() {
         const errorData = await response.json();
         toast.error(
           errorData.error?.message ||
-            errorData.error ||
-            t('errorPurchasingItem', 'store')
+          errorData.error ||
+          t('errorPurchasingItem', 'store')
         );
       }
     } catch {

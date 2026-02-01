@@ -1,6 +1,6 @@
 'use client';
 
-import { getStripe } from '@/lib/utils/stripe';
+import { useStripeCheckout } from '@/hooks/use-stripe-checkout';
 import { useIntl } from '@/providers/IntlProvider';
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
@@ -15,12 +15,13 @@ import { PointsPackage, UserPoints } from './components/UserPoints';
 export function PointsClient() {
   const { t } = useIntl();
   const { data: session, status } = useSession();
+  const { createCheckoutSession, isLoading: stripeLoading } = useStripeCheckout();
   const [userPoints, setUserPoints] = useState<UserPoints>({
     points: 0,
     premiumFeatures: [],
   });
   const [loading, setLoading] = useState(true);
-  const [stripeLoading, setStripeLoading] = useState<string | null>(null);
+  const [currentPurchasing, setCurrentPurchasing] = useState<string | null>(null);
 
   useEffect(() => {
     if (session?.user?.email) {
@@ -53,44 +54,18 @@ export function PointsClient() {
       return;
     }
 
-    setStripeLoading(package_.id);
+    setCurrentPurchasing(package_.id);
+
     try {
-      const response = await fetch('/api/stripe/create-checkout-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'points',
-          amount: package_.price,
-          packageId: package_.id,
-        }),
+      await createCheckoutSession({
+        type: 'points',
+        amount: package_.price,
+        packageId: package_.id,
       });
-
-      if (response.ok) {
-        const { success, data } = await response.json();
-        if (success && data) {
-          const { sessionId } = data;
-          const stripe = await getStripe();
-
-          if (stripe) {
-            const { error } = await stripe.redirectToCheckout({ sessionId });
-            if (error) {
-              toast.error(error.message);
-            }
-          }
-        }
-      } else {
-        const errorData = await response.json();
-        toast.error(
-          errorData.error?.message ||
-            errorData.error ||
-            'Error creating checkout session'
-        );
-      }
     } catch (error) {
-      console.error('Error:', error);
-      toast.error('Error processing purchase');
+      console.error('Purchase error:', error);
     } finally {
-      setStripeLoading(null);
+      setCurrentPurchasing(null);
     }
   };
 
@@ -111,9 +86,9 @@ export function PointsClient() {
 
         <PointBuyListCard
           t={t}
-          stripeLoading={stripeLoading}
+          stripeLoading={currentPurchasing}
           purchasePoints={purchasePoints}
-        ></PointBuyListCard>
+        />
       </div>
     </div>
   );

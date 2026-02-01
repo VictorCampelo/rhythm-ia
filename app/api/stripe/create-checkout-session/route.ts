@@ -11,21 +11,28 @@ import { stripe } from '@/lib/utils/stripe-server';
 import { getServerSession } from 'next-auth/next';
 import { NextRequest, NextResponse } from 'next/server';
 
-const isLikelyStripePriceId = (
-  value: unknown,
-  planId: unknown
-): value is string => {
-  if (typeof value !== 'string') return false;
-  if (value.length === 0) return false;
-  if (!/^price_[A-Za-z0-9]+$/.test(value)) return false;
-  if (typeof planId === 'string' && value === `price_${planId}`) return false;
-  return true;
+interface CheckoutSessionRequest {
+  type: 'points' | 'subscription';
+  amount?: number;
+  packageId?: string;
+  planId?: string;
+  stripePriceId?: string;
+  interval?: string;
+}
+
+const validateStripePriceId = (value: unknown): value is string => {
+  return (
+    typeof value === 'string' &&
+    value.length > 0 &&
+    /^price_[A-Za-z0-9]+$/.test(value)
+  );
 };
 
 export async function POST(request: NextRequest) {
   try {
-    // Check if Stripe is properly configured
+    // Validate Stripe configuration
     if (!process.env.STRIPE_SECRET_KEY) {
+      console.error('STRIPE_SECRET_KEY is not configured');
       return NextResponse.json(
         createErrorResponse(
           'SERVICE_UNAVAILABLE',
@@ -35,165 +42,205 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Validate user session
     const session = await getServerSession(authOptions);
-
-    if (!session?.user?.email) {
+    if (!session?.user?.email || !session.user.id) {
       return NextResponse.json(
-        createErrorResponse('UNAUTHORIZED', 'Unauthorized'),
+        createErrorResponse('UNAUTHORIZED', 'Authentication required'),
         { status: 401 }
       );
     }
 
-    const { type, amount, packageId, planId, stripePriceId, interval } =
-      await request.json();
-
-    if (!type) {
+    // Parse and validate request body
+    let requestData: CheckoutSessionRequest;
+    try {
+      requestData = await request.json();
+    } catch {
       return NextResponse.json(
-        createErrorResponse('BAD_REQUEST', 'Missing required fields'),
+        createErrorResponse('BAD_REQUEST', 'Invalid JSON in request body'),
         { status: 400 }
       );
     }
 
+    const { type, amount, packageId, planId, stripePriceId, interval } = requestData;
+
+    if (!type || !['points', 'subscription'].includes(type)) {
+      return NextResponse.json(
+        createErrorResponse('BAD_REQUEST', 'Invalid or missing type field'),
+        { status: 400 }
+      );
+    }
+
+    // Create checkout session based on type
     let checkoutSession;
 
     if (type === 'points') {
-      const pkg = packageId ? POINTS_PACKAGE_BY_ID[packageId] : null;
-      const priceCents = pkg ? pkg.price : Number(amount);
-      const pointsToGive = pkg ? pkg.points : Math.round(Number(amount) / 10);
-
-      if (!pkg && (amount == null || amount === '')) {
-        return NextResponse.json(
-          createErrorResponse(
-            'BAD_REQUEST',
-            'Missing amount or packageId for points purchase'
-          ),
-          { status: 400 }
-        );
-      }
-
-      checkoutSession = await stripe.checkout.sessions.create({
-        payment_method_types: ['card'],
-        line_items: [
-          {
-            price_data: {
-              currency: 'usd',
-              product_data: {
-                name: `${pointsToGive} Points`,
-                description: 'Rhyffy Game Points',
-                images: ['https://rhyffy.com/placeholder-logo.png'],
-              },
-              unit_amount: priceCents,
-            },
-            quantity: 1,
-          },
-        ],
-        mode: 'payment',
-        success_url: `${process.env.NEXTAUTH_URL}/store?success=true&type=points&amount=${pointsToGive}`,
-        cancel_url: `${process.env.NEXTAUTH_URL}/store?canceled=true`,
-        metadata: {
-          userId: session.user.id || '',
-          userEmail: session.user.email,
-          type: 'points',
-          amount: pointsToGive.toString(),
-        },
+      checkoutSession = await createPointsCheckoutSession({
+        packageId,
+        amount,
+        userId: session.user.id,
+        userEmail: session.user.email,
       });
     } else if (type === 'subscription') {
-      if (amount == null || amount === '') {
-        return NextResponse.json(
-          createErrorResponse('BAD_REQUEST', 'Missing required fields'),
-          { status: 400 }
-        );
-      }
-      // Validate subscription plan from database
-      if (!planId) {
-        return NextResponse.json(
-          createErrorResponse(
-            'BAD_REQUEST',
-            'Plan ID is required for subscription'
-          ),
-          { status: 400 }
-        );
-      }
-
-      const { db } = await connectToDatabase();
-      const plansCollection =
-        db.collection<SubscriptionPlan>('subscriptionPlans');
-
-      const plan = await plansCollection.findOne({
-        id: planId,
-        isActive: true,
+      checkoutSession = await createSubscriptionCheckoutSession({
+        planId,
+        stripePriceId,
+        amount,
+        interval,
+        userId: session.user.id,
+        userEmail: session.user.email,
       });
+    }
 
-      if (!plan) {
-        return NextResponse.json(
-          createErrorResponse(
-            'BAD_REQUEST',
-            'Invalid or inactive subscription plan'
-          ),
-          { status: 400 }
-        );
-      }
-
-      // Validate price matches
-      if (plan.price !== amount) {
-        return NextResponse.json(
-          createErrorResponse('BAD_REQUEST', 'Price mismatch detected'),
-          { status: 400 }
-        );
-      }
-
-      // Validate interval matches
-      if (plan.interval !== interval) {
-        return NextResponse.json(
-          createErrorResponse('BAD_REQUEST', 'Interval mismatch detected'),
-          { status: 400 }
-        );
-      }
-
-      if (!isLikelyStripePriceId(stripePriceId, planId)) {
-        return NextResponse.json(
-          createErrorResponse(
-            'INVALID_PRICE_ID',
-            'Valid Stripe Price ID is required. Please configure Stripe Price IDs in the subscription plans.'
-          ),
-          { status: 400 }
-        );
-      }
-
-      checkoutSession = await stripe.checkout.sessions.create({
-        payment_method_types: ['card'],
-        line_items: [
-          {
-            price: stripePriceId,
-            quantity: 1,
-          },
-        ],
-        mode: 'subscription',
-        success_url: `${process.env.NEXTAUTH_URL}/store?success=true&type=subscription&plan=${planId}`,
-        cancel_url: `${process.env.NEXTAUTH_URL}/store?canceled=true`,
-        metadata: {
-          userId: session.user.id || '',
-          userEmail: session.user.email,
-          type: 'subscription',
-          planId: planId,
-          stripePriceId: stripePriceId || '',
-        },
-      });
-    } else {
+    if (!checkoutSession) {
       return NextResponse.json(
-        createErrorResponse('BAD_REQUEST', 'Invalid type'),
-        { status: 400 }
+        createErrorResponse('INTERNAL_ERROR', 'Failed to create checkout session'),
+        { status: 500 }
       );
     }
 
     return NextResponse.json(
-      createSuccessResponse({ sessionId: checkoutSession.id })
+      createSuccessResponse({
+        sessionId: checkoutSession.id,
+        url: checkoutSession.url
+      })
     );
   } catch (error) {
+    console.error('Checkout session creation error:', error);
     handleServiceError(error, 'Error creating checkout session');
     return NextResponse.json(
       createErrorResponse('INTERNAL_ERROR', 'Internal server error'),
       { status: 500 }
     );
   }
+}
+
+async function createPointsCheckoutSession({
+  packageId,
+  amount,
+  userId,
+  userEmail,
+}: {
+  packageId?: string;
+  amount?: number;
+  userId: string;
+  userEmail: string;
+}) {
+  const pkg = packageId ? POINTS_PACKAGE_BY_ID[packageId] : null;
+  const priceCents = pkg ? pkg.price : Number(amount);
+  const pointsToGive = pkg ? pkg.points : Math.round(Number(amount || 0) / 10);
+
+  if (!pkg && (!amount || amount <= 0)) {
+    throw new Error('Missing or invalid amount for points purchase');
+  }
+
+  if (priceCents <= 0 || pointsToGive <= 0) {
+    throw new Error('Invalid price or points calculation');
+  }
+
+  return await stripe.checkout.sessions.create({
+    payment_method_types: ['card'],
+    line_items: [
+      {
+        price_data: {
+          currency: 'usd',
+          product_data: {
+            name: `${pointsToGive} Points`,
+            description: 'Rhyffy Game Points',
+            images: [`${process.env.NEXTAUTH_URL}/placeholder-logo.png`],
+          },
+          unit_amount: priceCents,
+        },
+        quantity: 1,
+      },
+    ],
+    mode: 'payment',
+    success_url: `${process.env.NEXTAUTH_URL}/store?success=true&type=points&amount=${pointsToGive}`,
+    cancel_url: `${process.env.NEXTAUTH_URL}/store?canceled=true`,
+    metadata: {
+      userId,
+      userEmail,
+      type: 'points',
+      amount: pointsToGive.toString(),
+      packageId: packageId || '',
+    },
+  });
+}
+
+async function createSubscriptionCheckoutSession({
+  planId,
+  stripePriceId,
+  amount,
+  interval,
+  userId,
+  userEmail,
+}: {
+  planId?: string;
+  stripePriceId?: string;
+  amount?: number;
+  interval?: string;
+  userId: string;
+  userEmail: string;
+}) {
+  if (!planId || !stripePriceId || !amount || !interval) {
+    throw new Error('Missing required fields for subscription');
+  }
+
+  if (!validateStripePriceId(stripePriceId)) {
+    throw new Error('Invalid Stripe Price ID format');
+  }
+
+  // Validate subscription plan from database
+  const { db } = await connectToDatabase();
+  const plansCollection = db.collection<SubscriptionPlan>('subscriptionPlans');
+
+  const plan = await plansCollection.findOne({
+    id: planId,
+    isActive: true,
+  });
+
+  if (!plan) {
+    throw new Error('Invalid or inactive subscription plan');
+  }
+
+  // Validate price and interval match
+  if (plan.price !== amount) {
+    throw new Error('Price mismatch detected');
+  }
+
+  if (plan.interval !== interval) {
+    throw new Error('Interval mismatch detected');
+  }
+
+  if (plan.stripePriceId !== stripePriceId) {
+    throw new Error('Stripe Price ID mismatch detected');
+  }
+
+  return await stripe.checkout.sessions.create({
+    payment_method_types: ['card'],
+    line_items: [
+      {
+        price: stripePriceId,
+        quantity: 1,
+      },
+    ],
+    mode: 'subscription',
+    success_url: `${process.env.NEXTAUTH_URL}/store?success=true&type=subscription&plan=${planId}`,
+    cancel_url: `${process.env.NEXTAUTH_URL}/store?canceled=true`,
+    subscription_data: {
+      metadata: {
+        userId,
+        userEmail,
+        planId,
+        stripePriceId,
+      },
+    },
+    metadata: {
+      userId,
+      userEmail,
+      type: 'subscription',
+      planId,
+      stripePriceId,
+    },
+  });
 }

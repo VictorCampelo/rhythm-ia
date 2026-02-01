@@ -1,18 +1,19 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { getStripe } from '@/lib/utils/stripe';
 import { useIntl } from '@/providers/IntlProvider';
 import { motion } from 'framer-motion';
 import { Check, Crown, Loader2, Sparkles, Star, Zap } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { useStripeCheckout } from '../../../../hooks/use-stripe-checkout';
 import { SubscriptionPlan, UserPoints, iconMap } from './components/UserPoints';
 
 export function SubscriptionClient() {
   const { t } = useIntl();
   const { data: session } = useSession();
+  const { createCheckoutSession, isLoading: stripeLoading } = useStripeCheckout();
   const [userPoints, setUserPoints] = useState<UserPoints>({
     points: 0,
     premiumFeatures: [],
@@ -22,7 +23,7 @@ export function SubscriptionClient() {
   >([]);
   const [isLoading, setIsLoading] = useState(true);
   const [plansLoading, setPlansLoading] = useState(true);
-  const [stripeLoading, setStripeLoading] = useState<string | null>(null);
+  const [currentSubscribing, setCurrentSubscribing] = useState<string | null>(null);
 
   useEffect(() => {
     fetchSubscriptionPlans();
@@ -68,52 +69,20 @@ export function SubscriptionClient() {
     if (userPoints.hasActiveSubscription)
       return toast.error('You already have an active subscription');
 
-    setStripeLoading(plan.id);
-    try {
-      const response = await fetch('/api/stripe/create-checkout-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'subscription',
-          amount: plan.price,
-          planId: plan.id,
-          stripePriceId: plan.stripePriceId,
-          interval: plan.interval,
-        }),
-      });
+    setCurrentSubscribing(plan.id);
 
-      if (response.ok) {
-        const { success, data } = await response.json();
-        console.log('Checkout session response:', { success, data });
-        if (success && data) {
-          const stripe = await getStripe();
-          console.log('Stripe instance:', stripe);
-          if (stripe) {
-            console.log(
-              'Redirecting to checkout with sessionId:',
-              data.sessionId
-            );
-            const { error } = await stripe.redirectToCheckout({
-              sessionId: data.sessionId,
-            });
-            if (error) {
-              console.error('Stripe redirect error:', error);
-              toast.error(error.message);
-            }
-          } else {
-            console.error('Stripe instance is null');
-            toast.error('Failed to initialize Stripe');
-          }
-        }
-      } else {
-        const errorData = await response.json();
-        console.error('Checkout session error:', errorData);
-        toast.error('Error creating checkout session');
-      }
-    } catch {
-      toast.error('Error processing subscription');
+    try {
+      await createCheckoutSession({
+        type: 'subscription',
+        amount: plan.price,
+        planId: plan.id,
+        stripePriceId: plan.stripePriceId,
+        interval: plan.interval,
+      });
+    } catch (error) {
+      console.error('Subscription error:', error);
     } finally {
-      setStripeLoading(null);
+      setCurrentSubscribing(null);
     }
   };
 
@@ -176,10 +145,9 @@ export function SubscriptionClient() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 * (index + 1) }}
                 className={`group relative flex flex-col rounded-3xl border p-8 backdrop-blur-xl transition-all hover:-translate-y-2
-                  ${
-                    isPopular
-                      ? 'bg-gradient-to-b from-primary/10 to-background border-primary/50 shadow-[0_0_40px_-10px_rgba(168,85,247,0.3)]'
-                      : 'bg-white/5 border-white/10 hover:border-white/20'
+                  ${isPopular
+                    ? 'bg-gradient-to-b from-primary/10 to-background border-primary/50 shadow-[0_0_40px_-10px_rgba(168,85,247,0.3)]'
+                    : 'bg-white/5 border-white/10 hover:border-white/20'
                   }`}
               >
                 {isPopular && (
@@ -249,15 +217,14 @@ export function SubscriptionClient() {
 
                 <Button
                   onClick={() => subscribeToPlan(plan)}
-                  disabled={!!stripeLoading}
+                  disabled={!!currentSubscribing}
                   className={`h-12 w-full rounded-xl text-lg font-bold transition-all
-                    ${
-                      isPopular
-                        ? 'bg-gradient-to-r from-primary to-accent hover:shadow-[0_0_20px_rgba(168,85,247,0.5)] text-white'
-                        : 'bg-white text-black hover:bg-gray-200'
+                    ${isPopular
+                      ? 'bg-gradient-to-r from-primary to-accent hover:shadow-[0_0_20px_rgba(168,85,247,0.5)] text-white'
+                      : 'bg-white text-black hover:bg-gray-200'
                     }`}
                 >
-                  {stripeLoading === plan.id ? (
+                  {currentSubscribing === plan.id ? (
                     <Loader2 className='mr-2 h-5 w-5 animate-spin' />
                   ) : (
                     <>
