@@ -19,8 +19,8 @@ export async function POST() {
     const subscriptionPlans: Omit<SubscriptionPlan, '_id'>[] =
       SUBSCRIPTION_PLANS.map(plan => ({
         id: plan.id,
-        name: plan.id, // Use ID as name for DB to match translation key logic
-        description: plan.id, // Use ID as description key
+        name: plan.id,
+        description: plan.id,
         price: plan.price,
         originalPrice: plan.originalPrice,
         discount: plan.discount,
@@ -28,15 +28,15 @@ export async function POST() {
         popular: !!plan.popular,
         bestValue: !!plan.bestValue,
         features: plan.features.map(f => ({
-          name: f.name, // Key
-          description: f.name, // Key (UI will use t(`features.${key}.description`))
+          name: f.name,
+          description: f.name,
           icon: f.icon,
         })),
-        benefits: [], // Cleared benefits as requested to simplify
+        benefits: [],
         stripeProductId: '',
         stripePriceId: '',
         isActive: true,
-        sortOrder: plan.interval === 'yearly' ? 2 : 1, // Simple sort
+        sortOrder: plan.interval === 'yearly' ? 2 : 1,
         createdAt: new Date(),
         updatedAt: new Date(),
       }));

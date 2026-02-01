@@ -15,7 +15,8 @@ const isLikelyStripePriceId = (
   value: unknown,
   planId: unknown
 ): value is string => {
-  if (typeof value !== 'string' || value.length === 0) return false;
+  if (typeof value !== 'string') return false;
+  if (value.length === 0) return false;
   if (!/^price_[A-Za-z0-9]+$/.test(value)) return false;
   if (typeof planId === 'string' && value === `price_${planId}`) return false;
   return true;
@@ -149,37 +150,24 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const shouldUseStripePriceId = isLikelyStripePriceId(
-        stripePriceId,
-        planId
-      );
+      if (!isLikelyStripePriceId(stripePriceId, planId)) {
+        return NextResponse.json(
+          createErrorResponse(
+            'INVALID_PRICE_ID',
+            'Valid Stripe Price ID is required. Please configure Stripe Price IDs in the subscription plans.'
+          ),
+          { status: 400 }
+        );
+      }
 
       checkoutSession = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
-        line_items: shouldUseStripePriceId
-          ? [
-              {
-                price: stripePriceId,
-                quantity: 1,
-              },
-            ]
-          : [
-              {
-                price_data: {
-                  currency: 'brl',
-                  product_data: {
-                    name: plan.name,
-                    description: plan.description,
-                    images: ['https://rhyffy.com/Rhyffy.png'],
-                  },
-                  unit_amount: plan.price,
-                  recurring: {
-                    interval: plan.interval === 'yearly' ? 'year' : 'month',
-                  },
-                },
-                quantity: 1,
-              },
-            ],
+        line_items: [
+          {
+            price: stripePriceId,
+            quantity: 1,
+          },
+        ],
         mode: 'subscription',
         success_url: `${process.env.NEXTAUTH_URL}/store?success=true&type=subscription&plan=${planId}`,
         cancel_url: `${process.env.NEXTAUTH_URL}/store?canceled=true`,
