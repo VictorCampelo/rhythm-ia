@@ -82,8 +82,8 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
         toast.success(`Compra realizada com sucesso! Você recebeu ${amount} pontos.`);
       } else if (type === 'subscription' && plan) {
         toast.success('Assinatura ativada com sucesso! Bem-vindo ao Premium!');
-        // Refresh user data to get updated subscription status
-        // This will be called by the parent component
+        // Trigger subscription activation endpoint
+        activateSubscription();
       } else {
         toast.success('Pagamento processado com sucesso!');
       }
@@ -108,6 +108,27 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
       router.replace(newUrl.pathname + newUrl.search);
     }
   }, [searchParams, router]);
+
+  const activateSubscription = useCallback(async () => {
+    try {
+      console.log('🔄 Attempting to activate subscription...');
+      const response = await fetch('/api/stripe/activate-subscription', {
+        method: 'POST',
+      });
+
+      if (response.ok) {
+        const { success, data } = await response.json();
+        if (success) {
+          console.log('✅ Subscription activated:', data);
+        }
+      } else {
+        console.log('⚠️ Subscription activation response:', response.status);
+      }
+    } catch (error) {
+      console.error('⚠️ Error activating subscription:', error);
+      // Don't show error to user, webhook might still process it
+    }
+  }, []);
 
   // Handle payment result on component mount
   useEffect(() => {
