@@ -26,6 +26,18 @@
   "owned": "所有済み",
   "viewDetails": "詳細を見る",
   "comingSoon": "近日公開",
+  "themes": "テーマ",
+  "backgrounds": "背景",
+  "colors": "カラー",
+  "notes": "ノート",
+  "effects": "エフェクト",
+  "trails": "トレイル",
+  "sounds": "サウンド",
+  "visualizers": "ビジュアライザー",
+  "subcategoryDescription": "ゲームの{category}をカスタマイズ",
+  "noItemsAvailable": "このカテゴリには利用可能なアイテムがありません",
+  "subtitle": "限定コスメティックアイテムをアンロック",
+  "pointsBalance": "ポイント残高",
   "processing": "処理中...",
   "insufficientPoints": "ポイント不足",
   "purchase": "購入",
@@ -83,6 +95,122 @@
     "studioAccess": {
       "name": "スタジオアクセス",
       "description": "独自の音楽作品を作成して提出"
+    },
+    "themeDarkNeon": {
+      "name": "ダークネオンテーマ",
+      "description": "鮮やかなネオン効果のダークテーマ"
+    },
+    "themeLightMinimal": {
+      "name": "ライトミニマルテーマ",
+      "description": "明るい色のクリーンなミニマリストデザイン"
+    },
+    "themeCyberpunk": {
+      "name": "サイバーパンクテーマ",
+      "description": "未来的なサイバーパンクスタイル"
+    },
+    "themeRetroWave": {
+      "name": "レトロウェーブテーマ",
+      "description": "80年代の美学と鮮やかな色"
+    },
+    "bgGalaxy": {
+      "name": "ギャラクシー背景",
+      "description": "銀河と星の宇宙背景"
+    },
+    "bgAbstract": {
+      "name": "抽象背景",
+      "description": "抽象的で幾何学的なパターン"
+    },
+    "bgNature": {
+      "name": "自然背景",
+      "description": "リラックスできる自然の風景"
+    },
+    "bgCity": { "name": "都市背景", "description": "モダンな都市の景色" },
+    "colorRainbow": {
+      "name": "レインボーカラー",
+      "description": "鮮やかでカラフルなパレット"
+    },
+    "colorFire": {
+      "name": "ファイアカラー",
+      "description": "暖かい赤とオレンジのトーン"
+    },
+    "colorOcean": {
+      "name": "オーシャンカラー",
+      "description": "クールな青と緑のトーン"
+    },
+    "colorSunset": {
+      "name": "サンセットカラー",
+      "description": "ピンク、オレンジ、紫のグラデーション"
+    },
+    "noteHearts": { "name": "ハートノート", "description": "ハート型のノート" },
+    "noteStars": { "name": "スターノート", "description": "星型のノート" },
+    "noteGems": { "name": "ジェムノート", "description": "宝石型のノート" },
+    "noteMusical": {
+      "name": "ミュージカルノート",
+      "description": "クラシックな音楽記号"
+    },
+    "effectParticles": {
+      "name": "パーティクルエフェクト",
+      "description": "ノートヒット時の浮遊パーティクル"
+    },
+    "effectExplosions": {
+      "name": "爆発エフェクト",
+      "description": "ノートヒット時のカラフルな爆発"
+    },
+    "effectLightning": {
+      "name": "ライトニングエフェクト",
+      "description": "ノートヒット時の電気稲妻"
+    },
+    "effectSparkles": {
+      "name": "スパークルエフェクト",
+      "description": "ノートヒット時のきらめく輝き"
+    },
+    "trailNeon": {
+      "name": "ネオントレイル",
+      "description": "明るいネオントレイル"
+    },
+    "trailFire": {
+      "name": "ファイアトレイル",
+      "description": "炎効果のトレイル"
+    },
+    "trailRainbow": {
+      "name": "レインボートレイル",
+      "description": "マルチカラートレイル"
+    },
+    "trailSmoke": {
+      "name": "スモークトレイル",
+      "description": "煙効果のトレイル"
+    },
+    "soundSynth": {
+      "name": "シンセサウンド",
+      "description": "電子シンセサイザーサウンド"
+    },
+    "soundPiano": {
+      "name": "ピアノサウンド",
+      "description": "クラシックなピアノサウンド"
+    },
+    "soundDrums": {
+      "name": "ドラムサウンド",
+      "description": "パーカッシブなドラムサウンド"
+    },
+    "sound8bit": {
+      "name": "8ビットサウンド",
+      "description": "レトロなビデオゲームサウンド"
+    },
+    "visualizerBars": {
+      "name": "バービジュアライザー",
+      "description": "クラシックなオーディオバー"
+    },
+    "visualizerWave": {
+      "name": "ウェーブビジュアライザー",
+      "description": "流動的な波形"
+    },
+    "visualizerCircle": {
+      "name": "サークルビジュアライザー",
+      "description": "円形ビジュアライゼーション"
+    },
+    "visualizerSpectrum": {
+      "name": "スペクトラムビジュアライザー",
+      "description": "フル周波数スペクトラム"
     }
   }
 }

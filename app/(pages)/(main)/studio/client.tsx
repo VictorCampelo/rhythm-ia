@@ -7,7 +7,17 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { useIntl } from '@/providers/IntlProvider';
-import { Clock, Loader2, Maximize2, Save, Settings2, Trash2, Volume2, XCircle, XCircle as XCircleIcon } from 'lucide-react';
+import {
+  Clock,
+  Loader2,
+  Maximize2,
+  Save,
+  Settings2,
+  Trash2,
+  Volume2,
+  XCircle,
+  XCircle as XCircleIcon,
+} from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ClickablePoint } from '../../../lib/types/game-canvas-types';
@@ -273,7 +283,10 @@ export default function StudioClient() {
                     <div className='flex items-center justify-between text-[10px] text-slate-500 font-bold uppercase'>
                       <div className='flex items-center gap-1.5'>
                         <Clock className='h-3 w-3' />
-                        {t('duration', 'studio').replace('{value}', (selectedPoint.duration || 0).toFixed(2))}
+                        {t('duration', 'studio').replace(
+                          '{value}',
+                          (selectedPoint.duration || 0).toFixed(2)
+                        )}
                       </div>
                     </div>
                     <Slider
@@ -292,7 +305,10 @@ export default function StudioClient() {
                     <div className='flex items-center justify-between text-[10px] text-slate-500 font-bold uppercase'>
                       <div className='flex items-center gap-1.5'>
                         <Maximize2 className='h-3 w-3' />
-                        {t('size', 'studio').replace('{value}', (selectedPoint.intensity || 1).toFixed(2))}
+                        {t('size', 'studio').replace(
+                          '{value}',
+                          (selectedPoint.intensity || 1).toFixed(2)
+                        )}
                       </div>
                     </div>
                     <Slider

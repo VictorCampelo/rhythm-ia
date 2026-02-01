@@ -117,6 +117,23 @@
         "loadFailed": "Falha ao carregar músicas da galeria da comunidade",
         "addFailed": "Falha ao adicionar música à coleção"
       }
+    },
+    "premium": {
+      "label": "Premium",
+      "empty": {
+        "title": "Nenhuma Música Premium Disponível",
+        "description": "Volte mais tarde para novas músicas premium!"
+      },
+      "purchase": "Comprar por {points} pontos",
+      "owned": "Adquirido",
+      "allGenres": "Todos os Gêneros",
+      "showingResults": "Mostrando {start}-{end} de {total} resultados",
+      "points": "pontos",
+      "unknownGenre": "Desconhecido",
+      "errors": {
+        "loadFailed": "Falha ao carregar músicas premium",
+        "purchaseFailed": "Falha ao comprar música"
+      }
     }
   },
   "difficulty": "Dificuldade",

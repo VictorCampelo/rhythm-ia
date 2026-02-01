@@ -1,6 +1,7 @@
+import { PREMIUM_LIMITS } from '@/lib/config/subscription';
+import { getUsersCollection } from '@/lib/database/collections';
 import { studioSaveSchema } from '@/lib/schemas/studio';
 import { StudioService } from '@/lib/services/studio-service';
-import { getUserPremiumFeatures } from '@/lib/services/user-service';
 import {
   createErrorResponse,
   createSuccessResponse,
@@ -13,17 +14,53 @@ export const POST = withAuthAndValidation(
   studioSaveSchema,
   async (request: NextRequest, data, { user }: ApiContext) => {
     try {
-      const premiumFeatures = await getUserPremiumFeatures(user.email);
-      console.log('Premium features:', premiumFeatures);
+      const users = await getUsersCollection();
+      const userDoc = await users.findOne({ email: user.email });
 
-      if (!premiumFeatures.includes('studio_access')) {
+      const hasActiveSubscription = userDoc?.hasActiveSubscription || false;
+      const subscriptionExpiry = userDoc?.subscriptionExpiresAt
+        ? new Date(userDoc.subscriptionExpiresAt)
+        : null;
+      const isSubscriptionValid =
+        hasActiveSubscription &&
+        subscriptionExpiry &&
+        subscriptionExpiry > new Date();
+
+      if (!isSubscriptionValid) {
         return NextResponse.json(
           createErrorResponse(
-            'PREMIUM_REQUIRED',
-            'Studio access required to save music. Subscribe to Premium or purchase Studio Access.'
+            'SUBSCRIPTION_REQUIRED',
+            'Active subscription required to save music in the studio.'
           ),
           { status: 403 }
         );
+      }
+
+      const subscriptionType = userDoc?.subscriptionType || '';
+      const isPremiumPlus = subscriptionType.includes('plus');
+      const maxSongs = isPremiumPlus
+        ? PREMIUM_LIMITS.studio_songs.premium_plus
+        : PREMIUM_LIMITS.studio_songs.premium;
+
+      if (!data.isUpdate) {
+        const { connectToDatabase } = await import('@/lib/database/connection');
+        const { db } = await connectToDatabase();
+        const musicCollection = db.collection('music');
+
+        const userSongsCount = await musicCollection.countDocuments({
+          creatorEmail: user.email,
+          isStudioCreated: true,
+        });
+
+        if (userSongsCount >= maxSongs) {
+          return NextResponse.json(
+            createErrorResponse(
+              'LIMIT_REACHED',
+              `You have reached your studio limit of ${maxSongs} songs. ${isPremiumPlus ? 'This is the maximum limit.' : 'Upgrade to Premium Plus for 100 songs.'}`
+            ),
+            { status: 403 }
+          );
+        }
       }
 
       try {

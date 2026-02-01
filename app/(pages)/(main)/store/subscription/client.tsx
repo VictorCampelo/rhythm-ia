@@ -13,8 +13,13 @@ import { SubscriptionPlan, UserPoints, iconMap } from './components/UserPoints';
 export function SubscriptionClient() {
   const { t } = useIntl();
   const { data: session } = useSession();
-  const [userPoints, setUserPoints] = useState<UserPoints>({ points: 0, premiumFeatures: [] });
-  const [subscriptionPlans, setSubscriptionPlans] = useState<SubscriptionPlan[]>([]);
+  const [userPoints, setUserPoints] = useState<UserPoints>({
+    points: 0,
+    premiumFeatures: [],
+  });
+  const [subscriptionPlans, setSubscriptionPlans] = useState<
+    SubscriptionPlan[]
+  >([]);
   const [isLoading, setIsLoading] = useState(true);
   const [plansLoading, setPlansLoading] = useState(true);
   const [stripeLoading, setStripeLoading] = useState<string | null>(null);
@@ -60,7 +65,8 @@ export function SubscriptionClient() {
 
   const subscribeToPlan = async (plan: SubscriptionPlan) => {
     if (!session?.user?.email) return toast.error('Please login to subscribe');
-    if (userPoints.hasActiveSubscription) return toast.error('You already have an active subscription');
+    if (userPoints.hasActiveSubscription)
+      return toast.error('You already have an active subscription');
 
     setStripeLoading(plan.id);
     try {
@@ -81,7 +87,9 @@ export function SubscriptionClient() {
         if (success && data) {
           const stripe = await getStripe();
           if (stripe) {
-            const { error } = await stripe.redirectToCheckout({ sessionId: data.sessionId });
+            const { error } = await stripe.redirectToCheckout({
+              sessionId: data.sessionId,
+            });
             if (error) toast.error(error.message);
           }
         }
@@ -143,7 +151,9 @@ export function SubscriptionClient() {
 
         <div className='grid gap-8 md:grid-cols-2 lg:grid-cols-4'>
           {subscriptionPlans.map((plan, index) => {
-            const isPopular = plan.name.toLowerCase().includes('annual') || plan.name.toLowerCase().includes('plus');
+            const isPopular =
+              plan.name.toLowerCase().includes('annual') ||
+              plan.name.toLowerCase().includes('plus');
             // const isCurrent = userPoints.subscriptionType === plan.id; // Correct check if we had subscriptionType mapped correctly
             return (
               <motion.div
@@ -152,9 +162,10 @@ export function SubscriptionClient() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 * (index + 1) }}
                 className={`group relative flex flex-col rounded-3xl border p-8 backdrop-blur-xl transition-all hover:-translate-y-2
-                  ${isPopular
-                    ? 'bg-gradient-to-b from-primary/10 to-background border-primary/50 shadow-[0_0_40px_-10px_rgba(168,85,247,0.3)]'
-                    : 'bg-white/5 border-white/10 hover:border-white/20'
+                  ${
+                    isPopular
+                      ? 'bg-gradient-to-b from-primary/10 to-background border-primary/50 shadow-[0_0_40px_-10px_rgba(168,85,247,0.3)]'
+                      : 'bg-white/5 border-white/10 hover:border-white/20'
                   }`}
               >
                 {isPopular && (
@@ -168,11 +179,23 @@ export function SubscriptionClient() {
                     <h3 className='text-xl font-bold uppercase tracking-wide'>
                       {t(`plans.${plan.id}.name`, 'subscription')}
                     </h3>
-                    {isPopular ? <Crown className='h-6 w-6 text-accent' /> : <Star className='h-6 w-6 text-muted-foreground' />}
+                    {isPopular ? (
+                      <Crown className='h-6 w-6 text-accent' />
+                    ) : (
+                      <Star className='h-6 w-6 text-muted-foreground' />
+                    )}
                   </div>
                   <div className='flex items-baseline gap-1'>
-                    <span className='text-4xl font-bold'>R$ {plan.price / 100}</span>
-                    <span className='text-muted-foreground'>/{t(plan.interval === 'yearly' ? 'yearly' : 'monthly', 'subscription')}</span>
+                    <span className='text-4xl font-bold'>
+                      R$ {plan.price / 100}
+                    </span>
+                    <span className='text-muted-foreground'>
+                      /
+                      {t(
+                        plan.interval === 'yearly' ? 'yearly' : 'monthly',
+                        'subscription'
+                      )}
+                    </span>
                   </div>
                 </div>
 
@@ -182,18 +205,27 @@ export function SubscriptionClient() {
                     // The seed has names like 'Premium Songs', 'Studio Access'
                     // We can map these or assume the key is the camelCase version.
                     // For now, let's use a helper or simple conversion if possible, or fallback.
-                    const featureKey = feature.name.replace(/\s+/g, '').replace(/^\w/, c => c.toLowerCase());
+                    const featureKey = feature.name
+                      .replace(/\s+/g, '')
+                      .replace(/^\w/, c => c.toLowerCase());
                     return (
                       <div key={i} className='flex items-start gap-3'>
-                        <div className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${isPopular ? 'bg-primary/20 text-primary' : 'bg-white/10 text-muted-foreground'}`}>
-                          {iconMap[feature.icon] || <Check className='h-3 w-3' />}
+                        <div
+                          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${isPopular ? 'bg-primary/20 text-primary' : 'bg-white/10 text-muted-foreground'}`}
+                        >
+                          {iconMap[feature.icon] || (
+                            <Check className='h-3 w-3' />
+                          )}
                         </div>
                         <div className='flex flex-col'>
                           <span className='text-sm font-semibold text-gray-200'>
                             {t(`features.${featureKey}.name`, 'subscription')}
                           </span>
                           <span className='text-xs text-gray-400'>
-                            {t(`features.${featureKey}.description`, 'subscription')}
+                            {t(
+                              `features.${featureKey}.description`,
+                              'subscription'
+                            )}
                           </span>
                         </div>
                       </div>
@@ -205,9 +237,10 @@ export function SubscriptionClient() {
                   onClick={() => subscribeToPlan(plan)}
                   disabled={!!stripeLoading}
                   className={`h-12 w-full rounded-xl text-lg font-bold transition-all
-                    ${isPopular
-                      ? 'bg-gradient-to-r from-primary to-accent hover:shadow-[0_0_20px_rgba(168,85,247,0.5)] text-white'
-                      : 'bg-white text-black hover:bg-gray-200'
+                    ${
+                      isPopular
+                        ? 'bg-gradient-to-r from-primary to-accent hover:shadow-[0_0_20px_rgba(168,85,247,0.5)] text-white'
+                        : 'bg-white text-black hover:bg-gray-200'
                     }`}
                 >
                   {stripeLoading === plan.id ? (
@@ -220,21 +253,40 @@ export function SubscriptionClient() {
                   )}
                 </Button>
               </motion.div>
-            )
+            );
           })}
         </div>
 
         {/* Trust/Guarantee Section */}
         <div className='grid gap-6 md:grid-cols-3 text-center'>
           {[
-            { icon: Zap, title: 'trust.instantAccess.title', text: 'trust.instantAccess.text' },
-            { icon: Crown, title: 'trust.keepProgress.title', text: 'trust.keepProgress.text' },
-            { icon: Star, title: 'trust.cancelAnytime.title', text: 'trust.cancelAnytime.text' }
+            {
+              icon: Zap,
+              title: 'trust.instantAccess.title',
+              text: 'trust.instantAccess.text',
+            },
+            {
+              icon: Crown,
+              title: 'trust.keepProgress.title',
+              text: 'trust.keepProgress.text',
+            },
+            {
+              icon: Star,
+              title: 'trust.cancelAnytime.title',
+              text: 'trust.cancelAnytime.text',
+            },
           ].map((item, i) => (
-            <div key={i} className='rounded-2xl bg-white/5 p-6 backdrop-blur-sm'>
+            <div
+              key={i}
+              className='rounded-2xl bg-white/5 p-6 backdrop-blur-sm'
+            >
               <item.icon className='mx-auto mb-4 h-8 w-8 text-muted-foreground' />
-              <h4 className='mb-2 font-bold'>{t(item.title, 'subscription')}</h4>
-              <p className='text-sm text-muted-foreground'>{t(item.text, 'subscription')}</p>
+              <h4 className='mb-2 font-bold'>
+                {t(item.title, 'subscription')}
+              </h4>
+              <p className='text-sm text-muted-foreground'>
+                {t(item.text, 'subscription')}
+              </p>
             </div>
           ))}
         </div>

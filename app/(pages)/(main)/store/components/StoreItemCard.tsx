@@ -150,7 +150,8 @@ export function StoreItemCard({
                     {getButtonContent()} (+1)
                   </Button>
                   <p className='text-[10px] text-center font-bold text-slate-500 uppercase tracking-wider'>
-                    Seus créditos: {userPoints.consumableBalances?.[item.id] || 0}
+                    Seus créditos:{' '}
+                    {userPoints.consumableBalances?.[item.id] || 0}
                   </p>
                 </div>
               )

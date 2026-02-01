@@ -250,8 +250,6 @@ export default function GameCanvas({
       }
     };
 
-
-
     const handleMouseMove = (e: MouseEvent) => {
       lastMouseRef.current = { clientX: e.clientX, clientY: e.clientY };
       if (mouseRafRef.current !== null) return;
@@ -337,8 +335,6 @@ export default function GameCanvas({
     [gameState, musicPlayer, isMobile, t, onHit]
   );
 
-
-
   const handleTouchMoveEvent = useCallback(
     (event: React.TouchEvent<HTMLCanvasElement>) => {
       handleTouchMove(
@@ -352,8 +348,6 @@ export default function GameCanvas({
     },
     [gameState, musicPlayer]
   );
-
-
 
   const eventHandlers = useMemo(() => {
     if (isMobile) {

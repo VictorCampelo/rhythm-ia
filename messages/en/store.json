@@ -26,6 +26,18 @@
   "owned": "Owned",
   "viewDetails": "View Details",
   "comingSoon": "Coming Soon",
+  "themes": "Themes",
+  "backgrounds": "Backgrounds",
+  "colors": "Colors",
+  "notes": "Notes",
+  "effects": "Effects",
+  "trails": "Trails",
+  "sounds": "Sounds",
+  "visualizers": "Visualizers",
+  "subcategoryDescription": "Customize game {category}",
+  "noItemsAvailable": "No items available in this category",
+  "subtitle": "Unlock exclusive cosmetic items",
+  "pointsBalance": "Points Balance",
   "processing": "Processing...",
   "insufficientPoints": "Insufficient Points",
   "purchase": "Purchase",
@@ -44,45 +56,127 @@
     "creator": "Creator"
   },
   "storeItems": {
-    "exclusiveMusicAccess": {
-      "name": "Exclusive Music Access",
-      "description": "Access to exclusive music library and premium tracks"
+    "themeDarkNeon": {
+      "name": "Dark Neon Theme",
+      "description": "Dark theme with vibrant neon effects"
     },
-    "doublePoints": {
-      "name": "Double Points",
-      "description": "Earn double points for all your gameplay sessions"
+    "themeLightMinimal": {
+      "name": "Light Minimal Theme",
+      "description": "Clean minimalist design with light colors"
     },
-    "practiceMode": {
-      "name": "Practice Mode",
-      "description": "Practice songs without affecting your scores"
+    "themeCyberpunk": {
+      "name": "Cyberpunk Theme",
+      "description": "Futuristic cyberpunk style"
     },
-    "replaySystem": {
-      "name": "Replay System",
-      "description": "Watch replays of your best performances"
+    "themeRetroWave": {
+      "name": "Retro Wave Theme",
+      "description": "80s aesthetic with vibrant colors"
     },
-    "advancedStats": {
-      "name": "Advanced Stats",
-      "description": "Detailed analytics and performance tracking"
+    "bgGalaxy": {
+      "name": "Galaxy Background",
+      "description": "Space background with galaxies and stars"
     },
-    "customTheme": {
-      "name": "Custom Theme",
-      "description": "Exclusive visual customization options"
+    "bgAbstract": {
+      "name": "Abstract Background",
+      "description": "Abstract and geometric patterns"
     },
-    "exclusiveMusic": {
-      "name": "Exclusive Music",
-      "description": "Access to premium and exclusive music tracks"
+    "bgNature": {
+      "name": "Nature Background",
+      "description": "Relaxing natural landscapes"
     },
-    "earlyAccess": {
-      "name": "Early Access",
-      "description": "Play new songs before they're released to everyone"
+    "bgCity": {
+      "name": "City Background",
+      "description": "Modern urban scenery"
     },
-    "musicUpload": {
-      "name": "Music Upload",
-      "description": "Upload your own music tracks to the game"
+    "colorRainbow": {
+      "name": "Rainbow Colors",
+      "description": "Vibrant and colorful palette"
     },
-    "studioAccess": {
-      "name": "Studio Access",
-      "description": "Create and submit your own music compositions"
+    "colorFire": {
+      "name": "Fire Colors",
+      "description": "Warm red and orange tones"
+    },
+    "colorOcean": {
+      "name": "Ocean Colors",
+      "description": "Cool blue and green tones"
+    },
+    "colorSunset": {
+      "name": "Sunset Colors",
+      "description": "Pink, orange and purple gradients"
+    },
+    "noteHearts": {
+      "name": "Heart Notes",
+      "description": "Heart-shaped notes"
+    },
+    "noteStars": { "name": "Star Notes", "description": "Star-shaped notes" },
+    "noteGems": {
+      "name": "Gem Notes",
+      "description": "Precious gem-shaped notes"
+    },
+    "noteMusical": {
+      "name": "Musical Notes",
+      "description": "Classic musical symbols"
+    },
+    "effectParticles": {
+      "name": "Particle Effect",
+      "description": "Floating particles when hitting notes"
+    },
+    "effectExplosions": {
+      "name": "Explosion Effect",
+      "description": "Colorful explosions when hitting notes"
+    },
+    "effectLightning": {
+      "name": "Lightning Effect",
+      "description": "Electric lightning when hitting notes"
+    },
+    "effectSparkles": {
+      "name": "Sparkle Effect",
+      "description": "Shimmering sparkles when hitting notes"
+    },
+    "trailNeon": { "name": "Neon Trail", "description": "Bright neon trails" },
+    "trailFire": {
+      "name": "Fire Trail",
+      "description": "Trails with flame effect"
+    },
+    "trailRainbow": {
+      "name": "Rainbow Trail",
+      "description": "Multicolored trails"
+    },
+    "trailSmoke": {
+      "name": "Smoke Trail",
+      "description": "Trails with smoke effect"
+    },
+    "soundSynth": {
+      "name": "Synth Sounds",
+      "description": "Electronic synthesizer sounds"
+    },
+    "soundPiano": {
+      "name": "Piano Sounds",
+      "description": "Classic piano sounds"
+    },
+    "soundDrums": {
+      "name": "Drum Sounds",
+      "description": "Percussive drum sounds"
+    },
+    "sound8bit": {
+      "name": "8-bit Sounds",
+      "description": "Retro videogame sounds"
+    },
+    "visualizerBars": {
+      "name": "Bar Visualizer",
+      "description": "Classic audio bars"
+    },
+    "visualizerWave": {
+      "name": "Wave Visualizer",
+      "description": "Fluid waveform"
+    },
+    "visualizerCircle": {
+      "name": "Circle Visualizer",
+      "description": "Circular visualization"
+    },
+    "visualizerSpectrum": {
+      "name": "Spectrum Visualizer",
+      "description": "Full frequency spectrum"
     }
   }
 }

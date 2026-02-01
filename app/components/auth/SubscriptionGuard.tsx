@@ -36,7 +36,11 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
   }
 
   // Check Authentication
-  if (!isAuthenticated && (securityLevel === RouteSecurity.AUTHENTICATED || securityLevel === RouteSecurity.PREMIUM)) {
+  if (
+    !isAuthenticated &&
+    (securityLevel === RouteSecurity.AUTHENTICATED ||
+      securityLevel === RouteSecurity.PREMIUM)
+  ) {
     return (
       <div className='relative flex h-full w-full flex-col items-center justify-center overflow-hidden p-4 text-center'>
         <motion.div
@@ -99,7 +103,8 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
               </span>
             </h1>
             <p className='text-lg text-muted-foreground'>
-              Unlock the full experience with unlimited songs, exclusive features, and more.
+              Unlock the full experience with unlimited songs, exclusive
+              features, and more.
             </p>
           </div>
 
@@ -108,9 +113,12 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
               'Unlimited Song Plays',
               'Create & Upload Your Own Music',
               'Exclusive Leaderboard Access',
-              'Zero Ads'
-            ].map((feature) => (
-              <div key={feature} className='flex items-center gap-3 rounded-lg bg-white/5 p-3 backdrop-blur-sm'>
+              'Zero Ads',
+            ].map(feature => (
+              <div
+                key={feature}
+                className='flex items-center gap-3 rounded-lg bg-white/5 p-3 backdrop-blur-sm'
+              >
                 <Sparkles className='h-5 w-5 text-yellow-400' />
                 <span className='font-medium'>{feature}</span>
               </div>
@@ -119,7 +127,7 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
 
           <Button
             size='lg'
-            onClick={() => globalThis.location.href = '/store'}
+            onClick={() => (globalThis.location.href = '/store')}
             className='group relative mt-4 h-16 w-full overflow-hidden rounded-xl bg-white text-black transition-all hover:bg-gray-100 hover:scale-[1.02]'
           >
             <span className='relative z-10 flex items-center justify-center gap-2 text-xl font-black uppercase tracking-wide'>

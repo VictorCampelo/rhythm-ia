@@ -102,7 +102,7 @@
       "label": "Community Gallery",
       "empty": {
         "title": "No Community Music Available",
-        "description": "Check back later for new music from the community!"
+        "description": "Check back later for new community music!"
       },
       "addToCollectionFree": "Add to Collection (Free)",
       "inCollection": "In Collection",
@@ -116,6 +116,23 @@
       "errors": {
         "loadFailed": "Failed to load community gallery music",
         "addFailed": "Failed to add music to collection"
+      }
+    },
+    "premium": {
+      "label": "Premium",
+      "empty": {
+        "title": "No Premium Music Available",
+        "description": "Check back later for new premium music!"
+      },
+      "purchase": "Purchase for {points} points",
+      "owned": "Owned",
+      "allGenres": "All Genres",
+      "showingResults": "Showing {start}-{end} of {total} results",
+      "points": "points",
+      "unknownGenre": "Unknown",
+      "errors": {
+        "loadFailed": "Failed to load premium music",
+        "purchaseFailed": "Failed to purchase music"
       }
     }
   },

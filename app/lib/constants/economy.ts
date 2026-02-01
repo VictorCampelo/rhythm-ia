@@ -37,6 +37,7 @@ export interface EconomyStoreItem {
   id: string;
   cost: number;
   category: StoreItemCategory;
+  subcategory?: string;
   /** Optional link (e.g. /store/exclusive-music). */
   link?: string;
   isConsumable?: boolean;
@@ -45,40 +46,236 @@ export interface EconomyStoreItem {
 
 export const STORE_ITEMS: EconomyStoreItem[] = [
   {
-    id: 'exclusive_music_access',
-    cost: 0,
-    category: 'exclusive',
-    link: '/store/exclusive-music',
-  },
-  { id: 'practice_mode', cost: 500, category: 'gameplay' },
-  { id: 'replay_system', cost: 600, category: 'gameplay' },
-  { id: 'advanced_stats', cost: 800, category: 'gameplay' },
-  { id: 'custom_theme', cost: 1000, category: 'cosmetic' },
-  {
-    id: 'exclusive_music',
-    cost: 1500,
-    category: 'exclusive',
-    link: '/store/exclusive-music',
-  },
-  {
-    id: 'early_access',
-    cost: 2000,
-    category: 'early_access',
-    link: '/store/exclusive-music',
-  },
-  { id: 'music_upload', cost: 3000, category: 'creator', isConsumable: true },
-  { id: 'studio_access', cost: 5000, category: 'creator', isConsumable: true },
-  // Blocked / Coming Soon features
-  { id: 'multiplayer_beta', cost: 0, category: 'gameplay', isComingSoon: true },
-  { id: 'tournaments', cost: 0, category: 'gameplay', isComingSoon: true },
-  { id: 'clan_system', cost: 0, category: 'gameplay', isComingSoon: true },
-  {
-    id: 'visualizer_editor',
+    id: 'theme_dark_neon',
     cost: 0,
     category: 'cosmetic',
+    subcategory: 'themes',
     isComingSoon: true,
   },
-  { id: 'ad_free', cost: 500, category: 'gameplay' },
+  {
+    id: 'theme_light_minimal',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'themes',
+    isComingSoon: true,
+  },
+  {
+    id: 'theme_cyberpunk',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'themes',
+    isComingSoon: true,
+  },
+  {
+    id: 'theme_retro_wave',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'themes',
+    isComingSoon: true,
+  },
+
+  {
+    id: 'bg_galaxy',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'backgrounds',
+    isComingSoon: true,
+  },
+  {
+    id: 'bg_abstract',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'backgrounds',
+    isComingSoon: true,
+  },
+  {
+    id: 'bg_nature',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'backgrounds',
+    isComingSoon: true,
+  },
+  {
+    id: 'bg_city',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'backgrounds',
+    isComingSoon: true,
+  },
+
+  {
+    id: 'color_rainbow',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'colors',
+    isComingSoon: true,
+  },
+  {
+    id: 'color_fire',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'colors',
+    isComingSoon: true,
+  },
+  {
+    id: 'color_ocean',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'colors',
+    isComingSoon: true,
+  },
+  {
+    id: 'color_sunset',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'colors',
+    isComingSoon: true,
+  },
+
+  {
+    id: 'note_hearts',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'notes',
+    isComingSoon: true,
+  },
+  {
+    id: 'note_stars',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'notes',
+    isComingSoon: true,
+  },
+  {
+    id: 'note_gems',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'notes',
+    isComingSoon: true,
+  },
+  {
+    id: 'note_musical',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'notes',
+    isComingSoon: true,
+  },
+
+  {
+    id: 'effect_particles',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'effects',
+    isComingSoon: true,
+  },
+  {
+    id: 'effect_explosions',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'effects',
+    isComingSoon: true,
+  },
+  {
+    id: 'effect_lightning',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'effects',
+    isComingSoon: true,
+  },
+  {
+    id: 'effect_sparkles',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'effects',
+    isComingSoon: true,
+  },
+
+  {
+    id: 'trail_neon',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'trails',
+    isComingSoon: true,
+  },
+  {
+    id: 'trail_fire',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'trails',
+    isComingSoon: true,
+  },
+  {
+    id: 'trail_rainbow',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'trails',
+    isComingSoon: true,
+  },
+  {
+    id: 'trail_smoke',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'trails',
+    isComingSoon: true,
+  },
+
+  {
+    id: 'sound_synth',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'sounds',
+    isComingSoon: true,
+  },
+  {
+    id: 'sound_piano',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'sounds',
+    isComingSoon: true,
+  },
+  {
+    id: 'sound_drums',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'sounds',
+    isComingSoon: true,
+  },
+  {
+    id: 'sound_8bit',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'sounds',
+    isComingSoon: true,
+  },
+
+  {
+    id: 'visualizer_bars',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'visualizers',
+    isComingSoon: true,
+  },
+  {
+    id: 'visualizer_wave',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'visualizers',
+    isComingSoon: true,
+  },
+  {
+    id: 'visualizer_circle',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'visualizers',
+    isComingSoon: true,
+  },
+  {
+    id: 'visualizer_spectrum',
+    cost: 0,
+    category: 'cosmetic',
+    subcategory: 'visualizers',
+    isComingSoon: true,
+  },
 ];
 
 /** Lookup by id for API/seed use. */

@@ -1,8 +1,8 @@
+import { STORE_ITEM_COST_BY_ID } from '@/lib/constants/economy';
 import {
   getUserMusicUploadsCollection,
   getUsersCollection,
 } from '@/lib/database/collections';
-import { getUserPremiumFeatures } from '@/lib/services/user-service';
 import {
   createErrorResponse,
   createSuccessResponse,
@@ -20,22 +20,56 @@ const ALLOWED_TYPES = [
   'audio/webm',
 ];
 
+const UPLOAD_COST_POINTS = STORE_ITEM_COST_BY_ID['music_upload'] || 3000;
+
 export const POST = withAuth(
   async (request: NextRequest, { user }: ApiContext) => {
     try {
-      const premiumFeatures = await getUserPremiumFeatures(user.email);
-      if (!premiumFeatures.includes('music_upload')) {
-        return NextResponse.json(
-          createErrorResponse(
-            'PREMIUM_REQUIRED',
-            'Music upload access required. Purchase upload access in the store.'
-          ),
-          { status: 403 }
-        );
+      const users = await getUsersCollection();
+      const userDoc = await users.findOne({ email: user.email });
+
+      const hasActiveSubscription = userDoc?.hasActiveSubscription || false;
+      const subscriptionExpiry = userDoc?.subscriptionExpiresAt
+        ? new Date(userDoc.subscriptionExpiresAt)
+        : null;
+      const isSubscriptionValid =
+        hasActiveSubscription &&
+        subscriptionExpiry &&
+        subscriptionExpiry > new Date();
+
+      if (!isSubscriptionValid) {
+        const { connectToDatabase } = await import('@/lib/database/connection');
+        const { db } = await connectToDatabase();
+        const userPointsCollection = db.collection('userPoints');
+        const userPoints = await userPointsCollection.findOne({
+          userId: user.email,
+        });
+        const currentPoints = userPoints?.totalPoints || 0;
+
+        if (currentPoints < UPLOAD_COST_POINTS) {
+          return NextResponse.json(
+            createErrorResponse(
+              'INSUFFICIENT_POINTS',
+              `Upload requires ${UPLOAD_COST_POINTS} points or an active subscription. You have ${currentPoints} points.`
+            ),
+            { status: 403 }
+          );
+        }
+
+        await userPointsCollection.updateOne({ userId: user.email }, {
+          $inc: { totalPoints: -UPLOAD_COST_POINTS },
+          $push: {
+            pointsHistory: {
+              amount: -UPLOAD_COST_POINTS,
+              reason: 'Music upload',
+              source: 'purchase' as const,
+              createdAt: new Date(),
+            },
+          },
+        } as any);
       }
 
       const userMusicUploads = await getUserMusicUploadsCollection();
-      const users = await getUsersCollection();
 
       const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
       const uploadCount = await userMusicUploads.countDocuments({

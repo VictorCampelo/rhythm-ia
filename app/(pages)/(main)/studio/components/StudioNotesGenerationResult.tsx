@@ -35,10 +35,11 @@ export default function StudioNotesGenerationResult(props: {
               variant={props.editMode === 'view' ? 'default' : 'outline'}
               size='sm'
               onClick={() => props.setEditMode('view')}
-              className={`flex-1 h-9 text-xs transition-all ${props.editMode === 'view'
-                ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-0 shadow-lg shadow-indigo-500/20'
-                : 'bg-slate-950/30 border-slate-800 text-slate-400 hover:bg-slate-800/50'
-                }`}
+              className={`flex-1 h-9 text-xs transition-all ${
+                props.editMode === 'view'
+                  ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-0 shadow-lg shadow-indigo-500/20'
+                  : 'bg-slate-950/30 border-slate-800 text-slate-400 hover:bg-slate-800/50'
+              }`}
             >
               <MousePointer2 className='h-3.5 w-3.5 mr-1.5' />
               {props.t('view', 'studio')}
@@ -47,10 +48,11 @@ export default function StudioNotesGenerationResult(props: {
               variant={props.editMode === 'add' ? 'default' : 'outline'}
               size='sm'
               onClick={() => props.setEditMode('add')}
-              className={`flex-1 h-9 text-xs transition-all ${props.editMode === 'add'
-                ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-0 shadow-lg shadow-indigo-500/20'
-                : 'bg-slate-950/30 border-slate-800 text-slate-400 hover:bg-slate-800/50'
-                }`}
+              className={`flex-1 h-9 text-xs transition-all ${
+                props.editMode === 'add'
+                  ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-0 shadow-lg shadow-indigo-500/20'
+                  : 'bg-slate-950/30 border-slate-800 text-slate-400 hover:bg-slate-800/50'
+              }`}
             >
               <Plus className='h-3.5 w-3.5 mr-1.5' />
               {props.t('add', 'studio')}
@@ -59,10 +61,11 @@ export default function StudioNotesGenerationResult(props: {
               variant={props.editMode === 'remove' ? 'default' : 'outline'}
               size='sm'
               onClick={() => props.setEditMode('remove')}
-              className={`flex-1 h-9 text-xs transition-all ${props.editMode === 'remove'
-                ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-0 shadow-lg shadow-indigo-500/20'
-                : 'bg-slate-950/30 border-slate-800 text-slate-400 hover:bg-slate-800/50'
-                }`}
+              className={`flex-1 h-9 text-xs transition-all ${
+                props.editMode === 'remove'
+                  ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-0 shadow-lg shadow-indigo-500/20'
+                  : 'bg-slate-950/30 border-slate-800 text-slate-400 hover:bg-slate-800/50'
+              }`}
             >
               <Minus className='h-3.5 w-3.5 mr-1.5' />
               {props.t('remove', 'studio')}
@@ -79,10 +82,11 @@ export default function StudioNotesGenerationResult(props: {
               variant={props.viewMode === 'all' ? 'default' : 'outline'}
               size='sm'
               onClick={props.showAllGroups}
-              className={`flex-1 h-9 text-xs transition-all ${props.viewMode === 'all'
-                ? 'bg-slate-700 text-white border-0 shadow-lg'
-                : 'bg-slate-950/30 border-slate-800 text-slate-400 hover:bg-slate-800/50'
-                }`}
+              className={`flex-1 h-9 text-xs transition-all ${
+                props.viewMode === 'all'
+                  ? 'bg-slate-700 text-white border-0 shadow-lg'
+                  : 'bg-slate-950/30 border-slate-800 text-slate-400 hover:bg-slate-800/50'
+              }`}
             >
               <Eye className='h-3.5 w-3.5 mr-1.5' />
               {props.t('allGroups', 'studio')}
@@ -91,10 +95,11 @@ export default function StudioNotesGenerationResult(props: {
               variant={props.viewMode === 'group' ? 'default' : 'outline'}
               size='sm'
               onClick={() => props.navigateGroup('next')}
-              className={`flex-1 h-9 text-xs transition-all ${props.viewMode === 'group'
-                ? 'bg-slate-700 text-white border-0 shadow-lg'
-                : 'bg-slate-950/30 border-slate-800 text-slate-400 hover:bg-slate-800/50'
-                }`}
+              className={`flex-1 h-9 text-xs transition-all ${
+                props.viewMode === 'group'
+                  ? 'bg-slate-700 text-white border-0 shadow-lg'
+                  : 'bg-slate-950/30 border-slate-800 text-slate-400 hover:bg-slate-800/50'
+              }`}
             >
               <EyeOff className='h-3.5 w-3.5 mr-1.5' />
               {props.t('singleGroup', 'studio')}

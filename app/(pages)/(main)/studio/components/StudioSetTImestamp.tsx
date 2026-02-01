@@ -81,10 +81,11 @@ export default function StudioSetTimeStamp(props: {
                     type='button'
                     key={groupIndex + group[0].groupId}
                     onClick={() => props.selectGroup(groupIndex)}
-                    className={`flex flex-col gap-1.5 p-2 rounded-lg border text-left transition-all ${props.selectedGroupIndex === groupIndex
-                      ? 'bg-indigo-500/10 border-indigo-500/50 ring-1 ring-indigo-500/20'
-                      : 'bg-slate-950/30 border-slate-800 hover:border-slate-700 hover:bg-slate-800/30'
-                      }`}
+                    className={`flex flex-col gap-1.5 p-2 rounded-lg border text-left transition-all ${
+                      props.selectedGroupIndex === groupIndex
+                        ? 'bg-indigo-500/10 border-indigo-500/50 ring-1 ring-indigo-500/20'
+                        : 'bg-slate-950/30 border-slate-800 hover:border-slate-700 hover:bg-slate-800/30'
+                    }`}
                   >
                     <div className='flex items-center justify-between gap-2'>
                       <div className='flex items-center gap-1.5 min-w-0'>

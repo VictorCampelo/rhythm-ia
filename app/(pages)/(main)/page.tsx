@@ -45,7 +45,10 @@ export default function Home() {
 
           <div className='flex flex-col items-center justify-center gap-4 pt-8 sm:flex-row'>
             <Link href={isAuthenticated ? '/songs' : '/auth/signin'}>
-              <Button size='lg' className='h-16 rounded-full px-10 text-xl font-bold hover:scale-105 transition-transform shadow-[0_0_40px_-10px_rgba(168,85,247,0.5)]'>
+              <Button
+                size='lg'
+                className='h-16 rounded-full px-10 text-xl font-bold hover:scale-105 transition-transform shadow-[0_0_40px_-10px_rgba(168,85,247,0.5)]'
+              >
                 <Play className='mr-2 h-6 w-6 fill-current' />
                 {isAuthenticated ? 'Play Now' : 'Start Playing Free'}
               </Button>
@@ -53,7 +56,11 @@ export default function Home() {
 
             {!isAuthenticated && (
               <Link href='/store'>
-                <Button variant='outline' size='lg' className='h-16 rounded-full px-10 text-xl font-bold hover:bg-white/5 border-white/20 backdrop-blur-sm'>
+                <Button
+                  variant='outline'
+                  size='lg'
+                  className='h-16 rounded-full px-10 text-xl font-bold hover:bg-white/5 border-white/20 backdrop-blur-sm'
+                >
                   View Premium
                 </Button>
               </Link>

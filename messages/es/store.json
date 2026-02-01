@@ -26,6 +26,18 @@
   "owned": "Propiedad",
   "viewDetails": "Ver Detalles",
   "comingSoon": "Próximamente",
+  "themes": "Temas",
+  "backgrounds": "Fondos",
+  "colors": "Colores",
+  "notes": "Notas",
+  "effects": "Efectos",
+  "trails": "Rastros",
+  "sounds": "Sonidos",
+  "visualizers": "Visualizadores",
+  "subcategoryDescription": "Personaliza {category} del juego",
+  "noItemsAvailable": "No hay artículos disponibles en esta categoría",
+  "subtitle": "Desbloquea artículos cosméticos exclusivos",
+  "pointsBalance": "Saldo de Puntos",
   "processing": "Procesando...",
   "insufficientPoints": "Puntos Insuficientes",
   "purchase": "Comprar",
@@ -44,45 +56,165 @@
     "creator": "Creador"
   },
   "storeItems": {
-    "exclusiveMusicAccess": {
-      "name": "Acceso a Música Exclusiva",
-      "description": "Acceso a biblioteca de música exclusiva y pistas premium"
-    },
-    "doublePoints": {
-      "name": "Puntos Dobles",
-      "description": "Gana puntos dobles para todas tus sesiones de juego"
-    },
-    "practiceMode": {
-      "name": "Modo Práctica",
-      "description": "Practica canciones sin afectar tus puntuaciones"
-    },
-    "replaySystem": {
-      "name": "Sistema de Repetición",
-      "description": "Mira repeticiones de tus mejores actuaciones"
-    },
-    "advancedStats": {
-      "name": "Estadísticas Avanzadas",
-      "description": "Análisis detallado y seguimiento de rendimiento"
-    },
     "customTheme": {
       "name": "Tema Personalizado",
       "description": "Opciones de personalización visual exclusivas"
     },
-    "exclusiveMusic": {
-      "name": "Música Exclusiva",
-      "description": "Acceso a pistas de música premium y exclusivas"
+    "customBackground": {
+      "name": "Fondos Personalizados",
+      "description": "Personaliza el fondo del juego con imágenes exclusivas"
     },
-    "earlyAccess": {
-      "name": "Acceso Anticipado",
-      "description": "Juega nuevas canciones antes de que se lancen para todos"
+    "customColors": {
+      "name": "Colores Personalizados",
+      "description": "Elige tus propios colores para la interfaz"
     },
-    "musicUpload": {
-      "name": "Subida de Música",
-      "description": "Sube tus propias pistas de música al juego"
+    "customNoteImages": {
+      "name": "Notas con Imágenes",
+      "description": "Reemplaza las notas con imágenes personalizadas"
     },
-    "studioAccess": {
-      "name": "Acceso al Estudio",
-      "description": "Crea y envía tus propias composiciones musicales"
+    "visualizerEditor": {
+      "name": "Editor de Visualizador",
+      "description": "Crea visualizadores personalizados para tus partidas"
+    },
+    "customEffects": {
+      "name": "Efectos Visuales",
+      "description": "Añade efectos especiales a tus partidas"
+    },
+    "customTrails": {
+      "name": "Rastros Personalizados",
+      "description": "Personaliza los rastros de las notas"
+    },
+    "customSounds": {
+      "name": "Sonidos Personalizados",
+      "description": "Cambia los sonidos de retroalimentación del juego"
+    },
+    "themeDarkNeon": {
+      "name": "Tema Neón Oscuro",
+      "description": "Tema oscuro con efectos neón vibrantes"
+    },
+    "themeLightMinimal": {
+      "name": "Tema Claro Minimalista",
+      "description": "Diseño limpio y minimalista con colores claros"
+    },
+    "themeCyberpunk": {
+      "name": "Tema Cyberpunk",
+      "description": "Estilo futurista cyberpunk"
+    },
+    "themeRetroWave": {
+      "name": "Tema Retro Wave",
+      "description": "Estética años 80 con colores vibrantes"
+    },
+    "bgGalaxy": {
+      "name": "Fondo Galaxia",
+      "description": "Fondo espacial con galaxias y estrellas"
+    },
+    "bgAbstract": {
+      "name": "Fondo Abstracto",
+      "description": "Patrones abstractos y geométricos"
+    },
+    "bgNature": {
+      "name": "Fondo Naturaleza",
+      "description": "Paisajes naturales relajantes"
+    },
+    "bgCity": {
+      "name": "Fondo Ciudad",
+      "description": "Escenarios urbanos modernos"
+    },
+    "colorRainbow": {
+      "name": "Colores Arcoíris",
+      "description": "Paleta vibrante y colorida"
+    },
+    "colorFire": {
+      "name": "Colores de Fuego",
+      "description": "Tonos cálidos de rojo y naranja"
+    },
+    "colorOcean": {
+      "name": "Colores del Océano",
+      "description": "Tonos fríos de azul y verde"
+    },
+    "colorSunset": {
+      "name": "Colores del Atardecer",
+      "description": "Gradientes de rosa, naranja y morado"
+    },
+    "noteHearts": {
+      "name": "Notas de Corazón",
+      "description": "Notas en forma de corazón"
+    },
+    "noteStars": {
+      "name": "Notas de Estrella",
+      "description": "Notas en forma de estrella"
+    },
+    "noteGems": {
+      "name": "Notas de Gema",
+      "description": "Notas en forma de piedras preciosas"
+    },
+    "noteMusical": {
+      "name": "Notas Musicales",
+      "description": "Símbolos musicales clásicos"
+    },
+    "effectParticles": {
+      "name": "Efecto de Partículas",
+      "description": "Partículas flotantes al acertar notas"
+    },
+    "effectExplosions": {
+      "name": "Efecto de Explosión",
+      "description": "Explosiones coloridas al acertar notas"
+    },
+    "effectLightning": {
+      "name": "Efecto de Rayo",
+      "description": "Rayos eléctricos al acertar notas"
+    },
+    "effectSparkles": {
+      "name": "Efecto de Brillo",
+      "description": "Brillos centelleantes al acertar notas"
+    },
+    "trailNeon": {
+      "name": "Rastro Neón",
+      "description": "Rastros neón brillantes"
+    },
+    "trailFire": {
+      "name": "Rastro de Fuego",
+      "description": "Rastros con efecto de llamas"
+    },
+    "trailRainbow": {
+      "name": "Rastro Arcoíris",
+      "description": "Rastros multicolores"
+    },
+    "trailSmoke": {
+      "name": "Rastro de Humo",
+      "description": "Rastros con efecto de humo"
+    },
+    "soundSynth": {
+      "name": "Sonidos Sintetizador",
+      "description": "Sonidos electrónicos de sintetizador"
+    },
+    "soundPiano": {
+      "name": "Sonidos de Piano",
+      "description": "Sonidos clásicos de piano"
+    },
+    "soundDrums": {
+      "name": "Sonidos de Batería",
+      "description": "Sonidos percusivos de batería"
+    },
+    "sound8bit": {
+      "name": "Sonidos 8-bit",
+      "description": "Sonidos retro de videojuego"
+    },
+    "visualizerBars": {
+      "name": "Visualizador de Barras",
+      "description": "Barras de audio clásicas"
+    },
+    "visualizerWave": {
+      "name": "Visualizador de Onda",
+      "description": "Forma de onda fluida"
+    },
+    "visualizerCircle": {
+      "name": "Visualizador Circular",
+      "description": "Visualización circular"
+    },
+    "visualizerSpectrum": {
+      "name": "Visualizador de Espectro",
+      "description": "Espectro de frecuencia completo"
     }
   }
 }

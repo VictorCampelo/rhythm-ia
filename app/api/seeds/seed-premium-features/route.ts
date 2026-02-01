@@ -17,79 +17,12 @@ const premiumFeatureMeta: Record<
     icon: string;
   }
 > = {
-  practice_mode: {
-    name: 'Practice Mode',
-    description: 'Practice songs without affecting your official score',
-    category: 'gameplay',
-    icon: 'Target',
-  },
-  replay_system: {
-    name: 'Replay System',
-    description: 'Watch replays of your best performances',
-    category: 'gameplay',
-    icon: 'Repeat',
-  },
-  advanced_stats: {
-    name: 'Advanced Stats',
-    description: 'Detailed analytics and performance tracking',
-    category: 'gameplay',
-    icon: 'BarChart3',
-  },
   custom_theme: {
     name: 'Custom Theme',
     description: 'Exclusive visual customization options',
     category: 'cosmetic',
+    isComingSoon: true,
     icon: 'Palette',
-  },
-  exclusive_music: {
-    name: 'Exclusive Music',
-    description: 'Access to premium, exclusive music tracks',
-    category: 'exclusive',
-    icon: 'Music',
-  },
-  early_access: {
-    name: 'Early Access',
-    description: 'Play new songs before they are released to everyone',
-    category: 'early_access',
-    icon: 'Rocket',
-  },
-  music_upload: {
-    name: 'Music Upload',
-    description: 'Upload your own music tracks to the game',
-    category: 'creator',
-    isConsumable: true,
-    usageLimit: 1,
-    icon: 'Upload',
-  },
-  studio_access: {
-    name: 'Studio Access',
-    description: 'Create and map your own musical compositions',
-    category: 'creator',
-    isConsumable: true,
-    usageLimit: 1,
-    icon: 'Mic',
-  },
-  // New Blocked / Coming Soon features
-  multiplayer_beta: {
-    name: 'Multiplayer Beta',
-    description: 'Compete against other players in real-time',
-    category: 'gameplay',
-    isComingSoon: true,
-    icon: 'Users',
-  },
-  tournaments: {
-    name: 'Tournaments',
-    description: 'Weekly tournaments with verified prizes',
-    category: 'gameplay',
-    isComingSoon: true,
-    icon: 'Trophy',
-  },
-  clan_system: {
-    name: 'Rhythm Clans',
-    description: 'Join a clan and compete for dominance',
-    category: 'gameplay',
-    isComingSoon: true,
-    icon: 'Shield',
   },
   visualizer_editor: {
     name: 'Visualizer Editor',

@@ -29,6 +29,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { RefObject, Suspense, useEffect, useRef, useState } from 'react';
 import { CommunityGalleryTab } from './tabs/CommunityGalleryTab';
 import LibraryTab from './tabs/LibraryTab';
+import { PremiumSongsTab } from './tabs/PremiumSongsTab';
 
 function SongsPageContent() {
   const { t } = useIntl();
@@ -41,6 +42,7 @@ function SongsPageContent() {
     | 'challenges'
     | 'collection'
     | 'community'
+    | 'premium'
   >('library');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -116,6 +118,14 @@ function SongsPageContent() {
       icon: Users,
       gradient: 'from-green-600 to-emerald-600',
       shadowColor: 'shadow-green-500/25',
+      requiredFeature: 'MUSIC_LIBRARY_BASIC' as keyof typeof FEATURE_ACCESS,
+    },
+    {
+      id: 'premium',
+      label: t('tabs.premium.label', 'songs'),
+      icon: Crown,
+      gradient: 'from-yellow-600 to-amber-600',
+      shadowColor: 'shadow-yellow-500/25',
       requiredFeature: 'MUSIC_LIBRARY_BASIC' as keyof typeof FEATURE_ACCESS,
     },
     {
@@ -277,6 +287,11 @@ function SongsPageContent() {
                 {activeTab === 'collection' && (
                   <AccessGate feature='STUDIO_BASIC'>
                     <CollectionTab onStartPreloaded={handleStartPreloaded} />
+                  </AccessGate>
+                )}
+                {activeTab === 'premium' && (
+                  <AccessGate feature='MUSIC_LIBRARY_BASIC'>
+                    <PremiumSongsTab />
                   </AccessGate>
                 )}
               </div>
