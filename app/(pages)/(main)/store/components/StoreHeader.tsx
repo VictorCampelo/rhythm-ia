@@ -1,5 +1,5 @@
-import { Coins, Crown } from 'lucide-react';
 import { useIntl } from '@/providers/IntlProvider';
+import { Coins, Crown } from 'lucide-react';
 
 interface StoreHeaderProps {
   userPoints: number;

@@ -45,6 +45,8 @@
     "legacy": "レガシー",
     "elite": "エリート",
     "collectionShort": "コレクション",
+    "achievementsUnlocked": "解除された実績",
+    "legendaryAchievements": "伝説の実績",
     "collection": {
       "empty": "コレクションにまだ音楽がありません",
       "emptyDescription": "スタジオで最初の曲を作成してここに表示しましょう",

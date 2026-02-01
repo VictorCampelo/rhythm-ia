@@ -6,15 +6,18 @@ import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from 'react';
 import { SearchFilter } from '../../../components/ui/search-filter';
 import { DetailedSongDialog } from './library/DetailedSongDialog';
 import { PremiumNotice } from './library/PremiumNotice';
 import { SongCard } from './library/SongCard';
-import {
-  backdropVariants,
-  containerVariants,
-} from './shared/tab-motion-variants';
+import { containerVariants } from './shared/tab-motion-variants';
 import { TabFilterHeader } from './shared/TabFilterHeader';
 import { TabLayout } from './shared/TabLayout';
 import { TabLoadingGrid } from './shared/TabLoadingGrid';
@@ -43,6 +46,7 @@ export default function LibraryTab({
   const [musics, setMusics] = useState<MusicType[]>([]);
   const [loading, setLoading] = useState(true);
   const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
+  const [, startTransition] = useTransition();
 
   useEffect(() => {
     const fetchMusic = async () => {
@@ -173,40 +177,17 @@ export default function LibraryTab({
     setDetailedSong(song);
   }, []);
 
-  const handleHoverSong = useCallback((song: MusicType | null) => {
-    setHoveredSong(song);
-  }, []);
+  const handleHoverSong = useCallback(
+    (song: MusicType | null) => {
+      startTransition(() => {
+        setHoveredSong(song);
+      });
+    },
+    [startTransition]
+  );
 
   return (
     <div className='relative h-full flex flex-col'>
-      <AnimatePresence mode='wait'>
-        {detailedSong && (
-          <motion.div
-            key='backdrop'
-            variants={backdropVariants}
-            initial='hidden'
-            animate='visible'
-            exit='exit'
-            className='absolute inset-0 w-full h-full -z-10 will-change-transform'
-          >
-            {detailedSong.imageUrl && (
-              <Image
-                src={detailedSong.imageUrl}
-                alt='Song artwork background'
-                fill
-                className='object-cover scale-110'
-                loading='lazy'
-                onError={() =>
-                  handleImageError(
-                    detailedSong.songId || detailedSong._id?.toString() || ''
-                  )
-                }
-              />
-            )}
-            <div className='absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/90 to-slate-900/60' />
-          </motion.div>
-        )}
-      </AnimatePresence>
       <TabLayout
         showBackground
         header={
@@ -342,19 +323,39 @@ export default function LibraryTab({
         handleImageError={handleImageError}
       />
 
-      <AnimatePresence>
-        {hoveredSong && hoveredSong.imageUrl && (
-          <motion.div
-            key={
-              hoveredSong.songId ||
-              hoveredSong._id?.toString() ||
-              hoveredSong.title
+      {detailedSong && detailedSong.imageUrl && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          className='absolute inset-0 w-full h-full -z-10 will-change-transform'
+        >
+          <Image
+            src={detailedSong.imageUrl}
+            alt='Song artwork background'
+            fill
+            className='object-cover scale-110'
+            loading='lazy'
+            onError={() =>
+              handleImageError(
+                detailedSong.songId || detailedSong._id?.toString() || ''
+              )
             }
-            initial={{ opacity: 0, scale: 1.02 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.02 }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
-            className='pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-2xl'
+          />
+          <div className='absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/90 to-slate-900/60' />
+        </motion.div>
+      )}
+
+      <AnimatePresence mode='wait'>
+        {!detailedSong && hoveredSong && hoveredSong.imageUrl && (
+          <motion.div
+            key={hoveredSong.songId || hoveredSong._id?.toString()}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className='pointer-events-none absolute inset-0 -z-10 overflow-hidden'
           >
             <Image
               src={hoveredSong.imageUrl}
@@ -363,35 +364,6 @@ export default function LibraryTab({
               className='object-cover scale-110 blur-md opacity-75'
             />
             <div className='absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/60 to-slate-900/45' />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {detailedSong && detailedSong.imageUrl && (
-          <motion.div
-            key='backdrop'
-            variants={backdropVariants}
-            initial='hidden'
-            animate='visible'
-            exit='exit'
-            className='absolute inset-0 w-full h-full -z-10 will-change-transform'
-          >
-            {detailedSong.imageUrl && (
-              <Image
-                src={detailedSong.imageUrl}
-                alt='Song artwork background'
-                fill
-                className='object-cover scale-110'
-                loading='lazy'
-                onError={() =>
-                  handleImageError(
-                    detailedSong.songId || detailedSong._id?.toString() || ''
-                  )
-                }
-              />
-            )}
-            <div className='absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/90 to-slate-900/60' />
           </motion.div>
         )}
       </AnimatePresence>

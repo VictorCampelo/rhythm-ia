@@ -21,6 +21,13 @@ interface StripeInvoiceWithSubscription extends Stripe.Invoice {
   subscription?: string | Stripe.Subscription | null;
 }
 
+interface StripeSubscriptionWithPeriod {
+  current_period_end: number;
+  id: string;
+  status: string;
+  metadata?: Record<string, string>;
+}
+
 export async function POST(request: NextRequest) {
   // Check if Stripe is properly configured
   if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
@@ -222,6 +229,10 @@ async function handleCheckoutSessionCompleted(
 
     // Handle subscription activation
     const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+    const expiresAt = new Date(
+      (subscription as unknown as StripeSubscriptionWithPeriod)
+        .current_period_end * 1000
+    );
 
     console.log(`Activating subscription ${subscriptionId} for ${userEmail}`);
 
@@ -234,6 +245,7 @@ async function handleCheckoutSessionCompleted(
           subscriptionId: subscription.id,
           subscriptionStatus: subscription.status,
           subscriptionPurchasedAt: new Date(),
+          subscriptionExpiresAt: expiresAt,
           isYearlySubscription: planId.includes('yearly'),
           updatedAt: new Date(),
         },
@@ -303,6 +315,11 @@ async function handleInvoicePaymentSucceeded(
 
   if (!existingUser?.hasActiveSubscription) {
     // First payment - activate subscription
+    const expiresAt = new Date(
+      (subscription as unknown as StripeSubscriptionWithPeriod)
+        .current_period_end * 1000
+    );
+
     await db.collection('users').updateOne(
       { email: customerEmail },
       {
@@ -312,6 +329,7 @@ async function handleInvoicePaymentSucceeded(
           subscriptionId: subscription.id,
           subscriptionStatus: subscription.status,
           subscriptionPurchasedAt: new Date(),
+          subscriptionExpiresAt: expiresAt,
           isYearlySubscription: planId?.includes('yearly') || false,
           updatedAt: new Date(),
         },
@@ -335,11 +353,17 @@ async function handleInvoicePaymentSucceeded(
     console.log(`Subscription activated for ${customerEmail}`);
   } else {
     // Renewal payment - just update the renewal date
+    const expiresAt = new Date(
+      (subscription as unknown as StripeSubscriptionWithPeriod)
+        .current_period_end * 1000
+    );
+
     await db.collection('users').updateOne(
       { email: customerEmail },
       {
         $set: {
           subscriptionStatus: subscription.status,
+          subscriptionExpiresAt: expiresAt,
           subscriptionRenewedAt: new Date(),
           updatedAt: new Date(),
         },

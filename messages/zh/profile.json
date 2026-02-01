@@ -45,6 +45,8 @@
     "legacy": "经典",
     "elite": "精英",
     "collectionShort": "收藏",
+    "achievementsUnlocked": "已解锁成就",
+    "legendaryAchievements": "传奇成就",
     "collection": {
       "empty": "您的收藏中还没有音乐",
       "emptyDescription": "在工作室创建您的第一首歌曲就可以在这里看到",

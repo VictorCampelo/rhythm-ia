@@ -45,6 +45,8 @@
     "legacy": "LEGADO",
     "elite": "Élite",
     "collectionShort": "Colección",
+    "achievementsUnlocked": "Logros Desbloqueados",
+    "legendaryAchievements": "Logros Legendarios",
     "collection": {
       "empty": "Aún no hay música en tu colección",
       "emptyDescription": "Crea tu primera canción en el estudio para verla aquí",

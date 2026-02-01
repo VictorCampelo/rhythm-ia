@@ -45,6 +45,8 @@
     "legacy": "LEGACY",
     "elite": "Elite",
     "collectionShort": "Collection",
+    "achievementsUnlocked": "Achievements Unlocked",
+    "legendaryAchievements": "Legendary Achievements",
     "collection": {
       "empty": "No music in your collection yet",
       "emptyDescription": "Create your first song in the studio to see it here",

@@ -29,19 +29,19 @@ export function UserAchievements(props: UserAchievementsProps) {
             value='achievements'
             className='text-sm font-bold uppercase tracking-wider'
           >
-            {props.t('profile.achievements', 'profile')}
+            {props.t('achievements', 'profile')}
           </TabsTrigger>
           <TabsTrigger
             value='best-scores'
             className='text-sm font-bold uppercase tracking-wider'
           >
-            {props.t('profile.bestScores', 'profile')}
+            {props.t('bestScores', 'profile')}
           </TabsTrigger>
           <TabsTrigger
             value='recent-games'
             className='text-sm font-bold uppercase tracking-wider'
           >
-            {props.t('profile.recentGames', 'profile')}
+            {props.t('recentGames', 'profile')}
           </TabsTrigger>
         </TabsList>
 
@@ -50,7 +50,7 @@ export function UserAchievements(props: UserAchievementsProps) {
             <CardHeader>
               <CardTitle className='flex items-center gap-3 text-xl'>
                 <Trophy className='w-6 h-6 text-yellow-500' />
-                {props.t('profile.unlockedAchievements', 'profile')}
+                {props.t('unlockedAchievements', 'profile')}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -69,17 +69,14 @@ export function UserAchievements(props: UserAchievementsProps) {
                           <div className='space-y-1'>
                             <h3 className='text-base font-black text-slate-100'>
                               {userAchievement.achievement?.name ||
-                                props.t('profile.achievement', 'profile')}
+                                props.t('achievement', 'profile')}
                             </h3>
                             <p className='text-xs text-muted-foreground leading-relaxed'>
                               {userAchievement.achievement?.description ||
-                                props.t(
-                                  'profile.descriptionNotAvailable',
-                                  'profile'
-                                )}
+                                props.t('descriptionNotAvailable', 'profile')}
                             </p>
                             <p className='text-[10px] uppercase font-bold text-slate-500 mt-2 tracking-wider'>
-                              {props.t('profile.unlockedOn', 'profile')}{' '}
+                              {props.t('unlockedOn', 'profile')}{' '}
                               {new Date(
                                 userAchievement.unlockedAt
                               ).toLocaleDateString()}
@@ -94,7 +91,7 @@ export function UserAchievements(props: UserAchievementsProps) {
                 <div className='text-center p-8'>
                   <Trophy className='w-12 h-12 mx-auto text-muted-foreground mb-4' />
                   <p className='text-muted-foreground'>
-                    {props.t('profile.noAchievements', 'profile')}
+                    {props.t('noAchievements', 'profile')}
                   </p>
                 </div>
               )}
@@ -105,18 +102,18 @@ export function UserAchievements(props: UserAchievementsProps) {
         <TabsContent value='best-scores' className='mt-4 sm:mt-6'>
           <Card>
             <CardHeader>
-              <CardTitle>{props.t('profile.bestScores', 'profile')}</CardTitle>
+              <CardTitle>{props.t('bestScores', 'profile')}</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{props.t('profile.music', 'profile')}</TableHead>
-                    <TableHead>{props.t('profile.score', 'profile')}</TableHead>
+                    <TableHead>{props.t('music', 'profile')}</TableHead>
+                    <TableHead>{props.t('score', 'profile')}</TableHead>
                     <TableHead>
-                      {props.t('profile.accuracy', 'profile')}
+                      {props.t('accuracy', 'profile')}
                     </TableHead>
-                    <TableHead>{props.t('profile.date', 'profile')}</TableHead>
+                    <TableHead>{props.t('date', 'profile')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -135,7 +132,7 @@ export function UserAchievements(props: UserAchievementsProps) {
                       <TableCell>{result.accuracy.toFixed(2)}%</TableCell>
                       <TableCell>
                         {formatDistanceToNow(new Date(result.playedAt))}{' '}
-                        {props.t('profile.ago', 'profile')}
+                        {props.t('ago', 'profile')}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -148,18 +145,18 @@ export function UserAchievements(props: UserAchievementsProps) {
         <TabsContent value='recent-games' className='mt-4 sm:mt-6'>
           <Card>
             <CardHeader>
-              <CardTitle>{props.t('profile.recentGames', 'profile')}</CardTitle>
+              <CardTitle>{props.t('recentGames', 'profile')}</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{props.t('profile.music', 'profile')}</TableHead>
-                    <TableHead>{props.t('profile.score', 'profile')}</TableHead>
+                    <TableHead>{props.t('music', 'profile')}</TableHead>
+                    <TableHead>{props.t('score', 'profile')}</TableHead>
                     <TableHead>
-                      {props.t('profile.accuracy', 'profile')}
+                      {props.t('accuracy', 'profile')}
                     </TableHead>
-                    <TableHead>{props.t('profile.date', 'profile')}</TableHead>
+                    <TableHead>{props.t('date', 'profile')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -178,7 +175,7 @@ export function UserAchievements(props: UserAchievementsProps) {
                       <TableCell>{result.accuracy.toFixed(2)}%</TableCell>
                       <TableCell>
                         {formatDistanceToNow(new Date(result.playedAt))}{' '}
-                        {props.t('profile.ago', 'profile')}
+                        {props.t('ago', 'profile')}
                       </TableCell>
                     </TableRow>
                   ))}

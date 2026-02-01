@@ -6,13 +6,13 @@ import {
 } from '@/lib/types/api-response';
 import { stripe } from '@/lib/utils/stripe-server';
 import { getServerSession } from 'next-auth/next';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
 /**
  * Manual endpoint to activate subscription for testing/debugging
  * This helps when webhooks are delayed or not working
  */
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
     const session = await getServerSession(authOptions);
 
@@ -52,9 +52,17 @@ export async function POST(request: NextRequest) {
 
     // Activate subscription in database
     const planId = userSubscription.metadata?.planId || 'unknown';
-    const userId = userSubscription.metadata?.userId || session.user.id;
 
-    const result = await db.collection('users').updateOne(
+    // Use trial_end if available, otherwise use a default expiry (30 days from now)
+    let subscriptionExpiresAt = new Date();
+    if (userSubscription.trial_end) {
+      subscriptionExpiresAt = new Date(userSubscription.trial_end * 1000);
+    } else {
+      // Default to 30 days from now if no trial end date
+      subscriptionExpiresAt.setDate(subscriptionExpiresAt.getDate() + 30);
+    }
+
+    await db.collection('users').updateOne(
       { email: session.user.email },
       {
         $set: {
@@ -63,6 +71,7 @@ export async function POST(request: NextRequest) {
           subscriptionId: userSubscription.id,
           subscriptionStatus: userSubscription.status,
           subscriptionPurchasedAt: new Date(),
+          subscriptionExpiresAt: subscriptionExpiresAt,
           isYearlySubscription: planId.includes('yearly'),
           updatedAt: new Date(),
         },
