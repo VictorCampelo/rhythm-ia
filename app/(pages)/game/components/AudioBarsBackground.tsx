@@ -81,6 +81,16 @@ const GRADIENT_END_OPACITY = '20';
 /** Canvas opacity - more transparent for subtle effect */
 const CANVAS_OPACITY = 0.6;
 
+/** Number of floating particles */
+const PARTICLE_COUNT = 20;
+
+/** Particle opacity */
+const PARTICLE_OPACITY = 0.6;
+
+/** Particle size range */
+const PARTICLE_SIZE_MIN = 1;
+const PARTICLE_SIZE_MAX = 3;
+
 /** Gradient color stop positions */
 const GRADIENT_STOP_START = 0;
 const GRADIENT_STOP_END = 1;
@@ -157,6 +167,16 @@ export default function AudioBarsBackground({
   const frameRef = useRef<number | null>(null);
   const barsRef = useRef<number[]>([]);
   const lastUpdateRef = useRef<number>(0);
+  const particlesRef = useRef<Array<{
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    size: number;
+    life: number;
+    maxLife: number;
+    color: string;
+  }>>([]);
 
   const barCount = performanceMode ? BAR_COUNT_PERFORMANCE : BAR_COUNT_NORMAL;
   const frameInterval = performanceMode
@@ -205,7 +225,38 @@ export default function AudioBarsBackground({
 
     const intensity = calculateIntensity(peaks, currentTime);
 
-    // Update bar heights with smoothing
+    // Create new particles when audio intensity is high
+    if (isPlaying && intensity > 0.1 && Math.random() < intensity * 0.3) {
+      const barIndex = Math.floor(Math.random() * barCount);
+      const barX = (barIndex * w) / barCount + (w / barCount) / 2;
+      const barH = Math.max(h * BAR_MIN_HEIGHT_RATIO, barsRef.current[barIndex] * h * BAR_MAX_HEIGHT_RATIO);
+
+      particlesRef.current.push({
+        x: barX + (Math.random() - 0.5) * 20,
+        y: h - barH,
+        vx: (Math.random() - 0.5) * 2,
+        vy: -Math.random() * 2 - 1,
+        size: PARTICLE_SIZE_MIN + Math.random() * (PARTICLE_SIZE_MAX - PARTICLE_SIZE_MIN),
+        life: 0,
+        maxLife: 60 + Math.random() * 60,
+        color: BAR_COLORS[Math.floor(Math.random() * BAR_COLORS.length)],
+      });
+    }
+
+    // Update particles
+    particlesRef.current = particlesRef.current.filter(particle => {
+      particle.x += particle.vx;
+      particle.y += particle.vy;
+      particle.vy += 0.1; // gravity
+      particle.life++;
+
+      return particle.life < particle.maxLife && particle.y < h + 50;
+    });
+
+    // Limit particle count
+    if (particlesRef.current.length > PARTICLE_COUNT) {
+      particlesRef.current = particlesRef.current.slice(-PARTICLE_COUNT);
+    }
     for (let i = 0; i < barCount; i++) {
       const freqPosition = i / barCount;
       const target = calculateBarTarget(freqPosition, intensity, isPlaying);
@@ -242,7 +293,31 @@ export default function AudioBarsBackground({
       ctx.fillStyle = gradient;
       ctx.fillRect(x + gap / GAP_DIVISOR, h - barH, barWidth - gap, barH);
     }
-  }, [isPlaying, peaks, currentTime, barCount, frameInterval]);
+
+    // Draw particles
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = PARTICLE_OPACITY;
+
+    for (const particle of particlesRef.current) {
+      const alpha = 1 - (particle.life / particle.maxLife);
+      ctx.globalAlpha = PARTICLE_OPACITY * alpha;
+
+      ctx.fillStyle = particle.color;
+      ctx.beginPath();
+      ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Add subtle glow
+      ctx.shadowColor = particle.color;
+      ctx.shadowBlur = particle.size * 2;
+      ctx.beginPath();
+      ctx.arc(particle.x, particle.y, particle.size * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }, [barCount, currentTime, frameInterval, isPlaying, peaks]);
 
   /**
    * Animation loop that continuously calls draw when playing
