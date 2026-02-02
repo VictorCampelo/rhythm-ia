@@ -381,6 +381,8 @@ export default function GameCanvas({
     handleClickEvent,
   ]);
 
+  const audioRef = useRef<HTMLAudioElement>(musicPlayer?.getAudioElement() || ({} as HTMLAudioElement));
+
   return (
     <div className='relative w-full h-full rounded-2xl overflow-hidden'>
       <AudioBarsBackground
@@ -393,6 +395,7 @@ export default function GameCanvas({
         }
         currentTime={musicPlayer?.getCurrentTime() || 0}
         performanceMode={effectivePerformanceMode}
+        audioRef={audioRef}
       />
       <canvas
         ref={canvasRef}

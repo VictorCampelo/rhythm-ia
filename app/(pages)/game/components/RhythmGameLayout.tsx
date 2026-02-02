@@ -198,7 +198,7 @@ export default function GameLayout({
         </div>
 
         <div className='flex-1 min-h-0 flex items-center justify-center p-2 sm:p-3'>
-          <div className='w-full max-w-[min(80vw,1024px)] h-full min-h-[360px] relative rounded-lg overflow-hidden shadow-lg bg-black/35 backdrop-blur-sm border border-white/10'>
+          <div className='w-full max-w-[min(95vw,1024px)] h-full min-h-[360px] relative rounded-lg overflow-hidden shadow-lg bg-black/35 backdrop-blur-sm border border-white/10'>
             <GameCanvas
               gameState={gameState}
               musicPlayer={musicPlayer}

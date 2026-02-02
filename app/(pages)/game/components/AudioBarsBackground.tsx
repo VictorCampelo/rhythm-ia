@@ -14,6 +14,8 @@ interface AudioBarsBackgroundProps {
   currentTime: number;
   /** Enable performance mode for reduced visual quality but better performance */
   performanceMode?: boolean;
+  /** Audio element reference for real-time frequency analysis */
+  audioRef?: React.RefObject<HTMLAudioElement>;
 }
 
 /** Number of bars to display in normal mode */
@@ -22,12 +24,15 @@ const BAR_COUNT_NORMAL = 18;
 const BAR_COUNT_PERFORMANCE = 12;
 
 /** Frame rate limit in milliseconds for normal mode */
-const FRAME_INTERVAL_NORMAL = 33;
+const FRAME_INTERVAL_NORMAL = 16;
 /** Frame rate limit in milliseconds for performance mode */
-const FRAME_INTERVAL_PERFORMANCE = 50;
+const FRAME_INTERVAL_PERFORMANCE = 33;
 
 /** Maximum device pixel ratio to use */
 const MAX_DPR = 2;
+
+/** FFT size for audio analysis */
+const FFT_SIZE = 256;
 
 /** Time window in seconds to consider peaks as "nearby" */
 const PEAK_TIME_WINDOW = 0.5;
@@ -35,42 +40,17 @@ const PEAK_TIME_WINDOW = 0.5;
 /** Divisor for calculating intensity from nearby peaks */
 const INTENSITY_DIVISOR = 3;
 
-/** Minimum base height for bars when not playing */
-const BAR_MIN_BASE_HEIGHT = 0.05;
-
-/** Random height range for bars when not playing */
-const BAR_RANDOM_HEIGHT_RANGE = 0.08;
-
-/** Intensity multiplier for bar height calculation */
-const INTENSITY_MULTIPLIER = 0.6;
-
-/** Randomness factor for bar height */
-const BAR_RANDOMNESS_FACTOR = 0.4;
-
-/** Smoothing factor for bar height transitions - higher = less sensitive */
-const BAR_SMOOTHING_FACTOR = 0.05;
-
-/** Bass boost exponent for frequency emphasis */
-const BASS_BOOST_EXPONENT = 2;
-
-/** Bass boost multiplier */
-const BASS_BOOST_MULTIPLIER = 2;
-
-
-/** Gap ratio between bars */
-const BAR_GAP_RATIO = 0.1;
-
 /** Minimum bar height as fraction of canvas height */
-const BAR_MIN_HEIGHT_RATIO = 0.05;
+const BAR_MIN_HEIGHT_RATIO = 0.02;
 
 /** Maximum bar height as fraction of canvas height */
-const BAR_MAX_HEIGHT_RATIO = 0.35;
+const BAR_MAX_HEIGHT_RATIO = 0.5;
 
 /** Initial random bar height minimum */
-const INITIAL_BAR_MIN = 0.1;
+const INITIAL_BAR_MIN = 0.05;
 
 /** Initial random bar height range */
-const INITIAL_BAR_RANGE = 0.2;
+const INITIAL_BAR_RANGE = 0.1;
 
 /** Gradient start opacity (hex) - brighter for glow effect */
 const GRADIENT_START_OPACITY = 'FF';
@@ -98,6 +78,12 @@ const GRADIENT_STOP_END = 1;
 /** Gradient divisor for gap calculation */
 const GAP_DIVISOR = 2;
 
+/** Gap ratio between bars */
+const BAR_GAP_RATIO = 0.15;
+
+/** Smoothing factor for bar transitions */
+const BAR_SMOOTHING_FACTOR = 0.3;
+
 /** Gradient colors for the audio bars (subdued blues and purples) */
 const BAR_COLORS = [
   '#3b82f6', // Blue 500
@@ -109,30 +95,6 @@ const BAR_COLORS = [
   '#ec4899', // Rose 500
   '#f43f5e', // Red 500
 ];
-
-/**
- * Calculates the target height for a bar based on audio intensity and frequency position
- * @param freqPosition - Position of the bar in the frequency spectrum (0-1)
- * @param intensity - Current audio intensity from nearby peaks
- * @param isPlaying - Whether audio is currently playing
- * @returns Target height value for the bar
- */
-const calculateBarTarget = (
-  freqPosition: number,
-  intensity: number,
-  isPlaying: boolean
-): number => {
-  if (!isPlaying) {
-    return BAR_MIN_BASE_HEIGHT + Math.random() * BAR_RANDOM_HEIGHT_RANGE;
-  }
-
-  // Enhanced bass sensitivity - lower frequencies get more emphasis
-  const bassBoost = Math.pow(1 - freqPosition, BASS_BOOST_EXPONENT);
-  const freqBias = Math.sin(freqPosition * Math.PI) * (1 + bassBoost * BASS_BOOST_MULTIPLIER);
-  const randomness = Math.random() * BAR_RANDOMNESS_FACTOR;
-
-  return randomness + intensity * INTENSITY_MULTIPLIER * freqBias * (1 + bassBoost);
-};
 
 /**
  * Calculates the intensity from nearby audio peaks
@@ -153,8 +115,8 @@ const calculateIntensity = (
 /**
  * AudioBarsBackground - A canvas-based audio visualizer component
  *
- * Renders animated vertical bars that respond to audio peaks,
- * creating a frequency spectrum-like visualization effect.
+ * Renders animated vertical bars that respond to real-time audio frequency data,
+ * creating an accurate frequency spectrum visualization.
  * Supports performance mode for lower-end devices.
  */
 export default function AudioBarsBackground({
@@ -162,6 +124,7 @@ export default function AudioBarsBackground({
   peaks,
   currentTime,
   performanceMode = false,
+  audioRef,
 }: AudioBarsBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<number | null>(null);
@@ -178,10 +141,94 @@ export default function AudioBarsBackground({
     color: string;
   }>>([]);
 
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
+  const dataArrayRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
+
   const barCount = performanceMode ? BAR_COUNT_PERFORMANCE : BAR_COUNT_NORMAL;
   const frameInterval = performanceMode
     ? FRAME_INTERVAL_PERFORMANCE
     : FRAME_INTERVAL_NORMAL;
+
+  // Initialize Web Audio API for real-time frequency analysis
+  useEffect(() => {
+    const audioElement = audioRef?.current;
+    if (!audioElement) return;
+
+    // Create audio context and analyser only once
+    if (!audioContextRef.current) {
+      const audioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+      audioContextRef.current = audioContext;
+
+      const analyser = audioContext.createAnalyser();
+      analyser.fftSize = FFT_SIZE;
+      analyser.smoothingTimeConstant = 0.8;
+      analyserRef.current = analyser;
+
+      const bufferLength = analyser.frequencyBinCount;
+      dataArrayRef.current = new Uint8Array(bufferLength);
+
+      // Connect audio element to analyser
+      const source = audioContext.createMediaElementSource(audioElement);
+      source.connect(analyser);
+      analyser.connect(audioContext.destination);
+      sourceRef.current = source;
+    }
+
+    return () => {
+      // Don't disconnect on cleanup to avoid issues with re-renders
+    };
+  }, [audioRef]);
+
+  // Resume audio context when playing
+  useEffect(() => {
+    if (isPlaying && audioContextRef.current?.state === 'suspended') {
+      audioContextRef.current.resume();
+    }
+  }, [isPlaying]);
+
+  /**
+   * Get frequency data from the analyser with better distribution
+   */
+  const getFrequencyData = useCallback((): number[] => {
+    const analyser = analyserRef.current;
+    const dataArray = dataArrayRef.current;
+
+    if (!analyser || !dataArray) {
+      // Fallback to peaks-based visualization if no audio analyser
+      return [];
+    }
+
+    analyser.getByteFrequencyData(dataArray);
+
+    // Map frequency bins to bar count with logarithmic distribution
+    const result: number[] = [];
+    const binCount = dataArray.length;
+
+    // Use more bins from lower frequencies and fewer from higher frequencies
+    for (let i = 0; i < barCount; i++) {
+      // Logarithmic mapping for better frequency distribution
+      const logPosition = i / (barCount - 1);
+      const binIndex = Math.floor(Math.pow(logPosition, 1.2) * (binCount - 1));
+
+      // Take a few bins around this position for smoothing
+      let sum = 0;
+      let count = 0;
+      const range = Math.max(1, Math.floor(binCount / barCount / 2));
+
+      for (let j = Math.max(0, binIndex - range); j <= Math.min(binCount - 1, binIndex + range); j++) {
+        sum += dataArray[j];
+        count++;
+      }
+
+      // Normalize to 0-1 range
+      const average = count > 0 ? sum / count : 0;
+      result.push(average / 255);
+    }
+
+    return result;
+  }, [barCount]);
 
   /**
    * Main draw function that renders the audio bars on the canvas
@@ -223,10 +270,17 @@ export default function AudioBarsBackground({
         .map(() => Math.random() * INITIAL_BAR_RANGE + INITIAL_BAR_MIN);
     }
 
-    const intensity = calculateIntensity(peaks, currentTime);
+    // Get real frequency data for dynamic bars
+    const frequencyData = getFrequencyData();
+    const hasRealData = frequencyData.length > 0 && isPlaying;
+
+    // Calculate overall intensity for particles
+    const intensity = hasRealData
+      ? frequencyData.reduce((a: number, b: number) => a + b, 0) / frequencyData.length
+      : calculateIntensity(peaks, currentTime);
 
     // Create new particles when audio intensity is high
-    if (isPlaying && intensity > 0.1 && Math.random() < intensity * 0.3) {
+    if (isPlaying && intensity > 0.15 && Math.random() < intensity * 0.4) {
       const barIndex = Math.floor(Math.random() * barCount);
       const barX = (barIndex * w) / barCount + (w / barCount) / 2;
       const barH = Math.max(h * BAR_MIN_HEIGHT_RATIO, barsRef.current[barIndex] * h * BAR_MAX_HEIGHT_RATIO);
@@ -244,7 +298,7 @@ export default function AudioBarsBackground({
     }
 
     // Update particles
-    particlesRef.current = particlesRef.current.filter(particle => {
+    particlesRef.current = particlesRef.current.filter((particle: { x: number; y: number; vx: number; vy: number; life: number; maxLife: number; }) => {
       particle.x += particle.vx;
       particle.y += particle.vy;
       particle.vy += 0.1; // gravity
@@ -257,9 +311,24 @@ export default function AudioBarsBackground({
     if (particlesRef.current.length > PARTICLE_COUNT) {
       particlesRef.current = particlesRef.current.slice(-PARTICLE_COUNT);
     }
+
+    // Update bar heights based on frequency data
     for (let i = 0; i < barCount; i++) {
-      const freqPosition = i / barCount;
-      const target = calculateBarTarget(freqPosition, intensity, isPlaying);
+      let target: number;
+
+      if (hasRealData) {
+        // Use real frequency data directly - pure response to audio waves
+        target = frequencyData[i] || 0;
+      } else if (isPlaying) {
+        // Fallback: use peaks-based intensity with natural variation
+        const naturalVariation = Math.sin(i * 0.8 + currentTime * 8) * 0.2 + 0.8;
+        target = intensity * naturalVariation;
+      } else {
+        // Not playing: minimal ambient animation
+        target = INITIAL_BAR_MIN + Math.sin(i * 0.2 + now * 0.0005) * 0.03;
+      }
+
+      // Smooth transition for natural feel
       barsRef.current[i] += (target - barsRef.current[i]) * BAR_SMOOTHING_FACTOR;
     }
 
@@ -317,7 +386,7 @@ export default function AudioBarsBackground({
     }
 
     ctx.restore();
-  }, [barCount, currentTime, frameInterval, isPlaying, peaks]);
+  }, [barCount, currentTime, frameInterval, isPlaying, peaks, getFrequencyData]);
 
   /**
    * Animation loop that continuously calls draw when playing
