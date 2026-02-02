@@ -12,7 +12,9 @@
     "favoriteDevice": "Favorite Device",
     "totalScore": "Total Score",
     "timePlayed": "Time Played",
-    "unlocked": "Unlocked",
+    "level": "Level",
+    "exp": "EXP",
+    "nextLevel": "Next Level",
     "points": "Points",
     "totalAccumulated": "Total Accumulated",
     "progress": "Progress",
@@ -47,6 +49,7 @@
     "collectionShort": "Collection",
     "achievementsUnlocked": "Achievements Unlocked",
     "legendaryAchievements": "Legendary Achievements",
+    "viewAll": "View all",
     "collection": {
       "empty": "No music in your collection yet",
       "emptyDescription": "Create your first song in the studio to see it here",

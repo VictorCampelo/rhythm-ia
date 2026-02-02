@@ -77,7 +77,7 @@ const getDefaultMessages = () => ({
   main: mainMessages,
   community: communityMessages,
   leaderboards: leaderboardsMessages,
-  profile: profileMessages.profile ?? profileMessages,
+  profile: profileMessages,
   results: resultsMessages,
   studio: studioMessages,
   store: storeMessages,
@@ -110,9 +110,8 @@ export function IntlProvider({
   const [messages, setMessages] = useState<any>(getDefaultMessages());
 
   const loadMessagesSync = async (newLocale: Locale) => {
-    if (messageCache.has(newLocale)) {
-      return messageCache.get(newLocale);
-    }
+    // Always clear cache to ensure fresh load
+    messageCache.delete(newLocale);
 
     try {
       // Load all messages for the new locale
@@ -230,6 +229,16 @@ export function IntlProvider({
         engagement: engagement.default,
       };
 
+      // Verify community messages loaded correctly
+      if (!combinedMessages.community || !combinedMessages.community.community) {
+        console.error('Community messages not loaded correctly for locale:', newLocale);
+      }
+
+      // Verify profile messages loaded correctly
+      if (!combinedMessages.profile || !combinedMessages.profile.profile) {
+        console.error('Profile messages not loaded correctly for locale:', newLocale, combinedMessages.profile);
+      }
+
       messageCache.set(newLocale, combinedMessages);
       return combinedMessages;
     } catch (error) {
@@ -239,26 +248,47 @@ export function IntlProvider({
   };
 
   const setLocale = async (newLocale: Locale) => {
+    // Clear cache to force fresh load
+    messageCache.delete(newLocale);
+
     const newMessages = await loadMessagesSync(newLocale);
     setMessages(newMessages);
     setLocaleState(newLocale);
 
     if (typeof window !== 'undefined') {
       localStorage.setItem('preferred-locale', newLocale);
+      // Force page reload to ensure all components get the new locale
+      window.location.reload();
     }
   };
 
   const t = (key: string, namespace?: string): string => {
-    if (!messages) return key;
+    if (!messages) {
+      console.warn('Messages not loaded yet for key:', key);
+      return key;
+    }
 
-    const fullKey = namespace ? `${namespace}.${key}` : key;
+    // If namespace is provided, prepend it to the key
+    let fullKey = key;
+    if (namespace) {
+      fullKey = `${namespace}.${key}`;
+    }
+
     const keys = fullKey.split('.');
-
     let value = messages;
-    for (const k of keys) {
+
+    // Navigate through the nested object
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
       if (value && typeof value === 'object' && k in value) {
         value = value[k];
       } else {
+        const availableKeys = value && typeof value === 'object' ? Object.keys(value) : [];
+        console.warn(
+          `Translation key not found: ${fullKey}. ` +
+          `Current path: ${keys.slice(0, i).join('.')}. ` +
+          `Available keys: ${availableKeys.join(', ')}`
+        );
         return key;
       }
     }
@@ -267,12 +297,24 @@ export function IntlProvider({
   };
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedLocale = localStorage.getItem('preferred-locale') as Locale;
-      if (savedLocale && savedLocale !== locale) {
-        setLocale(savedLocale);
+    const initializeLocale = async () => {
+      if (typeof window !== 'undefined') {
+        const savedLocale = localStorage.getItem('preferred-locale') as Locale;
+        if (savedLocale && savedLocale !== locale) {
+          // Clear cache and load the saved locale
+          messageCache.delete(savedLocale);
+          const newMessages = await loadMessagesSync(savedLocale);
+          setMessages(newMessages);
+          setLocaleState(savedLocale);
+        } else if (!savedLocale) {
+          // Load initial locale
+          const initialMessages = await loadMessagesSync(locale);
+          setMessages(initialMessages);
+        }
       }
-    }
+    };
+
+    initializeLocale();
   }, []);
 
   const value: IntlContextType = {

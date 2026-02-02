@@ -3,17 +3,23 @@ import { Tabs } from '@/components/ui/tabs';
 import { GameResultWithUser } from '@/lib/types/collections';
 import { useIntl } from '@/providers/IntlProvider';
 import { useEffect, useState } from 'react';
-import { CommunityHeader } from './CommunityHeader';
+import {
+  CommunityHeader,
+  CommunityStatsSummary,
+} from './CommunityHeader';
 import { CommunityMainContent } from './CommunityMainContentList';
 import { CommunityResultsLoading } from './CommunityResultsLoading';
+import { SongStat } from './SongStat';
 
 
 export function CommunityResultsContent() {
   const { t } = useIntl();
   const [results, setResults] = useState<GameResultWithUser[]>([]);
   const [leaderboard, setLeaderboard] = useState<GameResultWithUser[]>([]);
-  const [songStats, setSongStats] = useState<any[]>([]);
-  const [communityStats, setCommunityStats] = useState<any>(null);
+  const [songStats, setSongStats] = useState<SongStat[]>([]);
+  const [communityStats, setCommunityStats] = useState<CommunityStatsSummary | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
 

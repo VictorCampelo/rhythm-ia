@@ -9,7 +9,7 @@ export function UserStats() {
 
   if (!session?.user) {
     return (
-      <p className='text-xs text-slate-400'>{t('profile.signInToViewStats')}</p>
+      <p className='text-xs text-slate-400'>{t('profile.signInToViewStats', 'profile')}</p>
     );
   }
 
@@ -29,7 +29,7 @@ export function UserStats() {
   if (!stats) {
     return (
       <p className='text-xs text-slate-400 text-center'>
-        {t('profile.playGameForStats')}
+        {t('profile.playGameForStats', 'profile')}
       </p>
     );
   }
@@ -42,7 +42,7 @@ export function UserStats() {
             {stats.totalGamesPlayed}
           </div>
           <div className='text-[10px] font-bold uppercase tracking-wider text-slate-500'>
-            {t('profile.gamesPlayed')}
+            {t('profile.gamesPlayed', 'profile')}
           </div>
         </div>
         <div className='text-center p-3 sm:p-4 bg-purple-500/10 rounded-xl border border-purple-500/20'>
@@ -50,7 +50,7 @@ export function UserStats() {
             {stats.bestScore.toLocaleString()}
           </div>
           <div className='text-[10px] font-bold uppercase tracking-wider text-slate-500'>
-            {t('profile.bestScore')}
+            {t('profile.bestScore', 'profile')}
           </div>
         </div>
         <div className='text-center p-3 sm:p-4 bg-teal-500/10 rounded-xl border border-teal-500/20'>
@@ -58,7 +58,7 @@ export function UserStats() {
             {stats.avgAccuracy.toFixed(1)}%
           </div>
           <div className='text-[10px] font-bold uppercase tracking-wider text-slate-500'>
-            {t('profile.avgAccuracy')}
+            {t('profile.avgAccuracy', 'profile')}
           </div>
         </div>
         <div className='text-center p-3 sm:p-4 bg-yellow-500/10 rounded-xl border border-yellow-500/20'>
@@ -66,7 +66,7 @@ export function UserStats() {
             {stats.maxCombo}
           </div>
           <div className='text-[10px] font-bold uppercase tracking-wider text-slate-500'>
-            {t('profile.maxCombo')}
+            {t('profile.maxCombo', 'profile')}
           </div>
         </div>
       </div>
@@ -78,7 +78,7 @@ export function UserStats() {
               {stats.webGames}
             </div>
             <div className='text-[10px] font-bold uppercase tracking-wider text-slate-500'>
-              {t('profile.webGames')}
+              {t('profile.webGames', 'profile')}
             </div>
           </div>
           <div className='text-center p-3 sm:p-4 bg-slate-800/50 rounded-xl border border-slate-700/30'>
@@ -86,7 +86,7 @@ export function UserStats() {
               {stats.mobileGames}
             </div>
             <div className='text-[10px] font-bold uppercase tracking-wider text-slate-500'>
-              {t('profile.mobileGames')}
+              {t('profile.mobileGames', 'profile')}
             </div>
           </div>
         </div>

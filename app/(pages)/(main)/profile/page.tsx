@@ -43,7 +43,7 @@ export default function ProfilePage() {
                         <Zap className='h-5 w-5 text-indigo-300' />
                       </div>
                       <h3 className='text-lg font-black uppercase tracking-wide text-indigo-100'>
-                        {t('profile.title')}
+                        {t('profile.title', 'profile')}
                       </h3>
                     </div>
                     <span className='text-xs uppercase tracking-[0.15em] text-indigo-200/70 bg-indigo-500/10 px-2 py-1 rounded-full border border-indigo-400/20'>
@@ -57,7 +57,7 @@ export default function ProfilePage() {
                         {unlockedCount}
                       </p>
                       <p className='text-[10px] uppercase tracking-wider text-slate-400'>
-                        {t('profile.badges')}
+                        {t('profile.badges', 'profile')}
                       </p>
                     </div>
                     <div className='rounded-xl border border-white/10 bg-white/5 p-3'>
@@ -65,7 +65,7 @@ export default function ProfilePage() {
                         {totalCount}
                       </p>
                       <p className='text-[10px] uppercase tracking-wider text-slate-400'>
-                        {t('profile.total')}
+                        {t('profile.total', 'profile')}
                       </p>
                     </div>
                     <div className='rounded-xl border border-white/10 bg-white/5 p-3'>
@@ -73,7 +73,7 @@ export default function ProfilePage() {
                         {unlockedTrophiesCount}
                       </p>
                       <p className='text-[10px] uppercase tracking-wider text-slate-400'>
-                        {t('profile.trophies')}
+                        {t('profile.trophies', 'profile')}
                       </p>
                     </div>
                   </div>
@@ -90,11 +90,11 @@ export default function ProfilePage() {
                         <Flame className='h-5 w-5 text-purple-300' />
                       </div>
                       <h3 className='text-lg font-black uppercase tracking-wide text-purple-100'>
-                        {t('profile.statistics')}
+                        {t('profile.statistics', 'profile')}
                       </h3>
                     </div>
                     <span className='text-xs uppercase tracking-[0.15em] text-purple-200/70 bg-purple-500/10 px-2 py-1 rounded-full border border-purple-400/20'>
-                      {t('profile.xpBoost')}
+                      {t('profile.xpBoost', 'profile')}
                     </span>
                   </div>
                   <UserStats />
@@ -111,11 +111,11 @@ export default function ProfilePage() {
                         <Star className='h-5 w-5 text-amber-300' />
                       </div>
                       <h3 className='text-lg font-black uppercase tracking-wide text-amber-50'>
-                        {t('profile.subscription')}
+                        {t('profile.subscription', 'profile')}
                       </h3>
                     </div>
                     <span className='text-xs uppercase tracking-[0.15em] text-amber-200/70 bg-amber-500/10 px-2 py-1 rounded-full border border-amber-400/20'>
-                      {t('profile.vip')}
+                      {t('profile.vip', 'profile')}
                     </span>
                   </div>
                   <SubscriptionProfileCard />
@@ -123,15 +123,15 @@ export default function ProfilePage() {
                     <div className='rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-center'>
                       <p className='text-lg font-black text-amber-200'>+25%</p>
                       <p className='text-xs uppercase tracking-wider text-amber-200/80'>
-                        {t('profile.rewardBoost')}
+                        {t('profile.rewardBoost', 'profile')}
                       </p>
                     </div>
                     <div className='rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-center'>
                       <p className='text-lg font-black text-amber-200'>
-                        {t('profile.elite')}
+                        {t('profile.elite', 'profile')}
                       </p>
                       <p className='text-xs uppercase tracking-wider text-amber-200/80'>
-                        {t('profile.access')}
+                        {t('profile.access', 'profile')}
                       </p>
                     </div>
                   </div>
@@ -148,10 +148,10 @@ export default function ProfilePage() {
                     <Trophy className='h-6 w-6 text-orange-300' />
                   </div>
                   <h3 className='text-xl lg:text-2xl font-black uppercase tracking-wide text-orange-50'>
-                    {t('profile.achievements')}
+                    {t('profile.achievements', 'profile')}
                   </h3>
                   <span className='text-xs uppercase tracking-[0.15em] text-orange-200/70 bg-orange-500/10 px-3 py-1 rounded-full border border-orange-400/20'>
-                    {t('profile.legacy')}
+                    {t('profile.legacy', 'profile')}
                   </span>
                 </div>
 
@@ -159,13 +159,13 @@ export default function ProfilePage() {
                   <div className='text-center space-y-4'>
                     <div className='rounded-2xl border border-white/15 bg-white/5 p-6 lg:p-8'>
                       <p className='text-sm font-black uppercase tracking-widest text-orange-200/70 mb-2'>
-                        {t('profile.collectionShort')}
+                        {t('profile.collectionShort', 'profile')}
                       </p>
                       <p className='text-4xl lg:text-5xl font-black bg-gradient-to-r from-orange-300 via-amber-200 to-yellow-200 bg-clip-text text-transparent'>
                         {loading ? '...' : `${unlockedCount}/${totalCount}`}
                       </p>
                       <p className='text-sm text-orange-200/60 mt-2'>
-                        {t('profile.achievementsUnlocked')}
+                        {t('profile.achievementsUnlocked', 'profile')}
                       </p>
                     </div>
                   </div>
@@ -173,7 +173,7 @@ export default function ProfilePage() {
                   <div className='text-center space-y-4'>
                     <div className='rounded-2xl border border-white/15 bg-white/5 p-6 lg:p-8'>
                       <p className='text-sm font-black uppercase tracking-widest text-orange-200/70 mb-2'>
-                        {t('profile.trophies')}
+                        {t('profile.trophies', 'profile')}
                       </p>
                       <div className='flex items-center justify-center gap-3'>
                         <Trophy className='h-10 w-10 lg:h-12 lg:w-12 text-orange-300 drop-shadow-[0_0_15px_rgba(251,146,60,0.6)]' />
@@ -182,7 +182,7 @@ export default function ProfilePage() {
                         </p>
                       </div>
                       <p className='text-sm text-orange-200/60 mt-2'>
-                        {t('profile.legendaryAchievements')}
+                        {t('profile.legendaryAchievements', 'profile')}
                       </p>
                     </div>
                   </div>
@@ -191,7 +191,7 @@ export default function ProfilePage() {
                 <div className='text-center mt-8 pt-6 border-t border-orange-500/20'>
                   <div className='flex items-center justify-center gap-4 text-sm font-black uppercase tracking-[0.2em] text-orange-200/70'>
                     <span className='h-px w-16 bg-orange-500/40' />
-                    {t('profile.chasingLegend')}
+                    {t('profile.chasingLegend', 'profile')}
                     <span className='h-px w-16 bg-orange-500/40' />
                   </div>
                 </div>
