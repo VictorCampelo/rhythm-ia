@@ -117,13 +117,13 @@ export class GameState {
     if (isMobile) {
       this.PERFECT_WINDOW = Math.round(150 * timing.perfect);
       this.GOOD_WINDOW = Math.round(300 * timing.good);
-      this.OK_WINDOW = Math.round(600 * timing.ok);
-      this.APPEAR_WINDOW = Math.round(500 * timing.appear);
+      this.OK_WINDOW = Math.round(800 * timing.ok); // Increased from 600 to 800
+      this.APPEAR_WINDOW = Math.round(600 * timing.appear); // Increased from 500 to 600
     } else {
       this.PERFECT_WINDOW = Math.round(400 * timing.perfect);
       this.GOOD_WINDOW = Math.round(700 * timing.good);
-      this.OK_WINDOW = Math.round(900 * timing.ok);
-      this.APPEAR_WINDOW = Math.round(500 * timing.appear);
+      this.OK_WINDOW = Math.round(1000 * timing.ok); // Increased from 900 to 1000
+      this.APPEAR_WINDOW = Math.round(600 * timing.appear); // Increased from 500 to 600
     }
 
     if (data.length > 0 && 'x' in data[0] && 'y' in data[0]) {
@@ -340,13 +340,17 @@ export class GameState {
     const normX = x / canvasWidth;
     const normY = y / canvasHeight;
 
-    const activeGroup = this.getActiveGroup();
-    if (!activeGroup || activeGroup.length === 0) {
+    // Find all clickable points (visible and within timing window), not just active group
+    const allClickablePoints = this.points.filter(
+      p => p.isClickable && !p.wasClicked
+    );
+
+    if (allClickablePoints.length === 0) {
       return null;
     }
 
     const { closestPoint, closestDistance } = this.findClosestClickablePoint(
-      activeGroup,
+      allClickablePoints,
       normX,
       normY
     );
@@ -365,9 +369,14 @@ export class GameState {
       return this.handleStreamHit(closestPoint, canvasWidth, canvasHeight);
     }
 
+    // Find the group this point belongs to
+    const pointGroup = this.groups.find(g =>
+      g.some(p => p.id === closestPoint.id)
+    );
+
     return this.processHit(
       closestPoint,
-      activeGroup,
+      pointGroup || [closestPoint],
       currentTime,
       canvasWidth,
       canvasHeight
