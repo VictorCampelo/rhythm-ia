@@ -1,6 +1,5 @@
 'use client';
 
-import Navbar from '@/components/layout/Navbar';
 
 export default function SongsLayout({
   children,
@@ -9,7 +8,6 @@ export default function SongsLayout({
 }) {
   return (
     <div className='flex h-screen flex-col'>
-      <Navbar />
       <main className='relative z-10 flex-1 overflow-hidden pt-14'>
         {children}
       </main>

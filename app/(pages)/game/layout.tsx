@@ -1,5 +1,4 @@
 import GameLayoutWrapper from '@/components/layout/GameLayoutWrapper';
-import Navbar from '@/components/layout/Navbar';
 
 const NAVBAR_HEIGHT_PX = 56;
 
@@ -22,12 +21,6 @@ export default function GameLayout({
           paddingRight: 'env(safe-area-inset-right, 0px)',
         }}
       >
-        <div
-          className='shrink-0 flex-none absolute left-0 right-0 z-20 top-0'
-          style={{ height: NAVBAR_HEIGHT_PX }}
-        >
-          <Navbar />
-        </div>
         <main
           className='flex-1 min-h-0 overflow-hidden relative'
           style={{
