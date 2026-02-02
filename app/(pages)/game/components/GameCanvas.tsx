@@ -21,6 +21,7 @@ import {
 import { useIntl } from '@/providers/IntlProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGameLoop } from '../hooks/use-game-loop';
+import AudioBarsBackground from './AudioBarsBackground';
 
 export default function GameCanvas({
   gameState,
@@ -382,6 +383,17 @@ export default function GameCanvas({
 
   return (
     <div className='relative w-full h-full rounded-2xl overflow-hidden'>
+      <AudioBarsBackground
+        isPlaying={isPlaying}
+        peaks={
+          gameState?.getPoints().map(p => ({
+            time: p.time / 1000,
+            strength: Math.min(1, p.intensity || 0.5),
+          })) || []
+        }
+        currentTime={musicPlayer?.getCurrentTime() || 0}
+        performanceMode={effectivePerformanceMode}
+      />
       <canvas
         ref={canvasRef}
         className='w-full h-full cursor-pointer touch-none relative z-10'

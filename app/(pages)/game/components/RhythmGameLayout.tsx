@@ -104,12 +104,12 @@ export default function GameLayout({
   }, [gameMode, resetHealth]);
   const backgroundStyle = artworkUrl
     ? {
-        backgroundImage: `url(${artworkUrl})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
-        backgroundColor: '#000',
-      }
+      backgroundImage: `url(${artworkUrl})`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+      backgroundColor: '#000',
+    }
     : {};
 
   return (
@@ -197,37 +197,20 @@ export default function GameLayout({
           )}
         </div>
 
-        {isMobile ? (
-          <div className='flex-1 min-h-0 relative m-2 sm:m-3 md:m-4 flex flex-col'>
-            <div className='absolute inset-0 w-full min-h-0 overflow-hidden shadow-lg bg-black/35 backdrop-blur-sm rounded-lg border border-white/10'>
-              <GameCanvas
-                gameState={gameState}
-                musicPlayer={musicPlayer}
-                isPlaying={state === 'playing'}
-                isMobile={isMobile}
-                combo={combo}
-                performanceMode={performanceMode}
-                artworkUrl={artworkUrl}
-                onHit={handleHitWithHealth}
-              />
-            </div>
+        <div className='flex-1 min-h-0 flex items-center justify-center p-2 sm:p-3'>
+          <div className='w-full max-w-[min(80vw,1024px)] h-full min-h-[360px] relative rounded-lg overflow-hidden shadow-lg bg-black/35 backdrop-blur-sm border border-white/10'>
+            <GameCanvas
+              gameState={gameState}
+              musicPlayer={musicPlayer}
+              isPlaying={state === 'playing'}
+              isMobile={isMobile}
+              combo={combo}
+              performanceMode={performanceMode}
+              artworkUrl={artworkUrl}
+              onHit={handleHitWithHealth}
+            />
           </div>
-        ) : (
-          <div className='flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4'>
-            <div className='w-full max-w-[min(80vw,1024px)] h-full min-h-0 relative rounded-lg overflow-hidden shadow-lg bg-black/35 backdrop-blur-sm border border-white/10'>
-              <GameCanvas
-                gameState={gameState}
-                musicPlayer={musicPlayer}
-                isPlaying={state === 'playing'}
-                isMobile={isMobile}
-                combo={combo}
-                performanceMode={performanceMode}
-                artworkUrl={artworkUrl}
-                onHit={handleHitWithHealth}
-              />
-            </div>
-          </div>
-        )}
+        </div>
 
         <div className='shrink-0 px-2 py-2 sm:py-3 bg-gradient-to-r from-black/70 via-purple-900/20 to-black/70 backdrop-blur-xl border-t border-purple-500/30 shadow-inner'>
           <div className='flex flex-wrap justify-center items-center gap-2 sm:gap-3 max-w-2xl sm:max-w-xl mx-auto'>
