@@ -169,7 +169,6 @@ export default function StudioCanvas({
 
   useEffect(() => {
     resizeCanvas();
-    // Use ResizeObserver instead of window resize for better performance
     const resizeObserver = new ResizeObserver(() => {
       resizeCanvas();
     });
@@ -183,6 +182,24 @@ export default function StudioCanvas({
       resizeObserver.disconnect();
     };
   }, [resizeCanvas]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code === 'Space' && editMode === 'add' && onPointAdd && audioRef.current) {
+        event.preventDefault();
+        const currentTime = audioRef.current.currentTime;
+
+        // Use mouse position if available, otherwise center
+        const x = mousePos?.x || 0.5;
+        const y = mousePos?.y || 0.5;
+
+        onPointAdd(x, y, currentTime);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [editMode, onPointAdd, audioRef, mousePos]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -291,7 +308,6 @@ export default function StudioCanvas({
         const normY = coords.y / canvas.clientHeight;
         const currentTime = audioRef.current.currentTime;
 
-        // Only allow adding points if audio is loaded and has duration
         if (currentTime > 0 || audioRef.current.duration > 0) {
           onPointAdd(normX, normY, currentTime);
         }

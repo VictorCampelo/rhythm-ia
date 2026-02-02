@@ -11,7 +11,18 @@ import {
   OnsetData,
 } from '@/lib/types/game-canvas-types';
 import { applyDifficultyToSettings } from '@/lib/utils/difficulty-settings';
-import { SetStateAction, useCallback, useRef, useState } from 'react';
+import { SetStateAction, useCallback, useMemo, useRef, useState } from 'react';
+
+function debounce<T extends (...args: any[]) => any>(
+  func: T,
+  wait: number
+): (...args: Parameters<T>) => void {
+  let timeout: NodeJS.Timeout | null = null;
+  return (...args: Parameters<T>) => {
+    if (timeout) clearTimeout(timeout);
+    timeout = setTimeout(() => func(...args), wait);
+  };
+}
 
 type EditMode = 'view' | 'add' | 'remove';
 type ViewMode = 'all' | 'group';
@@ -24,6 +35,7 @@ interface StudioState {
 
   // Generation state
   timestamps: number[];
+  rawOnsetData: OnsetData[] | null;
   generationResult: GenerationResult | null;
   generationResults: {
     easy: GenerationResult | null;
@@ -35,6 +47,7 @@ interface StudioState {
   showGrid: boolean;
   isProcessing: boolean;
   processingProgress: number;
+  isRegenerating: boolean;
   editMode: EditMode;
   selectedGroupIndex: number | null;
   selectedPointId: string | null;
@@ -48,7 +61,7 @@ interface StudioState {
 interface StudioActions {
   // Audio actions
   handleFileChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  recordTimestamp: () => void;
+  recordTimestamp: (audioRef: React.RefObject<HTMLAudioElement | null>) => void;
 
   // Generation actions
   autoGeneratePoints: () => Promise<void>;
@@ -103,6 +116,7 @@ export function useStudioState(
 
   // Generation state
   const [timestamps, setTimestamps] = useState<number[]>([]);
+  const [rawOnsetData, setRawOnsetData] = useState<OnsetData[] | null>(null);
   const [generationResult, setGenerationResult] =
     useState<GenerationResult | null>(null);
   const [generationResults, setGenerationResults] = useState<{
@@ -119,6 +133,7 @@ export function useStudioState(
   const [showGrid, setShowGrid] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingProgress, setProcessingProgress] = useState(0);
+  const [isRegenerating, setIsRegenerating] = useState(false);
   const [editMode, setEditMode] = useState<'view' | 'add' | 'remove'>('view');
   const [selectedGroupIndex, setSelectedGroupIndex] = useState<number | null>(
     null
@@ -175,6 +190,7 @@ export function useStudioState(
             (onset: { time: any }) => onset.time
           );
           setTimestamps(newTimestamps);
+          setRawOnsetData(onsetData);
         }
 
         const difficultySettings = applyDifficultyToSettings(settings, diff);
@@ -271,7 +287,7 @@ export function useStudioState(
               endTime:
                 newDuration > 0 ? p.time + newDuration * 1000 : undefined,
               noteStyle:
-                newDuration > 0 ? ('hold' as const) : ('single' as const),
+                newDuration > 0 ? ('stream' as const) : ('single' as const),
             };
           }
           return p;
@@ -516,17 +532,83 @@ export function useStudioState(
     }));
   }, [generationResult, difficulty]);
 
-  const recordTimestamp = useCallback(() => {
-    // This will be handled by the component that has access to audioRef
-    // For now, just return a placeholder function
-    return () => {};
-  }, []);
+  const recordTimestamp = useCallback(
+    (audioRef: React.RefObject<HTMLAudioElement | null>) => {
+      const audio = audioRef.current;
+      if (!audio) {
+        console.warn('⚠️ Cannot record timestamp: no audio element');
+        return;
+      }
+
+      if (!audio.duration || audio.duration === 0) {
+        console.warn('⚠️ Cannot record timestamp: audio not loaded');
+        return;
+      }
+
+      const currentTime = audio.currentTime;
+      const DUPLICATE_THRESHOLD = 0.1;
+
+      const isDuplicate = timestamps.some(
+        t => Math.abs(t - currentTime) < DUPLICATE_THRESHOLD
+      );
+
+      if (isDuplicate) {
+        console.log('⏭️ Skipping duplicate timestamp:', currentTime);
+        return;
+      }
+
+      setTimestamps(prev => [...prev, currentTime].sort((a, b) => a - b));
+      console.log('✅ Recorded timestamp:', currentTime);
+    },
+    [timestamps]
+  );
+
+  const regenerateFromSettings = useCallback(
+    (newSettings: GenerationSettings) => {
+      if (!rawOnsetData) {
+        console.warn('⚠️ No onset data available for regeneration');
+        return;
+      }
+
+      setIsRegenerating(true);
+      try {
+        const gameState = new GameState(
+          rawOnsetData,
+          isMobile,
+          difficulty,
+          newSettings
+        );
+        const newResult = {
+          points: gameState.getPoints(),
+          groups: gameState.getGroups(),
+          settings: newSettings,
+        };
+
+        setGenerationResult(newResult);
+        setGenerationResults(prev => ({
+          ...prev,
+          [difficulty]: newResult,
+        }));
+        setSettings(newSettings);
+      } finally {
+        setIsRegenerating(false);
+      }
+    },
+    [rawOnsetData, isMobile, difficulty]
+  );
+
+  const debouncedRegenerate = useMemo(
+    () => debounce(regenerateFromSettings, 300),
+    [regenerateFromSettings]
+  );
 
   const handleSettingsChange = useCallback(
     (key: keyof GenerationSettings, value: number) => {
-      setSettings(prev => ({ ...prev, [key]: value }));
+      const newSettings = { ...settings, [key]: value };
+      setSettings(newSettings);
+      debouncedRegenerate(newSettings);
     },
-    []
+    [settings, debouncedRegenerate]
   );
 
   const handleFileChange = useCallback(
@@ -703,6 +785,7 @@ export function useStudioState(
     fileName,
     currentFileRef,
     timestamps,
+    rawOnsetData,
     generationResult,
     generationResults,
     isMobile,
@@ -710,6 +793,7 @@ export function useStudioState(
     showGrid,
     isProcessing,
     processingProgress,
+    isRegenerating,
     editMode,
     selectedGroupIndex,
     selectedPointId,

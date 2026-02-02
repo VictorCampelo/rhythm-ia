@@ -99,17 +99,17 @@ export default function StudioFileConfig(props: {
         </CardContent>
       </Card>
 
-      {/* Generation Section */}
+      {/* Preview Options */}
       {props.audioSrc && (
         <Card className='bg-slate-900/40 border-slate-800 backdrop-blur-sm overflow-hidden'>
           <div className='p-4 border-b border-slate-800 bg-slate-800/20 flex items-center gap-2'>
             <Settings2 className='w-4 h-4 text-indigo-400' />
             <h3 className='text-sm font-bold text-white uppercase tracking-wider'>
-              {props.t('generation', 'studio')}
+              {props.t('preview', 'studio')}
             </h3>
           </div>
           <CardContent className='p-4 space-y-4'>
-            <div className='space-y-3'>
+            <div className='space-y-2'>
               <Label className='text-[10px] text-slate-500 uppercase font-black tracking-tighter'>
                 {props.t('difficulty', 'studio')}
               </Label>
@@ -137,7 +137,20 @@ export default function StudioFileConfig(props: {
                 ))}
               </RadioGroup>
             </div>
+          </CardContent>
+        </Card>
+      )}
 
+      {/* Generation Section */}
+      {props.audioSrc && (
+        <Card className='bg-slate-900/40 border-slate-800 backdrop-blur-sm overflow-hidden'>
+          <div className='p-4 border-b border-slate-800 bg-slate-800/20 flex items-center gap-2'>
+            <Settings2 className='w-4 h-4 text-indigo-400' />
+            <h3 className='text-sm font-bold text-white uppercase tracking-wider'>
+              {props.t('generation', 'studio')}
+            </h3>
+          </div>
+          <CardContent className='p-4 space-y-4'>
             <div className='space-y-3'>
               <div className='grid grid-cols-1 gap-2'>
                 <div className='space-y-2'>

@@ -21,6 +21,7 @@ import {
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ClickablePoint } from '../../../lib/types/game-canvas-types';
+import { AdvancedSettingsPanel } from './components/AdvancedSettingsPanel';
 import { ResponsiveLayout } from './components/ResponsiveLayout';
 import { SettingsPreviewModal } from './components/SettingsPreviewModal';
 import CanvasPreviewContent from './components/StudioCanvasPreviewContent';
@@ -67,6 +68,7 @@ export default function StudioClient() {
     showGrid,
     isProcessing,
     processingProgress,
+    isRegenerating,
     editMode,
     selectedGroupIndex,
     selectedPointId,
@@ -137,6 +139,10 @@ export default function StudioClient() {
     },
     [handleFileChange]
   );
+
+  const handleRecordTimestamp = useCallback(() => {
+    recordTimestamp(audioRef);
+  }, [recordTimestamp]);
 
   useEffect(() => {
     if (shouldGenerateAfterSync) {
@@ -242,7 +248,7 @@ export default function StudioClient() {
               generateGroups={generateGroups}
               improveLayout={improveLayout}
               setDifficulty={setDifficulty}
-              recordTimestamp={recordTimestamp}
+              recordTimestamp={handleRecordTimestamp}
               handleFileChangeWithTracking={handleFileChangeWithTracking}
               timestamps={timestamps}
             ></StudioFileConfig>
@@ -389,6 +395,15 @@ export default function StudioClient() {
                 </AccessGate>
               </CardContent>
             </Card>
+
+            <AccessGate feature='STUDIO_ADVANCED'>
+              <AdvancedSettingsPanel
+                settings={settings}
+                onSettingChange={handleSettingsChange}
+                isRegenerating={isRegenerating}
+                disabled={!generationResult}
+              />
+            </AccessGate>
 
             <div className='flex-grow hidden md:block'></div>
 
