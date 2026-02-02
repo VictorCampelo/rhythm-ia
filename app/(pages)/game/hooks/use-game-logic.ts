@@ -335,7 +335,7 @@ export function useGameLogic({
         duration: duration, // This is now the actual play time in seconds
         difficulty: difficulty,
         seasonId: seasonId || undefined,
-        playedAt: new Date().toISOString(),
+        playedAt: new Date(),
         deviceInfo: {
           ...deviceInfo,
           isMobile: isMobile,
