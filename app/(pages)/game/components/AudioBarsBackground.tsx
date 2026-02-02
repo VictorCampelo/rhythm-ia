@@ -19,35 +19,35 @@ interface AudioBarsBackgroundProps {
 }
 
 /** Number of bars to display in normal mode */
-const BAR_COUNT_NORMAL = 18;
+const BAR_COUNT_NORMAL = 24;
 /** Number of bars to display in performance mode */
 const BAR_COUNT_PERFORMANCE = 12;
 
 /** Frame rate limit in milliseconds for normal mode */
 const FRAME_INTERVAL_NORMAL = 16;
 /** Frame rate limit in milliseconds for performance mode */
-const FRAME_INTERVAL_PERFORMANCE = 33;
+const FRAME_INTERVAL_PERFORMANCE = 24;
 
 /** Maximum device pixel ratio to use */
-const MAX_DPR = 2;
+const MAX_DPR = 6;
 
 /** FFT size for audio analysis */
 const FFT_SIZE = 256;
 
 /** Time window in seconds to consider peaks as "nearby" */
-const PEAK_TIME_WINDOW = 0.5;
+const PEAK_TIME_WINDOW = 0.8;
 
 /** Divisor for calculating intensity from nearby peaks */
-const INTENSITY_DIVISOR = 3;
+const INTENSITY_DIVISOR = 9;
 
 /** Minimum bar height as fraction of canvas height */
-const BAR_MIN_HEIGHT_RATIO = 0.02;
+const BAR_MIN_HEIGHT_RATIO = 0.05;
 
 /** Maximum bar height as fraction of canvas height */
-const BAR_MAX_HEIGHT_RATIO = 0.5;
+const BAR_MAX_HEIGHT_RATIO = 0.7;
 
 /** Initial random bar height minimum */
-const INITIAL_BAR_MIN = 0.05;
+const INITIAL_BAR_MIN = 0.02;
 
 /** Initial random bar height range */
 const INITIAL_BAR_RANGE = 0.1;
@@ -81,8 +81,8 @@ const GAP_DIVISOR = 2;
 /** Gap ratio between bars */
 const BAR_GAP_RATIO = 0.15;
 
-/** Smoothing factor for bar transitions */
-const BAR_SMOOTHING_FACTOR = 0.3;
+/** Smoothing factor for bar transitions - even smoother */
+const BAR_SMOOTHING_FACTOR = 0.06;
 
 /** Gradient colors for the audio bars (subdued blues and purples) */
 const BAR_COLORS = [
@@ -189,42 +189,51 @@ export default function AudioBarsBackground({
   }, [isPlaying]);
 
   /**
-   * Get frequency data from the analyser with better distribution
+   * Get waveform data from the analyser for classic wave visualization
    */
-  const getFrequencyData = useCallback((): number[] => {
+  const getWaveformData = useCallback((): number[] => {
     const analyser = analyserRef.current;
     const dataArray = dataArrayRef.current;
 
     if (!analyser || !dataArray) {
-      // Fallback to peaks-based visualization if no audio analyser
       return [];
     }
 
-    analyser.getByteFrequencyData(dataArray);
+    // Get time-domain data (waveform) instead of frequency data
+    analyser.getByteTimeDomainData(dataArray);
 
-    // Map frequency bins to bar count with logarithmic distribution
+    // Map waveform samples to bar count
     const result: number[] = [];
-    const binCount = dataArray.length;
+    const sampleCount = dataArray.length;
+    const samplesPerBar = Math.floor(sampleCount / barCount);
 
-    // Use more bins from lower frequencies and fewer from higher frequencies
     for (let i = 0; i < barCount; i++) {
-      // Logarithmic mapping for better frequency distribution
-      const logPosition = i / (barCount - 1);
-      const binIndex = Math.floor(Math.pow(logPosition, 1.2) * (binCount - 1));
-
-      // Take a few bins around this position for smoothing
       let sum = 0;
       let count = 0;
-      const range = Math.max(1, Math.floor(binCount / barCount / 2));
 
-      for (let j = Math.max(0, binIndex - range); j <= Math.min(binCount - 1, binIndex + range); j++) {
-        sum += dataArray[j];
+      const startSample = i * samplesPerBar;
+      const endSample = i === barCount - 1 ? sampleCount : (i + 1) * samplesPerBar;
+
+      for (let j = startSample; j < endSample; j++) {
+        // Convert from 0-255 range to -1 to 1 range, then take absolute amplitude
+        // Multiply by 3 to amplify the waveform for better visibility
+        const amplitude = Math.abs((dataArray[j] - 128) / 128) * 3;
+        sum += amplitude;
         count++;
       }
 
-      // Normalize to 0-1 range
+      // If this is the last bar, include any remaining samples
+      if (i === barCount - 1 && endSample < sampleCount) {
+        for (let j = endSample; j < sampleCount; j++) {
+          const amplitude = Math.abs((dataArray[j] - 128) / 128) * 3;
+          sum += amplitude;
+          count++;
+        }
+      }
+
+      // Average amplitude for this bar
       const average = count > 0 ? sum / count : 0;
-      result.push(average / 255);
+      result.push(average);
     }
 
     return result;
@@ -270,13 +279,13 @@ export default function AudioBarsBackground({
         .map(() => Math.random() * INITIAL_BAR_RANGE + INITIAL_BAR_MIN);
     }
 
-    // Get real frequency data for dynamic bars
-    const frequencyData = getFrequencyData();
-    const hasRealData = frequencyData.length > 0 && isPlaying;
+    // Get waveform data for classic wave visualization
+    const waveformData = getWaveformData();
+    const hasRealData = waveformData.length > 0 && isPlaying;
 
     // Calculate overall intensity for particles
     const intensity = hasRealData
-      ? frequencyData.reduce((a: number, b: number) => a + b, 0) / frequencyData.length
+      ? waveformData.reduce((a: number, b: number) => a + b, 0) / waveformData.length
       : calculateIntensity(peaks, currentTime);
 
     // Create new particles when audio intensity is high
@@ -312,13 +321,13 @@ export default function AudioBarsBackground({
       particlesRef.current = particlesRef.current.slice(-PARTICLE_COUNT);
     }
 
-    // Update bar heights based on frequency data
+    // Update bar heights based on waveform data
     for (let i = 0; i < barCount; i++) {
       let target: number;
 
       if (hasRealData) {
-        // Use real frequency data directly - pure response to audio waves
-        target = frequencyData[i] || 0;
+        // Use waveform data directly - classic wave visualization
+        target = waveformData[i] || 0;
       } else if (isPlaying) {
         // Fallback: use peaks-based intensity with natural variation
         const naturalVariation = Math.sin(i * 0.8 + currentTime * 8) * 0.2 + 0.8;
@@ -386,7 +395,7 @@ export default function AudioBarsBackground({
     }
 
     ctx.restore();
-  }, [barCount, currentTime, frameInterval, isPlaying, peaks, getFrequencyData]);
+  }, [barCount, currentTime, frameInterval, isPlaying, peaks, getWaveformData]);
 
   /**
    * Animation loop that continuously calls draw when playing
