@@ -1,6 +1,14 @@
 {
   "community": {
+    "community": "コミュニティ",
     "title": "RHYTFY コミュニティ",
+    "realTimeActivities": "ライブアクティビティ",
+    "feed": "フィード",
+    "rankings": "ランキング",
+    "players": "プレイヤー",
+    "matches": "マッチ",
+    "activeNow": "今アクティブ",
+    "trending": "トレンド",
     "subtitle": "つながり、競い合い、音楽の成果を祝いましょう",
     "liveFeed": "コミュニティのライブフィード",
     "communityFeed": "コミュニティフィード",

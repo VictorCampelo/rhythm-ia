@@ -1,6 +1,14 @@
 {
   "community": {
+    "community": "社区",
     "title": "RHYTFY 社区",
+    "realTimeActivities": "实时活动",
+    "feed": "动态",
+    "rankings": "排名",
+    "players": "玩家",
+    "matches": "比赛",
+    "activeNow": "现在活跃",
+    "trending": "热门",
     "subtitle": "连接、竞争并庆祝您的音乐成就",
     "liveFeed": "社区实时动态",
     "communityFeed": "社区动态",

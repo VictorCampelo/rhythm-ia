@@ -1,6 +1,14 @@
 {
   "community": {
+    "community": "Community",
     "title": "RHYTFY COMMUNITY",
+    "realTimeActivities": "live activities",
+    "feed": "Feed",
+    "rankings": "Rankings",
+    "players": "Players",
+    "matches": "Matches",
+    "activeNow": "Active now",
+    "trending": "Trending",
     "subtitle": "Connect, compete and celebrate your musical achievements",
     "liveFeed": "Live community feed",
     "communityFeed": "Community Feed",

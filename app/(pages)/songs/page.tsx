@@ -5,6 +5,12 @@ import { AnimatedBackground } from '@/components/layout/AnimatedBackground';
 import { SongsLoadingScreen } from '@/components/loading/SongsLoadingScreen';
 import { AccessGate } from '@/components/premium/AccessGate';
 import { Button } from '@/components/ui/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { FEATURE_ACCESS } from '@/constants/access-control';
 import { DEBUG_MODE } from '@/constants/debug';
 import { SPACING } from '@/constants/design-system';
@@ -101,6 +107,7 @@ function SongsPageContent() {
       icon: Music,
       gradient: 'from-indigo-600 to-purple-600',
       shadowColor: 'shadow-indigo-500/25',
+      tooltipGradient: 'from-indigo-500 via-purple-500 to-pink-500',
       requiredFeature: 'MUSIC_LIBRARY_BASIC' as keyof typeof FEATURE_ACCESS,
     },
     {
@@ -109,6 +116,7 @@ function SongsPageContent() {
       icon: Users,
       gradient: 'from-green-600 to-emerald-600',
       shadowColor: 'shadow-green-500/25',
+      tooltipGradient: 'from-green-500 via-emerald-500 to-teal-500',
       requiredFeature: 'MUSIC_LIBRARY_BASIC' as keyof typeof FEATURE_ACCESS,
     },
     {
@@ -117,6 +125,7 @@ function SongsPageContent() {
       icon: Crown,
       gradient: 'from-yellow-600 to-amber-600',
       shadowColor: 'shadow-yellow-500/25',
+      tooltipGradient: 'from-yellow-500 via-amber-500 to-orange-500',
       requiredFeature: 'MUSIC_LIBRARY_BASIC' as keyof typeof FEATURE_ACCESS,
     },
     {
@@ -125,6 +134,7 @@ function SongsPageContent() {
       icon: UploadCloud,
       gradient: 'from-emerald-600 to-teal-600',
       shadowColor: 'shadow-emerald-500/25',
+      tooltipGradient: 'from-emerald-500 via-teal-500 to-cyan-500',
       requiredFeature: 'UPLOAD_BASIC' as keyof typeof FEATURE_ACCESS,
     },
     {
@@ -133,6 +143,7 @@ function SongsPageContent() {
       icon: FileMusic,
       gradient: 'from-blue-600 to-cyan-600',
       shadowColor: 'shadow-blue-500/25',
+      tooltipGradient: 'from-blue-500 via-cyan-500 to-sky-500',
       requiredFeature: 'STUDIO_BASIC' as keyof typeof FEATURE_ACCESS,
     },
   ];
@@ -164,47 +175,80 @@ function SongsPageContent() {
                 alignItems: 'stretch',
               }}
             >
-              <aside className='flex-shrink-0 md:justify-self-start md:self-stretch w-full md:w-14'>
-                <nav className='bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50 px-2 py-2 md:py-3'>
-                  <div
-                    className='flex md:flex-col items-center justify-between md:justify-center'
-                    style={{ gap: SPACING.xs }}
-                  >
-                    {tabs.map(tab => {
-                      const Icon = tab.icon;
-                      const isActive = activeTab === tab.id;
-                      const hasAccess = canAccess(tab.requiredFeature);
+              <aside className='flex-shrink-0 md:justify-self-start md:self-stretch w-full md:w-14 flex items-center z-50'>
+                <nav className='bg-slate-900/60 backdrop-blur-xl rounded-xl border border-slate-700/50 px-2 py-2 md:py-3 w-full'>
+                  <TooltipProvider delayDuration={100}>
+                    <div
+                      className='flex md:flex-col items-center justify-between md:justify-center'
+                      style={{ gap: SPACING.xs }}
+                    >
+                      {tabs.map(tab => {
+                        const Icon = tab.icon;
+                        const isActive = activeTab === tab.id;
+                        const hasAccess = canAccess(tab.requiredFeature);
 
-                      return (
-                        <Button
-                          key={tab.id}
-                          variant='ghost'
-                          onClick={() => setActiveTab(tab.id as any)}
-                          disabled={!hasAccess}
-                          className={`
-                            relative flex items-center justify-center rounded-lg transition-all duration-200 font-medium
-                            w-10 h-10 md:w-10 md:h-10
-                            ${(() => {
-                              if (isActive) {
-                                return `bg-gradient-to-br ${tab.gradient} text-white shadow-md ${tab.shadowColor}`;
-                              }
-                              if (hasAccess) {
-                                return 'text-slate-300 hover:text-white hover:bg-slate-800/60';
-                              }
-                              return 'text-slate-500 opacity-50 cursor-not-allowed';
-                            })()}
-                          `}
-                          title={tab.label}
-                        >
-                          <Icon className='w-4 h-4 flex-shrink-0' />
-                          <span className='sr-only'>{tab.label}</span>
-                          {!hasAccess && (
-                            <Crown className='w-3 h-3 text-yellow-400 absolute -top-1 -right-1' />
-                          )}
-                        </Button>
-                      );
-                    })}
-                  </div>
+                        return (
+                          <Tooltip key={tab.id}>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant='ghost'
+                                onClick={() => setActiveTab(tab.id as any)}
+                                disabled={!hasAccess}
+                                className={`
+                                  relative flex items-center justify-center rounded-lg transition-all duration-200 font-medium
+                                  w-10 h-10 md:w-10 md:h-10
+                                  ${(() => {
+                                    if (isActive) {
+                                      return `bg-gradient-to-br ${tab.gradient} text-white shadow-md ${tab.shadowColor}`;
+                                    }
+                                    if (hasAccess) {
+                                      return 'text-slate-300 hover:text-white hover:bg-slate-800/60';
+                                    }
+                                    return 'text-slate-500 opacity-50 cursor-not-allowed';
+                                  })()}
+                                `}
+                              >
+                                <Icon className='w-4 h-4 flex-shrink-0' />
+                                <span className='sr-only'>{tab.label}</span>
+                                {!hasAccess && (
+                                  <Crown className='w-3 h-3 text-yellow-400 absolute -top-1 -right-1' />
+                                )}
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent
+                              side='right'
+                              sideOffset={12}
+                              className={`
+                                z-[100] px-4 py-2.5 rounded-xl border-0
+                                bg-gradient-to-r ${tab.tooltipGradient}
+                                text-white font-semibold text-sm
+                                shadow-2xl shadow-black/40
+                                backdrop-blur-xl
+                                animate-in fade-in-0 zoom-in-95 slide-in-from-left-2
+                                duration-200
+                                before:absolute before:inset-0 before:rounded-xl before:bg-white/10 before:backdrop-blur-sm
+                                relative overflow-hidden
+                              `}
+                            >
+                              <div className='absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/20 rounded-xl' />
+                              <div className='absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent' />
+                              <div className='absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/30 to-transparent' />
+                              <div className='relative flex items-center gap-2'>
+                                <Icon className='w-4 h-4 drop-shadow-sm' />
+                                <span className='drop-shadow-sm'>{tab.label}</span>
+                              </div>
+                              {!hasAccess && (
+                                <div className='relative flex items-center gap-1 mt-1 text-xs text-white/80'>
+                                  <Crown className='w-3 h-3 text-yellow-300' />
+                                  <span>Premium</span>
+                                </div>
+                              )}
+                            </TooltipContent>
+                          </Tooltip>
+                        );
+                      })}
+                    </div>
+                  </TooltipProvider>
                 </nav>
               </aside>
 
