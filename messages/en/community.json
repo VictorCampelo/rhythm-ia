@@ -51,6 +51,10 @@
     "neverPlayed": "Never played",
     "errorAddingComment": "Error adding comment",
     "errorComment": "Error adding comment",
-    "errorToggleLike": "Error toggling like"
+    "errorToggleLike": "Error toggling like",
+    "recentActivity": "Recent Activity",
+    "results": "results",
+    "emptyForNow": "Empty for now",
+    "noResults": "No results yet. Be the first to play!"
   }
 }

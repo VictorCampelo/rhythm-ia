@@ -51,6 +51,10 @@
     "neverPlayed": "从未玩过",
     "errorAddingComment": "添加评论失败",
     "errorComment": "添加评论失败",
-    "errorToggleLike": "切换点赞失败"
+    "errorToggleLike": "切换点赞失败",
+    "recentActivity": "最近活动",
+    "results": "结果",
+    "emptyForNow": "暂时为空",
+    "noResults": "还没有结果。成为第一个玩家！"
   }
 }

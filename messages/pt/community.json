@@ -51,6 +51,10 @@
     "neverPlayed": "Nunca jogou",
     "errorAddingComment": "Erro ao adicionar comentário",
     "errorComment": "Erro ao adicionar comentário",
-    "errorToggleLike": "Erro ao alternar curtida"
+    "errorToggleLike": "Erro ao alternar curtida",
+    "recentActivity": "Atividade Recente",
+    "results": "resultados",
+    "emptyForNow": "Vazio por enquanto",
+    "noResults": "Sem resultados ainda. Seja o primeiro a jogar!"
   }
 }
