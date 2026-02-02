@@ -9,7 +9,9 @@ export function UserStats() {
 
   if (!session?.user) {
     return (
-      <p className='text-xs text-slate-400'>{t('profile.signInToViewStats', 'profile')}</p>
+      <p className='text-xs text-slate-400'>
+        {t('profile.signInToViewStats', 'profile')}
+      </p>
     );
   }
 

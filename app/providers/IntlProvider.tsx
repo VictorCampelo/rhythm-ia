@@ -230,13 +230,23 @@ export function IntlProvider({
       };
 
       // Verify community messages loaded correctly
-      if (!combinedMessages.community || !combinedMessages.community.community) {
-        console.error('Community messages not loaded correctly for locale:', newLocale);
+      if (
+        !combinedMessages.community ||
+        !combinedMessages.community.community
+      ) {
+        console.error(
+          'Community messages not loaded correctly for locale:',
+          newLocale
+        );
       }
 
       // Verify profile messages loaded correctly
       if (!combinedMessages.profile || !combinedMessages.profile.profile) {
-        console.error('Profile messages not loaded correctly for locale:', newLocale, combinedMessages.profile);
+        console.error(
+          'Profile messages not loaded correctly for locale:',
+          newLocale,
+          combinedMessages.profile
+        );
       }
 
       messageCache.set(newLocale, combinedMessages);
@@ -283,11 +293,12 @@ export function IntlProvider({
       if (value && typeof value === 'object' && k in value) {
         value = value[k];
       } else {
-        const availableKeys = value && typeof value === 'object' ? Object.keys(value) : [];
+        const availableKeys =
+          value && typeof value === 'object' ? Object.keys(value) : [];
         console.warn(
           `Translation key not found: ${fullKey}. ` +
-          `Current path: ${keys.slice(0, i).join('.')}. ` +
-          `Available keys: ${availableKeys.join(', ')}`
+            `Current path: ${keys.slice(0, i).join('.')}. ` +
+            `Available keys: ${availableKeys.join(', ')}`
         );
         return key;
       }

@@ -211,20 +211,22 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
             >
               <motion.div variants={hoverVariants}>
                 <Card
-                  className={`h-full transition-all duration-300 hover:shadow-2xl cursor-pointer group backdrop-blur-sm ${season.isActive
+                  className={`h-full transition-all duration-300 hover:shadow-2xl cursor-pointer group backdrop-blur-sm ${
+                    season.isActive
                       ? 'border-purple-500/50 bg-gradient-to-br from-purple-900/20 via-slate-800/60 to-pink-900/20 hover:border-purple-400/70 hover:from-purple-900/30 hover:to-pink-900/30'
                       : 'border-slate-700 bg-gradient-to-br from-slate-800/40 via-slate-800/60 to-slate-700/40 hover:border-slate-600/50'
-                    }`}
+                  }`}
                   onClick={() => router.push(`/seasons/${season.id}`)}
                 >
                   <CardHeader className='pb-4'>
                     <div className='flex items-center justify-between mb-2'>
                       <CardTitle className='flex items-center gap-3 text-lg font-bold'>
                         <div
-                          className={`p-2 rounded-full transition-all duration-300 ${season.isActive
+                          className={`p-2 rounded-full transition-all duration-300 ${
+                            season.isActive
                               ? 'bg-gradient-to-br from-yellow-400 to-orange-500 text-yellow-900 shadow-lg'
                               : 'bg-slate-700 text-slate-400'
-                            }`}
+                          }`}
                         >
                           <Crown className='h-5 w-5' />
                         </div>
@@ -234,10 +236,11 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                       </CardTitle>
                       <Badge
                         variant={season.isActive ? 'default' : 'secondary'}
-                        className={`text-xs font-bold px-3 py-1 ${season.isActive
+                        className={`text-xs font-bold px-3 py-1 ${
+                          season.isActive
                             ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0 shadow-lg'
                             : 'bg-slate-700 text-slate-300 border-slate-600'
-                          }`}
+                        }`}
                       >
                         {season.isActive
                           ? t('seasons.season.active', 'seasons')
@@ -327,10 +330,11 @@ export function SeasonsTab({ onStartPreloaded }: SeasonsTabProps) {
                     </div>
 
                     <Button
-                      className={`w-full h-12 font-bold text-white transition-all duration-300 text-sm shadow-lg ${season.isActive
+                      className={`w-full h-12 font-bold text-white transition-all duration-300 text-sm shadow-lg ${
+                        season.isActive
                           ? 'bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600 hover:from-purple-500 hover:via-pink-500 hover:to-purple-500 hover:shadow-purple-500/25'
                           : 'bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-500 hover:to-slate-600'
-                        }`}
+                      }`}
                       disabled={!season.isActive}
                       onClick={e => {
                         e.stopPropagation();

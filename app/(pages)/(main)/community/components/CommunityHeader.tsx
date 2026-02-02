@@ -8,7 +8,7 @@ import {
   Sparkles,
   TrendingUp,
   Users,
-  Zap
+  Zap,
 } from 'lucide-react';
 import { SongStat } from './SongStat';
 
@@ -77,7 +77,9 @@ export function CommunityHeader(props: CommunityHeaderProps) {
                 <div className='w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse' />
                 <div className='absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-400 animate-ping opacity-75' />
               </div>
-              {props.results.length > 0 ? `${props.results.length} ${props.t('community.realTimeActivities', 'community')}` : props.t('community.connectingFeed', 'community')}
+              {props.results.length > 0
+                ? `${props.results.length} ${props.t('community.realTimeActivities', 'community')}`
+                : props.t('community.connectingFeed', 'community')}
             </motion.div>
           </div>
         </motion.div>
@@ -123,7 +125,10 @@ export function CommunityHeader(props: CommunityHeaderProps) {
             </div>
             <div className='flex flex-col'>
               <span className='text-lg font-black text-white leading-none'>
-                {props.communityStats?.totalUsers !== undefined && props.communityStats.totalUsers >= 1000 ? `${(props.communityStats.totalUsers / 1000).toFixed(1)}K+` : props.communityStats?.totalUsers ?? '...'}
+                {props.communityStats?.totalUsers !== undefined &&
+                props.communityStats.totalUsers >= 1000
+                  ? `${(props.communityStats.totalUsers / 1000).toFixed(1)}K+`
+                  : (props.communityStats?.totalUsers ?? '...')}
               </span>
               <span className='text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5'>
                 {props.t('community.players', 'community')}
@@ -139,7 +144,10 @@ export function CommunityHeader(props: CommunityHeaderProps) {
             </div>
             <div className='flex flex-col'>
               <span className='text-lg font-black text-white leading-none'>
-                {props.communityStats?.totalResults !== undefined && props.communityStats.totalResults >= 1000 ? `${(props.communityStats.totalResults / 1000).toFixed(1)}K+` : props.communityStats?.totalResults ?? '...'}
+                {props.communityStats?.totalResults !== undefined &&
+                props.communityStats.totalResults >= 1000
+                  ? `${(props.communityStats.totalResults / 1000).toFixed(1)}K+`
+                  : (props.communityStats?.totalResults ?? '...')}
               </span>
               <span className='text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5'>
                 {props.t('community.matches', 'community')}
@@ -158,31 +166,37 @@ export function CommunityHeader(props: CommunityHeaderProps) {
       >
         {/* Community Stats Badges */}
         <div className='flex items-center gap-3 overflow-x-auto scrollbar-hide py-2 pr-6 border-r border-white/10'>
-          {[{
-            label: props.t('community.averageAccuracy', 'community'),
-            value: props.communityStats?.todayStats?.avgAccuracy ? `${props.communityStats.todayStats.avgAccuracy}%` : '...',
-            icon: BarChart3,
-            color: 'text-emerald-300',
-            bg: 'from-emerald-500/20 to-emerald-600/20',
-            border: 'border-emerald-400/30',
-            shadow: 'shadow-emerald-500/10'
-          }, {
-            label: props.t('community.todaySRanks', 'community'),
-            value: props.communityStats?.todayStats?.sRanks ?? '...',
-            icon: Sparkles,
-            color: 'text-yellow-300',
-            bg: 'from-yellow-500/20 to-amber-500/20',
-            border: 'border-yellow-400/30',
-            shadow: 'shadow-yellow-500/10'
-          }, {
-            label: props.t('community.activeNow', 'community'),
-            value: props.communityStats?.todayStats?.activeNow ?? '...',
-            icon: Users,
-            color: 'text-blue-300',
-            bg: 'from-blue-500/20 to-blue-600/20',
-            border: 'border-blue-400/30',
-            shadow: 'shadow-blue-500/10'
-          }].map((stat, index) => (
+          {[
+            {
+              label: props.t('community.averageAccuracy', 'community'),
+              value: props.communityStats?.todayStats?.avgAccuracy
+                ? `${props.communityStats.todayStats.avgAccuracy}%`
+                : '...',
+              icon: BarChart3,
+              color: 'text-emerald-300',
+              bg: 'from-emerald-500/20 to-emerald-600/20',
+              border: 'border-emerald-400/30',
+              shadow: 'shadow-emerald-500/10',
+            },
+            {
+              label: props.t('community.todaySRanks', 'community'),
+              value: props.communityStats?.todayStats?.sRanks ?? '...',
+              icon: Sparkles,
+              color: 'text-yellow-300',
+              bg: 'from-yellow-500/20 to-amber-500/20',
+              border: 'border-yellow-400/30',
+              shadow: 'shadow-yellow-500/10',
+            },
+            {
+              label: props.t('community.activeNow', 'community'),
+              value: props.communityStats?.todayStats?.activeNow ?? '...',
+              icon: Users,
+              color: 'text-blue-300',
+              bg: 'from-blue-500/20 to-blue-600/20',
+              border: 'border-blue-400/30',
+              shadow: 'shadow-blue-500/10',
+            },
+          ].map((stat, index) => (
             <motion.div
               key={stat.label}
               initial={{ opacity: 0, scale: 0.9 }}
@@ -217,9 +231,13 @@ export function CommunityHeader(props: CommunityHeaderProps) {
             <motion.div
               animate={{
                 rotate: [0, 15, -15, 0],
-                scale: [1, 1.1, 1]
+                scale: [1, 1.1, 1],
               }}
-              transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+              transition={{
+                duration: 2.5,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
               className='p-2 rounded-xl bg-gradient-to-br from-pink-500/20 to-rose-500/20 border border-pink-400/30 shadow-lg shadow-pink-500/20'
             >
               <TrendingUp className='w-4 h-4 text-pink-400' />

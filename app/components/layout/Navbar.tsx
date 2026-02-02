@@ -187,7 +187,9 @@ export default function Navbar() {
                 disabled={!canAccess('GAME_BASIC')}
               >
                 <Target className='w-4 h-4' />
-                <span className='sr-only'>{t('tabs.challenges.label', 'songs')}</span>
+                <span className='sr-only'>
+                  {t('tabs.challenges.label', 'songs')}
+                </span>
               </Button>
               <PremiumIndicator />
               <LanguageSelector />

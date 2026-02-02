@@ -10,7 +10,7 @@ import {
   Flame,
   Sparkles,
   Trophy,
-  Zap
+  Zap,
 } from 'lucide-react';
 import { CommunityResultCard } from './CommunityResultCard';
 import { CommunityStats } from './CommunityStats';
@@ -34,7 +34,7 @@ export function CommunityMainContent(props: {
         glow: 'shadow-yellow-500/20',
         icon: <Trophy className='w-4 h-4 text-yellow-400' />,
         label: 'S+',
-        labelColor: 'text-yellow-400 bg-yellow-500/20'
+        labelColor: 'text-yellow-400 bg-yellow-500/20',
       };
     } else if (accuracy >= 95) {
       return {
@@ -43,7 +43,7 @@ export function CommunityMainContent(props: {
         glow: 'shadow-purple-500/20',
         icon: <Sparkles className='w-4 h-4 text-purple-400' />,
         label: 'S',
-        labelColor: 'text-purple-400 bg-purple-500/20'
+        labelColor: 'text-purple-400 bg-purple-500/20',
       };
     } else if (accuracy >= 90) {
       return {
@@ -52,7 +52,7 @@ export function CommunityMainContent(props: {
         glow: 'shadow-cyan-500/20',
         icon: <Zap className='w-4 h-4 text-cyan-400' />,
         label: 'A',
-        labelColor: 'text-cyan-400 bg-cyan-500/20'
+        labelColor: 'text-cyan-400 bg-cyan-500/20',
       };
     } else if (accuracy >= 80) {
       return {
@@ -61,7 +61,7 @@ export function CommunityMainContent(props: {
         glow: 'shadow-emerald-500/20',
         icon: <Flame className='w-4 h-4 text-emerald-400' />,
         label: 'B',
-        labelColor: 'text-emerald-400 bg-emerald-500/20'
+        labelColor: 'text-emerald-400 bg-emerald-500/20',
       };
     } else if (accuracy >= 70) {
       return {
@@ -70,7 +70,7 @@ export function CommunityMainContent(props: {
         glow: 'shadow-orange-500/20',
         icon: null,
         label: 'C',
-        labelColor: 'text-orange-400 bg-orange-500/20'
+        labelColor: 'text-orange-400 bg-orange-500/20',
       };
     } else {
       return {
@@ -79,7 +79,7 @@ export function CommunityMainContent(props: {
         glow: 'shadow-slate-500/20',
         icon: null,
         label: 'D',
-        labelColor: 'text-slate-400 bg-slate-500/20'
+        labelColor: 'text-slate-400 bg-slate-500/20',
       };
     }
   };
@@ -94,7 +94,10 @@ export function CommunityMainContent(props: {
       </div>
 
       <div className='relative p-4 sm:p-6 lg:p-8 max-w-[1800px] mx-auto w-full'>
-        <TabsContent value='feed' className='m-0 space-y-8 focus-visible:outline-none'>
+        <TabsContent
+          value='feed'
+          className='m-0 space-y-8 focus-visible:outline-none'
+        >
           {/* Feed Header with Stats */}
           <div className='flex flex-wrap items-center justify-between gap-4 mb-6'>
             <div className='flex items-center gap-3'>
@@ -106,7 +109,8 @@ export function CommunityMainContent(props: {
                   {props.t('community.recentActivity', 'community')}
                 </h2>
                 <p className='text-xs text-slate-500 font-medium'>
-                  {props.results.length} {props.t('community.results', 'community')}
+                  {props.results.length}{' '}
+                  {props.t('community.results', 'community')}
                 </p>
               </div>
             </div>
@@ -114,12 +118,31 @@ export function CommunityMainContent(props: {
             {/* Rank Legend */}
             <div className='flex flex-wrap items-center gap-2'>
               {[
-                { label: 'S+', color: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30' },
-                { label: 'S', color: 'bg-purple-500/20 text-purple-400 border-purple-500/30' },
-                { label: 'A', color: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30' },
-                { label: 'B', color: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' },
-                { label: 'C', color: 'bg-orange-500/20 text-orange-400 border-orange-500/30' },
-              ].map((rank) => (
+                {
+                  label: 'S+',
+                  color:
+                    'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
+                },
+                {
+                  label: 'S',
+                  color:
+                    'bg-purple-500/20 text-purple-400 border-purple-500/30',
+                },
+                {
+                  label: 'A',
+                  color: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
+                },
+                {
+                  label: 'B',
+                  color:
+                    'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+                },
+                {
+                  label: 'C',
+                  color:
+                    'bg-orange-500/20 text-orange-400 border-orange-500/30',
+                },
+              ].map(rank => (
                 <span
                   key={rank.label}
                   className={`px-2 py-1 text-[10px] font-black rounded-lg border ${rank.color}`}
@@ -137,20 +160,27 @@ export function CommunityMainContent(props: {
                 const rankStyle = getRankStyle(result);
                 return (
                   <motion.div
-                    key={result.id || `${result.userId}-${result.playedAt}-${index}`}
+                    key={
+                      result.id ||
+                      `${result.userId}-${result.playedAt}-${index}`
+                    }
                     initial={{ opacity: 0, y: 30, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{
                       duration: 0.4,
                       delay: index * 0.04,
-                      ease: [0.25, 0.46, 0.45, 0.94]
+                      ease: [0.25, 0.46, 0.45, 0.94],
                     }}
                     className='group'
                   >
-                    <div className={`relative rounded-2xl bg-gradient-to-br ${rankStyle.gradient} ${rankStyle.border} border backdrop-blur-md overflow-hidden shadow-lg ${rankStyle.glow} hover:shadow-xl transition-all duration-300 hover:-translate-y-1`}>
+                    <div
+                      className={`relative rounded-2xl bg-gradient-to-br ${rankStyle.gradient} ${rankStyle.border} border backdrop-blur-md overflow-hidden shadow-lg ${rankStyle.glow} hover:shadow-xl transition-all duration-300 hover:-translate-y-1`}
+                    >
                       {/* Glow Effect on Hover */}
-                      <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br ${rankStyle.gradient} blur-xl`} />
+                      <div
+                        className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br ${rankStyle.gradient} blur-xl`}
+                      />
 
                       <div className='relative'>
                         <CommunityResultCard result={result} />
@@ -221,7 +251,10 @@ export function CommunityMainContent(props: {
           </div>
         </TabsContent>
 
-        <TabsContent value='rankings' className='m-0 space-y-8 focus-visible:outline-none'>
+        <TabsContent
+          value='rankings'
+          className='m-0 space-y-8 focus-visible:outline-none'
+        >
           <div className='grid grid-cols-1 lg:grid-cols-12 gap-8 items-start'>
             <motion.div
               initial={{ opacity: 0, x: -20 }}

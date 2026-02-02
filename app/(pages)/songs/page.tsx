@@ -32,11 +32,7 @@ function SongsPageContent() {
   const { t } = useIntl();
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [activeTab, setActiveTab] = useState<
-    | 'library'
-    | 'uploads'
-    | 'collection'
-    | 'community'
-    | 'premium'
+    'library' | 'uploads' | 'collection' | 'community' | 'premium'
   >('library');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -235,7 +231,9 @@ function SongsPageContent() {
                               <div className='absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-black/30 to-transparent' />
                               <div className='relative flex items-center gap-2'>
                                 <Icon className='w-4 h-4 drop-shadow-sm' />
-                                <span className='drop-shadow-sm'>{tab.label}</span>
+                                <span className='drop-shadow-sm'>
+                                  {tab.label}
+                                </span>
                               </div>
                               {!hasAccess && (
                                 <div className='relative flex items-center gap-1 mt-1 text-xs text-white/80'>
