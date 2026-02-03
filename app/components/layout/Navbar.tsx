@@ -122,29 +122,28 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className='w-full bg-gradient-to-r from-slate-950/98 via-purple-950/95 to-slate-950/98 backdrop-blur-2xl border-b border-purple-400/30 shadow-2xl shadow-purple-600/20 relative z-50'>
-        {/* Animated gradient line at top */}
-        <div className='absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-60 animate-pulse' />
+      <nav className='w-full bg-gradient-to-r from-slate-900/95 via-purple-900/90 to-slate-900/95 backdrop-blur-xl border-b border-purple-500/20 shadow-lg shadow-purple-900/30 relative z-50'>
+        {/* Subtle gradient line at top */}
+        <div className='absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-400/50 to-transparent' />
 
-        <div className='w-full px-3 sm:px-6 lg:px-8'>
+        <div className='w-full px-4 sm:px-6 lg:px-8'>
           <div className='flex items-center justify-between h-16'>
             {/* Logo and Navigation - Left aligned */}
-            <div className='flex items-center gap-6'>
+            <div className='flex items-center gap-8'>
               {/* Logo */}
               <div className='flex-shrink-0'>
                 <Link
                   href='/'
-                  className='group flex items-center gap-3 transition-all duration-500'
+                  className='group flex items-center gap-3 transition-all duration-500 ease-in-out'
                 >
                   <div className='relative'>
-                    <div className='absolute inset-0 bg-gradient-to-r from-purple-500/50 via-pink-500/50 to-cyan-500/50 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-all duration-700 animate-pulse' />
-                    <div className='absolute inset-0 bg-gradient-to-r from-purple-400/30 to-pink-400/30 blur-xl rounded-full opacity-0 group-hover:opacity-80 transition-all duration-500' />
+                    <div className='absolute inset-0 bg-purple-500/30 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700 ease-in-out' />
                     <Image
                       src='/Rhyffy.png'
                       alt='Rhyffy'
-                      width={44}
-                      height={44}
-                      className='relative group-hover:scale-115 group-hover:rotate-6 transition-all duration-500 ease-out drop-shadow-[0_0_10px_rgba(168,85,247,0.5)]'
+                      width={40}
+                      height={40}
+                      className='relative group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 ease-in-out drop-shadow-lg'
                       priority
                       suppressHydrationWarning
                     />
@@ -153,24 +152,24 @@ export default function Navbar() {
               </div>
 
               {/* Desktop Navigation - Left aligned after logo */}
-              <div className='hidden md:flex items-center gap-2'>
-                {navLinks.map(({ href, icon: Icon, labelKey, gradient }) => (
+              <div className='hidden md:flex items-center gap-1'>
+                {navLinks.map(({ href, icon: Icon, labelKey }) => (
                   <Link
                     key={href}
                     href={href}
-                    className='group relative flex items-center gap-0 px-3.5 py-2.5 rounded-xl text-white/75 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/25 transition-all duration-400 overflow-hidden hover:shadow-lg hover:shadow-purple-500/10 hover:-translate-y-0.5'
+                    className='group relative flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-500 ease-in-out hover:bg-gradient-to-r hover:from-purple-500/20 hover:to-pink-500/20'
                   >
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-r ${gradient} opacity-0 group-hover:opacity-25 transition-all duration-400 blur-sm`}
-                    />
-                    <div className='absolute inset-0 bg-gradient-to-t from-white/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
-                    <Icon
-                      className='w-5 h-5 relative z-10 flex-shrink-0 transition-all duration-400 group-hover:scale-115 group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.4)]'
-                      suppressHydrationWarning
-                    />
-                    <span className='relative z-10 max-w-0 group-hover:max-w-32 overflow-hidden whitespace-nowrap transition-all duration-600 ease-out opacity-0 group-hover:opacity-100 group-hover:ml-2.5 text-sm font-medium tracking-wide'>
+                    <div className='relative'>
+                      <div className='absolute inset-0 bg-gradient-to-r from-purple-500 to-pink-500 blur-md rounded-full opacity-0 group-hover:opacity-60 transition-all duration-500 ease-in-out' />
+                      <Icon
+                        className='relative w-5 h-5 transition-all duration-500 ease-in-out group-hover:scale-125 group-hover:rotate-12 text-purple-300 group-hover:text-white group-hover:drop-shadow-[0_0_8px_rgba(168,85,247,0.8)]'
+                        suppressHydrationWarning
+                      />
+                    </div>
+                    <span className='text-sm font-medium opacity-0 max-w-0 group-hover:opacity-100 group-hover:max-w-24 overflow-hidden whitespace-nowrap transition-all duration-500 ease-in-out text-white'>
                       {t(`layout.navbar.${labelKey}`)}
                     </span>
+                    <div className='absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-in-out bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-400/30' />
                   </Link>
                 ))}
 
@@ -178,13 +177,14 @@ export default function Navbar() {
                   variant='ghost'
                   size='sm'
                   onClick={() => setShowChallenges(true)}
-                  className='group relative flex items-center gap-0 px-3.5 py-2.5 h-auto rounded-xl text-pink-200/90 hover:text-pink-50 bg-gradient-to-br from-pink-500/15 to-purple-500/10 hover:from-pink-500/25 hover:to-purple-500/20 border border-pink-400/25 hover:border-pink-400/50 transition-all duration-400 overflow-hidden hover:shadow-lg hover:shadow-pink-500/20 hover:-translate-y-0.5'
+                  className='group relative flex items-center gap-2 px-4 py-2 h-auto rounded-lg text-purple-300 hover:text-white hover:bg-gradient-to-r hover:from-orange-500/20 hover:to-red-500/20 border border-transparent hover:border-orange-400/30 transition-all duration-500 ease-in-out'
                   disabled={!canAccess('GAME_BASIC')}
                 >
-                  <div className='absolute inset-0 bg-gradient-to-r from-pink-500 via-purple-500 to-pink-500 opacity-0 group-hover:opacity-25 transition-all duration-400 animate-gradient-x' />
-                  <div className='absolute -inset-1 bg-gradient-to-r from-pink-500/20 to-purple-500/20 blur-xl opacity-0 group-hover:opacity-60 transition-all duration-500' />
-                  <Target className='w-5 h-5 relative z-10 flex-shrink-0 transition-all duration-400 group-hover:scale-115 group-hover:rotate-12 group-hover:drop-shadow-[0_0_8px_rgba(236,72,153,0.6)]' />
-                  <span className='relative z-10 max-w-0 group-hover:max-w-32 overflow-hidden whitespace-nowrap transition-all duration-600 ease-out opacity-0 group-hover:opacity-100 group-hover:ml-2.5 text-sm font-medium tracking-wide'>
+                  <div className='relative'>
+                    <div className='absolute inset-0 bg-gradient-to-r from-orange-500 to-red-500 blur-md rounded-full opacity-0 group-hover:opacity-60 transition-all duration-500 ease-in-out animate-pulse' />
+                    <Target className='relative w-5 h-5 transition-all duration-500 ease-in-out group-hover:scale-125 group-hover:rotate-180 group-hover:text-orange-300 group-hover:drop-shadow-[0_0_8px_rgba(249,115,22,0.8)]' />
+                  </div>
+                  <span className='text-sm font-medium opacity-0 max-w-0 group-hover:opacity-100 group-hover:max-w-24 overflow-hidden whitespace-nowrap transition-all duration-500 ease-in-out'>
                     {t('tabs.challenges.label', 'songs')}
                   </span>
                 </Button>
@@ -192,17 +192,17 @@ export default function Navbar() {
             </div>
 
             {/* Desktop Actions - Right aligned */}
-            <div className='hidden md:flex items-center gap-2 flex-shrink-0'>
-              <div className='flex items-center justify-center h-10 px-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] hover:border-amber-400/40 transition-all duration-300'>
+            <div className='hidden md:flex items-center gap-3 flex-shrink-0'>
+              <div className='group flex items-center justify-center h-9 px-3 rounded-lg bg-gradient-to-r from-white/5 to-white/10 hover:from-cyan-500/20 hover:to-blue-500/20 border border-white/20 hover:border-cyan-400/40 transition-all duration-500 ease-in-out hover:shadow-[0_0_15px_rgba(6,182,212,0.3)]'>
                 <UserPointsDisplay />
               </div>
-              <div className='flex items-center justify-center h-10 px-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] hover:border-purple-400/40 transition-all duration-300'>
+              <div className='group flex items-center justify-center h-9 px-3 rounded-lg bg-gradient-to-r from-white/5 to-white/10 hover:from-yellow-500/20 hover:to-amber-500/20 border border-white/20 hover:border-yellow-400/40 transition-all duration-500 ease-in-out hover:shadow-[0_0_15px_rgba(234,179,8,0.3)]'>
                 <PremiumIndicator />
               </div>
-              <div className='flex items-center justify-center h-10 w-10 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/25 transition-all duration-300'>
+              <div className='group flex items-center justify-center h-9 w-9 rounded-lg bg-gradient-to-r from-white/5 to-white/10 hover:from-green-500/20 hover:to-emerald-500/20 border border-white/20 hover:border-green-400/40 transition-all duration-500 ease-in-out hover:shadow-[0_0_15px_rgba(34,197,94,0.3)]'>
                 <LanguageSelector />
               </div>
-              <div className='flex items-center justify-center h-10 px-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] hover:border-purple-400/40 transition-all duration-300'>
+              <div className='group flex items-center justify-center h-9 px-3 rounded-lg bg-gradient-to-r from-white/5 to-white/10 hover:from-purple-500/20 hover:to-pink-500/20 border border-white/20 hover:border-purple-400/40 transition-all duration-500 ease-in-out hover:shadow-[0_0_15px_rgba(168,85,247,0.3)]'>
                 <LoginButton />
               </div>
             </div>
@@ -210,20 +210,20 @@ export default function Navbar() {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className='md:hidden flex items-center justify-center h-10 w-10 rounded-xl text-white/75 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] hover:border-purple-400/40 transition-all duration-300'
+              className='md:hidden group flex items-center justify-center h-9 w-9 rounded-lg text-purple-300 hover:text-white bg-gradient-to-r from-white/5 to-white/10 hover:from-purple-500/30 hover:to-pink-500/30 border border-white/10 hover:border-purple-400/50 transition-all duration-500 ease-in-out hover:shadow-[0_0_20px_rgba(168,85,247,0.4)]'
               aria-label={t('layout.navbar.toggleMenu')}
             >
               {isOpen ? (
-                <X className='w-5 h-5 transition-transform duration-300 hover:rotate-90' />
+                <X className='w-5 h-5 transition-all duration-500 ease-in-out group-hover:scale-125 group-hover:rotate-90 group-hover:text-pink-400 group-hover:drop-shadow-[0_0_8px_rgba(236,72,153,0.8)]' />
               ) : (
-                <Menu className='w-5 h-5' />
+                <Menu className='w-5 h-5 transition-all duration-500 ease-in-out group-hover:scale-125 group-hover:rotate-180 group-hover:text-purple-400 group-hover:drop-shadow-[0_0_8px_rgba(168,85,247,0.8)]' />
               )}
             </button>
           </div>
         </div>
 
-        {/* Animated gradient line at bottom */}
-        <div className='absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-pink-500/40 to-transparent' />
+        {/* Subtle gradient line at bottom */}
+        <div className='absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-500/30 to-transparent' />
       </nav>
 
       {/* Mobile Menu Overlay */}

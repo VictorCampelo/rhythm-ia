@@ -25,7 +25,7 @@
   "stats": {
     "combo": "x",
     "accuracy": "%",
-    "goodNotes": "",
-    "missNotes": ""
+    "goodNotes": "好音符",
+    "missNotes": "错失音符"
   }
 }

@@ -25,7 +25,7 @@
   "stats": {
     "combo": "x",
     "accuracy": "%",
-    "goodNotes": "",
-    "missNotes": ""
+    "goodNotes": "Notas Buenas",
+    "missNotes": "Notas Perdidas"
   }
 }

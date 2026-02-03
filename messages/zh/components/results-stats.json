@@ -2,7 +2,7 @@
   "score": "分数",
   "accuracy": "准确度",
   "perfect": "完美",
-  "good": "良好",
+  "good": "好",
   "missed": "错过",
   "maxCombo": "最大连击",
   "shareResult": "分享结果",
@@ -14,12 +14,12 @@
   "rankMessages": {
     "sPlus": "绝对完美！",
     "s": "出色表现！",
-    "a": "难以置信！",
+    "a": "令人难以置信！",
     "b": "非常好！",
-    "c": "好工作！",
+    "c": "做得好！",
     "d": "继续练习！",
-    "e": "快到了！"
+    "e": "就快了！"
   },
-  "shareText": "我在{songName}上获得了{score}分，准确度为{accuracy}%！",
-  "socialShare": "你能打败我吗？#Rhyffy"
+  "shareText": "我在{songName}中获得了{score}分，准确率{accuracy}%！",
+  "socialShare": "你能超过我吗？#Rhyffy"
 }

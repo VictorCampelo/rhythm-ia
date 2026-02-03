@@ -1,7 +1,7 @@
 {
   "shareYourResult": "Compartilhe seu Resultado",
-  "showFriendsScore": "Mostre aos seus amigos sua incrível pontuação!",
+  "showFriendsScore": "Mostre aos seus amigos sua pontuação incrível!",
   "shareOnTwitter": "Compartilhar no Twitter",
   "shareOnWhatsApp": "Compartilhar no WhatsApp",
-  "shareText": "Eu consegui o rank #{rank} em {songName} com {score} pontos no Rhyffy! Você consegue me superar? #Rhyffy"
+  "shareText": "Eu fiz {score} pontos com {accuracy}% de precisão em {songName}! Consegue me superar? #Rhyffy"
 }

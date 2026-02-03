@@ -1,5 +1,6 @@
 import { MusicService } from '@/lib/services/music-service';
 import { Music } from '@/lib/types/collections';
+import { slugify } from '@/lib/utils/slugify';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -11,7 +12,10 @@ export async function generateMetadata({
   params: Promise<{ songId: string }>;
 }): Promise<Metadata> {
   const { songId } = await params;
-  const song = await MusicService.getMusicById(decodeURIComponent(songId));
+  // Busca todas as músicas e encontra a que corresponde ao slug
+  const songs = await MusicService.getAllMusic();
+  const song = songs.find((s: Music) => slugify(s.title || s.songId) === songId);
+
   if (!song) {
     return {
       title: 'Song Not Found',
@@ -32,11 +36,12 @@ export default async function SongResultsPage({
   params: Promise<{ songId: string }>;
 }) {
   const { songId } = await params;
-  const song: Music | null = await MusicService.getMusicById(
-    decodeURIComponent(songId)
-  );
 
-  if (!song || songId.startsWith('uploaded-')) {
+  // Busca todas as músicas e encontra a que corresponde ao slug
+  const songs = await MusicService.getAllMusic();
+  const song = songs.find((s: Music) => slugify(s.title || s.songId) === songId);
+
+  if (!song || song.songId.startsWith('uploaded-')) {
     notFound();
   }
 

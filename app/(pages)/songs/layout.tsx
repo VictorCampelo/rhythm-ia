@@ -11,7 +11,7 @@ export default function SongsLayout({
   return (
     <div className='flex h-screen flex-col'>
       <Navbar />
-      <main className='relative z-10 flex-1 overflow-hidden'>
+      <main className='relative z-10 flex-1 overflow-y-auto'>
         {children}
       </main>
     </div>

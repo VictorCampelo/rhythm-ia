@@ -3,23 +3,23 @@
   "accuracy": "Precisión",
   "perfect": "Perfecto",
   "good": "Bueno",
-  "missed": "Fallado",
-  "maxCombo": "Max Combo",
+  "missed": "Perdido",
+  "maxCombo": "Combo Máximo",
   "shareResult": "Compartir Resultado",
   "share": "Compartir",
-  "shareResultVia": "Comparte este resultado via",
+  "shareResultVia": "Comparte este resultado vía",
   "copyLink": "Copiar Enlace",
   "copied": "¡Copiado!",
   "copy": "Copiar",
   "rankMessages": {
     "sPlus": "¡Perfección Absoluta!",
-    "s": "¡Desempeño Estelar!",
+    "s": "¡Actuación Estelar!",
     "a": "¡Increíble!",
     "b": "¡Muy Bueno!",
     "c": "¡Buen Trabajo!",
     "d": "¡Sigue Practicando!",
-    "e": "¡Casi Ahí!"
+    "e": "¡Casi Allí!"
   },
-  "shareText": "¡Obtuve {score} puntos con {accuracy}% de precisión en {songName}!",
+  "shareText": "¡Hice {score} puntos con {accuracy}% de precisión en {songName}!",
   "socialShare": "¿Puedes superarme? #Rhyffy"
 }

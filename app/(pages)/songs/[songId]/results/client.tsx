@@ -98,10 +98,10 @@ const LeaderboardItem = ({
             {result.accuracy.toFixed(1)}%
           </div>
           <div className='flex items-center gap-1 text-green-400'>
-            <Star size={12} /> {result.notes.good ?? 0}
+            <Star size={12} /> {result.notes.good ?? 0} {t('stats.goodNotes', 'songResults')}
           </div>
           <div className='flex items-center gap-1 text-red-400'>
-            <X size={12} /> {result.notes.miss ?? 0}
+            <X size={12} /> {result.notes.miss ?? 0} {t('stats.missNotes', 'songResults')}
           </div>
         </div>
       </div>
@@ -159,10 +159,9 @@ export function SongResultsContent({ song }: { song: Music }) {
       try {
         const response = await fetch(`/api/leaderboard/${song.songId}`);
         if (response.ok) {
-          const { success, data } = await response.json();
-          if (success && data) {
-            setLeaderboard(Array.isArray(data) ? data : []);
-          }
+          const data = await response.json();
+          // A API retorna {leaderboard: [...], totalPages: 1}
+          setLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []);
         }
       } catch (error) {
         console.error('Failed to fetch leaderboard', error);
@@ -182,12 +181,11 @@ export function SongResultsContent({ song }: { song: Music }) {
     : null;
   const scoreToBeat =
     userRank && userRank > 1 ? leaderboard[userRank - 2].score : null;
-
   return (
-    <div className='relative min-h-screen text-white overflow-hidden'>
+    <div className='relative min-h-screen text-white overflow-x-hidden'>
       {song && (
         <>
-          <div className='absolute inset-0 w-full h-full -z-10'>
+          <div className='fixed inset-0 w-full h-full -z-10'>
             <Image
               src={song.imageUrl}
               alt='Song artwork background'
@@ -201,7 +199,7 @@ export function SongResultsContent({ song }: { song: Music }) {
         </>
       )}
 
-      <div className='relative p-4 sm:p-6 md:p-8'>
+      <div className='relative p-4 sm:p-6 md:p-8 pb-20'>
         <div className='max-w-5xl mx-auto'>
           {song && (
             <header className='flex flex-col md:flex-row gap-8 items-center mb-10'>
