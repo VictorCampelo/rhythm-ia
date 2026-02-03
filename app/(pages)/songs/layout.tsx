@@ -8,7 +8,7 @@ export default function SongsLayout({
 }) {
   return (
     <div className='flex h-screen flex-col'>
-      <main className='relative z-10 flex-1 overflow-hidden pt-14'>
+      <main className='relative z-10 flex-1 overflow-hidden'>
         {children}
       </main>
     </div>

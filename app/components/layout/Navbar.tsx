@@ -128,7 +128,7 @@ export default function Navbar() {
 
   return (
     <TooltipProvider>
-      <nav className='fixed top-0 w-full bg-gradient-to-b from-black/90 to-black/70 backdrop-blur-lg z-50 border-b border-white/10'>
+      <nav className='w-full bg-gradient-to-b from-black/90 to-black/70 backdrop-blur-lg border-b border-white/10'>
         <div className='container mx-auto px-4'>
           <div className='flex items-center h-14 gap-3'>
             <div className='flex items-center gap-2'>

@@ -186,8 +186,45 @@ export default function LibraryTab({
     [startTransition]
   );
 
+  const musicDifficulty = [
+    {
+      value: 'all',
+      label: t(
+        'tabs.library.filters.allDifficulties',
+        'songs'
+      ),
+    },
+    {
+      value: 'easy',
+      label: t('tabs.library.difficulty.easy', 'songs'),
+    },
+    {
+      value: 'normal',
+      label: t('tabs.library.difficulty.normal', 'songs'),
+    },
+    {
+      value: 'hard',
+      label: t('tabs.library.difficulty.hard', 'songs'),
+    },
+    {
+      value: 'expert',
+      label: t('tabs.library.difficulty.expert', 'songs'),
+    },
+    {
+      value: 'master',
+      label: t('tabs.library.difficulty.master', 'songs'),
+    },
+  ];
+
+  const hasActiveFilters = !!(
+    searchTerm ||
+    selectedGenre !== 'all' ||
+    selectedDifficulty !== 'all' ||
+    selectedSeason !== 'all'
+  );
+
   return (
-    <div className='relative h-full flex flex-col'>
+    <div className='relative h-full flex flex-col rounded-xl'>
       <TabLayout
         showBackground
         header={
@@ -219,35 +256,7 @@ export default function LibraryTab({
                   {
                     name: 'difficulty',
                     value: selectedDifficulty,
-                    options: [
-                      {
-                        value: 'all',
-                        label: t(
-                          'tabs.library.filters.allDifficulties',
-                          'songs'
-                        ),
-                      },
-                      {
-                        value: 'easy',
-                        label: t('tabs.library.difficulty.easy', 'songs'),
-                      },
-                      {
-                        value: 'normal',
-                        label: t('tabs.library.difficulty.normal', 'songs'),
-                      },
-                      {
-                        value: 'hard',
-                        label: t('tabs.library.difficulty.hard', 'songs'),
-                      },
-                      {
-                        value: 'expert',
-                        label: t('tabs.library.difficulty.expert', 'songs'),
-                      },
-                      {
-                        value: 'master',
-                        label: t('tabs.library.difficulty.master', 'songs'),
-                      },
-                    ],
+                    options: musicDifficulty,
                     onChange: value => setSelectedDifficulty(value),
                   },
                   {
@@ -270,12 +279,7 @@ export default function LibraryTab({
                   setSelectedSeason('all');
                 }}
                 hasActiveFilters={
-                  !!(
-                    searchTerm ||
-                    selectedGenre !== 'all' ||
-                    selectedDifficulty !== 'all' ||
-                    selectedSeason !== 'all'
-                  )
+                  hasActiveFilters
                 }
                 filteredCount={filteredSongs.length}
               />
@@ -329,13 +333,13 @@ export default function LibraryTab({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className='absolute inset-0 w-full h-full -z-10 will-change-transform'
+          className='absolute inset-0 w-full h-full -z-10 will-change-transform rounded-xl overflow-hidden'
         >
           <Image
             src={detailedSong.imageUrl}
             alt='Song artwork background'
             fill
-            className='object-cover scale-110'
+            className='object-cover scale-110 rounded-xl'
             loading='lazy'
             onError={() =>
               handleImageError(
@@ -343,7 +347,7 @@ export default function LibraryTab({
               )
             }
           />
-          <div className='absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/90 to-slate-900/60' />
+          <div className='absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/90 to-slate-900/60 rounded-xl' />
         </motion.div>
       )}
 
@@ -355,15 +359,15 @@ export default function LibraryTab({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className='pointer-events-none absolute inset-0 -z-10 overflow-hidden'
+            className='pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-xl'
           >
             <Image
               src={hoveredSong.imageUrl}
               alt={hoveredSong.title}
               fill
-              className='object-cover scale-110 blur-md opacity-75'
+              className='object-cover scale-110 blur-md opacity-75 rounded-xl'
             />
-            <div className='absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/60 to-slate-900/45' />
+            <div className='absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/60 to-slate-900/45 rounded-xl' />
           </motion.div>
         )}
       </AnimatePresence>

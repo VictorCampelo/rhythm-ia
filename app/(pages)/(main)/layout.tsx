@@ -7,11 +7,9 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className='flex min-h-screen flex-col'>
+    <>
       <DailyRewardModal />
-      <main className='relative z-10 flex-1 overflow-y-auto'>
-        <SubscriptionGuard>{children}</SubscriptionGuard>
-      </main>
-    </div>
+      <SubscriptionGuard>{children}</SubscriptionGuard>
+    </>
   );
 }
