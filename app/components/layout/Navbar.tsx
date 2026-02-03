@@ -291,7 +291,6 @@ export default function Navbar() {
               <AccessGate feature='GAME_BASIC'>
                 <DailyChallengesTab
                   onStartPreloaded={handleStartPreloaded}
-                  compact
                 />
               </AccessGate>
             </div>

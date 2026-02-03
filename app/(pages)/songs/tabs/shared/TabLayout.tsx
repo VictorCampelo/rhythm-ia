@@ -28,7 +28,8 @@ export function TabLayout({
           </div>
         )}
         <div
-          className={`flex-1 overflow-y-auto min-h-0 px-3 sm:px-6 mb-4 sm:mb-6 ${scrollClassName ?? ''}`.trim()}
+          className={`flex-1 overflow-y-auto overflow-x-hidden min-h-0 px-3 sm:px-6 ${scrollClassName ?? ''}`.trim()}
+          style={{ scrollbarGutter: 'stable' }}
         >
           {children}
         </div>

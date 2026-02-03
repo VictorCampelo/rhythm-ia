@@ -69,8 +69,8 @@ export function itemVariants(shouldReduceMotion?: boolean) {
 
 export const hoverVariants = {
   hover: {
-    y: -4,
-    scale: 1.02,
+    y: 0,
+    scale: 1,
     transition: SPRING_CONFIG.soft,
   },
   tap: {

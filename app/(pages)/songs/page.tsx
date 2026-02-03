@@ -4,7 +4,6 @@ import { UploadsTab } from '@/(pages)/songs/tabs/UploadsTab';
 import { AnimatedBackground } from '@/components/layout/AnimatedBackground';
 import { SongsLoadingScreen } from '@/components/loading/SongsLoadingScreen';
 import { AccessGate } from '@/components/premium/AccessGate';
-import { Button } from '@/components/ui/button';
 import {
   Tooltip,
   TooltipContent,
@@ -172,24 +171,23 @@ function SongsPageContent() {
               className='absolute inset-0 bg-[radial-gradient(circle_at_40%_40%,rgba(59,130,246,0.08),transparent_50%)]'
             />
           </div>
-
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
             className='relative z-10 flex-1 flex flex-col min-h-0'
           >
-            <div className='flex flex-col md:flex-row gap-3 flex-1 min-h-0 p-3 md:p-4'>
-              {/* Compact Sidebar */}
-              <motion.aside
+            <div className='flex flex-row flex-1 min-h-0 overflow-hidden'>
+              {/* Side Navigation Bar (Desktop) */}
+              <motion.nav
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3, delay: 0.1 }}
-                className='flex-shrink-0 w-full md:w-12'
+                transition={{ duration: 0.3, delay: 0.2 }}
+                className='hidden md:flex flex-shrink-0 p-3 md:p-4 z-50'
               >
-                <nav className='bg-slate-900/70 backdrop-blur-2xl rounded-2xl border border-white/5 p-1.5 shadow-xl shadow-black/20'>
+                <div className='bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/10 p-2 shadow-lg h-fit'>
                   <TooltipProvider delayDuration={0}>
-                    <div className='flex md:flex-col items-center justify-around md:justify-start gap-1'>
+                    <div className='flex flex-col items-center gap-1.5'>
                       {tabs.map((tab, index) => {
                         const Icon = tab.icon;
                         const isActive = activeTab === tab.id;
@@ -198,58 +196,36 @@ function SongsPageContent() {
                         return (
                           <Tooltip key={tab.id}>
                             <TooltipTrigger asChild>
-                              <motion.div
-                                initial={{ opacity: 0, scale: 0.8 }}
+                              <motion.button
+                                initial={{ opacity: 0, scale: 0.9 }}
                                 animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.2, delay: index * 0.05 }}
+                                transition={{ duration: 0.2, delay: index * 0.04 }}
+                                onClick={() => hasAccess && setActiveTab(tab.id as any)}
+                                disabled={!hasAccess}
+                                className={`
+                                  relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200
+                                  ${isActive
+                                    ? `text-white bg-gradient-to-br ${tab.gradient} ${tab.shadowColor} shadow-lg`
+                                    : hasAccess
+                                      ? 'text-slate-400 hover:text-white hover:bg-white/5'
+                                      : 'text-slate-600 cursor-not-allowed'
+                                  }
+                                `}
                               >
-                                <Button
-                                  variant='ghost'
-                                  onClick={() => setActiveTab(tab.id as any)}
-                                  disabled={!hasAccess}
-                                  className={`
-                                    relative w-9 h-9 rounded-xl transition-all duration-300 p-0
-                                    ${isActive
-                                      ? `bg-gradient-to-br ${tab.gradient} text-white shadow-lg ${tab.shadowColor} scale-105`
-                                      : hasAccess
-                                        ? 'text-slate-400 hover:text-white hover:bg-white/5 hover:scale-105'
-                                        : 'text-slate-600 opacity-40 cursor-not-allowed'
-                                    }
-                                  `}
-                                >
-                                  <Icon className='w-4 h-4' />
-                                  {!hasAccess && (
-                                    <Crown className='w-2.5 h-2.5 text-yellow-400 absolute -top-0.5 -right-0.5 drop-shadow-glow' />
-                                  )}
-                                  {isActive && (
-                                    <motion.div
-                                      layoutId='activeTab'
-                                      className='absolute inset-0 rounded-xl bg-white/10'
-                                      transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
-                                    />
-                                  )}
-                                </Button>
-                              </motion.div>
+                                <Icon className='w-5 h-5' />
+                                {!hasAccess && (
+                                  <Crown className='w-2.5 h-2.5 text-yellow-400 absolute -top-0.5 -right-0.5' />
+                                )}
+                              </motion.button>
                             </TooltipTrigger>
                             <TooltipContent
                               side='right'
                               sideOffset={8}
-                              className={`
-                                px-3 py-2 rounded-xl border-0
-                                bg-gradient-to-r ${tab.tooltipGradient}
-                                text-white font-semibold text-xs
-                                shadow-xl backdrop-blur-xl
-                              `}
+                              className='px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-medium'
                             >
-                              <div className='flex items-center gap-1.5'>
-                                <Icon className='w-3 h-3' />
-                                <span>{tab.label}</span>
-                              </div>
+                              <span>{tab.label}</span>
                               {!hasAccess && (
-                                <div className='flex items-center gap-1 mt-1 text-[10px] text-white/70'>
-                                  <Crown className='w-2.5 h-2.5 text-yellow-300' />
-                                  <span>Premium</span>
-                                </div>
+                                <span className='ml-1.5 text-yellow-400 text-[10px]'>Premium</span>
                               )}
                             </TooltipContent>
                           </Tooltip>
@@ -257,67 +233,118 @@ function SongsPageContent() {
                       })}
                     </div>
                   </TooltipProvider>
-                </nav>
-              </motion.aside>
-
-              {/* Main Content */}
-              <motion.main
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.2 }}
-                className='flex-1 min-w-0 min-h-0 flex flex-col'
-              >
-                <div className='w-full bg-slate-900/50 backdrop-blur-2xl rounded-2xl border border-white/5 shadow-2xl shadow-black/30 overflow-hidden flex-1 flex flex-col'>
-                  <AnimatePresence mode='wait'>
-                    <motion.div
-                      key={activeTab}
-                      initial={{ opacity: 0, x: 10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -10 }}
-                      transition={{ duration: 0.25 }}
-                      className='h-full overflow-y-auto scrollbar-hide p-3 md:p-4'
-                    >
-                      {activeTab === 'library' && (
-                        <AccessGate feature='MUSIC_LIBRARY_BASIC'>
-                          <LibraryTab
-                            onStartPreloaded={handleStartPreloaded}
-                            isLoggedIn={isLoggedIn}
-                          />
-                        </AccessGate>
-                      )}
-                      {activeTab === 'community' && (
-                        <AccessGate feature='MUSIC_LIBRARY_BASIC'>
-                          <CommunityGalleryTab />
-                        </AccessGate>
-                      )}
-                      {activeTab === 'uploads' && (
-                        <AccessGate feature='UPLOAD_BASIC'>
-                          <UploadsTab
-                            fileInput={fileInput as RefObject<HTMLInputElement>}
-                            isLoggedIn={isLoggedIn}
-                            onFileUpload={onFileUpload}
-                            audioFile={audioFile}
-                            startUploaded={startUploaded}
-                          />
-                        </AccessGate>
-                      )}
-                      {activeTab === 'collection' && (
-                        <AccessGate feature='STUDIO_BASIC'>
-                          <CollectionTab
-                            onStartPreloaded={handleStartPreloaded}
-                          />
-                        </AccessGate>
-                      )}
-                      {activeTab === 'premium' && (
-                        <AccessGate feature='MUSIC_LIBRARY_BASIC'>
-                          <PremiumSongsTab />
-                        </AccessGate>
-                      )}
-                    </motion.div>
-                  </AnimatePresence>
                 </div>
-              </motion.main>
+              </motion.nav>
+
+              <div className='flex flex-col flex-1 min-h-0 min-w-0 overflow-hidden p-3 md:p-4 md:pl-0'>
+                {/* Main Content */}
+                <motion.main
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.1 }}
+                  className='flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden'
+                >
+                  <div className='w-full bg-slate-900/50 backdrop-blur-2xl rounded-2xl border border-white/5 shadow-2xl shadow-black/30 overflow-hidden flex-1 flex flex-col min-w-0'>
+                    <AnimatePresence mode='wait'>
+                      <motion.div
+                        key={activeTab}
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -10 }}
+                        transition={{ duration: 0.25 }}
+                        className='h-full min-w-0 flex flex-col'
+                      >
+                        {activeTab === 'library' && (
+                          <AccessGate feature='MUSIC_LIBRARY_BASIC'>
+                            <LibraryTab
+                              onStartPreloaded={handleStartPreloaded}
+                              isLoggedIn={isLoggedIn}
+                            />
+                          </AccessGate>
+                        )}
+                        {activeTab === 'community' && (
+                          <AccessGate feature='MUSIC_LIBRARY_BASIC'>
+                            <CommunityGalleryTab />
+                          </AccessGate>
+                        )}
+                        {activeTab === 'uploads' && (
+                          <AccessGate feature='UPLOAD_BASIC'>
+                            <UploadsTab
+                              fileInput={fileInput as RefObject<HTMLInputElement>}
+                              isLoggedIn={isLoggedIn}
+                              onFileUpload={onFileUpload}
+                              audioFile={audioFile}
+                              startUploaded={startUploaded}
+                            />
+                          </AccessGate>
+                        )}
+                        {activeTab === 'collection' && (
+                          <AccessGate feature='STUDIO_BASIC'>
+                            <CollectionTab
+                              onStartPreloaded={handleStartPreloaded}
+                            />
+                          </AccessGate>
+                        )}
+                        {activeTab === 'premium' && (
+                          <AccessGate feature='MUSIC_LIBRARY_BASIC'>
+                            <PremiumSongsTab />
+                          </AccessGate>
+                        )}
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
+                </motion.main>
+              </div>
             </div>
+
+            {/* Bottom Navigation Bar (Mobile) */}
+            <motion.nav
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.2 }}
+              className='flex-shrink-0 p-3 pb-4 md:hidden z-50'
+            >
+              <div className='bg-slate-900/70 backdrop-blur-xl rounded-full border border-white/10 px-4 py-2 shadow-lg mx-auto w-fit'>
+                <div className='flex items-center gap-1'>
+                  {tabs.map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive = activeTab === tab.id;
+                    const hasAccess = canAccess(tab.requiredFeature);
+
+                    return (
+                      <motion.button
+                        key={tab.id}
+                        onClick={() => hasAccess && setActiveTab(tab.id as any)}
+                        disabled={!hasAccess}
+                        animate={{ scale: isActive ? 1.1 : 1 }}
+                        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                        className={`
+                          relative w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-200
+                          ${isActive
+                            ? `text-white bg-gradient-to-br ${tab.gradient} ${tab.shadowColor} shadow-lg`
+                            : hasAccess
+                              ? 'text-slate-400 hover:text-white'
+                              : 'text-slate-600 cursor-not-allowed'
+                          }
+                        `}
+                      >
+                        <Icon className='w-5 h-5' />
+                        {isActive && (
+                          <motion.div
+                            layoutId='activeIndicatorBottom'
+                            className='absolute -bottom-1 w-1 h-1 bg-white rounded-full'
+                            transition={{ type: 'spring', bounce: 0.3, duration: 0.4 }}
+                          />
+                        )}
+                        {!hasAccess && (
+                          <Crown className='w-2.5 h-2.5 text-yellow-400 absolute -top-0.5 -right-0.5' />
+                        )}
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.nav>
           </motion.div>
         </>
       )}

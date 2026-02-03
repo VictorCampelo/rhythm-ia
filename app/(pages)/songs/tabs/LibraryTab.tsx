@@ -101,9 +101,9 @@ export default function LibraryTab({
     fetchMusic();
   }, [isLoggedIn]);
 
-  const handleImageError = (songId: string) => {
+  const handleImageError = useCallback((songId: string) => {
     setImageErrors(prev => new Set(prev).add(songId));
-  };
+  }, []);
 
   const canAccessSong = useCallback(
     (song: MusicType): boolean => {

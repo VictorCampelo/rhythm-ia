@@ -44,7 +44,7 @@ export class DailyChallengeService {
     });
 
     // If no challenge exists for today, generate one
-    challenge ??= await this.generateTodayChallenge();
+    challenge ??= (await this.generateTodayChallenge()) as any;
 
     return challenge;
   }
@@ -316,14 +316,14 @@ export class DailyChallengeService {
         progress = Math.max(progress, gameResult.maxCombo);
         break;
       case 'perfect_songs':
-        if (gameResult.accuracy === 100) {
+        if (gameResult.accuracy >= 100) {
           progress++;
         }
         break;
       case 'play_time':
         // For play_time challenges, add the actual play time from the game result
-        // gameResult.duration now represents the actual play time in seconds
-        progress += gameResult.duration;
+        // gameResult.duration represents the play time in seconds
+        progress += gameResult.duration || 0;
         break;
       case 'rank_achievement':
         const rank = calculateRank(gameResult.score, gameResult.accuracy);

@@ -107,14 +107,17 @@ export const MusicCard = memo(function MusicCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
+      style={{
+        backfaceVisibility: 'hidden',
+        transform: 'translateZ(0)'
+      }}
     >
       {/* Glow effect behind card */}
       <motion.div
-        className="absolute inset-0 -z-10 rounded-full blur-2xl"
+        className="absolute inset-0 -z-10 rounded-full blur-2xl pointer-events-none"
         initial={{ opacity: 0 }}
         animate={{
-          opacity: isHovered ? 0.4 : 0,
-          scale: isHovered ? 1.2 : 1,
+          opacity: isHovered ? 0.3 : 0,
         }}
         transition={{ duration: 0.3 }}
         style={{
@@ -186,82 +189,52 @@ export const MusicCard = memo(function MusicCard({
           overlayCenter={overlayCenter}
           particles={particles}
         />
-      </div>
-
-      {/* Text content */}
-      <motion.div
-        className="mt-2 sm:mt-3 text-center px-2"
-        animate={{ y: isHovered ? -2 : 0 }}
-        transition={{ duration: 0.2 }}
-      >
-        <div className="relative">
-          <h4
-            className={`font-black text-xs sm:text-sm truncate transition-all duration-300 tracking-wide ${isHovered
-              ? 'text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-yellow-400 drop-shadow-[0_0_8px_rgba(236,72,153,0.6)]'
-              : 'text-slate-100'
-              }`}
-          >
-            {title}
-          </h4>
-          <p
-            className={`text-[10px] sm:text-xs truncate font-medium transition-all duration-300 -mt-0.5 ${isHovered
-              ? 'text-cyan-300/90 drop-shadow-[0_0_4px_rgba(34,211,238,0.5)]'
-              : 'text-slate-500'
-              }`}
-          >
-            {artist}
-          </p>
-        </div>
 
         <AnimatePresence>
           {isHovered && (precision !== undefined || bestScore !== undefined || rank !== undefined) && (
             <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.9 }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="mt-2 bg-gradient-to-br from-slate-900/90 via-purple-950/80 to-slate-900/90 backdrop-blur-md rounded-lg border border-cyan-500/40 overflow-hidden shadow-lg shadow-fuchsia-500/30"
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 5 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="absolute bottom-2 left-2 right-2 bg-slate-950/80 backdrop-blur-md rounded-lg border border-white/10 overflow-hidden shadow-xl z-20 pointer-events-none"
             >
-              <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_48%,rgba(236,72,153,0.1)_50%,transparent_52%)] bg-[length:4px_4px] pointer-events-none" />
-              <motion.div
-                className="grid grid-cols-3 divide-x divide-cyan-500/30 relative"
-                initial="hidden"
-                animate="visible"
-                variants={{
-                  visible: {
-                    transition: { staggerChildren: 0.08 }
-                  }
-                }}
-              >
+              <div className="grid grid-cols-3 divide-x divide-white/10 relative">
                 {[
-                  { label: 'ACC', value: precision !== undefined && precision > 0 ? `${precision}%` : '--%', gradient: 'from-cyan-400 to-emerald-400' },
-                  { label: 'BEST', value: bestScore !== undefined && bestScore > 0 ? `${bestScore.toLocaleString()}` : '0', gradient: 'from-yellow-400 to-orange-400' },
-                  { label: 'RANK', value: rank && rank !== '-' ? rank : '-', gradient: 'from-fuchsia-400 to-purple-400' },
-                ].map(({ label, value, gradient }) => (
-                  <motion.div
+                  { label: 'ACC', value: precision !== undefined && precision > 0 ? `${precision}%` : '--%', color: 'text-cyan-400' },
+                  { label: 'BEST', value: bestScore !== undefined && bestScore > 0 ? `${bestScore.toLocaleString()}` : '0', color: 'text-yellow-400' },
+                  { label: 'RANK', value: rank && rank !== '-' ? rank : '-', color: 'text-fuchsia-400' },
+                ].map(({ label, value, color }) => (
+                  <div
                     key={label}
-                    variants={{
-                      hidden: { opacity: 0, y: 8 },
-                      visible: { opacity: 1, y: 0 }
-                    }}
-                    className="flex flex-col items-center py-1.5 px-1 hover:bg-white/5 transition-colors duration-200"
+                    className="flex flex-col items-center py-1 px-0.5"
                   >
-                    <span className="text-[7px] sm:text-[8px] text-slate-500 uppercase font-bold tracking-widest">{label}</span>
-                    <motion.span
-                      className={`text-transparent bg-clip-text bg-gradient-to-r ${gradient} text-[11px] sm:text-xs font-black drop-shadow-[0_0_6px_rgba(236,72,153,0.5)]`}
-                      initial={{ scale: 0.8 }}
-                      animate={{ scale: 1 }}
-                      transition={{ delay: 0.1, type: 'spring', stiffness: 300 }}
-                    >
+                    <span className="text-[6px] text-slate-500 uppercase font-bold tracking-tighter">{label}</span>
+                    <span className={`${color} text-[9px] font-black leading-none`}>
                       {value}
-                    </motion.span>
-                  </motion.div>
+                    </span>
+                  </div>
                 ))}
-              </motion.div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.div>
+      </div>
+
+      {/* Text content */}
+      <div className="mt-2 text-center px-1">
+        <h4
+          className={`font-black text-xs sm:text-sm truncate transition-all duration-300 tracking-wide ${isHovered
+            ? 'text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-yellow-400'
+            : 'text-slate-100'
+            }`}
+        >
+          {title}
+        </h4>
+        <p className="text-[10px] sm:text-xs truncate font-medium text-slate-500 -mt-0.5">
+          {artist}
+        </p>
+      </div>
     </motion.div>
   );
 });

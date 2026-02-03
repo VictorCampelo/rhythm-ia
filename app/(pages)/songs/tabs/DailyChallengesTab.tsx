@@ -1,8 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   DailyChallenge,
   Music,
@@ -10,31 +9,23 @@ import {
 } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import {
   Calendar,
-  CheckCircle,
   Clock,
   Crown,
-  Flame,
-  Gift,
-  Play,
   Star,
   Target,
   Trophy,
-  Zap,
+  Zap
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { TabFilterHeader } from './shared/TabFilterHeader';
+import { DailyChallengeCard } from './components/DailyChallengeCard';
 import { TabLayout } from './shared/TabLayout';
-import { TabLoadingGrid } from './shared/TabLoadingGrid';
-import { containerVariants, itemVariants } from './shared/tab-motion-variants';
 
 interface DailyChallengesTabProps {
   onStartPreloaded: (music: Music, difficulty: Difficulty) => void;
-  compact?: boolean;
 }
 
 const getChallengeTypeIcon = (type: string) => {
@@ -113,7 +104,6 @@ const getPremiumBadge = (music: Music) => {
 
 export function DailyChallengesTab({
   onStartPreloaded,
-  compact = false,
 }: DailyChallengesTabProps) {
   const { data: session } = useSession();
   const shouldReduceMotion = useReducedMotion();
@@ -234,12 +224,19 @@ export function DailyChallengesTab({
     fetchRecommendedMusic();
   }, []);
 
+  const getProgressDisplay = (progress: number, target: number, type: string) => {
+    if (type === 'play_time') {
+      const currentMin = Math.floor(progress / 60);
+      const targetMin = Math.floor(target / 60);
+      return `${currentMin} / ${targetMin} min`;
+    }
+    return `${progress} / ${target}`;
+  };
+
   const getProgressPercentage = () => {
     if (!todayChallenge || !userChallenge) return 0;
-    return Math.min(
-      (userChallenge.progress / todayChallenge.target) * 100,
-      100
-    );
+    const percentage = (userChallenge.progress / todayChallenge.target) * 100;
+    return Math.min(percentage, 100);
   };
 
   const getTimeUntilReset = () => {
@@ -285,330 +282,30 @@ export function DailyChallengesTab({
   }
 
   if (loading) {
-    if (compact) {
-      return (
-        <div className='bg-slate-900/70 border border-slate-700/60 rounded-xl p-4 space-y-4'>
-          <div className='h-6 w-40 bg-slate-800/80 rounded animate-pulse' />
-          <div className='h-32 w-full bg-slate-800/60 rounded-lg animate-pulse' />
-        </div>
-      );
-    }
-
     return (
-      <TabLayout
-        showBackground
-        header={
-          <motion.div
-            initial={{ opacity: 0, y: -15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: shouldReduceMotion ? 0.1 : 0.4,
-              ease: 'easeOut',
-            }}
-          >
-            <TabFilterHeader title={t('page.title', 'dailyChallenges')}>
-              <div className='h-10 w-full' />
-            </TabFilterHeader>
-          </motion.div>
-        }
-      >
-        <motion.div
-          variants={containerVariants(!!shouldReduceMotion)}
-          initial='hidden'
-          animate='show'
-          className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-10 pt-10'
-        >
-          <TabLoadingGrid count={6} shouldReduceMotion={!!shouldReduceMotion} />
-        </motion.div>
-      </TabLayout>
+      <div className='bg-slate-900/70 border border-slate-700/60 rounded-xl p-4 space-y-4'>
+        <div className='h-6 w-40 bg-slate-800/80 rounded animate-pulse' />
+        <div className='h-32 w-full bg-slate-800/60 rounded-lg animate-pulse' />
+      </div>
     );
   }
 
   return (
-    <TabLayout
-      showBackground
-      header={
-        <motion.div
-          initial={{ opacity: 0, y: -15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: shouldReduceMotion ? 0.1 : 0.4,
-            ease: 'easeOut',
-          }}
-        >
-          <TabFilterHeader title={t('page.title', 'dailyChallenges')}>
-            <p className='text-slate-400 text-sm'>
-              {t('page.subtitle', 'dailyChallenges')}
-            </p>
-          </TabFilterHeader>
-        </motion.div>
-      }
-    >
-      <motion.div
-        variants={containerVariants(!!shouldReduceMotion)}
-        initial='hidden'
-        animate='show'
-        className='space-y-6 pb-10 max-w-6xl mx-auto px-3 md:px-4'
-      >
-        {/* Today's Challenge */}
-        {todayChallenge && (
-          <motion.div variants={itemVariants(!!shouldReduceMotion)}>
-            <Card className='bg-slate-800/50 border-slate-700 overflow-hidden'>
-              <div
-                className={`h-2 bg-gradient-to-r ${getChallengeTypeColor(todayChallenge.type)}`}
-              />
-
-              <CardHeader className='pb-4'>
-                <div className='flex items-center justify-between'>
-                  <div className='flex items-center gap-3'>
-                    {(() => {
-                      const IconComponent = getChallengeTypeIcon(
-                        todayChallenge.type
-                      );
-                      return (
-                        <div
-                          className={`w-12 h-12 rounded-full bg-gradient-to-br ${getChallengeTypeColor(todayChallenge.type)} flex items-center justify-center`}
-                        >
-                          <IconComponent className='w-6 h-6 text-white' />
-                        </div>
-                      );
-                    })()}
-                    <div>
-                      <CardTitle className='text-lg text-white'>
-                        {todayChallenge.title}
-                      </CardTitle>
-                      <p className='text-sm text-slate-400'>
-                        {getChallengeDescription(todayChallenge)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className='text-right'>
-                    <div className='flex items-center gap-2 text-orange-300'>
-                      <Gift className='w-4 h-4' />
-                      <span className='font-bold'>
-                        {todayChallenge.pointsReward} pts
-                      </span>
-                    </div>
-                    <div className='text-xs text-slate-400 flex items-center gap-1 mt-1'>
-                      <Clock className='w-3 h-3' />
-                      {t('challenge.resetsIn', 'dailyChallenges')}{' '}
-                      {getTimeUntilReset()}
-                    </div>
-                  </div>
-                </div>
-              </CardHeader>
-
-              <CardContent className='space-y-4'>
-                <div className='space-y-2'>
-                  <div className='flex items-center justify-between text-sm'>
-                    <span className='text-slate-400'>
-                      {t('challenge.progress', 'dailyChallenges')}
-                    </span>
-                    <span className='text-white font-medium'>
-                      {userChallenge?.progress || 0} / {todayChallenge.target}
-                    </span>
-                  </div>
-                  <Progress value={getProgressPercentage()} className='h-3' />
-                </div>
-
-                {userChallenge?.isCompleted ? (
-                  <div className='flex items-center justify-center gap-2 p-3 bg-green-500/20 border border-green-500/30 rounded-lg'>
-                    <CheckCircle className='w-5 h-5 text-green-400' />
-                    <span className='text-green-300 font-medium'>
-                      {t('challenge.completed', 'dailyChallenges')}
-                    </span>
-                  </div>
-                ) : (
-                  <div className='flex items-center justify-center gap-2 p-3 bg-orange-500/20 border border-orange-500/30 rounded-lg'>
-                    <Flame className='w-5 h-5 text-orange-400' />
-                    <span className='text-orange-300 font-medium'>
-                      {getProgressPercentage().toFixed(0)}
-                      {t('challenge.percentageComplete', 'dailyChallenges')}
-                    </span>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
-
-        {/* Recommended Music */}
-        {!compact && (
-          <motion.div variants={itemVariants(!!shouldReduceMotion)}>
-            <div className='space-y-4'>
-              <h3 className='text-lg font-bold text-white flex items-center gap-2'>
-                <Star className='w-5 h-5 text-yellow-400' />
-                {t('recommended.title', 'dailyChallenges')}
-              </h3>
-
-              <div className='max-w-5xl mx-auto'>
-                <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                  {(() => {
-                    const filteredMusic = recommendedMusic.filter(
-                      music => !music.isPremium && !music.isExclusive
-                    );
-                    return filteredMusic.map(music => (
-                      <Card
-                        key={String(music._id || music.songId)}
-                        className='bg-slate-800/50 border-slate-700 group hover:bg-slate-800/70 transition-all duration-300'
-                      >
-                        <CardContent className='p-4 space-y-3'>
-                          <div className='flex items-center gap-3'>
-                            <div className='relative'>
-                              <Image
-                                src={music.imageUrl}
-                                alt={music.title}
-                                width={48}
-                                height={48}
-                                className='w-12 h-12 rounded-lg object-cover'
-                                onError={(
-                                  e: React.SyntheticEvent<HTMLImageElement>
-                                ) => {
-                                  const target = e.target as HTMLImageElement;
-                                  target.style.display = 'none';
-                                }}
-                              />
-                              {getPremiumBadge(music)}
-                            </div>
-                            <div className='flex-1 min-w-0'>
-                              <h4
-                                className='font-medium text-white truncate'
-                                title={music.title}
-                              >
-                                {music.title}
-                              </h4>
-                              <p
-                                className='text-sm text-slate-400 truncate'
-                                title={music.artist}
-                              >
-                                {music.artist}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className='space-y-2'>
-                            <div className='text-xs text-slate-400'>
-                              {t('difficulty.label', 'dailyChallenges')}:{' '}
-                              <span className='text-white font-medium'>
-                                {getDifficultyLabel(music.difficulty)}
-                              </span>
-                            </div>
-                            <div className='grid grid-cols-3 gap-1'>
-                              {(['easy', 'medium', 'hard'] as Difficulty[]).map(
-                                diff => (
-                                  <Button
-                                    key={diff}
-                                    variant={
-                                      selectedDifficulty === diff
-                                        ? 'default'
-                                        : 'outline'
-                                    }
-                                    size='sm'
-                                    onClick={() => setSelectedDifficulty(diff)}
-                                    className={`
-                                      h-8 text-xs transition-all duration-200 ${
-                                        selectedDifficulty === diff
-                                          ? diff === 'easy'
-                                            ? 'bg-gradient-to-br from-emerald-500 to-green-600 text-white border-0'
-                                            : diff === 'medium'
-                                              ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white border-0'
-                                              : 'bg-gradient-to-br from-red-500 to-pink-600 text-white border-0'
-                                          : 'bg-slate-800/50 border-slate-600/50 text-slate-300 hover:bg-slate-700/50'
-                                      }
-                                    `}
-                                  >
-                                    {diff === 'easy'
-                                      ? t('difficulty.easy', 'dailyChallenges')
-                                      : diff === 'medium'
-                                        ? t(
-                                            'difficulty.medium',
-                                            'dailyChallenges'
-                                          )
-                                        : t(
-                                            'difficulty.hard',
-                                            'dailyChallenges'
-                                          )}
-                                  </Button>
-                                )
-                              )}
-                            </div>
-                          </div>
-
-                          <Button
-                            onClick={() =>
-                              onStartPreloaded(
-                                music,
-                                getDifficultyValue(music.difficulty)
-                              )
-                            }
-                            className='w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white transition-all duration-300 text-sm'
-                          >
-                            <Play className='mr-2 h-4 w-4' />
-                            {t('play.button', 'dailyChallenges')}
-                          </Button>
-                        </CardContent>
-                      </Card>
-                    ));
-                  })()}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Challenge Tips */}
-        {!compact && (
-          <motion.div variants={itemVariants(!!shouldReduceMotion)}>
-            <div className='max-w-5xl mx-auto'>
-              <Card className='bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-slate-700'>
-                <CardHeader>
-                  <CardTitle className='text-lg text-white flex items-center gap-2'>
-                    <Trophy className='w-5 h-5 text-yellow-400' />
-                    {t('challenge.tips', 'dailyChallenges')}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className='space-y-3'>
-                  <div className='grid grid-cols-1 md:grid-cols-2 gap-4 text-sm'>
-                    <div className='space-y-2'>
-                      <h4 className='font-medium text-orange-300'>
-                        {t('tips.score.title', 'dailyChallenges')}
-                      </h4>
-                      <p className='text-slate-400'>
-                        {t('types.score.tip', 'dailyChallenges')}
-                      </p>
-                    </div>
-                    <div className='space-y-2'>
-                      <h4 className='font-medium text-green-300'>
-                        {t('tips.accuracy.title', 'dailyChallenges')}
-                      </h4>
-                      <p className='text-slate-400'>
-                        {t('types.accuracy.tip', 'dailyChallenges')}
-                      </p>
-                    </div>
-                    <div className='space-y-2'>
-                      <h4 className='font-medium text-yellow-300'>
-                        {t('tips.combo.title', 'dailyChallenges')}
-                      </h4>
-                      <p className='text-slate-400'>
-                        {t('types.combo.tip', 'dailyChallenges')}
-                      </p>
-                    </div>
-                    <div className='space-y-2'>
-                      <h4 className='font-medium text-purple-300'>
-                        {t('tips.rank.title', 'dailyChallenges')}
-                      </h4>
-                      <p className='text-slate-400'>
-                        {t('types.rank_achievement.tip', 'dailyChallenges')}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </motion.div>
-        )}
-      </motion.div>
+    <TabLayout showBackground>
+      {todayChallenge ? (
+        <DailyChallengeCard
+          todayChallenge={todayChallenge}
+          userChallenge={userChallenge}
+          getProgressPercentage={getProgressPercentage}
+          getChallengeDescription={getChallengeDescription}
+        />
+      ) : (
+        <Card className='bg-slate-800/50 border-slate-700'>
+          <CardContent className='text-center py-12 text-slate-400'>
+            {t('page.noChallenges', 'dailyChallenges')}
+          </CardContent>
+        </Card>
+      )}
     </TabLayout>
   );
 }
