@@ -1,7 +1,5 @@
 import GameLayoutWrapper from '@/components/layout/GameLayoutWrapper';
 
-const NAVBAR_HEIGHT_PX = 56;
-
 export default function GameLayout({
   children,
 }: {
@@ -15,7 +13,6 @@ export default function GameLayout({
           height: '100dvh',
           minHeight: '100dvh',
           maxHeight: '100dvh',
-          paddingTop: NAVBAR_HEIGHT_PX,
           paddingBottom: 'env(safe-area-inset-bottom, 0px)',
           paddingLeft: 'env(safe-area-inset-left, 0px)',
           paddingRight: 'env(safe-area-inset-right, 0px)',
@@ -26,8 +23,8 @@ export default function GameLayout({
           style={{
             flex: '1 1 0%',
             minHeight: 0,
-            height: `calc(100dvh - ${NAVBAR_HEIGHT_PX}px)`,
-            maxHeight: `calc(100dvh - ${NAVBAR_HEIGHT_PX}px)`,
+            height: `calc(100dvh)`,
+            maxHeight: `calc(100dvh)`,
           }}
         >
           {children}

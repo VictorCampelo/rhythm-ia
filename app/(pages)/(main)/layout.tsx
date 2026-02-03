@@ -1,5 +1,6 @@
 import { SubscriptionGuard } from '@/components/auth/SubscriptionGuard';
 import { DailyRewardModal } from '@/components/engagement/DailyRewardModal';
+import Navbar from '../../components/layout/Navbar';
 
 export default function MainLayout({
   children,
@@ -8,6 +9,7 @@ export default function MainLayout({
 }) {
   return (
     <>
+      <Navbar />
       <DailyRewardModal />
       <SubscriptionGuard>{children}</SubscriptionGuard>
     </>
