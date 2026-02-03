@@ -7,7 +7,7 @@ const TEXT_MOVE_SPEED = 1.2;
 const SHOCKWAVE_LIFE_BASE = 15;
 const SHOCKWAVE_EXPANSION_RATE = 0.12;
 const SHOCKWAVE_OPACITY_BASE = 0.3;
-const FLASH_LIFE_BASE = 2;
+const FLASH_LIFE_BASE = 15;
 
 // Simplified object pools for better performance
 class ObjectPool<T> {

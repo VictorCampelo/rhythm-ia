@@ -136,12 +136,20 @@ export const handleCanvasClick = (
     // Play audio feedback
     audioFeedback.playClickSound();
 
+    // Add cursor trail point on hit to maintain visual effect
+    addCursorTrailPoint(visualEffectsRef, x, y);
+    // Add extra points to ensure trail persists
+    setTimeout(() => addCursorTrailPoint(visualEffectsRef, x, y), 16);
+    setTimeout(() => addCursorTrailPoint(visualEffectsRef, x, y), 32);
+
     // Defer health/UI callback to next frame to avoid click stutter from React re-render
     const accuracyForHealth =
       result.accuracy === 'early' ? 'miss' : result.accuracy;
     requestAnimationFrame(() => onHit?.(accuracyForHealth));
   } else {
     // Miss - no hit result
+    // Add cursor trail point even on miss to maintain visual effect
+    addCursorTrailPoint(visualEffectsRef, x, y);
     requestAnimationFrame(() => onHit?.('miss'));
   }
 };

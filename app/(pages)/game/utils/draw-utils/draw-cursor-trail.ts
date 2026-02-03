@@ -1,10 +1,10 @@
 import { RefObject } from 'react';
 import { CursorTrailPoint, VisualEffects } from '../types';
 
-const MAX_TRAIL_POINTS = 20;
-const TRAIL_DECAY = 0.08;
+const MAX_TRAIL_POINTS = 30;
+const TRAIL_DECAY = 0.04;
 const MIN_LINE_WIDTH = 1;
-const MAX_LINE_WIDTH = 2.5;
+const MAX_LINE_WIDTH = 3;
 
 const ensureTrailCapacity = (trail: CursorTrailPoint[]) => {
   if (trail.length <= MAX_TRAIL_POINTS) return;
@@ -39,15 +39,18 @@ const drawTrailSegment = (
 
   const width = MIN_LINE_WIDTH + (MAX_LINE_WIDTH - MIN_LINE_WIDTH) * opacity;
   const gradient = ctx.createLinearGradient(start.x, start.y, end.x, end.y);
-  gradient.addColorStop(0, `rgba(255, 0, 0, ${opacity * 0.7})`);
-  gradient.addColorStop(1, `rgba(255, 50, 50, ${opacity * 0.9})`);
+  gradient.addColorStop(0, `rgba(255, 50, 50, ${opacity * 0.9})`);
+  gradient.addColorStop(1, `rgba(255, 100, 100, ${opacity * 1.0})`);
 
   ctx.strokeStyle = gradient;
   ctx.lineWidth = width;
+  ctx.shadowColor = 'rgba(255, 0, 0, 0.5)';
+  ctx.shadowBlur = 4;
   ctx.beginPath();
   ctx.moveTo(start.x, start.y);
   ctx.lineTo(end.x, end.y);
   ctx.stroke();
+  ctx.shadowBlur = 0;
 };
 
 export const drawCursorTrail = (
@@ -87,11 +90,11 @@ export const drawCursorTrail = (
 
   const head = cursorTrail[cursorTrail.length - 1];
   const headOpacity = Math.min(head.life / head.maxLife, 1);
-  const headRadius = 2.5 + headOpacity * 1.5;
+  const headRadius = 3 + headOpacity * 2;
 
-  ctx.fillStyle = `rgba(255, 0, 0, ${headOpacity * 0.9})`;
-  ctx.shadowColor = 'rgba(255, 0, 0, 0.8)';
-  ctx.shadowBlur = 6;
+  ctx.fillStyle = `rgba(255, 80, 80, ${headOpacity * 1.0})`;
+  ctx.shadowColor = 'rgba(255, 50, 50, 1.0)';
+  ctx.shadowBlur = 10;
   ctx.beginPath();
   ctx.arc(head.x, head.y, headRadius, 0, Math.PI * 2);
   ctx.fill();

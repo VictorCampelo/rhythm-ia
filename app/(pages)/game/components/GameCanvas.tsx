@@ -5,13 +5,13 @@ import {
   getBaseRadiusForPoint,
   getResponsiveScale,
 } from '@/(pages)/game/utils/draw-utils/draw-circle';
+import { addCursorTrailPoint } from '@/(pages)/game/utils/draw-utils/draw-cursor-trail';
 import {
   handleClick,
-  handleMouseMove,
   handleMouseMoveCoords,
   handleTouch,
   handleTouchMove,
-  triggerSpaceClick,
+  triggerSpaceClick
 } from '@/(pages)/game/utils/event-handlers';
 import {
   GameCanvasProps,
@@ -367,8 +367,20 @@ export default function GameCanvas({
     }
     return {
       onMouseDown: handleClickEvent,
-      onMouseMove: (e: any) =>
-        handleMouseMove(e.nativeEvent, canvasRef, mousePosRef),
+      onMouseMove: (e: any) => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const coords = getCanvasCoordinates(e.nativeEvent.clientX, e.nativeEvent.clientY, canvas);
+        if (coords) {
+          mousePosRef.current = coords;
+          if (visualEffectsRef?.current) {
+            if (!visualEffectsRef.current.cursorTrail) {
+              visualEffectsRef.current.cursorTrail = [];
+            }
+            addCursorTrailPoint(visualEffectsRef, coords.x, coords.y);
+          }
+        }
+      },
     };
   }, [
     isMobile,
@@ -379,6 +391,7 @@ export default function GameCanvas({
     handleStudioMouseMove,
     handleStudioMouseUp,
     handleClickEvent,
+    visualEffectsRef,
   ]);
 
   const audioRef = useRef<HTMLAudioElement>(musicPlayer?.getAudioElement() || ({} as HTMLAudioElement));

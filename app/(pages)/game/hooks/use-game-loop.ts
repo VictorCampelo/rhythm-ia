@@ -130,8 +130,6 @@ export const useGameLoop = (
         }
       }
 
-      updateVisualEffects(ctx, visualEffectsRef, isMobile);
-
       updateFunEffects(ctx, visualEffectsRef, isMobile, performanceMode);
 
       if (!isMobile && !isStudioMode) {
@@ -146,6 +144,8 @@ export const useGameLoop = (
           performanceMode
         );
       }
+
+      updateVisualEffects(ctx, visualEffectsRef, isMobile);
 
       animationFrameRef.current = requestAnimationFrame(gameLoop);
     };
