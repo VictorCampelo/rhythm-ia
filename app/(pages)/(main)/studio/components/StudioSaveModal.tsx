@@ -12,7 +12,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useIntl } from '@/providers/IntlProvider';
-import { Loader2, Upload, X } from 'lucide-react';
+import { Loader2, Star, Upload, X } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
@@ -95,6 +95,7 @@ export default function StudioSaveModal({
   const [artist, setArtist] = useState('');
   const [genre, setGenre] = useState('');
   const [tags, setTags] = useState('');
+  const [difficulty, setDifficulty] = useState<number>(3);
   const [backgroundImage, setBackgroundImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -105,6 +106,7 @@ export default function StudioSaveModal({
       setTitle(editingMusic.title || '');
       setArtist(editingMusic.artist || '');
       setGenre(editingMusic.genre || '');
+      setDifficulty(editingMusic.difficulty || 3);
       setTags(editingMusic.tags?.join(', ') || '');
       if (editingMusic.imageUrl) {
         setImagePreview(editingMusic.imageUrl);
@@ -228,6 +230,7 @@ export default function StudioSaveModal({
       formData.append('title', title.trim());
       formData.append('artist', artist.trim());
       formData.append('genre', genre.trim());
+      formData.append('difficulty', difficulty.toString());
       if (tags.trim()) {
         formData.append('tags', tags.trim());
       }
@@ -271,6 +274,7 @@ export default function StudioSaveModal({
     setTitle('');
     setArtist('');
     setGenre('');
+    setDifficulty(3);
     setTags('');
     setBackgroundImage(null);
     setImagePreview(null);
@@ -343,18 +347,24 @@ export default function StudioSaveModal({
 
             <div className='space-y-2'>
               <Label
-                htmlFor='tags'
-                className='text-[10px] text-slate-500 uppercase font-black tracking-tighter'
+                htmlFor='difficulty'
+                className='text-[10px] text-slate-500 uppercase font-black tracking-tighter flex items-center gap-1'
               >
-                {t('saveModal.tagsLabel', 'studio')}
+                <Star className='w-3 h-3' />
+                {t('saveModal.difficultyLabel', 'studio')} *
               </Label>
-              <Input
-                id='tags'
-                value={tags}
-                onChange={e => setTags(e.target.value)}
-                placeholder={t('saveModal.tagsPlaceholder', 'studio')}
-                className='bg-slate-950/50 border-slate-800 focus:border-indigo-500/50 transition-colors'
-              />
+              <select
+                id='difficulty'
+                value={difficulty}
+                onChange={e => setDifficulty(Number(e.target.value))}
+                className='w-full px-3 py-2 bg-slate-950/50 border border-slate-800 rounded-md focus:border-indigo-500/50 focus:outline-none transition-colors text-white text-sm'
+              >
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(level => (
+                  <option key={level} value={level} className='bg-slate-900'>
+                    Level {level}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
