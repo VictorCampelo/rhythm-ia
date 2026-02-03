@@ -17,6 +17,7 @@ import {
   Crown,
   Menu,
   Music,
+  Palette,
   Play,
   ShoppingBag,
   Star,
@@ -24,7 +25,7 @@ import {
   Trophy,
   User,
   Users,
-  X,
+  X
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -56,6 +57,12 @@ const navLinks = [
     icon: ShoppingBag,
     labelKey: 'store',
     gradient: 'from-yellow-400 to-orange-500',
+  },
+  {
+    href: '/settings',
+    icon: Palette,
+    labelKey: 'settings',
+    gradient: 'from-pink-400 to-purple-500',
   },
   {
     href: '/achievements',

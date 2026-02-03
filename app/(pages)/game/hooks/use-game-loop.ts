@@ -1,3 +1,4 @@
+import { useGameAccess } from '@/hooks/use-game-access';
 import { RefObject, useEffect } from 'react';
 import { GameState } from '../../../lib/processing/game-processing/game-state';
 import { ClickablePoint } from '../../../lib/types/game-canvas-types';
@@ -39,6 +40,8 @@ export const useGameLoop = (
   animationFrameRef: RefObject<number | undefined>,
   isStudioMode?: boolean
 ) => {
+  const { theme } = useGameAccess();
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d', {
@@ -88,6 +91,7 @@ export const useGameLoop = (
           performanceMode,
           _nextEffectId,
           visualEffectsRef,
+          theme,
           isStudioMode
         );
       }
@@ -104,6 +108,7 @@ export const useGameLoop = (
           nextGroupId,
           isMobile,
           performanceMode,
+          theme,
           isStudioMode
         );
       }

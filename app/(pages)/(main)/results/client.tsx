@@ -199,195 +199,248 @@ function ResultsContentComponent() {
   };
 
   return (
-    <div className='min-h-screen bg-gradient-to-b from-slate-900 to-purple-950 text-white flex flex-col relative'>
+    <div className='min-h-screen bg-slate-950 text-white flex flex-col relative overflow-hidden'>
+      <div className='pointer-events-none absolute inset-0 overflow-hidden'>
+        <div className='absolute -top-40 -left-32 h-80 w-80 rounded-full bg-purple-500/25 blur-3xl' />
+        <div className='absolute bottom-[-6rem] right-[-4rem] h-96 w-96 rounded-full bg-pink-500/20 blur-3xl' />
+        <div className='absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(129,140,248,0.25),_transparent_55%)]' />
+        <div className='absolute inset-0 bg-[linear-gradient(to_bottom_right,rgba(15,23,42,0.4),transparent_40%,rgba(76,29,149,0.5))]' />
+      </div>
+
       <AchievementNotifications
         unlockedAchievements={unlockedAchievements}
         allAchievements={allAchievements}
       />
 
-      <div className='flex-1 flex flex-col pt-10 pb-10 px-4 max-w-lg mx-auto w-full h-[calc(100vh-100px)]'>
-        <div className='text-center mb-6'>
-          <h1 className='text-3xl md:text-3xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 mb-2'>
+      <div className='relative flex-1 flex flex-col pt-8 pb-10 px-4 sm:px-6 max-w-xl mx-auto w-full'>
+        <div className='text-center mb-6 sm:mb-8 space-y-2'>
+          <h1 className='text-3xl sm:text-4xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-pink-400 to-amber-300 drop-shadow-[0_0_25px_rgba(244,114,182,0.5)]'>
             {t('results.title', 'results')}
           </h1>
-          <p className='text-base md:text-lg text-slate-300 truncate'>
+          <p className='text-sm sm:text-base text-slate-300/90 font-medium line-clamp-2'>
             {songName}
           </p>
         </div>
 
-        <div className='space-y-4'>
-          <ResultsStats
-            score={score.toString()}
-            combo={null}
-            maxCombo={maxCombo.toString()}
-            accuracy={accuracy.toFixed(1)}
-            accuracyNum={accuracy}
-            isExcellentPerformance={accuracy >= 95}
-            perfectHits={notes?.perfect?.toString() || '0'}
-            goodHits={notes?.good?.toString() || '0'}
-            missedHits={notes?.miss?.toString() || '0'}
-            songName={songName || ''}
-          />
+        <div className='space-y-6'>
+          <div className='relative rounded-3xl bg-slate-900/70 border border-slate-700/70 shadow-[0_18px_60px_rgba(15,23,42,0.95)] overflow-hidden backdrop-blur-2xl'>
+            <div className='absolute inset-x-0 -top-32 h-40 bg-gradient-to-b from-purple-500/35 via-transparent to-transparent blur-3xl' />
+            <div className='absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-purple-500/10 via-transparent to-transparent opacity-60' />
 
-          <div className='grid grid-cols-3 gap-3 mt-10'>
-            <Button
-              onClick={handleReplay}
-              variant='outline'
-              size='sm'
-              className='bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white'
-            >
-              <RotateCw className='mr-1 h-4 w-4' />
-              <span className='hidden sm:inline'>
-                {t('results.replay', 'results')}
-              </span>
-            </Button>
+            <div className='relative p-5 sm:p-6 space-y-5 sm:space-y-6'>
+              <ResultsStats
+                score={score.toString()}
+                combo={null}
+                maxCombo={maxCombo.toString()}
+                accuracy={accuracy.toFixed(1)}
+                accuracyNum={accuracy}
+                isExcellentPerformance={accuracy >= 95}
+                perfectHits={notes?.perfect?.toString() || '0'}
+                goodHits={notes?.good?.toString() || '0'}
+                missedHits={notes?.miss?.toString() || '0'}
+                songName={songName || ''}
+              />
 
-            <Button
-              onClick={() => {
-                if (
-                  result?.songId &&
-                  result.songId !== 'local' &&
-                  !result.songId.startsWith('uploaded-')
-                ) {
-                  // Se o songId for 'local' ou parecer um nome original com acentos,
-                  // garantimos que o redirecionamento use o slug canônico.
-                  const targetSlug = slugify(result.songName || result.songId);
-                  router.push(`/songs/${targetSlug}/results`);
-                } else {
-                  router.push('/songs');
-                }
-              }}
-              variant='outline'
-              size='sm'
-              className={`bg-transparent border-slate-600 hover:bg-slate-700/50 hover:text-white ${result?.songId?.startsWith('uploaded-') ? 'opacity-50 cursor-not-allowed' : ''}`}
-              disabled={result?.songId?.startsWith('uploaded-')}
-              title={
-                result?.songId?.startsWith('uploaded-')
-                  ? t('results.rankingUnavailable', 'results')
+              <div className='flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-900/80 border border-slate-700/80 px-3.5 py-2.5 text-[11px] sm:text-xs'>
+                <span className='flex items-center gap-1.5 text-slate-300'>
+                  <span className='inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse' />
+                  {accuracy >= 95
+                    ? t('results.summaryExcellent', 'results')
+                    : accuracy >= 85
+                      ? t('results.summaryGreat', 'results')
+                      : t('results.summaryGood', 'results')}
+                </span>
+                <span className='text-slate-400'>
+                  {t('results.perfect', 'results')}: {notes?.perfect ?? 0} •{' '}
+                  {t('results.good', 'results')}: {notes?.good ?? 0} •{' '}
+                  {t('results.miss', 'results')}: {notes?.miss ?? 0}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className='space-y-4'>
+            <div className='grid grid-cols-3 gap-2.5 sm:gap-3'>
+              <Button
+                onClick={handleReplay}
+                variant='outline'
+                size='sm'
+                className='group bg-slate-900/60 border-slate-700 hover:bg-slate-800/80 hover:border-indigo-400/70 hover:text-white transition-all duration-150 rounded-2xl text-xs sm:text-sm font-semibold'
+              >
+                <RotateCw className='mr-1 h-4 w-4 group-hover:rotate-180 transition-transform duration-300' />
+                <span className='hidden xs:inline'>
+                  {t('results.replay', 'results')}
+                </span>
+              </Button>
+
+              <Button
+                onClick={() => {
+                  if (
+                    result?.songId &&
+                    result.songId !== 'local' &&
+                    !result.songId.startsWith('uploaded-')
+                  ) {
+                    const targetSlug = slugify(result.songName || result.songId);
+                    router.push(`/songs/${targetSlug}/results`);
+                  } else {
+                    router.push('/songs');
+                  }
+                }}
+                variant='outline'
+                size='sm'
+                className={`group bg-slate-900/60 border-slate-700 hover:bg-slate-800/80 hover:border-yellow-400/70 hover:text-white transition-all duration-150 rounded-2xl text-xs sm:text-sm font-semibold ${result?.songId?.startsWith('uploaded-')
+                  ? 'opacity-60 cursor-not-allowed hover:border-slate-700 hover:bg-slate-900/60'
                   : ''
-              }
-            >
-              <Trophy className='mr-1 h-4 w-4' />
-              <span className='hidden sm:inline'>
-                {t('results.board', 'results')}
-              </span>
-            </Button>
-            <Button
-              onClick={() => router.push('/songs')}
-              size='sm'
-              className='bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500'
-            >
-              <ArrowLeft className='mr-1 h-4 w-4' />
-              <span className='hidden sm:inline'>
-                {t('results.songs', 'results')}
-              </span>
-            </Button>
+                  }`}
+                disabled={result?.songId?.startsWith('uploaded-')}
+                title={
+                  result?.songId?.startsWith('uploaded-')
+                    ? t('results.rankingUnavailable', 'results')
+                    : ''
+                }
+              >
+                <Trophy className='mr-1 h-4 w-4 text-yellow-400 group-disabled:text-slate-400' />
+                <span className='hidden xs:inline'>
+                  {t('results.board', 'results')}
+                </span>
+              </Button>
+
+              <Button
+                onClick={() => router.push('/songs')}
+                size='sm'
+                className='group bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-400 hover:via-purple-400 hover:to-pink-400 text-white rounded-2xl text-xs sm:text-sm font-semibold shadow-[0_14px_35px_rgba(129,140,248,0.65)]'
+              >
+                <ArrowLeft className='mr-1 h-4 w-4 group-hover:-translate-x-0.5 transition-transform duration-150' />
+                <span className='hidden xs:inline'>
+                  {t('results.songs', 'results')}
+                </span>
+              </Button>
+            </div>
+
+            <div className='flex items-center justify-center'>
+              <button
+                type='button'
+                onClick={() => setShowShareModal(true)}
+                className='inline-flex items-center gap-2 text-[11px] sm:text-xs text-slate-300 hover:text-purple-200 transition-colors'
+              >
+                <span className='inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-900/80 border border-purple-400/40 text-[10px] font-bold text-purple-200'>
+                  +
+                </span>
+                {t('results.openShare', 'results')}
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
       {showShareModal && (
-        <div className='fixed inset-0 bg-black/50 flex items-center justify-center z-50'>
-          <div className='bg-white rounded-2xl p-6 w-full max-w-sm mx-4'>
-            <div className='flex items-center justify-between mb-6'>
-              <h3 className='text-lg font-semibold text-gray-900'>
-                {t('results.socialShare', 'results')}
-              </h3>
-              <Button
-                variant='ghost'
-                size='sm'
-                onClick={() => setShowShareModal(false)}
-                className='text-gray-400 hover:text-gray-600'
-              >
-                <X className='h-4 w-4' />
-              </Button>
-            </div>
-
-            <p className='text-sm text-gray-500 mb-4'>
-              {t('results.shareLinkVia', 'results')}
-            </p>
-
-            <div className='flex justify-center gap-4 mb-6'>
-              <button
-                onClick={() => shareToSocial('facebook')}
-                className='w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center hover:bg-blue-700 transition-colors'
-              >
-                <Facebook className='h-6 w-6 text-white' />
-              </button>
-
-              <button
-                onClick={() => shareToSocial('twitter')}
-                className='w-12 h-12 bg-sky-500 rounded-full flex items-center justify-center hover:bg-sky-600 transition-colors'
-              >
-                <svg
-                  className='h-6 w-6 text-white'
-                  fill='currentColor'
-                  viewBox='0 0 24 24'
+        <div className='fixed inset-0 z-50 flex items-center justify-center px-4 py-6 bg-black/60 backdrop-blur-md'>
+          <div className='relative w-full max-w-sm'>
+            <div className='absolute -inset-0.5 bg-gradient-to-br from-purple-500/50 via-indigo-500/40 to-sky-400/40 rounded-3xl opacity-80 blur-xl' />
+            <div className='relative bg-slate-950/95 border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-[0_24px_80px_rgba(15,23,42,0.95)]'>
+              <div className='flex items-start justify-between gap-3 mb-5'>
+                <div>
+                  <h3 className='text-base sm:text-lg font-black tracking-tight text-white'>
+                    {t('results.socialShare', 'results')}
+                  </h3>
+                  <p className='mt-1 text-xs sm:text-sm text-slate-400'>
+                    {t('results.shareLinkVia', 'results')}
+                  </p>
+                </div>
+                <Button
+                  variant='ghost'
+                  size='icon'
+                  onClick={() => setShowShareModal(false)}
+                  className='h-7 w-7 rounded-full text-slate-400 hover:text-white hover:bg-slate-800'
                 >
-                  <path d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z' />
-                </svg>
-              </button>
-
-              <button
-                onClick={() => shareToSocial('instagram')}
-                className='w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center hover:from-purple-600 hover:to-pink-600 transition-colors'
-              >
-                <Instagram className='h-6 w-6 text-white' />
-              </button>
-
-              <button
-                onClick={() => shareToSocial('whatsapp')}
-                className='w-12 h-12 bg-green-500 rounded-full flex items-center justify-center hover:bg-green-600 transition-colors'
-              >
-                <MessageCircle className='h-6 w-6 text-white' />
-              </button>
-
-              <button
-                onClick={() => shareToSocial('linkedin')}
-                className='w-12 h-12 bg-blue-700 rounded-full flex items-center justify-center hover:bg-blue-800 transition-colors'
-              >
-                <Linkedin className='h-6 w-6 text-white' />
-              </button>
-            </div>
-
-            <div className='space-y-3'>
-              <p className='text-sm text-gray-500'>
-                {t('results.copyLink', 'results')}
-              </p>
-              <div className='flex items-center gap-2 p-3 bg-gray-100 rounded-lg'>
-                <svg
-                  className='h-5 w-5 text-purple-600'
-                  fill='none'
-                  stroke='currentColor'
-                  viewBox='0 0 24 24'
-                >
-                  <path
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth='2'
-                    d='M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1'
-                  />
-                </svg>
-                <input
-                  type='text'
-                  value={getShareUrl()}
-                  readOnly
-                  className='flex-1 bg-transparent text-sm text-gray-700 outline-none'
-                />
+                  <X className='h-4 w-4' />
+                </Button>
               </div>
-              <Button
-                onClick={handleCopyLink}
-                className='w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-medium'
-              >
-                {copied ? (
-                  <>
-                    <Check className='mr-2 h-4 w-4' />
-                    {t('results.copied', 'results')}
-                  </>
-                ) : (
-                  t('results.copy', 'results')
-                )}
-              </Button>
+
+              <div className='flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-5'>
+                <button
+                  onClick={() => shareToSocial('facebook')}
+                  className='group w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-[0_10px_30px_rgba(59,130,246,0.55)] hover:scale-105 active:scale-95 transition-transform'
+                >
+                  <Facebook className='h-5 w-5 sm:h-6 sm:w-6 text-white group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]' />
+                </button>
+
+                <button
+                  onClick={() => shareToSocial('twitter')}
+                  className='group w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center shadow-[0_10px_30px_rgba(56,189,248,0.55)] hover:scale-105 active:scale-95 transition-transform'
+                >
+                  <svg
+                    className='h-5 w-5 sm:h-6 sm:w-6 text-white group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]'
+                    fill='currentColor'
+                    viewBox='0 0 24 24'
+                  >
+                    <path d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z' />
+                  </svg>
+                </button>
+
+                <button
+                  onClick={() => shareToSocial('instagram')}
+                  className='group w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-purple-500 via-pink-500 to-amber-400 flex items-center justify-center shadow-[0_10px_30px_rgba(236,72,153,0.55)] hover:scale-105 active:scale-95 transition-transform'
+                >
+                  <Instagram className='h-5 w-5 sm:h-6 sm:w-6 text-white group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]' />
+                </button>
+
+                <button
+                  onClick={() => shareToSocial('whatsapp')}
+                  className='group w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-[0_10px_30px_rgba(16,185,129,0.55)] hover:scale-105 active:scale-95 transition-transform'
+                >
+                  <MessageCircle className='h-5 w-5 sm:h-6 sm:w-6 text-white group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]' />
+                </button>
+
+                <button
+                  onClick={() => shareToSocial('linkedin')}
+                  className='group w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-sky-700 to-blue-900 flex items-center justify-center shadow-[0_10px_30px_rgba(37,99,235,0.6)] hover:scale-105 active:scale-95 transition-transform'
+                >
+                  <Linkedin className='h-5 w-5 sm:h-6 sm:w-6 text-white group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]' />
+                </button>
+              </div>
+
+              <div className='space-y-3'>
+                <p className='text-xs sm:text-sm text-slate-400'>
+                  {t('results.copyLink', 'results')}
+                </p>
+                <div className='flex items-center gap-2 rounded-2xl bg-slate-900/80 border border-slate-700 px-3 py-2.5'>
+                  <div className='flex items-center justify-center h-8 w-8 rounded-xl bg-purple-500/10 border border-purple-500/40'>
+                    <svg
+                      className='h-4 w-4 text-purple-300'
+                      fill='none'
+                      stroke='currentColor'
+                      viewBox='0 0 24 24'
+                    >
+                      <path
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                        strokeWidth='2'
+                        d='M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1'
+                      />
+                    </svg>
+                  </div>
+                  <input
+                    type='text'
+                    value={getShareUrl()}
+                    readOnly
+                    className='flex-1 bg-transparent text-[11px] sm:text-xs text-slate-200 outline-none'
+                  />
+                </div>
+                <Button
+                  onClick={handleCopyLink}
+                  className='w-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 hover:from-purple-400 hover:via-fuchsia-400 hover:to-pink-400 text-white py-2.5 sm:py-3 rounded-2xl font-semibold text-sm shadow-[0_14px_40px_rgba(168,85,247,0.7)]'
+                >
+                  {copied ? (
+                    <>
+                      <Check className='mr-2 h-4 w-4' />
+                      {t('results.copied', 'results')}
+                    </>
+                  ) : (
+                    t('results.copy', 'results')
+                  )}
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -406,43 +459,79 @@ export function ResultsContent() {
 
 export function ResultsLoading() {
   return (
-    <div className='min-h-screen bg-gradient-to-b from-slate-900 to-purple-950 text-white flex flex-col'>
-      <div className='flex-1 flex flex-col justify-center p-4 max-w-lg mx-auto w-full'>
-        <div className='text-center mb-6'>
-          <Skeleton className='h-8 w-32 mx-auto mb-2' />
-          <Skeleton className='h-5 w-40 mx-auto' />
+    <div className='min-h-screen bg-slate-950 text-white flex flex-col'>
+      {/* Background */}
+      <div className='pointer-events-none absolute inset-0 overflow-hidden'>
+        <div className='absolute -top-40 -left-32 h-80 w-80 rounded-full bg-purple-500/20 blur-3xl' />
+        <div className='absolute bottom-[-6rem] right-[-4rem] h-96 w-96 rounded-full bg-pink-500/10 blur-3xl' />
+        <div className='absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(129,140,248,0.18),_transparent_55%)]' />
+      </div>
+
+      <div className='relative flex-1 flex flex-col justify-center p-4 sm:p-6 lg:p-8 max-w-xl mx-auto w-full'>
+        {/* Header skeleton */}
+        <div className='text-center mb-8 space-y-3'>
+          <div className='inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur'>
+            <Skeleton className='h-5 w-5 rounded-full' />
+            <Skeleton className='h-4 w-28' />
+          </div>
+          <Skeleton className='h-8 sm:h-9 w-48 sm:w-64 mx-auto rounded-xl' />
+          <Skeleton className='h-4 w-40 sm:w-56 mx-auto rounded-lg' />
         </div>
 
-        <div className='space-y-4'>
-          <div className='bg-slate-800/50 p-4 rounded-2xl'>
-            <div className='grid grid-cols-2 md:grid-cols-4 gap-3 text-center mb-4'>
-              {[...Array(4)].map((_, i) => (
-                <div key={i}>
-                  <Skeleton className='h-6 w-16 mx-auto mb-1' />
-                  <Skeleton className='h-3 w-12 mx-auto' />
+        <div className='space-y-5'>
+          {/* Main score card */}
+          <div className='relative rounded-3xl bg-slate-900/70 border border-white/10 shadow-[0_18px_60px_rgba(15,23,42,0.9)] overflow-hidden backdrop-blur-xl'>
+            <div className='absolute inset-x-0 -top-24 h-40 bg-gradient-to-b from-purple-500/25 via-transparent to-transparent blur-3xl' />
+            <div className='relative p-5 sm:p-6 space-y-5'>
+              {/* Big score */}
+              <div className='flex items-center justify-between gap-4'>
+                <div className='space-y-2'>
+                  <Skeleton className='h-4 w-24 rounded-full' />
+                  <Skeleton className='h-8 w-32 rounded-xl' />
                 </div>
-              ))}
-            </div>
-            <div className='border-t border-slate-700 pt-3'>
-              <div className='grid grid-cols-3 gap-3 text-center'>
-                {[...Array(3)].map((_, i) => (
-                  <div key={i}>
-                    <Skeleton className='h-6 w-14 mx-auto mb-1' />
-                    <Skeleton className='h-3 w-10 mx-auto' />
+                <div className='text-right space-y-2'>
+                  <Skeleton className='h-3 w-20 ml-auto rounded-full' />
+                  <Skeleton className='h-10 w-24 ml-auto rounded-2xl' />
+                </div>
+              </div>
+
+              {/* Primary stats row */}
+              <div className='grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2'>
+                {[...Array(4)].map(i => (
+                  <div
+                    key={i}
+                    className='rounded-2xl bg-slate-900/70 border border-white/5 px-3 py-3 space-y-2'
+                  >
+                    <Skeleton className='h-3 w-16 mx-auto rounded-full' />
+                    <Skeleton className='h-5 w-10 mx-auto rounded-lg' />
                   </div>
                 ))}
+              </div>
+
+              {/* Secondary stats */}
+              <div className='pt-4 border-t border-white/5'>
+                <div className='grid grid-cols-3 gap-3'>
+                  {[...Array(3)].map(i => (
+                    <div key={i} className='space-y-2'>
+                      <Skeleton className='h-3 w-14 mx-auto rounded-full' />
+                      <Skeleton className='h-4 w-10 mx-auto rounded-lg' />
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
 
+          {/* Action buttons */}
           <div className='grid grid-cols-2 gap-3'>
-            <Skeleton className='h-9 w-full' />
-            <Skeleton className='h-9 w-full' />
+            <Skeleton className='h-11 w-full rounded-full' />
+            <Skeleton className='h-11 w-full rounded-full' />
           </div>
 
+          {/* Share / extra actions */}
           <div className='grid grid-cols-2 gap-3'>
-            <Skeleton className='h-9 w-full' />
-            <Skeleton className='h-9 w-full' />
+            <Skeleton className='h-11 w-full rounded-2xl' />
+            <Skeleton className='h-11 w-full rounded-2xl' />
           </div>
         </div>
       </div>

@@ -129,6 +129,7 @@ export const drawGroupConnections = (
   performanceMode: boolean,
   _nextEffectId: MutableRefObject<number>,
   _visualEffectsRef: MutableRefObject<VisualEffects>,
+  theme: any,
   isEditing?: boolean
 ) => {
   if (points.length < 2) return;
@@ -163,7 +164,14 @@ export const drawGroupConnections = (
     if (group.length < 2) continue;
 
     const sortedGroup = group.sort((a, b) => a.number - b.number);
-    const groupColor = sortedGroup[0].color;
+    const firstPoint = sortedGroup[0];
+    const shape = firstPoint.groupNumber % 3;
+    const shapeColors = [
+      theme.colors.circle,
+      theme.colors.triangle,
+      theme.colors.hexagon,
+    ];
+    const groupColor = shapeColors[shape] || firstPoint.color;
     const isNextGroup = sortedGroup.some(p => p.isNextInSequence);
 
     if (isHighQuality && isNextGroup) {

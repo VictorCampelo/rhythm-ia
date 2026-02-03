@@ -8,7 +8,8 @@
     "profile": "Perfil",
     "achievements": "Logros",
     "menu": "Menú",
-    "toggleMenu": "Alternar menú"
+    "toggleMenu": "Alternar menú",
+    "settings": "Temas"
   },
   "hero": {
     "pulseIndicator": "Indicador de pulso"

@@ -12,6 +12,7 @@ import {
   Wand2,
   Zap,
 } from 'lucide-react';
+import { ColorThemesTab } from './ColorThemesTab';
 import { StoreItemCard } from './StoreItemCard';
 import { StoreItem, UserPoints, storeItems } from './UserPoints';
 
@@ -69,42 +70,54 @@ export function StoreTabs(props: {
               exit={{ opacity: 0, y: -10 }}
               className='space-y-6'
             >
-              <div className='flex flex-col gap-1'>
-                <h2 className='text-xl font-black text-white uppercase tracking-tight'>
-                  {category.label}
-                </h2>
-                <p className='text-xs font-bold text-slate-500'>
-                  {props
-                    .t('subcategoryDescription', 'store')
-                    .replace('{category}', category.label)}
-                </p>
-              </div>
-
-              <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6'>
-                {storeItems.filter(item => item.subcategory === category.id)
-                  .length > 0 ? (
-                  storeItems
-                    .filter(item => item.subcategory === category.id)
-                    .map(item => (
-                      <StoreItemCard
-                        key={item.id}
-                        item={item}
-                        userPoints={props.userPoints}
-                        onPurchase={props.purchaseItem}
-                        purchasing={props.purchasing === item.id}
-                        getBadgeColor={props.getBadgeColor}
-                        t={props.t}
-                      />
-                    ))
-                ) : (
-                  <div className='col-span-full py-20 text-center rounded-3xl bg-white/5 border border-white/5 backdrop-blur-md'>
-                    <ShoppingBag className='w-12 h-12 text-slate-800 mx-auto mb-4' />
-                    <p className='text-slate-500 font-black uppercase tracking-widest text-[10px]'>
-                      {props.t('noItemsAvailable', 'store')}
+              {category.id === 'colors' ? (
+                <ColorThemesTab
+                  t={props.t}
+                  userPoints={props.userPoints}
+                  purchasing={props.purchasing}
+                  purchaseItem={props.purchaseItem}
+                  getBadgeColor={props.getBadgeColor}
+                />
+              ) : (
+                <>
+                  <div className='flex flex-col gap-1'>
+                    <h2 className='text-xl font-black text-white uppercase tracking-tight'>
+                      {category.label}
+                    </h2>
+                    <p className='text-xs font-bold text-slate-500'>
+                      {props
+                        .t('subcategoryDescription', 'store')
+                        .replace('{category}', category.label)}
                     </p>
                   </div>
-                )}
-              </div>
+
+                  <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6'>
+                    {storeItems.filter(item => item.subcategory === category.id)
+                      .length > 0 ? (
+                      storeItems
+                        .filter(item => item.subcategory === category.id)
+                        .map(item => (
+                          <StoreItemCard
+                            key={item.id}
+                            item={item}
+                            userPoints={props.userPoints}
+                            onPurchase={props.purchaseItem}
+                            purchasing={props.purchasing === item.id}
+                            getBadgeColor={props.getBadgeColor}
+                            t={props.t}
+                          />
+                        ))
+                    ) : (
+                      <div className='col-span-full py-20 text-center rounded-3xl bg-white/5 border border-white/5 backdrop-blur-md'>
+                        <ShoppingBag className='w-12 h-12 text-slate-800 mx-auto mb-4' />
+                        <p className='text-slate-500 font-black uppercase tracking-widest text-[10px]'>
+                          {props.t('noItemsAvailable', 'store')}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
             </motion.div>
           </TabsContent>
         ))}

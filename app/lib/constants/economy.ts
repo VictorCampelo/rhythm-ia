@@ -131,6 +131,36 @@ export const STORE_ITEMS: EconomyStoreItem[] = [
     subcategory: 'colors',
     isComingSoon: true,
   },
+  {
+    id: 'COLOR_NEON',
+    cost: 5000,
+    category: 'cosmetic',
+    subcategory: 'colors',
+  },
+  {
+    id: 'COLOR_CYBER',
+    cost: 7500,
+    category: 'cosmetic',
+    subcategory: 'colors',
+  },
+  {
+    id: 'COLOR_SUNSET',
+    cost: 5000,
+    category: 'cosmetic',
+    subcategory: 'colors',
+  },
+  {
+    id: 'COLOR_OCEAN',
+    cost: 7500,
+    category: 'cosmetic',
+    subcategory: 'colors',
+  },
+  {
+    id: 'COLOR_ROYAL',
+    cost: 10000,
+    category: 'cosmetic',
+    subcategory: 'colors',
+  },
 
   {
     id: 'note_hearts',

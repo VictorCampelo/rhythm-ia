@@ -8,7 +8,8 @@
     "profile": "个人资料",
     "achievements": "成就",
     "menu": "菜单",
-    "toggleMenu": "切换菜单"
+    "toggleMenu": "切换菜单",
+    "settings": "主题"
   },
   "hero": {
     "pulseIndicator": "脉冲指示器"

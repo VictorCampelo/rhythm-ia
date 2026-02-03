@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const gameResultSchema = z.object({
   songId: z.string(),
   songName: z.string(),
-  score: z.number().int().min(0).max(1000000),
+  score: z.number().int().min(0).max(20000000),
   accuracy: z.number().min(0).max(100),
   perfect: z.number().int().nonnegative(),
   great: z.number().int().nonnegative(),

@@ -46,6 +46,9 @@
   "insufficientPointsError": "Insufficient points to purchase this item",
   "alreadyOwned": "You already own this item",
   "purchasedSuccessfully": "{itemName} purchased successfully!",
+  "pointsRemaining": "Points remaining",
+  "themeAvailableInSettings": "Theme now available in Settings!",
+  "goToSettingsToApply": "Go to Settings to apply your new theme",
   "errorPurchasingItem": "Error purchasing item",
   "errorProcessingPurchase": "Error processing purchase",
   "categories": {
@@ -177,6 +180,26 @@
     "visualizerSpectrum": {
       "name": "Spectrum Visualizer",
       "description": "Full frequency spectrum"
+    },
+    "Neon Colors": {
+      "name": "Neon Colors",
+      "description": "Vibrant neon note colors"
+    },
+    "Sunset Colors": {
+      "name": "Sunset Colors",
+      "description": "Warm sunset note colors"
+    },
+    "Cyber Colors": {
+      "name": "Cyber Colors",
+      "description": "Futuristic cyber note colors"
+    },
+    "Ocean Colors": {
+      "name": "Ocean Colors",
+      "description": "Deep ocean note colors"
+    },
+    "Royal Gold Colors": {
+      "name": "Royal Gold Colors",
+      "description": "Luxurious gold note colors"
     }
   }
 }

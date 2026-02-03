@@ -282,6 +282,7 @@ export const drawCircle = (
   nextGroupId: string | undefined,
   isMobile: boolean,
   performanceMode: boolean,
+  theme: any,
   isEditing?: boolean
 ) => {
   const {
@@ -306,6 +307,13 @@ export const drawCircle = (
 
   const belongsToNextGroup = groupId === nextGroupId;
   const shape = groupNumber % 3;
+  const shapeColors = [
+    theme.colors.circle,
+    theme.colors.triangle,
+    theme.colors.hexagon,
+  ];
+  const themeColor = shapeColors[shape] || color;
+
   const canvas = ctx.canvas;
 
   // Periodically clean up caches to prevent memory leaks
@@ -355,10 +363,10 @@ export const drawCircle = (
   }
 
   // Cache adjusted color
-  let adjustedColor = color;
+  let adjustedColor = themeColor;
   if (!belongsToNextGroup) {
     adjustedColor = getCachedColor(
-      color,
+      themeColor,
       BRIGHTNESS_REDUCTION_NON_FOCUS,
       DESATURATION_NON_FOCUS
     );
@@ -615,7 +623,7 @@ export const drawCircle = (
     ctx.textBaseline = 'middle';
 
     const textOpacity = Math.min(1, opacity * TEXT_OPACITY_MULTIPLIER);
-    const discRadius = fontSize * DISC_RADIUS_MULTIPLIER;
+    const discRadius = Math.max(0, fontSize * DISC_RADIUS_MULTIPLIER);
 
     if (isNextInSequence) {
       ctx.globalAlpha = textOpacity * NEXT_SEQUENCE_DISC_OPACITY;

@@ -1,6 +1,6 @@
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import { ImagePreloader } from '@/components/common/ImagePreloader';
-import { Toaster } from '@/components/ui/toaster';
+import { Toaster } from '@/components/ui/sonner';
 import { UserDataProvider } from '@/contexts/UserDataContext';
 import '@/globals.css';
 import { cn } from '@/lib/utils/tw-merge';

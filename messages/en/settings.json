@@ -1,0 +1,13 @@
+{
+  "title": "Note Colors",
+  "selectTheme": "Choose Your Color Theme",
+  "selectThemeDesc": "Customize the game's note colors",
+  "currentTheme": "Current Theme",
+  "currentThemeDesc": "Current color preview",
+  "circle": "Circle",
+  "diamond": "Diamond",
+  "hexagon": "Hexagon",
+  "themeChanged": "Theme changed successfully",
+  "themeChangeFailed": "Failed to save settings",
+  "notOwned": "You don't own this theme"
+}
