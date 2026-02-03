@@ -1,0 +1,26 @@
+{
+  "musicMastery": "音楽マスタリー",
+  "yourMastery": "あなたのマスタリー",
+  "level": "レベル",
+  "masteryLevels": {
+    "0": "初心者",
+    "1": "初心者",
+    "2": "見習い",
+    "3": "熟練者",
+    "4": "専門家",
+    "5": "マスター",
+    "6": "グランドマスター",
+    "7": "伝説",
+    "8": "神話",
+    "9": "永遠",
+    "10": "超越"
+  },
+  "bestScore": "ベストスコア",
+  "bestAccuracy": "ベスト精度",
+  "bestCombo": "ベストコンボ",
+  "perfectPlays": "パーフェクトプレイ",
+  "nextLevelProgress": "次のレベル進捗",
+  "totalPlays": "総プレイ数",
+  "lastPlayed": "最終プレイ",
+  "topPlayers": "トッププレイヤー"
+}

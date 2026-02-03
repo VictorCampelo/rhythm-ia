@@ -1,18 +1,18 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { GameResult } from '@/lib/types/collections';
-import ShareCard from './ShareCard';
-import { Check, Copy, Twitter, MessageCircle } from 'lucide-react';
-import { useState } from 'react';
 import { useIntl } from '@/providers/IntlProvider';
+import { Check, Copy, MessageCircle, Twitter } from 'lucide-react';
+import { useState } from 'react';
+import ShareCard from './ShareCard';
 
 interface ShareDialogProps {
   open: boolean;

@@ -18,7 +18,6 @@ import loginButtonMessages from '../../messages/pt/components/auth/login-button.
 import imagePreloaderMessages from '../../messages/pt/components/image-preloader.json';
 import languageSelectorMessages from '../../messages/pt/components/language-selector.json';
 import loadingScreenMessages from '../../messages/pt/components/loading-screen.json';
-import musicMasteryDisplayMessages from '../../messages/pt/components/music-mastery/music-mastery-display.json';
 import musicUploadMessages from '../../messages/pt/components/music-upload.json';
 import resultsStatsMessages from '../../messages/pt/components/results-stats.json';
 import shareCardMessages from '../../messages/pt/components/share-card.json';
@@ -31,6 +30,7 @@ import gameMessages from '../../messages/pt/game.json';
 import layoutMessages from '../../messages/pt/layout.json';
 import leaderboardsMessages from '../../messages/pt/leaderboards.json';
 import mainMessages from '../../messages/pt/main.json';
+import musicMasteryDisplayMessages from '../../messages/pt/music-mastery.json';
 import pointsMessages from '../../messages/pt/points.json';
 import premiumMessages from '../../messages/pt/premium.json';
 import profileMessages from '../../messages/pt/profile.json';
@@ -184,9 +184,7 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/components/share-dialog.json`),
         import(`../../messages/${newLocale}/components/auth/game-history.json`),
         import(`../../messages/${newLocale}/components/auth/login-button.json`),
-        import(
-          `../../messages/${newLocale}/components/music-mastery/music-mastery-display.json`
-        ),
+        import(`../../messages/${newLocale}/music-mastery.json`),
         import(`../../messages/${newLocale}/layout.json`),
         import(`../../messages/${newLocale}/engagement.json`),
       ]);

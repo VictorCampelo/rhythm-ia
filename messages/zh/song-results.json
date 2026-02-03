@@ -9,6 +9,7 @@
   },
   "userScore": {
     "title": "您的最佳分数",
+    "subtitle": "您的个人最佳表现",
     "share": "分享",
     "score": "分数",
     "rank": "排名",

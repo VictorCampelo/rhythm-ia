@@ -4,6 +4,7 @@ import ResultsStats from '@/(pages)/(main)/results/components/ResultsStats';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Achievement, GameResult } from '@/lib/types/collections';
+import { slugify } from '@/lib/utils/slugify';
 import { useIntl } from '@/providers/IntlProvider';
 import {
   ArrowLeft,
@@ -65,8 +66,8 @@ function ResultsContentComponent() {
             const errorData = await response.json();
             throw new Error(
               errorData.error?.message ||
-                errorData.error ||
-                'Failed to fetch results'
+              errorData.error ||
+              'Failed to fetch results'
             );
           }
           const { success, data } = await response.json();
@@ -248,7 +249,10 @@ function ResultsContentComponent() {
                   result.songId !== 'local' &&
                   !result.songId.startsWith('uploaded-')
                 ) {
-                  router.push(`/songs/${result.songId}/results`);
+                  // Se o songId for 'local' ou parecer um nome original com acentos,
+                  // garantimos que o redirecionamento use o slug canônico.
+                  const targetSlug = slugify(result.songName || result.songId);
+                  router.push(`/songs/${targetSlug}/results`);
                 } else {
                   router.push('/songs');
                 }

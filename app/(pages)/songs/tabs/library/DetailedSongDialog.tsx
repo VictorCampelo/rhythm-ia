@@ -18,6 +18,7 @@ import { DEBUG_MODE } from '@/constants/debug';
 import type { GameResultWithUser } from '@/lib/types/collections';
 import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
+import { slugify } from '@/lib/utils/slugify';
 import { useIntl } from '@/providers/IntlProvider';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BarChart3, Play, Star, Trophy, User, X } from 'lucide-react';
@@ -87,9 +88,11 @@ export function DetailedSongDialog({
     if (detailedSong?.songId) {
       setShowLeaderboard(false);
       onClose();
-      router.push(`/songs/${detailedSong.songId}/results`);
+      // Usamos o slugify para garantir que o redirecionamento bata com a URL canônica
+      const targetSlug = slugify(detailedSong.title || detailedSong.songId);
+      router.push(`/songs/${targetSlug}/results`);
     }
-  }, [detailedSong?.songId, onClose, router]);
+  }, [detailedSong?.songId, detailedSong?.title, onClose, router]);
 
   if (!detailedSong) return null;
 
@@ -206,8 +209,8 @@ export function DetailedSongDialog({
                           onError={() =>
                             handleImageError(
                               detailedSong.songId ||
-                                detailedSong._id?.toString() ||
-                                ''
+                              detailedSong._id?.toString() ||
+                              ''
                             )
                           }
                         />
@@ -244,7 +247,7 @@ export function DetailedSongDialog({
                             {(() => {
                               const diffStats =
                                 detailedSong.userStats?.difficultyStats?.[
-                                  selectedGameDifficulty
+                                selectedGameDifficulty
                                 ];
                               const hasPlayed = diffStats?.hasPlayed || false;
 
@@ -281,18 +284,16 @@ export function DetailedSongDialog({
                                     </span>
                                     <div className='flex items-center gap-1'>
                                       <Star
-                                        className={`w-4 h-4 ${
-                                          hasPlayed
-                                            ? 'text-yellow-400 fill-yellow-400'
-                                            : 'text-slate-600 fill-slate-600'
-                                        }`}
+                                        className={`w-4 h-4 ${hasPlayed
+                                          ? 'text-yellow-400 fill-yellow-400'
+                                          : 'text-slate-600 fill-slate-600'
+                                          }`}
                                       />
                                       <span
-                                        className={`text-lg font-bold ${
-                                          hasPlayed
-                                            ? 'text-white'
-                                            : 'text-slate-600'
-                                        }`}
+                                        className={`text-lg font-bold ${hasPlayed
+                                          ? 'text-white'
+                                          : 'text-slate-600'
+                                          }`}
                                       >
                                         {hasPlayed ? diffStats?.bestRank : '-'}
                                       </span>
@@ -338,11 +339,10 @@ export function DetailedSongDialog({
                                 {t(`difficulty.${diff}`, 'songs.tabs.library')}
                               </span>
                               <div
-                                className={`text-xl sm:text-2xl font-black ${
-                                  selectedGameDifficulty === diff
-                                    ? 'text-white'
-                                    : 'text-slate-600'
-                                }`}
+                                className={`text-xl sm:text-2xl font-black ${selectedGameDifficulty === diff
+                                  ? 'text-white'
+                                  : 'text-slate-600'
+                                  }`}
                               >
                                 {diff === 'easy'
                                   ? 'I'
