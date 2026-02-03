@@ -1,7 +1,9 @@
 'use client';
 
+import { DEFAULT_SHAPE_THEME, getShapeById } from '@/constants/game-shapes';
 import { DEFAULT_PREFERENCES, DEFAULT_THEME, getThemeById } from '@/constants/game-themes';
 import { useUserData } from '@/contexts/UserDataContext';
+import { NoteShapeTheme } from '@/lib/types/game-shape';
 import { GameAccessState, NoteColorTheme, UserPreferences } from '@/lib/types/game-theme';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
@@ -49,8 +51,23 @@ export function GameAccessProvider({ children }: { children: React.ReactNode }) 
     return themes;
   }, [userData.premiumFeatures]);
 
+  const ownedShapes = useMemo(() => {
+    const shapes = ['DEFAULT'];
+
+    if (userData.premiumFeatures.includes('SHAPE_HEARTS')) shapes.push('HEARTS');
+    if (userData.premiumFeatures.includes('SHAPE_STARS')) shapes.push('STARS');
+    if (userData.premiumFeatures.includes('SHAPE_GEMS')) shapes.push('GEMS');
+    if (userData.premiumFeatures.includes('SHAPE_MUSICAL')) shapes.push('MUSICAL');
+
+    return shapes;
+  }, [userData.premiumFeatures]);
+
   const hasThemeAccess = (themeId: string): boolean => {
     return ownedThemes.includes(themeId);
+  };
+
+  const hasShapeAccess = (shapeId: string): boolean => {
+    return ownedShapes.includes(shapeId);
   };
 
   const resolvedTheme: NoteColorTheme = useMemo(() => {
@@ -66,6 +83,21 @@ export function GameAccessProvider({ children }: { children: React.ReactNode }) 
 
     return DEFAULT_THEME;
   }, [preferences.activeThemeId, ownedThemes]);
+
+  const resolvedShape: NoteShapeTheme = useMemo(() => {
+    const shapeId = preferences.activeShapeId || 'DEFAULT';
+    const requestedShape = getShapeById(shapeId);
+
+    if (requestedShape.requiredFeatureId === null) {
+      return requestedShape;
+    }
+
+    if (hasShapeAccess(shapeId)) {
+      return requestedShape;
+    }
+
+    return DEFAULT_SHAPE_THEME;
+  }, [preferences.activeShapeId, ownedShapes]);
 
   const canAccess = (featureId: string): boolean => {
     return userData.premiumFeatures.includes(featureId) ||
@@ -86,12 +118,15 @@ export function GameAccessProvider({ children }: { children: React.ReactNode }) 
 
   const value: GameAccessState = useMemo(() => ({
     theme: resolvedTheme,
+    shape: resolvedShape,
     preferences,
     canAccess,
     hasThemeAccess,
+    hasShapeAccess,
     ownedThemes,
+    ownedShapes,
     refreshPreferences,
-  }), [resolvedTheme, preferences, ownedThemes]);
+  }), [resolvedTheme, resolvedShape, preferences, ownedThemes, ownedShapes]);
 
   if (isLoading) {
     return null;

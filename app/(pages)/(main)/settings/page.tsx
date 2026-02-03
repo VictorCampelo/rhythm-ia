@@ -1,19 +1,22 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { getAllShapes } from '@/constants/game-shapes';
 import { getAllThemes } from '@/constants/game-themes';
 import { useGameAccess } from '@/hooks/use-game-access';
+import { NoteShapeTheme } from '@/lib/types/game-shape';
 import { NoteColorTheme } from '@/lib/types/game-theme';
 import { useIntl } from '@/providers/IntlProvider';
-import { Check, Lock, Palette } from 'lucide-react';
+import { Check, Lock, Palette, Target } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 export default function SettingsPage() {
   const { t } = useIntl();
-  const { theme: currentTheme, hasThemeAccess, refreshPreferences } = useGameAccess();
+  const { theme: currentTheme, shape: currentShape, hasThemeAccess, hasShapeAccess, refreshPreferences } = useGameAccess();
   const [isSaving, setIsSaving] = useState(false);
   const allThemes = getAllThemes();
+  const allShapes = getAllShapes();
 
   const handleThemeSelect = async (themeId: string) => {
     if (!hasThemeAccess(themeId)) {
@@ -42,7 +45,34 @@ export default function SettingsPage() {
     }
   };
 
-  const getRarityColor = (rarity: NoteColorTheme['rarity']) => {
+  const handleShapeSelect = async (shapeId: string) => {
+    if (!hasShapeAccess(shapeId)) {
+      toast.error(t('notOwned', 'settings'));
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const response = await fetch('/api/user/preferences', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ activeShapeId: shapeId }),
+      });
+
+      if (response.ok) {
+        toast.success(t('shapeChanged', 'settings'));
+        await refreshPreferences();
+      } else {
+        toast.error(t('shapeChangeFailed', 'settings'));
+      }
+    } catch (error) {
+      toast.error(t('shapeChangeFailed', 'settings'));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const getRarityColor = (rarity: NoteColorTheme['rarity'] | NoteShapeTheme['rarity']) => {
     switch (rarity) {
       case 'common': return 'text-gray-400 border-gray-400/30';
       case 'rare': return 'text-blue-400 border-blue-400/30';
@@ -113,6 +143,62 @@ export default function SettingsPage() {
                             title={type}
                           />
                         ))}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className='bg-slate-900/60 backdrop-blur-xl border-purple-400/30'>
+          <CardHeader>
+            <CardTitle className='text-2xl'>{t('selectShape', 'settings')}</CardTitle>
+            <CardDescription>{t('selectShapeDesc', 'settings')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
+              {allShapes.map(shape => {
+                const isOwned = hasShapeAccess(shape.id);
+                const isActive = currentShape.id === shape.id;
+
+                return (
+                  <button
+                    key={shape.id}
+                    onClick={() => handleShapeSelect(shape.id)}
+                    disabled={!isOwned || isSaving}
+                    className={`relative group p-4 rounded-xl border-2 transition-all duration-300 ${isActive
+                      ? 'border-purple-400 bg-purple-500/20 scale-105'
+                      : isOwned
+                        ? 'border-slate-700 hover:border-purple-400/50 hover:bg-slate-800/50'
+                        : 'border-slate-800 bg-slate-900/50 opacity-60 cursor-not-allowed'
+                      }`}
+                  >
+                    {isActive && (
+                      <div className='absolute top-2 right-2 w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center'>
+                        <Check className='w-4 h-4 text-white' />
+                      </div>
+                    )}
+                    {!isOwned && (
+                      <div className='absolute top-2 right-2 w-6 h-6 bg-slate-700 rounded-full flex items-center justify-center'>
+                        <Lock className='w-4 h-4 text-slate-400' />
+                      </div>
+                    )}
+
+                    <div className='space-y-3'>
+                      <div className='flex items-center justify-between'>
+                        <h3 className='text-lg font-bold'>{shape.name}</h3>
+                        <span className={`text-xs px-2 py-1 rounded-full border ${getRarityColor(shape.rarity)}`}>
+                          {shape.rarity}
+                        </span>
+                      </div>
+                      <p className='text-sm text-slate-400'>{shape.description}</p>
+
+                      <div className='flex gap-2 justify-center'>
+                        <div className='w-10 h-10 bg-purple-500/20 border-2 border-purple-400/30 shadow-lg flex items-center justify-center'>
+                          <Target className='w-6 h-6 text-purple-400' />
+                        </div>
                       </div>
                     </div>
                   </button>

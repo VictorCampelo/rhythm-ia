@@ -1,5 +1,7 @@
 import type { ClickablePoint } from '../../../../lib/types/game-canvas-types';
+import { ShapeType } from '../../../../lib/types/game-shape';
 import { adjustColor } from '../color-utils';
+import { generateShapePath } from '../shape-path-generator';
 
 // Constants for balanced visuals
 const DESATURATION_NON_FOCUS = 0.6;
@@ -171,39 +173,16 @@ function getCachedGradient(
   return gradientCache.get(cacheKey)!;
 }
 
-// Cache path by (shape, radius) only - path is centered at origin (0,0).
+// Cache path by (shapeType, radius) only - path is centered at origin (0,0).
 // Draw with ctx.translate(x,y) so we reuse the same path for all circles.
-function getCachedPath(shape: number, radius: number): Path2D {
+function getCachedPath(shapeType: ShapeType, radius: number): Path2D {
   const safeRadius = Math.max(
     MIN_GRADIENT_RADIUS,
     Math.round(Number(radius) || MIN_GRADIENT_RADIUS)
   );
-  const key = `${shape}_${safeRadius}`;
+  const key = `${shapeType}_${safeRadius}`;
   if (!pathCache.has(key)) {
-    const path = new Path2D();
-    const x = 0;
-    const y = 0;
-
-    if (shape === 0) {
-      path.arc(x, y, safeRadius, 0, PI2);
-    } else if (shape === 1) {
-      path.moveTo(x, y - safeRadius);
-      path.lineTo(x + safeRadius, y);
-      path.lineTo(x, y + safeRadius);
-      path.lineTo(x - safeRadius, y);
-      path.closePath();
-    } else {
-      const angleStep = Math.PI / 3;
-      path.moveTo(x + safeRadius, y);
-      for (let i = 1; i < 6; i++) {
-        const angle = i * angleStep;
-        const pointX = x + Math.cos(angle) * safeRadius;
-        const pointY = y + Math.sin(angle) * safeRadius;
-        path.lineTo(pointX, pointY);
-      }
-      path.closePath();
-    }
-
+    const path = generateShapePath(shapeType, safeRadius);
     pathCache.set(key, path);
   }
   return pathCache.get(key)!;
@@ -283,6 +262,7 @@ export const drawCircle = (
   isMobile: boolean,
   performanceMode: boolean,
   theme: any,
+  shapeTheme?: any,
   isEditing?: boolean
 ) => {
   const {
@@ -306,13 +286,25 @@ export const drawCircle = (
   }
 
   const belongsToNextGroup = groupId === nextGroupId;
-  const shape = groupNumber % 3;
-  const shapeColors = [
-    theme.colors.circle,
-    theme.colors.triangle,
-    theme.colors.hexagon,
-  ];
-  const themeColor = shapeColors[shape] || color;
+  const shapeIndex = groupNumber % 3;
+
+  const defaultColors = {
+    circle: '#ef4444',
+    triangle: '#3b82f6',
+    hexagon: '#10b981',
+  };
+  const colors = theme?.colors || defaultColors;
+  const shapeColors = [colors.circle, colors.triangle, colors.hexagon];
+  const themeColor = shapeColors[shapeIndex] || color;
+
+  const shapeTypes: ShapeType[] = shapeTheme?.shapes
+    ? [
+        shapeTheme.shapes.circle,
+        shapeTheme.shapes.triangle,
+        shapeTheme.shapes.hexagon,
+      ]
+    : ['circle', 'diamond', 'hexagon'];
+  const shapeType = shapeTypes[shapeIndex];
 
   const canvas = ctx.canvas;
 
@@ -518,7 +510,7 @@ export const drawCircle = (
   } else {
     ctx.fillStyle = adjustedColor;
   }
-  ctx.fill(getCachedPath(shape, hitRadius));
+  ctx.fill(getCachedPath(shapeType, hitRadius));
   ctx.restore();
 
   // Hit animation with expanding ring
@@ -559,7 +551,7 @@ export const drawCircle = (
   // Draw border with appropriate styling (path is at origin, translate to x,y)
   ctx.save();
   ctx.translate(x, y);
-  const borderPath = getCachedPath(shape, hitRadius);
+  const borderPath = getCachedPath(shapeType, hitRadius);
   if (!performanceMode && isNextInSequence && opacity > 0.4) {
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
     ctx.lineWidth = NEXT_SEQUENCE_BORDER_WIDTH;
@@ -608,7 +600,7 @@ export const drawCircle = (
   } else {
     ctx.fillStyle = getCachedColor(adjustedColor, INNER_FALLBACK_BRIGHTNESS, 0);
   }
-  ctx.fill(getCachedPath(shape, innerRadius));
+  ctx.fill(getCachedPath(shapeType, innerRadius));
   ctx.restore();
 
   // Draw text with optimized font handling
@@ -625,6 +617,9 @@ export const drawCircle = (
     const textOpacity = Math.min(1, opacity * TEXT_OPACITY_MULTIPLIER);
     const discRadius = Math.max(0, fontSize * DISC_RADIUS_MULTIPLIER);
 
+    // Adjust text Y position for custom shapes to match visual center
+    const textYOffset = shapeType === 'heart' ? fontSize * 0.15 : 0;
+
     if (isNextInSequence) {
       ctx.globalAlpha = textOpacity * NEXT_SEQUENCE_DISC_OPACITY;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
@@ -634,7 +629,7 @@ export const drawCircle = (
 
       ctx.globalAlpha = textOpacity * NEXT_SEQUENCE_TEXT_OPACITY;
       ctx.fillStyle = '#000000';
-      ctx.fillText(number.toString(), x, y);
+      ctx.fillText(number.toString(), x, y + textYOffset);
     } else {
       const discOpacity = belongsToNextGroup
         ? FOCUS_GROUP_DISC_OPACITY
@@ -651,7 +646,7 @@ export const drawCircle = (
         : NON_FOCUS_GROUP_TEXT_OPACITY;
       ctx.globalAlpha = textOpacity * numberOpacity;
       ctx.fillStyle = '#000000';
-      ctx.fillText(number.toString(), x, y);
+      ctx.fillText(number.toString(), x, y + textYOffset);
     }
   }
 

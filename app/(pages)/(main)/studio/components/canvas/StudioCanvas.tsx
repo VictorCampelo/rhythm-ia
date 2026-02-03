@@ -551,6 +551,8 @@ export default function StudioCanvas({
           nextGroupId,
           isMobile,
           false,
+          { colors: { circle: '#ef4444', triangle: '#3b82f6', hexagon: '#10b981' } },
+          undefined,
           !isPlaying
         );
       }

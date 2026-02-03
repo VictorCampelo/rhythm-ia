@@ -40,7 +40,7 @@ export const useGameLoop = (
   animationFrameRef: RefObject<number | undefined>,
   isStudioMode?: boolean
 ) => {
-  const { theme } = useGameAccess();
+  const { theme, shape } = useGameAccess();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -109,6 +109,7 @@ export const useGameLoop = (
           isMobile,
           performanceMode,
           theme,
+          shape,
           isStudioMode
         );
       }

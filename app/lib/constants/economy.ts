@@ -163,32 +163,28 @@ export const STORE_ITEMS: EconomyStoreItem[] = [
   },
 
   {
-    id: 'note_hearts',
-    cost: 0,
+    id: 'SHAPE_HEARTS',
+    cost: 3000,
     category: 'cosmetic',
     subcategory: 'notes',
-    isComingSoon: true,
   },
   {
-    id: 'note_stars',
-    cost: 0,
+    id: 'SHAPE_STARS',
+    cost: 5000,
     category: 'cosmetic',
     subcategory: 'notes',
-    isComingSoon: true,
   },
   {
-    id: 'note_gems',
-    cost: 0,
+    id: 'SHAPE_GEMS',
+    cost: 7500,
     category: 'cosmetic',
     subcategory: 'notes',
-    isComingSoon: true,
   },
   {
-    id: 'note_musical',
-    cost: 0,
+    id: 'SHAPE_MUSICAL',
+    cost: 10000,
     category: 'cosmetic',
     subcategory: 'notes',
-    isComingSoon: true,
   },
 
   {

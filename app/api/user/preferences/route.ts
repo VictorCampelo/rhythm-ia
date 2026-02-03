@@ -17,6 +17,7 @@ export const GET = withAuth(async (_req, session) => {
 
     const preferences: UserPreferences = user.preferences || {
       activeThemeId: 'DEFAULT',
+      activeShapeId: 'DEFAULT',
     };
 
     return NextResponse.json({
@@ -41,6 +42,10 @@ export const PATCH = withAuth(async (req, session) => {
       updates.activeThemeId = body.activeThemeId;
     }
 
+    if (body.activeShapeId !== undefined) {
+      updates.activeShapeId = body.activeShapeId;
+    }
+
     const usersCollection = await getUsersCollection();
     const user = await usersCollection.findOne({ email: session.user.email });
 
@@ -53,6 +58,7 @@ export const PATCH = withAuth(async (req, session) => {
 
     const currentPreferences: UserPreferences = user.preferences || {
       activeThemeId: 'DEFAULT',
+      activeShapeId: 'DEFAULT',
     };
 
     const newPreferences = { ...currentPreferences, ...updates };

@@ -79,6 +79,7 @@ export const DEFAULT_THEME = NOTE_COLOR_THEMES.DEFAULT;
 
 export const DEFAULT_PREFERENCES = {
   activeThemeId: 'DEFAULT',
+  activeShapeId: 'DEFAULT',
 };
 
 export function getThemeById(themeId: string): NoteColorTheme {

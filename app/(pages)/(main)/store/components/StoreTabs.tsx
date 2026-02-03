@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { ColorThemesTab } from './ColorThemesTab';
+import { ShapeThemesTab } from './ShapeThemesTab';
 import { StoreItemCard } from './StoreItemCard';
 import { StoreItem, UserPoints, storeItems } from './UserPoints';
 
@@ -72,6 +73,14 @@ export function StoreTabs(props: {
             >
               {category.id === 'colors' ? (
                 <ColorThemesTab
+                  t={props.t}
+                  userPoints={props.userPoints}
+                  purchasing={props.purchasing}
+                  purchaseItem={props.purchaseItem}
+                  getBadgeColor={props.getBadgeColor}
+                />
+              ) : category.id === 'notes' ? (
+                <ShapeThemesTab
                   t={props.t}
                   userPoints={props.userPoints}
                   purchasing={props.purchasing}

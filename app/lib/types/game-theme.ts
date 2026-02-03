@@ -15,13 +15,17 @@ export interface NoteColorTheme {
 
 export interface UserPreferences {
   activeThemeId: string;
+  activeShapeId?: string;
 }
 
 export interface GameAccessState {
   theme: NoteColorTheme;
+  shape: import('./game-shape').NoteShapeTheme;
   preferences: UserPreferences;
   canAccess: (featureId: string) => boolean;
   hasThemeAccess: (themeId: string) => boolean;
+  hasShapeAccess: (shapeId: string) => boolean;
   ownedThemes: string[];
+  ownedShapes: string[];
   refreshPreferences: () => Promise<void>;
 }
