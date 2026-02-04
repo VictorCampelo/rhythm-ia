@@ -32,6 +32,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useUserData } from '../../contexts/UserDataContext';
+import { Music as MusicType } from '../../lib/types/collections';
 
 const navLinks = [
   {
@@ -107,7 +108,7 @@ export default function Navbar() {
   const { canAccess } = useAccessControl();
 
   const handleStartPreloaded = (
-    music: any,
+    music: MusicType,
     difficulty: 'easy' | 'medium' | 'hard'
   ) => {
     const baseJsonUrl = music.jsonUrl.replace('.json', '');
@@ -318,13 +319,13 @@ export default function Navbar() {
 
       {/* Challenges Dialog */}
       <Dialog open={showChallenges} onOpenChange={setShowChallenges}>
-        <DialogContent className='max-w-4xl w-full p-0 bg-gradient-to-br from-purple-950/98 via-black/98 to-purple-950/98 backdrop-blur-xl border border-purple-500/20 rounded-2xl shadow-2xl'>
+        <DialogContent className='max-w-[95vw] sm:max-w-2xl lg:max-w-4xl w-full p-0 bg-gradient-to-br from-purple-950/98 via-black/98 to-purple-950/98 backdrop-blur-xl border border-purple-500/20 rounded-3xl shadow-2xl overflow-hidden'>
           <DialogHeader className='sr-only'>
             <DialogTitle>{t('tabs.challenges.label', 'songs')}</DialogTitle>
           </DialogHeader>
-          <div className='max-h-[75vh] overflow-y-auto'>
+          <div className='max-h-[80dvh] sm:max-h-[75vh] overflow-y-auto rounded-3xl'>
             <AccessGate feature='GAME_BASIC'>
-              <DailyChallengesTab onStartPreloaded={handleStartPreloaded} />
+              <DailyChallengesTab />
             </AccessGate>
           </div>
         </DialogContent>

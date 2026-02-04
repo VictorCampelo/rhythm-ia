@@ -497,9 +497,9 @@ export function ResultsLoading() {
 
               {/* Primary stats row */}
               <div className='grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2'>
-                {[...Array(4)].map(i => (
+                {[...Array(4)].map((_, i) => (
                   <div
-                    key={i}
+                    key={`primary-${i}`}
                     className='rounded-2xl bg-slate-900/70 border border-white/5 px-3 py-3 space-y-2'
                   >
                     <Skeleton className='h-3 w-16 mx-auto rounded-full' />
@@ -511,8 +511,8 @@ export function ResultsLoading() {
               {/* Secondary stats */}
               <div className='pt-4 border-t border-white/5'>
                 <div className='grid grid-cols-3 gap-3'>
-                  {[...Array(3)].map(i => (
-                    <div key={i} className='space-y-2'>
+                  {[...Array(3)].map((_, i) => (
+                    <div key={`secondary-${i}`} className='space-y-2'>
                       <Skeleton className='h-3 w-14 mx-auto rounded-full' />
                       <Skeleton className='h-4 w-10 mx-auto rounded-lg' />
                     </div>

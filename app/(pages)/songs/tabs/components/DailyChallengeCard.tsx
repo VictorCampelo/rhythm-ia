@@ -130,10 +130,10 @@ export function DailyChallengeCard({
         {/* Top accent bar with glow */}
         <div className='relative'>
           <div
-            className={`h-1.5 bg-gradient-to-r ${colors.gradient} shadow-lg ${colors.glow}`}
+            className={`h-1 sm:h-1.5 bg-gradient-to-r ${colors.gradient} shadow-lg ${colors.glow}`}
           />
           <div
-            className={`absolute inset-0 h-1.5 bg-gradient-to-r ${colors.gradient} blur-sm opacity-60`}
+            className={`absolute inset-0 h-1 sm:h-1.5 bg-gradient-to-r ${colors.gradient} blur-sm opacity-60`}
           />
         </div>
 
@@ -143,9 +143,9 @@ export function DailyChallengeCard({
             <motion.div
               animate={{ y: [-10, 10], opacity: [0.3, 0.6, 0.3] }}
               transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-              className='absolute top-4 right-8'
+              className='absolute top-3 sm:top-4 right-6 sm:right-8'
             >
-              <Sparkles className='w-4 h-4 text-yellow-400' />
+              <Sparkles className='w-3 h-3 sm:w-4 sm:h-4 text-yellow-400' />
             </motion.div>
             <motion.div
               animate={{ y: [10, -10], opacity: [0.2, 0.5, 0.2] }}
@@ -155,29 +155,29 @@ export function DailyChallengeCard({
                 ease: 'easeInOut',
                 delay: 1,
               }}
-              className='absolute top-12 right-16'
+              className='absolute top-8 sm:top-12 right-12 sm:right-16'
             >
-              <Sparkles className='w-3 h-3 text-yellow-300' />
+              <Sparkles className='w-2 h-2 sm:w-3 sm:h-3 text-yellow-300' />
             </motion.div>
           </div>
         )}
 
-        <CardHeader className='relative pb-4 pt-6'>
-          <div className='flex items-start justify-between gap-4'>
-            <div className='flex items-center gap-4'>
+        <CardHeader className='relative pb-3 sm:pb-4 pt-4 sm:pt-6 px-3 sm:px-6'>
+          <div className='flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4'>
+            <div className='flex items-center gap-3 sm:gap-4'>
               {/* Icon container with glow effect */}
               <motion.div
                 whileHover={{ scale: 1.05, rotate: 5 }}
                 transition={{ type: 'spring', stiffness: 400 }}
-                className='relative'
+                className='relative flex-shrink-0'
               >
                 <div
-                  className={`absolute inset-0 bg-gradient-to-br ${colors.gradient} rounded-2xl blur-lg opacity-40`}
+                  className={`absolute inset-0 bg-gradient-to-br ${colors.gradient} rounded-xl sm:rounded-2xl blur-lg opacity-40`}
                 />
                 <div
-                  className={`relative w-14 h-14 rounded-2xl bg-gradient-to-br ${colors.gradient} flex items-center justify-center shadow-xl ${colors.glow}`}
+                  className={`relative w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-xl sm:rounded-2xl bg-gradient-to-br ${colors.gradient} flex items-center justify-center shadow-xl ${colors.glow}`}
                 >
-                  <div className='text-white'>
+                  <div className='text-white scale-75 sm:scale-90 md:scale-100'>
                     {getChallengeTypeIcon(todayChallenge.type)}
                   </div>
                 </div>
@@ -185,18 +185,18 @@ export function DailyChallengeCard({
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className='absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center shadow-lg shadow-green-500/50'
+                    className='absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-green-500 rounded-full flex items-center justify-center shadow-lg shadow-green-500/50'
                   >
-                    <CheckCircle className='w-3 h-3 text-white' />
+                    <CheckCircle className='w-2.5 h-2.5 sm:w-3 sm:h-3 text-white' />
                   </motion.div>
                 )}
               </motion.div>
 
-              <div className='space-y-1'>
-                <h3 className='text-xl font-bold text-white tracking-tight'>
+              <div className='space-y-0.5 sm:space-y-1 min-w-0'>
+                <h3 className='text-base sm:text-lg md:text-xl font-bold text-white tracking-tight truncate'>
                   {todayChallenge.title}
                 </h3>
-                <p className='text-sm text-slate-400 leading-relaxed max-w-md'>
+                <p className='text-xs sm:text-sm text-slate-400 leading-relaxed line-clamp-2 sm:max-w-md'>
                   {getChallengeDescription(todayChallenge)}
                 </p>
               </div>
@@ -205,37 +205,37 @@ export function DailyChallengeCard({
             {/* Reward badge */}
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl ${colors.bg} border ${colors.border} backdrop-blur-sm`}
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl ${colors.bg} border ${colors.border} backdrop-blur-sm self-start sm:self-auto flex-shrink-0`}
             >
-              <Trophy className={`w-4 h-4 ${colors.text}`} />
-              <span className={`font-bold ${colors.text}`}>
+              <Trophy className={`w-3 h-3 sm:w-4 sm:h-4 ${colors.text}`} />
+              <span className={`font-bold text-sm sm:text-base ${colors.text}`}>
                 +{todayChallenge.pointsReward}
               </span>
-              <span className='text-slate-400 text-sm'>pts</span>
+              <span className='text-slate-400 text-xs sm:text-sm'>pts</span>
             </motion.div>
           </div>
         </CardHeader>
 
-        <CardContent className='relative space-y-5 pb-6'>
+        <CardContent className='relative space-y-3 sm:space-y-5 pb-4 sm:pb-6 px-3 sm:px-6'>
           {/* Progress section */}
-          <div className='space-y-3'>
+          <div className='space-y-2 sm:space-y-3'>
             <div className='flex items-center justify-between'>
-              <span className='text-sm font-medium text-slate-400'>
+              <span className='text-xs sm:text-sm font-medium text-slate-400'>
                 {t('challenge.progress', 'dailyChallenges')}
               </span>
-              <div className='flex items-center gap-2'>
-                <span className={`text-lg font-bold ${colors.text}`}>
+              <div className='flex items-center gap-1.5 sm:gap-2'>
+                <span className={`text-sm sm:text-lg font-bold ${colors.text}`}>
                   {userChallenge?.progress || 0}
                 </span>
                 <span className='text-slate-500'>/</span>
-                <span className='text-slate-300 font-medium'>
+                <span className='text-slate-300 font-medium text-sm sm:text-base'>
                   {todayChallenge.target}
                 </span>
               </div>
             </div>
 
             {/* Custom progress bar */}
-            <div className='relative h-4 bg-slate-700/50 rounded-full overflow-hidden border border-slate-600/30'>
+            <div className='relative h-3 sm:h-4 bg-slate-700/50 rounded-full overflow-hidden border border-slate-600/30'>
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${progressPercentage}%` }}
@@ -262,35 +262,35 @@ export function DailyChallengeCard({
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className='flex items-center justify-center gap-3 p-4 bg-gradient-to-r from-green-500/20 via-emerald-500/20 to-green-500/20 border border-green-500/40 rounded-xl backdrop-blur-sm shadow-lg shadow-green-500/10'
+              className='flex items-center justify-center gap-2 sm:gap-3 p-3 sm:p-4 bg-gradient-to-r from-green-500/20 via-emerald-500/20 to-green-500/20 border border-green-500/40 rounded-lg sm:rounded-xl backdrop-blur-sm shadow-lg shadow-green-500/10'
             >
               <motion.div
                 animate={{ rotate: [0, 10, -10, 0] }}
                 transition={{ duration: 0.5, delay: 0.3 }}
               >
-                <CheckCircle className='w-6 h-6 text-green-400' />
+                <CheckCircle className='w-5 h-5 sm:w-6 sm:h-6 text-green-400' />
               </motion.div>
-              <span className='text-green-300 font-semibold text-lg'>
+              <span className='text-green-300 font-semibold text-base sm:text-lg'>
                 {t('challenge.completed', 'dailyChallenges')}
               </span>
-              <Sparkles className='w-5 h-5 text-green-400' />
+              <Sparkles className='w-4 h-4 sm:w-5 sm:h-5 text-green-400' />
             </motion.div>
           ) : (
             <motion.div
               whileHover={{ scale: 1.01 }}
-              className={`flex items-center justify-center gap-3 p-4 ${colors.bg} border ${colors.border} rounded-xl backdrop-blur-sm`}
+              className={`flex items-center justify-center gap-2 sm:gap-3 p-3 sm:p-4 ${colors.bg} border ${colors.border} rounded-lg sm:rounded-xl backdrop-blur-sm`}
             >
               <motion.div
                 animate={{ scale: [1, 1.2, 1] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
               >
-                <Flame className={`w-5 h-5 ${colors.text}`} />
+                <Flame className={`w-4 h-4 sm:w-5 sm:h-5 ${colors.text}`} />
               </motion.div>
               <span className={`${colors.text} font-semibold`}>
-                <span className='text-2xl font-bold'>
+                <span className='text-xl sm:text-2xl font-bold'>
                   {progressPercentage.toFixed(0)}%
                 </span>
-                <span className='ml-1 text-sm opacity-80'>
+                <span className='ml-1 text-xs sm:text-sm opacity-80'>
                   {t('challenge.percentageComplete', 'dailyChallenges')}
                 </span>
               </span>

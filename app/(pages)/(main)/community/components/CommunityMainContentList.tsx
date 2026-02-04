@@ -16,6 +16,36 @@ import { CommunityResultCard } from './CommunityResultCard';
 import { CommunityStats } from './CommunityStats';
 import FameHall from './FameHall';
 
+function EmptyState(props: { t: (key: string, namespace?: string) => string }) {
+  return (
+    <motion.div
+      initial={{
+        opacity: 0,
+        y: 20,
+      }}
+      animate={{
+        opacity: 1,
+        y: 0,
+      }}
+      className='text-center py-24 px-6 rounded-3xl bg-gradient-to-br from-slate-900/80 to-slate-800/40 border border-white/10 backdrop-blur-xl shadow-2xl'
+    >
+      <div className='relative w-20 h-20 mx-auto mb-6'>
+        <div className='absolute inset-0 bg-indigo-500/30 rounded-full blur-xl animate-pulse' />
+        <div className='relative w-full h-full rounded-full bg-gradient-to-br from-indigo-500/30 to-purple-500/30 flex items-center justify-center border border-indigo-500/30'>
+          <Clock className='w-10 h-10 text-indigo-400' />
+        </div>
+      </div>
+      <h3 className='text-2xl font-black text-white mb-3 uppercase tracking-tight'>
+        {props.t('community.emptyForNow', 'community')}
+      </h3>
+      <p className='text-slate-400 font-medium max-w-md mx-auto'>
+        {props.t('community.noResults', 'community')}
+      </p>
+    </motion.div>
+  );
+}
+
+
 export function CommunityMainContent(props: {
   t: (key: string, namespace?: string) => string;
   results: GameResultWithUser[];
@@ -114,43 +144,6 @@ export function CommunityMainContent(props: {
                 </p>
               </div>
             </div>
-
-            {/* Rank Legend */}
-            <div className='flex flex-wrap items-center gap-2'>
-              {[
-                {
-                  label: 'S+',
-                  color:
-                    'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
-                },
-                {
-                  label: 'S',
-                  color:
-                    'bg-purple-500/20 text-purple-400 border-purple-500/30',
-                },
-                {
-                  label: 'A',
-                  color: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
-                },
-                {
-                  label: 'B',
-                  color:
-                    'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-                },
-                {
-                  label: 'C',
-                  color:
-                    'bg-orange-500/20 text-orange-400 border-orange-500/30',
-                },
-              ].map(rank => (
-                <span
-                  key={rank.label}
-                  className={`px-2 py-1 text-[10px] font-black rounded-lg border ${rank.color}`}
-                >
-                  {rank.label}
-                </span>
-              ))}
-            </div>
           </div>
 
           {/* Results Grid with Enhanced Cards */}
@@ -194,24 +187,7 @@ export function CommunityMainContent(props: {
 
           {/* Empty State */}
           {props.results.length === 0 && !props.loading && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className='text-center py-24 px-6 rounded-3xl bg-gradient-to-br from-slate-900/80 to-slate-800/40 border border-white/10 backdrop-blur-xl shadow-2xl'
-            >
-              <div className='relative w-20 h-20 mx-auto mb-6'>
-                <div className='absolute inset-0 bg-indigo-500/30 rounded-full blur-xl animate-pulse' />
-                <div className='relative w-full h-full rounded-full bg-gradient-to-br from-indigo-500/30 to-purple-500/30 flex items-center justify-center border border-indigo-500/30'>
-                  <Clock className='w-10 h-10 text-indigo-400' />
-                </div>
-              </div>
-              <h3 className='text-2xl font-black text-white mb-3 uppercase tracking-tight'>
-                {props.t('community.emptyForNow', 'community')}
-              </h3>
-              <p className='text-slate-400 font-medium max-w-md mx-auto'>
-                {props.t('community.noResults', 'community')}
-              </p>
-            </motion.div>
+            <EmptyState t={props.t}></EmptyState>
           )}
 
           {/* Enhanced Pagination */}

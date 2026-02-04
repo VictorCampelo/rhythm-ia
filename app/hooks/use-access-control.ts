@@ -5,6 +5,7 @@ import {
   type AccessLevel,
 } from '@/constants/access-control';
 import { useUserData } from '@/contexts/UserDataContext';
+import { useCallback, useMemo } from 'react';
 
 export function useAccessControl() {
   const {
@@ -17,7 +18,7 @@ export function useAccessControl() {
     loading,
   } = useUserData();
 
-  const getUserAccessLevel = (): AccessLevel => {
+  const getUserAccessLevel = useCallback((): AccessLevel => {
     if (!isAuthenticated) return ACCESS_LEVELS.FREE;
 
     if (!hasActiveSubscription) {
@@ -29,37 +30,15 @@ export function useAccessControl() {
     }
 
     return ACCESS_LEVELS.PREMIUM;
-  };
+  }, [isAuthenticated, hasActiveSubscription, subscriptionType]);
 
-  const canAccess = (feature: keyof typeof FEATURE_ACCESS): boolean => {
-    if (loading) return false;
+  const userAccessLevel = useMemo(
+    () => getUserAccessLevel(),
+    [getUserAccessLevel]
+  );
 
-    // 1. Check if it's a FREE feature (still requires login if not explicitly allowed for guests)
-    const requiredLevel = FEATURE_ACCESS[feature];
-
-    // Explicit list of features allowed for non-logged in users (guests)
-    const guestFeatures: (keyof typeof FEATURE_ACCESS)[] = [
-      'MUSIC_LIBRARY_BASIC',
-      'GAME_BASIC',
-      'COMMUNITY_BASIC',
-      'POINTS_BASIC',
-    ];
-
-    if (requiredLevel === ACCESS_LEVELS.FREE) {
-      if (guestFeatures.includes(feature)) return true;
-      return isAuthenticated;
-    }
-
-    if (!isAuthenticated) return false;
-
-    // 2. Check purchased features (Store purchases)
-    // Feature keys in FEATURE_ACCESS usually map to specific IDs in premiumFeatures
-    // We'll normalize the check by checking both the key and common variations
-    const featureId = feature.toLowerCase();
-    if (premiumFeatures.includes(featureId)) return true;
-
-    // Special mapping for common feature names to purchase IDs
-    const featureToPurchaseMap: Record<string, string> = {
+  const featureToPurchaseMap = useMemo<Record<string, string>>(
+    () => ({
       STUDIO_BASIC: 'studio_access',
       STUDIO_ADVANCED: 'studio_access',
       UPLOAD_BASIC: 'music_upload',
@@ -69,34 +48,75 @@ export function useAccessControl() {
       GAME_ADVANCED_STATS: 'advanced_stats',
       MUSIC_EXCLUSIVE: 'exclusive_music',
       MUSIC_PREMIUM_SONGS: 'exclusive_music',
-    };
+    }),
+    []
+  );
 
-    const purchaseId = featureToPurchaseMap[feature];
-    if (purchaseId && premiumFeatures.includes(purchaseId)) return true;
+  const guestFeatures = useMemo<Set<keyof typeof FEATURE_ACCESS>>(
+    () =>
+      new Set([
+        'MUSIC_LIBRARY_BASIC',
+        'GAME_BASIC',
+        'COMMUNITY_BASIC',
+        'POINTS_BASIC',
+      ]),
+    []
+  );
 
-    // 3. Check subscription level
-    const userLevel = getUserAccessLevel();
+  const premiumFeaturesSet = useMemo(
+    () => new Set(premiumFeatures),
+    [premiumFeatures]
+  );
 
-    switch (requiredLevel) {
-      case ACCESS_LEVELS.PREMIUM:
-        return (
-          userLevel === ACCESS_LEVELS.PREMIUM ||
-          userLevel === ACCESS_LEVELS.PREMIUM_PLUS
-        );
-      case ACCESS_LEVELS.PREMIUM_PLUS:
-        return userLevel === ACCESS_LEVELS.PREMIUM_PLUS;
-      default:
-        return false;
-    }
-  };
+  const canAccess = useCallback(
+    (feature: keyof typeof FEATURE_ACCESS): boolean => {
+      if (loading) return false;
 
-  const getFeatureAccessLevel = (
-    feature: keyof typeof FEATURE_ACCESS
-  ): AccessLevel => {
-    return FEATURE_ACCESS[feature];
-  };
+      const requiredLevel = FEATURE_ACCESS[feature];
 
-  const getAvailableFeatures = (): string[] => {
+      if (requiredLevel === ACCESS_LEVELS.FREE) {
+        if (guestFeatures.has(feature)) return true;
+        return isAuthenticated;
+      }
+
+      if (!isAuthenticated) return false;
+
+      const featureId = feature.toLowerCase();
+      if (premiumFeaturesSet.has(featureId)) return true;
+
+      const purchaseId = featureToPurchaseMap[feature];
+      if (purchaseId && premiumFeaturesSet.has(purchaseId)) return true;
+
+      switch (requiredLevel) {
+        case ACCESS_LEVELS.PREMIUM:
+          return (
+            userAccessLevel === ACCESS_LEVELS.PREMIUM ||
+            userAccessLevel === ACCESS_LEVELS.PREMIUM_PLUS
+          );
+        case ACCESS_LEVELS.PREMIUM_PLUS:
+          return userAccessLevel === ACCESS_LEVELS.PREMIUM_PLUS;
+        default:
+          return false;
+      }
+    },
+    [
+      loading,
+      isAuthenticated,
+      premiumFeaturesSet,
+      featureToPurchaseMap,
+      guestFeatures,
+      userAccessLevel,
+    ]
+  );
+
+  const getFeatureAccessLevel = useCallback(
+    (feature: keyof typeof FEATURE_ACCESS): AccessLevel => {
+      return FEATURE_ACCESS[feature];
+    },
+    []
+  );
+
+  const getAvailableFeatures = useCallback((): string[] => {
     if (!subscriptionType) {
       return Object.keys(FEATURE_ACCESS).filter(
         feature =>
@@ -110,39 +130,59 @@ export function useAccessControl() {
         subscriptionType as keyof typeof SUBSCRIPTION_FEATURES
       ];
     return features ? [...features] : [];
-  };
+  }, [subscriptionType]);
 
-  const isPremium = (): boolean => {
-    return getUserAccessLevel() !== ACCESS_LEVELS.FREE;
-  };
+  const isPremium = useCallback((): boolean => {
+    return userAccessLevel !== ACCESS_LEVELS.FREE;
+  }, [userAccessLevel]);
 
-  const isPremiumPlus = (): boolean => {
-    return getUserAccessLevel() === ACCESS_LEVELS.PREMIUM_PLUS;
-  };
+  const isPremiumPlus = useCallback((): boolean => {
+    return userAccessLevel === ACCESS_LEVELS.PREMIUM_PLUS;
+  }, [userAccessLevel]);
 
-  const getUpgradeMessage = (feature: keyof typeof FEATURE_ACCESS): string => {
-    const requiredLevel = FEATURE_ACCESS[feature];
-    const userLevel = getUserAccessLevel();
-
-    const levelWeights: Record<AccessLevel, number> = {
+  const levelWeights = useMemo<Record<AccessLevel, number>>(
+    () => ({
       [ACCESS_LEVELS.FREE]: 0,
       [ACCESS_LEVELS.PREMIUM]: 1,
       [ACCESS_LEVELS.PREMIUM_PLUS]: 2,
-    };
+    }),
+    []
+  );
 
-    if (levelWeights[userLevel] >= levelWeights[requiredLevel]) {
-      return '';
-    }
+  const getUpgradeMessage = useCallback(
+    (feature: keyof typeof FEATURE_ACCESS): string => {
+      const requiredLevel = FEATURE_ACCESS[feature];
 
-    switch (requiredLevel) {
-      case ACCESS_LEVELS.PREMIUM:
-        return 'Upgrade to Premium to access this feature';
-      case ACCESS_LEVELS.PREMIUM_PLUS:
-        return 'Upgrade to Premium Plus to access this feature';
-      default:
-        return 'Upgrade required to access this feature';
-    }
-  };
+      if (levelWeights[userAccessLevel] >= levelWeights[requiredLevel]) {
+        return '';
+      }
+
+      switch (requiredLevel) {
+        case ACCESS_LEVELS.PREMIUM:
+          return 'Upgrade to Premium to access this feature';
+        case ACCESS_LEVELS.PREMIUM_PLUS:
+          return 'Upgrade to Premium Plus to access this feature';
+        default:
+          return 'Upgrade required to access this feature';
+      }
+    },
+    [userAccessLevel, levelWeights]
+  );
+
+  const userSubscription = useMemo(
+    () => ({
+      hasActiveSubscription,
+      subscriptionType,
+      isYearlySubscription,
+      subscriptionStatus,
+    }),
+    [
+      hasActiveSubscription,
+      subscriptionType,
+      isYearlySubscription,
+      subscriptionStatus,
+    ]
+  );
 
   return {
     loading,
@@ -153,11 +193,6 @@ export function useAccessControl() {
     isPremiumPlus,
     getUserAccessLevel,
     getUpgradeMessage,
-    userSubscription: {
-      hasActiveSubscription,
-      subscriptionType,
-      isYearlySubscription,
-      subscriptionStatus,
-    },
+    userSubscription,
   };
 }

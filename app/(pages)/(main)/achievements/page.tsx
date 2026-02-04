@@ -1,6 +1,6 @@
 'use client';
 
-import { AchievementsDisplay } from '@/components/achievements/AchievementsDisplay';
+import { AchievementsDisplay } from '@/(pages)/(main)/achievements/components/AchievementsDisplay';
 import { AccessGate } from '@/components/premium/AccessGate';
 import { useIntl } from '@/providers/IntlProvider';
 import { Trophy } from 'lucide-react';
