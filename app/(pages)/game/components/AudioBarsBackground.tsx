@@ -350,18 +350,20 @@ export default function AudioBarsBackground({
       const barH = Math.max(h * BAR_MIN_HEIGHT_RATIO, barsRef.current[i] * h * BAR_MAX_HEIGHT_RATIO);
       const colorIdx = Math.floor((i / barCount) * BAR_COLORS.length);
 
-      // Draw glow/shadow effect first
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-      ctx.globalAlpha = 0.3;
+      // Draw glow/shadow effect first (skip in performance mode)
+      if (!performanceMode) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = 0.3;
 
-      const glowGradient = ctx.createLinearGradient(0, h, 0, h - barH * 1.2);
-      glowGradient.addColorStop(GRADIENT_STOP_START, BAR_COLORS[colorIdx] + '60');
-      glowGradient.addColorStop(GRADIENT_STOP_END, BAR_COLORS[colorIdx] + '00');
+        const glowGradient = ctx.createLinearGradient(0, h, 0, h - barH * 1.2);
+        glowGradient.addColorStop(GRADIENT_STOP_START, BAR_COLORS[colorIdx] + '60');
+        glowGradient.addColorStop(GRADIENT_STOP_END, BAR_COLORS[colorIdx] + '00');
 
-      ctx.fillStyle = glowGradient;
-      ctx.fillRect(x + gap / GAP_DIVISOR - 2, h - barH * 1.2, barWidth - gap + 4, barH * 1.2);
-      ctx.restore();
+        ctx.fillStyle = glowGradient;
+        ctx.fillRect(x + gap / GAP_DIVISOR - 2, h - barH * 1.2, barWidth - gap + 4, barH * 1.2);
+        ctx.restore();
+      }
 
       // Draw main bar
       const gradient = ctx.createLinearGradient(0, h, 0, h - barH);
@@ -372,29 +374,31 @@ export default function AudioBarsBackground({
       ctx.fillRect(x + gap / GAP_DIVISOR, h - barH, barWidth - gap, barH);
     }
 
-    // Draw particles
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    ctx.globalAlpha = PARTICLE_OPACITY;
+    // Draw particles (skip in performance mode)
+    if (!performanceMode) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = PARTICLE_OPACITY;
 
-    for (const particle of particlesRef.current) {
-      const alpha = 1 - (particle.life / particle.maxLife);
-      ctx.globalAlpha = PARTICLE_OPACITY * alpha;
+      for (const particle of particlesRef.current) {
+        const alpha = 1 - (particle.life / particle.maxLife);
+        ctx.globalAlpha = PARTICLE_OPACITY * alpha;
 
-      ctx.fillStyle = particle.color;
-      ctx.beginPath();
-      ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = particle.color;
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        ctx.fill();
 
-      // Add subtle glow
-      ctx.shadowColor = particle.color;
-      ctx.shadowBlur = particle.size * 2;
-      ctx.beginPath();
-      ctx.arc(particle.x, particle.y, particle.size * 0.5, 0, Math.PI * 2);
-      ctx.fill();
+        // Add subtle glow
+        ctx.shadowColor = particle.color;
+        ctx.shadowBlur = particle.size * 2;
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.size * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
     }
-
-    ctx.restore();
   }, [barCount, currentTime, frameInterval, isPlaying, peaks, getWaveformData]);
 
   /**

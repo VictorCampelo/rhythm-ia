@@ -109,19 +109,6 @@ interface ParticleEffect {
 //   size: number;
 // }
 
-const getTextFromPool = (): TextEffect => {
-  return textPool.get(() => ({
-    id: 0,
-    text: '',
-    x: 0,
-    y: 0,
-    color: '#FFFFFF',
-    size: 16,
-    opacity: 1,
-    life: TEXT_LIFE_BASE,
-  }));
-};
-
 const getShockwaveFromPool = (): ShockwaveEffect => {
   return shockwavePool.get(() => ({
     id: 0,
@@ -227,8 +214,7 @@ export const showHitEffect = (
   nextEffectId: MutableRefObject<number>,
   _isMobile: boolean,
   performanceMode: boolean,
-  canvas: HTMLCanvasElement,
-  t: (key: string, namespace?: string) => string
+  canvas: HTMLCanvasElement
 ) => {
   const { shockwaves, particles } = visualEffectsRef.current;
 
@@ -262,8 +248,8 @@ export const showHitEffect = (
 
     shockwaves.push(shockwave);
 
-    // Particles for hit feedback
-    const particleCount = hitEffect.isPerfect ? 8 : 5;
+    // Particles for hit feedback - reduced count for better performance
+    const particleCount = hitEffect.isPerfect ? 3 : 2;
     for (let i = 0; i < particleCount; i++) {
       const particle = getParticleFromPool();
       particle.x = hitEffect.x;

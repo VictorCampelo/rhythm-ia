@@ -50,6 +50,8 @@ export default function GameCanvas({
     cursorTrail: [],
   });
   const nextEffectId = useRef(0);
+  const lastTrailPointTime = useRef(0);
+  const TRAIL_THROTTLE_MS = 16;
 
   const [autoPerformanceMode] = useState(false);
   const effectivePerformanceMode = performanceMode || autoPerformanceMode;
@@ -350,6 +352,38 @@ export default function GameCanvas({
     [gameState, musicPlayer]
   );
 
+  const mouseHandlers = useMemo(() => {
+    if (isMobile || isStudioMode) return {};
+
+    return {
+      onMouseDown: handleClickEvent,
+      onMouseMove: (e: any) => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const coords = getCanvasCoordinates(e.nativeEvent.clientX, e.nativeEvent.clientY, canvas);
+        if (coords) {
+          mousePosRef.current = coords;
+
+          const now = performance.now();
+          if (now - lastTrailPointTime.current >= TRAIL_THROTTLE_MS) {
+            if (visualEffectsRef?.current) {
+              if (!visualEffectsRef.current.cursorTrail) {
+                visualEffectsRef.current.cursorTrail = [];
+              }
+              addCursorTrailPoint(visualEffectsRef, coords.x, coords.y);
+              lastTrailPointTime.current = now;
+            }
+          }
+        }
+      },
+    };
+  }, [
+    isMobile,
+    isStudioMode,
+    handleClickEvent,
+    visualEffectsRef,
+  ]);
+
   const eventHandlers = useMemo(() => {
     if (isMobile) {
       return {
@@ -365,23 +399,7 @@ export default function GameCanvas({
         onMouseLeave: handleStudioMouseUp,
       };
     }
-    return {
-      onMouseDown: handleClickEvent,
-      onMouseMove: (e: any) => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        const coords = getCanvasCoordinates(e.nativeEvent.clientX, e.nativeEvent.clientY, canvas);
-        if (coords) {
-          mousePosRef.current = coords;
-          if (visualEffectsRef?.current) {
-            if (!visualEffectsRef.current.cursorTrail) {
-              visualEffectsRef.current.cursorTrail = [];
-            }
-            addCursorTrailPoint(visualEffectsRef, coords.x, coords.y);
-          }
-        }
-      },
-    };
+    return mouseHandlers;
   }, [
     isMobile,
     isStudioMode,

@@ -120,8 +120,7 @@ export const handleCanvasClick = (
       nextEffectId,
       isMobile,
       performanceMode,
-      canvas,
-      t
+      canvas
     );
 
     // Trigger new fun effects (flying scores, combo fire, etc.)
@@ -138,9 +137,6 @@ export const handleCanvasClick = (
 
     // Add cursor trail point on hit to maintain visual effect
     addCursorTrailPoint(visualEffectsRef, x, y);
-    // Add extra points to ensure trail persists
-    setTimeout(() => addCursorTrailPoint(visualEffectsRef, x, y), 16);
-    setTimeout(() => addCursorTrailPoint(visualEffectsRef, x, y), 32);
 
     // Defer health/UI callback to next frame to avoid click stutter from React re-render
     const accuracyForHealth =
