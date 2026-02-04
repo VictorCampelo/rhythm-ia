@@ -475,6 +475,7 @@ export default function StudioCanvas({
           false,
           nextEffectId,
           visualEffectsRef,
+          { colors: { circle: '#ef4444', triangle: '#3b82f6', hexagon: '#10b981' } },
           !isPlaying
         );
       }

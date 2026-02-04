@@ -30,43 +30,43 @@ export default function CanvasPreviewContent(props: {
   return (
     <div className='h-full flex flex-col relative'>
       {props.audioSrc && props.generationResult && (
-        <StudioToolbar
-          t={props.t}
-          editMode={props.editMode}
-          setEditMode={props.setEditMode}
-          viewMode={props.viewMode}
-          showAllGroups={props.showAllGroups}
-          navigateGroup={props.navigateGroup}
-          playGroup={props.playGroup}
-          selectedGroupIndex={props.selectedGroupIndex}
-          totalGroups={props.generationResult.groups.length}
-        />
+        <div className='flex-shrink-0 p-4 flex justify-center pointer-events-none'>
+          <StudioToolbar
+            t={props.t}
+            editMode={props.editMode}
+            setEditMode={props.setEditMode}
+            viewMode={props.viewMode}
+            showAllGroups={props.showAllGroups}
+            navigateGroup={props.navigateGroup}
+            playGroup={props.playGroup}
+            selectedGroupIndex={props.selectedGroupIndex}
+            totalGroups={props.generationResult.groups.length}
+          />
+        </div>
       )}
 
-      <div className='flex-grow relative min-h-0'>
+      <div className='flex-1 relative min-h-0'>
         {props.audioSrc ? (
           <>
             {props.generationResult ? (
-              <div className='w-full h-full'>
-                <StudioPreviewCanvas
-                  generationResult={props.generationResult}
-                  audioRef={props.audioRef}
-                  isMobile={props.isMobile}
-                  highQuality={props.highQualityPreview}
-                  showGrid={props.showGrid}
-                  editMode={props.editMode}
-                  viewMode={props.viewMode}
-                  selectedGroupIndex={props.selectedGroupIndex}
-                  selectedPointId={props.selectedPointId}
-                  backgroundImageUrl={props.backgroundImageUrl ?? undefined}
-                  onPointPositionChange={props.handlePointPositionChange}
-                  onPointDurationChange={props.handlePointDurationChange}
-                  onPointIntensityChange={props.handlePointIntensityChange}
-                  onPointSelect={props.setSelectedPointId}
-                  onPointAdd={props.addPoint}
-                  onPointRemove={props.removePoint}
-                />
-              </div>
+              <StudioPreviewCanvas
+                generationResult={props.generationResult}
+                audioRef={props.audioRef}
+                isMobile={props.isMobile}
+                highQuality={props.highQualityPreview}
+                showGrid={props.showGrid}
+                editMode={props.editMode}
+                viewMode={props.viewMode}
+                selectedGroupIndex={props.selectedGroupIndex}
+                selectedPointId={props.selectedPointId}
+                backgroundImageUrl={props.backgroundImageUrl ?? undefined}
+                onPointPositionChange={props.handlePointPositionChange}
+                onPointDurationChange={props.handlePointDurationChange}
+                onPointIntensityChange={props.handlePointIntensityChange}
+                onPointSelect={props.setSelectedPointId}
+                onPointAdd={props.addPoint}
+                onPointRemove={props.removePoint}
+              />
             ) : (
               <div className='absolute inset-0 flex items-center justify-center bg-slate-900/50 rounded-xl border border-slate-800 border-dashed m-4'>
                 <div className='text-center p-4'>

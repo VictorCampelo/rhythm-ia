@@ -95,10 +95,10 @@ export default function StudioPreviewCanvas({
       style={
         backgroundImageUrl
           ? {
-              backgroundImage: `url(${backgroundImageUrl})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }
+            backgroundImage: `url(${backgroundImageUrl})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }
           : {}
       }
     >
@@ -106,29 +106,34 @@ export default function StudioPreviewCanvas({
         <div className='absolute inset-0 bg-black/40 backdrop-blur-sm' />
       )}
       <div
-        className='relative z-10 flex items-center justify-center'
-        style={{
-          width: canvasDimensions.width,
-          height: canvasDimensions.height,
-          margin: '0 auto',
-        }}
+        className='relative z-10 flex items-center justify-center flex-1 w-full h-full p-2 sm:p-3 md:p-4'
       >
-        <StudioCanvas
-          generationResult={generationResult}
-          audioRef={audioRef}
-          isMobile={isMobile}
-          showGrid={showGrid}
-          editMode={editMode}
-          viewMode={viewMode}
-          selectedGroupIndex={selectedGroupIndex}
-          selectedPointId={selectedPointId}
-          onPointPositionChange={onPointPositionChange}
-          onPointDurationChange={onPointDurationChange}
-          onPointIntensityChange={onPointIntensityChange}
-          onPointSelect={onPointSelect}
-          onPointAdd={onPointAdd}
-          onPointRemove={onPointRemove}
-        />
+        <div
+          className='w-full h-full max-w-full max-h-full'
+          style={{
+            width: canvasDimensions.width > 0 ? canvasDimensions.width : '100%',
+            height: canvasDimensions.height > 0 ? canvasDimensions.height : '100%',
+            maxWidth: '100%',
+            maxHeight: '100%',
+          }}
+        >
+          <StudioCanvas
+            generationResult={generationResult}
+            audioRef={audioRef}
+            isMobile={isMobile}
+            showGrid={showGrid}
+            editMode={editMode}
+            viewMode={viewMode}
+            selectedGroupIndex={selectedGroupIndex}
+            selectedPointId={selectedPointId}
+            onPointPositionChange={onPointPositionChange}
+            onPointDurationChange={onPointDurationChange}
+            onPointIntensityChange={onPointIntensityChange}
+            onPointSelect={onPointSelect}
+            onPointAdd={onPointAdd}
+            onPointRemove={onPointRemove}
+          />
+        </div>
       </div>
     </div>
   );

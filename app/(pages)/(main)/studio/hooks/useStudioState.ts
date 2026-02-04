@@ -501,8 +501,18 @@ export function useStudioState(
     if (!generationResult || selectedGroupIndex === null) return;
     const group = generationResult.groups[selectedGroupIndex];
     if (group?.length) {
-      // This will be handled by the component that has access to audioRef
-      console.log('Play group:', selectedGroupIndex);
+      // Find the first and last points in the group
+      const firstPoint = group[0];
+      const lastPoint = group[group.length - 1];
+      if (firstPoint && lastPoint) {
+        const event = new CustomEvent('playGroup', {
+          detail: {
+            startTime: firstPoint.time / 1000,
+            endTime: lastPoint.time / 1000,
+          },
+        });
+        window.dispatchEvent(event);
+      }
     }
   }, [generationResult, selectedGroupIndex]);
 

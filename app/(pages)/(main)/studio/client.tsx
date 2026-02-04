@@ -217,6 +217,31 @@ export default function StudioClient() {
     }
   }, [editMusicId]);
 
+  // Handle playGroup custom event
+  useEffect(() => {
+    const handlePlayGroup = (event: Event) => {
+      const customEvent = event as CustomEvent<{ startTime: number; endTime: number }>;
+      const audio = audioRef.current;
+      if (audio && customEvent.detail) {
+        const { startTime, endTime } = customEvent.detail;
+        audio.currentTime = startTime;
+        audio.play();
+
+        // Calculate duration and stop at the last note
+        const duration = (endTime - startTime) * 1000;
+        const timeoutId = setTimeout(() => {
+          audio.pause();
+        }, duration + 300); // Add 300ms buffer for the last note to play
+
+        // Store timeout ID to clear if component unmounts
+        return () => clearTimeout(timeoutId);
+      }
+    };
+
+    window.addEventListener('playGroup', handlePlayGroup);
+    return () => window.removeEventListener('playGroup', handlePlayGroup);
+  }, [audioRef]);
+
   // Show loading state while loading music for editing
   if (isLoadingMusic) {
     return (

@@ -43,7 +43,7 @@ export function StudioToolbar({
 }: StudioToolbarProps) {
   return (
     <TooltipProvider>
-      <div className='absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 p-1.5 bg-slate-900/80 backdrop-blur-md border border-slate-700/50 rounded-full shadow-2xl z-50'>
+      <div className='flex items-center gap-2 p-1.5 bg-slate-900/80 backdrop-blur-md border border-slate-700/50 rounded-full shadow-2xl z-50 pointer-events-auto'>
         {/* Edit Modes */}
         <div className='flex items-center gap-1 px-1 border-r border-slate-700/50 mr-1'>
           <Tooltip>
