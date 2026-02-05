@@ -71,24 +71,24 @@ export default function GameModeSelectionScreen({
       <div className='absolute inset-0 bg-black/50' />
 
       {/* Content */}
-      <div className='relative z-10 max-w-4xl w-full mx-2 sm:mx-4 py-4 sm:py-0 overflow-y-auto max-h-full'>
+      <div className='relative z-10 w-full max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-8 overflow-y-auto max-h-[90dvh]'>
         <div className='text-center mb-4 sm:mb-8'>
           <h1 className='text-2xl sm:text-4xl lg:text-5xl font-bold text-white mb-2 sm:mb-4'>
             {t('gameModeSelection.chooseYourMode', 'rhythmGame')}
           </h1>
-          <p className='text-sm sm:text-lg lg:text-xl text-gray-300 px-2'>
+          <p className='text-sm sm:text-lg lg:text-xl text-gray-300'>
             {t('gameModeSelection.selectHowYouWantToPlay', 'rhythmGame')}
           </p>
         </div>
 
         {/* Mode Selection */}
-        <div className='grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6 mb-4 sm:mb-8 px-2'>
+        <div className='grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6 mb-4 sm:mb-8'>
           {gameModes.map(mode => (
             <button
               key={mode.id}
               onClick={() => setSelectedMode(mode.id)}
               className={`
-                relative p-3 sm:p-6 rounded-xl sm:rounded-2xl border-2 transition-all duration-300
+                relative p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 transition-all duration-300
                 ${selectedMode === mode.id
                   ? `${mode.borderColor} bg-white/10 scale-[1.02] sm:scale-105 shadow-xl sm:shadow-2xl`
                   : 'border-gray-600 bg-gray-800/50 hover:border-gray-500'
@@ -97,20 +97,20 @@ export default function GameModeSelectionScreen({
               `}
             >
               {/* Mode Header */}
-              <div className='flex items-center gap-3 sm:gap-4 mb-2 sm:mb-4'>
+              <div className='flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4'>
                 <div
-                  className={`p-2 sm:p-3 rounded-lg sm:rounded-xl bg-gradient-to-br ${mode.color}`}
+                  className={`p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-gradient-to-br ${mode.color} flex-shrink-0`}
                 >
                   <mode.icon className='w-5 h-5 sm:w-8 sm:h-8 text-white' />
                 </div>
-                <div className='text-left flex-1'>
-                  <h3 className='text-lg sm:text-2xl font-bold text-white'>{mode.name}</h3>
+                <div className='text-left flex-1 min-w-0'>
+                  <h3 className='text-lg sm:text-2xl font-bold text-white truncate'>{mode.name}</h3>
                   <p className='text-gray-300 text-xs sm:text-sm line-clamp-2'>{mode.description}</p>
                 </div>
               </div>
 
               {/* Features - Hidden on very small screens, shown condensed on mobile */}
-              <div className='hidden sm:block space-y-1 sm:space-y-2'>
+              <div className='hidden sm:block space-y-1.5 sm:space-y-2'>
                 {mode.features.map((feature, index) => (
                   <div
                     key={index}
@@ -125,7 +125,7 @@ export default function GameModeSelectionScreen({
               </div>
 
               {/* Mobile: Show only 2 features */}
-              <div className='sm:hidden space-y-1'>
+              <div className='sm:hidden space-y-1.5'>
                 {mode.features.slice(0, 2).map((feature, index) => (
                   <div
                     key={index}
@@ -152,11 +152,11 @@ export default function GameModeSelectionScreen({
         </div>
 
         {/* Start Button */}
-        <div className='text-center px-2'>
+        <div className='text-center'>
           <button
             onClick={handleStartGame}
             className={`
-              inline-flex items-center gap-2 sm:gap-3 px-6 sm:px-8 py-3 sm:py-4 rounded-xl sm:rounded-2xl
+              inline-flex items-center justify-center gap-2 sm:gap-3 px-6 sm:px-8 py-3 sm:py-4 rounded-xl sm:rounded-2xl
               bg-gradient-to-r from-green-500 to-emerald-500
               hover:from-green-600 hover:to-emerald-600
               text-white font-bold text-base sm:text-lg
@@ -173,7 +173,7 @@ export default function GameModeSelectionScreen({
 
         {/* Quick Tips - Hidden on very small screens */}
         <div className='mt-4 sm:mt-8 text-center hidden sm:block'>
-          <div className='inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-gray-800/50 rounded-full backdrop-blur-sm'>
+          <div className='inline-flex items-center gap-2 px-4 py-2 bg-gray-800/50 rounded-full backdrop-blur-sm'>
             <div className='w-2 h-2 rounded-full bg-yellow-400 animate-pulse' />
             <span className='text-gray-300 text-xs sm:text-sm'>
               {t('gameModeSelection.tipChangeModes', 'rhythmGame')}

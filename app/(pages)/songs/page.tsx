@@ -21,8 +21,8 @@ import { useIntl } from '@/providers/IntlProvider';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Crown, FileMusic, Music, UploadCloud, Users } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { RefObject, Suspense, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { RefObject, Suspense, useRef, useState } from 'react';
 import { CommunityGalleryTab } from './tabs/CommunityGalleryTab';
 import LibraryTab from './tabs/LibraryTab';
 import { PremiumSongsTab } from './tabs/PremiumSongsTab';
@@ -34,22 +34,13 @@ function SongsPageContent() {
     'library' | 'uploads' | 'collection' | 'community' | 'premium'
   >('library');
   const router = useRouter();
-  const searchParams = useSearchParams();
   const fileInput = useRef<HTMLInputElement | null>(null);
   const { data: session } = useSession();
   const { canAccess } = useAccessControl();
   const { loading: userDataLoading, data: userData } = useUserData();
-
-  const isLoading = userDataLoading || !userData;
-
   const isLoggedIn = !!session?.user;
 
-  useEffect(() => {
-    const err = searchParams.get('error');
-    if (err) {
-      router.replace('/songs', { scroll: false });
-    }
-  }, [searchParams, router]);
+  const isLoading = userDataLoading || !userData;
 
   const onFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!isLoggedIn && !DEBUG_MODE) {

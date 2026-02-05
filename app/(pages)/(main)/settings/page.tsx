@@ -1,5 +1,6 @@
 'use client';
 
+import { AuthModal } from '@/components/auth/AuthModal';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { getAllShapes } from '@/constants/game-shapes';
 import { getAllThemes } from '@/constants/game-themes';
@@ -8,15 +9,22 @@ import { NoteShapeTheme } from '@/lib/types/game-shape';
 import { NoteColorTheme } from '@/lib/types/game-theme';
 import { useIntl } from '@/providers/IntlProvider';
 import { Check, Lock, Palette, Target } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 export default function SettingsPage() {
   const { t } = useIntl();
+  const { data: session } = useSession();
   const { theme: currentTheme, shape: currentShape, hasThemeAccess, hasShapeAccess, refreshPreferences } = useGameAccess();
   const [isSaving, setIsSaving] = useState(false);
   const allThemes = getAllThemes();
   const allShapes = getAllShapes();
+  const isLoggedIn = !!session?.user;
+
+  if (!isLoggedIn) {
+    return <AuthModal type='login' />;
+  }
 
   const handleThemeSelect = async (themeId: string) => {
     if (!hasThemeAccess(themeId)) {

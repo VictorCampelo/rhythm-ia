@@ -15,6 +15,7 @@ import { useIntl } from '@/providers/IntlProvider';
 import { Loader2, Star, Upload, X } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 // Função helper para fazer upload direto para R2
 async function uploadFileToR2(
@@ -91,6 +92,7 @@ export default function StudioSaveModal({
   onSaveSuccess,
 }: StudioSaveModalProps) {
   const { t } = useIntl();
+  const router = useRouter();
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
   const [genre, setGenre] = useState('');
@@ -263,6 +265,10 @@ export default function StudioSaveModal({
       onSaveSuccess(data.data.musicId || data.data.songId);
       onClose();
       resetForm();
+
+      // Navigate to the collection tab after successful save
+      router.push('/songs?tab=collection');
+      router.refresh(); // Refresh to ensure the collection shows the newly added item
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save music');
     } finally {

@@ -27,5 +27,9 @@
     "highQuality": "Usa archivos MP3 de alta calidad",
     "maxSize": "Tamaño máximo: 15MB",
     "avoidShort": "Evita canciones muy cortas"
+  },
+  "labels": {
+    "noFileSelected": "No se ha seleccionado ningún archivo",
+    "uploadToStart": "Sube un archivo para comenzar a jugar"
   }
 }

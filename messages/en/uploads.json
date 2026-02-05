@@ -27,5 +27,9 @@
     "highQuality": "Use high quality MP3 files",
     "maxSize": "Maximum size: 15MB",
     "avoidShort": "Avoid very short songs"
+  },
+  "labels": {
+    "noFileSelected": "No file selected",
+    "uploadToStart": "Upload a file to start playing"
   }
 }

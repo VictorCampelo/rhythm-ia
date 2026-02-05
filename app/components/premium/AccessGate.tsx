@@ -1,5 +1,6 @@
 'use client';
 
+import { AuthModal } from '@/components/auth/AuthModal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,6 +9,7 @@ import {
   ACCESS_MESSAGES,
   FEATURE_ACCESS,
 } from '@/constants/access-control';
+import { useUserData } from '@/contexts/UserDataContext';
 import { useAccessControl } from '@/hooks/use-access-control';
 import { useIntl } from '@/providers/IntlProvider';
 import { Crown, ExternalLink, Lock, Star } from 'lucide-react';
@@ -31,11 +33,11 @@ export function AccessGate({
 }: AccessGateProps) {
   const { canAccess, getUpgradeMessage, getUserAccessLevel, loading } =
     useAccessControl();
+  const { isAuthenticated } = useUserData();
   const { t } = useIntl();
 
   const requiredLevel = FEATURE_ACCESS[feature];
 
-  // For free features, render immediately without waiting for loading
   if (requiredLevel === ACCESS_LEVELS.FREE) {
     return <>{children}</>;
   }
@@ -46,6 +48,10 @@ export function AccessGate({
         <div className='h-32 bg-muted/50 rounded-lg'></div>
       </div>
     );
+  }
+
+  if (!isAuthenticated) {
+    return <AuthModal type='login' />;
   }
 
   if (canAccess(feature)) {
