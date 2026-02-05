@@ -2,8 +2,7 @@
 
 import { AuthModal } from '@/components/auth/AuthModal';
 import { useSession } from 'next-auth/react';
-import Navbar from "../../components/layout/Navbar";
-
+import Navbar from '../../components/layout/Navbar';
 
 export default function SongsLayout({
   children,
@@ -14,11 +13,9 @@ export default function SongsLayout({
   const isLoggedIn = !!session?.user;
 
   return (
-    <div className='flex h-screen flex-col'>
+    <div className='flex h-screen flex-col overflow-hidden'>
       <Navbar />
-      <main className='relative z-10 flex-1 overflow-y-auto'>
-        {children}
-      </main>
+      <main className='relative flex-1 min-h-0 overflow-hidden'>{children}</main>
       {!isLoggedIn && <AuthModal type='login' />}
     </div>
   );

@@ -139,10 +139,6 @@ h6 {
     }
   }
 
-  .animate-pulse-glow {
-    animation: pulse-glow 3s infinite;
-  }
-
   @keyframes pulse-glow {
     0%,
     100% {
@@ -152,6 +148,35 @@ h6 {
     50% {
       opacity: 0.8;
       filter: brightness(1.2);
+    }
+  }
+
+  /* New High-End Utilities */
+  .animate-gradient-x {
+    background-size: 200% 200%;
+    animation: gradient-x 15s ease infinite;
+  }
+
+  @keyframes gradient-x {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  .drop-shadow-glow {
+    filter: drop-shadow(0 0 10px hsla(var(--primary), 0.5));
+  }
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
     }
   }
 }

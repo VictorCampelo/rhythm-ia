@@ -265,8 +265,6 @@ export function IntlProvider({
 
     if (typeof window !== 'undefined') {
       localStorage.setItem('preferred-locale', newLocale);
-      // Force page reload to ensure all components get the new locale
-      window.location.reload();
     }
   };
 

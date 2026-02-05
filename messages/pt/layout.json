@@ -9,7 +9,8 @@
     "achievements": "Conquistas",
     "menu": "Menu",
     "toggleMenu": "Alternar menu",
-    "settings": "Temas"
+    "settings": "Temas",
+    "challenges": "Objetivos"
   },
   "hero": {
     "pulseIndicator": "Indicador de pulso"
