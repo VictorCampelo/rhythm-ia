@@ -399,8 +399,18 @@ export function useGameLogic({
       setAnalysis(t('gameLogic.downloadingData', 'rhythmGame'));
       // Use proxy for R2 URLs to avoid CORS issues
       const jsonFetchUrl = getProxyUrl(jsonUrl, 'json');
-      const res = await fetch(jsonFetchUrl);
+      console.log('Fetching JSON from:', jsonFetchUrl);
+      let res;
+      try {
+        res = await fetch(jsonFetchUrl);
+      } catch (fetchError) {
+        console.error('Fetch network error:', fetchError);
+        throw new Error(
+          `Network error loading song data: ${fetchError instanceof Error ? fetchError.message : 'Unknown error'}`
+        );
+      }
       if (!res.ok) {
+        console.error('Fetch failed:', res.status, res.statusText);
         throw new Error(
           `Failed to load song data: ${res.status} ${res.statusText}`
         );

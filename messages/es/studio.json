@@ -79,9 +79,11 @@
     "tagsPlaceholder": "Ingresa etiquetas (separadas por coma)",
     "backgroundLabel": "Imagen de Fondo",
     "uploadImage": "Subir imagen de fondo",
+    "difficultyLabel": "Dificultad",
     "publicationInfo": "Para publicar tu música en la galería comunitaria, guárdala en tu colección primero, luego usa la función 'Solicitar Publicación' desde tu colección.",
     "cancel": "Cancelar",
     "saving": "Guardando...",
     "save": "Guardar"
-  }
+  },
+  "preview": "Vista Previa"
 }

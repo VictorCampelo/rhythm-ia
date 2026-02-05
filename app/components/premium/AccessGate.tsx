@@ -1,18 +1,18 @@
 'use client';
 
-import { ReactNode } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Crown, Star, Lock, ExternalLink } from 'lucide-react';
-import { useAccessControl } from '@/hooks/use-access-control';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  FEATURE_ACCESS,
   ACCESS_LEVELS,
   ACCESS_MESSAGES,
+  FEATURE_ACCESS,
 } from '@/constants/access-control';
+import { useAccessControl } from '@/hooks/use-access-control';
 import { useIntl } from '@/providers/IntlProvider';
+import { Crown, ExternalLink, Lock, Star } from 'lucide-react';
 import Link from 'next/link';
+import { ReactNode } from 'react';
 
 interface AccessGateProps {
   feature: keyof typeof FEATURE_ACCESS;
@@ -33,6 +33,13 @@ export function AccessGate({
     useAccessControl();
   const { t } = useIntl();
 
+  const requiredLevel = FEATURE_ACCESS[feature];
+
+  // For free features, render immediately without waiting for loading
+  if (requiredLevel === ACCESS_LEVELS.FREE) {
+    return <>{children}</>;
+  }
+
   if (loading) {
     return (
       <div className={`animate-pulse ${className}`}>
@@ -49,7 +56,6 @@ export function AccessGate({
     return <>{fallback}</>;
   }
 
-  const requiredLevel = FEATURE_ACCESS[feature];
   const userLevel = getUserAccessLevel();
   const accessMessage = ACCESS_MESSAGES[requiredLevel];
 

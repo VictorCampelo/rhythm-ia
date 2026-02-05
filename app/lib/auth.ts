@@ -81,7 +81,7 @@ export const authOptions = {
       }
 
       try {
-        if (token.id) {
+        if (token.id && !session.user.id) {
           session.user.id = token.id;
         }
       } catch (error) {
