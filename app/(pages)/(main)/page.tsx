@@ -460,12 +460,22 @@ export default function Home() {
             <span className='text-[10px] font-black tracking-[0.4em] text-white/10 uppercase'>
               Rhyffy Interactive System &copy; 2026 / All Vectors Converged.
             </span>
-            <div className='flex items-center gap-12'>
-              {['Privacy', 'Legal', 'Terminal'].map(item => (
-                <Link key={item} href="#" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/10 hover:text-white transition-colors">
-                  {item}
-                </Link>
-              ))}
+            <div className='flex flex-wrap items-center justify-center md:justify-end gap-x-12 gap-y-4'>
+              <Link href="/about" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/10 hover:text-white transition-colors">
+                About
+              </Link>
+              <Link href="/privacy" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/10 hover:text-white transition-colors">
+                Privacy
+              </Link>
+              <Link href="/legal" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/10 hover:text-white transition-colors">
+                Legal
+              </Link>
+              <Link href="/donate" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/10 hover:text-white transition-colors">
+                Donate
+              </Link>
+              <Link href="/contact" className="text-[10px] font-black uppercase tracking-[0.4em] text-white/10 hover:text-white transition-colors">
+                Contact
+              </Link>
             </div>
           </div>
         </div>

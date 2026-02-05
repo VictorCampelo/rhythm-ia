@@ -4,6 +4,7 @@ import { LoginButton } from '@/components/auth/LoginButton';
 import { LanguageSelector } from '@/components/common/LanguageSelector';
 import { UserPointsDisplay } from '@/components/layout/UserPointsDisplay';
 import { AccessGate } from '@/components/premium/AccessGate';
+import { User } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -37,6 +38,7 @@ const navLinks = [
   { href: '/community', icon: Users, labelKey: 'community' },
   { href: '/store', icon: ShoppingBag, labelKey: 'store' },
   { href: '/achievements', icon: Trophy, labelKey: 'achievements' },
+  { href: '/profile', icon: User, labelKey: 'profile' },
   { href: '/settings', icon: Palette, labelKey: 'settings' },
 ];
 
@@ -152,7 +154,7 @@ export default function Navbar() {
                 <div className='absolute inset-0 bg-orange-500/10 rounded-full opacity-0 group-hover/item:opacity-100 transition-opacity' />
                 <div className='relative z-10 flex items-center gap-2'>
                   <Target size={14} className='transition-transform group-hover/item:scale-110' />
-                  <span className='text-[9px] font-black uppercase tracking-[0.2em] max-w-0 opacity-0 group-hover/item:max-w-32 group-hover/item:opacity-100 transition-all duration-500 overflow-hidden whitespace-nowrap'>
+                  <span className='text-[9px] font-black uppercase tracking-[0.2em] max-w-0 opacity-0 group-hover/item:max-w-32 group-hover:item:opacity-100 transition-all duration-500 overflow-hidden whitespace-nowrap'>
                     {t('challenges', 'layout.navbar')}
                   </span>
                 </div>
