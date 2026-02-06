@@ -80,13 +80,17 @@ export function calculateDrawState(
   const shapeColors = [colors.circle, colors.triangle, colors.hexagon];
   let themeColor = shapeColors[shapeIndex] || color;
 
-  if (isGem && !isSpecialModeActive) {
+  // FIX: Only force Gold color if the visual theme supports Gems/Taiko
+  const isTaikoOrGemTheme = shapeTheme?.id === 'GEMS';
+  if (isGem && isTaikoOrGemTheme && !isSpecialModeActive) {
     themeColor = '#FFD700'; // Gold trigger
   }
 
   let shapeType: ShapeType = 'circle';
-  if ((isGem || isSpecialModeActive) && !isEditing) {
-    shapeType = 'gem'; // Taiko/Fever visuals
+  // FIX: Only force 'gem' shape if it is explicitly a Gem point AND we are in the Gem theme.
+  // This prevents standard themes (like "Common Original") from showing Taiko visuals.
+  if (isGem && isTaikoOrGemTheme && !isEditing) {
+    shapeType = 'gem'; // Taiko visuals
   } else {
     const shapeTypes: ShapeType[] = shapeTheme?.shapes
       ? [
