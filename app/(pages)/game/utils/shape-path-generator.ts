@@ -89,21 +89,9 @@ export function generateShapePath(
       break;
     }
 
-    case 'gem': {
-      const topWidth = radius * 0.6;
-      const bottomWidth = radius * 0.3;
-      const topHeight = radius * 0.4;
-      const bottomHeight = radius * 0.6;
-
-      path.moveTo(x, y - radius);
-      path.lineTo(x + topWidth, y - topHeight);
-      path.lineTo(x + bottomWidth, y + bottomHeight);
-      path.lineTo(x, y + radius);
-      path.lineTo(x - bottomWidth, y + bottomHeight);
-      path.lineTo(x - topWidth, y - topHeight);
-      path.closePath();
+    case 'gem':
+      path.arc(x, y, radius, 0, PI2);
       break;
-    }
 
     case 'note': {
       const stemHeight = radius * 1.2;

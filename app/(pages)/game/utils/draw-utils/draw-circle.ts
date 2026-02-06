@@ -252,6 +252,86 @@ export function getBaseRadiusForPoint(
   return Math.max(MIN_BASE_RADIUS, baseFromSize * responsiveScale);
 }
 
+const drawTaikoFace = (
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  opacity: number,
+  wasClicked: boolean,
+  hitAnimationProgress: number
+) => {
+  const eyeOffset = radius * 0.35;
+  const eyeWidth = radius * 0.18;
+  // Animate eye height only when clicked, otherwise static
+  const eyeHeight = wasClicked
+    ? Math.max(0.1, radius * 0.22 * (1 + hitAnimationProgress * 0.5))
+    : radius * 0.22;
+  const mouthY = y + radius * 0.25;
+  const mouthWidth = radius * 0.4;
+  const mouthHeight = radius * 0.15;
+
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = '#FFFFFF'; // White lines/features as requested
+
+  // Draw Eyes (Ovals)
+  // Left Eye
+  ctx.beginPath();
+  ctx.ellipse(
+    x - eyeOffset,
+    y - radius * 0.1,
+    Math.max(0.1, eyeWidth),
+    Math.max(0.1, eyeHeight),
+    0,
+    0,
+    PI2
+  );
+  ctx.fill();
+
+  // Right Eye
+  ctx.beginPath();
+  ctx.ellipse(
+    x + eyeOffset,
+    y - radius * 0.1,
+    Math.max(0.1, eyeWidth),
+    Math.max(0.1, eyeHeight),
+    0,
+    0,
+    PI2
+  );
+  ctx.fill();
+
+  // Draw Mouth (Animated based on hit proximity)
+  // Expression changes when near hit
+  ctx.beginPath();
+  ctx.lineWidth = radius * 0.1;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#FFFFFF'; // White lines
+
+  if (wasClicked) {
+    // "Wa" expression - small circle or open mouth only on click
+    const waRadius = Math.max(
+      0.1,
+      mouthHeight * (1 + hitAnimationProgress * 0.8)
+    );
+    ctx.arc(x, mouthY + mouthHeight * 0.5, waRadius, 0, PI2);
+    ctx.stroke();
+  } else {
+    // Classic smile
+    ctx.moveTo(x - mouthWidth * 0.5, mouthY);
+    ctx.quadraticCurveTo(
+      x,
+      mouthY + mouthHeight * 2,
+      x + mouthWidth * 0.5,
+      mouthY
+    );
+    ctx.stroke();
+  }
+
+  ctx.restore();
+};
+
 export const drawCircle = (
   ctx: CanvasRenderingContext2D,
   point: ClickablePoint,
@@ -263,7 +343,8 @@ export const drawCircle = (
   performanceMode: boolean,
   theme: any,
   shapeTheme?: any,
-  isEditing?: boolean
+  isEditing?: boolean,
+  isSpecialModeActive?: boolean
 ) => {
   const {
     time,
@@ -274,6 +355,7 @@ export const drawCircle = (
     isNextInSequence,
     groupId,
     clickTime,
+    isGem,
   } = point;
 
   if (
@@ -295,7 +377,12 @@ export const drawCircle = (
   };
   const colors = theme?.colors || defaultColors;
   const shapeColors = [colors.circle, colors.triangle, colors.hexagon];
-  const themeColor = shapeColors[shapeIndex] || color;
+  let themeColor = shapeColors[shapeIndex] || color;
+
+  // Make Gem triggers distinct with a golden color
+  if (isGem && !isSpecialModeActive) {
+    themeColor = '#FFD700'; // Gold
+  }
 
   const shapeTypes: ShapeType[] = shapeTheme?.shapes
     ? [
@@ -304,7 +391,13 @@ export const drawCircle = (
         shapeTheme.shapes.hexagon,
       ]
     : ['circle', 'diamond', 'hexagon'];
-  const shapeType = shapeTypes[shapeIndex];
+  let shapeType = shapeTypes[shapeIndex];
+
+  // Specific overrides for Gem and Taiko mode
+  if (isGem || isSpecialModeActive) {
+    // We use the 'gem' shape type for the Taiko/Fever visuals
+    shapeType = 'gem';
+  }
 
   const canvas = ctx.canvas;
 
@@ -505,12 +598,19 @@ export const drawCircle = (
   ctx.globalAlpha = opacity;
   ctx.save();
   ctx.translate(x, y);
-  if (!performanceMode) {
-    ctx.fillStyle = getCachedGradient(ctx, hitRadius, adjustedColor, 'main');
-  } else {
+
+  if (shapeType === 'gem') {
+    // Gem (Taiko-style) body - solid color with thick robust border
     ctx.fillStyle = adjustedColor;
+    ctx.fill(getCachedPath(shapeType, hitRadius));
+  } else {
+    if (!performanceMode) {
+      ctx.fillStyle = getCachedGradient(ctx, hitRadius, adjustedColor, 'main');
+    } else {
+      ctx.fillStyle = adjustedColor;
+    }
+    ctx.fill(getCachedPath(shapeType, hitRadius));
   }
-  ctx.fill(getCachedPath(shapeType, hitRadius));
   ctx.restore();
 
   // Hit animation with expanding ring
@@ -552,7 +652,19 @@ export const drawCircle = (
   ctx.save();
   ctx.translate(x, y);
   const borderPath = getCachedPath(shapeType, hitRadius);
-  if (!performanceMode && isNextInSequence && opacity > 0.4) {
+
+  if (shapeType === 'gem') {
+    // Thick robust border for Taiko
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = Math.max(4, hitRadius * 0.15);
+    ctx.stroke(borderPath);
+
+    // Inner highlight border
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = Math.max(2, hitRadius * 0.08);
+    ctx.globalAlpha = opacity * 0.3;
+    ctx.stroke(getCachedPath(shapeType, hitRadius - ctx.lineWidth));
+  } else if (!performanceMode && isNextInSequence && opacity > 0.4) {
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
     ctx.lineWidth = NEXT_SEQUENCE_BORDER_WIDTH;
     ctx.shadowColor = '#FFFFFF';
@@ -590,21 +702,43 @@ export const drawCircle = (
 
   ctx.shadowBlur = 0;
 
-  // Draw inner circle with cached gradient (path and gradient at origin, translate to x,y)
-  const innerRadius = hitRadius * INNER_RADIUS_MULTIPLIER;
-  ctx.globalAlpha = opacity * INNER_CIRCLE_OPACITY;
-  ctx.save();
-  ctx.translate(x, y);
-  if (!performanceMode) {
-    ctx.fillStyle = getCachedGradient(ctx, innerRadius, adjustedColor, 'inner');
+  if (shapeType === 'gem') {
+    // Draw Facial Features for Gem (Taiko Style) - now with static white lines
+    drawTaikoFace(
+      ctx,
+      x,
+      y,
+      hitRadius,
+      opacity,
+      wasClicked,
+      hitAnimationProgress
+    );
   } else {
-    ctx.fillStyle = getCachedColor(adjustedColor, INNER_FALLBACK_BRIGHTNESS, 0);
+    // Draw inner circle for normal notes
+    const innerRadius = hitRadius * INNER_RADIUS_MULTIPLIER;
+    ctx.globalAlpha = opacity * INNER_CIRCLE_OPACITY;
+    ctx.save();
+    ctx.translate(x, y);
+    if (!performanceMode) {
+      ctx.fillStyle = getCachedGradient(
+        ctx,
+        innerRadius,
+        adjustedColor,
+        'inner'
+      );
+    } else {
+      ctx.fillStyle = getCachedColor(
+        adjustedColor,
+        INNER_FALLBACK_BRIGHTNESS,
+        0
+      );
+    }
+    ctx.fill(getCachedPath(shapeType, innerRadius));
+    ctx.restore();
   }
-  ctx.fill(getCachedPath(shapeType, innerRadius));
-  ctx.restore();
 
   // Draw text with optimized font handling
-  if (baseOpacity > 0.15) {
+  if (baseOpacity > 0.15 && shapeType !== 'gem') {
     const baseFontSize = isMobile
       ? MOBILE_BASE_FONT_SIZE
       : DESKTOP_BASE_FONT_SIZE;

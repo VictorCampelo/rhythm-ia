@@ -571,7 +571,8 @@ export default function StudioCanvas({
             },
           },
           undefined,
-          !isPlaying
+          !isPlaying,
+          false
         );
       }
     },

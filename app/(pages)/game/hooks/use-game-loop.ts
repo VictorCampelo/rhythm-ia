@@ -110,7 +110,8 @@ export const useGameLoop = (
           performanceMode,
           theme,
           shape,
-          isStudioMode
+          isStudioMode,
+          gameState.isSpecialModeActive()
         );
       }
 

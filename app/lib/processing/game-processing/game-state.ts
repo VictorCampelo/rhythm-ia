@@ -217,6 +217,7 @@ export class GameState {
           isGroupComplete: false,
           isClickable: false,
           isNextInSequence: false,
+          isGem: globalIndex % 8 === 0 && onset.type !== 'bass', // Roughly 12.5% of non-bass notes
         };
       });
 
@@ -497,6 +498,11 @@ export class GameState {
     this.updateHitStats(accuracy, isOutOfSequence);
     this.updateSpecialModeProgress(accuracy);
 
+    // Trigger Special Mode (Taiko Mode) if a Gem is hit with good accuracy
+    if (closestPoint.isGem && (accuracy === 'perfect' || accuracy === 'good')) {
+      this.activateSpecialMode(currentTime, true); // Force activation
+    }
+
     this.score += finalPoints;
     this.totalAttempts++;
     this.updateScore();
@@ -653,10 +659,10 @@ export class GameState {
     return this.points.find(point => !point.wasClicked) || null;
   }
 
-  activateSpecialMode(currentTime: number): boolean {
+  activateSpecialMode(currentTime: number, force: boolean = false): boolean {
     if (this.specialModeActive) return false;
 
-    if (this.specialModeProgress < 100) return false; // Only activate when at 100%
+    if (!force && this.specialModeProgress < 100) return false; // Only activate when at 100% or forced
 
     this.specialModeActive = true;
     this.specialModeEndTime = currentTime + 10000; // 10 seconds

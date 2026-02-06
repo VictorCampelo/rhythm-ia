@@ -19,6 +19,7 @@ export interface OnsetData {
   subOnsets?: OnsetData[];
   endTime?: number;
   duration?: number;
+  isGem?: boolean;
 }
 
 export interface ClickablePoint {
@@ -45,6 +46,7 @@ export interface ClickablePoint {
   clickTime?: number;
   isClickable: boolean;
   isNextInSequence: boolean;
+  isGem?: boolean;
 }
 
 export interface ClickResult {
