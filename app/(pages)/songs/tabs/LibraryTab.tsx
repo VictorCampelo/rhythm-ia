@@ -17,10 +17,10 @@ import { SearchFilter } from '../../../components/ui/search-filter';
 import { DetailedSongDialog } from './library/DetailedSongDialog';
 import { PremiumNotice } from './library/PremiumNotice';
 import { SongCard } from './library/SongCard';
-import { containerVariants } from './shared/tab-motion-variants';
 import { TabFilterHeader } from './shared/TabFilterHeader';
 import { TabLayout } from './shared/TabLayout';
 import { TabLoadingGrid } from './shared/TabLoadingGrid';
+import { containerVariants } from './shared/tab-motion-variants';
 
 interface LibraryTabProps {
   onStartPreloaded: (music: MusicType, difficulty: Difficulty) => void;
@@ -189,10 +189,7 @@ export default function LibraryTab({
   const musicDifficulty = [
     {
       value: 'all',
-      label: t(
-        'tabs.library.filters.allDifficulties',
-        'songs'
-      ),
+      label: t('tabs.library.filters.allDifficulties', 'songs'),
     },
     {
       value: 'easy',
@@ -228,63 +225,65 @@ export default function LibraryTab({
       <TabLayout
         showBackground
         header={
-          <motion.div
-            initial={{ opacity: 0, y: -15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: shouldReduceMotion ? 0.1 : 0.4,
-              ease: 'easeOut',
-            }}
-          >
-            <TabFilterHeader title={t('tabs.library.label', 'songs')}>
-              <SearchFilter
-                searchTerm={searchTerm}
-                setSearchTerm={setSearchTerm}
-                filters={[
-                  {
-                    name: 'genre',
-                    value: selectedGenre,
-                    options: genres.map(genre => ({
-                      value: genre,
-                      label:
-                        genre === 'all'
-                          ? t('tabs.library.filters.allGenres', 'songs')
-                          : genre,
-                    })),
-                    onChange: value => setSelectedGenre(value),
-                  },
-                  {
-                    name: 'difficulty',
-                    value: selectedDifficulty,
-                    options: musicDifficulty,
-                    onChange: value => setSelectedDifficulty(value),
-                  },
-                  {
-                    name: 'season',
-                    value: selectedSeason,
-                    options: seasons.map(season => ({
-                      value: season,
-                      label:
-                        season === 'all'
-                          ? t('tabs.library.filters.allSeasons', 'songs')
-                          : season,
-                    })),
-                    onChange: value => setSelectedSeason(value),
-                  },
-                ]}
-                clearFilters={() => {
-                  setSearchTerm('');
-                  setSelectedGenre('all');
-                  setSelectedDifficulty('all');
-                  setSelectedSeason('all');
-                }}
-                hasActiveFilters={
-                  hasActiveFilters
-                }
-                filteredCount={filteredSongs.length}
+          <div className='space-y-4'>
+            <motion.div
+              initial={{ opacity: 0, y: -15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: shouldReduceMotion ? 0.1 : 0.4,
+                ease: 'easeOut',
+              }}
+            >
+              <TabFilterHeader
+                title={t('tabs.library.label', 'songs')}
+                subtitle={t('tabs.library.subtitle', 'songs')}
               />
-            </TabFilterHeader>
-          </motion.div>
+            </motion.div>
+            <SearchFilter
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              filters={[
+                {
+                  name: t('tabs.library.filters.genre', 'songs'),
+                  value: selectedGenre,
+                  options: genres.map(genre => ({
+                    value: genre,
+                    label:
+                      genre === 'all'
+                        ? t('tabs.library.filters.allGenres', 'songs')
+                        : genre,
+                  })),
+                  onChange: value => setSelectedGenre(value),
+                },
+                {
+                  name: t('tabs.library.filters.difficulty', 'songs'),
+                  value: selectedDifficulty,
+                  options: musicDifficulty,
+                  onChange: value => setSelectedDifficulty(value),
+                },
+                {
+                  name: t('tabs.library.filters.season', 'songs'),
+                  value: selectedSeason,
+                  options: seasons.map(season => ({
+                    value: season,
+                    label:
+                      season === 'all'
+                        ? t('tabs.library.filters.allSeasons', 'songs')
+                        : season,
+                  })),
+                  onChange: value => setSelectedSeason(value),
+                },
+              ]}
+              clearFilters={() => {
+                setSearchTerm('');
+                setSelectedGenre('all');
+                setSelectedDifficulty('all');
+                setSelectedSeason('all');
+              }}
+              hasActiveFilters={hasActiveFilters}
+              filteredCount={filteredSongs.length}
+            />
+          </div>
         }
         footer={<PremiumNotice isLoggedIn={isLoggedIn} />}
       >

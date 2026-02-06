@@ -104,12 +104,12 @@ export default function GameLayout({
   }, [gameMode, resetHealth]);
   const backgroundStyle = artworkUrl
     ? {
-      backgroundImage: `url(${artworkUrl})`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      backgroundRepeat: 'no-repeat',
-      backgroundColor: '#000',
-    }
+        backgroundImage: `url(${artworkUrl})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundColor: '#000',
+      }
     : {};
 
   return (

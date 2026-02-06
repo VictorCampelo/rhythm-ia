@@ -313,7 +313,7 @@ export function CommunityGalleryTab() {
       } else {
         toast.error(
           data.error?.message ||
-            t('tabs.communityGallery.errors.addFailed', 'songs')
+          t('tabs.communityGallery.errors.addFailed', 'songs')
         );
       }
     } catch (error) {
@@ -351,7 +351,11 @@ export function CommunityGalleryTab() {
       <TabLayout
         showBackground
         header={
-          <TabFilterHeader title={t('tabs.communityGallery.label', 'songs')}>
+          <div className='space-y-4'>
+            <TabFilterHeader
+              title={t('tabs.communityGallery.label', 'songs')}
+              subtitle={t('tabs.communityGallery.subtitle', 'songs')}
+            />
             <SearchFilter
               searchTerm={searchQuery}
               setSearchTerm={value => {
@@ -360,7 +364,7 @@ export function CommunityGalleryTab() {
               }}
               filters={[
                 {
-                  name: 'genre',
+                  name: t('tabs.communityGallery.genre', 'songs'),
                   value: genreFilter,
                   options: [
                     {
@@ -385,20 +389,9 @@ export function CommunityGalleryTab() {
               hasActiveFilters={!!(searchQuery || genreFilter !== 'all')}
               filteredCount={filteredMusics.length}
             />
-          </TabFilterHeader>
+          </div>
         }
       >
-        <div className='text-sm text-slate-400 mb-2'>
-          {t('tabs.communityGallery.showingResults', 'songs')
-            .replace('{start}', String(musics.length > 0 ? startIndex + 1 : 0))
-            .replace(
-              '{end}',
-              String(
-                Math.min(startIndex + ITEMS_PER_PAGE, filteredMusics.length)
-              )
-            )
-            .replace('{total}', String(filteredMusics.length))}
-        </div>
         <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-10 pt-2'>
           {musics.map((music, index) => (
             <MusicCard

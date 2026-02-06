@@ -293,8 +293,8 @@ export function IntlProvider({
           value && typeof value === 'object' ? Object.keys(value) : [];
         console.warn(
           `Translation key not found: ${fullKey}. ` +
-          `Current path: ${keys.slice(0, i).join('.')}. ` +
-          `Available keys: ${availableKeys.join(', ')}`
+            `Current path: ${keys.slice(0, i).join('.')}. ` +
+            `Available keys: ${availableKeys.join(', ')}`
         );
         return key;
       }

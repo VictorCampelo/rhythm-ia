@@ -6,11 +6,20 @@
     "loginRequiredPlay": "¡Por favor inicia sesión para reproducir música personalizada!"
   },
   "tabs": {
+    "search": {
+      "placeholder": "Buscar frecuencias...",
+      "reset": "Reiniciar Pulso",
+      "results": "Señales Sincronizadas"
+    },
     "library": {
       "label": "Biblioteca",
+      "subtitle": "Explora tu colección de frecuencias e domina cada pulso",
       "description": "Accede a tu biblioteca de música",
       "search": "Buscar canciones, artistas...",
       "filters": {
+        "genre": "Género",
+        "difficulty": "Dificultad",
+        "season": "Temporada",
         "allGenres": "Todos los Géneros",
         "allSeasons": "Todas las Temporadas",
         "allDifficulties": "Todas las Dificultades",
@@ -74,6 +83,7 @@
     },
     "collection": {
       "label": "Colección",
+      "subtitle": "Tu archivo personal de frecuencias y borradores experimentales de pulso",
       "description": "Tu colección de música guardada",
       "allGenres": "Todos los Géneros",
       "allStatus": "Todos los Estados",
@@ -84,6 +94,7 @@
       "createFirst": "Crea tu primera canción",
       "title": "Tu Colección",
       "play": "Reproducir",
+      "status": "Estado",
       "difficulty": {
         "easy": "fácil",
         "medium": "medio",
@@ -100,6 +111,8 @@
     },
     "communityGallery": {
       "label": "Galería de la Comunidad",
+      "subtitle": "Explora patrones de frecuencia creados por la comunidad global",
+      "genre": "Género",
       "empty": {
         "title": "No hay música de la comunidad disponible",
         "description": "¡Vuelve más tarde para nueva música de la comunidad!"
@@ -116,6 +129,25 @@
       "errors": {
         "loadFailed": "Error al cargar la música de la galería de la comunidad",
         "addFailed": "Error al añadir música a la colección"
+      }
+    },
+    "premium": {
+      "label": "Premium",
+      "subtitle": "Desbloquea firmas de frecuencia exclusivas y experiencias sonoras expandidas",
+      "genre": "Género",
+      "empty": {
+        "title": "No hay música premium disponible",
+        "description": "¡Vuelve más tarde para nueva música premium!"
+      },
+      "purchase": "Comprar por {points} puntos",
+      "owned": "Adquirido",
+      "allGenres": "Todos los Géneros",
+      "showingResults": "Mostrando {start}-{end} de {total} resultados",
+      "points": "puntos",
+      "unknownGenre": "Desconocido",
+      "errors": {
+        "loadFailed": "Error al cargar la música premium",
+        "purchaseFailed": "Error al comprar música"
       }
     }
   },

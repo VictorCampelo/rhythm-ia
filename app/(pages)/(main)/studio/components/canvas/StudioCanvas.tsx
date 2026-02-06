@@ -185,7 +185,12 @@ export default function StudioCanvas({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.code === 'Space' && editMode === 'add' && onPointAdd && audioRef.current) {
+      if (
+        event.code === 'Space' &&
+        editMode === 'add' &&
+        onPointAdd &&
+        audioRef.current
+      ) {
         event.preventDefault();
         const currentTime = audioRef.current.currentTime;
 
@@ -475,7 +480,13 @@ export default function StudioCanvas({
           false,
           nextEffectId,
           visualEffectsRef,
-          { colors: { circle: '#ef4444', triangle: '#3b82f6', hexagon: '#10b981' } },
+          {
+            colors: {
+              circle: '#ef4444',
+              triangle: '#3b82f6',
+              hexagon: '#10b981',
+            },
+          },
           !isPlaying
         );
       }
@@ -552,7 +563,13 @@ export default function StudioCanvas({
           nextGroupId,
           isMobile,
           false,
-          { colors: { circle: '#ef4444', triangle: '#3b82f6', hexagon: '#10b981' } },
+          {
+            colors: {
+              circle: '#ef4444',
+              triangle: '#3b82f6',
+              hexagon: '#10b981',
+            },
+          },
           undefined,
           !isPlaying
         );

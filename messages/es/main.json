@@ -1,7 +1,55 @@
 {
   "main": {
-    "title": "Rhyffy",
-    "subtitle": "Siente el ritmo, domina la cadencia. Una nueva experiencia de juego de ritmo te espera.",
-    "buttonText": "Empezar a Jugar"
+    "hero": {
+      "badge": "EL FUTURO DEL RITMO",
+      "title1": "RITMO",
+      "title2": "REDEFINIDO",
+      "description": "Una fusión trascendente de análisis de audio preciso y {br} geometría visual deslumbrante. Puro. Inmersivo. Cinético.",
+      "playNow": "JUGAR AHORA",
+      "studio": "ESTUDIO"
+    },
+    "stats": {
+      "livePulse": "Análisis de Pulso en Tiempo Real",
+      "fullMeta": "Meta Completo",
+      "activeNow": {
+        "label": "Activos Ahora",
+        "description": "Ritmistas sincronizados"
+      },
+      "globalBeats": {
+        "label": "Latidos Globales",
+        "description": "Notas de rendimiento máximo"
+      },
+      "library": {
+        "label": "Biblioteca",
+        "description": "Frecuencias analizadas"
+      },
+      "mastery": {
+        "label": "Maestría",
+        "description": "Precisión global media"
+      }
+    },
+    "featured": {
+      "badge": "Selección Sonora",
+      "title": "LA LISTA CALIENTE",
+      "description": "Frecuencias seleccionadas a mano que dominan la comunidad ahora. {br} Pura energía cinética, curada para la precisión.",
+      "exploreAll": "Explorar Todas las pistas",
+      "difficulty": "Dificultad",
+      "bpm": "BPM",
+      "initialize": "INICIALIZAR SESIÓN",
+      "trending": "Frecuencia de Tendencia"
+    },
+    "premium": {
+      "title": "EXPANDE TU",
+      "highlight": "RESONANCIA",
+      "description": "Desbloquea cargas ilimitadas, herramientas de estación de trabajo artesanal y {br} pistas de audio exclusivas de ultra alta fidelidad.",
+      "button": "SER PREMIUM",
+      "stats": "Estadísticas de la Comunidad"
+    },
+    "footer": {
+      "description": "La intersección de la ingeniería precisa y el arte cinético rítmico. Construyendo la próxima dimensión del audio interactivo.",
+      "protocol": "Protocolo",
+      "connect": "Conectar",
+      "copyright": "Rhyffy Interactive System © 2026 / Todos los Vectores Convergidos."
+    }
   }
 }

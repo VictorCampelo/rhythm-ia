@@ -60,8 +60,9 @@ const LeaderboardItem = ({
       };
       return (
         <div
-          className={`w-10 h-10 flex items-center justify-center rounded-full font-bold text-lg border ${colors[rank as keyof typeof colors]
-            }`}
+          className={`w-10 h-10 flex items-center justify-center rounded-full font-bold text-lg border ${
+            colors[rank as keyof typeof colors]
+          }`}
         >
           <Medal className='w-6 h-6' />
         </div>
@@ -76,16 +77,18 @@ const LeaderboardItem = ({
 
   return (
     <div
-      className={`flex items-center p-3 rounded-lg transition-all duration-300 ${isCurrentUser
-        ? 'bg-purple-500/20 scale-105 border-2 border-purple-400 shadow-lg shadow-purple-500/20'
-        : 'bg-slate-800/50 hover:bg-slate-800/80'
-        }`}
+      className={`flex items-center p-3 rounded-lg transition-all duration-300 ${
+        isCurrentUser
+          ? 'bg-purple-500/20 scale-105 border-2 border-purple-400 shadow-lg shadow-purple-500/20'
+          : 'bg-slate-800/50 hover:bg-slate-800/80'
+      }`}
     >
       <RankBadge rank={rank} />
       <div className='flex-1 ml-4'>
         <p
-          className={`font-bold ${isCurrentUser ? 'text-white' : 'text-slate-200'
-            }`}
+          className={`font-bold ${
+            isCurrentUser ? 'text-white' : 'text-slate-200'
+          }`}
         >
           {result.user?.name || t('leaderboard.unknownUser', 'songResults')}
         </p>
@@ -98,10 +101,12 @@ const LeaderboardItem = ({
             {result.accuracy.toFixed(1)}%
           </div>
           <div className='flex items-center gap-1 text-green-400'>
-            <Star size={12} /> {result.notes.good ?? 0} {t('stats.goodNotes', 'songResults')}
+            <Star size={12} /> {result.notes.good ?? 0}{' '}
+            {t('stats.goodNotes', 'songResults')}
           </div>
           <div className='flex items-center gap-1 text-red-400'>
-            <X size={12} /> {result.notes.miss ?? 0} {t('stats.missNotes', 'songResults')}
+            <X size={12} /> {result.notes.miss ?? 0}{' '}
+            {t('stats.missNotes', 'songResults')}
           </div>
         </div>
       </div>
@@ -141,7 +146,9 @@ const Leaderboard = ({
     return (
       <div className='flex flex-col items-center justify-center py-8 sm:py-12 text-slate-400'>
         <Trophy className='w-10 h-10 sm:w-12 sm:h-12 mb-3 opacity-50' />
-        <p className='text-sm sm:text-base'>{t('leaderboard.empty', 'songResults')}</p>
+        <p className='text-sm sm:text-base'>
+          {t('leaderboard.empty', 'songResults')}
+        </p>
       </div>
     );
   }
@@ -178,20 +185,25 @@ const LeaderboardRow = ({
 
   return (
     <div
-      className={`p-3 rounded-lg transition-colors ${isCurrentUser
-        ? 'bg-purple-500/20 border border-purple-400/50'
-        : 'bg-slate-800/50 hover:bg-slate-800/70'
-        }`}
+      className={`p-3 rounded-lg transition-colors ${
+        isCurrentUser
+          ? 'bg-purple-500/20 border border-purple-400/50'
+          : 'bg-slate-800/50 hover:bg-slate-800/70'
+      }`}
     >
       {/* Linha 1: Posição, Nome e Rank */}
       <div className='flex items-center justify-between mb-2'>
         <div className='flex items-center gap-3'>
-          <div className={`w-8 h-8 flex items-center justify-center rounded-full font-bold text-sm ${getRankStyle(rank)}`}>
+          <div
+            className={`w-8 h-8 flex items-center justify-center rounded-full font-bold text-sm ${getRankStyle(rank)}`}
+          >
             {rank <= 3 ? <Medal className='w-4 h-4' /> : rank}
           </div>
           <div className='flex items-center gap-2'>
             <User className='w-4 h-4 text-slate-500' />
-            <span className={`text-sm font-medium ${isCurrentUser ? 'text-white' : 'text-slate-300'}`}>
+            <span
+              className={`text-sm font-medium ${isCurrentUser ? 'text-white' : 'text-slate-300'}`}
+            >
               {result.user?.name || t('leaderboard.unknownUser', 'songResults')}
             </span>
           </div>
@@ -236,7 +248,9 @@ export function SongResultsContent({ song }: { song: Music }) {
         if (response.ok) {
           const data = await response.json();
           // A API retorna {leaderboard: [...], totalPages: 1}
-          setLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []);
+          setLeaderboard(
+            Array.isArray(data.leaderboard) ? data.leaderboard : []
+          );
         }
       } catch (error) {
         console.error('Failed to fetch leaderboard', error);
@@ -297,7 +311,9 @@ export function SongResultsContent({ song }: { song: Music }) {
                 <h1 className='text-2xl sm:text-3xl lg:text-4xl font-black bg-gradient-to-r from-white via-purple-200 to-pink-200 bg-clip-text text-transparent leading-tight truncate'>
                   {song.title}
                 </h1>
-                <p className='text-base sm:text-lg text-slate-300/90 mt-2 font-medium truncate'>{song.artist}</p>
+                <p className='text-base sm:text-lg text-slate-300/90 mt-2 font-medium truncate'>
+                  {song.artist}
+                </p>
               </div>
             </header>
           )}
@@ -315,7 +331,9 @@ export function SongResultsContent({ song }: { song: Music }) {
                       <CardTitle className='text-lg font-bold text-white'>
                         {t('userScore.title', 'songResults')}
                       </CardTitle>
-                      <p className='text-xs text-slate-400'>{t('userScore.subtitle', 'songResults')}</p>
+                      <p className='text-xs text-slate-400'>
+                        {t('userScore.subtitle', 'songResults')}
+                      </p>
                     </div>
                   </div>
                   <Button
@@ -338,13 +356,17 @@ export function SongResultsContent({ song }: { song: Music }) {
                     </p>
                   </div>
                   <div className='bg-gradient-to-br from-pink-500/20 to-pink-600/10 border border-pink-400/20 rounded-xl p-3 sm:p-4 text-center hover:border-pink-400/40 transition-all duration-300'>
-                    <p className='text-2xl sm:text-3xl font-black text-white mb-1'>#{userRank}</p>
+                    <p className='text-2xl sm:text-3xl font-black text-white mb-1'>
+                      #{userRank}
+                    </p>
                     <p className='text-xs sm:text-sm text-pink-300 font-medium'>
                       {t('userScore.rank', 'songResults')}
                     </p>
                   </div>
                   <div className='bg-gradient-to-br from-cyan-500/20 to-cyan-600/10 border border-cyan-400/20 rounded-xl p-3 sm:p-4 text-center hover:border-cyan-400/40 transition-all duration-300'>
-                    <p className={`text-2xl sm:text-3xl font-black mb-1 ${getRank(userBest.score, userBest.accuracy).color}`}>
+                    <p
+                      className={`text-2xl sm:text-3xl font-black mb-1 ${getRank(userBest.score, userBest.accuracy).color}`}
+                    >
                       {getRank(userBest.score, userBest.accuracy).rank}
                     </p>
                     <p className='text-xs sm:text-sm text-cyan-300 font-medium'>
@@ -358,13 +380,17 @@ export function SongResultsContent({ song }: { song: Music }) {
                         {t('userScore.nextTarget', 'songResults')}
                       </p>
                       <div className='flex items-center justify-center gap-1 font-black text-xl sm:text-2xl text-yellow-300'>
-                        <ChevronUp size={20} className='animate-bounce' /> {scoreToBeat.toLocaleString()}
+                        <ChevronUp size={20} className='animate-bounce' />{' '}
+                        {scoreToBeat.toLocaleString()}
                       </div>
                     </div>
                   ) : (
                     <div className='bg-gradient-to-br from-yellow-500/30 to-orange-600/20 border border-yellow-400/30 rounded-xl p-3 sm:p-4 text-center'>
                       <div className='flex items-center justify-center mb-1'>
-                        <Crown size={24} className='text-yellow-400 animate-pulse' />
+                        <Crown
+                          size={24}
+                          className='text-yellow-400 animate-pulse'
+                        />
                       </div>
                       <p className='text-sm font-bold text-yellow-300'>
                         {t('userScore.youAreTop', 'songResults')}
@@ -390,7 +416,11 @@ export function SongResultsContent({ song }: { song: Music }) {
                 </h2>
               </div>
               <div className='bg-slate-900/60 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-3 sm:p-4 shadow-xl overflow-x-auto'>
-                <Leaderboard leaderboard={leaderboard} loading={loading} t={t} />
+                <Leaderboard
+                  leaderboard={leaderboard}
+                  loading={loading}
+                  t={t}
+                />
               </div>
             </div>
             <div className='w-full lg:w-2/5 order-1 lg:order-2'>

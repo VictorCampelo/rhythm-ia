@@ -95,24 +95,23 @@ export default function StudioPreviewCanvas({
       style={
         backgroundImageUrl
           ? {
-            backgroundImage: `url(${backgroundImageUrl})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }
+              backgroundImage: `url(${backgroundImageUrl})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }
           : {}
       }
     >
       {backgroundImageUrl && (
         <div className='absolute inset-0 bg-black/40 backdrop-blur-sm' />
       )}
-      <div
-        className='relative z-10 flex items-center justify-center flex-1 w-full h-full p-2 sm:p-3 md:p-4'
-      >
+      <div className='relative z-10 flex items-center justify-center flex-1 w-full h-full p-2 sm:p-3 md:p-4'>
         <div
           className='w-full h-full max-w-full max-h-full'
           style={{
             width: canvasDimensions.width > 0 ? canvasDimensions.width : '100%',
-            height: canvasDimensions.height > 0 ? canvasDimensions.height : '100%',
+            height:
+              canvasDimensions.height > 0 ? canvasDimensions.height : '100%',
             maxWidth: '100%',
             maxHeight: '100%',
           }}

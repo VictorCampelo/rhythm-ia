@@ -15,7 +15,9 @@ export default function SongsLayout({
   return (
     <div className='flex h-screen flex-col overflow-hidden'>
       <Navbar />
-      <main className='relative flex-1 min-h-0 overflow-hidden'>{children}</main>
+      <main className='relative flex-1 min-h-0 overflow-hidden'>
+        {children}
+      </main>
       {!isLoggedIn && <AuthModal type='login' />}
     </div>
   );

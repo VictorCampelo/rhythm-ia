@@ -134,7 +134,8 @@ export function DailyRewardModal() {
           <div className='bg-slate-800/50 rounded-xl p-3 sm:p-4'>
             <div className='flex items-center justify-between mb-2'>
               <span className='text-xs sm:text-sm text-slate-400'>
-                {t('dailyReward.streakProgress', 'engagement') || 'Progresso da sequência'}
+                {t('dailyReward.streakProgress', 'engagement') ||
+                  'Progresso da sequência'}
               </span>
               <span className='text-xs sm:text-sm font-medium text-indigo-400'>
                 {rewardData.streak}/7
@@ -144,10 +145,11 @@ export function DailyRewardModal() {
               {[...Array(7)].map((_, i) => (
                 <div
                   key={i}
-                  className={`flex-1 h-2 sm:h-2.5 rounded-full transition-all ${i < rewardData.streak
-                    ? 'bg-gradient-to-r from-indigo-500 to-purple-500'
-                    : 'bg-slate-700'
-                    }`}
+                  className={`flex-1 h-2 sm:h-2.5 rounded-full transition-all ${
+                    i < rewardData.streak
+                      ? 'bg-gradient-to-r from-indigo-500 to-purple-500'
+                      : 'bg-slate-700'
+                  }`}
                 />
               ))}
             </div>
@@ -159,9 +161,9 @@ export function DailyRewardModal() {
             <p className='text-xs sm:text-sm text-slate-300 leading-relaxed'>
               {rewardData.streak > 1
                 ? t('dailyReward.maintainStreak', 'engagement').replace(
-                  '{count}',
-                  rewardData.streak.toString()
-                )
+                    '{count}',
+                    rewardData.streak.toString()
+                  )
                 : t('dailyReward.startStreak', 'engagement')}
             </p>
           </div>

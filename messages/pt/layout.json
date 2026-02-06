@@ -33,5 +33,14 @@
     "readyForAnalysis": "Pronto para análise",
     "analyzeAndPlay": "Analisar e Jogar",
     "support": "Suporte: MP3, WAV, OGG, FLAC"
+  },
+  "common": {
+    "footer": {
+      "about": "Sobre",
+      "privacy": "Privacidade",
+      "legal": "Legal",
+      "donate": "Doar",
+      "contact": "Contato"
+    }
   }
 }

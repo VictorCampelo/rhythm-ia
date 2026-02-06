@@ -1,17 +1,30 @@
 'use client';
 
 import { DEFAULT_SHAPE_THEME, getShapeById } from '@/constants/game-shapes';
-import { DEFAULT_PREFERENCES, DEFAULT_THEME, getThemeById } from '@/constants/game-themes';
+import {
+  DEFAULT_PREFERENCES,
+  DEFAULT_THEME,
+  getThemeById,
+} from '@/constants/game-themes';
 import { useUserData } from '@/contexts/UserDataContext';
 import { NoteShapeTheme } from '@/lib/types/game-shape';
-import { GameAccessState, NoteColorTheme, UserPreferences } from '@/lib/types/game-theme';
+import {
+  GameAccessState,
+  NoteColorTheme,
+  UserPreferences,
+} from '@/lib/types/game-theme';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 const GameAccessContext = createContext<GameAccessState | null>(null);
 
-export function GameAccessProvider({ children }: { children: React.ReactNode }) {
+export function GameAccessProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const userData = useUserData();
-  const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFERENCES);
+  const [preferences, setPreferences] =
+    useState<UserPreferences>(DEFAULT_PREFERENCES);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -44,7 +57,8 @@ export function GameAccessProvider({ children }: { children: React.ReactNode }) 
 
     if (userData.premiumFeatures.includes('COLOR_NEON')) themes.push('NEON');
     if (userData.premiumFeatures.includes('COLOR_CYBER')) themes.push('CYBER');
-    if (userData.premiumFeatures.includes('COLOR_SUNSET')) themes.push('SUNSET');
+    if (userData.premiumFeatures.includes('COLOR_SUNSET'))
+      themes.push('SUNSET');
     if (userData.premiumFeatures.includes('COLOR_OCEAN')) themes.push('OCEAN');
     if (userData.premiumFeatures.includes('COLOR_ROYAL')) themes.push('ROYAL');
 
@@ -54,10 +68,12 @@ export function GameAccessProvider({ children }: { children: React.ReactNode }) 
   const ownedShapes = useMemo(() => {
     const shapes = ['DEFAULT'];
 
-    if (userData.premiumFeatures.includes('SHAPE_HEARTS')) shapes.push('HEARTS');
+    if (userData.premiumFeatures.includes('SHAPE_HEARTS'))
+      shapes.push('HEARTS');
     if (userData.premiumFeatures.includes('SHAPE_STARS')) shapes.push('STARS');
     if (userData.premiumFeatures.includes('SHAPE_GEMS')) shapes.push('GEMS');
-    if (userData.premiumFeatures.includes('SHAPE_MUSICAL')) shapes.push('MUSICAL');
+    if (userData.premiumFeatures.includes('SHAPE_MUSICAL'))
+      shapes.push('MUSICAL');
 
     return shapes;
   }, [userData.premiumFeatures]);
@@ -100,8 +116,10 @@ export function GameAccessProvider({ children }: { children: React.ReactNode }) 
   }, [preferences.activeShapeId, ownedShapes]);
 
   const canAccess = (featureId: string): boolean => {
-    return userData.premiumFeatures.includes(featureId) ||
-      userData.hasActiveSubscription;
+    return (
+      userData.premiumFeatures.includes(featureId) ||
+      userData.hasActiveSubscription
+    );
   };
 
   const refreshPreferences = async () => {
@@ -116,17 +134,20 @@ export function GameAccessProvider({ children }: { children: React.ReactNode }) 
     }
   };
 
-  const value: GameAccessState = useMemo(() => ({
-    theme: resolvedTheme,
-    shape: resolvedShape,
-    preferences,
-    canAccess,
-    hasThemeAccess,
-    hasShapeAccess,
-    ownedThemes,
-    ownedShapes,
-    refreshPreferences,
-  }), [resolvedTheme, resolvedShape, preferences, ownedThemes, ownedShapes]);
+  const value: GameAccessState = useMemo(
+    () => ({
+      theme: resolvedTheme,
+      shape: resolvedShape,
+      preferences,
+      canAccess,
+      hasThemeAccess,
+      hasShapeAccess,
+      ownedThemes,
+      ownedShapes,
+      refreshPreferences,
+    }),
+    [resolvedTheme, resolvedShape, preferences, ownedThemes, ownedShapes]
+  );
 
   if (isLoading) {
     return null;

@@ -92,7 +92,8 @@ export function StoreClient() {
       });
 
       if (response.ok) {
-        const itemName = t(`storeItems.${item.name}.name`, 'store') || item.name;
+        const itemName =
+          t(`storeItems.${item.name}.name`, 'store') || item.name;
 
         toast.success(
           t('purchasedSuccessfully', 'store').replace('{itemName}', itemName),
@@ -104,13 +105,10 @@ export function StoreClient() {
 
         if (item.id.startsWith('COLOR_')) {
           setTimeout(() => {
-            toast.success(
-              t('themeAvailableInSettings', 'store'),
-              {
-                description: t('goToSettingsToApply', 'store'),
-                duration: 3000,
-              }
-            );
+            toast.success(t('themeAvailableInSettings', 'store'), {
+              description: t('goToSettingsToApply', 'store'),
+              duration: 3000,
+            });
           }, 1500);
         }
 
@@ -119,8 +117,8 @@ export function StoreClient() {
         const errorData = await response.json();
         toast.error(
           errorData.error?.message ||
-          errorData.error ||
-          t('errorPurchasingItem', 'store')
+            errorData.error ||
+            t('errorPurchasingItem', 'store')
         );
       }
     } catch {

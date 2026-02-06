@@ -1,7 +1,55 @@
 {
   "main": {
-    "title": "Rhyffy",
-    "subtitle": "Feel the beat, master the rhythm. A new rhythm game experience awaits you.",
-    "buttonText": "Start Playing"
+    "hero": {
+      "badge": "THE FUTURE OF RHYTHM",
+      "title1": "RHYTHM",
+      "title2": "REDEFINED",
+      "description": "A transcendent fusion of precise audio analysis and {br} stunning visual geometry. Pure. Immersive. Kinetic.",
+      "playNow": "PLAY NOW",
+      "studio": "STUDIO"
+    },
+    "stats": {
+      "livePulse": "Live Pulse Analytics",
+      "fullMeta": "Full Meta",
+      "activeNow": {
+        "label": "Active Now",
+        "description": "Synchronized rhythmists"
+      },
+      "globalBeats": {
+        "label": "Global Beats",
+        "description": "Peak performance notes"
+      },
+      "library": {
+        "label": "Library",
+        "description": "Analyzed frequencies"
+      },
+      "mastery": {
+        "label": "Mastery",
+        "description": "Average global precision"
+      }
+    },
+    "featured": {
+      "badge": "Sonic Selection",
+      "title": "THE HOT LIST",
+      "description": "Hand-picked frequencies dominating the community right now. {br} Pure kinetic energy, curated for precision.",
+      "exploreAll": "Explore All tracks",
+      "difficulty": "Difficulty",
+      "bpm": "BPM",
+      "initialize": "INITIALIZE SESSION",
+      "trending": "Trending Frequency"
+    },
+    "premium": {
+      "title": "EXPAND YOUR",
+      "highlight": "RESONANCE",
+      "description": "Unlock limitless uploads, artisan workstation tools, and {br} exclusive ultra-high fidelity audio tracks.",
+      "button": "GO PREMIUM",
+      "stats": "Community Stats"
+    },
+    "footer": {
+      "description": "The intersection of precise engineering and rhythmic kinetic art. Building the next dimension of interactive audio.",
+      "protocol": "Protocol",
+      "connect": "Connect",
+      "copyright": "Rhyffy Interactive System © 2026 / All Vectors Converged."
+    }
   }
 }

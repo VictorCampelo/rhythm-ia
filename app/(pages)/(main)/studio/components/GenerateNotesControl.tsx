@@ -36,7 +36,9 @@ export function GenerateNotesControl(props: GenerateNotesControlProps) {
               <Label>{props.t('difficulty', 'studio')}</Label>
               <RadioGroup
                 value={props.difficulty}
-                onValueChange={value => props.setDifficulty(value as Difficulty)}
+                onValueChange={value =>
+                  props.setDifficulty(value as Difficulty)
+                }
               >
                 <div className='flex items-center gap-2'>
                   <RadioGroupItem value='easy' id='easy' />

@@ -89,7 +89,7 @@ function TopHeaderSection(props: {
             </span>
             <span className='text-lg font-bold text-white'>
               {props.selectedMusic.precision !== undefined &&
-                props.selectedMusic.precision > 0
+              props.selectedMusic.precision > 0
                 ? `${props.selectedMusic.precision}%`
                 : '--%'}
             </span>
@@ -101,7 +101,7 @@ function TopHeaderSection(props: {
             </span>
             <span className='text-lg font-bold text-yellow-400'>
               {props.selectedMusic.bestScore !== undefined &&
-                props.selectedMusic.bestScore > 0
+              props.selectedMusic.bestScore > 0
                 ? `${props.selectedMusic.bestScore.toLocaleString()} pts`
                 : '0 pts'}
             </span>

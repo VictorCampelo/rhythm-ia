@@ -1,7 +1,55 @@
 {
   "main": {
-    "title": "Rhyffy",
-    "subtitle": "感受节拍，掌握节奏。全新的节奏游戏体验正等着您。",
-    "buttonText": "开始游戏"
+    "hero": {
+      "badge": "节奏的未来",
+      "title1": "RHYTHM",
+      "title2": "REDEFINED",
+      "description": "精密音频分析与{br}震撼视觉几何的超凡融合。纯粹。沉浸。动能。",
+      "playNow": "立即体验",
+      "studio": "工作室"
+    },
+    "stats": {
+      "livePulse": "实时脉冲分析",
+      "fullMeta": "完整元数据",
+      "activeNow": {
+        "label": "当前活跃",
+        "description": "同步中的节奏师"
+      },
+      "globalBeats": {
+        "label": "全球节拍",
+        "description": "峰值性能音符"
+      },
+      "library": {
+        "label": "曲库",
+        "description": "已分析的频率"
+      },
+      "mastery": {
+        "label": "精通",
+        "description": "全球平均精度"
+      }
+    },
+    "featured": {
+      "badge": "声波精选",
+      "title": "热门榜单",
+      "description": "当前统治社区的精选频率。{br}为精准而策划的纯粹动能。",
+      "exploreAll": "探索所有轨道",
+      "difficulty": "难度",
+      "bpm": "BPM",
+      "initialize": "初始化会话",
+      "trending": "趋势频率"
+    },
+    "premium": {
+      "title": "扩展您的",
+      "highlight": "共鸣",
+      "description": "解锁无限上传、专业工作站工具以及{br}独家超高保真音频轨道。",
+      "button": "开启高级版",
+      "stats": "社区统计"
+    },
+    "footer": {
+      "description": "精密工程与节奏动能艺术的交汇点。构建互动音频的下一个维度。",
+      "protocol": "协议",
+      "connect": "联系方式",
+      "copyright": "Rhyffy Interactive System © 2026 / 所有矢量均已收敛。"
+    }
   }
 }

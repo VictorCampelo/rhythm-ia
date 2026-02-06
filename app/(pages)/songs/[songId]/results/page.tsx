@@ -14,7 +14,9 @@ export async function generateMetadata({
   const { songId } = await params;
   // Busca todas as músicas e encontra a que corresponde ao slug
   const songs = await MusicService.getAllMusic();
-  const song = songs.find((s: Music) => slugify(s.title || s.songId) === songId);
+  const song = songs.find(
+    (s: Music) => slugify(s.title || s.songId) === songId
+  );
 
   if (!song) {
     return {
@@ -39,7 +41,9 @@ export default async function SongResultsPage({
 
   // Busca todas as músicas e encontra a que corresponde ao slug
   const songs = await MusicService.getAllMusic();
-  const song = songs.find((s: Music) => slugify(s.title || s.songId) === songId);
+  const song = songs.find(
+    (s: Music) => slugify(s.title || s.songId) === songId
+  );
 
   if (!song || song.songId.startsWith('uploaded-')) {
     notFound();

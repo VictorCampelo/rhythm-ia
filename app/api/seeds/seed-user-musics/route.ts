@@ -131,7 +131,7 @@ export async function GET() {
     // Clear existing test data first
     await userMusicsCollection.deleteMany({
       userId: 'test-user-id',
-      title: 'teste' // Remove old test data
+      title: 'teste', // Remove old test data
     });
 
     // Insert sample user music data

@@ -125,9 +125,7 @@ export default function RootLayout({
                 <ImagePreloader />
                 <div className='fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent pointer-events-none' />
                 <div className='fixed inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-pink-900/20 via-transparent to-transparent pointer-events-none' />
-                <main>
-                  {children}
-                </main>
+                <main>{children}</main>
                 <Toaster />
               </UserDataProvider>
             </AuthProvider>

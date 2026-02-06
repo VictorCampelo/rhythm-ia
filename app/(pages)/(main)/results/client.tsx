@@ -66,8 +66,8 @@ function ResultsContentComponent() {
             const errorData = await response.json();
             throw new Error(
               errorData.error?.message ||
-              errorData.error ||
-              'Failed to fetch results'
+                errorData.error ||
+                'Failed to fetch results'
             );
           }
           const { success, data } = await response.json();
@@ -280,7 +280,9 @@ function ResultsContentComponent() {
                     result.songId !== 'local' &&
                     !result.songId.startsWith('uploaded-')
                   ) {
-                    const targetSlug = slugify(result.songName || result.songId);
+                    const targetSlug = slugify(
+                      result.songName || result.songId
+                    );
                     router.push(`/songs/${targetSlug}/results`);
                   } else {
                     router.push('/songs');
@@ -288,10 +290,11 @@ function ResultsContentComponent() {
                 }}
                 variant='outline'
                 size='sm'
-                className={`group bg-slate-900/60 border-slate-700 hover:bg-slate-800/80 hover:border-yellow-400/70 hover:text-white transition-all duration-150 rounded-2xl text-xs sm:text-sm font-semibold ${result?.songId?.startsWith('uploaded-')
-                  ? 'opacity-60 cursor-not-allowed hover:border-slate-700 hover:bg-slate-900/60'
-                  : ''
-                  }`}
+                className={`group bg-slate-900/60 border-slate-700 hover:bg-slate-800/80 hover:border-yellow-400/70 hover:text-white transition-all duration-150 rounded-2xl text-xs sm:text-sm font-semibold ${
+                  result?.songId?.startsWith('uploaded-')
+                    ? 'opacity-60 cursor-not-allowed hover:border-slate-700 hover:bg-slate-900/60'
+                    : ''
+                }`}
                 disabled={result?.songId?.startsWith('uploaded-')}
                 title={
                   result?.songId?.startsWith('uploaded-')

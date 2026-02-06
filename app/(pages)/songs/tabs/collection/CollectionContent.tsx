@@ -91,66 +91,64 @@ export function CollectionContent({
     <TabLayout
       showBackground
       header={
-        <motion.div
-          initial={{ opacity: 0, y: -15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: shouldReduceMotion ? 0.1 : 0.4,
-            ease: 'easeOut',
-          }}
-        >
-          <TabFilterHeader
-            title={
-              <>
-                {t('tabs.collection.title', 'songs')} ({total})
-              </>
-            }
+        <div className='space-y-4'>
+          <motion.div
+            initial={{ opacity: 0, y: -15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: shouldReduceMotion ? 0.1 : 0.4,
+              ease: 'easeOut',
+            }}
           >
-            <SearchFilter
-              searchTerm={searchQuery}
-              setSearchTerm={onSearchChange}
-              filters={[
-                {
-                  name: 'genre',
-                  value: genreFilter,
-                  options: [
-                    {
-                      value: 'all',
-                      label: t('tabs.collection.allGenres', 'songs'),
-                    },
-                    ...genresFromApi.map(genre => ({
-                      value: genre,
-                      label: genre,
-                    })),
-                  ],
-                  onChange: onGenreChange,
-                },
-                {
-                  name: 'status',
-                  value: statusFilter,
-                  options: [
-                    {
-                      value: 'all',
-                      label: t('tabs.collection.allStatus', 'songs'),
-                    },
-                    {
-                      value: 'draft',
-                      label: t('tabs.collection.draft', 'songs'),
-                    },
-                    {
-                      value: 'published',
-                      label: t('tabs.collection.published', 'songs'),
-                    },
-                  ],
-                  onChange: onStatusChange,
-                },
-              ]}
-              clearFilters={onClearFilters}
-              hasActiveFilters={genreFilter !== 'all' || statusFilter !== 'all'}
-              filteredCount={total}
+            <TabFilterHeader
+              title={t('tabs.collection.title', 'songs')}
+              subtitle={t('tabs.collection.subtitle', 'songs')}
             />
-          </TabFilterHeader>
-        </motion.div>
+          </motion.div>
+          <SearchFilter
+            searchTerm={searchQuery}
+            setSearchTerm={onSearchChange}
+            filters={[
+              {
+                name: t('tabs.library.filters.genre', 'songs'),
+                value: genreFilter,
+                options: [
+                  {
+                    value: 'all',
+                    label: t('tabs.collection.allGenres', 'songs'),
+                  },
+                  ...genresFromApi.map(genre => ({
+                    value: genre,
+                    label: genre,
+                  })),
+                ],
+                onChange: onGenreChange,
+              },
+              {
+                name: t('tabs.collection.status', 'songs'),
+                value: statusFilter,
+                options: [
+                  {
+                    value: 'all',
+                    label: t('tabs.collection.allStatus', 'songs'),
+                  },
+                  {
+                    value: 'draft',
+                    label: t('tabs.collection.draft', 'songs'),
+                  },
+                  {
+                    value: 'published',
+                    label: t('tabs.collection.published', 'songs'),
+                  },
+                ],
+                onChange: onStatusChange,
+              },
+            ]}
+            clearFilters={onClearFilters}
+            hasActiveFilters={genreFilter !== 'all' || statusFilter !== 'all'}
+            filteredCount={total}
+          />
+        </div>
       }
     >
       <motion.div
@@ -195,8 +193,9 @@ export function CollectionContent({
                   <span className='font-semibold'>
                     {music.pointPrice > 0 ? (
                       <span className='text-yellow-300'>
-                        {POINT_VALUES[music.rarity as keyof typeof POINT_VALUES] ||
-                          music.pointPrice}{' '}
+                        {POINT_VALUES[
+                          music.rarity as keyof typeof POINT_VALUES
+                        ] || music.pointPrice}{' '}
                         points
                       </span>
                     ) : (

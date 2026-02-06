@@ -38,7 +38,7 @@ export function LanguageSelector() {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align='end'
-        className='w-48 bg-gray-900/95 backdrop-blur-lg border border-white/10 rounded-lg overflow-hidden'
+        className='w-48 bg-gray-900/95 backdrop-blur-lg border border-white/10 rounded-lg overflow-hidden z-[150]'
       >
         {languages.map(lang => (
           <DropdownMenuItem

@@ -43,13 +43,15 @@ export const SongCard = memo(function SongCard({
     if (!song.isPremium && !song.isExclusive) return true;
     if (song.accessLevel) {
       if (song.accessLevel === 'free') return true;
-      if (song.accessLevel === 'premium' && (isPremium() || isPremiumPlus())) return true;
+      if (song.accessLevel === 'premium' && (isPremium() || isPremiumPlus()))
+        return true;
       if (song.accessLevel === 'premium_plus' && isPremiumPlus()) return true;
       return false;
     }
     if (song.premiumLevel) {
       if (song.premiumLevel === 'basic') return true;
-      if (song.premiumLevel === 'premium' && (isPremium() || isPremiumPlus())) return true;
+      if (song.premiumLevel === 'premium' && (isPremium() || isPremiumPlus()))
+        return true;
       if (song.premiumLevel === 'premium_plus' && isPremiumPlus()) return true;
       return false;
     }
@@ -59,18 +61,32 @@ export const SongCard = memo(function SongCard({
   };
 
   const isPremiumSong = (): boolean => {
-    return song.accessLevel === 'premium' || song.accessLevel === 'premium_plus' ||
-      song.premiumLevel === 'premium' || song.premiumLevel === 'premium_plus' || song.isPremium || false;
+    return (
+      song.accessLevel === 'premium' ||
+      song.accessLevel === 'premium_plus' ||
+      song.premiumLevel === 'premium' ||
+      song.premiumLevel === 'premium_plus' ||
+      song.isPremium ||
+      false
+    );
   };
 
   const isExclusiveSong = (): boolean => {
-    return song.accessLevel === 'premium_plus' || song.premiumLevel === 'premium_plus' || song.isExclusive || false;
+    return (
+      song.accessLevel === 'premium_plus' ||
+      song.premiumLevel === 'premium_plus' ||
+      song.isExclusive ||
+      false
+    );
   };
 
   const getDifficultyColor = (difficulty: number) => {
-    if (difficulty <= 1) return 'bg-emerald-500/30 text-emerald-200 border-emerald-400/50';
-    if (difficulty <= 2) return 'bg-blue-500/30 text-blue-200 border-blue-400/50';
-    if (difficulty <= 3) return 'bg-amber-500/30 text-amber-200 border-amber-400/50';
+    if (difficulty <= 1)
+      return 'bg-emerald-500/30 text-emerald-200 border-emerald-400/50';
+    if (difficulty <= 2)
+      return 'bg-blue-500/30 text-blue-200 border-blue-400/50';
+    if (difficulty <= 3)
+      return 'bg-amber-500/30 text-amber-200 border-amber-400/50';
     if (difficulty <= 4) return 'bg-red-500/30 text-red-200 border-red-400/50';
     return 'bg-purple-500/30 text-purple-200 border-purple-400/50';
   };
@@ -109,15 +125,18 @@ export const SongCard = memo(function SongCard({
     return null;
   };
 
-  const rankBadge = isLoggedIn && song.userStats?.hasPlayed ? (
-    <motion.div
-      initial={{ scale: 0 }}
-      animate={{ scale: 1 }}
-      className='bg-gradient-to-r from-yellow-500/50 to-orange-500/50 backdrop-blur-md border border-yellow-400/70 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg shadow-yellow-500/30'
-    >
-      <span className='text-xs font-bold text-yellow-100'>{song.userStats.bestRank}</span>
-    </motion.div>
-  ) : null;
+  const rankBadge =
+    isLoggedIn && song.userStats?.hasPlayed ? (
+      <motion.div
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        className='bg-gradient-to-r from-yellow-500/50 to-orange-500/50 backdrop-blur-md border border-yellow-400/70 rounded-full w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shadow-lg shadow-yellow-500/30'
+      >
+        <span className='text-xs font-bold text-yellow-100'>
+          {song.userStats.bestRank}
+        </span>
+      </motion.div>
+    ) : null;
 
   const difficultyBadge = (
     <motion.div
@@ -128,15 +147,18 @@ export const SongCard = memo(function SongCard({
     </motion.div>
   );
 
-  const subtitle = isLoggedIn && song.userStats?.hasPlayed ? (
-    <motion.div
-      initial={{ opacity: 0, y: 5 }}
-      animate={{ opacity: 1, y: 0 }}
-      className='text-xs text-indigo-300 font-medium'
-    >
-      {t('stats.best', 'songs.tabs.library')}: {song.userStats.bestScore.toLocaleString()} {t('stats.points', 'songs.tabs.library')}
-    </motion.div>
-  ) : null;
+  const subtitle =
+    isLoggedIn && song.userStats?.hasPlayed ? (
+      <motion.div
+        initial={{ opacity: 0, y: 5 }}
+        animate={{ opacity: 1, y: 0 }}
+        className='text-xs text-indigo-300 font-medium'
+      >
+        {t('stats.best', 'songs.tabs.library')}:{' '}
+        {song.userStats.bestScore.toLocaleString()}{' '}
+        {t('stats.points', 'songs.tabs.library')}
+      </motion.div>
+    ) : null;
 
   const fullCard = (
     <MusicCard
@@ -146,7 +168,12 @@ export const SongCard = memo(function SongCard({
       onClick={onClick}
       onHoverStart={() => onHover?.(song)}
       onHoverEnd={() => onHover?.(null)}
-      badgesLeft={<>{rankBadge}{getPremiumBadge()}</>}
+      badgesLeft={
+        <>
+          {rankBadge}
+          {getPremiumBadge()}
+        </>
+      }
       badgesRight={difficultyBadge}
       subtitle={subtitle}
       shouldReduceMotion={shouldReduceMotion}
@@ -157,7 +184,9 @@ export const SongCard = memo(function SongCard({
   if (!canAccessSong()) {
     return (
       <AccessGate
-        feature={isExclusiveSong() ? 'MUSIC_EXCLUSIVE_SONGS' : 'MUSIC_PREMIUM_SONGS'}
+        feature={
+          isExclusiveSong() ? 'MUSIC_EXCLUSIVE_SONGS' : 'MUSIC_PREMIUM_SONGS'
+        }
         fallback={
           <motion.div
             whileHover={{ scale: shouldReduceMotion ? 1 : 1.08 }}
@@ -195,7 +224,10 @@ export const SongCard = memo(function SongCard({
                 )}
                 <motion.div
                   className='absolute inset-0 rounded-full bg-gradient-to-t from-black/80 via-black/50 to-transparent'
-                  whileHover={{ background: 'linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.4), transparent)' }}
+                  whileHover={{
+                    background:
+                      'linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.4), transparent)',
+                  }}
                   transition={{ duration: 0.3 }}
                 />
                 {getPremiumBadge() && (
@@ -214,7 +246,11 @@ export const SongCard = memo(function SongCard({
                 >
                   <motion.div
                     animate={shouldReduceMotion ? {} : { y: [0, -5, 0] }}
-                    transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
+                    transition={{
+                      repeat: Infinity,
+                      duration: 1.8,
+                      ease: 'easeInOut',
+                    }}
                     className='text-center'
                   >
                     <motion.div
@@ -238,8 +274,12 @@ export const SongCard = memo(function SongCard({
               whileHover={{ y: -2 }}
               transition={{ duration: 0.2 }}
             >
-              <h4 className='font-semibold text-slate-400 text-xs sm:text-sm truncate group-hover:text-slate-300 transition-colors duration-300'>{song.title}</h4>
-              <p className='text-xs text-slate-500 truncate group-hover:text-slate-400 transition-colors duration-300'>{song.artist}</p>
+              <h4 className='font-semibold text-slate-400 text-xs sm:text-sm truncate group-hover:text-slate-300 transition-colors duration-300'>
+                {song.title}
+              </h4>
+              <p className='text-xs text-slate-500 truncate group-hover:text-slate-400 transition-colors duration-300'>
+                {song.artist}
+              </p>
             </motion.div>
           </motion.div>
         }

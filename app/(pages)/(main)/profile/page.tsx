@@ -6,7 +6,16 @@ import Link from 'next/link';
 import { AccessGate } from '@/components/premium/AccessGate';
 import { useAchievements } from '@/hooks/use-achievements';
 import { useIntl } from '@/providers/IntlProvider';
-import { Flame, Heart, Info, Mail, Shield, Star, Trophy, Zap } from 'lucide-react';
+import {
+  Flame,
+  Heart,
+  Info,
+  Mail,
+  Shield,
+  Star,
+  Trophy,
+  Zap,
+} from 'lucide-react';
 import { ProfileInfo } from './components/ProfileInfo';
 import { SubscriptionProfileCard } from './components/SubscriptionProfileCard';
 import { UserStats } from './components/UserStats';
@@ -204,29 +213,63 @@ export default function ProfilePage() {
             {/* System Nodes Section */}
             <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
               {[
-                { title: 'About Rhyffy', href: '/about', icon: Info, color: 'text-blue-400', bg: 'bg-blue-500/10', desc: 'Our Mission & Vision' },
-                { title: 'Support Us', href: '/donate', icon: Heart, color: 'text-red-400', bg: 'bg-red-500/10', desc: 'Secure the Frequency' },
-                { title: 'Contact', href: '/contact', icon: Mail, color: 'text-primary', bg: 'bg-primary/10', desc: 'Feedback & Support' },
-                { title: 'Privacy/Legal', href: '/privacy', icon: Shield, color: 'text-emerald-400', bg: 'bg-emerald-500/10', desc: 'Protocols & Rights' },
-              ].map((node) => (
+                {
+                  title: 'About Rhyffy',
+                  href: '/about',
+                  icon: Info,
+                  color: 'text-blue-400',
+                  bg: 'bg-blue-500/10',
+                  desc: 'Our Mission & Vision',
+                },
+                {
+                  title: 'Support Us',
+                  href: '/donate',
+                  icon: Heart,
+                  color: 'text-red-400',
+                  bg: 'bg-red-500/10',
+                  desc: 'Secure the Frequency',
+                },
+                {
+                  title: 'Contact',
+                  href: '/contact',
+                  icon: Mail,
+                  color: 'text-primary',
+                  bg: 'bg-primary/10',
+                  desc: 'Feedback & Support',
+                },
+                {
+                  title: 'Privacy/Legal',
+                  href: '/privacy',
+                  icon: Shield,
+                  color: 'text-emerald-400',
+                  bg: 'bg-emerald-500/10',
+                  desc: 'Protocols & Rights',
+                },
+              ].map(node => (
                 <Link key={node.href} href={node.href}>
                   <motion.div
                     whileHover={{ scale: 1.02, y: -5 }}
                     whileTap={{ scale: 0.98 }}
                     className='p-5 rounded-[2rem] bg-white/[0.02] border border-white/5 hover:bg-white/[0.05] transition-all group overflow-hidden relative'
                   >
-                    <div className={`absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity`}>
+                    <div
+                      className={`absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity`}
+                    >
                       <node.icon size={80} />
                     </div>
                     <div className='flex items-center gap-4 relative z-10'>
-                      <div className={`p-2.5 rounded-xl ${node.bg} ${node.color} border border-white/5`}>
+                      <div
+                        className={`p-2.5 rounded-xl ${node.bg} ${node.color} border border-white/5`}
+                      >
                         <node.icon size={18} />
                       </div>
                       <div className='space-y-0.5'>
                         <h4 className='font-black uppercase tracking-widest text-[10px] text-white group-hover:text-primary transition-colors'>
                           {node.title}
                         </h4>
-                        <p className='text-[9px] font-bold text-white/20 uppercase tracking-widest'>{node.desc}</p>
+                        <p className='text-[9px] font-bold text-white/20 uppercase tracking-widest'>
+                          {node.desc}
+                        </p>
                       </div>
                     </div>
                   </motion.div>

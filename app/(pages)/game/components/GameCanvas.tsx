@@ -11,7 +11,7 @@ import {
   handleMouseMoveCoords,
   handleTouch,
   handleTouchMove,
-  triggerSpaceClick
+  triggerSpaceClick,
 } from '@/(pages)/game/utils/event-handlers';
 import {
   GameCanvasProps,
@@ -360,7 +360,11 @@ export default function GameCanvas({
       onMouseMove: (e: any) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const coords = getCanvasCoordinates(e.nativeEvent.clientX, e.nativeEvent.clientY, canvas);
+        const coords = getCanvasCoordinates(
+          e.nativeEvent.clientX,
+          e.nativeEvent.clientY,
+          canvas
+        );
         if (coords) {
           mousePosRef.current = coords;
 
@@ -377,12 +381,7 @@ export default function GameCanvas({
         }
       },
     };
-  }, [
-    isMobile,
-    isStudioMode,
-    handleClickEvent,
-    visualEffectsRef,
-  ]);
+  }, [isMobile, isStudioMode, handleClickEvent, visualEffectsRef]);
 
   const eventHandlers = useMemo(() => {
     if (isMobile) {
@@ -412,7 +411,9 @@ export default function GameCanvas({
     visualEffectsRef,
   ]);
 
-  const audioRef = useRef<HTMLAudioElement>(musicPlayer?.getAudioElement() || ({} as HTMLAudioElement));
+  const audioRef = useRef<HTMLAudioElement>(
+    musicPlayer?.getAudioElement() || ({} as HTMLAudioElement)
+  );
 
   return (
     <div className='relative w-full h-full rounded-2xl overflow-hidden'>

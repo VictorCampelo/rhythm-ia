@@ -9,7 +9,8 @@
     "achievements": "実績",
     "menu": "メニュー",
     "toggleMenu": "メニューを切り替え",
-    "settings": "テーマ"
+    "settings": "テーマ",
+    "challenges": "チャレンジ"
   },
   "hero": {
     "pulseIndicator": "パルスインジケーター"
@@ -32,5 +33,14 @@
     "readyForAnalysis": "分析準備完了",
     "analyzeAndPlay": "分析してプレイ",
     "support": "サポート: MP3, WAV, OGG, FLAC"
+  },
+  "common": {
+    "footer": {
+      "about": "アバウト",
+      "privacy": "プライバシー",
+      "legal": "規約",
+      "donate": "寄付",
+      "contact": "お問い合わせ"
+    }
   }
 }

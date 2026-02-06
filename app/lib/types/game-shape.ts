@@ -1,4 +1,11 @@
-export type ShapeType = 'circle' | 'diamond' | 'hexagon' | 'heart' | 'star' | 'gem' | 'note';
+export type ShapeType =
+  | 'circle'
+  | 'diamond'
+  | 'hexagon'
+  | 'heart'
+  | 'star'
+  | 'gem'
+  | 'note';
 
 export interface NoteShapes {
   circle: ShapeType;

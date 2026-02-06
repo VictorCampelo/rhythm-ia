@@ -220,7 +220,10 @@ export default function StudioClient() {
   // Handle playGroup custom event
   useEffect(() => {
     const handlePlayGroup = (event: Event) => {
-      const customEvent = event as CustomEvent<{ startTime: number; endTime: number }>;
+      const customEvent = event as CustomEvent<{
+        startTime: number;
+        endTime: number;
+      }>;
       const audio = audioRef.current;
       if (audio && customEvent.detail) {
         const { startTime, endTime } = customEvent.detail;

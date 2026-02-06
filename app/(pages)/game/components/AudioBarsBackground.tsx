@@ -107,9 +107,11 @@ const calculateIntensity = (
   currentTime: number
 ): number => {
   const nearbyPeaks = peaks.filter(
-    (p) => Math.abs(p.time - currentTime) < PEAK_TIME_WINDOW
+    p => Math.abs(p.time - currentTime) < PEAK_TIME_WINDOW
   );
-  return nearbyPeaks.reduce((sum, p) => sum + p.strength, 0) / INTENSITY_DIVISOR;
+  return (
+    nearbyPeaks.reduce((sum, p) => sum + p.strength, 0) / INTENSITY_DIVISOR
+  );
 };
 
 /**
@@ -130,16 +132,18 @@ export default function AudioBarsBackground({
   const frameRef = useRef<number | null>(null);
   const barsRef = useRef<number[]>([]);
   const lastUpdateRef = useRef<number>(0);
-  const particlesRef = useRef<Array<{
-    x: number;
-    y: number;
-    vx: number;
-    vy: number;
-    size: number;
-    life: number;
-    maxLife: number;
-    color: string;
-  }>>([]);
+  const particlesRef = useRef<
+    Array<{
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      size: number;
+      life: number;
+      maxLife: number;
+      color: string;
+    }>
+  >([]);
 
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
@@ -158,7 +162,9 @@ export default function AudioBarsBackground({
 
     // Create audio context and analyser only once
     if (!audioContextRef.current) {
-      const audioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+      const audioContext = new (window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext)();
       audioContextRef.current = audioContext;
 
       const analyser = audioContext.createAnalyser();
@@ -212,7 +218,8 @@ export default function AudioBarsBackground({
       let count = 0;
 
       const startSample = i * samplesPerBar;
-      const endSample = i === barCount - 1 ? sampleCount : (i + 1) * samplesPerBar;
+      const endSample =
+        i === barCount - 1 ? sampleCount : (i + 1) * samplesPerBar;
 
       for (let j = startSample; j < endSample; j++) {
         // Convert from 0-255 range to -1 to 1 range, then take absolute amplitude
@@ -285,21 +292,27 @@ export default function AudioBarsBackground({
 
     // Calculate overall intensity for particles
     const intensity = hasRealData
-      ? waveformData.reduce((a: number, b: number) => a + b, 0) / waveformData.length
+      ? waveformData.reduce((a: number, b: number) => a + b, 0) /
+        waveformData.length
       : calculateIntensity(peaks, currentTime);
 
     // Create new particles when audio intensity is high
     if (isPlaying && intensity > 0.15 && Math.random() < intensity * 0.4) {
       const barIndex = Math.floor(Math.random() * barCount);
-      const barX = (barIndex * w) / barCount + (w / barCount) / 2;
-      const barH = Math.max(h * BAR_MIN_HEIGHT_RATIO, barsRef.current[barIndex] * h * BAR_MAX_HEIGHT_RATIO);
+      const barX = (barIndex * w) / barCount + w / barCount / 2;
+      const barH = Math.max(
+        h * BAR_MIN_HEIGHT_RATIO,
+        barsRef.current[barIndex] * h * BAR_MAX_HEIGHT_RATIO
+      );
 
       particlesRef.current.push({
         x: barX + (Math.random() - 0.5) * 20,
         y: h - barH,
         vx: (Math.random() - 0.5) * 2,
         vy: -Math.random() * 2 - 1,
-        size: PARTICLE_SIZE_MIN + Math.random() * (PARTICLE_SIZE_MAX - PARTICLE_SIZE_MIN),
+        size:
+          PARTICLE_SIZE_MIN +
+          Math.random() * (PARTICLE_SIZE_MAX - PARTICLE_SIZE_MIN),
         life: 0,
         maxLife: 60 + Math.random() * 60,
         color: BAR_COLORS[Math.floor(Math.random() * BAR_COLORS.length)],
@@ -307,14 +320,23 @@ export default function AudioBarsBackground({
     }
 
     // Update particles
-    particlesRef.current = particlesRef.current.filter((particle: { x: number; y: number; vx: number; vy: number; life: number; maxLife: number; }) => {
-      particle.x += particle.vx;
-      particle.y += particle.vy;
-      particle.vy += 0.1; // gravity
-      particle.life++;
+    particlesRef.current = particlesRef.current.filter(
+      (particle: {
+        x: number;
+        y: number;
+        vx: number;
+        vy: number;
+        life: number;
+        maxLife: number;
+      }) => {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.vy += 0.1; // gravity
+        particle.life++;
 
-      return particle.life < particle.maxLife && particle.y < h + 50;
-    });
+        return particle.life < particle.maxLife && particle.y < h + 50;
+      }
+    );
 
     // Limit particle count
     if (particlesRef.current.length > PARTICLE_COUNT) {
@@ -330,7 +352,8 @@ export default function AudioBarsBackground({
         target = waveformData[i] || 0;
       } else if (isPlaying) {
         // Fallback: use peaks-based intensity with natural variation
-        const naturalVariation = Math.sin(i * 0.8 + currentTime * 8) * 0.2 + 0.8;
+        const naturalVariation =
+          Math.sin(i * 0.8 + currentTime * 8) * 0.2 + 0.8;
         target = intensity * naturalVariation;
       } else {
         // Not playing: minimal ambient animation
@@ -338,7 +361,8 @@ export default function AudioBarsBackground({
       }
 
       // Smooth transition for natural feel
-      barsRef.current[i] += (target - barsRef.current[i]) * BAR_SMOOTHING_FACTOR;
+      barsRef.current[i] +=
+        (target - barsRef.current[i]) * BAR_SMOOTHING_FACTOR;
     }
 
     // Draw bars with glow effect
@@ -347,7 +371,10 @@ export default function AudioBarsBackground({
 
     for (let i = 0; i < barCount; i++) {
       const x = i * barWidth;
-      const barH = Math.max(h * BAR_MIN_HEIGHT_RATIO, barsRef.current[i] * h * BAR_MAX_HEIGHT_RATIO);
+      const barH = Math.max(
+        h * BAR_MIN_HEIGHT_RATIO,
+        barsRef.current[i] * h * BAR_MAX_HEIGHT_RATIO
+      );
       const colorIdx = Math.floor((i / barCount) * BAR_COLORS.length);
 
       // Draw glow/shadow effect first (skip in performance mode)
@@ -357,18 +384,35 @@ export default function AudioBarsBackground({
         ctx.globalAlpha = 0.3;
 
         const glowGradient = ctx.createLinearGradient(0, h, 0, h - barH * 1.2);
-        glowGradient.addColorStop(GRADIENT_STOP_START, BAR_COLORS[colorIdx] + '60');
-        glowGradient.addColorStop(GRADIENT_STOP_END, BAR_COLORS[colorIdx] + '00');
+        glowGradient.addColorStop(
+          GRADIENT_STOP_START,
+          BAR_COLORS[colorIdx] + '60'
+        );
+        glowGradient.addColorStop(
+          GRADIENT_STOP_END,
+          BAR_COLORS[colorIdx] + '00'
+        );
 
         ctx.fillStyle = glowGradient;
-        ctx.fillRect(x + gap / GAP_DIVISOR - 2, h - barH * 1.2, barWidth - gap + 4, barH * 1.2);
+        ctx.fillRect(
+          x + gap / GAP_DIVISOR - 2,
+          h - barH * 1.2,
+          barWidth - gap + 4,
+          barH * 1.2
+        );
         ctx.restore();
       }
 
       // Draw main bar
       const gradient = ctx.createLinearGradient(0, h, 0, h - barH);
-      gradient.addColorStop(GRADIENT_STOP_START, BAR_COLORS[colorIdx] + GRADIENT_START_OPACITY);
-      gradient.addColorStop(GRADIENT_STOP_END, BAR_COLORS[colorIdx] + GRADIENT_END_OPACITY);
+      gradient.addColorStop(
+        GRADIENT_STOP_START,
+        BAR_COLORS[colorIdx] + GRADIENT_START_OPACITY
+      );
+      gradient.addColorStop(
+        GRADIENT_STOP_END,
+        BAR_COLORS[colorIdx] + GRADIENT_END_OPACITY
+      );
 
       ctx.fillStyle = gradient;
       ctx.fillRect(x + gap / GAP_DIVISOR, h - barH, barWidth - gap, barH);
@@ -381,7 +425,7 @@ export default function AudioBarsBackground({
       ctx.globalAlpha = PARTICLE_OPACITY;
 
       for (const particle of particlesRef.current) {
-        const alpha = 1 - (particle.life / particle.maxLife);
+        const alpha = 1 - particle.life / particle.maxLife;
         ctx.globalAlpha = PARTICLE_OPACITY * alpha;
 
         ctx.fillStyle = particle.color;
@@ -427,7 +471,7 @@ export default function AudioBarsBackground({
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none"
+      className='absolute inset-0 w-full h-full pointer-events-none'
       style={{ mixBlendMode: 'screen', opacity: CANVAS_OPACITY }}
     />
   );

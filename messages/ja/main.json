@@ -1,7 +1,55 @@
 {
   "main": {
-    "title": "Rhyffy",
-    "subtitle": "ビートを感じ、リズムをマスターしましょう。新しいリズムゲーム体験があなたを待っています。",
-    "buttonText": "ゲームを始める"
+    "hero": {
+      "badge": "リズムの未来",
+      "title1": "RHYTHM",
+      "title2": "REDEFINED",
+      "description": "精密なオーディオ分析と{br}圧倒的なビジュアル幾何学の超越的な融合。純粋。没入。キネティック。",
+      "playNow": "今すぐプレイ",
+      "studio": "スタジオ"
+    },
+    "stats": {
+      "livePulse": "ライブ・パルス分析",
+      "fullMeta": "全メタデータ",
+      "activeNow": {
+        "label": "現在のプレイヤー",
+        "description": "同期されたリズミスト"
+      },
+      "globalBeats": {
+        "label": "グローバル・ビート",
+        "description": "ピーク時のパフォーマンスノート"
+      },
+      "library": {
+        "label": "ライブラリ",
+        "description": "分析された周波数"
+      },
+      "mastery": {
+        "label": "マスタリー",
+        "description": "世界平均の精度"
+      }
+    },
+    "featured": {
+      "badge": "ソニック・セレクション",
+      "title": "ホットリスト",
+      "description": "現在コミュニティを席巻している、厳選された周波数。{br}精密にキュレートされた、純粋な運動エネルギー。",
+      "exploreAll": "すべてのトラックを探索",
+      "difficulty": "難易度",
+      "bpm": "BPM",
+      "initialize": "セッションを開始",
+      "trending": "トレンド周波数"
+    },
+    "premium": {
+      "title": "あなたの",
+      "highlight": "レゾナンスを拡大",
+      "description": "無制限のアップロード、職人レベルのワークツール、{br}独占的な超高忠実度オーディオトラックをアンロック。",
+      "button": "プレミアムになる",
+      "stats": "コミュニティ統計"
+    },
+    "footer": {
+      "description": "精密なエンジニアリングとリズムのキネティック・アートの交差点。インタラクティブ・オーディオの次なる次元を構築する。",
+      "protocol": "プロトコル",
+      "connect": "接続",
+      "copyright": "Rhyffy Interactive System © 2026 / すべてのベクトルが収束。"
+    }
   }
 }

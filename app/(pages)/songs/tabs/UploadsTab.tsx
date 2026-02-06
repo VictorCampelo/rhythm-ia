@@ -84,7 +84,10 @@ export function UploadsTab({
                 </div>
               </div>
 
-              <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}>
+              <motion.div
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.98 }}
+              >
                 <Button
                   variant='outline'
                   onClick={() => fileInput.current?.click()}
@@ -108,7 +111,9 @@ export function UploadsTab({
           </Card>
 
           {/* Selected File & Play Section */}
-          <Card className={`bg-gradient-to-br from-slate-900/90 to-slate-800/70 border-slate-700/50 backdrop-blur-sm overflow-hidden relative transition-all duration-300 ${audioFile ? 'opacity-100' : 'opacity-50'}`}>
+          <Card
+            className={`bg-gradient-to-br from-slate-900/90 to-slate-800/70 border-slate-700/50 backdrop-blur-sm overflow-hidden relative transition-all duration-300 ${audioFile ? 'opacity-100' : 'opacity-50'}`}
+          >
             <CardContent className='p-4 sm:p-6 relative z-10 space-y-4 h-full flex flex-col justify-center'>
               {audioFile ? (
                 <motion.div
@@ -137,29 +142,35 @@ export function UploadsTab({
                       className='grid grid-cols-3 gap-2 sm:gap-3'
                       onValueChange={setDifficulty}
                     >
-                      {(['easy', 'medium', 'hard'] as const).map((diff) => (
+                      {(['easy', 'medium', 'hard'] as const).map(diff => (
                         <div key={diff}>
-                          <RadioGroupItem value={diff} id={diff} className='peer sr-only' />
+                          <RadioGroupItem
+                            value={diff}
+                            id={diff}
+                            className='peer sr-only'
+                          />
                           <Label
                             htmlFor={diff}
-                            className={`flex items-center justify-center rounded-xl border-2 p-2.5 sm:p-3 cursor-pointer transition-all ${difficulty === diff
-                              ? diff === 'easy'
-                                ? 'bg-emerald-500/20 border-emerald-500'
-                                : diff === 'medium'
-                                  ? 'bg-blue-500/20 border-blue-500'
-                                  : 'bg-rose-500/20 border-rose-500'
-                              : 'bg-slate-800/30 border-slate-700/50 hover:border-slate-600'
-                              }`}
+                            className={`flex items-center justify-center rounded-xl border-2 p-2.5 sm:p-3 cursor-pointer transition-all ${
+                              difficulty === diff
+                                ? diff === 'easy'
+                                  ? 'bg-emerald-500/20 border-emerald-500'
+                                  : diff === 'medium'
+                                    ? 'bg-blue-500/20 border-blue-500'
+                                    : 'bg-rose-500/20 border-rose-500'
+                                : 'bg-slate-800/30 border-slate-700/50 hover:border-slate-600'
+                            }`}
                           >
                             <span
-                              className={`text-xs sm:text-sm font-bold uppercase ${difficulty === diff
-                                ? diff === 'easy'
-                                  ? 'text-emerald-400'
-                                  : diff === 'medium'
-                                    ? 'text-blue-400'
-                                    : 'text-rose-400'
-                                : 'text-slate-400'
-                                }`}
+                              className={`text-xs sm:text-sm font-bold uppercase ${
+                                difficulty === diff
+                                  ? diff === 'easy'
+                                    ? 'text-emerald-400'
+                                    : diff === 'medium'
+                                      ? 'text-blue-400'
+                                      : 'text-rose-400'
+                                  : 'text-slate-400'
+                              }`}
                             >
                               {t(`difficulty.${diff}`, 'uploads')}
                             </span>

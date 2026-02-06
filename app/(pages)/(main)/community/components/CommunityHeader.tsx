@@ -234,7 +234,7 @@ function QuickStatsSummary(props: {
         <div className='flex flex-col'>
           <span className='text-sm sm:text-base lg:text-lg font-black text-white leading-none'>
             {props.communityStats?.totalUsers !== undefined &&
-              props.communityStats.totalUsers >= 1000
+            props.communityStats.totalUsers >= 1000
               ? `${(props.communityStats.totalUsers / 1000).toFixed(1)}K+`
               : (props.communityStats?.totalUsers ?? '...')}
           </span>
@@ -255,7 +255,7 @@ function QuickStatsSummary(props: {
         <div className='flex flex-col'>
           <span className='text-sm sm:text-base lg:text-lg font-black text-white leading-none'>
             {props.communityStats?.totalResults !== undefined &&
-              props.communityStats.totalResults >= 1000
+            props.communityStats.totalResults >= 1000
               ? `${(props.communityStats.totalResults / 1000).toFixed(1)}K+`
               : (props.communityStats?.totalResults ?? '...')}
           </span>

@@ -45,7 +45,6 @@ function EmptyState(props: { t: (key: string, namespace?: string) => string }) {
   );
 }
 
-
 export function CommunityMainContent(props: {
   t: (key: string, namespace?: string) => string;
   results: GameResultWithUser[];

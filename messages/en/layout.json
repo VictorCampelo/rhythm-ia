@@ -9,7 +9,8 @@
     "achievements": "Achievements",
     "menu": "Menu",
     "toggleMenu": "Toggle menu",
-    "settings": "Themes"
+    "settings": "Themes",
+    "challenges": "Challenges"
   },
   "hero": {
     "pulseIndicator": "Pulse indicator"
@@ -32,5 +33,14 @@
     "readyForAnalysis": "Ready for analysis",
     "analyzeAndPlay": "Analyze and Play",
     "support": "Support: MP3, WAV, OGG, FLAC"
+  },
+  "common": {
+    "footer": {
+      "about": "About",
+      "privacy": "Privacy",
+      "legal": "Legal",
+      "donate": "Donate",
+      "contact": "Contact"
+    }
   }
 }

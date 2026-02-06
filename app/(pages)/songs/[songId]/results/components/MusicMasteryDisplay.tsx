@@ -105,7 +105,7 @@ export function MusicMasteryDisplay({
                 <Badge
                   className={
                     masteryLevelColors[
-                    masteryLevel as keyof typeof masteryLevelColors
+                      masteryLevel as keyof typeof masteryLevelColors
                     ]
                   }
                 >

@@ -132,7 +132,6 @@ export function DailyChallengesTab() {
     );
   }
 
-
   if (!todayChallenge) {
     return (
       <Card className='bg-slate-800/50 border-slate-700'>

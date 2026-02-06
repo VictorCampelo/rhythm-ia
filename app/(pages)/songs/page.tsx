@@ -190,16 +190,22 @@ function SongsPageContent() {
                               <motion.button
                                 initial={{ opacity: 0, scale: 0.9 }}
                                 animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.2, delay: index * 0.04 }}
-                                onClick={() => hasAccess && setActiveTab(tab.id as any)}
+                                transition={{
+                                  duration: 0.2,
+                                  delay: index * 0.04,
+                                }}
+                                onClick={() =>
+                                  hasAccess && setActiveTab(tab.id as any)
+                                }
                                 disabled={!hasAccess}
                                 className={`
                                   relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200
-                                  ${isActive
-                                    ? `text-white bg-gradient-to-br ${tab.gradient} ${tab.shadowColor} shadow-lg`
-                                    : hasAccess
-                                      ? 'text-slate-400 hover:text-white hover:bg-white/5'
-                                      : 'text-slate-600 cursor-not-allowed'
+                                  ${
+                                    isActive
+                                      ? `text-white bg-gradient-to-br ${tab.gradient} ${tab.shadowColor} shadow-lg`
+                                      : hasAccess
+                                        ? 'text-slate-400 hover:text-white hover:bg-white/5'
+                                        : 'text-slate-600 cursor-not-allowed'
                                   }
                                 `}
                               >
@@ -216,7 +222,9 @@ function SongsPageContent() {
                             >
                               <span>{tab.label}</span>
                               {!hasAccess && (
-                                <span className='ml-1.5 text-yellow-400 text-[10px]'>Premium</span>
+                                <span className='ml-1.5 text-yellow-400 text-[10px]'>
+                                  Premium
+                                </span>
                               )}
                             </TooltipContent>
                           </Tooltip>
@@ -261,7 +269,9 @@ function SongsPageContent() {
                         {activeTab === 'uploads' && (
                           <AccessGate feature='UPLOAD_BASIC'>
                             <UploadsTab
-                              fileInput={fileInput as RefObject<HTMLInputElement>}
+                              fileInput={
+                                fileInput as RefObject<HTMLInputElement>
+                              }
                               isLoggedIn={isLoggedIn}
                               onFileUpload={onFileUpload}
                               audioFile={audioFile}
@@ -297,7 +307,7 @@ function SongsPageContent() {
             >
               <div className='bg-slate-900/70 backdrop-blur-xl rounded-full border border-white/10 px-4 py-2 shadow-lg mx-auto w-fit'>
                 <div className='flex items-center gap-1'>
-                  {tabs.map((tab) => {
+                  {tabs.map(tab => {
                     const Icon = tab.icon;
                     const isActive = activeTab === tab.id;
                     const hasAccess = canAccess(tab.requiredFeature);
@@ -308,14 +318,19 @@ function SongsPageContent() {
                         onClick={() => hasAccess && setActiveTab(tab.id as any)}
                         disabled={!hasAccess}
                         animate={{ scale: isActive ? 1.1 : 1 }}
-                        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 400,
+                          damping: 25,
+                        }}
                         className={`
                           relative w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-200
-                          ${isActive
-                            ? `text-white bg-gradient-to-br ${tab.gradient} ${tab.shadowColor} shadow-lg`
-                            : hasAccess
-                              ? 'text-slate-400 hover:text-white'
-                              : 'text-slate-600 cursor-not-allowed'
+                          ${
+                            isActive
+                              ? `text-white bg-gradient-to-br ${tab.gradient} ${tab.shadowColor} shadow-lg`
+                              : hasAccess
+                                ? 'text-slate-400 hover:text-white'
+                                : 'text-slate-600 cursor-not-allowed'
                           }
                         `}
                       >
@@ -324,7 +339,11 @@ function SongsPageContent() {
                           <motion.div
                             layoutId='activeIndicatorBottom'
                             className='absolute -bottom-1 w-1 h-1 bg-white rounded-full'
-                            transition={{ type: 'spring', bounce: 0.3, duration: 0.4 }}
+                            transition={{
+                              type: 'spring',
+                              bounce: 0.3,
+                              duration: 0.4,
+                            }}
                           />
                         )}
                         {!hasAccess && (
