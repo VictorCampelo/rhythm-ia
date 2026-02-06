@@ -1,3 +1,4 @@
+import { GenerationSettings } from '../../types/game-canvas-types';
 import {
   CENTROID_NORMALIZATION_FACTOR,
   FRAME_SIZE,
@@ -59,7 +60,11 @@ export interface AudioStats {
 /**
  * Analisa o áudio para extrair estatísticas relevantes para auto-ajuste dos parâmetros
  */
-export function analyzeAudioStats(audio: Float32Array, sr: number): AudioStats {
+export function analyzeAudioStats(
+  audio: Float32Array,
+  sr: number,
+  settings?: GenerationSettings
+): AudioStats {
   const step = Math.max(1, Math.floor(audio.length / (sr * 10)));
   const fluxes: number[] = [];
   const rmsVals: number[] = [];
@@ -75,7 +80,7 @@ export function analyzeAudioStats(audio: Float32Array, sr: number): AudioStats {
     const rms = getRMS(frame);
     const flux = getSpectralFlux(frame, prevFrame);
     const centroid = getSpectralCentroid(frame);
-    const { bass: br, mid: mr, treble: tr } = getBandRatios(frame);
+    const { bass: br, mid: mr, treble: tr } = getBandRatios(frame, settings);
 
     rmsVals.push(rms);
     fluxes.push(flux);

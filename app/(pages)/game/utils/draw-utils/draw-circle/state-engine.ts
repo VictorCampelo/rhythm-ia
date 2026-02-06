@@ -85,7 +85,7 @@ export function calculateDrawState(
   }
 
   let shapeType: ShapeType = 'circle';
-  if (isGem || isSpecialModeActive) {
+  if ((isGem || isSpecialModeActive) && !isEditing) {
     shapeType = 'gem'; // Taiko/Fever visuals
   } else {
     const shapeTypes: ShapeType[] = shapeTheme?.shapes
@@ -231,6 +231,7 @@ export function calculateDrawState(
     isMobile,
     performanceMode,
     responsiveScale,
+    isEditing: !!isEditing,
   };
 }
 

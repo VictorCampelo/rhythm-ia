@@ -4,10 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
+import { defaultSettings } from '@/lib/processing/game-processing/game-state';
 import { GenerationSettings } from '@/lib/types/game-canvas-types';
 import { ChevronDown, ChevronUp, RotateCcw, Settings2 } from 'lucide-react';
 import { useState } from 'react';
-import { defaultSettings } from '@/lib/processing/game-processing/game-state';
 
 interface AdvancedSettingsPanelProps {
   settings: GenerationSettings;
@@ -126,6 +126,103 @@ export function AdvancedSettingsPanel({
         },
       ],
     },
+    {
+      category: 'Audio Analysis',
+      settings: [
+        {
+          key: 'onsetSensitivity' as keyof GenerationSettings,
+          label: 'Onset Sensitivity',
+          min: 0.1,
+          max: 3.0,
+          step: 0.1,
+        },
+        {
+          key: 'trebleThreshold' as keyof GenerationSettings,
+          label: 'Treble Focus',
+          min: 0.1,
+          max: 0.8,
+          step: 0.05,
+        },
+      ],
+    },
+    {
+      category: 'Energy & Classification',
+      settings: [
+        {
+          key: 'energyWeight' as keyof GenerationSettings,
+          label: 'Energy Weight',
+          min: 0,
+          max: 2,
+          step: 0.05,
+        },
+        {
+          key: 'centroidWeight' as keyof GenerationSettings,
+          label: 'Centroid Weight',
+          min: 0,
+          max: 2,
+          step: 0.05,
+        },
+        {
+          key: 'fluxBoost' as keyof GenerationSettings,
+          label: 'Flux Boost',
+          min: 1,
+          max: 3,
+          step: 0.05,
+        },
+      ],
+    },
+    {
+      category: 'Frequency Bands',
+      settings: [
+        {
+          key: 'bassEnd' as keyof GenerationSettings,
+          label: 'Bass End Ratio',
+          min: 0.05,
+          max: 0.3,
+          step: 0.01,
+        },
+        {
+          key: 'midEnd' as keyof GenerationSettings,
+          label: 'Mid End Ratio',
+          min: 0.3,
+          max: 0.7,
+          step: 0.01,
+        },
+        {
+          key: 'trebleEnd' as keyof GenerationSettings,
+          label: 'Treble End Ratio',
+          min: 0.7,
+          max: 0.95,
+          step: 0.01,
+        },
+      ],
+    },
+    {
+      category: 'Analysis Technical',
+      settings: [
+        {
+          key: 'fluxWindow' as keyof GenerationSettings,
+          label: 'Flux Window',
+          min: 1,
+          max: 15,
+          step: 1,
+        },
+        {
+          key: 'smoothFactor' as keyof GenerationSettings,
+          label: 'Smoothing',
+          min: 0,
+          max: 1,
+          step: 0.01,
+        },
+        {
+          key: 'peakWeight' as keyof GenerationSettings,
+          label: 'Peak Weight',
+          min: 0,
+          max: 1,
+          step: 0.05,
+        },
+      ],
+    },
   ];
 
   return (
@@ -181,11 +278,11 @@ export function AdvancedSettingsPanel({
                         {label}
                       </Label>
                       <span className='text-[11px] font-mono text-indigo-400'>
-                        {settings[key].toFixed(step < 1 ? 2 : 0)}
+                        {settings[key]?.toFixed(step < 1 ? 2 : 0) || '0'}
                       </span>
                     </div>
                     <Slider
-                      value={[settings[key]]}
+                      value={[settings[key] || 0]}
                       min={min}
                       max={max}
                       step={step}

@@ -35,6 +35,7 @@ export interface DrawState {
   isMobile: boolean;
   performanceMode: boolean;
   responsiveScale: number;
+  isEditing: boolean;
 }
 
 /**

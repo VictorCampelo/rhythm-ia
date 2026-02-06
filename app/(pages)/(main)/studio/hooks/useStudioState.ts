@@ -13,6 +13,23 @@ import {
 import { applyDifficultyToSettings } from '@/lib/utils/difficulty-settings';
 import { SetStateAction, useCallback, useMemo, useRef, useState } from 'react';
 
+const AUDIO_ANALYSIS_KEYS = new Set<keyof GenerationSettings>([
+  'onsetSensitivity',
+  'bassThreshold',
+  'midThreshold',
+  'trebleThreshold',
+  'minOnsetInterval',
+  'energyWeight',
+  'centroidWeight',
+  'fluxBoost',
+  'bassEnd',
+  'midEnd',
+  'trebleEnd',
+  'fluxWindow',
+  'smoothFactor',
+  'peakWeight',
+]);
+
 function debounce<T extends (...args: any[]) => any>(
   func: T,
   wait: number
@@ -182,7 +199,8 @@ export function useStudioState(
               difficulties.length;
             setProcessingProgress(baseProgress + diffProgress);
           },
-          diff
+          diff,
+          settings
         );
 
         if (i === 0) {
@@ -607,18 +625,76 @@ export function useStudioState(
     [rawOnsetData, isMobile, difficulty]
   );
 
+  const regenerateAudioAnalysis = useCallback(
+    async (newSettings: GenerationSettings) => {
+      if (!currentFileRef.current || !audioProcessorRef.current) return;
+
+      setIsRegenerating(true);
+      try {
+        const onsetData = await audioProcessorRef.current.processAudio(
+          currentFileRef.current,
+          () => {},
+          difficulty,
+          newSettings
+        );
+
+        const newTimestamps = onsetData.map((onset: any) => onset.time);
+        setTimestamps(newTimestamps);
+        setRawOnsetData(onsetData);
+
+        const difficultySettings = applyDifficultyToSettings(
+          newSettings,
+          difficulty
+        );
+        const gameState = new GameState(
+          onsetData,
+          isMobile,
+          difficulty,
+          difficultySettings
+        );
+
+        const newResult = {
+          points: gameState.getPoints(),
+          groups: gameState.getGroups(),
+          settings: newSettings,
+        };
+
+        setGenerationResult(newResult);
+        setGenerationResults(prev => ({
+          ...prev,
+          [difficulty]: newResult,
+        }));
+      } catch (error) {
+        console.error('Audio re-analysis error:', error);
+      } finally {
+        setIsRegenerating(false);
+      }
+    },
+    [audioProcessorRef, difficulty, isMobile]
+  );
+
   const debouncedRegenerate = useMemo(
     () => debounce(regenerateFromSettings, 300),
     [regenerateFromSettings]
+  );
+
+  const debouncedAudioRegenerate = useMemo(
+    () => debounce(regenerateAudioAnalysis, 500),
+    [regenerateAudioAnalysis]
   );
 
   const handleSettingsChange = useCallback(
     (key: keyof GenerationSettings, value: number) => {
       const newSettings = { ...settings, [key]: value };
       setSettings(newSettings);
-      debouncedRegenerate(newSettings);
+
+      if (AUDIO_ANALYSIS_KEYS.has(key)) {
+        debouncedAudioRegenerate(newSettings);
+      } else {
+        debouncedRegenerate(newSettings);
+      }
     },
-    [settings, debouncedRegenerate]
+    [settings, debouncedRegenerate, debouncedAudioRegenerate]
   );
 
   const handleFileChange = useCallback(

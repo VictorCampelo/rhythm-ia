@@ -1,3 +1,4 @@
+import { GenerationSettings } from '../../types/game-canvas-types';
 import { calculateBandEnergy } from './band-energy';
 import {
   BASS_BAND_END_RATIO,
@@ -53,14 +54,23 @@ export function getSpectralCentroid(frame: Float32Array): number {
 /**
  * Calcula as proporções de energia nas bandas de frequência (bass, mid, treble)
  */
-export function getBandRatios(frame: Float32Array): {
+export function getBandRatios(
+  frame: Float32Array,
+  settings?: GenerationSettings
+): {
   bass: number;
   mid: number;
   treble: number;
 } {
-  const bassEnd = Math.floor(FRAME_SIZE * BASS_BAND_END_RATIO);
-  const midEnd = Math.floor(FRAME_SIZE * MID_BAND_END_RATIO);
-  const trebleEnd = Math.floor(FRAME_SIZE * TREBLE_BAND_END_RATIO);
+  const bassEnd = Math.floor(
+    FRAME_SIZE * (settings?.bassEnd ?? BASS_BAND_END_RATIO)
+  );
+  const midEnd = Math.floor(
+    FRAME_SIZE * (settings?.midEnd ?? MID_BAND_END_RATIO)
+  );
+  const trebleEnd = Math.floor(
+    FRAME_SIZE * (settings?.trebleEnd ?? TREBLE_BAND_END_RATIO)
+  );
   const bass = calculateBandEnergy(frame, 0, bassEnd);
   const mid = calculateBandEnergy(frame, bassEnd, midEnd);
   const treble = calculateBandEnergy(frame, midEnd, trebleEnd);

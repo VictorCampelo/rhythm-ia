@@ -1,5 +1,8 @@
-import { Difficulty } from '@/lib/types/game-canvas-types';
-import type { OnsetData } from '../../types/game-canvas-types';
+import {
+  Difficulty,
+  GenerationSettings,
+  OnsetData,
+} from '@/lib/types/game-canvas-types';
 import { detectOnsets } from './onset-detector';
 import { refineTimingPrecision } from './timing-refinement';
 
@@ -181,6 +184,7 @@ export default class CoreAudioProcessor {
     audioData: Float32Array,
     sampleRate: number,
     difficulty: Difficulty,
+    settings?: GenerationSettings,
     onProgress?: ProgressCallback
   ): Promise<OnsetData[]> {
     const chunkSamples = AUDIO_CONFIG.CHUNK_DURATION_SECONDS * sampleRate;
@@ -193,7 +197,8 @@ export default class CoreAudioProcessor {
         sampleRate,
         difficulty,
         i,
-        chunkSamples
+        chunkSamples,
+        settings
       );
       allOnsets.push(...chunkOnsets);
 
@@ -212,14 +217,15 @@ export default class CoreAudioProcessor {
     sampleRate: number,
     difficulty: Difficulty,
     chunkIndex: number,
-    chunkSamples: number
+    chunkSamples: number,
+    settings?: GenerationSettings
   ): OnsetData[] {
     const start = chunkIndex * chunkSamples;
     const end = Math.min(start + chunkSamples, audioData.length);
     const chunk = audioData.slice(start, end);
     const timeOffset = start / sampleRate;
 
-    return detectOnsets(chunk, sampleRate, difficulty).map(onset => ({
+    return detectOnsets(chunk, sampleRate, difficulty, settings).map(onset => ({
       ...onset,
       time: onset.time + timeOffset,
     }));
@@ -266,6 +272,7 @@ export default class CoreAudioProcessor {
     sampleRate: number,
     duration: number,
     difficulty: Difficulty,
+    settings?: GenerationSettings,
     onProgress?: ProgressCallback
   ): Promise<OnsetData[]> {
     const useChunkedProcessing = duration > 60;
@@ -275,11 +282,12 @@ export default class CoreAudioProcessor {
         audioData,
         sampleRate,
         difficulty,
+        settings,
         onProgress
       );
     }
 
-    const onsets = detectOnsets(audioData, sampleRate, difficulty);
+    const onsets = detectOnsets(audioData, sampleRate, difficulty, settings);
 
     onProgress?.(PROGRESS.REFINE);
 
@@ -292,7 +300,8 @@ export default class CoreAudioProcessor {
   async processAudio(
     file: File,
     onProgress?: ProgressCallback,
-    difficulty: Difficulty = 'medium'
+    difficulty: Difficulty = 'medium',
+    settings?: GenerationSettings
   ): Promise<OnsetData[]> {
     await this.ensureContextReady();
 
@@ -317,6 +326,7 @@ export default class CoreAudioProcessor {
       sampleRate,
       audioBuffer.duration,
       difficulty,
+      settings,
       onProgress
     );
 

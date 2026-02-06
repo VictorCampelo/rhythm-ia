@@ -79,6 +79,29 @@ export interface GenerationSettings {
   flowStrength: number;
   flowDamping: number;
   groupAngleCosineThreshold: number;
+
+  // Audio Analysis Settings
+  onsetSensitivity: number;
+  bassThreshold: number;
+  midThreshold: number;
+  trebleThreshold: number;
+  minOnsetInterval: number;
+
+  // Classification Weights
+  energyWeight: number;
+  centroidWeight: number;
+  fluxBoost: number;
+
+  // Frequency Bands (End ratios)
+  bassEnd: number;
+  midEnd: number;
+  trebleEnd: number;
+
+  // Technical Analysis
+  hopSize: number;
+  fluxWindow: number;
+  smoothFactor: number;
+  peakWeight: number;
 }
 
 export interface GenerationResult {

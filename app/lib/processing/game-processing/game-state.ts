@@ -8,7 +8,6 @@ import {
 import { groupColor } from './colors';
 import { normalizeIntensity } from './intensity-normalizer';
 import { generatePositionedGroups } from './positions/';
-
 const AUDIO_SYNC_OFFSET_MS = 0;
 
 export const defaultSettings: GenerationSettings = {
@@ -23,6 +22,29 @@ export const defaultSettings: GenerationSettings = {
   flowStrength: 0.15,
   flowDamping: 0.9,
   groupAngleCosineThreshold: -0.3,
+
+  // Audio Analysis Defaults
+  onsetSensitivity: 1.0,
+  bassThreshold: 0.3,
+  midThreshold: 0.3,
+  trebleThreshold: 0.3,
+  minOnsetInterval: 0.12,
+
+  // Classification Weights
+  energyWeight: 0.6,
+  centroidWeight: 0.4,
+  fluxBoost: 1.15,
+
+  // Frequency Bands (End ratios)
+  bassEnd: 0.15,
+  midEnd: 0.5,
+  trebleEnd: 0.8,
+
+  // Technical Analysis
+  hopSize: 512,
+  fluxWindow: 5,
+  smoothFactor: 0.15,
+  peakWeight: 0.25,
 };
 
 const difficultyMultipliers: Record<

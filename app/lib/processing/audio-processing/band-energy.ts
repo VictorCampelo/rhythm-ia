@@ -1,51 +1,88 @@
+// === Energy Constants ===
 const ZERO_ENERGY = 0;
 const MIN_INDEX = 0;
 const MIN_BAND_SIZE = 1;
+const MIN_ENERGY_THRESHOLD = 5e-11;
+
+// === Frequency Weighting Constants ===
 const FREQUENCY_WEIGHT_BASE = 1;
-const FREQUENCY_WEIGHT_MULTIPLIER = 0.5; // Increased for better frequency discrimination
-const ENERGY_SMOOTHING_FACTOR = 0.15; // Balanced for stability and responsiveness
-const MIN_ENERGY_THRESHOLD = 5e-11; // Lower threshold for better sensitivity
-const PEAK_WEIGHT = 0.25; // Weight for peak contribution to energy
+const FREQUENCY_WEIGHT_MULTIPLIER = 0.5;
 
-// A-weighting approximation coefficients for perceptual weighting
-const A_WEIGHT_LOW_BOOST = 0.6;
-const A_WEIGHT_MID_LOW = 0.8;
-const A_WEIGHT_MID = 1.0;
-const A_WEIGHT_MID_HIGH = 1.1; // Slight boost in presence range (2-5kHz equivalent)
-const A_WEIGHT_HIGH = 0.85;
-const A_WEIGHT_VERY_HIGH = 0.7;
+// === Energy Calculation Constants ===
+const ENERGY_SMOOTHING_FACTOR = 0.15;
+const PEAK_WEIGHT = 0.25;
+const PEAK_THRESHOLD_RATIO = 0.8;
 
-// Perceptual weighting based on human hearing (improved A-weighting approximation)
+// === Centroid Constants ===
+const CENTROID_INFLUENCE = 0.15;
+const CENTROID_WEIGHT_FACTOR = 0.2;
+
+// === Peak Density Constants ===
+const PEAK_DENSITY_BOOST = 0.1;
+
+// === A-Weighting Coefficients ===
+const A_WEIGHT = {
+  LOW_BOOST: 0.6,
+  MID_LOW: 0.8,
+  MID: 1.0,
+  MID_HIGH: 1.1,
+  HIGH: 0.85,
+  VERY_HIGH: 0.7,
+} as const;
+
+// === Frequency Band Boundaries (normalized) ===
+const FREQ_BAND = {
+  VERY_LOW: 0.05,
+  LOW: 0.15,
+  MID_LOW: 0.35,
+  MID: 0.55,
+  MID_HIGH: 0.7,
+  HIGH: 0.85,
+} as const;
+
+const calculateVeryLowWeight = (normalizedFreq: number): number =>
+  A_WEIGHT.LOW_BOOST * (0.5 + normalizedFreq * 10);
+
+const calculateLowWeight = (normalizedFreq: number): number =>
+  A_WEIGHT.LOW_BOOST + (normalizedFreq - FREQ_BAND.VERY_LOW) * 2;
+
+const calculateMidLowWeight = (normalizedFreq: number): number =>
+  A_WEIGHT.MID_LOW + (normalizedFreq - FREQ_BAND.LOW) * 1;
+
+const calculateMidWeight = (normalizedFreq: number): number =>
+  A_WEIGHT.MID + (normalizedFreq - FREQ_BAND.MID_LOW) * 0.5;
+
+const calculateHighWeight = (normalizedFreq: number): number =>
+  A_WEIGHT.HIGH - (normalizedFreq - FREQ_BAND.MID_HIGH) * 0.3;
+
+const calculateVeryHighWeight = (normalizedFreq: number): number =>
+  A_WEIGHT.VERY_HIGH - (normalizedFreq - FREQ_BAND.HIGH) * 0.5;
+
 const getPerceptualWeight = (frequency: number, sampleRate: number): number => {
   const nyquist = sampleRate / 2;
   const normalizedFreq = frequency / nyquist;
 
-  // Enhanced perceptual curve based on A-weighting characteristics
-  if (normalizedFreq < 0.05) {
-    // Very low frequencies - significant roll-off
-    return A_WEIGHT_LOW_BOOST * (0.5 + normalizedFreq * 10);
-  } else if (normalizedFreq < 0.15) {
-    // Low frequencies - gradual boost
-    return A_WEIGHT_LOW_BOOST + (normalizedFreq - 0.05) * 2;
-  } else if (normalizedFreq < 0.35) {
-    // Lower-mid frequencies
-    return A_WEIGHT_MID_LOW + (normalizedFreq - 0.15) * 1;
-  } else if (normalizedFreq < 0.55) {
-    // Mid frequencies - flat response with slight presence boost
-    return A_WEIGHT_MID + (normalizedFreq - 0.35) * 0.5;
-  } else if (normalizedFreq < 0.7) {
-    // Upper-mid frequencies - presence range boost
-    return A_WEIGHT_MID_HIGH;
-  } else if (normalizedFreq < 0.85) {
-    // High frequencies - gradual roll-off
-    return A_WEIGHT_HIGH - (normalizedFreq - 0.7) * 0.3;
-  } else {
-    // Very high frequencies - more roll-off
-    return A_WEIGHT_VERY_HIGH - (normalizedFreq - 0.85) * 0.5;
+  if (normalizedFreq < FREQ_BAND.VERY_LOW) {
+    return calculateVeryLowWeight(normalizedFreq);
   }
+  if (normalizedFreq < FREQ_BAND.LOW) {
+    return calculateLowWeight(normalizedFreq);
+  }
+  if (normalizedFreq < FREQ_BAND.MID_LOW) {
+    return calculateMidLowWeight(normalizedFreq);
+  }
+  if (normalizedFreq < FREQ_BAND.MID) {
+    return calculateMidWeight(normalizedFreq);
+  }
+  if (normalizedFreq < FREQ_BAND.MID_HIGH) {
+    return A_WEIGHT.MID_HIGH;
+  }
+  if (normalizedFreq < FREQ_BAND.HIGH) {
+    return calculateHighWeight(normalizedFreq);
+  }
+  return calculateVeryHighWeight(normalizedFreq);
 };
 
-// Spectral centroid calculation for band characterization
 const calculateSpectralCentroid = (
   frame: Float32Array,
   start: number,
@@ -60,74 +97,138 @@ const calculateSpectralCentroid = (
     magnitudeSum += magnitude;
   }
 
-  return magnitudeSum > 0 ? weightedSum / magnitudeSum : (start + end) / 2;
+  const midpoint = (start + end) / 2;
+  return magnitudeSum > 0 ? weightedSum / magnitudeSum : midpoint;
+};
+
+const isValidBandRange = (
+  start: number,
+  end: number,
+  frameLength: number
+): boolean => {
+  if (start >= end) return false;
+  if (start < MIN_INDEX || end < MIN_INDEX) return false;
+  if (start >= frameLength) return false;
+  return true;
+};
+
+const calculateCombinedWeight = (
+  binIndex: number,
+  frameLength: number,
+  sampleRate: number,
+  centroid: number,
+  bandSize: number,
+  centroidWeight: number
+): number => {
+  const binFrequency = (binIndex / frameLength) * sampleRate;
+  const perceptualWeight = getPerceptualWeight(binFrequency, sampleRate);
+
+  const freqRatio = binIndex / frameLength;
+  const frequencyWeight =
+    FREQUENCY_WEIGHT_BASE + Math.sqrt(freqRatio) * FREQUENCY_WEIGHT_MULTIPLIER;
+
+  const centroidDistance = Math.abs(binIndex - centroid) / bandSize;
+  const centroidFactor = 1 + (1 - centroidDistance) * CENTROID_INFLUENCE;
+
+  return frequencyWeight * perceptualWeight * centroidFactor * centroidWeight;
+};
+
+const calculateBandMetrics = (
+  frame: Float32Array,
+  safeStart: number,
+  safeEnd: number,
+  sampleRate: number,
+  centroid: number,
+  centroidWeight: number,
+  settings?: any
+): { energy: number; maxSample: number; peakCount: number } => {
+  const peakRatio = settings?.peakWeight ?? PEAK_THRESHOLD_RATIO;
+  const bandSize = safeEnd - safeStart;
+  let energy = ZERO_ENERGY;
+  let maxSample = ZERO_ENERGY;
+  let peakCount = 0;
+
+  for (let i = safeStart; i < safeEnd; i++) {
+    const sample = Math.abs(frame[i]);
+    const combinedWeight = calculateCombinedWeight(
+      i,
+      frame.length,
+      sampleRate,
+      centroid,
+      bandSize,
+      centroidWeight
+    );
+
+    energy += sample * sample * combinedWeight;
+
+    if (sample > maxSample * peakRatio) {
+      peakCount++;
+    }
+    maxSample = Math.max(maxSample, sample);
+  }
+
+  return { energy, maxSample, peakCount };
+};
+
+const calculateSmoothedEnergy = (
+  normalizedEnergy: number,
+  peakEnergy: number,
+  settings?: any
+): number => {
+  const smooth = settings?.smoothFactor ?? ENERGY_SMOOTHING_FACTOR;
+  const peakW = settings?.peakWeight ?? PEAK_WEIGHT;
+  const rmsWeight = 1 - smooth - peakW;
+  const geometricMean = Math.sqrt(normalizedEnergy * peakEnergy);
+
+  return (
+    normalizedEnergy * rmsWeight + peakEnergy * smooth + geometricMean * peakW
+  );
 };
 
 export const calculateBandEnergy = (
   frame: Float32Array,
   start: number,
   end: number,
-  sampleRate: number = 44100
+  sampleRate: number = 44100,
+  settings?: any
 ): number => {
-  if (start >= end || start < MIN_INDEX || end < MIN_INDEX) return ZERO_ENERGY;
-  if (start >= frame.length) return ZERO_ENERGY;
+  if (!isValidBandRange(start, end, frame.length)) {
+    return ZERO_ENERGY;
+  }
 
   const safeStart = Math.max(start, MIN_INDEX);
   const safeEnd = Math.min(end, frame.length);
   const bandSize = safeEnd - safeStart;
 
-  if (bandSize < MIN_BAND_SIZE) return ZERO_ENERGY;
-
-  let energy = ZERO_ENERGY;
-  let maxSample = ZERO_ENERGY;
-  let peakCount = 0;
-
-  // Calculate spectral centroid for adaptive weighting
-  const centroid = calculateSpectralCentroid(frame, safeStart, safeEnd);
-  const centroidWeight =
-    1 + (Math.abs(centroid - (safeStart + safeEnd) / 2) / bandSize) * 0.2;
-
-  for (let i = safeStart; i < safeEnd; i++) {
-    const sample = Math.abs(frame[i]);
-    const binFrequency = (i / frame.length) * sampleRate;
-    const perceptualWeight = getPerceptualWeight(binFrequency, sampleRate);
-
-    // Progressive frequency weight with diminishing returns
-    const freqRatio = i / frame.length;
-    const frequencyWeight =
-      FREQUENCY_WEIGHT_BASE +
-      Math.sqrt(freqRatio) * FREQUENCY_WEIGHT_MULTIPLIER;
-
-    // Distance from centroid affects weight (emphasize spectral peaks)
-    const centroidDistance = Math.abs(i - centroid) / bandSize;
-    const centroidFactor = 1 + (1 - centroidDistance) * 0.15;
-
-    // Combine weights with centroid influence
-    const combinedWeight =
-      frequencyWeight * perceptualWeight * centroidFactor * centroidWeight;
-    const weightedSample = sample * sample * combinedWeight;
-
-    energy += weightedSample;
-
-    // Track peaks for transient detection
-    if (sample > maxSample * 0.8) {
-      peakCount++;
-    }
-    maxSample = Math.max(maxSample, sample);
+  if (bandSize < MIN_BAND_SIZE) {
+    return ZERO_ENERGY;
   }
 
-  // Normalize by band size with peak density consideration
-  const peakDensity = peakCount / bandSize;
-  const densityBoost = 1 + peakDensity * 0.1;
+  const centroid = calculateSpectralCentroid(frame, safeStart, safeEnd);
+  const bandMidpoint = (safeStart + safeEnd) / 2;
+  const centroidWeight =
+    1 + (Math.abs(centroid - bandMidpoint) / bandSize) * CENTROID_WEIGHT_FACTOR;
 
+  const { energy, maxSample, peakCount } = calculateBandMetrics(
+    frame,
+    safeStart,
+    safeEnd,
+    sampleRate,
+    centroid,
+    centroidWeight,
+    settings
+  );
+
+  const peakDensity = peakCount / bandSize;
+  const densityBoost = 1 + peakDensity * PEAK_DENSITY_BOOST;
   const normalizedEnergy = (energy / bandSize) * densityBoost;
 
-  // Blend RMS energy with peak energy for better transient response
   const peakEnergy = maxSample * maxSample;
-  const smoothedEnergy =
-    normalizedEnergy * (1 - ENERGY_SMOOTHING_FACTOR - PEAK_WEIGHT) +
-    peakEnergy * ENERGY_SMOOTHING_FACTOR +
-    Math.sqrt(normalizedEnergy * peakEnergy) * PEAK_WEIGHT;
+  const smoothedEnergy = calculateSmoothedEnergy(
+    normalizedEnergy,
+    peakEnergy,
+    settings
+  );
 
   return smoothedEnergy < MIN_ENERGY_THRESHOLD ? ZERO_ENERGY : smoothedEnergy;
 };

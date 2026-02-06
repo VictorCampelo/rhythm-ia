@@ -1,4 +1,8 @@
-import { Difficulty, OnsetData } from '../../types/game-canvas-types';
+import {
+  Difficulty,
+  GenerationSettings,
+  OnsetData,
+} from '../../types/game-canvas-types';
 
 // Novos módulos
 import {
@@ -41,12 +45,14 @@ const difficultyMultipliers: Record<Difficulty, { onsetSensitivity: number }> =
 export const detectOnsets = (
   audio: Float32Array,
   sr: number,
-  difficulty: Difficulty = 'medium'
+  difficulty: Difficulty = 'medium',
+  settings?: GenerationSettings
 ): OnsetData[] => {
   if (!audio || audio.length < FRAME_SIZE || sr <= 0) return [];
 
-  const { onsetSensitivity } = difficultyMultipliers[difficulty];
-  const stats = analyzeAudioStats(audio, sr);
+  const baseSensitivity = difficultyMultipliers[difficulty].onsetSensitivity;
+  const onsetSensitivity = settings?.onsetSensitivity || baseSensitivity;
+  const stats = analyzeAudioStats(audio, sr, settings);
 
   // Aplicar multiplicadores de dificuldade nas constantes
   // Thresholds: dividir = menor threshold = mais notas detectadas
@@ -57,20 +63,24 @@ export const detectOnsets = (
     onsetSensitivity;
   // Intervalos: dividir = menor intervalo = mais notas permitidas
   const MIN_ONSET_INTERVAL_SEC =
+    settings?.minOnsetInterval ||
     Math.max(0.08, Math.min(0.2, 0.12 + (stats.rms.std < 0.05 ? 0.05 : 0))) /
-    onsetSensitivity;
+      onsetSensitivity;
   const MIN_HUMAN_ONSET_INTERVAL_SEC =
     Math.max(0.09, Math.min(0.18, 0.13 + (stats.rms.mean < 0.08 ? 0.03 : 0))) /
     onsetSensitivity;
   const MIN_STRENGTH_FILTER =
     Math.max(0.001, Math.min(0.01, stats.rms.mean * 0.1)) / onsetSensitivity;
 
-  // Ajustar thresholds de frequência baseado na dificuldade
+  // Ajustar thresholds de frequência baseado na dificuldade ou settings
   const BASS_THRESHOLD =
+    settings?.bassThreshold ||
     Math.max(0.18, Math.min(0.6, stats.bass.mean * 0.9)) / onsetSensitivity;
   const MID_THRESHOLD =
+    settings?.midThreshold ||
     Math.max(0.18, Math.min(0.6, stats.mid.mean * 0.9)) / onsetSensitivity;
   const TREBLE_THRESHOLD =
+    settings?.trebleThreshold ||
     Math.max(0.12, Math.min(0.6, stats.treble.mean * 0.9)) / onsetSensitivity;
 
   // Thresholds de centroid
@@ -99,11 +109,16 @@ export const detectOnsets = (
     CENTROID_TREBLE_THRESHOLD,
     CENTROID_MID_LOW_THRESHOLD,
     CENTROID_MID_HIGH_THRESHOLD,
+    energyWeight: settings?.energyWeight,
+    centroidWeight: settings?.centroidWeight,
+    fluxBoost: settings?.fluxBoost,
   };
+
+  const dynamicFluxWindow = settings?.fluxWindow || FLUX_WINDOW;
 
   // Ajustar densidade baseado na dificuldade
   const onsets: OnsetData[] = [];
-  const fluxHist = new Float32Array(FLUX_WINDOW);
+  const fluxHist = new Float32Array(dynamicFluxWindow);
   const frameHist: {
     flux: number;
     time: number;
@@ -112,7 +127,7 @@ export const detectOnsets = (
     mr: number;
     tr: number;
     centroid: number;
-  }[] = new Array(FLUX_WINDOW);
+  }[] = new Array(dynamicFluxWindow);
   let histLen = 0;
   let histIdx = 0;
   const prevFrame = new Float32Array(FRAME_SIZE);
@@ -127,15 +142,15 @@ export const detectOnsets = (
     const rms = getRMS(frame);
     const flux = getSpectralFlux(frame, prevFrame);
     const centroid = getSpectralCentroid(frame);
-    const { bass: br, mid: mr, treble: tr } = getBandRatios(frame);
+    const { bass: br, mid: mr, treble: tr } = getBandRatios(frame, settings);
     const time = (i + (FRAME_SIZE >> 1)) / sr;
     prevFrame.set(frame);
 
     fluxHist[histIdx] = flux;
     frameHist[histIdx] = { flux, time, rms, br, mr, tr, centroid };
-    histLen = Math.min(histLen + 1, FLUX_WINDOW);
-    const prevIdx = (histIdx - 1 + FLUX_WINDOW) % FLUX_WINDOW;
-    const prev2Idx = (histIdx - 2 + FLUX_WINDOW) % FLUX_WINDOW;
+    histLen = Math.min(histLen + 1, dynamicFluxWindow);
+    const prevIdx = (histIdx - 1 + dynamicFluxWindow) % dynamicFluxWindow;
+    const prev2Idx = (histIdx - 2 + dynamicFluxWindow) % dynamicFluxWindow;
 
     if (histLen >= MIN_FLUX_HISTORY_LENGTH) {
       const p1 = frameHist[prevIdx];
@@ -143,15 +158,9 @@ export const detectOnsets = (
       const isPeak = p1.flux > p0.flux && p1.flux > flux;
 
       if (isPeak) {
-        const histForThresh: number[] = [];
-        for (let k = 0, count = 0; count < histLen - 2; ++k) {
-          if (k === prev2Idx || k === prevIdx) continue;
-          histForThresh.push(fluxHist[k]);
-          if (histForThresh.length >= histLen - 2) break;
-        }
         const threshold = calculateFluxThreshold(
-          histForThresh,
-          histForThresh.length,
+          Array.from(fluxHist),
+          histLen,
           FLUX_THRESHOLD_OFFSET,
           DEFAULT_FLUX_THRESHOLD
         );
@@ -188,7 +197,7 @@ export const detectOnsets = (
         }
       }
     }
-    histIdx = (histIdx + 1) % FLUX_WINDOW;
+    histIdx = (histIdx + 1) % dynamicFluxWindow;
   }
 
   const duration = audio.length / sr;
@@ -199,9 +208,9 @@ export const detectOnsets = (
   const mergedOnsets = mergeCloseOnsets(onsets, MIN_HUMAN_ONSET_INTERVAL_SEC);
 
   if (mergedOnsets.length > 0) {
-    for (let i = 0; i < mergedOnsets.length; ++i) {
-      mergedOnsets[i].strength += mergedOnsets[i].flux || 0;
-      mergedOnsets[i].flux = Math.min(MAX_FLUX, mergedOnsets[i].flux || 0);
+    for (const element of mergedOnsets) {
+      element.strength += element.flux || 0;
+      element.flux = Math.min(MAX_FLUX, element.flux || 0);
     }
   }
 
