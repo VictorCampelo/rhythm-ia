@@ -21,6 +21,7 @@ interface Props {
   onPointAdd?: (x: number, y: number, time: number) => void;
   onPointRemove?: (pointId: string) => void;
   backgroundImageUrl?: string;
+  isRegenerating?: boolean;
 }
 
 export default function StudioPreviewCanvas({
@@ -39,6 +40,7 @@ export default function StudioPreviewCanvas({
   onPointAdd,
   onPointRemove,
   backgroundImageUrl,
+  isRegenerating = false,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [canvasDimensions, setCanvasDimensions] = useState({
@@ -95,10 +97,10 @@ export default function StudioPreviewCanvas({
       style={
         backgroundImageUrl
           ? {
-              backgroundImage: `url(${backgroundImageUrl})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }
+            backgroundImage: `url(${backgroundImageUrl})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }
           : {}
       }
     >
@@ -131,6 +133,7 @@ export default function StudioPreviewCanvas({
             onPointSelect={onPointSelect}
             onPointAdd={onPointAdd}
             onPointRemove={onPointRemove}
+            isRegenerating={isRegenerating}
           />
         </div>
       </div>

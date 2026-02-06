@@ -26,6 +26,7 @@ export default function CanvasPreviewContent(props: {
   setSelectedPointId: (pointId: string | null) => void;
   addPoint: (x: number, y: number, time: number) => void;
   removePoint: (pointId: string) => void;
+  isRegenerating?: boolean;
 }) {
   return (
     <div className='h-full flex flex-col relative'>
@@ -66,6 +67,7 @@ export default function CanvasPreviewContent(props: {
                 onPointSelect={props.setSelectedPointId}
                 onPointAdd={props.addPoint}
                 onPointRemove={props.removePoint}
+                isRegenerating={props.isRegenerating}
               />
             ) : (
               <div className='absolute inset-0 flex items-center justify-center bg-slate-900/50 rounded-xl border border-slate-800 border-dashed m-4'>

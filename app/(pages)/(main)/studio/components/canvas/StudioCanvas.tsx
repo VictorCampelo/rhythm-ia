@@ -30,6 +30,7 @@ interface StudioCanvasProps {
   onPointDurationChange: (pointId: string, duration: number) => void;
   onPointIntensityChange: (pointId: string, intensity: number) => void;
   onPointSelect?: (pointId: string | null) => void;
+  isRegenerating?: boolean;
 }
 
 interface DragState {
@@ -54,6 +55,7 @@ export default function StudioCanvas({
   onPointDurationChange,
   onPointIntensityChange,
   onPointSelect,
+  isRegenerating = false,
 }: StudioCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const offscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -747,6 +749,27 @@ export default function StudioCanvas({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       />
+      {/* Loading Overlay */}
+      {isRegenerating && (
+        <div className='absolute inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-[2px] transition-all duration-300'>
+          <div className='flex flex-col items-center gap-3 animate-in fade-in zoom-in-95 duration-300'>
+            <div className='relative'>
+              <div className='w-12 h-12 rounded-full border-4 border-slate-700/50 border-t-indigo-500 animate-spin'></div>
+              <div className='absolute inset-0 flex items-center justify-center'>
+                <div className='w-2 h-2 rounded-full bg-indigo-400 animate-pulse'></div>
+              </div>
+            </div>
+            <div className='text-center'>
+              <p className='text-white font-bold text-lg tracking-wider'>
+                UPDATING
+              </p>
+              <p className='text-indigo-400 text-xs uppercase tracking-widest font-medium animate-pulse'>
+                Recalculating Notes...
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

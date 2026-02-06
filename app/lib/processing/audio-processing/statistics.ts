@@ -80,7 +80,11 @@ export function analyzeAudioStats(
     const rms = getRMS(frame);
     const flux = getSpectralFlux(frame, prevFrame);
     const centroid = getSpectralCentroid(frame);
-    const { bass: br, mid: mr, treble: tr } = getBandRatios(frame, settings);
+    const {
+      bass: br,
+      mid: mr,
+      treble: tr,
+    } = getBandRatios(frame, settings, sr);
 
     rmsVals.push(rms);
     fluxes.push(flux);

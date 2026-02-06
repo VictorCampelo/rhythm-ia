@@ -137,6 +137,20 @@ export function AdvancedSettingsPanel({
           step: 0.1,
         },
         {
+          key: 'bassThreshold' as keyof GenerationSettings,
+          label: 'Bass Focus',
+          min: 0.1,
+          max: 0.8,
+          step: 0.05,
+        },
+        {
+          key: 'midThreshold' as keyof GenerationSettings,
+          label: 'Mid Focus',
+          min: 0.1,
+          max: 0.8,
+          step: 0.05,
+        },
+        {
           key: 'trebleThreshold' as keyof GenerationSettings,
           label: 'Treble Focus',
           min: 0.1,

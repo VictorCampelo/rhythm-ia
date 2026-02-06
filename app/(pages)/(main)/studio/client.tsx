@@ -491,6 +491,7 @@ export default function StudioClient() {
             showAllGroups={showAllGroups}
             navigateGroup={navigateGroup}
             playGroup={playGroup}
+            isRegenerating={isRegenerating}
           />
         }
         bottomPanel={

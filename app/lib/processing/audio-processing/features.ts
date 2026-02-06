@@ -56,7 +56,8 @@ export function getSpectralCentroid(frame: Float32Array): number {
  */
 export function getBandRatios(
   frame: Float32Array,
-  settings?: GenerationSettings
+  settings?: GenerationSettings,
+  sampleRate: number = 44100
 ): {
   bass: number;
   mid: number;
@@ -71,9 +72,15 @@ export function getBandRatios(
   const trebleEnd = Math.floor(
     FRAME_SIZE * (settings?.trebleEnd ?? TREBLE_BAND_END_RATIO)
   );
-  const bass = calculateBandEnergy(frame, 0, bassEnd);
-  const mid = calculateBandEnergy(frame, bassEnd, midEnd);
-  const treble = calculateBandEnergy(frame, midEnd, trebleEnd);
+  const bass = calculateBandEnergy(frame, 0, bassEnd, sampleRate, settings);
+  const mid = calculateBandEnergy(frame, bassEnd, midEnd, sampleRate, settings);
+  const treble = calculateBandEnergy(
+    frame,
+    midEnd,
+    trebleEnd,
+    sampleRate,
+    settings
+  );
   const total = bass + mid + treble;
   if (total === 0) return { bass: 0, mid: 0, treble: 0 };
   return { bass: bass / total, mid: mid / total, treble: treble / total };
