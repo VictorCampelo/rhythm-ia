@@ -1,10 +1,9 @@
 import * as Constants from '../constants';
 import { DrawState } from '../types';
 
-/**
- * Renders the sequence number and its background disc.
- * Optimized for high-DPI displays.
- */
+let lastFont = '';
+let lastFontSize = 0;
+
 export function drawText(
   ctx: CanvasRenderingContext2D,
   state: DrawState
@@ -24,7 +23,6 @@ export function drawText(
 
   if (opacity <= 0.15) return;
 
-  // Special UI for Taiko/Gem notes: Float the order number in a small badge
   if (shapeType === 'gem') {
     drawTaikoBadge(ctx, state);
     return;
@@ -36,15 +34,19 @@ export function drawText(
   const fontSize = Math.floor(baseFontSize * scale * responsiveScale);
 
   ctx.save();
-  ctx.font = `bold ${fontSize}px ${Constants.FONT_FAMILY}`;
+
+  if (fontSize !== lastFontSize) {
+    lastFontSize = fontSize;
+    lastFont = `bold ${fontSize}px ${Constants.FONT_FAMILY}`;
+  }
+  ctx.font = lastFont;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
   const textOpacity = Math.min(1, opacity * Constants.TEXT_OPACITY_MULTIPLIER);
   const discRadius = Math.max(0, fontSize * Constants.DISC_RADIUS_MULTIPLIER);
-
-  // Adjust text Y position for custom shapes like heart to match visual center
   const textYOffset = shapeType === 'heart' ? fontSize * 0.15 : 0;
+  const text = number.toString();
 
   if (isNextInSequence) {
     ctx.globalAlpha = textOpacity * Constants.NEXT_SEQUENCE_DISC_OPACITY;
@@ -55,7 +57,7 @@ export function drawText(
 
     ctx.globalAlpha = textOpacity * Constants.NEXT_SEQUENCE_TEXT_OPACITY;
     ctx.fillStyle = '#000000';
-    ctx.fillText(number.toString(), x, y + textYOffset);
+    ctx.fillText(text, x, y + textYOffset);
   } else {
     const discOpacity = belongsToNextGroup
       ? Constants.FOCUS_GROUP_DISC_OPACITY
@@ -72,7 +74,7 @@ export function drawText(
       : Constants.NON_FOCUS_GROUP_TEXT_OPACITY;
     ctx.globalAlpha = textOpacity * numberOpacity;
     ctx.fillStyle = '#000000';
-    ctx.fillText(number.toString(), x, y + textYOffset);
+    ctx.fillText(text, x, y + textYOffset);
   }
 
   ctx.restore();
@@ -99,9 +101,6 @@ function drawTaikoBadge(ctx: CanvasRenderingContext2D, state: DrawState): void {
   ctx.save();
   ctx.globalAlpha = opacity;
 
-  // 1. Background circle with glow
-  ctx.shadowBlur = 4;
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
   ctx.fillStyle = Constants.BADGE_BG_COLOR;
   ctx.strokeStyle = Constants.BADGE_BORDER_COLOR;
   ctx.lineWidth = 1;
@@ -110,8 +109,6 @@ function drawTaikoBadge(ctx: CanvasRenderingContext2D, state: DrawState): void {
   ctx.fill();
   ctx.stroke();
 
-  // 2. Text
-  ctx.shadowBlur = 0;
   ctx.font = `bold ${fontSize}px ${Constants.FONT_FAMILY}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

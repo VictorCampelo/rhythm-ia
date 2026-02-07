@@ -191,7 +191,7 @@ export default function GameCanvas({
 
       // Get device pixel ratio for high-DPI displays (Retina, mobile screens, etc.)
       // Cap at 3 to avoid excessive memory usage on ultra-high DPI devices
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       // Set the actual canvas resolution (internal pixels)
       // This creates a higher resolution canvas for crisp rendering

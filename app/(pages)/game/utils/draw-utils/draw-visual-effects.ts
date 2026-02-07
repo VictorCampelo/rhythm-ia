@@ -8,6 +8,8 @@ const SHOCKWAVE_LIFE_BASE = 15;
 const SHOCKWAVE_EXPANSION_RATE = 0.12;
 const SHOCKWAVE_OPACITY_BASE = 0.3;
 const FLASH_LIFE_BASE = 15;
+const MAX_SHOCKWAVES = 5;
+const MAX_PARTICLES = 20;
 
 // Simplified object pools for better performance
 class ObjectPool<T> {
@@ -246,9 +248,11 @@ export const showHitEffect = (
     shockwave.color = hitEffect.color;
     shockwave.life = SHOCKWAVE_LIFE_BASE;
 
+    if (shockwaves.length >= MAX_SHOCKWAVES) {
+      returnShockwaveToPool(shockwaves.shift()!);
+    }
     shockwaves.push(shockwave);
 
-    // Particles for hit feedback - reduced count for better performance
     const particleCount = hitEffect.isPerfect ? 3 : 2;
     for (let i = 0; i < particleCount; i++) {
       const particle = getParticleFromPool();
@@ -264,6 +268,9 @@ export const showHitEffect = (
       particle.color = hitEffect.color;
       particle.size = 1.5 + Math.random();
 
+      if (particles.length >= MAX_PARTICLES) {
+        returnParticleToPool(particles.shift()!);
+      }
       particles.push(particle);
     }
 
@@ -284,7 +291,7 @@ export const showHitEffect = (
 // Cache DPI for performance
 let cachedDpr = 1;
 if (typeof globalThis.window !== 'undefined') {
-  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 2);
 }
 
 export const updateVisualEffects = (
@@ -358,8 +365,6 @@ export const updateVisualEffects = (
       ctx.globalAlpha = shockOpacity;
       ctx.strokeStyle = s.color;
       ctx.lineWidth = 1.5 + lifeRatio;
-      ctx.shadowColor = s.color;
-      ctx.shadowBlur = 4;
       ctx.beginPath();
       ctx.arc(s.x | 0, s.y | 0, s.radius | 0, 0, Math.PI * 2);
       ctx.stroke();

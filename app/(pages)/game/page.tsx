@@ -137,7 +137,6 @@ function GamePageContent() {
     resetGame: handleBackToModeSelection,
     artworkUrl,
     gameMode: gameMode!,
-    onGameModeChange: setGameMode,
   };
 
   return (

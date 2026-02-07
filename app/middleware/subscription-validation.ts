@@ -122,7 +122,6 @@ const FEATURE_ACCESS_LEVELS: Record<
   GAME_PRACTICE_MODE: 'premium',
   GAME_REPLAY_SYSTEM: 'premium',
   GAME_ADVANCED_STATS: 'premium',
-  COMMUNITY_COMMENTS: 'premium',
 
   // Premium Plus features
   STUDIO_CREATOR_TOOLS: 'premium_plus',

@@ -6,7 +6,7 @@ export const FADE_OUT_HIT_DURATION = 180;
 
 // Responsive scaling
 export const MIN_RESPONSIVE_SCALE = 0.7;
-export const MAX_RESPONSIVE_SCALE = 1.1;
+export const MAX_RESPONSIVE_SCALE = 1.0;
 export const MOBILE_CANVAS_DIVISOR = 350;
 export const DESKTOP_CANVAS_DIVISOR = 700;
 
@@ -36,8 +36,8 @@ export const PULSE_SCALE_MULTIPLIER = 0.03;
 // Base sizes
 export const MIN_BASE_RADIUS = 28;
 export const MAX_BASE_RADIUS = 56;
-export const MOBILE_BASE_RADIUS = 38;
-export const DESKTOP_BASE_RADIUS = 52;
+export const MOBILE_BASE_RADIUS = 30;
+export const DESKTOP_BASE_RADIUS = 44;
 
 // Approach Circle
 export const APPROACH_SCALE_BASE = 2.8;

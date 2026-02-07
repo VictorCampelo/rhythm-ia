@@ -9,8 +9,9 @@ export default function SongsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const isLoggedIn = !!session?.user;
+  const isLoading = status === 'loading';
 
   return (
     <div className='flex h-screen flex-col overflow-hidden'>
@@ -18,7 +19,7 @@ export default function SongsLayout({
       <main className='relative flex-1 min-h-0 overflow-hidden'>
         {children}
       </main>
-      {!isLoggedIn && <AuthModal type='login' />}
+      {!isLoading && !isLoggedIn && <AuthModal type='login' />}
     </div>
   );
 }

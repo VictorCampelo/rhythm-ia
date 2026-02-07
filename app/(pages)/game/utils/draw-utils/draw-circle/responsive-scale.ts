@@ -3,7 +3,7 @@ import * as Constants from './constants';
 // Cache DPI for performance
 let cachedDpr = 1;
 if (typeof globalThis.window !== 'undefined') {
-  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 2);
 }
 
 export function getCachedDpr(): number {

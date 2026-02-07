@@ -1,5 +1,5 @@
 import { MutableRefObject } from 'react';
-import { VisualEffects, FlyingScore, HitEffectResult } from '../types';
+import { FlyingScore, HitEffectResult, VisualEffects } from '../types';
 
 // ============================================
 // Flying Score Effect - Score numbers fly up
@@ -7,6 +7,7 @@ import { VisualEffects, FlyingScore, HitEffectResult } from '../types';
 
 const FLYING_SCORE_LIFE = 50;
 const FLYING_SCORE_SPEED = 1.5;
+const MAX_FLYING_SCORES = 10;
 
 export const createFlyingScore = (
   x: number,
@@ -29,7 +30,11 @@ export const createFlyingScore = (
     isPerfect,
   };
 
-  visualEffectsRef.current.flyingScores.push(flyingScore);
+  const scores = visualEffectsRef.current.flyingScores;
+  if (scores.length >= MAX_FLYING_SCORES) {
+    scores.shift();
+  }
+  scores.push(flyingScore);
 };
 
 export const updateFlyingScores = (
@@ -60,11 +65,6 @@ export const updateFlyingScores = (
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // Text with outline and subtle glow for perfect
-      if (score.isPerfect) {
-        ctx.shadowColor = score.color;
-        ctx.shadowBlur = 6;
-      }
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)';
       ctx.lineWidth = 2.5;
       ctx.strokeText(`+${score.score}`, score.x, score.y);

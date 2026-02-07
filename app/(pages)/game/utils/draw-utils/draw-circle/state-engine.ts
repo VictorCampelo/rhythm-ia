@@ -188,24 +188,9 @@ export function calculateDrawState(
       : Constants.GROUP_FOCUS_MULTIPLIER_INACTIVE;
   opacity *= groupFocusMultiplier;
 
-  if (!isEditing && timeDiff > 0 && !performanceMode) {
-    const timeToHit = time - currentTime;
-    if (timeToHit <= 300 && timeToHit >= -150) {
-      const beatProximity = Math.max(0, 1 - Math.abs(timeToHit) / 300);
-      const enhancedPulseFreq =
-        Constants.PULSE_FREQUENCY * (1 + beatProximity * 1.5);
-      pulse = (Math.sin(currentTime * enhancedPulseFreq) + 1) * 0.5;
-      const pulseIntensity =
-        Constants.PULSE_SCALE_MULTIPLIER *
-        (1 + beatProximity * 0.6) *
-        (isNextInSequence ? 1 : 0.7);
-      scale *= 1 + pulse * pulseIntensity;
-    } else {
-      pulse = (Math.sin(currentTime * Constants.PULSE_FREQUENCY) + 1) * 0.5;
-      const pulseScale =
-        Constants.PULSE_SCALE_MULTIPLIER * (isNextInSequence ? 1 : 0.7);
-      scale *= 1 + pulse * pulseScale;
-    }
+  if (!isEditing && timeDiff > 0 && isNextInSequence) {
+    pulse = (Math.sin(currentTime * Constants.PULSE_FREQUENCY) + 1) * 0.5;
+    scale *= 1 + pulse * Constants.PULSE_SCALE_MULTIPLIER;
   }
 
   // 7. Final Radius Calculations

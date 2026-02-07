@@ -1,5 +1,4 @@
 import { ClickablePoint } from '../../../../../lib/types/game-canvas-types';
-import { cleanupCaches } from './cache';
 import { drawApproach } from './primitives/draw-approach';
 import { drawBody } from './primitives/draw-body';
 import { drawBorder } from './primitives/draw-border';
@@ -12,7 +11,14 @@ import {
 import { calculateDrawState } from './state-engine';
 import { getActiveModifications } from './ui-modifications/registry';
 
+// Cache for expensive calculations that don't change often
+let cachedResponsiveScale = 0;
+let cachedCanvasWidth = 0;
+let cachedIsMobile = false;
+let cachedDpr = 1;
+
 // Re-exports for backward compatibility and shared usage
+export { cleanupCaches as cleanupDrawCaches } from './cache';
 export { DESKTOP_BASE_RADIUS, MOBILE_BASE_RADIUS } from './constants';
 export { getCachedDpr, getResponsiveScale } from './responsive-scale';
 export { getBaseRadiusForPoint } from './state-engine';
@@ -39,11 +45,21 @@ export function drawCircle(
   isEditing?: boolean,
   isSpecialModeActive?: boolean
 ) {
-  // 1. Infrastructure
-  cleanupCaches();
-
-  // 2. Responsive State
-  const responsiveScale = calculateResponsiveScale(ctx.canvas.width, isMobile);
+  // Responsive State (with caching)
+  if (
+    cachedCanvasWidth !== ctx.canvas.width ||
+    cachedIsMobile !== isMobile ||
+    cachedDpr !== getCachedDpr()
+  ) {
+    cachedCanvasWidth = ctx.canvas.width;
+    cachedIsMobile = isMobile;
+    cachedDpr = getCachedDpr();
+    cachedResponsiveScale = calculateResponsiveScale(
+      ctx.canvas.width,
+      isMobile
+    );
+  }
+  const responsiveScale = cachedResponsiveScale;
 
   // 3. State Calculation (Pure Logic)
   const drawParams = {
@@ -70,24 +86,25 @@ export function drawCircle(
 
   if (!state) return;
 
-  // 4. Layered Rendering Orchestration
+  const isLowOpacity = state.opacity < 0.2;
+
   ctx.save();
 
-  // A. Background/Approach elements
-  drawApproach(ctx, state, { appearTime });
-
-  // B. Core Shape elements
-  drawBody(ctx, state);
-  drawHitFX(ctx, state);
-  drawBorder(ctx, state);
-
-  // C. UI Modifications (Plugins like Taiko Face)
-  const mods = getActiveModifications(state);
-  for (const mod of mods) {
-    mod.draw(ctx, state);
+  if (!isLowOpacity) {
+    drawApproach(ctx, state, { appearTime });
   }
 
-  // D. Overlay elements (Text)
+  drawBody(ctx, state);
+  drawBorder(ctx, state);
+
+  if (!isLowOpacity) {
+    drawHitFX(ctx, state);
+    const mods = getActiveModifications(state);
+    for (const mod of mods) {
+      mod.draw(ctx, state);
+    }
+  }
+
   drawText(ctx, state);
 
   ctx.restore();

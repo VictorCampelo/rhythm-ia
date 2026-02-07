@@ -1,7 +1,4 @@
 import GameCanvas from '@/(pages)/game/components/GameCanvas';
-import GameModeSelector, {
-  CompactGameModeSelector,
-} from '@/(pages)/game/components/GameModeSelector';
 import GameOverModal from '@/(pages)/game/components/GameOverModal';
 import HealthBar from '@/(pages)/game/components/HealthBar';
 import { useHealthSystem } from '@/(pages)/game/hooks/use-health-system';
@@ -29,7 +26,6 @@ interface MobileLayoutProps {
   resetGame: () => void;
   artworkUrl: string | null;
   gameMode: GameMode;
-  onGameModeChange: (mode: GameMode) => void;
 }
 
 export default function GameLayout({
@@ -47,7 +43,6 @@ export default function GameLayout({
   resetGame,
   artworkUrl,
   gameMode,
-  onGameModeChange,
 }: MobileLayoutProps) {
   const { t } = useIntl();
   const router = useRouter();
@@ -254,46 +249,6 @@ export default function GameLayout({
                 </span>
               </div>
             </Button>
-            {isMobile ? (
-              <CompactGameModeSelector
-                selectedMode={gameMode}
-                onModeChange={onGameModeChange}
-                disabled={state === 'playing'}
-              />
-            ) : (
-              <GameModeSelector
-                selectedMode={gameMode}
-                onModeChange={onGameModeChange}
-                disabled={state === 'playing'}
-              />
-            )}
-            {/* <Button
-              onClick={() => setPerformanceMode(!performanceMode)}
-              className='flex-1 bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 border-0 rounded-xl h-14 shadow-lg hover:shadow-amber-700/30 transition-all hover:scale-105'
-              title={
-                performanceMode
-                  ? t('gameLayout.performanceModeOn', 'rhythmGame')
-                  : t('gameLayout.performanceModeOff', 'rhythmGame')
-              }
-            >
-              <div className='flex items-center justify-center gap-2'>
-                {performanceMode ? (
-                  <>
-                    <ZapOff className='h-6 w-6' />
-                    <span className='hidden sm:inline font-medium'>
-                      {t('gameLayout.quality', 'rhythmGame')}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Zap className='h-6 w-6' />
-                    <span className='hidden sm:inline font-medium'>
-                      {t('gameLayout.performance', 'rhythmGame')}
-                    </span>
-                  </>
-                )}
-              </div>
-            </Button> */}
           </div>
         </div>
       </div>

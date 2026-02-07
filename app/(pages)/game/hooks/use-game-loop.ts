@@ -4,26 +4,30 @@ import { GameState } from '../../../lib/processing/game-processing/game-state';
 import { ClickablePoint } from '../../../lib/types/game-canvas-types';
 import { MusicPlayer } from '../../../lib/utils/music-player';
 import { drawFeverEffect } from '../utils/draw-utils/draw-background';
-import { drawCircle } from '../utils/draw-utils/draw-circle';
+import { cleanupDrawCaches, drawCircle } from '../utils/draw-utils/draw-circle';
 import { drawGroupConnections } from '../utils/draw-utils/draw-connections';
 import { drawCursorTrail } from '../utils/draw-utils/draw-cursor-trail';
 import { updateFunEffects } from '../utils/draw-utils/draw-fun-effects';
 import { updateVisualEffects } from '../utils/draw-utils/draw-visual-effects';
 import { MousePosition, VisualEffects } from '../utils/types';
 
-// High FPS management for smooth animations
-// Target 120 FPS when the device supports it, falls back to 60 FPS
-const supportsHighRefreshRate =
-  typeof globalThis.window !== 'undefined' &&
-  (globalThis.window.screen as any)?.refreshRate > 60;
-const TARGET_FPS = supportsHighRefreshRate ? 120 : 60;
+const getOptimalFPS = (): number => {
+  if (typeof globalThis.window === 'undefined') return 60;
+  const cores = navigator.hardwareConcurrency || 4;
+  const memory = (navigator as { deviceMemory?: number }).deviceMemory || 4;
+  if (cores <= 2 || memory <= 2) return 30;
+  if (cores <= 4 || memory <= 4) return 45;
+  return 60;
+};
+
+const TARGET_FPS = getOptimalFPS();
 const FRAME_TIME = 1000 / TARGET_FPS;
 let lastFrameTime = 0;
 
 // Cache DPI value for performance
 let cachedDpr = 1;
 if (typeof globalThis.window !== 'undefined') {
-  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 2);
 }
 
 export const useGameLoop = (
@@ -74,6 +78,7 @@ export const useGameLoop = (
 
       ctx.clearRect(0, 0, displayWidth, displayHeight);
 
+      cleanupDrawCaches();
       gameState.update(adjustedCurrentTime);
 
       const pointsToDraw = gameState.getActivePoints(adjustedCurrentTime);
@@ -134,7 +139,7 @@ export const useGameLoop = (
 
       updateFunEffects(ctx, visualEffectsRef, isMobile, performanceMode);
 
-      if (!isMobile && !isStudioMode) {
+      if (!performanceMode && !isMobile && !isStudioMode) {
         drawCursorTrail(ctx, visualEffectsRef, true);
       }
 
@@ -145,9 +150,8 @@ export const useGameLoop = (
           comboRef.current,
           performanceMode
         );
+        updateVisualEffects(ctx, visualEffectsRef, isMobile);
       }
-
-      updateVisualEffects(ctx, visualEffectsRef, isMobile);
 
       animationFrameRef.current = requestAnimationFrame(gameLoop);
     };
@@ -190,9 +194,9 @@ const drawTimingIndicator = (
   if (progress < 0.3) return; // Don't show until we're close enough
 
   // Adjust base radius for mobile - smaller for better visibility
-  const baseRadius = isMobile ? 45 : 60;
-  const pulseAmount = Math.sin(Date.now() * 0.01) * (isMobile ? 2 : 3);
-  const radius = baseRadius + pulseAmount + progress * (isMobile ? 15 : 20);
+  const baseRadius = isMobile ? 32 : 48;
+  const pulseAmount = Math.sin(Date.now() * 0.01) * (isMobile ? 1.5 : 2);
+  const radius = baseRadius + pulseAmount + progress * (isMobile ? 10 : 15);
 
   // Calculate opacity based on proximity to hit time
   let opacity = 0;

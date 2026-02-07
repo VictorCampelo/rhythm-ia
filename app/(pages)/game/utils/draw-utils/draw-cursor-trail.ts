@@ -44,13 +44,10 @@ const drawTrailSegment = (
 
   ctx.strokeStyle = gradient;
   ctx.lineWidth = width;
-  ctx.shadowColor = 'rgba(255, 0, 0, 0.5)';
-  ctx.shadowBlur = 4;
   ctx.beginPath();
   ctx.moveTo(start.x, start.y);
   ctx.lineTo(end.x, end.y);
   ctx.stroke();
-  ctx.shadowBlur = 0;
 };
 
 export const drawCursorTrail = (
@@ -80,7 +77,6 @@ export const drawCursorTrail = (
   if (cursorTrail.length === 0) return;
 
   ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
@@ -93,8 +89,6 @@ export const drawCursorTrail = (
   const headRadius = 3 + headOpacity * 2;
 
   ctx.fillStyle = `rgba(255, 80, 80, ${headOpacity * 1.0})`;
-  ctx.shadowColor = 'rgba(255, 50, 50, 1.0)';
-  ctx.shadowBlur = 10;
   ctx.beginPath();
   ctx.arc(head.x, head.y, headRadius, 0, Math.PI * 2);
   ctx.fill();

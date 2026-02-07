@@ -1,13 +1,10 @@
 import * as Constants from '../constants';
 import { DrawState } from '../types';
 
-/**
- * Renders the contracting approach circle logic.
- */
 export function drawApproach(
   ctx: CanvasRenderingContext2D,
   state: DrawState,
-  params: { appearTime: number }
+  _params: { appearTime: number }
 ): void {
   const {
     x,
@@ -17,12 +14,10 @@ export function drawApproach(
     adjustedColor,
     isNextInSequence,
     isMobile,
-    performanceMode,
     approachScale,
     wasClicked,
   } = state;
 
-  // Drawing condition for approach circle
   if (
     !wasClicked &&
     approachScale > Constants.APPROACH_CIRCLE_SCALE_THRESHOLD
@@ -45,16 +40,10 @@ export function drawApproach(
 
     ctx.save();
     ctx.globalAlpha = Math.min(1, approachOpacity);
-
     ctx.beginPath();
     ctx.arc(x, y, approachRadius, 0, Constants.PI2);
     ctx.strokeStyle = isNextInSequence ? '#ffd700' : adjustedColor;
     ctx.lineWidth = approachLineWidth;
-
-    if (!performanceMode && isNextInSequence) {
-      ctx.shadowColor = '#ffd700';
-      ctx.shadowBlur = Constants.APPROACH_SHADOW_BLUR;
-    }
     ctx.stroke();
     ctx.restore();
   }

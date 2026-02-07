@@ -116,7 +116,7 @@ export const drawBackground = (artworkUrl?: string | null) => {
 // Cache DPI for performance
 let cachedDpr = 1;
 if (typeof globalThis.window !== 'undefined') {
-  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 2);
 }
 
 export const drawFeverEffect = (
@@ -140,7 +140,6 @@ export const drawFeverEffect = (
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = '#7A00FF';
-  ctx.globalCompositeOperation = 'screen';
   ctx.fillRect(0, 0, displayWidth, displayHeight);
   ctx.restore();
 };
