@@ -229,7 +229,7 @@ export default function GameCanvas({
     if (!canvas || isMobile) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
+      if (e.code === 'Space' || e.code === 'KeyA' || e.code === 'KeyS') {
         e.preventDefault();
         // Prevent multiple clicks from key repeat
         if (e.repeat) return;
