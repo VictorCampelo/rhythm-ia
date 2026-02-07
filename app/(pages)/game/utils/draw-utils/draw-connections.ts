@@ -13,8 +13,8 @@ const BURNT_FUSE_OPACITY = 0.7;
 
 // Cache DPI for performance
 let cachedDpr = 1;
-if (typeof globalThis.window !== 'undefined') {
-  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+if (typeof window !== 'undefined') {
+  cachedDpr = Math.min(window.devicePixelRatio || 1, 2);
 }
 
 const getResponsiveValues = (canvas: HTMLCanvasElement, isMobile: boolean) => {

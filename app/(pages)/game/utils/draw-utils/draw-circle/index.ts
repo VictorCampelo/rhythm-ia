@@ -86,18 +86,19 @@ export function drawCircle(
 
   if (!state) return;
 
-  const isLowOpacity = state.opacity < 0.2;
+  const isVeryLowOpacity = state.opacity < 0.05; // Much more aggressive for skipping
+  const hasHitAnimation = state.hitAnimationProgress >= 0; // Notes being hit should show effects
 
   ctx.save();
 
-  if (!isLowOpacity) {
+  if (!isVeryLowOpacity || hasHitAnimation) {
     drawApproach(ctx, state, { appearTime });
   }
 
   drawBody(ctx, state);
   drawBorder(ctx, state);
 
-  if (!isLowOpacity) {
+  if (!isVeryLowOpacity || hasHitAnimation) {
     drawHitFX(ctx, state);
     const mods = getActiveModifications(state);
     for (const mod of mods) {

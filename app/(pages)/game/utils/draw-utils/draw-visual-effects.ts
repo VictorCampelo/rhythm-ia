@@ -236,7 +236,7 @@ export const showHitEffect = (
   */
 
   if (!performanceMode) {
-    // Shockwave effect
+    // Smaller, lighter shockwave effect
     const shockwave = getShockwaveFromPool();
     shockwave.id = nextEffectId.current;
     shockwave.x = hitEffect.x;
@@ -244,29 +244,30 @@ export const showHitEffect = (
     shockwave.radius = 0;
     shockwave.maxRadius =
       Math.min(canvas.width, canvas.height) *
-      (hitEffect.isPerfect ? 0.15 : 0.1);
+      (hitEffect.isPerfect ? 0.08 : 0.05); // Reduced size
     shockwave.color = hitEffect.color;
-    shockwave.life = SHOCKWAVE_LIFE_BASE;
+    shockwave.life = SHOCKWAVE_LIFE_BASE * 0.7; // Shorter life
 
     if (shockwaves.length >= MAX_SHOCKWAVES) {
       returnShockwaveToPool(shockwaves.shift()!);
     }
     shockwaves.push(shockwave);
 
-    const particleCount = hitEffect.isPerfect ? 3 : 2;
+    // Fewer, smaller particles
+    const particleCount = hitEffect.isPerfect ? 2 : 1; // Reduced count
     for (let i = 0; i < particleCount; i++) {
       const particle = getParticleFromPool();
       particle.x = hitEffect.x;
       particle.y = hitEffect.y;
       const angle =
         (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.2;
-      const speed = 2 + Math.random() * 2.5;
+      const speed = 1.5 + Math.random() * 1.5; // Slower speed
       particle.vx = Math.cos(angle) * speed;
       particle.vy = Math.sin(angle) * speed;
-      particle.life = 25;
-      particle.maxLife = 25;
+      particle.life = 18; // Shorter life
+      particle.maxLife = 18;
       particle.color = hitEffect.color;
-      particle.size = 1.5 + Math.random();
+      particle.size = 1.2 + Math.random() * 0.6; // Smaller size
 
       if (particles.length >= MAX_PARTICLES) {
         returnParticleToPool(particles.shift()!);
@@ -274,12 +275,12 @@ export const showHitEffect = (
       particles.push(particle);
     }
 
-    // Flash for perfect hits
+    // Lighter flash for perfect hits
     if (hitEffect.isPerfect) {
       visualEffectsRef.current.flash = {
-        life: FLASH_LIFE_BASE,
-        maxLife: FLASH_LIFE_BASE,
-        opacity: 0.06,
+        life: FLASH_LIFE_BASE * 0.6, // Shorter flash
+        maxLife: FLASH_LIFE_BASE * 0.6,
+        opacity: 0.04, // Less intense
         color: hitEffect.color,
       };
     }

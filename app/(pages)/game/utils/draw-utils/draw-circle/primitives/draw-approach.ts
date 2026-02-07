@@ -39,11 +39,11 @@ export function drawApproach(
         : Constants.DESKTOP_NORMAL_LINE_WIDTH;
 
     ctx.save();
-    ctx.globalAlpha = Math.min(1, approachOpacity);
-    ctx.beginPath();
-    ctx.arc(x, y, approachRadius, 0, Constants.PI2);
+    ctx.globalAlpha = approachOpacity;
     ctx.strokeStyle = isNextInSequence ? '#ffd700' : adjustedColor;
     ctx.lineWidth = approachLineWidth;
+    ctx.beginPath();
+    ctx.arc(x, y, approachRadius, 0, Constants.PI2);
     ctx.stroke();
     ctx.restore();
   }

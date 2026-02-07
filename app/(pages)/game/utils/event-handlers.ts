@@ -8,10 +8,10 @@ import { triggerHitEffects } from './draw-utils/draw-fun-effects';
 import { showHitEffect } from './draw-utils/draw-visual-effects';
 import { HitEffectResult, MousePosition, VisualEffects } from './types';
 
-// Cache DPI for performance
+// Cache DPI for performance - consistent with canvas-coords.ts
 let cachedDpr = 1;
-if (typeof globalThis.window !== 'undefined') {
-  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+if (typeof window !== 'undefined') {
+  cachedDpr = Math.min(window.devicePixelRatio || 1, 2);
 }
 
 const getHitColor = (accuracy: string): string => {

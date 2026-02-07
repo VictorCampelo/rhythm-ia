@@ -49,12 +49,24 @@ export function drawText(
   const text = number.toString();
 
   if (isNextInSequence) {
+    // Next-in-sequence: Bright, prominent text with glow effect
+    const glowRadius = discRadius * 1.2;
+
+    // Outer glow
+    ctx.globalAlpha = textOpacity * 0.3;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(x, y, glowRadius, 0, Constants.PI2);
+    ctx.fill();
+
+    // Main disc
     ctx.globalAlpha = textOpacity * Constants.NEXT_SEQUENCE_DISC_OPACITY;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
     ctx.beginPath();
     ctx.arc(x, y, discRadius, 0, Constants.PI2);
     ctx.fill();
 
+    // Text with strong contrast
     ctx.globalAlpha = textOpacity * Constants.NEXT_SEQUENCE_TEXT_OPACITY;
     ctx.fillStyle = '#000000';
     ctx.fillText(text, x, y + textYOffset);
@@ -63,12 +75,24 @@ export function drawText(
       ? Constants.FOCUS_GROUP_DISC_OPACITY
       : Constants.NON_FOCUS_GROUP_DISC_OPACITY;
 
+    // Subtle glow for focus group notes
+    if (belongsToNextGroup) {
+      const glowRadius = discRadius * 1.1;
+      ctx.globalAlpha = textOpacity * 0.2;
+      ctx.fillStyle = '#FF69B4'; // vibrantColor
+      ctx.beginPath();
+      ctx.arc(x, y, glowRadius, 0, Constants.PI2);
+      ctx.fill();
+    }
+
+    // Main disc
     ctx.globalAlpha = textOpacity * discOpacity;
     ctx.fillStyle = `rgba(255, 255, 255, ${Constants.TEXT_DISC_BACKGROUND_OPACITY})`;
     ctx.beginPath();
     ctx.arc(x, y, discRadius, 0, Constants.PI2);
     ctx.fill();
 
+    // Text
     const numberOpacity = belongsToNextGroup
       ? Constants.FOCUS_GROUP_TEXT_OPACITY
       : Constants.NON_FOCUS_GROUP_TEXT_OPACITY;

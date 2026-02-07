@@ -13,8 +13,9 @@ export function drawBorder(
     shapeType,
     adjustedColor,
     opacity,
-    belongsToNextGroup,
     isNextInSequence,
+    belongsToNextGroup,
+    pulse,
   } = state;
 
   ctx.save();
@@ -22,34 +23,47 @@ export function drawBorder(
   ctx.translate(x, y);
 
   const borderPath = getCachedPath(shapeType, hitRadius);
+  const vibrantColor = getCachedColor(adjustedColor, 20, 0); // Brighter base color
 
   if (shapeType === 'gem') {
+    // Taiko/Gem: Bright multi-layer border
     ctx.strokeStyle = '#000000';
     ctx.lineWidth = Math.max(4, hitRadius * 0.15);
     ctx.stroke(borderPath);
 
     ctx.strokeStyle = '#FFFFFF';
     ctx.lineWidth = Math.max(2, hitRadius * 0.08);
-    ctx.globalAlpha = opacity * 0.3;
+    ctx.globalAlpha = opacity * 0.6;
     ctx.stroke(getCachedPath(shapeType, hitRadius - ctx.lineWidth));
-  } else if (isNextInSequence && opacity > 0.4) {
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-    ctx.lineWidth = Constants.NEXT_SEQUENCE_BORDER_WIDTH;
+  } else if (isNextInSequence) {
+    // Next-in-sequence: Bright pulsing border with multiple layers
+    const pulseIntensity = 1 + pulse * 0.3;
+
+    // Outer bright ring
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 4 * pulseIntensity;
+    ctx.globalAlpha = opacity * 0.8;
+    ctx.stroke(borderPath);
+
+    // Inner colored ring
+    ctx.strokeStyle = vibrantColor;
+    ctx.lineWidth = 2.5 * pulseIntensity;
+    ctx.globalAlpha = opacity * 0.9;
     ctx.stroke(borderPath);
   } else if (belongsToNextGroup) {
-    ctx.strokeStyle = getCachedColor(
-      adjustedColor,
-      Constants.BORDER_BRIGHTNESS_ADJUSTMENT + 10,
-      0
-    );
-    ctx.lineWidth = Constants.NORMAL_BORDER_WIDTH + 0.5;
+    // Focus group: Bright two-layer border
+    ctx.strokeStyle = vibrantColor;
+    ctx.lineWidth = Constants.NORMAL_BORDER_WIDTH + 1;
+    ctx.stroke(borderPath);
+
+    // Subtle inner highlight
+    ctx.strokeStyle = getCachedColor(adjustedColor, 40, 0);
+    ctx.lineWidth = Constants.NORMAL_BORDER_WIDTH * 0.6;
+    ctx.globalAlpha = opacity * 0.7;
     ctx.stroke(borderPath);
   } else {
-    ctx.strokeStyle = getCachedColor(
-      adjustedColor,
-      Constants.BORDER_BRIGHTNESS_ADJUSTMENT,
-      0
-    );
+    // Standard: Clean single border with subtle vibrancy
+    ctx.strokeStyle = vibrantColor;
     ctx.lineWidth = Constants.NORMAL_BORDER_WIDTH;
     ctx.stroke(borderPath);
   }

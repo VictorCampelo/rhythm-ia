@@ -229,7 +229,7 @@ export function calculateDrawState(
  */
 export function getBaseRadiusForPoint(
   point: ClickablePoint,
-  _isMobile: boolean,
+  isMobile: boolean,
   responsiveScale: number
 ): number {
   const noteType = point.noteType as keyof typeof Constants.NOTE_TYPE_SIZE;
@@ -239,8 +239,13 @@ export function getBaseRadiusForPoint(
     0.25 + 0.7 * (((point.groupNumber * 11 + (point.number ?? 0)) % 101) / 100);
   const intensity = Math.max(0, raw);
   const sizeFactor = Math.max(0, noteFactor + (intensity - 1.0) * 0.8);
-  const baseFromSize =
-    Constants.MIN_BASE_RADIUS +
-    (Constants.MAX_BASE_RADIUS - Constants.MIN_BASE_RADIUS) * sizeFactor;
-  return Math.max(Constants.MIN_BASE_RADIUS, baseFromSize * responsiveScale);
+
+  // Use different base radii for mobile vs desktop for better proportion
+  const minRadius = isMobile ? 23 : Constants.MIN_BASE_RADIUS; // Fixed 23px for mobile
+  const maxRadius = isMobile
+    ? Constants.MOBILE_BASE_RADIUS
+    : Constants.MAX_BASE_RADIUS;
+
+  const baseFromSize = minRadius + (maxRadius - minRadius) * sizeFactor;
+  return Math.max(minRadius, baseFromSize * responsiveScale);
 }

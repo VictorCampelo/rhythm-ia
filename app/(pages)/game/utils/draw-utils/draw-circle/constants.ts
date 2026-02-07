@@ -7,7 +7,7 @@ export const FADE_OUT_HIT_DURATION = 180;
 // Responsive scaling
 export const MIN_RESPONSIVE_SCALE = 0.7;
 export const MAX_RESPONSIVE_SCALE = 1.0;
-export const MOBILE_CANVAS_DIVISOR = 350;
+export const MOBILE_CANVAS_DIVISOR = 450; // Increased from 350 for smaller mobile notes
 export const DESKTOP_CANVAS_DIVISOR = 700;
 
 // Animation - Opacity & Scale
