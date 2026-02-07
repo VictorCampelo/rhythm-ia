@@ -159,7 +159,7 @@ export function calculateDrawState(
       scale = 1 + fadeProgress * Constants.FADE_PROGRESS_SCALE_FACTOR;
     } else if (timeDiff > 0) {
       // Approaching
-      const progress = 1 - timeDiff / appearTime;
+      const progress = Math.max(0, Math.min(1, 1 - timeDiff / appearTime));
       if (isMobile) {
         opacity = Math.max(Constants.MOBILE_MIN_OPACITY, progress);
         scale =
@@ -195,7 +195,10 @@ export function calculateDrawState(
 
   // 7. Final Radius Calculations
   const baseRadius = getBaseRadiusForPoint(point, isMobile, responsiveScale);
-  const hitRadius = Math.max(1, baseRadius * scale);
+  const hitRadius = Math.max(
+    1,
+    baseRadius * scale * Constants.HIT_RADIUS_BOOST
+  );
   const approachRadius = hitRadius * approachScale;
 
   return {

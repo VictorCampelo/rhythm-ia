@@ -39,6 +39,8 @@ export const MAX_BASE_RADIUS = 56;
 export const MOBILE_BASE_RADIUS = 30;
 export const DESKTOP_BASE_RADIUS = 44;
 
+export const HIT_RADIUS_BOOST = 1.1;
+
 // Approach Circle
 export const APPROACH_SCALE_BASE = 2.8;
 export const APPROACH_SCALE_REDUCTION = 1.8;
