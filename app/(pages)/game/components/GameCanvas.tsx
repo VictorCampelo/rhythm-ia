@@ -18,6 +18,7 @@ import {
   MousePosition,
   VisualEffects,
 } from '@/(pages)/game/utils/types';
+import { useGameAccess } from '@/contexts/GameAccessContext';
 import { useIntl } from '@/providers/IntlProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGameLoop } from '../hooks/use-game-loop';
@@ -35,6 +36,7 @@ export default function GameCanvas({
   onHit,
 }: GameCanvasProps) {
   const { t } = useIntl();
+  const { theme } = useGameAccess();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number | undefined>(undefined);
   const mousePosRef = useRef<MousePosition>({ x: 0, y: 0 });
@@ -163,10 +165,11 @@ export default function GameCanvas({
         isMobile,
         effectivePerformanceModeRef.current,
         t,
-        onHit
+        onHit,
+        theme
       );
     },
-    [gameState, musicPlayer, isMobile, t, onHit]
+    [gameState, musicPlayer, isMobile, t, onHit, theme]
   );
 
   const handleStudioMouseUp = useCallback(
@@ -247,7 +250,8 @@ export default function GameCanvas({
             isMobile,
             effectivePerformanceMode,
             t,
-            onHit
+            onHit,
+            theme
           );
         });
       }
@@ -302,6 +306,7 @@ export default function GameCanvas({
     isStudioMode,
     onHit,
     t,
+    theme,
   ]);
 
   useGameLoop(
@@ -332,10 +337,11 @@ export default function GameCanvas({
         isMobile,
         effectivePerformanceModeRef.current,
         t,
-        onHit
+        onHit,
+        theme
       );
     },
-    [gameState, musicPlayer, isMobile, t, onHit]
+    [gameState, musicPlayer, isMobile, t, onHit, theme]
   );
 
   const handleTouchMoveEvent = useCallback(

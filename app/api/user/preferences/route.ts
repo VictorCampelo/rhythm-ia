@@ -46,6 +46,14 @@ export const PATCH = withAuth(async (req, session) => {
       updates.activeShapeId = body.activeShapeId;
     }
 
+    if (body.clickVolume !== undefined) {
+      updates.clickVolume = body.clickVolume;
+    }
+
+    if (body.clickSoundType !== undefined) {
+      updates.clickSoundType = body.clickSoundType;
+    }
+
     const usersCollection = await getUsersCollection();
     const user = await usersCollection.findOne({ email: session.user.email });
 

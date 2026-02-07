@@ -1,5 +1,6 @@
 import { RefObject } from 'react';
 import { GameState } from '../../../lib/processing/game-processing/game-state';
+import { NoteColorTheme } from '../../../lib/types/game-theme';
 import { audioFeedback } from '../../../lib/utils/audio-feedback';
 import { MusicPlayer } from '../../../lib/utils/music-player';
 import { getCanvasCoordinates } from './canvas-coords';
@@ -83,7 +84,8 @@ export const handleCanvasClick = (
   isMobile: boolean,
   performanceMode: boolean,
   t: (key: string, namespace?: string) => string,
-  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void
+  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void,
+  theme?: NoteColorTheme
 ) => {
   if (!gameState || !musicPlayer || !isPlaying) return;
   const canvas = canvasRef.current;
@@ -133,7 +135,7 @@ export const handleCanvasClick = (
     );
 
     // Play audio feedback
-    audioFeedback.playClickSound();
+    audioFeedback.playClickSound(theme?.soundSettings);
 
     // Add cursor trail point on hit to maintain visual effect
     addCursorTrailPoint(visualEffectsRef, x, y);
@@ -161,7 +163,8 @@ export const handleClick = (
   isMobile: boolean,
   performanceMode: boolean,
   t: (key: string, namespace?: string) => string,
-  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void
+  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void,
+  theme?: NoteColorTheme
 ) => {
   const canvas = canvasRef.current;
   if (!canvas) return;
@@ -183,7 +186,8 @@ export const handleClick = (
       isMobile,
       performanceMode,
       t,
-      onHit
+      onHit,
+      theme
     );
   });
 };
@@ -199,7 +203,8 @@ export const handleTouch = (
   isMobile: boolean,
   performanceMode: boolean,
   t: (key: string, namespace?: string) => string,
-  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void
+  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void,
+  theme?: NoteColorTheme
 ) => {
   event.preventDefault();
   if (event.touches.length > 0) {
@@ -222,7 +227,8 @@ export const handleTouch = (
       isMobile,
       performanceMode,
       t,
-      onHit
+      onHit,
+      theme
     );
   }
 };
@@ -257,7 +263,8 @@ export const triggerSpaceClick = (
   isMobile: boolean,
   performanceMode: boolean,
   t: (key: string, namespace?: string) => string,
-  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void
+  onHit?: (accuracy: 'perfect' | 'good' | 'ok' | 'miss') => void,
+  theme?: NoteColorTheme
 ) => {
   handleCanvasClick(
     mousePosRef.current.x,
@@ -271,6 +278,7 @@ export const triggerSpaceClick = (
     isMobile,
     performanceMode,
     t,
-    onHit
+    onHit,
+    theme
   );
 };

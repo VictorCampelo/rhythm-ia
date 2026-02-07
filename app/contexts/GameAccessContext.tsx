@@ -13,6 +13,7 @@ import {
   NoteColorTheme,
   UserPreferences,
 } from '@/lib/types/game-theme';
+import { audioFeedback } from '@/lib/utils/audio-feedback';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 const GameAccessContext = createContext<GameAccessState | null>(null);
@@ -51,6 +52,15 @@ export function GameAccessProvider({
 
     fetchPreferences();
   }, [userData.isAuthenticated]);
+
+  useEffect(() => {
+    audioFeedback.setClickVolume(
+      preferences.clickVolume ?? audioFeedback.getClickVolume()
+    );
+    audioFeedback.setClickSoundType(
+      preferences.clickSoundType ?? audioFeedback.getClickSoundType()
+    );
+  }, [preferences.clickVolume, preferences.clickSoundType]);
 
   const ownedThemes = useMemo(() => {
     const themes = ['DEFAULT'];
