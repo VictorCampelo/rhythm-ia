@@ -90,4 +90,5 @@ export interface CursorTrailPoint {
   y: number;
   life: number;
   maxLife: number;
+  color?: string;
 }

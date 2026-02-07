@@ -151,13 +151,7 @@ export const drawGroupConnections = (
 
     const sortedGroup = group.sort((a, b) => a.number - b.number);
     const firstPoint = sortedGroup[0];
-    const shape = firstPoint.groupNumber % 3;
-    const shapeColors = [
-      theme.colors.circle,
-      theme.colors.triangle,
-      theme.colors.hexagon,
-    ];
-    const groupColor = shapeColors[shape] || firstPoint.color;
+    const groupColor = firstPoint.color || theme.colors.circle;
     const isNextGroup = sortedGroup.some(p => p.isNextInSequence);
 
     if (isHighQuality && isNextGroup) {

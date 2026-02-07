@@ -5,7 +5,6 @@ import {
   GenerationSettings,
   OnsetData,
 } from '@/lib/types/game-canvas-types';
-import { groupColor } from './colors';
 import { normalizeIntensity } from './intensity-normalizer';
 import { generatePositionedGroups } from './positions/';
 const AUDIO_SYNC_OFFSET_MS = 0;
@@ -209,8 +208,6 @@ export class GameState {
     );
 
     positionedGroups.forEach(({ onsets, positions }, groupIndex) => {
-      const groupCurrentColor = groupColor(groupIndex);
-
       const groupPoints = onsets.map((onset, localIndex) => {
         const position = positions[localIndex];
         const isStream = onset.noteStyle === 'stream';
@@ -233,7 +230,7 @@ export class GameState {
           noteStyle: onset.noteStyle || 'single',
           requiredHits: isStream ? onset.subOnsets?.length : undefined,
           hits: isStream ? 0 : undefined,
-          color: groupCurrentColor,
+          color: '',
           intensity: normalizeIntensity(Math.min(1, onset.strength * 2)),
           spawnTime: performance.now(),
           isGroupComplete: false,
@@ -541,6 +538,8 @@ export class GameState {
       isGroupComplete,
       wasOutOfSequence: isOutOfSequence,
       skippedNotes: 0,
+      color: closestPoint.color,
+      groupNumber: closestPoint.groupNumber,
     };
   }
 

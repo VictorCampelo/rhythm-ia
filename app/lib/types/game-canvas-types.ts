@@ -58,6 +58,8 @@ export interface ClickResult {
   isGroupComplete?: boolean;
   wasOutOfSequence?: boolean;
   skippedNotes?: number;
+  color?: string;
+  groupNumber?: number;
 }
 
 export interface GenerationSettings {

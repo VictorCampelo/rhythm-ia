@@ -70,7 +70,6 @@ export function calculateDrawState(
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
 
   // 3. Style & Shape Logic
-  const shapeIndex = groupNumber % 3;
   const defaultColors = {
     circle: '#ef4444',
     triangle: '#3b82f6',
@@ -78,7 +77,8 @@ export function calculateDrawState(
   };
   const colors = theme?.colors || defaultColors;
   const shapeColors = [colors.circle, colors.triangle, colors.hexagon];
-  let themeColor = shapeColors[shapeIndex] || color;
+  const shapeIndex = groupNumber % shapeColors.length;
+  let themeColor = color || shapeColors[shapeIndex] || '#ef4444';
 
   // FIX: Only force Gold color if the visual theme supports Gems/Taiko
   const isTaikoOrGemTheme = shapeTheme?.id === 'GEMS';

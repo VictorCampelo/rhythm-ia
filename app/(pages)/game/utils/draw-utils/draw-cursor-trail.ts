@@ -6,6 +6,24 @@ const TRAIL_DECAY = 0.04;
 const MIN_LINE_WIDTH = 1;
 const MAX_LINE_WIDTH = 3;
 
+const hexToRgb = (hex?: string): string | null => {
+  if (!hex) return null;
+  const normalized = hex.replace('#', '').trim();
+  if (normalized.length === 3) {
+    const r = normalized[0] + normalized[0];
+    const g = normalized[1] + normalized[1];
+    const b = normalized[2] + normalized[2];
+    return `${parseInt(r, 16)}, ${parseInt(g, 16)}, ${parseInt(b, 16)}`;
+  }
+  if (normalized.length === 6) {
+    const r = normalized.slice(0, 2);
+    const g = normalized.slice(2, 4);
+    const b = normalized.slice(4, 6);
+    return `${parseInt(r, 16)}, ${parseInt(g, 16)}, ${parseInt(b, 16)}`;
+  }
+  return null;
+};
+
 const ensureTrailCapacity = (trail: CursorTrailPoint[]) => {
   if (trail.length <= MAX_TRAIL_POINTS) return;
   trail.splice(0, trail.length - MAX_TRAIL_POINTS);
@@ -14,7 +32,8 @@ const ensureTrailCapacity = (trail: CursorTrailPoint[]) => {
 export const addCursorTrailPoint = (
   visualEffectsRef: RefObject<VisualEffects>,
   x: number,
-  y: number
+  y: number,
+  color?: string
 ) => {
   const store = visualEffectsRef.current;
   if (!store) return;
@@ -24,6 +43,7 @@ export const addCursorTrailPoint = (
     y,
     life: 1,
     maxLife: 1,
+    color,
   });
 
   ensureTrailCapacity(store.cursorTrail);
@@ -38,9 +58,10 @@ const drawTrailSegment = (
   if (opacity <= 0) return;
 
   const width = MIN_LINE_WIDTH + (MAX_LINE_WIDTH - MIN_LINE_WIDTH) * opacity;
+  const baseColor = hexToRgb(start.color) || '255, 80, 80';
   const gradient = ctx.createLinearGradient(start.x, start.y, end.x, end.y);
-  gradient.addColorStop(0, `rgba(255, 50, 50, ${opacity * 0.9})`);
-  gradient.addColorStop(1, `rgba(255, 100, 100, ${opacity * 1.0})`);
+  gradient.addColorStop(0, `rgba(${baseColor}, ${opacity * 0.9})`);
+  gradient.addColorStop(1, `rgba(${baseColor}, ${opacity * 1.0})`);
 
   ctx.strokeStyle = gradient;
   ctx.lineWidth = width;
@@ -88,7 +109,8 @@ export const drawCursorTrail = (
   const headOpacity = Math.min(head.life / head.maxLife, 1);
   const headRadius = 3 + headOpacity * 2;
 
-  ctx.fillStyle = `rgba(255, 80, 80, ${headOpacity * 1.0})`;
+  const headColor = hexToRgb(head.color) || '255, 80, 80';
+  ctx.fillStyle = `rgba(${headColor}, ${headOpacity * 1.0})`;
   ctx.beginPath();
   ctx.arc(head.x, head.y, headRadius, 0, Math.PI * 2);
   ctx.fill();

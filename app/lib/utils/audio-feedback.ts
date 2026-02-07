@@ -15,6 +15,7 @@ class AudioFeedbackManager {
   private volume: number = 0.3;
   private clickVolume: number = 0.8; // Separate click volume control
   private currentClickSound: ClickSoundType = 'theme'; // Default to theme-based sounds
+  private static readonly CLICK_GAIN_MULTIPLIER = 1.6;
   private soundPresets: Record<ClickSoundType, ClickSoundSettings> = {
     theme: {
       primaryWaveform: 'square',
@@ -171,7 +172,10 @@ class AudioFeedbackManager {
 
     // Apply click volume (separate from main volume)
     const clickVolumeNode = this.context.createGain();
-    clickVolumeNode.gain.value = this.clickVolume;
+    clickVolumeNode.gain.value = Math.min(
+      3,
+      this.clickVolume * AudioFeedbackManager.CLICK_GAIN_MULTIPLIER
+    );
     clickGain.connect(clickVolumeNode);
 
     if (filter) {

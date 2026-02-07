@@ -82,6 +82,16 @@ export const useGameLoop = (
       gameState.update(adjustedCurrentTime);
 
       const pointsToDraw = gameState.getActivePoints(adjustedCurrentTime);
+
+      const themeColors = [
+        theme.colors.circle,
+        theme.colors.triangle,
+        theme.colors.hexagon,
+      ];
+      for (const p of pointsToDraw) {
+        p.color = themeColors[p.groupNumber % themeColors.length];
+      }
+
       const nextPoint = gameState.getNextPoint();
       const nextGroupId = nextPoint?.groupId;
 

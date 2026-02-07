@@ -7,7 +7,6 @@ const TEXT_MOVE_SPEED = 1.2;
 const SHOCKWAVE_LIFE_BASE = 15;
 const SHOCKWAVE_EXPANSION_RATE = 0.12;
 const SHOCKWAVE_OPACITY_BASE = 0.3;
-const FLASH_LIFE_BASE = 15;
 const MAX_SHOCKWAVES = 5;
 const MAX_PARTICLES = 20;
 
@@ -275,15 +274,7 @@ export const showHitEffect = (
       particles.push(particle);
     }
 
-    // Lighter flash for perfect hits
-    if (hitEffect.isPerfect) {
-      visualEffectsRef.current.flash = {
-        life: FLASH_LIFE_BASE * 0.6, // Shorter flash
-        maxLife: FLASH_LIFE_BASE * 0.6,
-        opacity: 0.04, // Less intense
-        color: hitEffect.color,
-      };
-    }
+    // Flash effect disabled for perfect hits
   }
 
   nextEffectId.current++;

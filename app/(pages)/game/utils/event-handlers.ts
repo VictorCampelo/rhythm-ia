@@ -138,7 +138,7 @@ export const handleCanvasClick = (
     audioFeedback.playClickSound(theme?.soundSettings);
 
     // Add cursor trail point on hit to maintain visual effect
-    addCursorTrailPoint(visualEffectsRef, x, y);
+    addCursorTrailPoint(visualEffectsRef, x, y, result.color);
 
     // Defer health/UI callback to next frame to avoid click stutter from React re-render
     const accuracyForHealth =
@@ -147,7 +147,7 @@ export const handleCanvasClick = (
   } else {
     // Miss - no hit result
     // Add cursor trail point even on miss to maintain visual effect
-    addCursorTrailPoint(visualEffectsRef, x, y);
+    addCursorTrailPoint(visualEffectsRef, x, y, theme?.colors?.circle);
     requestAnimationFrame(() => onHit?.('miss'));
   }
 };

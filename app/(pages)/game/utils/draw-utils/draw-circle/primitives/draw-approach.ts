@@ -40,7 +40,7 @@ export function drawApproach(
 
     ctx.save();
     ctx.globalAlpha = approachOpacity;
-    ctx.strokeStyle = isNextInSequence ? '#ffd700' : adjustedColor;
+    ctx.strokeStyle = adjustedColor;
     ctx.lineWidth = approachLineWidth;
     ctx.beginPath();
     ctx.arc(x, y, approachRadius, 0, Constants.PI2);
