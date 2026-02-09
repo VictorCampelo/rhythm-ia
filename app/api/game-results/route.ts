@@ -21,11 +21,60 @@ export const POST = withAuthAndValidation(
   gameResultSchema,
   async (_request: NextRequest, data, { user }: ApiContext) => {
     try {
+      let finalData = { ...data };
+
+      // If clicks are provided, calculate result on the backend
+      if (data.clicks && data.clicks.length > 0) {
+        const { ScoringService } = await import(
+          '@/lib/services/scoring-service'
+        );
+        try {
+          const calculatedResult = await ScoringService.calculateResult({
+            songId: data.songId,
+            difficulty: data.difficulty,
+            isMobile: !!data.isMobile,
+            clicks: data.clicks,
+            duration: data.duration,
+            canvasWidth: data.canvasWidth,
+            canvasHeight: data.canvasHeight,
+          });
+
+          // Override or populate with server-calculated values
+          finalData = {
+            ...finalData,
+            score: calculatedResult.score,
+            accuracy: calculatedResult.accuracy,
+            maxCombo: calculatedResult.maxCombo,
+            notes: calculatedResult.notes,
+          };
+        } catch (scoringError) {
+          console.error('Error calculating result on backend:', scoringError);
+          // If we can't calculate (e.g. chart not found), fallback to provided data if it exists
+          if (data.score === undefined) {
+            throw new Error('Could not calculate score and no score provided');
+          }
+        }
+      }
+
       const savedResult = await GameResultService.saveGameResult({
-        ...data,
+        ...finalData,
         userId: user.id,
-        playedAt: data.playedAt ? new Date(data.playedAt) : new Date(),
-      });
+        playedAt: finalData.playedAt
+          ? new Date(finalData.playedAt)
+          : new Date(),
+        // Ensure stats are present for database
+        score: finalData.score || 0,
+        accuracy: finalData.accuracy || 0,
+        notes: finalData.notes || {
+          total: 0,
+          perfect: 0,
+          good: 0,
+          miss: 0,
+          ok: 0,
+          early: 0,
+        },
+        maxCombo: finalData.maxCombo || 0,
+      } as any);
 
       // Process creator royalties if applicable
       const { EngagementService } = await import(

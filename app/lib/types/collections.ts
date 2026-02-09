@@ -74,6 +74,7 @@ export interface GameResult {
   duration: number;
   seasonId?: string;
   deviceInfo?: GameResultDevice;
+  clicks?: number[]; // Added for backend verification [time, x, y, ...]
   createdAt: Date;
 }
 

@@ -336,6 +336,9 @@ export function useGameLogic({
         difficulty: difficulty,
         seasonId: seasonId || undefined,
         playedAt: new Date(),
+        clicks: game.current.getRawClicks(), // Send raw clicks for backend verification
+        canvasWidth: game.current.getCanvasDimensions().width,
+        canvasHeight: game.current.getCanvasDimensions().height,
         deviceInfo: {
           ...deviceInfo,
           isMobile: isMobile,
@@ -349,7 +352,7 @@ export function useGameLogic({
       } else {
         const params = new URLSearchParams({
           score: finalScore.toString(),
-          combo: game.current.getCombo.toString(),
+          combo: game.current.getCombo().toString(),
           maxCombo: finalMaxCombo.toString(),
           accuracy: finalAccuracy.toFixed(1),
           perfect: gameStats.perfect.toString(),

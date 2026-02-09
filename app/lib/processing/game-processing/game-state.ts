@@ -104,6 +104,9 @@ export class GameState {
   private specialModeActivations = 0;
   private specialModeProgress = 0;
   private consecutiveHits = 0;
+  private clickEvents: number[] = []; // Stores [time, x, y, ...]
+  private lastCanvasWidth = 1000;
+  private lastCanvasHeight = 1000;
   public readonly PERFECT_WINDOW: number;
   public readonly GOOD_WINDOW: number;
   public readonly OK_WINDOW: number;
@@ -357,8 +360,14 @@ export class GameState {
   ): ClickResult | null {
     if (this.isPaused) return null;
 
+    this.lastCanvasWidth = canvasWidth;
+    this.lastCanvasHeight = canvasHeight;
+
     const normX = x / canvasWidth;
     const normY = y / canvasHeight;
+
+    // Record click event [time, x, y]
+    this.clickEvents.push(currentTime, normX, normY);
 
     // Find all clickable points (visible and within timing window), not just active group
     const allClickablePoints = this.points.filter(
@@ -797,6 +806,14 @@ export class GameState {
 
   getTotalNotes() {
     return this.points.length;
+  }
+
+  getRawClicks() {
+    return this.clickEvents;
+  }
+
+  getCanvasDimensions() {
+    return { width: this.lastCanvasWidth, height: this.lastCanvasHeight };
   }
 
   public getPoints(): ClickablePoint[] {
