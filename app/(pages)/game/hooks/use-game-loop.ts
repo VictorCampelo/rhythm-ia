@@ -163,6 +163,40 @@ export const useGameLoop = (
         updateVisualEffects(ctx, visualEffectsRef, isMobile);
       }
 
+      // Draw replay click indicators
+      if (gameState.isInReplayMode()) {
+        const replayClicks = gameState.getReplayClicksForVisualization(adjustedCurrentTime);
+        for (const click of replayClicks) {
+          const age = adjustedCurrentTime - click.time;
+          const opacity = Math.max(0, 1 - age / 500); // Fade out over 500ms
+
+          // Skip if too faded
+          if (opacity <= 0) continue;
+
+          const x = click.x * displayWidth;
+          const y = click.y * displayHeight;
+          const radius = Math.max(5, 15 + (age / 500) * 10); // Expand as it fades, minimum 5px
+
+          ctx.save();
+          ctx.globalAlpha = opacity;
+
+          // Outer ring
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = '#00FF00';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Inner dot
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#00FF00';
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
       animationFrameRef.current = requestAnimationFrame(gameLoop);
     };
 

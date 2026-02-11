@@ -9,14 +9,16 @@ import { useIntl } from '@/providers/IntlProvider';
 import {
   Flame,
   Heart,
+  History as HistoryIcon,
   Info,
   Mail,
   Shield,
   Star,
   Trophy,
-  Zap,
+  Zap
 } from 'lucide-react';
 import { ProfileInfo } from './components/ProfileInfo';
+import { RecentActivity } from './components/RecentActivity';
 import { SubscriptionProfileCard } from './components/SubscriptionProfileCard';
 import { UserStats } from './components/UserStats';
 
@@ -151,60 +153,70 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* Achievements Section */}
-            <div className='group relative rounded-2xl border border-orange-500/25 bg-orange-950/30 backdrop-blur-md overflow-hidden shadow-[0_20px_60px_rgba(251,146,60,0.25)]'>
-              <div className='absolute inset-0 opacity-0 group-hover:opacity-60 transition-opacity duration-500 bg-[radial-gradient(circle_at_center,_rgba(251,191,36,0.35),_transparent_60%)] blur-2xl' />
-              <div className='relative p-6 lg:p-8'>
-                <div className='flex items-center justify-center gap-3 mb-8'>
-                  <div className='p-3 rounded-xl bg-orange-500/20 border border-orange-400/30'>
-                    <Trophy className='h-6 w-6 text-orange-300' />
-                  </div>
-                  <h3 className='text-xl lg:text-2xl font-black uppercase tracking-wide text-orange-50'>
-                    {t('profile.achievements', 'profile')}
-                  </h3>
-                  <span className='text-xs uppercase tracking-[0.15em] text-orange-200/70 bg-orange-500/10 px-3 py-1 rounded-full border border-orange-400/20'>
-                    {t('profile.legacy', 'profile')}
-                  </span>
-                </div>
-
-                <div className='grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8'>
-                  <div className='text-center space-y-4'>
-                    <div className='rounded-2xl border border-white/15 bg-white/5 p-6 lg:p-8'>
-                      <p className='text-sm font-black uppercase tracking-widest text-orange-200/70 mb-2'>
-                        {t('profile.collectionShort', 'profile')}
-                      </p>
-                      <p className='text-4xl lg:text-5xl font-black bg-gradient-to-r from-orange-300 via-amber-200 to-yellow-200 bg-clip-text text-transparent'>
-                        {loading ? '...' : `${unlockedCount}/${totalCount}`}
-                      </p>
-                      <p className='text-sm text-orange-200/60 mt-2'>
-                        {t('profile.achievementsUnlocked', 'profile')}
-                      </p>
+            {/* Recent Activity & Achievements Row */}
+            <div className='grid grid-cols-1 lg:grid-cols-2 gap-6'>
+              {/* Recent Activity Card */}
+              <div className='group relative rounded-2xl border border-indigo-500/25 bg-indigo-950/30 backdrop-blur-md overflow-hidden shadow-[0_20px_60px_rgba(30,64,175,0.2)]'>
+                <div className='absolute inset-0 opacity-0 group-hover:opacity-40 transition-opacity duration-500 bg-[radial-gradient(circle_at_top_right,_rgba(99,102,241,0.3),_transparent_50%)] blur-2xl' />
+                <div className='relative p-6 space-y-6'>
+                  <div className='flex items-center justify-between'>
+                    <div className='flex items-center gap-3'>
+                      <div className='p-2 rounded-xl bg-indigo-500/20 border border-indigo-400/30'>
+                        <HistoryIcon size={18} className='text-indigo-300' />
+                      </div>
+                      <h3 className='text-lg font-black uppercase tracking-wide text-indigo-100'>
+                        {t('profile.recentActivity', 'profile')}
+                      </h3>
                     </div>
                   </div>
+                  <RecentActivity />
+                </div>
+              </div>
 
-                  <div className='text-center space-y-4'>
-                    <div className='rounded-2xl border border-white/15 bg-white/5 p-6 lg:p-8'>
-                      <p className='text-sm font-black uppercase tracking-widest text-orange-200/70 mb-2'>
-                        {t('profile.trophies', 'profile')}
-                      </p>
-                      <div className='flex items-center justify-center gap-3'>
-                        <Trophy className='h-10 w-10 lg:h-12 lg:w-12 text-orange-300 drop-shadow-[0_0_15px_rgba(251,146,60,0.6)]' />
-                        <p className='text-4xl lg:text-5xl font-black bg-gradient-to-r from-orange-300 via-amber-200 to-yellow-200 bg-clip-text text-transparent'>
-                          {loading ? '...' : unlockedTrophiesCount}
+              {/* Achievements Section */}
+              <div className='group relative rounded-2xl border border-orange-500/25 bg-orange-950/30 backdrop-blur-md overflow-hidden shadow-[0_20px_60px_rgba(251,146,60,0.2)]'>
+                <div className='absolute inset-0 opacity-0 group-hover:opacity-60 transition-opacity duration-500 bg-[radial-gradient(circle_at_center,_rgba(251,191,36,0.35),_transparent_60%)] blur-2xl' />
+                <div className='relative p-6'>
+                  <div className='flex items-center justify-center gap-3 mb-8'>
+                    <div className='p-3 rounded-xl bg-orange-500/20 border border-orange-400/30'>
+                      <Trophy className='h-6 w-6 text-orange-300' />
+                    </div>
+                    <h3 className='text-xl lg:text-2xl font-black uppercase tracking-wide text-orange-50'>
+                      {t('profile.achievements', 'profile')}
+                    </h3>
+                  </div>
+
+                  <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
+                    <div className='text-center space-y-4'>
+                      <div className='rounded-2xl border border-white/10 bg-white/5 p-6'>
+                        <p className='text-[10px] font-black uppercase tracking-widest text-orange-200/70 mb-2'>
+                          {t('profile.collectionShort', 'profile')}
+                        </p>
+                        <p className='text-3xl font-black bg-gradient-to-r from-orange-300 via-amber-200 to-yellow-200 bg-clip-text text-transparent'>
+                          {loading ? '...' : `${unlockedCount}/${totalCount}`}
                         </p>
                       </div>
-                      <p className='text-sm text-orange-200/60 mt-2'>
-                        {t('profile.legendaryAchievements', 'profile')}
-                      </p>
+                    </div>
+
+                    <div className='text-center space-y-4'>
+                      <div className='rounded-2xl border border-white/10 bg-white/5 p-6'>
+                        <p className='text-[10px] font-black uppercase tracking-widest text-orange-200/70 mb-2'>
+                          {t('profile.trophies', 'profile')}
+                        </p>
+                        <div className='flex items-center justify-center gap-2'>
+                          <Trophy className='h-6 w-6 text-orange-300' />
+                          <p className='text-3xl font-black bg-gradient-to-r from-orange-300 via-amber-200 to-yellow-200 bg-clip-text text-transparent'>
+                            {loading ? '...' : unlockedTrophiesCount}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className='text-center mt-8 pt-6 border-t border-orange-500/20'>
-                  <div className='flex items-center justify-center gap-4 text-sm font-black uppercase tracking-[0.2em] text-orange-200/70'>
-                    <span className='h-px w-16 bg-orange-500/40' />
-                    {t('profile.chasingLegend', 'profile')}
-                    <span className='h-px w-16 bg-orange-500/40' />
+                  <div className='text-center mt-8 pt-6 border-t border-orange-500/10'>
+                    <div className='flex items-center justify-center gap-4 text-[9px] font-black uppercase tracking-[0.2em] text-orange-200/50'>
+                      {t('profile.chasingLegend', 'profile')}
+                    </div>
                   </div>
                 </div>
               </div>

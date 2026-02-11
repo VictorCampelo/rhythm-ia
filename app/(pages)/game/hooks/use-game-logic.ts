@@ -213,7 +213,7 @@ export function useGameLogic({
       setProgress(15);
       setAnalysis(t('gameLogic.analyzingAudio', 'rhythmGame'));
 
-      const noteData = await audioProc.current!.processAudio(
+      const { onsets: noteData } = await audioProc.current!.processAudio(
         file,
         (p: number) => {
           const adjustedProgress = Math.round(15 + p * 0.6);
@@ -272,7 +272,16 @@ export function useGameLogic({
       isReplaying ||
       state === 'finished'
     ) {
-      if (isReplaying) setState('finished');
+      if (isReplaying) {
+        setState('finished');
+        // Redirect back to results page after replay
+        const replayId = params.get('replayId');
+        if (replayId) {
+          setTimeout(() => {
+            router.push(`/results?resultId=${replayId}`);
+          }, 1000);
+        }
+      }
       return;
     }
 
@@ -405,20 +414,114 @@ export function useGameLogic({
         throw new Error('Replay data is incomplete');
 
       // Now fetch song data as well
-      // Assuming we have the original URLs or can get them from the songId
       setAnalysis(t('gameLogic.fetchingSongData', 'rhythmGame'));
       const musicResponse = await fetch(`/api/musics/${result.songId}`);
-      if (!musicResponse.ok)
-        throw new Error('Failed to fetch music data for replay');
+      if (!musicResponse.ok) {
+        const errorMsg = musicResponse.status === 404
+          ? 'This song no longer exists. It may have been deleted or was a temporary upload.'
+          : 'Failed to fetch music data for replay';
+        throw new Error(errorMsg);
+      }
       const { data: music } = await musicResponse.json();
 
-      const jsonFetchUrl = getProxyUrl(music.jsonUrl, 'json');
-      const jsonRes = await fetch(jsonFetchUrl);
-      const jsonData = await jsonRes.json();
-      const rawNoteData = jsonData.data || jsonData;
-      const noteData = result.deviceInfo?.isMobile
-        ? rawNoteData.mobile
-        : rawNoteData.desktop;
+      let noteData: any[] = [];
+      let rawNoteData: any = null;
+
+      // Try to fetch from jsonUrl first (for older songs)
+        if (music.jsonUrl) {
+          try {
+            const jsonFetchUrl = getProxyUrl(music.jsonUrl, 'json');
+            const jsonRes = await fetch(jsonFetchUrl);
+            if (jsonRes.ok) {
+              const jsonData = await jsonRes.json();
+              rawNoteData = jsonData.data || jsonData;
+              console.log('Replay - Loaded from jsonUrl');
+            }
+          } catch (error) {
+            console.warn('Failed to load from jsonUrl:', error);
+          }
+        }
+
+        // Try difficulty-specific JSON file (Studio format: songId-difficulty.json)
+        if (!rawNoteData && result.difficulty) {
+          try {
+            const diff = result.difficulty.toLowerCase();
+            const diffJsonUrl = `https://data.rhyffy.com/musics/${result.songId}-${diff}.json`;
+            const diffJsonFetchUrl = getProxyUrl(diffJsonUrl, 'json');
+            console.log(`Trying difficulty-specific JSON: ${diffJsonUrl}`);
+
+            const diffJsonRes = await fetch(diffJsonFetchUrl);
+            if (diffJsonRes.ok) {
+              const diffJsonData = await diffJsonRes.json();
+              // The JSON might be wrapped in {success, data, meta} or have the data directly
+              if (diffJsonData.data) {
+                rawNoteData = diffJsonData.data;
+                console.log('Extracted from .data wrapper:', rawNoteData);
+              } else if (diffJsonData.mobile || diffJsonData.desktop || diffJsonData.metadata) {
+                rawNoteData = diffJsonData;
+              } else {
+                rawNoteData = diffJsonData;
+              }
+              console.log(`✅ Loaded from difficulty-specific JSON (${diff})`);
+            }
+          } catch (error) {
+            console.warn('Failed to load from difficulty-specific JSON:', error);
+          }
+        }
+
+        // Fallback to music.notes (for Studio-created songs)
+        if (!rawNoteData && music.notes) {
+          rawNoteData = music.notes;
+          console.log('Replay - Using music.notes from database');
+        }
+
+        if (!rawNoteData) {
+          throw new Error('No note data found for this song');
+        }
+
+        console.log('Replay - Raw Note Data keys:', Object.keys(rawNoteData));
+        console.log('Replay - Result Difficulty:', result.difficulty);
+        console.log('Replay - Device Info:', result.deviceInfo);
+
+        noteData = result.deviceInfo?.isMobile
+          ? rawNoteData.mobile
+          : rawNoteData.desktop;
+
+        // Try difficulty-based fallback (easy, medium, hard)
+        if (!noteData && result.difficulty) {
+          const diff = result.difficulty.toLowerCase();
+          noteData = rawNoteData[diff];
+          if (noteData) console.log('Found noteData via difficulty:', diff);
+        }
+
+        // Try 'points' fallback (Studio format)
+        if (!noteData && rawNoteData.points) {
+          noteData = rawNoteData.points;
+          console.log('Found noteData via points key');
+        }
+
+        // Fallback if the JSON is just an array
+        if (!noteData && Array.isArray(rawNoteData)) {
+          noteData = rawNoteData;
+          console.log('Found noteData as raw array');
+        }
+
+        if (noteData && !Array.isArray(noteData) && (noteData as any).points) {
+          noteData = (noteData as any).points;
+          console.log('Found nested points in noteData');
+        }
+
+        if (!noteData || !Array.isArray(noteData)) {
+          console.error('Invalid note data:', noteData);
+          console.error('Available keys in rawNoteData:', Object.keys(rawNoteData));
+          console.error('Full rawNoteData:', rawNoteData);
+          console.error('Result difficulty:', result.difficulty);
+          console.error('music.notes:', music.notes);
+          throw new Error('Invalid note data in replay - no valid notes found for this difficulty');
+        }
+
+
+        console.log(`✅ Loaded ${noteData.length} notes from music data`);
 
       game.current = new GameState(
         noteData,
@@ -488,7 +591,23 @@ export function useGameLogic({
       setAnalysis(t('gameLogic.processingData', 'rhythmGame'));
       await new Promise(resolve => setTimeout(resolve, 100));
 
-      const noteData = isMobile ? data.mobile : data.desktop;
+      let noteData = isMobile ? data.mobile : data.desktop;
+
+      // Try difficulty-based fallback (easy, medium, hard)
+      if (!noteData && difficulty) {
+        const diff = difficulty.toLowerCase();
+        noteData = data[diff];
+      }
+
+      // Try 'points' fallback (Studio format)
+      if (!noteData && data.points) {
+        noteData = data.points;
+      }
+
+      // Fallback if the JSON is just an array
+      if (!noteData && Array.isArray(data)) {
+        noteData = data;
+      }
 
       if (!noteData || !Array.isArray(noteData) || noteData.length === 0) {
         throw new Error(

@@ -1,6 +1,6 @@
 import {
-  getUserMusicsCollection,
-  getUsersCollection,
+    getUserMusicsCollection,
+    getUsersCollection,
 } from '../database/collections';
 import { uploadBufferToR2 } from '../utils/r2-upload';
 
@@ -89,8 +89,12 @@ export class StudioService {
 
     // 4. Process Difficulties and JSONs
     const difficulties = ['easy', 'medium', 'hard'];
+    const notesData: any = { easy: [], medium: [], hard: [] };
+
     for (const diff of difficulties) {
       const points = studioData[diff] || [];
+      notesData[diff] = points; // Save to database field
+
       const jsonData = {
         mobile: points,
         desktop: points,
@@ -135,7 +139,7 @@ export class StudioService {
       coverArt: imageUrl,
       jsonUrl,
       tags: tags ? tags.split(',').map((tag: string) => tag.trim()) : [],
-      notes: { easy: [], medium: [], hard: [] },
+      notes: notesData, // Use the populated notes data
       playCount: 0,
       averageScore: 0,
       isPublic: false,

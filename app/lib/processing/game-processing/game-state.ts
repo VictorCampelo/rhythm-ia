@@ -154,7 +154,7 @@ export class GameState {
       this.APPEAR_WINDOW = Math.round(600 * timing.appear); // Increased from 500 to 600
     }
 
-    if (data.length > 0 && 'x' in data[0] && 'y' in data[0]) {
+    if (data && data.length > 0 && 'x' in data[0] && 'y' in data[0]) {
       this.points = data as ClickablePoint[];
 
       const groupsMap: Map<string, ClickablePoint[]> = new Map();
@@ -866,5 +866,32 @@ export class GameState {
       point.x = x;
       point.y = y;
     }
+  }
+
+  public isInReplayMode(): boolean {
+    return this.isReplayMode;
+  }
+
+  public getReplayClicksForVisualization(currentTime: number): Array<{x: number, y: number, time: number}> {
+    if (!this.isReplayMode) return [];
+
+    const recentClicks: Array<{x: number, y: number, time: number}> = [];
+    const DISPLAY_DURATION = 500; // Show clicks for 500ms
+
+    for (let i = 0; i < this.replayIndex; i += 3) {
+      const clickTime = this.replayClicks[i];
+      const normX = this.replayClicks[i + 1];
+      const normY = this.replayClicks[i + 2];
+
+      if (currentTime - clickTime < DISPLAY_DURATION) {
+        recentClicks.push({
+          x: normX,
+          y: normY,
+          time: clickTime
+        });
+      }
+    }
+
+    return recentClicks;
   }
 }
