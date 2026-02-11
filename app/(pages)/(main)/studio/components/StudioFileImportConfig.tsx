@@ -14,7 +14,7 @@ export default function StudioFileConfig(props: {
   editMusicId: string | null;
   editingMusicData: any | null;
   audioRef: React.RefObject<HTMLAudioElement | null>;
-  setIsSettingsModalOpen: (value: boolean) => void;
+  autoGeneratePoints: () => Promise<void>;
   audioSrc: string | null;
   generationResult: any | null;
   isProcessing: boolean;
@@ -155,9 +155,9 @@ export default function StudioFileConfig(props: {
               <div className='grid grid-cols-1 gap-2'>
                 <div className='space-y-2'>
                   <Button
-                    onClick={() => props.setIsSettingsModalOpen(true)}
+                    onClick={props.autoGeneratePoints}
                     disabled={!props.audioSrc || props.isProcessing}
-                    className='w-full h-10 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white border-0 shadow-lg shadow-indigo-500/20 transition-all'
+                    className='w-full h-10 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white border-0 shadow-lg shadow-indigo-500/20 transition-all font-bold uppercase tracking-widest text-[10px]'
                   >
                     <Wand2 className='h-4 w-4 mr-2' />
                     {props.isProcessing

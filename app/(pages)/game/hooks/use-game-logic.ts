@@ -36,7 +36,7 @@ export type GameStatus =
   | 'paused'
   | 'finished';
 
-interface useGameLogicProps {
+interface UseGameLogicProps {
   isMobile: boolean;
   canStartLoading?: boolean;
 }
@@ -50,7 +50,7 @@ interface useGameLogicProps {
 export function useGameLogic({
   isMobile,
   canStartLoading = true,
-}: useGameLogicProps) {
+}: UseGameLogicProps) {
   const router = useRouter();
   const params = useSearchParams();
   const { saveGameResult } = useGameResults();
@@ -65,8 +65,10 @@ export function useGameLogic({
   const fileName = params.get('fileName');
   const difficulty = (params.get('difficulty') as Difficulty) || 'medium';
   const seasonId = params.get('seasonId');
+  const replayId = params.get('replayId');
 
   const [state, setState] = useState<GameStatus>('waiting');
+  const [isReplaying, setIsReplaying] = useState(false);
   const [performanceMode, setPerformanceMode] = useState(false);
   const [progress, setProgress] = useState(0);
   const [score, setScore] = useState(0);
@@ -127,7 +129,9 @@ export function useGameLogic({
       return;
     }
 
-    if (songId && musicUrl && jsonUrl) {
+    if (replayId) {
+      startReplay(replayId);
+    } else if (songId && musicUrl && jsonUrl) {
       startPreloaded(songId, musicUrl, jsonUrl, artworkUrl);
     } else if (uploadedUrl && fileName) {
       startUploaded(uploadedUrl, fileName);
@@ -144,35 +148,12 @@ export function useGameLogic({
     artworkUrl,
     uploadedUrl,
     fileName,
+    replayId,
     canStartLoading,
   ]);
 
-  useEffect(() => {
-    if (state === 'finished') {
-      const gameStats = game.current?.getHitStats() || {
-        perfect: 0,
-        good: 0,
-        miss: 0,
-      };
-      const params = new URLSearchParams({
-        score: score.toString(),
-        combo: combo.toString(),
-        maxCombo: maxCombo.toString(),
-        accuracy: accuracy.toFixed(1),
-        perfect: gameStats.perfect.toString(),
-        good: gameStats.good.toString(),
-        miss: gameStats.miss.toString(),
-      });
-
-      if (songTitle) {
-        params.set('songName', songTitle);
-      } else if (lastFileName.current) {
-        params.set('uploaded', 'true');
-      }
-
-      router.push(`/results?${params.toString()}`);
-    }
-  }, [state, score, combo, maxCombo, accuracy, router, songTitle]);
+  // REDUNDANT: Removed the useEffect that was overwriting the resultId redirection.
+  // The redirection is now handled exclusively by handleSongEnd or resetGame via a consolidated path.
 
   const startFromSession = async () => {
     setState('loading');
@@ -280,15 +261,38 @@ export function useGameLogic({
     }
   };
 
-  const handleSongEnd = async () => {
-    if (!game.current || !player.current) {
-      router.push('/songs?error=Game state not found.');
-      setState('finished');
+  /**
+   * Consolidates result saving and redirection.
+   * Can be called when the song ends naturally or when the user quits early.
+   */
+  const finishGameAndRedirect = async (isInterrupted = false) => {
+    if (
+      !game.current ||
+      !player.current ||
+      isReplaying ||
+      state === 'finished'
+    ) {
+      if (isReplaying) setState('finished');
       return;
     }
 
     try {
       const gameStats = game.current.getHitStats();
+      const {
+        score: finalScore,
+        accuracy: finalAccuracy,
+        maxCombo: finalMaxCombo,
+      } = game.current.getFinalStats();
+
+      // Only save if it's a meaningful attempt (played > 5s or has >= 1 perfect/good hit)
+      const meaningfulAttempt =
+        Date.now() - (gameStartTimeRef.current || 0) > 5000 ||
+        gameStats.perfect + gameStats.good > 0;
+
+      if (!meaningfulAttempt && isInterrupted) {
+        router.push('/songs');
+        return;
+      }
 
       // Calculate actual play time in seconds, accounting for pause time
       let actualPlayTime = 0;
@@ -306,11 +310,6 @@ export function useGameLogic({
         actualPlayTime > 0 ? actualPlayTime : Math.round(songDuration);
 
       const deviceInfo = getDeviceInfo();
-      const {
-        score: finalScore,
-        accuracy: finalAccuracy,
-        maxCombo: finalMaxCombo,
-      } = game.current.getFinalStats();
       const currentSongName =
         songTitle || lastFileName.current || 'Unknown Song';
 
@@ -347,8 +346,10 @@ export function useGameLogic({
 
       const savedResult = await saveGameResult(gameResultData);
 
-      if (savedResult && savedResult.id) {
-        router.push(`/results?resultId=${savedResult.id}`);
+      if (savedResult?.success && savedResult.data?.id) {
+        router.push(
+          `/results?resultId=${savedResult.data.id}${isInterrupted ? '&interrupted=true' : ''}`
+        );
       } else {
         const params = new URLSearchParams({
           score: finalScore.toString(),
@@ -365,18 +366,18 @@ export function useGameLogic({
         } else if (lastFileName.current) {
           params.set('uploaded', 'true');
         }
+        if (isInterrupted) {
+          params.set('interrupted', 'true');
+        }
         router.push(`/results?${params.toString()}`);
       }
     } catch (error) {
-      console.error('Error saving game result:', error);
-      const params = new URLSearchParams({
-        score: score.toString(),
-        combo: combo.toString(),
-        maxCombo: maxCombo.toString(),
-        accuracy: accuracy.toFixed(1),
-      });
-      if (songTitle) params.set('songName', songTitle);
-      router.push(`/results?${params.toString()}&error=true`);
+      console.error('Error finishing game:', error);
+      if (isInterrupted) {
+        router.push('/songs');
+      } else {
+        router.push('/results?error=true');
+      }
     } finally {
       setState('finished');
       // Reset the game timer tracking when game is finished
@@ -386,8 +387,69 @@ export function useGameLogic({
     }
   };
 
+  const handleSongEnd = async () => {
+    await finishGameAndRedirect(false);
+  };
+
+  const startReplay = async (id: string) => {
+    setState('loading');
+    setIsReplaying(true);
+    setProgress(0);
+    try {
+      setAnalysis(t('gameLogic.loadingReplay', 'rhythmGame'));
+      const response = await fetch(`/api/game-results/${id}`);
+      if (!response.ok) throw new Error('Failed to fetch replay data');
+
+      const { data: result } = await response.json();
+      if (!result || !result.clicks)
+        throw new Error('Replay data is incomplete');
+
+      // Now fetch song data as well
+      // Assuming we have the original URLs or can get them from the songId
+      setAnalysis(t('gameLogic.fetchingSongData', 'rhythmGame'));
+      const musicResponse = await fetch(`/api/musics/${result.songId}`);
+      if (!musicResponse.ok)
+        throw new Error('Failed to fetch music data for replay');
+      const { data: music } = await musicResponse.json();
+
+      const jsonFetchUrl = getProxyUrl(music.jsonUrl, 'json');
+      const jsonRes = await fetch(jsonFetchUrl);
+      const jsonData = await jsonRes.json();
+      const rawNoteData = jsonData.data || jsonData;
+      const noteData = result.deviceInfo?.isMobile
+        ? rawNoteData.mobile
+        : rawNoteData.desktop;
+
+      game.current = new GameState(
+        noteData,
+        result.deviceInfo?.isMobile,
+        result.difficulty
+      );
+      game.current.setReplayData(
+        result.clicks,
+        result.canvasWidth || 1000,
+        result.canvasHeight || 1000
+      );
+      game.current.onScoreUpdate = scheduleScoreUpdate;
+
+      const audioFetchUrl = getProxyUrl(music.musicUrl, 'audio');
+      player.current = new MusicPlayer(audioFetchUrl, handleSongEnd);
+      await player.current.load();
+
+      setProgress(100);
+      setAnalysis(t('gameLogic.replayReady', 'rhythmGame'));
+      await new Promise(resolve => setTimeout(resolve, 200));
+      startCountdown();
+    } catch (e) {
+      console.error('Error starting replay:', e);
+      router.push(
+        `/songs?error=${encodeURIComponent(e instanceof Error ? e.message : 'Unknown error')}`
+      );
+    }
+  };
+
   const startPreloaded = async (
-    songId: string,
+    _songId: string,
     musicUrl: string,
     jsonUrl: string,
     artworkUrl: string | null
@@ -526,10 +588,15 @@ export function useGameLogic({
   };
 
   const resetGame = () => {
-    player.current?.dispose();
-    player.current?.stop();
-    game.current?.reset();
-    router.push('/songs');
+    // If player has made progress, try to save the result as an "interrupted" run
+    if (state === 'playing' || state === 'paused') {
+      finishGameAndRedirect(true);
+    } else {
+      player.current?.dispose();
+      player.current?.stop();
+      game.current?.reset();
+      router.push('/songs');
+    }
     setScore(0);
     setCombo(0);
     setMaxCombo(0);

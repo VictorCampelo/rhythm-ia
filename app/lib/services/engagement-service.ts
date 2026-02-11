@@ -1,3 +1,4 @@
+import clientPromise from '@/lib/database/mongodb';
 import {
   getCommunityGalleryMusicCollection,
   getUsersCollection,
@@ -62,7 +63,6 @@ export const EngagementService = {
    * Claims the daily reward for a user.
    */
   async claimDailyReward(userEmail: string) {
-    const users = await getUsersCollection();
     const check = await this.checkDailyReward(userEmail);
 
     if (!check.canClaim) {
@@ -70,34 +70,61 @@ export const EngagementService = {
     }
 
     const { rewardAmount = 0, streak = 0 } = check;
-    const user = await users.findOne({ email: userEmail });
-    if (!user) throw new Error('User not found');
+    const client = await clientPromise;
+    const session = client.startSession();
 
-    // Update user streak and lastClaimedAt
-    await users.updateOne(
-      { email: userEmail },
-      {
-        $set: {
-          lastClaimedAt: new Date(),
-          loginStreak: streak,
-          updatedAt: new Date(),
-        } as any,
-      }
-    );
+    try {
+      let result: {
+        success: boolean;
+        message: string;
+        rewardAmount?: number;
+        streak?: number;
+      } = {
+        success: false,
+        message: 'Failed to claim',
+      };
 
-    // Add points
-    await addUserPoints(
-      user.id,
-      rewardAmount,
-      `Daily login reward (Streak: ${streak})`
-    );
+      await session.withTransaction(async () => {
+        const users = await getUsersCollection();
+        const user = await users.findOne({ email: userEmail }, { session });
+        if (!user) throw new Error('User not found');
 
-    return {
-      success: true,
-      rewardAmount,
-      streak,
-      message: `Claimed ${rewardAmount} points!`,
-    };
+        // Update user streak and lastClaimedAt
+        await users.updateOne(
+          { email: userEmail },
+          {
+            $set: {
+              lastClaimedAt: new Date(),
+              loginStreak: streak,
+              updatedAt: new Date(),
+            } as any,
+          },
+          { session }
+        );
+
+        // Add points (now supports session)
+        await addUserPoints(
+          user.id,
+          rewardAmount,
+          `Daily login reward (Streak: ${streak})`,
+          session
+        );
+
+        result = {
+          success: true,
+          rewardAmount,
+          streak,
+          message: `Claimed ${rewardAmount} points!`,
+        };
+      });
+
+      return result;
+    } catch (error) {
+      console.error('Error claiming daily reward:', error);
+      return { success: false, message: 'Internal error claiming reward' };
+    } finally {
+      await session.endSession();
+    }
   },
 
   /**
@@ -105,48 +132,82 @@ export const EngagementService = {
    * If the song is studio-created and public, the creator gets a small reward.
    */
   async processCreatorRoyalty(songId: string, playerEmail: string) {
+    const client = await clientPromise;
+    const session = client.startSession();
+
     try {
-      const communityGallery = await getCommunityGalleryMusicCollection();
-      const users = await getUsersCollection();
+      let result: {
+        success: boolean;
+        amount?: number;
+        reason?: string;
+        error?: any;
+      } = {
+        success: false,
+        reason: 'Unknown',
+      };
 
-      // Find the song in community gallery
-      const galleryItem = await communityGallery.findOne({
-        musicId: songId,
-        status: 'published',
+      await session.withTransaction(async () => {
+        const communityGallery = await getCommunityGalleryMusicCollection();
+        const users = await getUsersCollection();
+
+        // Find the song in community gallery
+        const galleryItem = await communityGallery.findOne(
+          {
+            musicId: songId,
+            status: 'published',
+          },
+          { session }
+        );
+        if (!galleryItem) {
+          result = { success: false, reason: 'Not a community song' };
+          return;
+        }
+
+        const creatorEmail = galleryItem.creatorEmail;
+
+        // Don't give royalties if playing own song
+        if (creatorEmail === playerEmail) {
+          result = { success: false, reason: 'Player is creator' };
+          return;
+        }
+
+        const creator = await users.findOne(
+          { email: creatorEmail },
+          { session }
+        );
+        if (!creator) {
+          result = { success: false, reason: 'Creator not found' };
+          return;
+        }
+
+        const { CREATOR_ROYALTY_POINTS } = await import(
+          '@/lib/constants/economy'
+        );
+        const royaltyAmount = CREATOR_ROYALTY_POINTS;
+
+        await addUserPoints(
+          creator.id,
+          royaltyAmount,
+          `Royalty for play on "${galleryItem.title}"`,
+          session
+        );
+
+        // Update total earnings in gallery
+        await communityGallery.updateOne(
+          { musicId: songId },
+          { $inc: { totalEarnings: royaltyAmount } },
+          { session }
+        );
+
+        result = { success: true, amount: royaltyAmount } as any;
       });
-      if (!galleryItem)
-        return { success: false, reason: 'Not a community song' };
 
-      const creatorEmail = galleryItem.creatorEmail;
-
-      // Don't give royalties if playing own song
-      if (creatorEmail === playerEmail)
-        return { success: false, reason: 'Player is creator' };
-
-      const creator = await users.findOne({ email: creatorEmail });
-      if (!creator) return { success: false, reason: 'Creator not found' };
-
-      const { CREATOR_ROYALTY_POINTS } = await import(
-        '@/lib/constants/economy'
-      );
-      const royaltyAmount = CREATOR_ROYALTY_POINTS;
-
-      await addUserPoints(
-        creator.id,
-        royaltyAmount,
-        `Royalty for play on "${galleryItem.title}"`
-      );
-
-      // Update total earnings in gallery
-      await communityGallery.updateOne(
-        { musicId: songId },
-        { $inc: { totalEarnings: royaltyAmount } }
-      );
-
-      return { success: true, amount: royaltyAmount };
+      return result;
     } catch (error) {
       console.error('Error processing creator royalty:', error);
       return { success: false, error };
+    } finally {
+      await session.endSession();
     }
   },
 };

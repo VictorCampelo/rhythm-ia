@@ -110,50 +110,47 @@ export async function getUserPremiumFeatures(
 export async function addUserPoints(
   userId: string,
   points: number,
-  reason?: string
+  reason?: string,
+  session?: any
 ) {
   try {
     const userPointsCollection = await getUserPointsCollection();
     const pointTransactionsCollection = await getPointTransactionsCollection();
-    const userPoints = await getUserPoints(userId);
 
-    const newTotal = (userPoints?.totalPoints || 0) + points;
-
-    if (userPoints) {
-      await userPointsCollection.updateOne(
-        { userId },
-        {
-          $set: {
-            totalPoints: newTotal,
-            updatedAt: new Date(),
-          } as any,
-        }
-      );
-    } else {
-      await userPointsCollection.insertOne({
-        userId,
-        totalPoints: newTotal,
-        pointsHistory: [
-          {
-            amount: points,
-            reason: reason || 'Game completion',
-            source: 'game_completion' as const,
-            createdAt: new Date(),
+    // Use $inc for atomic update to avoid race conditions
+    await userPointsCollection.updateOne(
+      { userId },
+      {
+        $inc: { totalPoints: points },
+        $set: { updatedAt: new Date() },
+        $push: {
+          pointsHistory: {
+            $each: [
+              {
+                amount: points,
+                reason: reason || 'Game completion',
+                source: 'game_completion' as const,
+                createdAt: new Date(),
+              },
+            ],
+            $slice: -100, // Keep last 100 entries for performance
           },
-        ] as any,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } as any);
-    }
+        } as any,
+      },
+      { upsert: true, session }
+    );
 
-    // Log points transaction
-    await pointTransactionsCollection.insertOne({
-      userId,
-      points,
-      reason: reason || 'Game completion',
-      timestamp: new Date(),
-      type: 'earned',
-    } as any);
+    // Log points transaction in separate collection for audit
+    await pointTransactionsCollection.insertOne(
+      {
+        userId,
+        points,
+        reason: reason || 'Game completion',
+        timestamp: new Date(),
+        type: 'earned',
+      },
+      { session }
+    );
   } catch (error) {
     console.error('Error adding user points:', error);
     throw error;

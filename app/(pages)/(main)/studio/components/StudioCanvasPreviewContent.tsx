@@ -59,11 +59,8 @@ export default function CanvasPreviewContent(props: {
                 editMode={props.editMode}
                 viewMode={props.viewMode}
                 selectedGroupIndex={props.selectedGroupIndex}
-                selectedPointId={props.selectedPointId}
                 backgroundImageUrl={props.backgroundImageUrl ?? undefined}
                 onPointPositionChange={props.handlePointPositionChange}
-                onPointDurationChange={props.handlePointDurationChange}
-                onPointIntensityChange={props.handlePointIntensityChange}
                 onPointSelect={props.setSelectedPointId}
                 onPointAdd={props.addPoint}
                 onPointRemove={props.removePoint}

@@ -104,10 +104,28 @@ export interface GenerationSettings {
   fluxWindow: number;
   smoothFactor: number;
   peakWeight: number;
+  autoSnapManualNotes: boolean;
+}
+
+export interface AudioStats {
+  flux: { mean: number; median: number; std: number; max: number; min: number };
+  rms: { mean: number; median: number; std: number; max: number; min: number };
+  bass: { mean: number; median: number; max: number; min: number };
+  mid: { mean: number; median: number; max: number; min: number };
+  treble: { mean: number; median: number; max: number; min: number };
+  frameCount: number;
+  history: {
+    flux: number[];
+    rms: number[];
+    bass: number[];
+    mid: number[];
+    treble: number[];
+  };
 }
 
 export interface GenerationResult {
   points: ClickablePoint[];
   groups: ClickablePoint[][];
   settings: GenerationSettings;
+  audioStats?: AudioStats;
 }

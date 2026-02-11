@@ -1,14 +1,14 @@
 import {
-  GameState,
-  defaultSettings,
+    GameState,
+    defaultSettings,
 } from '@/lib/processing/game-processing/game-state';
 import { improvePointPositions } from '@/lib/processing/game-processing/positions/';
 import {
-  ClickablePoint,
-  Difficulty,
-  GenerationResult,
-  GenerationSettings,
-  OnsetData,
+    ClickablePoint,
+    Difficulty,
+    GenerationResult,
+    GenerationSettings,
+    OnsetData,
 } from '@/lib/types/game-canvas-types';
 import { applyDifficultyToSettings } from '@/lib/utils/difficulty-settings';
 import { SetStateAction, useCallback, useMemo, useRef, useState } from 'react';
@@ -79,6 +79,7 @@ interface StudioActions {
   // Audio actions
   handleFileChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   recordTimestamp: (audioRef: React.RefObject<HTMLAudioElement | null>) => void;
+  removeTimestamp: (index: number) => void;
 
   // Generation actions
   autoGeneratePoints: () => Promise<void>;
@@ -102,6 +103,8 @@ interface StudioActions {
 
   // Settings
   handleSettingsChange: (key: keyof GenerationSettings, value: number) => void;
+  shiftGroupTime: (groupId: string, offsetMs: number) => void;
+  deleteSelectedGroup: () => void;
 
   // Download
   downloadJson: () => void;
@@ -190,7 +193,7 @@ export function useStudioState(
         const diff = difficulties[i];
         setProcessingProgress((i / difficulties.length) * 100);
 
-        const onsetData = await audioProcessorRef.current.processAudio(
+        const { onsets: onsetData, stats } = await audioProcessorRef.current.processAudio(
           currentFileRef.current,
           (progress: SetStateAction<number>) => {
             const baseProgress = (i / difficulties.length) * 100;
@@ -222,6 +225,7 @@ export function useStudioState(
           points: gameState.getPoints(),
           groups: gameState.getGroups(),
           settings: gameState.getSettings(),
+          audioStats: stats,
         };
       }
 
@@ -381,6 +385,25 @@ export function useStudioState(
           calculatedTime = allTimes.length > 0 ? allTimes[0] + 0.1 : 1.0;
         }
 
+        // Auto-Snap logic for manually placed points
+        if (settings.autoSnapManualNotes && rawOnsetData && rawOnsetData.length > 0) {
+          const SNAP_WINDOW = 0.2; // slightly larger window for clicks
+          let closestPeak = -1;
+          let minDiff = Infinity;
+
+          for (const onset of rawOnsetData) {
+            const diff = Math.abs(onset.time - calculatedTime);
+            if (diff < SNAP_WINDOW && diff < minDiff) {
+              minDiff = diff;
+              closestPeak = onset.time;
+            }
+          }
+
+          if (closestPeak !== -1) {
+            calculatedTime = closestPeak;
+          }
+        }
+
         const newPointData = {
           id: `manual-${Date.now()}`,
           time: calculatedTime * 1000, // Convert back to milliseconds
@@ -534,6 +557,53 @@ export function useStudioState(
     }
   }, [generationResult, selectedGroupIndex]);
 
+  const shiftGroupTime = useCallback(
+    (groupId: string, offsetMs: number) => {
+      setGenerationResult(prev => {
+        if (!prev) return null;
+        const newResult = {
+          ...prev,
+          points: prev.points.map(p =>
+            p.groupId === groupId ? { ...p, time: p.time + offsetMs } : p
+          ),
+          groups: prev.groups.map(g =>
+            g.length > 0 && g[0].groupId === groupId
+              ? g.map(p => ({ ...p, time: p.time + offsetMs }))
+              : g
+          ),
+        };
+        setGenerationResults(prevResults => ({
+          ...prevResults,
+          [difficulty]: newResult,
+        }));
+        return newResult;
+      });
+    },
+    [difficulty]
+  );
+
+  const deleteSelectedGroup = useCallback(() => {
+    if (selectedGroupIndex === null || !generationResult) return;
+    const group = generationResult.groups[selectedGroupIndex];
+    if (!group?.length) return;
+    const groupId = group[0].groupId;
+
+    setGenerationResult(prev => {
+      if (!prev) return null;
+      const newPoints = prev.points.filter(p => p.groupId !== groupId);
+      const newGroups = prev.groups.filter((_, i) => i !== selectedGroupIndex);
+      const newResult = { ...prev, points: newPoints, groups: newGroups };
+
+      setGenerationResults(prevResults => ({
+        ...prevResults,
+        [difficulty]: newResult,
+      }));
+      return newResult;
+    });
+    setSelectedGroupIndex(null);
+    setViewMode('all');
+  }, [generationResult, selectedGroupIndex, difficulty]);
+
   const improveLayout = useCallback(() => {
     if (!generationResult) return;
     const improvedGroups = improvePointPositions(
@@ -574,22 +644,52 @@ export function useStudioState(
       }
 
       const currentTime = audio.currentTime;
+      let finalTime = currentTime;
+
+      // Auto-Snap logic: Find closest peak in rawOnsetData if available
+      if (settings.autoSnapManualNotes && rawOnsetData && rawOnsetData.length > 0) {
+        const SNAP_WINDOW = 0.15; // 150ms window
+        let closestPeak = -1;
+        let minDiff = Infinity;
+
+        for (const onset of rawOnsetData) {
+          const diff = Math.abs(onset.time - currentTime);
+          if (diff < SNAP_WINDOW && diff < minDiff) {
+            minDiff = diff;
+            closestPeak = onset.time;
+          }
+        }
+
+        if (closestPeak !== -1) {
+          console.log(
+            `🎯 Auto-snapped ${currentTime.toFixed(3)}s to peak ${closestPeak.toFixed(
+              3
+            )}s (diff: ${(minDiff * 1000).toFixed(1)}ms)`
+          );
+          finalTime = closestPeak;
+        }
+      }
+
       const DUPLICATE_THRESHOLD = 0.1;
 
       const isDuplicate = timestamps.some(
-        t => Math.abs(t - currentTime) < DUPLICATE_THRESHOLD
+        t => Math.abs(t - finalTime) < DUPLICATE_THRESHOLD
       );
 
       if (isDuplicate) {
-        console.log('⏭️ Skipping duplicate timestamp:', currentTime);
+        console.log('⏭️ Skipping duplicate timestamp:', finalTime);
         return;
       }
 
-      setTimestamps(prev => [...prev, currentTime].sort((a, b) => a - b));
-      console.log('✅ Recorded timestamp:', currentTime);
+      setTimestamps(prev => [...prev, finalTime].sort((a, b) => a - b));
+      console.log('✅ Recorded timestamp:', finalTime);
     },
-    [timestamps]
+    [timestamps, settings.autoSnapManualNotes, rawOnsetData]
   );
+
+  const removeTimestamp = useCallback((index: number) => {
+    setTimestamps(prev => prev.filter((_, i) => i !== index));
+  }, []);
 
   const regenerateFromSettings = useCallback(
     (newSettings: GenerationSettings) => {
@@ -631,7 +731,7 @@ export function useStudioState(
 
       setIsRegenerating(true);
       try {
-        const onsetData = await audioProcessorRef.current.processAudio(
+        const { onsets: onsetData, stats } = await audioProcessorRef.current.processAudio(
           currentFileRef.current,
           () => {},
           difficulty,
@@ -657,6 +757,7 @@ export function useStudioState(
           points: gameState.getPoints(),
           groups: gameState.getGroups(),
           settings: newSettings,
+          audioStats: stats,
         };
 
         setGenerationResult(newResult);
@@ -892,6 +993,7 @@ export function useStudioState(
     // Actions
     handleFileChange,
     recordTimestamp,
+    removeTimestamp,
     autoGeneratePoints,
     generateGroups,
     clearAll,
@@ -907,6 +1009,8 @@ export function useStudioState(
     navigateGroup,
     playGroup,
     handleSettingsChange,
+    shiftGroupTime,
+    deleteSelectedGroup,
     downloadJson,
     loadExistingMusic,
     setEditMode,

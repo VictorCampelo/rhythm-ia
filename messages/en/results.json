@@ -20,6 +20,8 @@
     "summaryGood": "Good Effort!",
     "perfect": "Perfect",
     "good": "Good",
-    "miss": "Miss"
+    "miss": "Miss",
+    "watchReplay": "Watch Replay",
+    "interrupted": "Match Interrupted"
   }
 }

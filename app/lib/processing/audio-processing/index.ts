@@ -1,16 +1,18 @@
 import {
-  Difficulty,
-  GenerationSettings,
-  OnsetData,
+    AudioStats,
+    Difficulty,
+    GenerationSettings,
+    OnsetData
 } from '@/lib/types/game-canvas-types';
 import { detectOnsets } from './onset-detector';
+import { analyzeAudioStats } from './statistics';
 import { refineTimingPrecision } from './timing-refinement';
 
 export type {
-  Difficulty,
-  FrequencyAnalysis,
-  NoteType,
-  OnsetData,
+    Difficulty,
+    FrequencyAnalysis,
+    NoteType,
+    OnsetData
 } from '../../types/game-canvas-types';
 
 const AUDIO_CONFIG = {
@@ -302,7 +304,7 @@ export default class CoreAudioProcessor {
     onProgress?: ProgressCallback,
     difficulty: Difficulty = 'medium',
     settings?: GenerationSettings
-  ): Promise<OnsetData[]> {
+  ): Promise<{ onsets: OnsetData[]; stats: AudioStats }> {
     await this.ensureContextReady();
 
     onProgress?.(PROGRESS.VALIDATE);
@@ -321,7 +323,8 @@ export default class CoreAudioProcessor {
     const sampleRate = audioBuffer.sampleRate;
 
     onProgress?.(PROGRESS.PROCESS_START);
-    const onsets = await this.detectOnsets(
+    const stats = analyzeAudioStats(audioData, sampleRate, settings);
+    let onsets = await this.detectOnsets(
       audioData,
       sampleRate,
       audioBuffer.duration,
@@ -330,6 +333,26 @@ export default class CoreAudioProcessor {
       onProgress
     );
 
+    // Fallback logic
+    if (onsets.length === 0) {
+      const fallbackSettings = {
+        ...settings,
+        onsetSensitivity: (settings?.onsetSensitivity || 1.0) * 2.5,
+        bassThreshold: 0.1,
+        midThreshold: 0.1,
+        trebleThreshold: 0.1,
+      } as GenerationSettings;
+
+      onsets = await this.detectOnsets(
+        audioData,
+        sampleRate,
+        audioBuffer.duration,
+        difficulty,
+        fallbackSettings,
+        onProgress
+      );
+    }
+
     if (onsets.length === 0) {
       throw new Error(
         'Nenhum onset detectado. Tente um arquivo com mais ritmo definido.'
@@ -337,7 +360,7 @@ export default class CoreAudioProcessor {
     }
 
     onProgress?.(PROGRESS.COMPLETE);
-    return onsets;
+    return { onsets, stats };
   }
 
   dispose(): void {

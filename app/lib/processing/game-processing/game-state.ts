@@ -1,9 +1,9 @@
 import {
-  ClickResult,
-  ClickablePoint,
-  Difficulty,
-  GenerationSettings,
-  OnsetData,
+    ClickResult,
+    ClickablePoint,
+    Difficulty,
+    GenerationSettings,
+    OnsetData,
 } from '@/lib/types/game-canvas-types';
 import { normalizeIntensity } from './intensity-normalizer';
 import { generatePositionedGroups } from './positions/';
@@ -23,7 +23,7 @@ export const defaultSettings: GenerationSettings = {
   groupAngleCosineThreshold: -0.3,
 
   // Audio Analysis Defaults
-  onsetSensitivity: 1.0,
+  onsetSensitivity: 1,
   bassThreshold: 0.3,
   midThreshold: 0.3,
   trebleThreshold: 0.3,
@@ -44,6 +44,7 @@ export const defaultSettings: GenerationSettings = {
   fluxWindow: 5,
   smoothFactor: 0.15,
   peakWeight: 0.25,
+  autoSnapManualNotes: true,
 };
 
 const difficultyMultipliers: Record<
@@ -78,9 +79,9 @@ const timingMultipliers: Record<
   Difficulty,
   { perfect: number; good: number; ok: number; appear: number }
 > = {
-  easy: { perfect: 1.3, good: 1.2, ok: 1.1, appear: 1.0 },
-  medium: { perfect: 1.0, good: 1.0, ok: 1.0, appear: 1.0 },
-  hard: { perfect: 0.8, good: 0.85, ok: 0.9, appear: 1.0 },
+  easy: { perfect: 1.3, good: 1.2, ok: 1.1, appear: 1 },
+  medium: { perfect: 1, good: 1, ok: 1, appear: 1 },
+  hard: { perfect: 0.8, good: 0.85, ok: 0.9, appear: 1 },
 };
 
 export class GameState {
@@ -104,7 +105,10 @@ export class GameState {
   private specialModeActivations = 0;
   private specialModeProgress = 0;
   private consecutiveHits = 0;
-  private clickEvents: number[] = []; // Stores [time, x, y, ...]
+  private readonly clickEvents: number[] = []; // Stores [time, x, y, ...]
+  private replayClicks: number[] = [];
+  private replayIndex = 0;
+  private isReplayMode = false;
   private lastCanvasWidth = 1000;
   private lastCanvasHeight = 1000;
   public readonly PERFECT_WINDOW: number;
@@ -162,9 +166,11 @@ export class GameState {
         groupsMap.get(point.groupId)!.push(point);
       }
 
-      this.groups = Array.from(groupsMap.values()).map(group =>
-        group.sort((a, b) => a.number - b.number)
-      );
+      this.groups = Array.from(groupsMap.values()).map(group => {
+        const sorted = [...group];
+        sorted.sort((a, b) => a.number - b.number);
+        return sorted;
+      });
 
       this.groups.sort((groupA, groupB) => {
         const timeA = groupA[0]?.time ?? Infinity;
@@ -176,6 +182,18 @@ export class GameState {
     } else {
       this.generatePoints(data as OnsetData[]);
     }
+  }
+
+  public setReplayData(
+    clicks: number[],
+    canvasWidth: number,
+    canvasHeight: number
+  ) {
+    this.isReplayMode = true;
+    this.replayClicks = clicks;
+    this.replayIndex = 0;
+    this.lastCanvasWidth = canvasWidth;
+    this.lastCanvasHeight = canvasHeight;
   }
 
   private getSettingsForDifficulty(difficulty: Difficulty): GenerationSettings {
@@ -254,10 +272,37 @@ export class GameState {
   update(currentTime: number) {
     if (this.isPaused) return;
 
+    if (this.isReplayMode) {
+      this.processReplayClicks(currentTime);
+    }
+
     this.updateSpecialModeStatus(currentTime);
     this.updatePointStates(currentTime);
     this.updateGroupCompletionStates();
     this.processMissedPoints(currentTime);
+  }
+
+  private processReplayClicks(currentTime: number) {
+    while (this.replayIndex < this.replayClicks.length) {
+      const clickTime = this.replayClicks[this.replayIndex];
+      const normX = this.replayClicks[this.replayIndex + 1];
+      const normY = this.replayClicks[this.replayIndex + 2];
+
+      if (currentTime >= clickTime) {
+        // Simple heuristic: if we are within 100ms of the intended click time, use it
+        // Otherwise, the simulation might diverge slightly if timing is extremely tight
+        this.handleClick(
+          normX * this.lastCanvasWidth,
+          normY * this.lastCanvasHeight,
+          clickTime,
+          this.lastCanvasWidth,
+          this.lastCanvasHeight
+        );
+        this.replayIndex += 3;
+      } else {
+        break;
+      }
+    }
   }
 
   private updateSpecialModeStatus(currentTime: number) {
@@ -340,17 +385,6 @@ export class GameState {
     return this.points.find(point => !point.wasClicked) || null;
   }
 
-  private getActiveGroup(): ClickablePoint[] | null {
-    const nextPoint = this.getNextInSequence();
-    if (!nextPoint) return null;
-
-    const activeGroup = this.groups.find(group =>
-      group.some(point => point.id === nextPoint.id)
-    );
-
-    return activeGroup || null;
-  }
-
   handleClick(
     x: number,
     y: number,
@@ -425,9 +459,7 @@ export class GameState {
     let closestDistance = Number.POSITIVE_INFINITY;
 
     for (const point of clickablePoints) {
-      const distance = Math.sqrt(
-        (normX - point.x) ** 2 + (normY - point.y) ** 2
-      );
+      const distance = Math.hypot(normX - point.x, normY - point.y);
       if (distance < closestDistance) {
         closestDistance = distance;
         closestPoint = point;

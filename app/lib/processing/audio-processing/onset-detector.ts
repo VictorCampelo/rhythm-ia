@@ -1,33 +1,33 @@
 import {
-  Difficulty,
-  GenerationSettings,
-  OnsetData,
+    Difficulty,
+    GenerationSettings,
+    OnsetData,
 } from '../../types/game-canvas-types';
 
 // Novos módulos
 import {
-  FLUX_WINDOW,
-  FRAME_SIZE,
-  HOP_SIZE,
-  MAX_FLUX,
-  MAX_STRENGTH,
-  MIN_FLUX_HISTORY_LENGTH,
-  MIN_TIME,
-  STRENGTH_FLUX_MULTIPLIER,
+    FLUX_WINDOW,
+    FRAME_SIZE,
+    HOP_SIZE,
+    MAX_FLUX,
+    MAX_STRENGTH,
+    MIN_FLUX_HISTORY_LENGTH,
+    MIN_TIME,
+    STRENGTH_FLUX_MULTIPLIER,
 } from './constants';
 
 import {
-  getBandRatios,
-  getRMS,
-  getSpectralCentroid,
-  getSpectralFlux,
+    getBandRatios,
+    getRMS,
+    getSpectralCentroid,
+    getSpectralFlux,
 } from './features';
 
 import { analyzeAudioStats } from './statistics';
 
 import {
-  NoteClassificationThresholds,
-  decideNoteType,
+    NoteClassificationThresholds,
+    decideNoteType,
 } from './note-classification';
 
 import { mergeCloseOnsets } from './onset-merger';
@@ -141,6 +141,14 @@ export const detectOnsets = (
     const frame = audio.subarray(i, i + FRAME_SIZE);
     const rms = getRMS(frame);
     const flux = getSpectralFlux(frame, prevFrame);
+    const peakWeightSetting = settings?.peakWeight ?? 0.25;
+    const smoothFactor = settings?.smoothFactor ?? 0.15;
+
+    // Apply smoothing only to the history for a more stable noise floor
+    // but keep raw flux for peak detection
+    const lastFlux = histLen > 0 ? fluxHist[(histIdx - 1 + dynamicFluxWindow) % dynamicFluxWindow] : flux;
+    const currentSmoothedFlux = lastFlux * smoothFactor + flux * (1 - smoothFactor);
+
     const centroid = getSpectralCentroid(frame);
     const {
       bass: br,
@@ -150,7 +158,7 @@ export const detectOnsets = (
     const time = (i + (FRAME_SIZE >> 1)) / sr;
     prevFrame.set(frame);
 
-    fluxHist[histIdx] = flux;
+    fluxHist[histIdx] = currentSmoothedFlux; // Store smoothed flux for threshold history
     frameHist[histIdx] = { flux, time, rms, br, mr, tr, centroid };
     histLen = Math.min(histLen + 1, dynamicFluxWindow);
     const prevIdx = (histIdx - 1 + dynamicFluxWindow) % dynamicFluxWindow;
@@ -159,19 +167,26 @@ export const detectOnsets = (
     if (histLen >= MIN_FLUX_HISTORY_LENGTH) {
       const p1 = frameHist[prevIdx];
       const p0 = frameHist[prev2Idx];
+
+      // Peak detection on raw flux to maintain transient precision
       const isPeak = p1.flux > p0.flux && p1.flux > flux;
 
       if (isPeak) {
-        const threshold = calculateFluxThreshold(
+        const baseThreshold = calculateFluxThreshold(
           Array.from(fluxHist),
           histLen,
           FLUX_THRESHOLD_OFFSET,
           DEFAULT_FLUX_THRESHOLD
         );
 
+        // Map peakWeightSetting so that 0.25 is neutral.
+        // We use a more subtle multiplier than before to avoid killing all onsets.
+        const thresholdMultiplier = 1.0 + (peakWeightSetting - 0.25) * 0.8;
+        const threshold = baseThreshold * Math.max(0.1, thresholdMultiplier);
+
         if (
           p1.flux > threshold &&
-          p1.time - lastOnsetTime > MIN_ONSET_INTERVAL_SEC
+          p1.time - lastOnsetTime > Math.min(1.0, MIN_ONSET_INTERVAL_SEC)
         ) {
           const type = decideNoteType(
             p1.br,
@@ -181,23 +196,32 @@ export const detectOnsets = (
             p1.flux,
             thresholds
           );
-          const strength = Math.min(
-            MAX_STRENGTH,
-            p1.rms * (1 + p1.flux * STRENGTH_FLUX_MULTIPLIER)
-          );
-          onsets.push({
-            time: p1.time,
-            frequency: {
-              bass: p1.br,
-              mid: p1.mr,
-              treble: p1.tr,
-              energy: Math.min(MAX_STRENGTH, p1.rms),
-            },
-            strength,
-            type,
-            flux: Math.min(MAX_FLUX, p1.flux),
-          });
-          lastOnsetTime = p1.time;
+
+          // Filtering based on interactive band thresholds
+          let shouldKeep = true;
+          if (type === 'bass' && p1.br < BASS_THRESHOLD) shouldKeep = false;
+          if (type === 'mid' && p1.mr < MID_THRESHOLD) shouldKeep = false;
+          if (type === 'treble' && p1.tr < TREBLE_THRESHOLD) shouldKeep = false;
+
+          if (shouldKeep) {
+            const strength = Math.min(
+              MAX_STRENGTH,
+              p1.rms * (1 + p1.flux * STRENGTH_FLUX_MULTIPLIER)
+            );
+            onsets.push({
+              time: p1.time,
+              frequency: {
+                bass: p1.br,
+                mid: p1.mr,
+                treble: p1.tr,
+                energy: Math.min(MAX_STRENGTH, p1.rms),
+              },
+              strength,
+              type,
+              flux: Math.min(MAX_FLUX, p1.flux),
+            });
+            lastOnsetTime = p1.time;
+          }
         }
       }
     }

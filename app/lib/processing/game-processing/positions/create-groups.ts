@@ -121,9 +121,10 @@ const calculateGroupingScore = (
     -timeDiff / (effectiveGap * ADAPTIVE_GAP_TIGHTNESS)
   );
 
-  // Strength similarity with penalty for differences
+  // Strength similarity with penalty for differences - influenced by angle threshold
+  const strengthPenalty = STRENGTH_DIFF_PENALTY * (1 + (settings.groupAngleCosineThreshold || 0));
   const strengthDiff = Math.abs(onset.strength - lastOnset.strength);
-  const strengthScore = Math.max(0, 1 - strengthDiff * STRENGTH_DIFF_PENALTY);
+  const strengthScore = Math.max(0, 1 - strengthDiff * strengthPenalty);
 
   // Frequency similarity
   const frequencyScore = calculateFrequencySimilarity(onset, lastOnset);

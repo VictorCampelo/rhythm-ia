@@ -3,7 +3,6 @@
 import { getCanvasCoordinates } from '@/(pages)/game/utils/canvas-coords';
 import {
   drawCircle,
-  getBaseRadiusForPoint,
   getResponsiveScale,
 } from '@/(pages)/game/utils/draw-utils/draw-circle';
 import { drawGroupConnections } from '@/(pages)/game/utils/draw-utils/draw-connections';
@@ -24,11 +23,8 @@ interface StudioCanvasProps {
   editMode?: 'view' | 'add' | 'remove';
   viewMode?: 'all' | 'group';
   selectedGroupIndex?: number | null;
-  selectedPointId?: string | null;
   isMobile?: boolean;
   showGrid?: boolean;
-  onPointDurationChange: (pointId: string, duration: number) => void;
-  onPointIntensityChange: (pointId: string, intensity: number) => void;
   onPointSelect?: (pointId: string | null) => void;
   isRegenerating?: boolean;
 }
@@ -49,11 +45,8 @@ export default function StudioCanvas({
   editMode = 'view',
   viewMode = 'all',
   selectedGroupIndex = null,
-  selectedPointId = null,
   isMobile = false,
   showGrid = true,
-  onPointDurationChange,
-  onPointIntensityChange,
   onPointSelect,
   isRegenerating = false,
 }: StudioCanvasProps) {
@@ -550,12 +543,6 @@ export default function StudioCanvas({
       const OK_WINDOW = 900;
 
       for (const point of visualPoints) {
-        const baseRadius = getBaseRadiusForPoint(
-          point,
-          isMobile,
-          responsiveScale
-        );
-
         drawCircle(
           ctx,
           point,
@@ -585,69 +572,6 @@ export default function StudioCanvas({
       getActivePoints,
       getNextPoint,
       dragState.draggedPoint,
-    ]
-  );
-
-  const getModeText = useCallback(() => {
-    switch (editMode) {
-      case 'add':
-        return 'ADD MODE - Click to add point';
-      case 'remove':
-        return 'REMOVE MODE - Click point to delete';
-      default:
-        return 'VIEW MODE - Drag to move points';
-    }
-  }, [editMode]);
-
-  const drawTimeIndicator = useCallback(
-    (ctx: CanvasRenderingContext2D) => {
-      ctx.save();
-      if (!ctx.canvas) return;
-
-      const dpr = window.devicePixelRatio || 1;
-      const displayWidth = ctx.canvas.width / dpr;
-      const displayHeight = ctx.canvas.height / dpr;
-
-      // Draw a subtle overlay for the info panel
-      ctx.fillStyle = 'rgba(2, 6, 23, 0.6)'; // slate-950
-      ctx.beginPath();
-      ctx.roundRect(10, 10, 180, isPlaying ? 80 : 60, 8);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-      ctx.stroke();
-
-      ctx.fillStyle = '#f8fafc'; // slate-50
-      ctx.font = 'bold 12px Inter, system-ui, sans-serif';
-      ctx.textAlign = 'left';
-
-      let yOffset = 30;
-
-      if (isPlaying) {
-        ctx.fillStyle = '#818cf8'; // indigo-400
-        ctx.fillText(`TIME: ${(currentTime / 1000).toFixed(2)}s`, 20, yOffset);
-        yOffset += 20;
-      }
-
-      if (viewMode === 'group' && selectedGroupIndex !== null) {
-        ctx.fillStyle = '#f8fafc';
-        const groupInfo = `GROUP ${selectedGroupIndex + 1} / ${generationResult.groups.length}`;
-        ctx.fillText(groupInfo, 20, yOffset);
-        yOffset += 20;
-      }
-
-      ctx.fillStyle = '#94a3b8'; // slate-400
-      ctx.font = '9px Inter, sans-serif';
-      ctx.fillText(getModeText().toUpperCase(), 20, yOffset);
-      ctx.restore();
-    },
-    [
-      currentTime,
-      isPlaying,
-      viewMode,
-      selectedGroupIndex,
-      editMode,
-      generationResult.groups.length,
-      getModeText,
     ]
   );
 
@@ -697,7 +621,6 @@ export default function StudioCanvas({
     drawStudioConnections(ctx);
     drawPoints(ctx);
     updateVisualEffects(ctx, visualEffectsRef, isMobile);
-    drawTimeIndicator(ctx);
 
     animationFrameRef.current = requestAnimationFrame(render);
   }, [
@@ -707,7 +630,6 @@ export default function StudioCanvas({
     drawGridLines,
     drawStudioConnections,
     drawPoints,
-    drawTimeIndicator,
     visualEffectsRef,
   ]);
 

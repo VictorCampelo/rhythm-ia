@@ -13,6 +13,7 @@ import {
   Instagram,
   Linkedin,
   MessageCircle,
+  Play,
   RotateCw,
   Trophy,
   X,
@@ -37,6 +38,7 @@ function ResultsContentComponent() {
 
   const resultId = params.get('resultId');
   const songName = result?.songName || params.get('songName');
+  const isInterrupted = params.get('interrupted') === 'true';
 
   useEffect(() => {
     const fetchAchievements = async () => {
@@ -66,8 +68,8 @@ function ResultsContentComponent() {
             const errorData = await response.json();
             throw new Error(
               errorData.error?.message ||
-                errorData.error ||
-                'Failed to fetch results'
+              errorData.error ||
+              'Failed to fetch results'
             );
           }
           const { success, data } = await response.json();
@@ -146,6 +148,13 @@ function ResultsContentComponent() {
 
   const { score, maxCombo, accuracy, notes, songId } = result;
 
+  let accuracySummary = t('results.summaryGood', 'results');
+  if (accuracy >= 95) {
+    accuracySummary = t('results.summaryExcellent', 'results');
+  } else if (accuracy >= 85) {
+    accuracySummary = t('results.summaryGreat', 'results');
+  }
+
   const handleReplay = () => {
     router.push(`/game?songName=${encodeURIComponent(songId)}`);
   };
@@ -220,6 +229,12 @@ function ResultsContentComponent() {
           <p className='text-sm sm:text-base text-slate-300/90 font-medium line-clamp-2'>
             {songName}
           </p>
+          {isInterrupted && (
+            <div className='inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-bold uppercase tracking-wider mt-2'>
+              <span className='h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse' />
+              {t('results.interrupted', 'results')}
+            </div>
+          )}
         </div>
 
         <div className='space-y-6'>
@@ -244,11 +259,7 @@ function ResultsContentComponent() {
               <div className='flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-900/80 border border-slate-700/80 px-3.5 py-2.5 text-[11px] sm:text-xs'>
                 <span className='flex items-center gap-1.5 text-slate-300'>
                   <span className='inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse' />
-                  {accuracy >= 95
-                    ? t('results.summaryExcellent', 'results')
-                    : accuracy >= 85
-                      ? t('results.summaryGreat', 'results')
-                      : t('results.summaryGood', 'results')}
+                  {accuracySummary}
                 </span>
                 <span className='text-slate-400'>
                   {t('results.perfect', 'results')}: {notes?.perfect ?? 0} •{' '}
@@ -260,15 +271,31 @@ function ResultsContentComponent() {
           </div>
 
           <div className='space-y-4'>
-            <div className='grid grid-cols-3 gap-2.5 sm:gap-3'>
+            {/* Primary Action: Watch Replay */}
+            <Button
+              onClick={() => router.push(`/game?replayId=${resultId}`)}
+              disabled={!resultId || resultId === 'local'}
+              className='w-full relative group bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 hover:from-indigo-500 hover:via-purple-500 hover:to-pink-400 text-white py-6 rounded-3xl font-black text-lg shadow-[0_20px_50px_rgba(139,92,246,0.4)] transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] border border-white/10'
+            >
+              <div className='absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity rounded-3xl' />
+              <div className='relative flex items-center justify-center gap-3'>
+                <div className='bg-white/20 p-2 rounded-full backdrop-blur-sm group-hover:scale-110 transition-transform'>
+                  <Play className='h-5 w-5 fill-current' />
+                </div>
+                <span className='tracking-tight uppercase'>
+                  {t('results.watchReplay', 'results')}
+                </span>
+              </div>
+            </Button>
+
+            <div className='grid grid-cols-3 gap-3'>
               <Button
                 onClick={handleReplay}
                 variant='outline'
-                size='sm'
-                className='group bg-slate-900/60 border-slate-700 hover:bg-slate-800/80 hover:border-indigo-400/70 hover:text-white transition-all duration-150 rounded-2xl text-xs sm:text-sm font-semibold'
+                className='bg-slate-900/60 border-slate-700/50 hover:bg-slate-800/80 hover:border-indigo-400/50 hover:text-white transition-all duration-200 rounded-2xl flex flex-col h-16 sm:h-20 gap-1.5 py-4 group'
               >
-                <RotateCw className='mr-1 h-4 w-4 group-hover:rotate-180 transition-transform duration-300' />
-                <span className='hidden xs:inline'>
+                <RotateCw className='h-5 w-5 sm:h-6 sm:w-6 text-indigo-400 group-hover:rotate-180 transition-transform duration-500' />
+                <span className='text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 group-hover:text-indigo-300'>
                   {t('results.replay', 'results')}
                 </span>
               </Button>
@@ -289,32 +316,25 @@ function ResultsContentComponent() {
                   }
                 }}
                 variant='outline'
-                size='sm'
-                className={`group bg-slate-900/60 border-slate-700 hover:bg-slate-800/80 hover:border-yellow-400/70 hover:text-white transition-all duration-150 rounded-2xl text-xs sm:text-sm font-semibold ${
-                  result?.songId?.startsWith('uploaded-')
-                    ? 'opacity-60 cursor-not-allowed hover:border-slate-700 hover:bg-slate-900/60'
-                    : ''
-                }`}
+                className={`bg-slate-900/60 border-slate-700/50 hover:bg-slate-800/80 hover:border-yellow-400/50 hover:text-white transition-all duration-200 rounded-2xl flex flex-col h-16 sm:h-20 gap-1.5 py-4 group ${result?.songId?.startsWith('uploaded-')
+                  ? 'opacity-60 cursor-not-allowed border-slate-800'
+                  : ''
+                  }`}
                 disabled={result?.songId?.startsWith('uploaded-')}
-                title={
-                  result?.songId?.startsWith('uploaded-')
-                    ? t('results.rankingUnavailable', 'results')
-                    : ''
-                }
               >
-                <Trophy className='mr-1 h-4 w-4 text-yellow-400 group-disabled:text-slate-400' />
-                <span className='hidden xs:inline'>
+                <Trophy className='h-5 w-5 sm:h-6 sm:w-6 text-yellow-400' />
+                <span className='text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 group-hover:text-yellow-300'>
                   {t('results.board', 'results')}
                 </span>
               </Button>
 
               <Button
                 onClick={() => router.push('/songs')}
-                size='sm'
-                className='group bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-400 hover:via-purple-400 hover:to-pink-400 text-white rounded-2xl text-xs sm:text-sm font-semibold shadow-[0_14px_35px_rgba(129,140,248,0.65)]'
+                variant='outline'
+                className='bg-slate-900/60 border-slate-700/50 hover:bg-slate-800/80 hover:border-pink-400/50 hover:text-white transition-all duration-200 rounded-2xl flex flex-col h-16 sm:h-20 gap-1.5 py-4 group'
               >
-                <ArrowLeft className='mr-1 h-4 w-4 group-hover:-translate-x-0.5 transition-transform duration-150' />
-                <span className='hidden xs:inline'>
+                <ArrowLeft className='h-5 w-5 sm:h-6 sm:w-6 text-pink-400 group-hover:-translate-x-1 transition-transform' />
+                <span className='text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 group-hover:text-pink-300'>
                   {t('results.songs', 'results')}
                 </span>
               </Button>
@@ -500,9 +520,9 @@ export function ResultsLoading() {
 
               {/* Primary stats row */}
               <div className='grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2'>
-                {[...Array(4)].map((_, i) => (
+                {['a', 'b', 'c', 'd'].map(key => (
                   <div
-                    key={`primary-${i}`}
+                    key={`primary-skeleton-${key}`}
                     className='rounded-2xl bg-slate-900/70 border border-white/5 px-3 py-3 space-y-2'
                   >
                     <Skeleton className='h-3 w-16 mx-auto rounded-full' />
@@ -514,8 +534,8 @@ export function ResultsLoading() {
               {/* Secondary stats */}
               <div className='pt-4 border-t border-white/5'>
                 <div className='grid grid-cols-3 gap-3'>
-                  {[...Array(3)].map((_, i) => (
-                    <div key={`secondary-${i}`} className='space-y-2'>
+                  {['1', '2', '3'].map(key => (
+                    <div key={`secondary-skeleton-${key}`} className='space-y-2'>
                       <Skeleton className='h-3 w-14 mx-auto rounded-full' />
                       <Skeleton className='h-4 w-10 mx-auto rounded-lg' />
                     </div>
@@ -525,16 +545,17 @@ export function ResultsLoading() {
             </div>
           </div>
 
-          {/* Action buttons */}
-          <div className='grid grid-cols-2 gap-3'>
-            <Skeleton className='h-11 w-full rounded-full' />
-            <Skeleton className='h-11 w-full rounded-full' />
-          </div>
-
-          {/* Share / extra actions */}
-          <div className='grid grid-cols-2 gap-3'>
-            <Skeleton className='h-11 w-full rounded-2xl' />
-            <Skeleton className='h-11 w-full rounded-2xl' />
+          {/* Action Buttons Skeletons */}
+          <div className='space-y-4'>
+            <Skeleton className='h-16 w-full rounded-3xl' />
+            <div className='grid grid-cols-3 gap-3'>
+              <Skeleton className='h-16 sm:h-20 w-full rounded-2xl' />
+              <Skeleton className='h-16 sm:h-20 w-full rounded-2xl' />
+              <Skeleton className='h-16 sm:h-20 w-full rounded-2xl' />
+            </div>
+            <div className='flex justify-center pt-2'>
+              <Skeleton className='h-6 w-32 rounded-full' />
+            </div>
           </div>
         </div>
       </div>
