@@ -1,10 +1,9 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { DailyChallenge, UserDailyChallenge } from '@/lib/types/collections';
 import { useIntl } from '@/providers/IntlProvider';
-import { Calendar } from 'lucide-react';
+import { Calendar, Target } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import { DailyChallengeCard } from './components/DailyChallengeCard';
@@ -96,49 +95,45 @@ export function DailyChallengesTab() {
 
   if (!session?.user) {
     return (
-      <div className='relative h-full flex flex-col'>
-        <div className='absolute inset-0 bg-slate-900/85 -z-20' />
-        <div className='relative z-10 flex items-center justify-center h-full'>
-          <Card className='bg-slate-800/50 border-slate-700 p-8 text-center max-w-md'>
-            <CardContent className='space-y-4'>
-              <div className='w-16 h-16 mx-auto bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center'>
-                <Calendar className='w-8 h-8 text-white' />
-              </div>
-              <h3 className='text-xl font-bold text-white'>
-                {t('page.title', 'dailyChallenges')}
-              </h3>
-              <p className='text-slate-400'>
-                {t('page.loginRequired', 'dailyChallenges')}
-              </p>
-              <Button
-                onClick={() => (window.location.href = '/auth/signin')}
-                className='w-full bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700'
-              >
-                {t('page.loginButton', 'dailyChallenges')}
-              </Button>
-            </CardContent>
-          </Card>
+      <div className='py-6 flex flex-col items-center justify-center text-center'>
+        <div className='w-16 h-16 mb-4 bg-gradient-to-br from-orange-500/20 to-red-600/20 rounded-2xl flex items-center justify-center border border-orange-500/20 shadow-xl shadow-orange-500/10'>
+          <Calendar className='w-8 h-8 text-orange-400' />
         </div>
+        <h3 className='text-lg font-bold text-white mb-2 uppercase tracking-tight'>
+          {t('page.title', 'dailyChallenges')}
+        </h3>
+        <p className='text-sm text-slate-400 mb-6 max-w-[240px]'>
+          {t('page.loginRequired', 'dailyChallenges')}
+        </p>
+        <Button
+          onClick={() => (window.location.href = '/auth/signin')}
+          className='min-w-[180px] bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 font-bold uppercase tracking-widest text-[10px] h-11 rounded-xl shadow-lg shadow-orange-500/20'
+        >
+          {t('page.loginButton', 'dailyChallenges')}
+        </Button>
       </div>
     );
   }
 
   if (loading) {
     return (
-      <div className='bg-slate-900/70 border border-slate-700/60 rounded-xl p-4 space-y-4'>
-        <div className='h-6 w-40 bg-slate-800/80 rounded animate-pulse' />
-        <div className='h-32 w-full bg-slate-800/60 rounded-lg animate-pulse' />
+      <div className='p-2 space-y-3'>
+        <div className='h-20 w-full bg-white/5 rounded-2xl animate-pulse' />
+        <div className='h-20 w-full bg-white/5 rounded-2xl animate-pulse' />
       </div>
     );
   }
 
   if (!todayChallenge) {
     return (
-      <Card className='bg-slate-800/50 border-slate-700'>
-        <CardContent className='text-center py-12 text-slate-400'>
+      <div className='py-12 flex flex-col items-center justify-center text-center'>
+        <div className='w-12 h-12 mb-4 bg-slate-800 rounded-full flex items-center justify-center'>
+          <Target className='w-6 h-6 text-slate-500' />
+        </div>
+        <p className='text-slate-400 text-sm font-medium'>
           {t('page.noChallenges', 'dailyChallenges')}
-        </CardContent>
-      </Card>
+        </p>
+      </div>
     );
   }
 

@@ -1,6 +1,5 @@
 'use client';
 
-import { MusicMasteryDisplay } from '@/(pages)/songs/[songId]/results/components/MusicMasteryDisplay';
 import { ShareDialog } from '@/(pages)/songs/[songId]/results/components/ShareDialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,11 +11,9 @@ import {
   Flame,
   Medal,
   Share2,
-  Star,
   Target,
   Trophy,
-  User,
-  X,
+  User
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -37,88 +34,6 @@ const getRank = (
   return { rank: 'C', color: 'text-orange-400' };
 };
 
-const LeaderboardItem = ({
-  result,
-  rank,
-  t,
-}: {
-  result: GameResultWithUser;
-  rank: number;
-  t: (key: string, namespace?: string) => string;
-}) => {
-  const rankInfo = getRank(result.score, result.accuracy);
-  const { data: session } = useSession();
-  const isCurrentUser =
-    session?.user && (session.user as any).id === result.userId;
-
-  const RankBadge = ({ rank }: { rank: number }) => {
-    if (rank <= 3) {
-      const colors = {
-        1: 'bg-yellow-500/20 text-yellow-300 border-yellow-400/50',
-        2: 'bg-slate-400/20 text-slate-200 border-slate-300/50',
-        3: 'bg-orange-600/20 text-orange-400 border-orange-500/50',
-      };
-      return (
-        <div
-          className={`w-10 h-10 flex items-center justify-center rounded-full font-bold text-lg border ${
-            colors[rank as keyof typeof colors]
-          }`}
-        >
-          <Medal className='w-6 h-6' />
-        </div>
-      );
-    }
-    return (
-      <div className='w-10 h-10 flex items-center justify-center text-slate-400 font-bold text-lg'>
-        #{rank}
-      </div>
-    );
-  };
-
-  return (
-    <div
-      className={`flex items-center p-3 rounded-lg transition-all duration-300 ${
-        isCurrentUser
-          ? 'bg-purple-500/20 scale-105 border-2 border-purple-400 shadow-lg shadow-purple-500/20'
-          : 'bg-slate-800/50 hover:bg-slate-800/80'
-      }`}
-    >
-      <RankBadge rank={rank} />
-      <div className='flex-1 ml-4'>
-        <p
-          className={`font-bold ${
-            isCurrentUser ? 'text-white' : 'text-slate-200'
-          }`}
-        >
-          {result.user?.name || t('leaderboard.unknownUser', 'songResults')}
-        </p>
-        <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 mt-1'>
-          <div className='flex items-center gap-1'>
-            <Flame size={12} className='text-red-400' /> {result.maxCombo}x
-          </div>
-          <div className='flex items-center gap-1'>
-            <Target size={12} className='text-blue-400' />{' '}
-            {result.accuracy.toFixed(1)}%
-          </div>
-          <div className='flex items-center gap-1 text-green-400'>
-            <Star size={12} /> {result.notes.good ?? 0}{' '}
-            {t('stats.goodNotes', 'songResults')}
-          </div>
-          <div className='flex items-center gap-1 text-red-400'>
-            <X size={12} /> {result.notes.miss ?? 0}{' '}
-            {t('stats.missNotes', 'songResults')}
-          </div>
-        </div>
-      </div>
-      <div className={`text-3xl font-black ${rankInfo.color} mr-4`}>
-        {rankInfo.rank}
-      </div>
-      <div className='text-xl font-bold text-white w-24 text-right'>
-        {result.score.toLocaleString()}
-      </div>
-    </div>
-  );
-};
 
 const Leaderboard = ({
   leaderboard,
@@ -154,7 +69,7 @@ const Leaderboard = ({
   }
 
   return (
-    <div className='max-h-[60vh] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent space-y-2'>
+    <div className='max-h-[400px] sm:max-h-[60vh] overflow-y-auto space-y-2 pr-1'>
       {leaderboard.map((result, i) => (
         <LeaderboardRow key={result.id} result={result} rank={i + 1} t={t} />
       ))}
@@ -185,11 +100,10 @@ const LeaderboardRow = ({
 
   return (
     <div
-      className={`p-3 rounded-lg transition-colors ${
-        isCurrentUser
-          ? 'bg-purple-500/20 border border-purple-400/50'
-          : 'bg-slate-800/50 hover:bg-slate-800/70'
-      }`}
+      className={`p-3 rounded-lg transition-colors ${isCurrentUser
+        ? 'bg-purple-500/20 border border-purple-400/50'
+        : 'bg-slate-800/50 hover:bg-slate-800/70'
+        }`}
     >
       {/* Linha 1: Posição, Nome e Rank */}
       <div className='flex items-center justify-between mb-2'>
@@ -405,8 +319,8 @@ export function SongResultsContent({ song }: { song: Music }) {
             </div>
           )}
 
-          <div className='flex flex-col lg:flex-row gap-6 lg:gap-8'>
-            <div className='w-full lg:w-3/5 order-2 lg:order-1'>
+          <div className='flex flex-col gap-6'>
+            <div className='w-full'>
               <div className='flex items-center gap-3 mb-4'>
                 <div className='w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/30'>
                   <Trophy size={18} className='text-white' />
@@ -415,16 +329,13 @@ export function SongResultsContent({ song }: { song: Music }) {
                   {t('leaderboard.title', 'songResults')}
                 </h2>
               </div>
-              <div className='bg-slate-900/60 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-3 sm:p-4 shadow-xl overflow-x-auto'>
+              <div className='bg-slate-900/60 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-3 sm:p-4 shadow-xl'>
                 <Leaderboard
                   leaderboard={leaderboard}
                   loading={loading}
                   t={t}
                 />
               </div>
-            </div>
-            <div className='w-full lg:w-2/5 order-1 lg:order-2'>
-              <MusicMasteryDisplay songId={song.songId} songName={song.title} />
             </div>
           </div>
         </div>

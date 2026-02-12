@@ -10,7 +10,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { useAccessControl } from '@/hooks/use-access-control';
 import { useIntl } from '@/providers/IntlProvider';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -48,8 +47,8 @@ function PremiumIndicator() {
   return (
     <div
       className={`flex items-center justify-center p-1.5 rounded-full ${isPremiumPlus
-          ? 'bg-purple-500/20 text-purple-400 border-purple-500/30'
-          : 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+        ? 'bg-purple-500/20 text-purple-400 border-purple-500/30'
+        : 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
         } border backdrop-blur-md shadow-lg shadow-black/20`}
       title={isPremiumPlus ? 'Premium+' : 'Premium'}
     >
@@ -64,7 +63,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const { t } = useIntl();
   const pathname = usePathname();
-  const { canAccess } = useAccessControl();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -82,8 +80,8 @@ export default function Navbar() {
         >
           <div
             className={`relative flex items-center justify-between px-6 py-1.5 rounded-full border transition-all duration-500 overflow-hidden ${scrolled
-                ? 'bg-black/60 backdrop-blur-3xl border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
-                : 'bg-white/[0.03] backdrop-blur-2xl border-white/[0.08]'
+              ? 'bg-black/60 backdrop-blur-3xl border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
+              : 'bg-white/[0.03] backdrop-blur-2xl border-white/[0.08]'
               }`}
           >
             {/* Animated Glow Border (Beam) */}
@@ -133,15 +131,15 @@ export default function Navbar() {
                     )}
                     <div
                       className={`relative z-10 flex items-center gap-2 transition-colors duration-400 ${isActive
-                          ? 'text-black font-bold'
-                          : 'text-white/40 group-hover/item:text-white'
+                        ? 'text-black font-bold'
+                        : 'text-white/40 group-hover/item:text-white'
                         }`}
                     >
                       <Icon size={14} />
                       <span
                         className={`text-[9px] font-black uppercase tracking-[0.2em] transition-all duration-500 overflow-hidden whitespace-nowrap ${isActive
-                            ? 'max-w-24 ml-2 opacity-100'
-                            : 'max-w-0 ml-0 opacity-0 group-hover/item:max-w-24 group-hover/item:ml-2 group-hover/item:opacity-100'
+                          ? 'max-w-24 ml-2 opacity-100'
+                          : 'max-w-0 ml-0 opacity-0 group-hover/item:max-w-24 group-hover/item:ml-2 group-hover/item:opacity-100'
                           }`}
                       >
                         {t(labelKey, 'layout.navbar')}
@@ -153,27 +151,20 @@ export default function Navbar() {
 
               <div className='w-px h-4 bg-white/10 mx-1' />
 
-              <button
-                onClick={() => setShowChallenges(true)}
-                disabled={!canAccess('GAME_BASIC')}
-                className='group/item relative flex items-center justify-center h-9 px-3 hover:px-5 transition-all duration-500 text-orange-400/70 hover:text-orange-400'
-              >
-                <div className='absolute inset-0 bg-orange-500/10 rounded-full opacity-0 group-hover/item:opacity-100 transition-opacity' />
-                <div className='relative z-10 flex items-center gap-2'>
-                  <Target
-                    size={14}
-                    className='transition-transform group-hover/item:scale-110'
-                  />
-                  <span className='text-[9px] font-black uppercase tracking-[0.2em] max-w-0 opacity-0 group-hover/item:max-w-32 group-hover:item:opacity-100 transition-all duration-500 overflow-hidden whitespace-nowrap'>
-                    {t('challenges', 'layout.navbar')}
-                  </span>
-                </div>
-              </button>
+
             </div>
 
             {/* Secondary Actions */}
             <div className='flex items-center gap-1.5 sm:gap-3 relative z-10'>
               <div className='hidden md:flex items-center gap-1.5'>
+                <button
+                  onClick={() => setShowChallenges(true)}
+                  className='relative group flex items-center justify-center w-10 h-10 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 hover:bg-orange-500 hover:text-white transition-all duration-300 shadow-lg shadow-orange-500/10'
+                  title={t('challenges', 'layout.navbar')}
+                >
+                  <Target size={18} className='transition-transform group-hover:scale-110' />
+                  <div className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-slate-950 animate-pulse' />
+                </button>
                 <UserPointsDisplay />
                 <PremiumIndicator />
                 <LanguageSelector />
@@ -239,8 +230,8 @@ export default function Navbar() {
                     href={href}
                     onClick={() => setIsOpen(false)}
                     className={`flex items-center gap-4 p-4 rounded-2xl transition-all ${pathname === href
-                        ? 'bg-gradient-to-r from-primary to-accent text-white shadow-xl shadow-primary/30'
-                        : 'bg-white/5 text-white/60 hover:bg-white/10'
+                      ? 'bg-gradient-to-r from-primary to-accent text-white shadow-xl shadow-primary/30'
+                      : 'bg-white/5 text-white/60 hover:bg-white/10'
                       }`}
                   >
                     <Icon size={20} />
@@ -285,11 +276,23 @@ export default function Navbar() {
 
       {/* Challenges Dialog */}
       <Dialog open={showChallenges} onOpenChange={setShowChallenges}>
-        <DialogContent className='max-w-[95vw] sm:max-w-4xl p-0 bg-slate-950/95 backdrop-blur-3xl border border-white/10 rounded-[2.5rem] shadow-2xl overflow-hidden'>
-          <DialogHeader className='sr-only'>
-            <DialogTitle>{t('challenges', 'layout.navbar')}</DialogTitle>
+        <DialogContent className='max-w-[95vw] sm:max-w-lg p-0 bg-slate-950/95 backdrop-blur-3xl border border-white/10 rounded-[2rem] shadow-2xl overflow-hidden'>
+          <DialogHeader className='px-6 pt-6 pb-2 border-b border-white/5'>
+            <div className='flex items-center gap-3'>
+              <div className='w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center border border-orange-500/30'>
+                <Target className='w-5 h-5 text-orange-400' />
+              </div>
+              <div>
+                <DialogTitle className='text-xl font-display font-black tracking-tight text-white mb-0.5 uppercase'>
+                  {t('challenges', 'layout.navbar')}
+                </DialogTitle>
+                <p className='text-xs text-slate-400 font-medium'>
+                  Complete missões diárias para ganhar pontos
+                </p>
+              </div>
+            </div>
           </DialogHeader>
-          <div className='max-h-[85vh] overflow-y-auto custom-scrollbar'>
+          <div className='p-4 max-h-[70vh] overflow-y-auto custom-scrollbar'>
             <AccessGate feature='GAME_BASIC'>
               <DailyChallengesTab />
             </AccessGate>

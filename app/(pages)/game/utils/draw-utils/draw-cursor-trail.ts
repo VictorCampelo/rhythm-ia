@@ -1,10 +1,10 @@
 import { RefObject } from 'react';
 import { CursorTrailPoint, VisualEffects } from '../types';
 
-const MAX_TRAIL_POINTS = 30;
-const TRAIL_DECAY = 0.04;
-const MIN_LINE_WIDTH = 1;
-const MAX_LINE_WIDTH = 3;
+const MAX_TRAIL_POINTS = 50;
+const TRAIL_DECAY = 0.03;
+const MIN_LINE_WIDTH = 2;
+const MAX_LINE_WIDTH = 8;
 
 const hexToRgb = (hex?: string): string | null => {
   if (!hex) return null;
@@ -58,17 +58,32 @@ const drawTrailSegment = (
   if (opacity <= 0) return;
 
   const width = MIN_LINE_WIDTH + (MAX_LINE_WIDTH - MIN_LINE_WIDTH) * opacity;
-  const baseColor = hexToRgb(start.color) || '255, 80, 80';
-  const gradient = ctx.createLinearGradient(start.x, start.y, end.x, end.y);
-  gradient.addColorStop(0, `rgba(${baseColor}, ${opacity * 0.9})`);
-  gradient.addColorStop(1, `rgba(${baseColor}, ${opacity * 1.0})`);
+  const baseColor = hexToRgb(start.color) || '255, 30, 30'; // Deeper, more intense red
 
-  ctx.strokeStyle = gradient;
-  ctx.lineWidth = width;
+  ctx.save();
   ctx.beginPath();
   ctx.moveTo(start.x, start.y);
   ctx.lineTo(end.x, end.y);
+
+  // 1. Draw outer glow (very thick and soft)
+  ctx.strokeStyle = `rgba(${baseColor}, ${opacity * 0.3})`;
+  ctx.lineWidth = width * 1.8;
+  ctx.shadowBlur = 15 * opacity;
+  ctx.shadowColor = `rgba(${baseColor}, 0.9)`;
   ctx.stroke();
+
+  // 2. Draw middle beam (vibrant red)
+  ctx.strokeStyle = `rgba(${baseColor}, ${opacity * 0.8})`;
+  ctx.lineWidth = width;
+  ctx.shadowBlur = 0; // Reset blur for sharp core
+  ctx.stroke();
+
+  // 3. Draw bright inner core (white/pinkish)
+  ctx.strokeStyle = `rgba(255, 230, 230, ${opacity * 0.9})`;
+  ctx.lineWidth = width * 0.3;
+  ctx.stroke();
+
+  ctx.restore();
 };
 
 export const drawCursorTrail = (
@@ -107,12 +122,26 @@ export const drawCursorTrail = (
 
   const head = cursorTrail[cursorTrail.length - 1];
   const headOpacity = Math.min(head.life / head.maxLife, 1);
-  const headRadius = 3 + headOpacity * 2;
+  const headRadius = 4 + headOpacity * 3;
 
-  const headColor = hexToRgb(head.color) || '255, 80, 80';
-  ctx.fillStyle = `rgba(${headColor}, ${headOpacity * 1.0})`;
+  const headColor = hexToRgb(head.color) || '255, 30, 30';
+  ctx.save();
+
+  // Outer glow
+  ctx.shadowBlur = 20;
+  ctx.shadowColor = `rgba(${headColor}, 0.9)`;
+  ctx.fillStyle = `rgba(${headColor}, ${headOpacity * 0.8})`;
   ctx.beginPath();
-  ctx.arc(head.x, head.y, headRadius, 0, Math.PI * 2);
+  ctx.arc(head.x, head.y, headRadius * 1.5, 0, Math.PI * 2);
   ctx.fill();
+
+  // Core
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = `rgba(255, 255, 255, ${headOpacity * 1.0})`;
+  ctx.beginPath();
+  ctx.arc(head.x, head.y, headRadius * 0.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
   ctx.restore();
 };

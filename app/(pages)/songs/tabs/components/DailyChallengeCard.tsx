@@ -1,16 +1,12 @@
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { DailyChallenge, UserDailyChallenge } from '@/lib/types/collections';
-import { useIntl } from '@/providers/IntlProvider';
 import { motion } from 'framer-motion';
 import {
   CheckCircle,
   Clock,
-  Flame,
-  Sparkles,
   Star,
   Target,
   Trophy,
-  Zap,
+  Zap
 } from 'lucide-react';
 
 interface DailyChallengeCardProps {
@@ -26,7 +22,6 @@ export function DailyChallengeCard({
   getProgressPercentage,
   getChallengeDescription,
 }: DailyChallengeCardProps) {
-  const { t } = useIntl();
   const progressPercentage = getProgressPercentage();
   const isCompleted = userChallenge?.isCompleted;
 
@@ -115,189 +110,76 @@ export function DailyChallengeCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
+      transition={{ duration: 0.3 }}
     >
-      <Card
-        className={`relative bg-gradient-to-br from-slate-900/90 via-slate-800/90 to-slate-900/90 border border-slate-700/50 overflow-hidden backdrop-blur-xl shadow-2xl ${colors.glow}`}
+      <div
+        className={`relative bg-slate-900/40 border border-white/5 rounded-2xl overflow-hidden backdrop-blur-md transition-all duration-300 ${isCompleted ? 'ring-1 ring-green-500/30' : ''}`}
       >
-        {/* Animated background gradient */}
-        <div
-          className={`absolute inset-0 bg-gradient-to-br ${colors.gradient} opacity-5`}
-        />
-
-        {/* Top accent bar with glow */}
-        <div className='relative'>
-          <div
-            className={`h-1.5 bg-gradient-to-r ${colors.gradient} shadow-lg ${colors.glow}`}
-          />
-          <div
-            className={`absolute inset-0 h-1.5 bg-gradient-to-r ${colors.gradient} blur-sm opacity-60`}
-          />
-        </div>
-
-        {/* Floating particles effect for completed challenges */}
-        {isCompleted && (
-          <div className='absolute inset-0 overflow-hidden pointer-events-none'>
+        {/* Progress bar background (subtle) */}
+        {!isCompleted && (
+          <div className='absolute bottom-0 left-0 h-1 bg-white/5 w-full'>
             <motion.div
-              animate={{ y: [-10, 10], opacity: [0.3, 0.6, 0.3] }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-              className='absolute top-4 right-8'
-            >
-              <Sparkles className='w-4 h-4 text-yellow-400' />
-            </motion.div>
-            <motion.div
-              animate={{ y: [10, -10], opacity: [0.2, 0.5, 0.2] }}
-              transition={{
-                duration: 4,
-                repeat: Infinity,
-                ease: 'easeInOut',
-                delay: 1,
-              }}
-              className='absolute top-12 right-16'
-            >
-              <Sparkles className='w-3 h-3 text-yellow-300' />
-            </motion.div>
+              initial={{ width: 0 }}
+              animate={{ width: `${progressPercentage}%` }}
+              className={`h-full bg-gradient-to-r ${colors.gradient} shadow-[0_0_8px_rgba(255,255,255,0.2)]`}
+            />
           </div>
         )}
 
-        <CardHeader className='relative pb-4 pt-6'>
-          <div className='flex items-start justify-between gap-4'>
-            <div className='flex items-center gap-4'>
-              {/* Icon container with glow effect */}
-              <motion.div
-                whileHover={{ scale: 1.05, rotate: 5 }}
-                transition={{ type: 'spring', stiffness: 400 }}
-                className='relative'
+        <div className='p-4'>
+          <div className='flex items-center gap-4'>
+            {/* Icon */}
+            <div className='relative shrink-0'>
+              <div
+                className={`w-10 h-10 rounded-xl bg-gradient-to-br ${colors.gradient} flex items-center justify-center shadow-lg ${colors.glow}`}
               >
-                <div
-                  className={`absolute inset-0 bg-gradient-to-br ${colors.gradient} rounded-2xl blur-lg opacity-40`}
-                />
-                <div
-                  className={`relative w-14 h-14 rounded-2xl bg-gradient-to-br ${colors.gradient} flex items-center justify-center shadow-xl ${colors.glow}`}
-                >
-                  <div className='text-white'>
-                    {getChallengeTypeIcon(todayChallenge.type)}
-                  </div>
+                <div className='text-white scale-75'>
+                  {getChallengeTypeIcon(todayChallenge.type)}
                 </div>
-                {isCompleted && (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className='absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center shadow-lg shadow-green-500/50'
-                  >
-                    <CheckCircle className='w-3 h-3 text-white' />
-                  </motion.div>
-                )}
-              </motion.div>
+              </div>
+              {isCompleted && (
+                <div className='absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-slate-900'>
+                  <CheckCircle className='w-2 h-2 text-white' />
+                </div>
+              )}
+            </div>
 
-              <div className='space-y-1'>
-                <h3 className='text-xl font-bold text-white tracking-tight'>
+            {/* Content */}
+            <div className='flex-1 min-w-0'>
+              <div className='flex items-center justify-between gap-2 mb-0.5'>
+                <h3 className='text-sm font-bold text-white uppercase tracking-wider truncate'>
                   {todayChallenge.title}
                 </h3>
-                <p className='text-sm text-slate-400 leading-relaxed max-w-md'>
-                  {getChallengeDescription(todayChallenge)}
-                </p>
+                <div className={`text-xs font-black ${colors.text} bg-white/5 px-2 py-0.5 rounded-lg border border-white/5`}>
+                  +{todayChallenge.pointsReward} PTS
+                </div>
               </div>
-            </div>
-
-            {/* Reward badge */}
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl ${colors.bg} border ${colors.border} backdrop-blur-sm`}
-            >
-              <Trophy className={`w-4 h-4 ${colors.text}`} />
-              <span className={`font-bold ${colors.text}`}>
-                +{todayChallenge.pointsReward}
-              </span>
-              <span className='text-slate-400 text-sm'>pts</span>
-            </motion.div>
-          </div>
-        </CardHeader>
-
-        <CardContent className='relative space-y-5 pb-6'>
-          {/* Progress section */}
-          <div className='space-y-3'>
-            <div className='flex items-center justify-between'>
-              <span className='text-sm font-medium text-slate-400'>
-                {t('challenge.progress', 'dailyChallenges')}
-              </span>
-              <div className='flex items-center gap-2'>
-                <span className={`text-lg font-bold ${colors.text}`}>
-                  {userChallenge?.progress || 0}
-                </span>
-                <span className='text-slate-500'>/</span>
-                <span className='text-slate-300 font-medium'>
-                  {todayChallenge.target}
-                </span>
-              </div>
-            </div>
-
-            {/* Custom progress bar */}
-            <div className='relative h-4 bg-slate-700/50 rounded-full overflow-hidden border border-slate-600/30'>
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${progressPercentage}%` }}
-                transition={{ duration: 1, ease: 'easeOut', delay: 0.2 }}
-                className={`absolute inset-y-0 left-0 bg-gradient-to-r ${colors.gradient} rounded-full`}
-              />
-              <div
-                className={`absolute inset-y-0 left-0 bg-gradient-to-r ${colors.gradient} rounded-full blur-sm opacity-50`}
-                style={{ width: `${progressPercentage}%` }}
-              />
-              {/* Shine effect */}
-              <div
-                className='absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent rounded-full'
-                style={{
-                  width: `${progressPercentage}%`,
-                  animation: 'shimmer 2s infinite',
-                }}
-              />
+              <p className='text-xs text-slate-400 line-clamp-1'>
+                {getChallengeDescription(todayChallenge)}
+              </p>
             </div>
           </div>
 
-          {/* Status indicator */}
-          {isCompleted ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className='flex items-center justify-center gap-3 p-4 bg-gradient-to-r from-green-500/20 via-emerald-500/20 to-green-500/20 border border-green-500/40 rounded-xl backdrop-blur-sm shadow-lg shadow-green-500/10'
-            >
-              <motion.div
-                animate={{ rotate: [0, 10, -10, 0] }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-              >
-                <CheckCircle className='w-6 h-6 text-green-400' />
-              </motion.div>
-              <span className='text-green-300 font-semibold text-lg'>
-                {t('challenge.completed', 'dailyChallenges')}
+          {/* Progress Info */}
+          {!isCompleted && (
+            <div className='mt-3 flex items-center justify-between text-[10px] uppercase tracking-widest font-bold'>
+              <span className='text-slate-500'>Progresso</span>
+              <span className={colors.text}>
+                {userChallenge?.progress || 0} / {todayChallenge.target}
               </span>
-              <Sparkles className='w-5 h-5 text-green-400' />
-            </motion.div>
-          ) : (
-            <motion.div
-              whileHover={{ scale: 1.01 }}
-              className={`flex items-center justify-center gap-3 p-4 ${colors.bg} border ${colors.border} rounded-xl backdrop-blur-sm`}
-            >
-              <motion.div
-                animate={{ scale: [1, 1.2, 1] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              >
-                <Flame className={`w-5 h-5 ${colors.text}`} />
-              </motion.div>
-              <span className={`${colors.text} font-semibold`}>
-                <span className='text-2xl font-bold'>
-                  {progressPercentage.toFixed(0)}%
-                </span>
-                <span className='ml-1 text-sm opacity-80'>
-                  {t('challenge.percentageComplete', 'dailyChallenges')}
-                </span>
-              </span>
-            </motion.div>
+            </div>
           )}
-        </CardContent>
-      </Card>
+
+          {isCompleted && (
+            <div className='mt-3 flex items-center gap-2 text-[10px] uppercase tracking-widest font-black text-green-400 bg-green-500/10 p-2 rounded-lg'>
+              <CheckCircle size={12} />
+              <span>Desafio Concluído!</span>
+            </div>
+          )}
+        </div>
+      </div>
     </motion.div>
   );
 }

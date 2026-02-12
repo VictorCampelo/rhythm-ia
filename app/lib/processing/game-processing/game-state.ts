@@ -529,7 +529,16 @@ export class GameState {
 
     const timeDiff = closestPoint.time - currentTime;
     const nextInSequence = this.getNextInSequence();
-    const isOutOfSequence = closestPoint !== nextInSequence;
+    let isOutOfSequence = closestPoint !== nextInSequence;
+
+    // Allow notes that are temporally close to the expected next note (e.g. chords)
+    // to be hit slightly out of order without penalty.
+    if (isOutOfSequence && nextInSequence) {
+      const timeDiffFromNext = Math.abs(closestPoint.time - nextInSequence.time);
+      if (timeDiffFromNext <= 100) {
+        isOutOfSequence = false;
+      }
+    }
 
     if (isOutOfSequence) {
       this.hitStats.early++;
