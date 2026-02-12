@@ -113,7 +113,9 @@ export function UserAchievements(props: UserAchievementsProps) {
                     <TableHead>{props.t('profile.score')}</TableHead>
                     <TableHead>{props.t('profile.accuracy')}</TableHead>
                     <TableHead>{props.t('profile.date')}</TableHead>
-                    <TableHead className="text-right">{props.t('profile.actions', 'profile')}</TableHead>
+                    <TableHead className='text-right'>
+                      {props.t('profile.actions', 'profile')}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -134,15 +136,18 @@ export function UserAchievements(props: UserAchievementsProps) {
                         {formatDistanceToNow(new Date(result.playedAt))}{' '}
                         {props.t('profile.ago')}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className='text-right'>
                         <Button
                           asChild
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10"
+                          variant='ghost'
+                          size='sm'
+                          className='h-8 w-8 p-0 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10'
                         >
-                          <Link href={`/results?resultId=${result.id}`} title={props.t('results.watchReplay', 'results')}>
-                            <Play className="w-4 h-4 fill-current" />
+                          <Link
+                            href={`/results?resultId=${result.id}`}
+                            title={props.t('results.watchReplay', 'results')}
+                          >
+                            <Play className='w-4 h-4 fill-current' />
                           </Link>
                         </Button>
                       </TableCell>
@@ -167,7 +172,9 @@ export function UserAchievements(props: UserAchievementsProps) {
                     <TableHead>{props.t('profile.score')}</TableHead>
                     <TableHead>{props.t('profile.accuracy')}</TableHead>
                     <TableHead>{props.t('profile.date')}</TableHead>
-                    <TableHead className="text-right">{props.t('profile.actions', 'profile')}</TableHead>
+                    <TableHead className='text-right'>
+                      {props.t('profile.actions', 'profile')}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -188,15 +195,18 @@ export function UserAchievements(props: UserAchievementsProps) {
                         {formatDistanceToNow(new Date(result.playedAt))}{' '}
                         {props.t('profile.ago')}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className='text-right'>
                         <Button
                           asChild
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10"
+                          variant='ghost'
+                          size='sm'
+                          className='h-8 w-8 p-0 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10'
                         >
-                          <Link href={`/results?resultId=${result.id}`} title={props.t('results.watchReplay', 'results')}>
-                            <Play className="w-4 h-4 fill-current" />
+                          <Link
+                            href={`/results?resultId=${result.id}`}
+                            title={props.t('results.watchReplay', 'results')}
+                          >
+                            <Play className='w-4 h-4 fill-current' />
                           </Link>
                         </Button>
                       </TableCell>

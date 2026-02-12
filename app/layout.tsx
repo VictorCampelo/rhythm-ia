@@ -1,3 +1,4 @@
+import { AdSense } from '@/components/ads/AdSense';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import { ImagePreloader } from '@/components/common/ImagePreloader';
 import { Toaster } from '@/components/ui/sonner';
@@ -102,11 +103,7 @@ export default function RootLayout({
           content='black-translucent'
         />
         <meta name='mobile-web-app-capable' content='yes' />
-        <script
-          async
-          src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2896676192948976'
-          crossOrigin='anonymous'
-        />
+        <AdSense />
       </head>
       <body
         className={cn(

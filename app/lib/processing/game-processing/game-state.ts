@@ -1,9 +1,9 @@
 import {
-    ClickResult,
-    ClickablePoint,
-    Difficulty,
-    GenerationSettings,
-    OnsetData,
+  ClickResult,
+  ClickablePoint,
+  Difficulty,
+  GenerationSettings,
+  OnsetData,
 } from '@/lib/types/game-canvas-types';
 import { normalizeIntensity } from './intensity-normalizer';
 import { generatePositionedGroups } from './positions/';
@@ -534,7 +534,9 @@ export class GameState {
     // Allow notes that are temporally close to the expected next note (e.g. chords)
     // to be hit slightly out of order without penalty.
     if (isOutOfSequence && nextInSequence) {
-      const timeDiffFromNext = Math.abs(closestPoint.time - nextInSequence.time);
+      const timeDiffFromNext = Math.abs(
+        closestPoint.time - nextInSequence.time
+      );
       if (timeDiffFromNext <= 100) {
         isOutOfSequence = false;
       }
@@ -881,10 +883,12 @@ export class GameState {
     return this.isReplayMode;
   }
 
-  public getReplayClicksForVisualization(currentTime: number): Array<{x: number, y: number, time: number}> {
+  public getReplayClicksForVisualization(
+    currentTime: number
+  ): Array<{ x: number; y: number; time: number }> {
     if (!this.isReplayMode) return [];
 
-    const recentClicks: Array<{x: number, y: number, time: number}> = [];
+    const recentClicks: Array<{ x: number; y: number; time: number }> = [];
     const DISPLAY_DURATION = 500; // Show clicks for 500ms
 
     for (let i = 0; i < this.replayIndex; i += 3) {
@@ -896,7 +900,7 @@ export class GameState {
         recentClicks.push({
           x: normX,
           y: normY,
-          time: clickTime
+          time: clickTime,
         });
       }
     }

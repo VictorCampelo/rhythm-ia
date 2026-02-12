@@ -1,33 +1,33 @@
 import {
-    Difficulty,
-    GenerationSettings,
-    OnsetData,
+  Difficulty,
+  GenerationSettings,
+  OnsetData,
 } from '../../types/game-canvas-types';
 
 // Novos módulos
 import {
-    FLUX_WINDOW,
-    FRAME_SIZE,
-    HOP_SIZE,
-    MAX_FLUX,
-    MAX_STRENGTH,
-    MIN_FLUX_HISTORY_LENGTH,
-    MIN_TIME,
-    STRENGTH_FLUX_MULTIPLIER,
+  FLUX_WINDOW,
+  FRAME_SIZE,
+  HOP_SIZE,
+  MAX_FLUX,
+  MAX_STRENGTH,
+  MIN_FLUX_HISTORY_LENGTH,
+  MIN_TIME,
+  STRENGTH_FLUX_MULTIPLIER,
 } from './constants';
 
 import {
-    getBandRatios,
-    getRMS,
-    getSpectralCentroid,
-    getSpectralFlux,
+  getBandRatios,
+  getRMS,
+  getSpectralCentroid,
+  getSpectralFlux,
 } from './features';
 
 import { analyzeAudioStats } from './statistics';
 
 import {
-    NoteClassificationThresholds,
-    decideNoteType,
+  NoteClassificationThresholds,
+  decideNoteType,
 } from './note-classification';
 
 import { mergeCloseOnsets } from './onset-merger';
@@ -146,8 +146,12 @@ export const detectOnsets = (
 
     // Apply smoothing only to the history for a more stable noise floor
     // but keep raw flux for peak detection
-    const lastFlux = histLen > 0 ? fluxHist[(histIdx - 1 + dynamicFluxWindow) % dynamicFluxWindow] : flux;
-    const currentSmoothedFlux = lastFlux * smoothFactor + flux * (1 - smoothFactor);
+    const lastFlux =
+      histLen > 0
+        ? fluxHist[(histIdx - 1 + dynamicFluxWindow) % dynamicFluxWindow]
+        : flux;
+    const currentSmoothedFlux =
+      lastFlux * smoothFactor + flux * (1 - smoothFactor);
 
     const centroid = getSpectralCentroid(frame);
     const {

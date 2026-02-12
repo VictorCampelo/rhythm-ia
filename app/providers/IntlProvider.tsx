@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 // Import all messages synchronously at the top
+import aboutMessages from '../../messages/pt/about.json';
 import adsMessages from '../../messages/pt/ads.json';
 import authMessages from '../../messages/pt/auth.json';
 import commonMessages from '../../messages/pt/common.json';
@@ -25,6 +26,7 @@ import shareDialogMessages from '../../messages/pt/components/share-dialog.json'
 import dailyChallengesMessages from '../../messages/pt/daily-challenges.json';
 import engagementMessages from '../../messages/pt/engagement.json';
 import exclusiveMusicMessages from '../../messages/pt/exclusive-music.json';
+import faqMessages from '../../messages/pt/faq.json';
 import gameCanvasMessages from '../../messages/pt/game-canvas.json';
 import gameMessages from '../../messages/pt/game.json';
 import layoutMessages from '../../messages/pt/layout.json';
@@ -100,6 +102,8 @@ const getDefaultMessages = () => ({
   musicMasteryDisplay: musicMasteryDisplayMessages,
   layout: layoutMessages,
   engagement: engagementMessages,
+  faq: faqMessages,
+  about: aboutMessages,
 });
 
 export function IntlProvider({
@@ -114,6 +118,7 @@ export function IntlProvider({
     messageCache.delete(newLocale);
 
     try {
+      console.log(`[Intl] Loading messages for locale: ${newLocale}`);
       // Load all messages for the new locale
       const [
         common,
@@ -151,6 +156,8 @@ export function IntlProvider({
         musicMasteryDisplay,
         layout,
         engagement,
+        faq,
+        about,
       ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
@@ -187,6 +194,8 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/music-mastery.json`),
         import(`../../messages/${newLocale}/layout.json`),
         import(`../../messages/${newLocale}/engagement.json`),
+        import(`../../messages/${newLocale}/faq.json`),
+        import(`../../messages/${newLocale}/about.json`),
       ]);
 
       const combinedMessages = {
@@ -225,6 +234,8 @@ export function IntlProvider({
         musicMasteryDisplay: musicMasteryDisplay.default,
         layout: layout.default,
         engagement: engagement.default,
+        faq: faq.default,
+        about: about.default,
       };
 
       // Verify community messages loaded correctly

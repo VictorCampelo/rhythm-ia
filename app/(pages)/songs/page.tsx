@@ -200,11 +200,12 @@ function SongsPageContent() {
                                 disabled={!hasAccess}
                                 className={`
                                   relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200
-                                  ${isActive
-                                    ? `text-white bg-gradient-to-br ${tab.gradient} ${tab.shadowColor} shadow-lg`
-                                    : hasAccess
-                                      ? 'text-slate-400 hover:text-white hover:bg-white/5'
-                                      : 'text-slate-600 cursor-not-allowed'
+                                  ${
+                                    isActive
+                                      ? `text-white bg-gradient-to-br ${tab.gradient} ${tab.shadowColor} shadow-lg`
+                                      : hasAccess
+                                        ? 'text-slate-400 hover:text-white hover:bg-white/5'
+                                        : 'text-slate-600 cursor-not-allowed'
                                   }
                                 `}
                               >
@@ -324,11 +325,12 @@ function SongsPageContent() {
                         }}
                         className={`
                           relative w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-200
-                          ${isActive
-                            ? `text-white bg-gradient-to-br ${tab.gradient} ${tab.shadowColor} shadow-lg`
-                            : hasAccess
-                              ? 'text-slate-400 hover:text-white'
-                              : 'text-slate-600 cursor-not-allowed'
+                          ${
+                            isActive
+                              ? `text-white bg-gradient-to-br ${tab.gradient} ${tab.shadowColor} shadow-lg`
+                              : hasAccess
+                                ? 'text-slate-400 hover:text-white'
+                                : 'text-slate-600 cursor-not-allowed'
                           }
                         `}
                       >

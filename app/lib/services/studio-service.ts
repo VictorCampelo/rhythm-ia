@@ -1,6 +1,6 @@
 import {
-    getUserMusicsCollection,
-    getUsersCollection,
+  getUserMusicsCollection,
+  getUsersCollection,
 } from '../database/collections';
 import { uploadBufferToR2 } from '../utils/r2-upload';
 

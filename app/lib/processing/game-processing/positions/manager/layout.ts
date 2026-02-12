@@ -29,7 +29,6 @@ const DOUBLE_CIRCLE = {
   INNER_COUNT_RATIO: 0.4, // Ratio of notes placed in inner circle
 } as const;
 
-
 /**
  * Generates positions for notes based on a geometric pattern.
  *
@@ -81,7 +80,8 @@ export function generatePatternPositions(
         curY += Math.sin(curAngle) * stepDist;
 
         const turn = (rng() - 0.5) * Math.PI * (1.5 - flowDamping);
-        curAngle += Math.abs(turn) < angleMin ? Math.sign(turn || 1) * angleMin : turn;
+        curAngle +=
+          Math.abs(turn) < angleMin ? Math.sign(turn || 1) * angleMin : turn;
       }
       break;
 
@@ -90,7 +90,11 @@ export function generatePatternPositions(
       const circleStartAngle = rng() * Math.PI * 2;
       for (let i = 0; i < totalNotes; i++) {
         const flowShift = (rng() - 0.5) * flowStrength * 0.3;
-        const angle = (i / totalNotes) * Math.PI * 2 - Math.PI / 2 + circleStartAngle + flowShift;
+        const angle =
+          (i / totalNotes) * Math.PI * 2 -
+          Math.PI / 2 +
+          circleStartAngle +
+          flowShift;
         positions.push({
           x: centerX + Math.cos(angle) * baseRadius,
           y: centerY + Math.sin(angle) * baseRadius,
@@ -103,7 +107,8 @@ export function generatePatternPositions(
       const lineAngle = rng() * Math.PI * 2;
       const dx = Math.cos(lineAngle);
       const dy = Math.sin(lineAngle);
-      const spacing = LINE_PATTERN.SPACING * (1 + (rng() - 0.5) * flowStrength * 0.5);
+      const spacing =
+        LINE_PATTERN.SPACING * (1 + (rng() - 0.5) * flowStrength * 0.5);
       const totalLength = (totalNotes - 1) * spacing;
       const halfLength = totalLength / 2;
 
@@ -139,7 +144,7 @@ export function generatePatternPositions(
       const sqSize = baseRadius * RADIUS.SQUARE_RATIO;
       const sqRotation = rng() * Math.PI * 2;
       for (let i = 0; i < 4; i++) {
-        const angle = sqRotation + (i * Math.PI / 2) + Math.PI/4;
+        const angle = sqRotation + (i * Math.PI) / 2 + Math.PI / 4;
         positions.push({
           x: centerX + Math.cos(angle) * sqSize * 1.414,
           y: centerY + Math.sin(angle) * sqSize * 1.414,
@@ -151,7 +156,14 @@ export function generatePatternPositions(
     case 'hexagon':
     case 'heptagon':
     case 'octagon':
-      const sides = pattern === 'pentagon' ? 5 : pattern === 'hexagon' ? 6 : pattern === 'heptagon' ? 7 : 8;
+      const sides =
+        pattern === 'pentagon'
+          ? 5
+          : pattern === 'hexagon'
+            ? 6
+            : pattern === 'heptagon'
+              ? 7
+              : 8;
       const polyStart = rng() * Math.PI * 2;
       for (let i = 0; i < sides; i++) {
         const angle = (i / sides) * Math.PI * 2 - Math.PI / 2 + polyStart;
@@ -181,7 +193,8 @@ export function generatePatternPositions(
       }
 
       for (let i = 0; i < outerCount; i++) {
-        const angle = (i / outerCount) * Math.PI * 2 + doubleStart + Math.PI / outerCount;
+        const angle =
+          (i / outerCount) * Math.PI * 2 + doubleStart + Math.PI / outerCount;
         positions.push({
           x: centerX + Math.cos(angle) * outerRadius,
           y: centerY + Math.sin(angle) * outerRadius,
@@ -200,8 +213,8 @@ export function generatePatternPositions(
     let y = isFinite(pos.y) ? pos.y : 0.5;
 
     if (flowStrength > 0) {
-        x += (rng() - 0.5) * internalJitter;
-        y += (rng() - 0.5) * internalJitter;
+      x += (rng() - 0.5) * internalJitter;
+      y += (rng() - 0.5) * internalJitter;
     }
 
     return {

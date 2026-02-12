@@ -1,0 +1,30 @@
+{
+  "title": "KNOWLEDGE BASE",
+  "subtitle": "Answers to frequently asked frequencies. Everything you need to know about the Rhyffy ecosystem.",
+  "faqs": [
+    {
+      "question": "What exactly is Rhyffy?",
+      "answer": "Rhyffy is a next-generation rhythm platform that uses neural audio analysis to translate music into interactive visual experiences. Unlike traditional rhythm games, Rhyffy focuses on precision, flow, and the mathematical relationship between sound transients and visual feedback."
+    },
+    {
+      "question": "How does the Neural Analysis work?",
+      "answer": "Our proprietary engine uses Fast Fourier Transform (FFT) and deep learning models to analyze audio frequencies in real-time. It identifies 'onset' points—moments where energy increases—and maps them to gameplay mechanics, ensuring that every note you hit is perfectly synchronized with the music."
+    },
+    {
+      "question": "Is it free to play?",
+      "answer": "Yes! Rhyffy offers a comprehensive library of free tracks and core features like the Studio. We also offer a Premium subscription for users who want to access unlimited cloud storage for their creations, exclusive high-fidelity tracks, and advanced performance analytics."
+    },
+    {
+      "question": "Can I use my own music?",
+      "answer": "Absolutely. The Rhyffy Studio allows you to upload any audio file (MP3, WAV, etc.) and generate a playable rhythm map automatically. You can then fine-tune these maps to create your own unique 'Mastery Levels' and share them with the community."
+    },
+    {
+      "question": "Is my data secure?",
+      "answer": "Privacy is a core protocol at Rhyffy. We encrypt all performance data and minimal personal information using industry-standard protocols. We never store raw audio files longer than necessary for analysis during the session. For more details, see our Privacy Protocol page."
+    }
+  ],
+  "support": {
+    "text": "Can't find the frequency you're looking for?",
+    "button": "Contact System Support"
+  }
+}

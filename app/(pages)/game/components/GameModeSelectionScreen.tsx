@@ -54,15 +54,15 @@ export default function GameModeSelectionScreen({
 
   const backgroundStyle = artworkUrl
     ? {
-      backgroundImage: `url(${artworkUrl})`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      backgroundRepeat: 'no-repeat',
-      backgroundColor: '#000',
-    }
+        backgroundImage: `url(${artworkUrl})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundColor: '#000',
+      }
     : {
-      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    };
+        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      };
 
   return (
     <div className='h-full flex items-center justify-center relative overflow-hidden'>
@@ -89,9 +89,10 @@ export default function GameModeSelectionScreen({
               onClick={() => setSelectedMode(mode.id)}
               className={`
                 relative p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 transition-all duration-300
-                ${selectedMode === mode.id
-                  ? `${mode.borderColor} bg-white/10 scale-[1.02] sm:scale-105 shadow-xl sm:shadow-2xl`
-                  : 'border-gray-600 bg-gray-800/50 hover:border-gray-500'
+                ${
+                  selectedMode === mode.id
+                    ? `${mode.borderColor} bg-white/10 scale-[1.02] sm:scale-105 shadow-xl sm:shadow-2xl`
+                    : 'border-gray-600 bg-gray-800/50 hover:border-gray-500'
                 }
                 backdrop-blur-sm
               `}
@@ -217,9 +218,10 @@ export function CompactGameModeSelection({
           onClick={() => setSelectedMode('free')}
           className={`
             w-full p-3 rounded-lg border transition-all
-            ${selectedMode === 'free'
-              ? 'border-blue-400 bg-blue-500/20'
-              : 'border-gray-600 bg-gray-800'
+            ${
+              selectedMode === 'free'
+                ? 'border-blue-400 bg-blue-500/20'
+                : 'border-gray-600 bg-gray-800'
             }
           `}
         >
@@ -240,9 +242,10 @@ export function CompactGameModeSelection({
           onClick={() => setSelectedMode('life')}
           className={`
             w-full p-3 rounded-lg border transition-all
-            ${selectedMode === 'life'
-              ? 'border-red-400 bg-red-500/20'
-              : 'border-gray-600 bg-gray-800'
+            ${
+              selectedMode === 'life'
+                ? 'border-red-400 bg-red-500/20'
+                : 'border-gray-600 bg-gray-800'
             }
           `}
         >

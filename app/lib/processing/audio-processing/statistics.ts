@@ -1,14 +1,14 @@
 import { GenerationSettings } from '../../types/game-canvas-types';
 import {
-    CENTROID_NORMALIZATION_FACTOR,
-    FRAME_SIZE,
-    HOP_SIZE,
+  CENTROID_NORMALIZATION_FACTOR,
+  FRAME_SIZE,
+  HOP_SIZE,
 } from './constants';
 import {
-    getBandRatios,
-    getRMS,
-    getSpectralCentroid,
-    getSpectralFlux,
+  getBandRatios,
+  getRMS,
+  getSpectralCentroid,
+  getSpectralFlux,
 } from './features';
 
 /**

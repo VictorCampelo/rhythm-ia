@@ -296,7 +296,7 @@ export function PremiumSongsTab() {
       } else {
         toast.error(
           data.error?.message ||
-          t('tabs.premium.errors.purchaseFailed', 'songs')
+            t('tabs.premium.errors.purchaseFailed', 'songs')
         );
       }
     } catch (error) {

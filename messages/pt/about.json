@@ -1,0 +1,40 @@
+{
+  "badge": "O Protocolo Rhyffy",
+  "title": "ALÉM DA",
+  "highlight": "MEDIDA",
+  "heroDescription": "Fundado em 2026, o Rhyffy nasceu de uma obsessão simples: tornar o ritmo tangível.",
+  "experience": {
+    "title": "NOSSA FREQUÊNCIA",
+    "p1": "Acreditamos que a música é mais do que apenas som — é uma experiência geométrica. O Rhyffy usa análise neural proprietária para 'ver' a música, traduzindo cada transiente e sobretom em cinética interativa. Nossa missão é preencher a lacuna entre a audição passiva e a performance ativa por meio da engenharia de precisão.",
+    "p2": "O que começou como um pequeno projeto experimental de laboratório evoluiu para um ecossistema global para ritmistas, performers e engenheiros de áudio. Ao aproveitar o processamento de sinal avançado e a renderização de baixa latência, fornecemos uma plataforma onde o ritmo não é apenas ouvido, mas sentido e dominado."
+  },
+  "technicalEdge": {
+    "title": "A VANTAGEM TÉCNICA",
+    "decomposition": {
+      "title": "DECOMPOSIÇÃO DE SINAL",
+      "content": "Nosso mecanismo utiliza a Transformada de Fourier de Tempo Curto (STFT) combinada com redes neurais recursivas para isolar componentes rítmicos de áudios complexos. Isso permite a geração de mapas de notas que estão matematicamente alinhados com os transientes do áudio de origem, garantindo que cada interação pareça naturalmente sincronizada."
+    },
+    "feedback": {
+      "title": "FEEDBACK CINÉTICO",
+      "content": "O 'Sistema de Feedback Cinético' do Rhyffy foi projetado para minimizar o atraso de entrada para faixas sub-milissegundos. Ao ignorar o enfileiramento de eventos tradicional do navegador e utilizar APIs de temporização de alta precisão, garantimos que seu desempenho seja medido com a precisão exigida por ritmistas profissionais."
+    }
+  },
+  "values": {
+    "fidelity": {
+      "title": "Fidelidade Neural",
+      "content": "Ultrapassamos os limites da análise de áudio usando redes neurais para garantir que cada nota pareça matematicamente perfeita, mas artisticamente emocionante."
+    },
+    "freedom": {
+      "title": "Liberdade Criativa",
+      "content": "O Rhyffy Studio foi construído para criadores. Fornecemos as ferramentas para traduzir qualquer frequência em uma obra-prima visual jogável."
+    },
+    "community": {
+      "title": "Comunidade Primeiro",
+      "content": "O ritmo é uma linguagem universal. Nossa plataforma foi projetada para conectar jogadores e criadores em todo o mundo por meio da ressonância compartilhada."
+    }
+  },
+  "join": {
+    "title": "JUNTE-SE À RESSONÂNCIA",
+    "description": "Seja você um ouvinte casual ou um mapeador profissional, há um pulso esperando por você."
+  }
+}

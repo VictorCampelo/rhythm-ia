@@ -20,8 +20,10 @@ import {
   Play,
   ShoppingBag,
   Target,
-  Trophy, User, Users,
-  X
+  Trophy,
+  User,
+  Users,
+  X,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -46,7 +48,7 @@ function PremiumIndicator() {
 
   return (
     <div
-      className={`flex items-center justify-center p-1.5 rounded-full ${isPremiumPlus
+      className={`flex items-center justify-center w-9 h-9 rounded-full ${isPremiumPlus
         ? 'bg-purple-500/20 text-purple-400 border-purple-500/30'
         : 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
         } border backdrop-blur-md shadow-lg shadow-black/20`}
@@ -148,26 +150,22 @@ export default function Navbar() {
                   </Link>
                 );
               })}
-
-              <div className='w-px h-4 bg-white/10 mx-1' />
-
-
             </div>
 
             {/* Secondary Actions */}
             <div className='flex items-center gap-1.5 sm:gap-3 relative z-10'>
               <div className='hidden md:flex items-center gap-1.5'>
-                <button
-                  onClick={() => setShowChallenges(true)}
-                  className='relative group flex items-center justify-center w-10 h-10 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 hover:bg-orange-500 hover:text-white transition-all duration-300 shadow-lg shadow-orange-500/10'
-                  title={t('challenges', 'layout.navbar')}
-                >
-                  <Target size={18} className='transition-transform group-hover:scale-110' />
-                  <div className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-slate-950 animate-pulse' />
-                </button>
                 <UserPointsDisplay />
                 <PremiumIndicator />
                 <LanguageSelector />
+                <button
+                  onClick={() => setShowChallenges(true)}
+                  className='relative group flex items-center justify-center w-9 h-9 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 hover:bg-orange-500 hover:text-white transition-all duration-300'
+                  title={t('challenges', 'layout.navbar')}
+                >
+                  <Target size={16} className='transition-transform group-hover:scale-110' />
+                  <div className='absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-slate-950 animate-pulse' />
+                </button>
               </div>
 
               <div className='hidden sm:block'>

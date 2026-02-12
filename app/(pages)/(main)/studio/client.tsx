@@ -117,7 +117,8 @@ export default function StudioClient() {
       audio.currentTime = point.time / 1000;
       audio.play();
 
-      const duration = (point.duration && point.duration > 0) ? point.duration * 1000 : 300;
+      const duration =
+        point.duration && point.duration > 0 ? point.duration * 1000 : 300;
       playbackTimeoutRef.current = setTimeout(() => {
         audio.pause();
         playbackTimeoutRef.current = null;

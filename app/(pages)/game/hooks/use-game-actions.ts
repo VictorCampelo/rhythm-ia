@@ -37,7 +37,12 @@ export function useGameActions({
 
   const finishGameAndRedirect = async (isInterrupted = false) => {
     const currentIsReplaying = isReplaying || game.current?.isInReplayMode();
-    if (!game.current || !player.current || currentIsReplaying || state === 'finished') {
+    if (
+      !game.current ||
+      !player.current ||
+      currentIsReplaying ||
+      state === 'finished'
+    ) {
       if (currentIsReplaying) {
         setState('finished');
         const replayId = params.get('replayId');
@@ -50,9 +55,15 @@ export function useGameActions({
 
     try {
       const gameStats = game.current.getHitStats();
-      const { score: finalScore, accuracy: finalAccuracy, maxCombo: finalMaxCombo } = game.current.getFinalStats();
+      const {
+        score: finalScore,
+        accuracy: finalAccuracy,
+        maxCombo: finalMaxCombo,
+      } = game.current.getFinalStats();
 
-      const meaningfulAttempt = Date.now() - (gameStartTimeRef.current || 0) > 5000 || gameStats.perfect + gameStats.good > 0;
+      const meaningfulAttempt =
+        Date.now() - (gameStartTimeRef.current || 0) > 5000 ||
+        gameStats.perfect + gameStats.good > 0;
       if (!meaningfulAttempt && isInterrupted) {
         router.push('/songs');
         return;
@@ -93,7 +104,9 @@ export function useGameActions({
       const savedResult = await saveGameResult(gameResultData);
 
       if (savedResult?.success && savedResult.data?.id) {
-        router.push(`/results?resultId=${savedResult.data.id}${isInterrupted ? '&interrupted=true' : ''}`);
+        router.push(
+          `/results?resultId=${savedResult.data.id}${isInterrupted ? '&interrupted=true' : ''}`
+        );
       } else {
         const resParams = new URLSearchParams({
           score: finalScore.toString(),
@@ -104,7 +117,8 @@ export function useGameActions({
           good: gameStats.good.toString(),
           miss: gameStats.miss.toString(),
         });
-        if (params.get('title')) resParams.set('songName', params.get('title')!);
+        if (params.get('title'))
+          resParams.set('songName', params.get('title')!);
         else if (lastFileName.current) resParams.set('uploaded', 'true');
         if (isInterrupted) resParams.set('interrupted', 'true');
         router.push(`/results?${resParams.toString()}`);

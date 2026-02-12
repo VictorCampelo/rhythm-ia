@@ -313,7 +313,7 @@ export function CommunityGalleryTab() {
       } else {
         toast.error(
           data.error?.message ||
-          t('tabs.communityGallery.errors.addFailed', 'songs')
+            t('tabs.communityGallery.errors.addFailed', 'songs')
         );
       }
     } catch (error) {

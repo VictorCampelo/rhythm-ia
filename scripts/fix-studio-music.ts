@@ -52,7 +52,7 @@ async function fixStudioMusic() {
   console.log('📊 Notas salvas:', {
     easy: notesData.easy.length,
     medium: notesData.medium.length,
-    hard: notesData.hard.length
+    hard: notesData.hard.length,
   });
 }
 

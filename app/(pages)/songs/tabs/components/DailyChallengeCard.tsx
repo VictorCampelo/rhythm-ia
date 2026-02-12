@@ -1,13 +1,6 @@
 import { DailyChallenge, UserDailyChallenge } from '@/lib/types/collections';
 import { motion } from 'framer-motion';
-import {
-  CheckCircle,
-  Clock,
-  Star,
-  Target,
-  Trophy,
-  Zap
-} from 'lucide-react';
+import { CheckCircle, Clock, Star, Target, Trophy, Zap } from 'lucide-react';
 
 interface DailyChallengeCardProps {
   todayChallenge: DailyChallenge;
@@ -152,7 +145,9 @@ export function DailyChallengeCard({
                 <h3 className='text-sm font-bold text-white uppercase tracking-wider truncate'>
                   {todayChallenge.title}
                 </h3>
-                <div className={`text-xs font-black ${colors.text} bg-white/5 px-2 py-0.5 rounded-lg border border-white/5`}>
+                <div
+                  className={`text-xs font-black ${colors.text} bg-white/5 px-2 py-0.5 rounded-lg border border-white/5`}
+                >
                   +{todayChallenge.pointsReward} PTS
                 </div>
               </div>

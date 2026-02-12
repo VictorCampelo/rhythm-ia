@@ -165,7 +165,8 @@ export const useGameLoop = (
 
       // Draw replay click indicators
       if (gameState.isInReplayMode()) {
-        const replayClicks = gameState.getReplayClicksForVisualization(adjustedCurrentTime);
+        const replayClicks =
+          gameState.getReplayClicksForVisualization(adjustedCurrentTime);
         for (const click of replayClicks) {
           const age = adjustedCurrentTime - click.time;
           const opacity = Math.max(0, 1 - age / 500); // Fade out over 500ms

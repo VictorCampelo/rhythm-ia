@@ -13,7 +13,7 @@ import {
   Share2,
   Target,
   Trophy,
-  User
+  User,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -33,7 +33,6 @@ const getRank = (
     return { rank: 'B', color: 'text-blue-400' };
   return { rank: 'C', color: 'text-orange-400' };
 };
-
 
 const Leaderboard = ({
   leaderboard,
@@ -100,10 +99,11 @@ const LeaderboardRow = ({
 
   return (
     <div
-      className={`p-3 rounded-lg transition-colors ${isCurrentUser
-        ? 'bg-purple-500/20 border border-purple-400/50'
-        : 'bg-slate-800/50 hover:bg-slate-800/70'
-        }`}
+      className={`p-3 rounded-lg transition-colors ${
+        isCurrentUser
+          ? 'bg-purple-500/20 border border-purple-400/50'
+          : 'bg-slate-800/50 hover:bg-slate-800/70'
+      }`}
     >
       {/* Linha 1: Posição, Nome e Rank */}
       <div className='flex items-center justify-between mb-2'>

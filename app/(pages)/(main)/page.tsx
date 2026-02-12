@@ -131,20 +131,20 @@ export default function Home() {
               className='inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.03] border border-white/10 text-[11px] uppercase tracking-[0.3em] font-black text-primary backdrop-blur-md shadow-2xl shadow-primary/10'
             >
               <Zap size={14} className='animate-pulse fill-current' />
-              {t('main.hero.badge', 'main')}
+              {t('hero.badge', 'main')}
             </motion.div>
 
             <h1 className='text-5xl sm:text-7xl md:text-[8rem] lg:text-[10rem] font-black leading-[0.9] sm:leading-[0.85] tracking-[-0.04em] perspective-1000 uppercase'>
               <span className='block text-white/90 drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]'>
-                {t('main.hero.title1', 'main')}
+                {t('hero.title1', 'main')}
               </span>
               <span className='bg-gradient-to-r from-primary via-white to-accent bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient-xl drop-shadow-[0_0_50px_rgba(168,85,247,0.3)]'>
-                {t('main.hero.title2', 'main')}
+                {t('hero.title2', 'main')}
               </span>
             </h1>
 
-            <p className='text-lg md:text-2xl text-white/40 max-w-2xl mx-auto font-medium leading-relaxed tracking-tight'>
-              {renderWithBr(t('main.hero.description', 'main'))}
+            <p className='text-lg md:text-2xl text-white/40 max-w-4xl mx-auto font-medium leading-relaxed tracking-tight'>
+              {renderWithBr(t('hero.description', 'main'))}
             </p>
           </motion.div>
 
@@ -159,7 +159,7 @@ export default function Home() {
                 size='lg'
                 className='w-full sm:w-auto h-16 px-12 rounded-2xl bg-white text-black hover:bg-white/90 text-lg font-black tracking-tight group transition-all hover:scale-105 active:scale-95 shadow-[0_20px_50px_rgba(255,255,255,0.15)]'
               >
-                {t('main.hero.playNow', 'main')}
+                {t('hero.playNow', 'main')}
                 <Play
                   size={20}
                   className='ml-3 fill-current transition-transform group-hover:scale-125 group-hover:rotate-12'
@@ -172,7 +172,7 @@ export default function Home() {
                 variant='outline'
                 className='w-full sm:w-auto h-16 px-12 rounded-2xl border-white/10 bg-white/[0.02] hover:bg-white/10 text-lg font-black tracking-tight backdrop-blur-xl transition-all hover:scale-105 active:scale-95 group'
               >
-                {t('main.hero.studio', 'main')}
+                {t('hero.studio', 'main')}
                 <Cpu className='ml-3 text-primary transition-transform group-hover:rotate-90' />
               </Button>
             </Link>
@@ -192,14 +192,14 @@ export default function Home() {
                 <div className='w-2.5 h-2.5 rounded-full bg-green-500 relative z-10' />
               </div>
               <span className='text-[11px] uppercase font-black tracking-[0.4em] text-white/40'>
-                {t('main.stats.livePulse', 'main')}
+                {t('stats.livePulse', 'main')}
               </span>
             </div>
             <Link
               href='/community'
               className='group flex items-center gap-2 text-[11px] uppercase font-black tracking-[0.3em] text-white/30 hover:text-white transition-all'
             >
-              {t('main.stats.fullMeta', 'main')}{' '}
+              {t('stats.fullMeta', 'main')}{' '}
               <ArrowRight
                 size={14}
                 className='group-hover:translate-x-1 transition-transform'
@@ -210,32 +210,32 @@ export default function Home() {
           <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5'>
             {[
               {
-                label: t('main.stats.activeNow.label', 'main'),
+                label: t('stats.activeNow.label', 'main'),
                 value: stats?.todayStats.activeNow || 0,
                 icon: Users,
                 color: 'text-green-400',
-                meta: t('main.stats.activeNow.description', 'main'),
+                meta: t('stats.activeNow.description', 'main'),
               },
               {
-                label: t('main.stats.globalBeats.label', 'main'),
+                label: t('stats.globalBeats.label', 'main'),
                 value: formatNumber(stats?.totalResults || 15000),
                 icon: Zap,
                 color: 'text-yellow-400',
-                meta: t('main.stats.globalBeats.description', 'main'),
+                meta: t('stats.globalBeats.description', 'main'),
               },
               {
-                label: t('main.stats.library.label', 'main'),
+                label: t('stats.library.label', 'main'),
                 value: stats?.totalSongs || 450,
                 icon: Music,
                 color: 'text-blue-400',
-                meta: t('main.stats.library.description', 'main'),
+                meta: t('stats.library.description', 'main'),
               },
               {
-                label: t('main.stats.mastery.label', 'main'),
+                label: t('stats.mastery.label', 'main'),
                 value: `${stats?.todayStats.avgAccuracy || 96}%`,
                 icon: Trophy,
                 color: 'text-primary',
-                meta: t('main.stats.mastery.description', 'main'),
+                meta: t('stats.mastery.description', 'main'),
               },
             ].map((stat, i) => (
               <motion.div
@@ -278,18 +278,13 @@ export default function Home() {
           <div className='flex flex-col md:flex-row items-end justify-between mb-16 px-4 gap-6'>
             <div className='space-y-4 max-w-xl'>
               <div className='inline-block px-3 py-1 rounded-lg bg-primary/10 border border-primary/20 text-[10px] font-black tracking-[0.3em] text-primary uppercase'>
-                {t('main.featured.badge', 'main')}
+                {t('featured.badge', 'main')}
               </div>
               <h2 className='text-5xl md:text-6xl font-black tracking-tight leading-none'>
-                {t('main.featured.title', 'main')}
+                {t('featured.title', 'main')}
               </h2>
               <p className='text-white/40 text-lg font-medium tracking-tight'>
-                {renderWithBr(
-                  t(
-                    'main.featured.description',
-                    'main'
-                  )
-                )}
+                {renderWithBr(t('featured.description', 'main'))}
               </p>
             </div>
             <Link href='/songs'>
@@ -297,7 +292,7 @@ export default function Home() {
                 variant='ghost'
                 className='rounded-full px-8 py-6 border border-white/5 hover:bg-white/5 text-white/40 hover:text-white font-black tracking-[0.2em] text-[11px] uppercase'
               >
-                {t('main.featured.exploreAll', 'main')}{' '}
+                {t('featured.exploreAll', 'main')}{' '}
                 <ArrowRight size={14} className='ml-2' />
               </Button>
             </Link>
@@ -338,7 +333,7 @@ export default function Home() {
                         </span>
                         <div className='w-1 h-1 rounded-full bg-white/20' />
                         <span className='text-[10px] font-black text-white/40 uppercase tracking-widest'>
-                          {song.bpm} {t('main.featured.bpm', 'main')}
+                          {song.bpm} {t('featured.bpm', 'main')}
                         </span>
                       </div>
                       <div>
@@ -353,14 +348,14 @@ export default function Home() {
 
                     <Link href={`/game/${song.songId}`} className='block'>
                       <Button className='w-full rounded-xl sm:rounded-2xl bg-white text-black hover:bg-primary hover:text-white font-black h-12 sm:h-14 backdrop-blur-xl border border-white/10 transition-all duration-500 text-xs sm:text-sm tracking-[0.1em] text-center'>
-                        {t('main.featured.initialize', 'main')}
+                        {t('featured.initialize', 'main')}
                       </Button>
                     </Link>
                   </div>
 
                   {/* Top Badge Overlay */}
                   <div className='absolute top-6 right-6 px-3 py-1 rounded-full bg-black/40 backdrop-blur-xl border border-white/5 text-[9px] font-black tracking-widest text-primary uppercase opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-[-10px] group-hover:translate-y-0'>
-                    {t('main.featured.trending', 'main')}
+                    {t('featured.trending', 'main')}
                   </div>
                 </motion.div>
               ))
@@ -407,13 +402,13 @@ export default function Home() {
 
               <div className='space-y-6'>
                 <h2 className='text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter leading-[0.9] perspective-1000 uppercase'>
-                  {t('main.premium.title', 'main')} <br />
+                  {t('premium.title', 'main')} <br />
                   <span className='bg-gradient-to-r from-yellow-400 via-white to-yellow-600 bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient-xl'>
-                    {t('main.premium.highlight', 'main')}
+                    {t('premium.highlight', 'main')}
                   </span>
                 </h2>
-                <p className='text-white/40 text-xl font-medium tracking-tight max-w-xl mx-auto'>
-                  {renderWithBr(t('main.premium.description', 'main'))}
+                <p className='text-white/40 text-xl font-medium tracking-tight max-w-4xl mx-auto'>
+                  {renderWithBr(t('premium.description', 'main'))}
                 </p>
               </div>
 
@@ -423,7 +418,7 @@ export default function Home() {
                     size='lg'
                     className='w-full sm:w-auto h-16 px-16 rounded-2xl bg-white text-black hover:bg-yellow-500 hover:text-white font-black transition-all duration-500 shadow-2xl shadow-white/5 hover:scale-105'
                   >
-                    {t('main.premium.button', 'main')}
+                    {t('premium.button', 'main')}
                   </Button>
                 </Link>
                 <Link href='/community' className='w-full sm:w-auto'>
@@ -432,7 +427,7 @@ export default function Home() {
                     variant='ghost'
                     className='w-full sm:w-auto h-16 px-12 rounded-2xl border border-white/5 hover:bg-white/5 font-black uppercase tracking-[0.2em] text-[11px] text-white/50 hover:text-white transition-all'
                   >
-                    {t('main.premium.stats', 'main')}
+                    {t('premium.stats', 'main')}
                   </Button>
                 </Link>
               </div>
@@ -469,13 +464,13 @@ export default function Home() {
                 </span>
               </div>
               <p className='text-white/30 text-lg font-medium tracking-tight max-w-sm'>
-                {t('main.footer.description', 'main')}
+                {t('footer.description', 'main')}
               </p>
             </div>
 
             <div className='space-y-6'>
               <h4 className='text-[11px] font-black uppercase tracking-[0.4em] text-white/20'>
-                {t('main.footer.protocol', 'main')}
+                {t('footer.protocol', 'main')}
               </h4>
               <ul className='space-y-4'>
                 {[
@@ -498,7 +493,7 @@ export default function Home() {
 
             <div className='space-y-6'>
               <h4 className='text-[11px] font-black uppercase tracking-[0.4em] text-white/20'>
-                {t('main.footer.connect', 'main')}
+                {t('footer.connect', 'main')}
               </h4>
               <div className='flex items-center gap-6'>
                 <div className='w-12 h-12 rounded-2xl bg-white/[0.02] border border-white/5 flex items-center justify-center text-white/30 hover:bg-primary hover:text-white transition-all cursor-pointer group'>
@@ -519,9 +514,15 @@ export default function Home() {
 
           <div className='flex flex-col md:flex-row items-center justify-between pt-10 border-t border-white/[0.02] gap-6'>
             <span className='text-[10px] font-black tracking-[0.4em] text-white/10 uppercase'>
-              {t('main.footer.copyright', 'main')}
+              {t('footer.copyright', 'main')}
             </span>
             <div className='flex flex-wrap items-center justify-center md:justify-end gap-x-12 gap-y-4'>
+              <Link
+                href='/faq'
+                className='text-[10px] font-black uppercase tracking-[0.4em] text-white/10 hover:text-white transition-colors'
+              >
+                {t('common.footer.faq', 'layout') || 'FAQ'}
+              </Link>
               <Link
                 href='/about'
                 className='text-[10px] font-black uppercase tracking-[0.4em] text-white/10 hover:text-white transition-colors'

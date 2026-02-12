@@ -1,14 +1,14 @@
 import {
-    GameState,
-    defaultSettings,
+  GameState,
+  defaultSettings,
 } from '@/lib/processing/game-processing/game-state';
 import { improvePointPositions } from '@/lib/processing/game-processing/positions/';
 import {
-    ClickablePoint,
-    Difficulty,
-    GenerationResult,
-    GenerationSettings,
-    OnsetData,
+  ClickablePoint,
+  Difficulty,
+  GenerationResult,
+  GenerationSettings,
+  OnsetData,
 } from '@/lib/types/game-canvas-types';
 import { applyDifficultyToSettings } from '@/lib/utils/difficulty-settings';
 import { SetStateAction, useCallback, useMemo, useRef, useState } from 'react';
@@ -193,18 +193,19 @@ export function useStudioState(
         const diff = difficulties[i];
         setProcessingProgress((i / difficulties.length) * 100);
 
-        const { onsets: onsetData, stats } = await audioProcessorRef.current.processAudio(
-          currentFileRef.current,
-          (progress: SetStateAction<number>) => {
-            const baseProgress = (i / difficulties.length) * 100;
-            const diffProgress =
-              (typeof progress === 'number' ? progress : 0) /
-              difficulties.length;
-            setProcessingProgress(baseProgress + diffProgress);
-          },
-          diff,
-          settings
-        );
+        const { onsets: onsetData, stats } =
+          await audioProcessorRef.current.processAudio(
+            currentFileRef.current,
+            (progress: SetStateAction<number>) => {
+              const baseProgress = (i / difficulties.length) * 100;
+              const diffProgress =
+                (typeof progress === 'number' ? progress : 0) /
+                difficulties.length;
+              setProcessingProgress(baseProgress + diffProgress);
+            },
+            diff,
+            settings
+          );
 
         if (i === 0) {
           const newTimestamps = onsetData.map(
@@ -386,7 +387,11 @@ export function useStudioState(
         }
 
         // Auto-Snap logic for manually placed points
-        if (settings.autoSnapManualNotes && rawOnsetData && rawOnsetData.length > 0) {
+        if (
+          settings.autoSnapManualNotes &&
+          rawOnsetData &&
+          rawOnsetData.length > 0
+        ) {
           const SNAP_WINDOW = 0.2; // slightly larger window for clicks
           let closestPeak = -1;
           let minDiff = Infinity;
@@ -647,7 +652,11 @@ export function useStudioState(
       let finalTime = currentTime;
 
       // Auto-Snap logic: Find closest peak in rawOnsetData if available
-      if (settings.autoSnapManualNotes && rawOnsetData && rawOnsetData.length > 0) {
+      if (
+        settings.autoSnapManualNotes &&
+        rawOnsetData &&
+        rawOnsetData.length > 0
+      ) {
         const SNAP_WINDOW = 0.15; // 150ms window
         let closestPeak = -1;
         let minDiff = Infinity;
@@ -731,12 +740,13 @@ export function useStudioState(
 
       setIsRegenerating(true);
       try {
-        const { onsets: onsetData, stats } = await audioProcessorRef.current.processAudio(
-          currentFileRef.current,
-          () => {},
-          difficulty,
-          newSettings
-        );
+        const { onsets: onsetData, stats } =
+          await audioProcessorRef.current.processAudio(
+            currentFileRef.current,
+            () => {},
+            difficulty,
+            newSettings
+          );
 
         const newTimestamps = onsetData.map((onset: any) => onset.time);
         setTimestamps(newTimestamps);

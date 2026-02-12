@@ -1,18 +1,18 @@
 import {
-    AudioStats,
-    Difficulty,
-    GenerationSettings,
-    OnsetData
+  AudioStats,
+  Difficulty,
+  GenerationSettings,
+  OnsetData,
 } from '@/lib/types/game-canvas-types';
 import { detectOnsets } from './onset-detector';
 import { analyzeAudioStats } from './statistics';
 import { refineTimingPrecision } from './timing-refinement';
 
 export type {
-    Difficulty,
-    FrequencyAnalysis,
-    NoteType,
-    OnsetData
+  Difficulty,
+  FrequencyAnalysis,
+  NoteType,
+  OnsetData,
 } from '../../types/game-canvas-types';
 
 const AUDIO_CONFIG = {

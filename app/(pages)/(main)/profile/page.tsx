@@ -15,7 +15,7 @@ import {
   Shield,
   Star,
   Trophy,
-  Zap
+  Zap,
 } from 'lucide-react';
 import { ProfileInfo } from './components/ProfileInfo';
 import { RecentActivity } from './components/RecentActivity';

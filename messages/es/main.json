@@ -1,55 +1,60 @@
 {
-  "main": {
-    "hero": {
-      "badge": "EL FUTURO DEL RITMO",
-      "title1": "RITMO",
-      "title2": "REDEFINIDO",
-      "description": "Una fusión trascendente de análisis de audio preciso y {br} geometría visual deslumbrante. Puro. Inmersivo. Cinético.",
-      "playNow": "JUGAR AHORA",
-      "studio": "ESTUDIO"
+  "hero": {
+    "badge": "EL FUTURO DEL RITMO",
+    "title1": "RITMO",
+    "title2": "REDEFINIDO",
+    "description": "Una fusión trascendente de análisis de audio preciso y geometría visual deslumbrante. Puro. Imersivo. Cinético.",
+    "playNow": "JUGAR AHORA",
+    "studio": "ESTUDIO"
+  },
+  "stats": {
+    "livePulse": "Análisis de Pulso en Tiempo Real",
+    "fullMeta": "Meta Completo",
+    "activeNow": {
+      "label": "Activos Ahora",
+      "description": "Ritmistas sincronizados"
     },
-    "stats": {
-      "livePulse": "Análisis de Pulso en Tiempo Real",
-      "fullMeta": "Meta Completo",
-      "activeNow": {
-        "label": "Activos Ahora",
-        "description": "Ritmistas sincronizados"
-      },
-      "globalBeats": {
-        "label": "Latidos Globales",
-        "description": "Notas de rendimiento máximo"
-      },
-      "library": {
-        "label": "Biblioteca",
-        "description": "Frecuencias analizadas"
-      },
-      "mastery": {
-        "label": "Maestría",
-        "description": "Precisión global media"
-      }
+    "globalBeats": {
+      "label": "Latidos Globales",
+      "description": "Notas de rendimiento máximo"
     },
-    "featured": {
-      "badge": "Selección Sonora",
-      "title": "LA LISTA CALIENTE",
-      "description": "Frecuencias seleccionadas a mano que dominan la comunidad ahora. {br} Pura energía cinética, curada para la precisión.",
-      "exploreAll": "Explorar Todas las pistas",
-      "difficulty": "Dificultad",
-      "bpm": "BPM",
-      "initialize": "INICIALIZAR SESIÓN",
-      "trending": "Frecuencia de Tendencia"
+    "library": {
+      "label": "Biblioteca",
+      "description": "Frecuencias analizadas"
     },
-    "premium": {
-      "title": "EXPANDE TU",
-      "highlight": "RESONANCIA",
-      "description": "Desbloquea cargas ilimitadas, herramientas de estación de trabajo artesanal y {br} pistas de audio exclusivas de ultra alta fidelidad.",
-      "button": "SER PREMIUM",
-      "stats": "Estadísticas de la Comunidad"
-    },
-    "footer": {
-      "description": "La intersección de la ingeniería precisa y el arte cinético rítmico. Construyendo la próxima dimensión del audio interactivo.",
-      "protocol": "Protocolo",
-      "connect": "Conectar",
-      "copyright": "Rhyffy Interactive System © 2026 / Todos los Vectores Convergidos."
+    "mastery": {
+      "label": "Maestría",
+      "description": "Precisión global media"
     }
+  },
+  "featured": {
+    "badge": "Selección Sonora",
+    "title": "LA LISTA CALIENTE",
+    "description": "Frecuencias seleccionadas a mano que dominan la comunidad ahora. Pura energía cinética, curada para la precisión.",
+    "exploreAll": "Explorar Todas las pistas",
+    "difficulty": "Dificulta",
+    "bpm": "BPM",
+    "initialize": "INICIALIZAR SESIÓN",
+    "trending": "Frecuencia de Tendencia"
+  },
+  "premium": {
+    "title": "EXPANDE TU",
+    "highlight": "RESONANCIA",
+    "description": "Desbloquea cargas ilimitadas, herramientas de estación de trabajo artesanal y pistas de audio exclusivas de ultra alta fidelidad.",
+    "button": "SER PREMIUM",
+    "stats": "Estadísticas de la Comunidad"
+  },
+  "experience": {
+    "badge": "Technical Specifications",
+    "title": "THE RHYFFY ARCHITECTURE",
+    "p1": "At the heart of Rhyffy is a sophisticated neural analysis engine designed to decompose complex audio signals into playable rhythmic data. Unlike traditional rhythm games that rely on manual mapping, our system uses frequency transient detection and pattern recognition to ensure absolute synchronization between audio and gameplay.",
+    "p2": "Each session is an interplay between high-fidelity audio streams and dynamic interactive elements. Our Kinetic Feedback System provides sub-millisecond response times, allowing for a level of mastery that transcends standard rhythm mechanics. Whether you're navigating dense polymetric patterns or slow melodic flows, the engine adapts to provide a pure, immersive experience.",
+    "p3": "Rhyffy is built on a custom engineering stack that prioritizes low-latency audio processing and GPU-accelerated visual rendering. This technical foundation allows us to maintain stable performance even during the most intense high-BPM sequences, ensuring that your mastery is never limited by hardware constraints."
+  },
+  "footer": {
+    "description": "La intersección de la ingeniería precisa y el arte cinético rítmico. Construyendo la próxima dimensión del audio interactivo.",
+    "protocol": "Protocolo",
+    "connect": "Conectar",
+    "copyright": "Rhyffy Interactive System © 2026 / Todos los Vectores Convergidos."
   }
 }

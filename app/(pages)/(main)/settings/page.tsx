@@ -43,7 +43,9 @@ export default function SettingsPage() {
   useEffect(() => {
     if (preferences) {
       setClickVolume(preferences.clickVolume ?? audioFeedback.getClickVolume());
-      setClickSoundType(preferences.clickSoundType ?? audioFeedback.getClickSoundType());
+      setClickSoundType(
+        preferences.clickSoundType ?? audioFeedback.getClickSoundType()
+      );
     } else {
       setClickVolume(audioFeedback.getClickVolume());
       setClickSoundType(audioFeedback.getClickSoundType());
@@ -124,11 +126,35 @@ export default function SettingsPage() {
   };
 
   const clickSoundOptions = [
-    { value: 'theme' as ClickSoundType, label: t('themeSound', 'settings') || 'Theme Sound', description: t('themeSoundDesc', 'settings') || 'Uses theme-based synthesized sounds' },
-    { value: 'soft' as ClickSoundType, label: t('softClick', 'settings') || 'Soft Click', description: t('softClickDesc', 'settings') || 'Gentle, subtle click sound' },
-    { value: 'hard' as ClickSoundType, label: t('hardClick', 'settings') || 'Hard Click', description: t('hardClickDesc', 'settings') || 'Strong, crisp click sound' },
-    { value: 'electronic' as ClickSoundType, label: t('electronicBeep', 'settings') || 'Electronic', description: t('electronicBeepDesc', 'settings') || 'Digital beep sound' },
-    { value: 'drum' as ClickSoundType, label: t('drumHit', 'settings') || 'Drum Hit', description: t('drumHitDesc', 'settings') || 'Percussive drum-like sound' },
+    {
+      value: 'theme' as ClickSoundType,
+      label: t('themeSound', 'settings') || 'Theme Sound',
+      description:
+        t('themeSoundDesc', 'settings') ||
+        'Uses theme-based synthesized sounds',
+    },
+    {
+      value: 'soft' as ClickSoundType,
+      label: t('softClick', 'settings') || 'Soft Click',
+      description:
+        t('softClickDesc', 'settings') || 'Gentle, subtle click sound',
+    },
+    {
+      value: 'hard' as ClickSoundType,
+      label: t('hardClick', 'settings') || 'Hard Click',
+      description:
+        t('hardClickDesc', 'settings') || 'Strong, crisp click sound',
+    },
+    {
+      value: 'electronic' as ClickSoundType,
+      label: t('electronicBeep', 'settings') || 'Electronic',
+      description: t('electronicBeepDesc', 'settings') || 'Digital beep sound',
+    },
+    {
+      value: 'drum' as ClickSoundType,
+      label: t('drumHit', 'settings') || 'Drum Hit',
+      description: t('drumHitDesc', 'settings') || 'Percussive drum-like sound',
+    },
   ];
 
   const handleThemeSelect = async (themeId: string) => {
@@ -215,12 +241,13 @@ export default function SettingsPage() {
                     key={theme.id}
                     onClick={() => handleThemeSelect(theme.id)}
                     disabled={!isOwned || isSaving}
-                    className={`relative group p-4 rounded-xl border-2 transition-all duration-300 ${isActive
-                      ? 'border-purple-400 bg-purple-500/20 scale-105'
-                      : isOwned
-                        ? 'border-slate-700 hover:border-purple-400/50 hover:bg-slate-800/50'
-                        : 'border-slate-800 bg-slate-900/50 opacity-60 cursor-not-allowed'
-                      }`}
+                    className={`relative group p-4 rounded-xl border-2 transition-all duration-300 ${
+                      isActive
+                        ? 'border-purple-400 bg-purple-500/20 scale-105'
+                        : isOwned
+                          ? 'border-slate-700 hover:border-purple-400/50 hover:bg-slate-800/50'
+                          : 'border-slate-800 bg-slate-900/50 opacity-60 cursor-not-allowed'
+                    }`}
                   >
                     {isActive && (
                       <div className='absolute top-2 right-2 w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center'>
@@ -284,12 +311,13 @@ export default function SettingsPage() {
                     key={shape.id}
                     onClick={() => handleShapeSelect(shape.id)}
                     disabled={!isOwned || isSaving}
-                    className={`relative group p-4 rounded-xl border-2 transition-all duration-300 ${isActive
-                      ? 'border-purple-400 bg-purple-500/20 scale-105'
-                      : isOwned
-                        ? 'border-slate-700 hover:border-purple-400/50 hover:bg-slate-800/50'
-                        : 'border-slate-800 bg-slate-900/50 opacity-60 cursor-not-allowed'
-                      }`}
+                    className={`relative group p-4 rounded-xl border-2 transition-all duration-300 ${
+                      isActive
+                        ? 'border-purple-400 bg-purple-500/20 scale-105'
+                        : isOwned
+                          ? 'border-slate-700 hover:border-purple-400/50 hover:bg-slate-800/50'
+                          : 'border-slate-800 bg-slate-900/50 opacity-60 cursor-not-allowed'
+                    }`}
                   >
                     {isActive && (
                       <div className='absolute top-2 right-2 w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center'>
@@ -382,7 +410,8 @@ export default function SettingsPage() {
               {t('audioSettings', 'settings') || 'Audio Settings'}
             </CardTitle>
             <CardDescription>
-              {t('audioSettingsDesc', 'settings') || 'Customize click sounds and volume'}
+              {t('audioSettingsDesc', 'settings') ||
+                'Customize click sounds and volume'}
             </CardDescription>
           </CardHeader>
           <CardContent className='space-y-6'>
@@ -403,7 +432,9 @@ export default function SettingsPage() {
                 max='1'
                 step='0.1'
                 value={clickVolume}
-                onChange={(e) => handleClickVolumeChange(parseFloat(e.target.value))}
+                onChange={e =>
+                  handleClickVolumeChange(parseFloat(e.target.value))
+                }
                 className='w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer slider'
               />
             </div>
@@ -417,15 +448,16 @@ export default function SettingsPage() {
                 {clickSoundOptions.map(option => (
                   <div
                     key={option.value}
-                    className={`relative p-4 rounded-lg border-2 transition-all duration-300 text-left ${clickSoundType === option.value
-                      ? 'border-purple-400 bg-purple-500/20'
-                      : 'border-slate-700 hover:border-purple-400/50 hover:bg-slate-800/50'
-                      }`}
+                    className={`relative p-4 rounded-lg border-2 transition-all duration-300 text-left ${
+                      clickSoundType === option.value
+                        ? 'border-purple-400 bg-purple-500/20'
+                        : 'border-slate-700 hover:border-purple-400/50 hover:bg-slate-800/50'
+                    }`}
                   >
                     <div className='flex items-center justify-between mb-2'>
                       <div className='font-medium'>{option.label}</div>
                       <button
-                        onClick={(e) => {
+                        onClick={e => {
                           e.stopPropagation();
                           previewClickSound(option.value);
                         }}
@@ -435,7 +467,9 @@ export default function SettingsPage() {
                         <Play className='w-4 h-4 text-purple-400' />
                       </button>
                     </div>
-                    <div className='text-sm text-slate-400 mt-1'>{option.description}</div>
+                    <div className='text-sm text-slate-400 mt-1'>
+                      {option.description}
+                    </div>
                     <button
                       onClick={() => handleClickSoundTypeChange(option.value)}
                       className='absolute inset-0 w-full h-full opacity-0 z-0'

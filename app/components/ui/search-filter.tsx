@@ -56,10 +56,11 @@ export function SearchFilter({
           )}
           <button
             onClick={() => setShowFilters(true)}
-            className={`absolute right-2 top-1/2 transform -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-lg transition-all ${hasActiveFilters
-              ? 'bg-primary text-white shadow-lg shadow-primary/20'
-              : 'bg-white/5 text-white/40 hover:bg-white/10'
-              }`}
+            className={`absolute right-2 top-1/2 transform -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-lg transition-all ${
+              hasActiveFilters
+                ? 'bg-primary text-white shadow-lg shadow-primary/20'
+                : 'bg-white/5 text-white/40 hover:bg-white/10'
+            }`}
           >
             <Filter className='w-3.5 h-3.5' />
           </button>

@@ -181,9 +181,10 @@ export function useGameLoaders({
       setAnalysis(t('gameLogic.fetchingSongData', 'rhythmGame'));
       const musicResponse = await fetch(`/api/musics/${result.songId}`);
       if (!musicResponse.ok) {
-        const errorMsg = musicResponse.status === 404
-          ? 'This song no longer exists. It may have been deleted or was a temporary upload.'
-          : 'Failed to fetch music data for replay';
+        const errorMsg =
+          musicResponse.status === 404
+            ? 'This song no longer exists. It may have been deleted or was a temporary upload.'
+            : 'Failed to fetch music data for replay';
         throw new Error(errorMsg);
       }
       const { data: music } = await musicResponse.json();
@@ -225,16 +226,29 @@ export function useGameLoaders({
 
       if (!rawNoteData) throw new Error('No note data found for this song');
 
-      noteData = result.deviceInfo?.isMobile ? rawNoteData.mobile : rawNoteData.desktop;
-      if (!noteData && result.difficulty) noteData = rawNoteData[result.difficulty.toLowerCase()];
+      noteData = result.deviceInfo?.isMobile
+        ? rawNoteData.mobile
+        : rawNoteData.desktop;
+      if (!noteData && result.difficulty)
+        noteData = rawNoteData[result.difficulty.toLowerCase()];
       if (!noteData && rawNoteData.points) noteData = rawNoteData.points;
       if (!noteData && Array.isArray(rawNoteData)) noteData = rawNoteData;
-      if (noteData && !Array.isArray(noteData) && (noteData as any).points) noteData = (noteData as any).points;
+      if (noteData && !Array.isArray(noteData) && (noteData as any).points)
+        noteData = (noteData as any).points;
 
-      if (!noteData || !Array.isArray(noteData)) throw new Error('Invalid note data in replay');
+      if (!noteData || !Array.isArray(noteData))
+        throw new Error('Invalid note data in replay');
 
-      game.current = new GameState(noteData, result.deviceInfo?.isMobile, result.difficulty);
-      game.current.setReplayData(result.clicks, result.canvasWidth || 1000, result.canvasHeight || 1000);
+      game.current = new GameState(
+        noteData,
+        result.deviceInfo?.isMobile,
+        result.difficulty
+      );
+      game.current.setReplayData(
+        result.clicks,
+        result.canvasWidth || 1000,
+        result.canvasHeight || 1000
+      );
       game.current.onScoreUpdate = scheduleScoreUpdate;
 
       const audioFetchUrl = getProxyUrl(music.musicUrl, 'audio');
@@ -247,7 +261,9 @@ export function useGameLoaders({
       startCountdown();
     } catch (e) {
       console.error('Error starting replay:', e);
-      router.push(`/songs?error=${encodeURIComponent(e instanceof Error ? e.message : 'Unknown error')}`);
+      router.push(
+        `/songs?error=${encodeURIComponent(e instanceof Error ? e.message : 'Unknown error')}`
+      );
     }
   };
 
@@ -283,7 +299,9 @@ export function useGameLoaders({
       if (!noteData && Array.isArray(data)) noteData = data;
 
       if (!noteData || !Array.isArray(noteData) || noteData.length === 0) {
-        throw new Error(`No valid note data found for ${isMobile ? 'mobile' : 'desktop'} in ${songTitle}.json`);
+        throw new Error(
+          `No valid note data found for ${isMobile ? 'mobile' : 'desktop'} in ${songTitle}.json`
+        );
       }
 
       gameSession.file = null;
@@ -307,7 +325,9 @@ export function useGameLoaders({
       startCountdown();
     } catch (e) {
       console.error('Error processing preloaded file:', e);
-      router.push(`/songs?error=${encodeURIComponent(e instanceof Error ? e.message : String(e))}`);
+      router.push(
+        `/songs?error=${encodeURIComponent(e instanceof Error ? e.message : String(e))}`
+      );
     }
   };
 

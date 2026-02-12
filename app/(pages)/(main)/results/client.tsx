@@ -68,8 +68,8 @@ function ResultsContentComponent() {
             const errorData = await response.json();
             throw new Error(
               errorData.error?.message ||
-              errorData.error ||
-              'Failed to fetch results'
+                errorData.error ||
+                'Failed to fetch results'
             );
           }
           const { success, data } = await response.json();
@@ -316,10 +316,11 @@ function ResultsContentComponent() {
                   }
                 }}
                 variant='outline'
-                className={`bg-slate-900/60 border-slate-700/50 hover:bg-slate-800/80 hover:border-yellow-400/50 hover:text-white transition-all duration-200 rounded-2xl flex flex-col h-16 sm:h-20 gap-1.5 py-4 group ${result?.songId?.startsWith('uploaded-')
-                  ? 'opacity-60 cursor-not-allowed border-slate-800'
-                  : ''
-                  }`}
+                className={`bg-slate-900/60 border-slate-700/50 hover:bg-slate-800/80 hover:border-yellow-400/50 hover:text-white transition-all duration-200 rounded-2xl flex flex-col h-16 sm:h-20 gap-1.5 py-4 group ${
+                  result?.songId?.startsWith('uploaded-')
+                    ? 'opacity-60 cursor-not-allowed border-slate-800'
+                    : ''
+                }`}
                 disabled={result?.songId?.startsWith('uploaded-')}
               >
                 <Trophy className='h-5 w-5 sm:h-6 sm:w-6 text-yellow-400' />
@@ -535,7 +536,10 @@ export function ResultsLoading() {
               <div className='pt-4 border-t border-white/5'>
                 <div className='grid grid-cols-3 gap-3'>
                   {['1', '2', '3'].map(key => (
-                    <div key={`secondary-skeleton-${key}`} className='space-y-2'>
+                    <div
+                      key={`secondary-skeleton-${key}`}
+                      className='space-y-2'
+                    >
                       <Skeleton className='h-3 w-14 mx-auto rounded-full' />
                       <Skeleton className='h-4 w-10 mx-auto rounded-lg' />
                     </div>
