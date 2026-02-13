@@ -9,6 +9,7 @@
     "claim": "领取奖励",
     "startStreak": "今天就开始你的连胜！明天登录即可获得 50% 的红利。",
     "maintainStreak": "你已经保持了 {count} 天的连胜！继续加油，获得更好的奖励。",
-    "success": "你领取了 {amount} 积分！"
+    "success": "你领取了 {amount} 积分！",
+    "streakProgress": "连胜进度"
   }
 }

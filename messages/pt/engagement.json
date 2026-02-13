@@ -9,6 +9,7 @@
     "claim": "Resgatar Recompensa",
     "startStreak": "Comece sua sequência hoje! Entre amanhã para ganhar um bônus de 50%.",
     "maintainStreak": "Você manteve uma sequência de {count} dias! Continue assim para recompensas ainda melhores.",
-    "success": "Você resgatou {amount} pontos!"
+    "success": "Você resgatou {amount} pontos!",
+    "streakProgress": "Progresso da Sequência"
   }
 }
