@@ -12,6 +12,14 @@
     "copyLink": "リンクをコピー",
     "copy": "コピー",
     "copied": "コピーしました！",
-    "unknownSong": "不明な曲"
+    "unknownSong": "不明な曲",
+    "rankingUnavailable": "アップロードされた曲のランキングは利用できません。",
+    "openShare": "シェアメニューを開く",
+    "summaryExcellent": "素晴らしいパフォーマンス！",
+    "summaryGreat": "素晴らしい仕事！",
+    "summaryGood": "良い努力！",
+    "perfect": "パーフェクト",
+    "good": "グッド",
+    "miss": "ミス"
   }
 }

@@ -171,7 +171,7 @@ export function StoreItemCard({
                   disabled
                   className='w-full h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-black uppercase tracking-widest opacity-100 cursor-default'
                 >
-                  JÁ ADQUIRIDO
+                  {t('owned', 'store')}
                 </Button>
               )
             ) : !isAvailable ? (
@@ -179,7 +179,7 @@ export function StoreItemCard({
                 disabled
                 className='w-full h-11 rounded-xl bg-white/5 border border-white/10 text-slate-600 text-xs font-black uppercase tracking-widest'
               >
-                EM BREVE
+                {t('comingSoon', 'store')}
               </Button>
             ) : (
               <Button

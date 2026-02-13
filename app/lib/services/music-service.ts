@@ -3,6 +3,7 @@ import {
   getGameResultsCollection,
   getMusicsCollection,
   getSeasonsCollection,
+  getUserMusicsCollection,
 } from '../database/collections';
 import { Music, Season } from '../types/collections';
 import { calculateRank } from '../utils/game-utils';
@@ -167,7 +168,13 @@ export class MusicService {
 
   static async getMusicById(songId: string): Promise<Music | null> {
     const musicsCollection = await getMusicsCollection();
-    const music = await musicsCollection.findOne({ songId });
+    let music = await musicsCollection.findOne({ songId });
+
+    if (!music) {
+      const userMusicsCollection = await getUserMusicsCollection();
+      music = await userMusicsCollection.findOne({ songId });
+    }
+
     if (!music) return null;
     return {
       ...music,

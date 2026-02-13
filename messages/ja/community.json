@@ -1,6 +1,14 @@
 {
   "community": {
+    "community": "コミュニティ",
     "title": "RHYTFY コミュニティ",
+    "realTimeActivities": "ライブアクティビティ",
+    "feed": "フィード",
+    "rankings": "ランキング",
+    "players": "プレイヤー",
+    "matches": "マッチ",
+    "activeNow": "今アクティブ",
+    "trending": "トレンド",
     "subtitle": "つながり、競い合い、音楽の成果を祝いましょう",
     "liveFeed": "コミュニティのライブフィード",
     "communityFeed": "コミュニティフィード",
@@ -43,6 +51,10 @@
     "neverPlayed": "まだプレイしていません",
     "errorAddingComment": "コメントの追加に失敗しました",
     "errorComment": "コメントの追加に失敗しました",
-    "errorToggleLike": "いいねの切り替えに失敗しました"
+    "errorToggleLike": "いいねの切り替えに失敗しました",
+    "recentActivity": "最近のアクティビティ",
+    "results": "結果",
+    "emptyForNow": "今のところ空です",
+    "noResults": "まだ結果がありません。最初にプレイしましょう！"
   }
 }

@@ -12,9 +12,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { MusicCard } from './shared/MusicCard';
+import { SongDetailModalShell } from './shared/SongDetailModalShell';
 import { TabEmptyState } from './shared/TabEmptyState';
 import { TabFilterHeader } from './shared/TabFilterHeader';
-import { SongDetailModalShell } from './shared/SongDetailModalShell';
 import { TabLayout } from './shared/TabLayout';
 
 interface CommunityGalleryMusicItem {
@@ -285,14 +285,18 @@ export function CommunityGalleryTab() {
       if (response.ok && data.success) {
         toast.success(data.data.message);
 
-        // Update the music item in the list
-        setAllMusics(prev =>
-          prev.map(music =>
-            music.musicId === musicId
-              ? { ...music, isInUserCollection: true }
-              : music
-          )
-        );
+        // Update the music item in the list - optimized to prevent all cards re-rendering
+        const musicIndex = allMusics.findIndex(m => m.musicId === musicId);
+        if (musicIndex !== -1) {
+          setAllMusics(prev => {
+            const newMusics = [...prev];
+            newMusics[musicIndex] = {
+              ...newMusics[musicIndex],
+              isInUserCollection: true,
+            };
+            return newMusics;
+          });
+        }
 
         // Update selected music if it's the same one
         if (selectedMusic?.musicId === musicId) {
@@ -347,7 +351,11 @@ export function CommunityGalleryTab() {
       <TabLayout
         showBackground
         header={
-          <TabFilterHeader title={t('tabs.communityGallery.label', 'songs')}>
+          <div className='space-y-4'>
+            <TabFilterHeader
+              title={t('tabs.communityGallery.label', 'songs')}
+              subtitle={t('tabs.communityGallery.subtitle', 'songs')}
+            />
             <SearchFilter
               searchTerm={searchQuery}
               setSearchTerm={value => {
@@ -356,7 +364,7 @@ export function CommunityGalleryTab() {
               }}
               filters={[
                 {
-                  name: 'genre',
+                  name: t('tabs.communityGallery.genre', 'songs'),
                   value: genreFilter,
                   options: [
                     {
@@ -381,20 +389,9 @@ export function CommunityGalleryTab() {
               hasActiveFilters={!!(searchQuery || genreFilter !== 'all')}
               filteredCount={filteredMusics.length}
             />
-          </TabFilterHeader>
+          </div>
         }
       >
-        <div className='text-sm text-slate-400 mb-2'>
-          {t('tabs.communityGallery.showingResults', 'songs')
-            .replace('{start}', String(musics.length > 0 ? startIndex + 1 : 0))
-            .replace(
-              '{end}',
-              String(
-                Math.min(startIndex + ITEMS_PER_PAGE, filteredMusics.length)
-              )
-            )
-            .replace('{total}', String(filteredMusics.length))}
-        </div>
         <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-10 pt-2'>
           {musics.map((music, index) => (
             <MusicCard

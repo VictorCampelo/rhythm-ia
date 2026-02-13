@@ -6,11 +6,20 @@
     "loginRequiredPlay": "Please login to play custom music!"
   },
   "tabs": {
+    "search": {
+      "placeholder": "Search frequencies...",
+      "reset": "Reset Pulse",
+      "results": "Synchronized Signals"
+    },
     "library": {
       "label": "Library",
+      "subtitle": "Browse your frequency collection and master every pulse",
       "description": "Access your music library",
       "search": "Search songs, artists...",
       "filters": {
+        "genre": "Genre",
+        "difficulty": "Difficulty",
+        "season": "Season",
         "allGenres": "All Genres",
         "allSeasons": "All Seasons",
         "allDifficulties": "All Difficulties",
@@ -74,6 +83,7 @@
     },
     "collection": {
       "label": "Collection",
+      "subtitle": "Your personal frequency archive and experimental pulse drafts",
       "description": "Your saved music collection",
       "allGenres": "All Genres",
       "allStatus": "All Status",
@@ -84,6 +94,7 @@
       "createFirst": "Create your first song",
       "title": "Your Collection",
       "play": "Play",
+      "status": "Status",
       "difficulty": {
         "easy": "easy",
         "medium": "medium",
@@ -100,6 +111,8 @@
     },
     "communityGallery": {
       "label": "Community Gallery",
+      "subtitle": "Explore frequency patterns created by the global community",
+      "genre": "Genre",
       "empty": {
         "title": "No Community Music Available",
         "description": "Check back later for new community music!"
@@ -120,6 +133,8 @@
     },
     "premium": {
       "label": "Premium",
+      "subtitle": "Unlock exclusive frequency signatures and expanded sonic experiences",
+      "genre": "Genre",
       "empty": {
         "title": "No Premium Music Available",
         "description": "Check back later for new premium music!"

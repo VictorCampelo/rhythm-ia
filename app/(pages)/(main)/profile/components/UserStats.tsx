@@ -93,17 +93,6 @@ export function UserStats() {
           </div>
         </div>
       )}
-
-      {stats.favoriteDevice && (
-        <div className='text-center p-3 sm:p-4 bg-indigo-500/5 rounded-xl border border-indigo-500/10'>
-          <div className='text-[10px] font-bold uppercase tracking-wider text-indigo-400'>
-            {t('profile.favoriteDevice', 'profile')}
-          </div>
-          <div className='text-xs font-black text-slate-300'>
-            {stats.favoriteDevice}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

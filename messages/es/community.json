@@ -1,6 +1,14 @@
 {
   "community": {
+    "community": "Comunidad",
     "title": "COMUNIDAD RHYTFY",
+    "realTimeActivities": "actividades en vivo",
+    "feed": "Feed",
+    "rankings": "Clasificaciones",
+    "players": "Jugadores",
+    "matches": "Partidas",
+    "activeNow": "Activo ahora",
+    "trending": "Tendencias",
     "subtitle": "Conéctate, compite y celebra tus logros musicales",
     "liveFeed": "Feed en vivo de la comunidad",
     "communityFeed": "Feed de la Comunidad",
@@ -43,6 +51,10 @@
     "neverPlayed": "Nunca jugó",
     "errorAddingComment": "Error al añadir comentario",
     "errorComment": "Error al añadir comentario",
-    "errorToggleLike": "Error al alternar me gusta"
+    "errorToggleLike": "Error al alternar me gusta",
+    "recentActivity": "Actividad Reciente",
+    "results": "resultados",
+    "emptyForNow": "Vacío por ahora",
+    "noResults": "Sin resultados aún. ¡Sé el primero en jugar!"
   }
 }

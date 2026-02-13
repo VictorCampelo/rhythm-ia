@@ -64,7 +64,7 @@ export default function ShareCard({
           </h1>
         </div>
         <div className='text-sm font-semibold text-yellow-400'>
-          {t('shareCard.results', 'shareCard')}
+          {t('results', 'shareCard')}
         </div>
       </div>
 
@@ -90,7 +90,7 @@ export default function ShareCard({
       </div>
 
       <div className='text-center text-xs text-gray-400 mt-auto'>
-        {t('shareCard.playRhyffyNow', 'shareCard')}
+        {t('playRhyffyNow', 'shareCard')}
       </div>
     </div>
   );

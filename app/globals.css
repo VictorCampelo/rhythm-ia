@@ -1,18 +1,18 @@
 /* stylelint-disable */
-@import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Orbitron:wght@500;700&family=Oxanium:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Audiowide&family=JetBrains+Mono:wght@300;400;500;600;700&family=Orbitron:wght@500;700&family=Oxanium:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 html {
-  font-family: 'Inter', system-ui, sans-serif;
-  letter-spacing: -0.01em;
+  font-family: 'Audiowide', 'Orbitron', 'Oxanium', system-ui, sans-serif;
+  letter-spacing: -0.02em;
   scroll-behavior: smooth;
 }
 
 :root {
-  --display-font: 'Oxanium', 'Orbitron', system-ui, sans-serif;
+  --display-font: 'Audiowide', 'Orbitron', 'Oxanium', system-ui, sans-serif;
 }
 
 body {
@@ -139,10 +139,6 @@ h6 {
     }
   }
 
-  .animate-pulse-glow {
-    animation: pulse-glow 3s infinite;
-  }
-
   @keyframes pulse-glow {
     0%,
     100% {
@@ -152,6 +148,35 @@ h6 {
     50% {
       opacity: 0.8;
       filter: brightness(1.2);
+    }
+  }
+
+  /* New High-End Utilities */
+  .animate-gradient-x {
+    background-size: 200% 200%;
+    animation: gradient-x 15s ease infinite;
+  }
+
+  @keyframes gradient-x {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  .drop-shadow-glow {
+    filter: drop-shadow(0 0 10px hsla(var(--primary), 0.5));
+  }
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
     }
   }
 }

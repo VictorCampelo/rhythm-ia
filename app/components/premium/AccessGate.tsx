@@ -1,18 +1,20 @@
 'use client';
 
-import { ReactNode } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { AuthModal } from '@/components/auth/AuthModal';
 import { Badge } from '@/components/ui/badge';
-import { Crown, Star, Lock, ExternalLink } from 'lucide-react';
-import { useAccessControl } from '@/hooks/use-access-control';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  FEATURE_ACCESS,
   ACCESS_LEVELS,
   ACCESS_MESSAGES,
+  FEATURE_ACCESS,
 } from '@/constants/access-control';
+import { useUserData } from '@/contexts/UserDataContext';
+import { useAccessControl } from '@/hooks/use-access-control';
 import { useIntl } from '@/providers/IntlProvider';
+import { Crown, ExternalLink, Lock, Star } from 'lucide-react';
 import Link from 'next/link';
+import { ReactNode } from 'react';
 
 interface AccessGateProps {
   feature: keyof typeof FEATURE_ACCESS;
@@ -31,7 +33,14 @@ export function AccessGate({
 }: AccessGateProps) {
   const { canAccess, getUpgradeMessage, getUserAccessLevel, loading } =
     useAccessControl();
+  const { isAuthenticated } = useUserData();
   const { t } = useIntl();
+
+  const requiredLevel = FEATURE_ACCESS[feature];
+
+  if (requiredLevel === ACCESS_LEVELS.FREE) {
+    return <>{children}</>;
+  }
 
   if (loading) {
     return (
@@ -39,6 +48,10 @@ export function AccessGate({
         <div className='h-32 bg-muted/50 rounded-lg'></div>
       </div>
     );
+  }
+
+  if (!isAuthenticated) {
+    return <AuthModal type='login' />;
   }
 
   if (canAccess(feature)) {
@@ -49,7 +62,6 @@ export function AccessGate({
     return <>{fallback}</>;
   }
 
-  const requiredLevel = FEATURE_ACCESS[feature];
   const userLevel = getUserAccessLevel();
   const accessMessage = ACCESS_MESSAGES[requiredLevel];
 

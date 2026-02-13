@@ -21,14 +21,13 @@ import {
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ClickablePoint } from '../../../lib/types/game-canvas-types';
+import { AdvancedSettingsPanel } from './components/AdvancedSettingsPanel';
 import { ResponsiveLayout } from './components/ResponsiveLayout';
-import { SettingsPreviewModal } from './components/SettingsPreviewModal';
 import CanvasPreviewContent from './components/StudioCanvasPreviewContent';
 import StudioFileConfig from './components/StudioFileImportConfig';
 import StudioSaveModal from './components/StudioSaveModal';
 import StudioSetTimeStamp from './components/StudioSetTImestamp';
 import { useAudioProcessor } from './hooks/useAudioProcessor';
-import { useSettingsManager } from './hooks/useSettingsManager';
 import { useStudioState } from './hooks/useStudioState';
 
 export default function StudioClient() {
@@ -39,21 +38,10 @@ export default function StudioClient() {
   const [isLoadingMusic, setIsLoadingMusic] = useState(false);
   const [editingMusicData, setEditingMusicData] = useState<any>(null);
   const [isViewportMobile, setIsViewportMobile] = useState(false);
-  const [shouldGenerateAfterSync, setShouldGenerateAfterSync] = useState(false);
   const [fileUploadCount, setFileUploadCount] = useState(0);
   const loadedMusicIdRef = useRef<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const audioProcessorRef = useAudioProcessor();
-  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-
-  // Settings manager for the modal
-  const {
-    settings: modalSettings,
-    difficulty: modalDifficulty,
-    validationErrors,
-    updateSetting: updateModalSetting,
-    applyDifficultyPreset,
-  } = useSettingsManager();
 
   const {
     // State
@@ -67,6 +55,7 @@ export default function StudioClient() {
     showGrid,
     isProcessing,
     processingProgress,
+    isRegenerating,
     editMode,
     selectedGroupIndex,
     selectedPointId,
@@ -93,6 +82,8 @@ export default function StudioClient() {
     navigateGroup,
     playGroup,
     handleSettingsChange,
+    shiftGroupTime,
+    deleteSelectedGroup,
     setEditMode,
     setIsMobile,
     setHighQualityPreview,
@@ -100,29 +91,40 @@ export default function StudioClient() {
     setIsSaveModalOpen,
     setDifficulty,
     recordTimestamp,
+    removeTimestamp,
     downloadJson,
     loadExistingMusic,
   } = useStudioState(audioProcessorRef);
+
+  const playbackTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const stopPlayback = useCallback(() => {
+    if (playbackTimeoutRef.current) {
+      clearTimeout(playbackTimeoutRef.current);
+      playbackTimeoutRef.current = null;
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+  }, []);
 
   const playNoteSound = useCallback(
     (point: ClickablePoint) => {
       const audio = audioRef.current;
       if (!audio) return;
 
+      stopPlayback();
       audio.currentTime = point.time / 1000;
       audio.play();
 
-      if (point.duration && point.duration > 0) {
-        setTimeout(() => {
-          audio.pause();
-        }, point.duration * 1000);
-      } else {
-        setTimeout(() => {
-          audio.pause();
-        }, 300); // Default short burst for single notes
-      }
+      const duration =
+        point.duration && point.duration > 0 ? point.duration * 1000 : 300;
+      playbackTimeoutRef.current = setTimeout(() => {
+        audio.pause();
+        playbackTimeoutRef.current = null;
+      }, duration);
     },
-    [audioRef]
+    [audioRef, stopPlayback]
   );
 
   const selectedPoint = useMemo(
@@ -138,12 +140,9 @@ export default function StudioClient() {
     [handleFileChange]
   );
 
-  useEffect(() => {
-    if (shouldGenerateAfterSync) {
-      autoGeneratePoints();
-      setShouldGenerateAfterSync(false);
-    }
-  }, [shouldGenerateAfterSync, autoGeneratePoints]);
+  const handleRecordTimestamp = useCallback(() => {
+    recordTimestamp(audioRef);
+  }, [recordTimestamp]);
 
   useEffect(() => {
     let resizeTimeout: NodeJS.Timeout;
@@ -162,9 +161,17 @@ export default function StudioClient() {
 
     window.addEventListener('resize', handleResize);
 
+    const handleAddPointAtTime = (e: any) => {
+      const { time } = e.detail;
+      addPoint(0.5, 0.5, time);
+    };
+
+    window.addEventListener('addPointAtTime', handleAddPointAtTime);
+
     return () => {
       clearTimeout(resizeTimeout);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('addPointAtTime', handleAddPointAtTime);
     };
   }, []);
 
@@ -209,7 +216,37 @@ export default function StudioClient() {
           setIsLoadingMusic(false);
         });
     }
-  }, [editMusicId]);
+  }, [editMusicId, loadExistingMusic]);
+
+  // Handle playGroup custom event
+  useEffect(() => {
+    const handlePlayGroup = (event: Event) => {
+      const customEvent = event as CustomEvent<{
+        startTime: number;
+        endTime: number;
+      }>;
+      const audio = audioRef.current;
+      if (audio && customEvent.detail) {
+        const { startTime, endTime } = customEvent.detail;
+
+        stopPlayback();
+        audio.currentTime = startTime;
+        audio.play().catch(e => console.error('Play failed:', e));
+
+        const duration = Math.max(0, (endTime - startTime) * 1000);
+        playbackTimeoutRef.current = setTimeout(() => {
+          audio.pause();
+          playbackTimeoutRef.current = null;
+        }, duration + 300);
+      }
+    };
+
+    window.addEventListener('playGroup', handlePlayGroup);
+    return () => {
+      window.removeEventListener('playGroup', handlePlayGroup);
+      if (playbackTimeoutRef.current) clearTimeout(playbackTimeoutRef.current);
+    };
+  }, [audioRef, stopPlayback]);
 
   // Show loading state while loading music for editing
   if (isLoadingMusic) {
@@ -233,7 +270,7 @@ export default function StudioClient() {
               editMusicId={editMusicId}
               editingMusicData={editingMusicData}
               audioRef={audioRef}
-              setIsSettingsModalOpen={setIsSettingsModalOpen}
+              autoGeneratePoints={autoGeneratePoints}
               audioSrc={audioSrc}
               generationResult={generationResult}
               isProcessing={isProcessing}
@@ -242,7 +279,7 @@ export default function StudioClient() {
               generateGroups={generateGroups}
               improveLayout={improveLayout}
               setDifficulty={setDifficulty}
-              recordTimestamp={recordTimestamp}
+              recordTimestamp={handleRecordTimestamp}
               handleFileChangeWithTracking={handleFileChangeWithTracking}
               timestamps={timestamps}
             ></StudioFileConfig>
@@ -390,6 +427,23 @@ export default function StudioClient() {
               </CardContent>
             </Card>
 
+            <AccessGate feature='STUDIO_ADVANCED'>
+              <AdvancedSettingsPanel
+                settings={settings}
+                generationResult={generationResult}
+                onSettingChange={handleSettingsChange}
+                onShiftGroupTime={shiftGroupTime}
+                onDeleteGroup={deleteSelectedGroup}
+                onPointClick={setSelectedPointId}
+                onRemovePoint={removePoint}
+                selectedPointId={selectedPointId}
+                isRegenerating={isRegenerating}
+                disabled={!generationResult}
+                audioRef={audioRef}
+                selectedGroupIndex={selectedGroupIndex}
+              />
+            </AccessGate>
+
             <div className='flex-grow hidden md:block'></div>
 
             <Card className='bg-slate-900/40 border-slate-800 backdrop-blur-sm overflow-hidden mt-auto'>
@@ -448,6 +502,7 @@ export default function StudioClient() {
             showAllGroups={showAllGroups}
             navigateGroup={navigateGroup}
             playGroup={playGroup}
+            isRegenerating={isRegenerating}
           />
         }
         bottomPanel={
@@ -456,8 +511,10 @@ export default function StudioClient() {
             isViewportMobile={isViewportMobile}
             timestamps={timestamps}
             generationResult={generationResult}
-            selectedGroupIndex={selectedGroupIndex ?? 0}
+            selectedGroupIndex={selectedGroupIndex}
             selectGroup={selectGroup}
+            removeTimestamp={removeTimestamp}
+            recordTimestamp={() => recordTimestamp(audioRef)}
           />
         }
       />
@@ -472,32 +529,6 @@ export default function StudioClient() {
         onSaveSuccess={(musicId: string) => {
           console.log('Music saved successfully:', musicId);
         }}
-      />
-
-      <SettingsPreviewModal
-        isOpen={isSettingsModalOpen}
-        onClose={() => setIsSettingsModalOpen(false)}
-        onConfirm={() => {
-          // Sync modal settings to studio state
-          Object.keys(modalSettings).forEach(key => {
-            const settingKey = key as keyof typeof modalSettings;
-            if (modalSettings[settingKey] !== settings[settingKey]) {
-              handleSettingsChange(settingKey, modalSettings[settingKey]);
-            }
-          });
-          // Sync difficulty
-          if (modalDifficulty !== difficulty) {
-            setDifficulty(modalDifficulty);
-          }
-          setIsSettingsModalOpen(false);
-          // Generate after settings are synced
-          setShouldGenerateAfterSync(true);
-        }}
-        settings={modalSettings}
-        difficulty={modalDifficulty}
-        onSettingChange={updateModalSetting}
-        onDifficultyChange={applyDifficultyPreset}
-        validationErrors={validationErrors}
       />
     </AccessGate>
   );

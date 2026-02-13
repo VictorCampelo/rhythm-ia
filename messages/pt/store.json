@@ -46,6 +46,9 @@
   "insufficientPointsError": "Pontos insuficientes para comprar este item",
   "alreadyOwned": "Você já possui este item",
   "purchasedSuccessfully": "{itemName} comprado com sucesso!",
+  "pointsRemaining": "Pontos restantes",
+  "themeAvailableInSettings": "Tema disponível nas Configurações!",
+  "goToSettingsToApply": "Vá para Configurações para aplicar seu novo tema",
   "errorPurchasingItem": "Erro ao comprar item",
   "errorProcessingPurchase": "Erro ao processar compra",
   "categories": {
@@ -215,6 +218,26 @@
     "visualizerSpectrum": {
       "name": "Visualizador de Espectro",
       "description": "Espectro de frequência completo"
+    },
+    "Neon Colors": {
+      "name": "Cores Neon",
+      "description": "Cores de notas neon vibrantes"
+    },
+    "Sunset Colors": {
+      "name": "Cores do Pôr do Sol",
+      "description": "Cores de notas quentes de pôr do sol"
+    },
+    "Cyber Colors": {
+      "name": "Cores Cyber",
+      "description": "Cores de notas futuristas cyber"
+    },
+    "Ocean Colors": {
+      "name": "Cores do Oceano",
+      "description": "Cores de notas profundas do oceano"
+    },
+    "Royal Gold Colors": {
+      "name": "Cores Ouro Real",
+      "description": "Cores de notas douradas luxuosas"
     }
   }
 }

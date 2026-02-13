@@ -5,10 +5,8 @@ import {
   GenerationSettings,
   OnsetData,
 } from '@/lib/types/game-canvas-types';
-import { groupColor } from './colors';
 import { normalizeIntensity } from './intensity-normalizer';
 import { generatePositionedGroups } from './positions/';
-
 const AUDIO_SYNC_OFFSET_MS = 0;
 
 export const defaultSettings: GenerationSettings = {
@@ -23,6 +21,30 @@ export const defaultSettings: GenerationSettings = {
   flowStrength: 0.15,
   flowDamping: 0.9,
   groupAngleCosineThreshold: -0.3,
+
+  // Audio Analysis Defaults
+  onsetSensitivity: 1,
+  bassThreshold: 0.3,
+  midThreshold: 0.3,
+  trebleThreshold: 0.3,
+  minOnsetInterval: 0.12,
+
+  // Classification Weights
+  energyWeight: 0.6,
+  centroidWeight: 0.4,
+  fluxBoost: 1.15,
+
+  // Frequency Bands (End ratios)
+  bassEnd: 0.15,
+  midEnd: 0.5,
+  trebleEnd: 0.8,
+
+  // Technical Analysis
+  hopSize: 512,
+  fluxWindow: 5,
+  smoothFactor: 0.15,
+  peakWeight: 0.25,
+  autoSnapManualNotes: true,
 };
 
 const difficultyMultipliers: Record<
@@ -57,9 +79,9 @@ const timingMultipliers: Record<
   Difficulty,
   { perfect: number; good: number; ok: number; appear: number }
 > = {
-  easy: { perfect: 1.3, good: 1.2, ok: 1.1, appear: 1.0 },
-  medium: { perfect: 1.0, good: 1.0, ok: 1.0, appear: 1.0 },
-  hard: { perfect: 0.8, good: 0.85, ok: 0.9, appear: 1.0 },
+  easy: { perfect: 1.3, good: 1.2, ok: 1.1, appear: 1 },
+  medium: { perfect: 1, good: 1, ok: 1, appear: 1 },
+  hard: { perfect: 0.8, good: 0.85, ok: 0.9, appear: 1 },
 };
 
 export class GameState {
@@ -83,6 +105,12 @@ export class GameState {
   private specialModeActivations = 0;
   private specialModeProgress = 0;
   private consecutiveHits = 0;
+  private readonly clickEvents: number[] = []; // Stores [time, x, y, ...]
+  private replayClicks: number[] = [];
+  private replayIndex = 0;
+  private isReplayMode = false;
+  private lastCanvasWidth = 1000;
+  private lastCanvasHeight = 1000;
   public readonly PERFECT_WINDOW: number;
   public readonly GOOD_WINDOW: number;
   public readonly OK_WINDOW: number;
@@ -117,16 +145,16 @@ export class GameState {
     if (isMobile) {
       this.PERFECT_WINDOW = Math.round(150 * timing.perfect);
       this.GOOD_WINDOW = Math.round(300 * timing.good);
-      this.OK_WINDOW = Math.round(600 * timing.ok);
-      this.APPEAR_WINDOW = Math.round(500 * timing.appear);
+      this.OK_WINDOW = Math.round(800 * timing.ok); // Increased from 600 to 800
+      this.APPEAR_WINDOW = Math.round(600 * timing.appear); // Increased from 500 to 600
     } else {
       this.PERFECT_WINDOW = Math.round(400 * timing.perfect);
       this.GOOD_WINDOW = Math.round(700 * timing.good);
-      this.OK_WINDOW = Math.round(900 * timing.ok);
-      this.APPEAR_WINDOW = Math.round(500 * timing.appear);
+      this.OK_WINDOW = Math.round(1000 * timing.ok); // Increased from 900 to 1000
+      this.APPEAR_WINDOW = Math.round(600 * timing.appear); // Increased from 500 to 600
     }
 
-    if (data.length > 0 && 'x' in data[0] && 'y' in data[0]) {
+    if (data && data.length > 0 && 'x' in data[0] && 'y' in data[0]) {
       this.points = data as ClickablePoint[];
 
       const groupsMap: Map<string, ClickablePoint[]> = new Map();
@@ -138,9 +166,11 @@ export class GameState {
         groupsMap.get(point.groupId)!.push(point);
       }
 
-      this.groups = Array.from(groupsMap.values()).map(group =>
-        group.sort((a, b) => a.number - b.number)
-      );
+      this.groups = Array.from(groupsMap.values()).map(group => {
+        const sorted = [...group];
+        sorted.sort((a, b) => a.number - b.number);
+        return sorted;
+      });
 
       this.groups.sort((groupA, groupB) => {
         const timeA = groupA[0]?.time ?? Infinity;
@@ -152,6 +182,18 @@ export class GameState {
     } else {
       this.generatePoints(data as OnsetData[]);
     }
+  }
+
+  public setReplayData(
+    clicks: number[],
+    canvasWidth: number,
+    canvasHeight: number
+  ) {
+    this.isReplayMode = true;
+    this.replayClicks = clicks;
+    this.replayIndex = 0;
+    this.lastCanvasWidth = canvasWidth;
+    this.lastCanvasHeight = canvasHeight;
   }
 
   private getSettingsForDifficulty(difficulty: Difficulty): GenerationSettings {
@@ -187,8 +229,6 @@ export class GameState {
     );
 
     positionedGroups.forEach(({ onsets, positions }, groupIndex) => {
-      const groupCurrentColor = groupColor(groupIndex);
-
       const groupPoints = onsets.map((onset, localIndex) => {
         const position = positions[localIndex];
         const isStream = onset.noteStyle === 'stream';
@@ -211,12 +251,13 @@ export class GameState {
           noteStyle: onset.noteStyle || 'single',
           requiredHits: isStream ? onset.subOnsets?.length : undefined,
           hits: isStream ? 0 : undefined,
-          color: groupCurrentColor,
+          color: '',
           intensity: normalizeIntensity(Math.min(1, onset.strength * 2)),
           spawnTime: performance.now(),
           isGroupComplete: false,
           isClickable: false,
           isNextInSequence: false,
+          isGem: globalIndex % 8 === 0 && onset.type !== 'bass', // Roughly 12.5% of non-bass notes
         };
       });
 
@@ -231,10 +272,37 @@ export class GameState {
   update(currentTime: number) {
     if (this.isPaused) return;
 
+    if (this.isReplayMode) {
+      this.processReplayClicks(currentTime);
+    }
+
     this.updateSpecialModeStatus(currentTime);
     this.updatePointStates(currentTime);
     this.updateGroupCompletionStates();
     this.processMissedPoints(currentTime);
+  }
+
+  private processReplayClicks(currentTime: number) {
+    while (this.replayIndex < this.replayClicks.length) {
+      const clickTime = this.replayClicks[this.replayIndex];
+      const normX = this.replayClicks[this.replayIndex + 1];
+      const normY = this.replayClicks[this.replayIndex + 2];
+
+      if (currentTime >= clickTime) {
+        // Simple heuristic: if we are within 100ms of the intended click time, use it
+        // Otherwise, the simulation might diverge slightly if timing is extremely tight
+        this.handleClick(
+          normX * this.lastCanvasWidth,
+          normY * this.lastCanvasHeight,
+          clickTime,
+          this.lastCanvasWidth,
+          this.lastCanvasHeight
+        );
+        this.replayIndex += 3;
+      } else {
+        break;
+      }
+    }
   }
 
   private updateSpecialModeStatus(currentTime: number) {
@@ -317,17 +385,6 @@ export class GameState {
     return this.points.find(point => !point.wasClicked) || null;
   }
 
-  private getActiveGroup(): ClickablePoint[] | null {
-    const nextPoint = this.getNextInSequence();
-    if (!nextPoint) return null;
-
-    const activeGroup = this.groups.find(group =>
-      group.some(point => point.id === nextPoint.id)
-    );
-
-    return activeGroup || null;
-  }
-
   handleClick(
     x: number,
     y: number,
@@ -337,16 +394,26 @@ export class GameState {
   ): ClickResult | null {
     if (this.isPaused) return null;
 
+    this.lastCanvasWidth = canvasWidth;
+    this.lastCanvasHeight = canvasHeight;
+
     const normX = x / canvasWidth;
     const normY = y / canvasHeight;
 
-    const activeGroup = this.getActiveGroup();
-    if (!activeGroup || activeGroup.length === 0) {
+    // Record click event [time, x, y]
+    this.clickEvents.push(currentTime, normX, normY);
+
+    // Find all clickable points (visible and within timing window), not just active group
+    const allClickablePoints = this.points.filter(
+      p => p.isClickable && !p.wasClicked
+    );
+
+    if (allClickablePoints.length === 0) {
       return null;
     }
 
     const { closestPoint, closestDistance } = this.findClosestClickablePoint(
-      activeGroup,
+      allClickablePoints,
       normX,
       normY
     );
@@ -365,9 +432,14 @@ export class GameState {
       return this.handleStreamHit(closestPoint, canvasWidth, canvasHeight);
     }
 
+    // Find the group this point belongs to
+    const pointGroup = this.groups.find(g =>
+      g.some(p => p.id === closestPoint.id)
+    );
+
     return this.processHit(
       closestPoint,
-      activeGroup,
+      pointGroup || [closestPoint],
       currentTime,
       canvasWidth,
       canvasHeight
@@ -387,9 +459,7 @@ export class GameState {
     let closestDistance = Number.POSITIVE_INFINITY;
 
     for (const point of clickablePoints) {
-      const distance = Math.sqrt(
-        (normX - point.x) ** 2 + (normY - point.y) ** 2
-      );
+      const distance = Math.hypot(normX - point.x, normY - point.y);
       if (distance < closestDistance) {
         closestDistance = distance;
         closestPoint = point;
@@ -459,7 +529,18 @@ export class GameState {
 
     const timeDiff = closestPoint.time - currentTime;
     const nextInSequence = this.getNextInSequence();
-    const isOutOfSequence = closestPoint !== nextInSequence;
+    let isOutOfSequence = closestPoint !== nextInSequence;
+
+    // Allow notes that are temporally close to the expected next note (e.g. chords)
+    // to be hit slightly out of order without penalty.
+    if (isOutOfSequence && nextInSequence) {
+      const timeDiffFromNext = Math.abs(
+        closestPoint.time - nextInSequence.time
+      );
+      if (timeDiffFromNext <= 100) {
+        isOutOfSequence = false;
+      }
+    }
 
     if (isOutOfSequence) {
       this.hitStats.early++;
@@ -488,6 +569,11 @@ export class GameState {
     this.updateHitStats(accuracy, isOutOfSequence);
     this.updateSpecialModeProgress(accuracy);
 
+    // Trigger Special Mode (Taiko Mode) if a Gem is hit with good accuracy
+    if (closestPoint.isGem && (accuracy === 'perfect' || accuracy === 'good')) {
+      this.activateSpecialMode(currentTime, true); // Force activation
+    }
+
     this.score += finalPoints;
     this.totalAttempts++;
     this.updateScore();
@@ -504,6 +590,8 @@ export class GameState {
       isGroupComplete,
       wasOutOfSequence: isOutOfSequence,
       skippedNotes: 0,
+      color: closestPoint.color,
+      groupNumber: closestPoint.groupNumber,
     };
   }
 
@@ -644,10 +732,10 @@ export class GameState {
     return this.points.find(point => !point.wasClicked) || null;
   }
 
-  activateSpecialMode(currentTime: number): boolean {
+  activateSpecialMode(currentTime: number, force: boolean = false): boolean {
     if (this.specialModeActive) return false;
 
-    if (this.specialModeProgress < 100) return false; // Only activate when at 100%
+    if (!force && this.specialModeProgress < 100) return false; // Only activate when at 100% or forced
 
     this.specialModeActive = true;
     this.specialModeEndTime = currentTime + 10000; // 10 seconds
@@ -763,6 +851,14 @@ export class GameState {
     return this.points.length;
   }
 
+  getRawClicks() {
+    return this.clickEvents;
+  }
+
+  getCanvasDimensions() {
+    return { width: this.lastCanvasWidth, height: this.lastCanvasHeight };
+  }
+
   public getPoints(): ClickablePoint[] {
     return this.points;
   }
@@ -781,5 +877,34 @@ export class GameState {
       point.x = x;
       point.y = y;
     }
+  }
+
+  public isInReplayMode(): boolean {
+    return this.isReplayMode;
+  }
+
+  public getReplayClicksForVisualization(
+    currentTime: number
+  ): Array<{ x: number; y: number; time: number }> {
+    if (!this.isReplayMode) return [];
+
+    const recentClicks: Array<{ x: number; y: number; time: number }> = [];
+    const DISPLAY_DURATION = 500; // Show clicks for 500ms
+
+    for (let i = 0; i < this.replayIndex; i += 3) {
+      const clickTime = this.replayClicks[i];
+      const normX = this.replayClicks[i + 1];
+      const normY = this.replayClicks[i + 2];
+
+      if (currentTime - clickTime < DISPLAY_DURATION) {
+        recentClicks.push({
+          x: normX,
+          y: normY,
+          time: clickTime,
+        });
+      }
+    }
+
+    return recentClicks;
   }
 }

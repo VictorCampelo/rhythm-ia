@@ -53,7 +53,7 @@ export function LoginButton() {
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className='w-56' align='end' forceMount>
+        <DropdownMenuContent className='w-56 z-[150]' align='end' forceMount>
           <DropdownMenuItem onClick={handleUpdateSession}>
             {t('auth.loginButton.refreshSession')}
           </DropdownMenuItem>

@@ -13,7 +13,8 @@ import { SubscriptionPlan, UserPoints, iconMap } from './components/UserPoints';
 export function SubscriptionClient() {
   const { t } = useIntl();
   const { data: session } = useSession();
-  const { createCheckoutSession, isLoading: stripeLoading } = useStripeCheckout();
+  const { createCheckoutSession, isLoading: stripeLoading } =
+    useStripeCheckout();
   const [userPoints, setUserPoints] = useState<UserPoints>({
     points: 0,
     premiumFeatures: [],
@@ -23,7 +24,9 @@ export function SubscriptionClient() {
   >([]);
   const [isLoading, setIsLoading] = useState(true);
   const [plansLoading, setPlansLoading] = useState(true);
-  const [currentSubscribing, setCurrentSubscribing] = useState<string | null>(null);
+  const [currentSubscribing, setCurrentSubscribing] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     fetchSubscriptionPlans();
@@ -145,9 +148,10 @@ export function SubscriptionClient() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 * (index + 1) }}
                 className={`group relative flex flex-col rounded-3xl border p-8 backdrop-blur-xl transition-all hover:-translate-y-2
-                  ${isPopular
-                    ? 'bg-gradient-to-b from-primary/10 to-background border-primary/50 shadow-[0_0_40px_-10px_rgba(168,85,247,0.3)]'
-                    : 'bg-white/5 border-white/10 hover:border-white/20'
+                  ${
+                    isPopular
+                      ? 'bg-gradient-to-b from-primary/10 to-background border-primary/50 shadow-[0_0_40px_-10px_rgba(168,85,247,0.3)]'
+                      : 'bg-white/5 border-white/10 hover:border-white/20'
                   }`}
               >
                 {isPopular && (
@@ -219,9 +223,10 @@ export function SubscriptionClient() {
                   onClick={() => subscribeToPlan(plan)}
                   disabled={!!currentSubscribing}
                   className={`h-12 w-full rounded-xl text-lg font-bold transition-all
-                    ${isPopular
-                      ? 'bg-gradient-to-r from-primary to-accent hover:shadow-[0_0_20px_rgba(168,85,247,0.5)] text-white'
-                      : 'bg-white text-black hover:bg-gray-200'
+                    ${
+                      isPopular
+                        ? 'bg-gradient-to-r from-primary to-accent hover:shadow-[0_0_20px_rgba(168,85,247,0.5)] text-white'
+                        : 'bg-white text-black hover:bg-gray-200'
                     }`}
                 >
                   {currentSubscribing === plan.id ? (

@@ -6,6 +6,7 @@ export enum RouteSecurity {
 
 export const ROUTE_CONFIG: Record<string, RouteSecurity> = {
   '/': RouteSecurity.PUBLIC,
+  '/settings': RouteSecurity.PUBLIC,
   '/store': RouteSecurity.AUTHENTICATED,
   '/profile': RouteSecurity.AUTHENTICATED,
   '/achievements': RouteSecurity.AUTHENTICATED,

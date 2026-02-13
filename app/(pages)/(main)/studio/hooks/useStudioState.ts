@@ -11,7 +11,35 @@ import {
   OnsetData,
 } from '@/lib/types/game-canvas-types';
 import { applyDifficultyToSettings } from '@/lib/utils/difficulty-settings';
-import { SetStateAction, useCallback, useRef, useState } from 'react';
+import { SetStateAction, useCallback, useMemo, useRef, useState } from 'react';
+
+const AUDIO_ANALYSIS_KEYS = new Set<keyof GenerationSettings>([
+  'onsetSensitivity',
+  'bassThreshold',
+  'midThreshold',
+  'trebleThreshold',
+  'minOnsetInterval',
+  'energyWeight',
+  'centroidWeight',
+  'fluxBoost',
+  'bassEnd',
+  'midEnd',
+  'trebleEnd',
+  'fluxWindow',
+  'smoothFactor',
+  'peakWeight',
+]);
+
+function debounce<T extends (...args: any[]) => any>(
+  func: T,
+  wait: number
+): (...args: Parameters<T>) => void {
+  let timeout: NodeJS.Timeout | null = null;
+  return (...args: Parameters<T>) => {
+    if (timeout) clearTimeout(timeout);
+    timeout = setTimeout(() => func(...args), wait);
+  };
+}
 
 type EditMode = 'view' | 'add' | 'remove';
 type ViewMode = 'all' | 'group';
@@ -24,6 +52,7 @@ interface StudioState {
 
   // Generation state
   timestamps: number[];
+  rawOnsetData: OnsetData[] | null;
   generationResult: GenerationResult | null;
   generationResults: {
     easy: GenerationResult | null;
@@ -35,6 +64,7 @@ interface StudioState {
   showGrid: boolean;
   isProcessing: boolean;
   processingProgress: number;
+  isRegenerating: boolean;
   editMode: EditMode;
   selectedGroupIndex: number | null;
   selectedPointId: string | null;
@@ -48,7 +78,8 @@ interface StudioState {
 interface StudioActions {
   // Audio actions
   handleFileChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  recordTimestamp: () => void;
+  recordTimestamp: (audioRef: React.RefObject<HTMLAudioElement | null>) => void;
+  removeTimestamp: (index: number) => void;
 
   // Generation actions
   autoGeneratePoints: () => Promise<void>;
@@ -72,6 +103,8 @@ interface StudioActions {
 
   // Settings
   handleSettingsChange: (key: keyof GenerationSettings, value: number) => void;
+  shiftGroupTime: (groupId: string, offsetMs: number) => void;
+  deleteSelectedGroup: () => void;
 
   // Download
   downloadJson: () => void;
@@ -103,6 +136,7 @@ export function useStudioState(
 
   // Generation state
   const [timestamps, setTimestamps] = useState<number[]>([]);
+  const [rawOnsetData, setRawOnsetData] = useState<OnsetData[] | null>(null);
   const [generationResult, setGenerationResult] =
     useState<GenerationResult | null>(null);
   const [generationResults, setGenerationResults] = useState<{
@@ -119,6 +153,7 @@ export function useStudioState(
   const [showGrid, setShowGrid] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingProgress, setProcessingProgress] = useState(0);
+  const [isRegenerating, setIsRegenerating] = useState(false);
   const [editMode, setEditMode] = useState<'view' | 'add' | 'remove'>('view');
   const [selectedGroupIndex, setSelectedGroupIndex] = useState<number | null>(
     null
@@ -158,23 +193,26 @@ export function useStudioState(
         const diff = difficulties[i];
         setProcessingProgress((i / difficulties.length) * 100);
 
-        const onsetData = await audioProcessorRef.current.processAudio(
-          currentFileRef.current,
-          (progress: SetStateAction<number>) => {
-            const baseProgress = (i / difficulties.length) * 100;
-            const diffProgress =
-              (typeof progress === 'number' ? progress : 0) /
-              difficulties.length;
-            setProcessingProgress(baseProgress + diffProgress);
-          },
-          diff
-        );
+        const { onsets: onsetData, stats } =
+          await audioProcessorRef.current.processAudio(
+            currentFileRef.current,
+            (progress: SetStateAction<number>) => {
+              const baseProgress = (i / difficulties.length) * 100;
+              const diffProgress =
+                (typeof progress === 'number' ? progress : 0) /
+                difficulties.length;
+              setProcessingProgress(baseProgress + diffProgress);
+            },
+            diff,
+            settings
+          );
 
         if (i === 0) {
           const newTimestamps = onsetData.map(
             (onset: { time: any }) => onset.time
           );
           setTimestamps(newTimestamps);
+          setRawOnsetData(onsetData);
         }
 
         const difficultySettings = applyDifficultyToSettings(settings, diff);
@@ -188,6 +226,7 @@ export function useStudioState(
           points: gameState.getPoints(),
           groups: gameState.getGroups(),
           settings: gameState.getSettings(),
+          audioStats: stats,
         };
       }
 
@@ -271,7 +310,7 @@ export function useStudioState(
               endTime:
                 newDuration > 0 ? p.time + newDuration * 1000 : undefined,
               noteStyle:
-                newDuration > 0 ? ('hold' as const) : ('single' as const),
+                newDuration > 0 ? ('stream' as const) : ('single' as const),
             };
           }
           return p;
@@ -345,6 +384,29 @@ export function useStudioState(
             .map(p => p.time / 1000)
             .sort((a, b) => b - a);
           calculatedTime = allTimes.length > 0 ? allTimes[0] + 0.1 : 1.0;
+        }
+
+        // Auto-Snap logic for manually placed points
+        if (
+          settings.autoSnapManualNotes &&
+          rawOnsetData &&
+          rawOnsetData.length > 0
+        ) {
+          const SNAP_WINDOW = 0.2; // slightly larger window for clicks
+          let closestPeak = -1;
+          let minDiff = Infinity;
+
+          for (const onset of rawOnsetData) {
+            const diff = Math.abs(onset.time - calculatedTime);
+            if (diff < SNAP_WINDOW && diff < minDiff) {
+              minDiff = diff;
+              closestPeak = onset.time;
+            }
+          }
+
+          if (closestPeak !== -1) {
+            calculatedTime = closestPeak;
+          }
         }
 
         const newPointData = {
@@ -485,10 +547,67 @@ export function useStudioState(
     if (!generationResult || selectedGroupIndex === null) return;
     const group = generationResult.groups[selectedGroupIndex];
     if (group?.length) {
-      // This will be handled by the component that has access to audioRef
-      console.log('Play group:', selectedGroupIndex);
+      // Find the first and last points in the group
+      const firstPoint = group[0];
+      const lastPoint = group[group.length - 1];
+      if (firstPoint && lastPoint) {
+        const event = new CustomEvent('playGroup', {
+          detail: {
+            startTime: firstPoint.time / 1000,
+            endTime: lastPoint.time / 1000,
+          },
+        });
+        window.dispatchEvent(event);
+      }
     }
   }, [generationResult, selectedGroupIndex]);
+
+  const shiftGroupTime = useCallback(
+    (groupId: string, offsetMs: number) => {
+      setGenerationResult(prev => {
+        if (!prev) return null;
+        const newResult = {
+          ...prev,
+          points: prev.points.map(p =>
+            p.groupId === groupId ? { ...p, time: p.time + offsetMs } : p
+          ),
+          groups: prev.groups.map(g =>
+            g.length > 0 && g[0].groupId === groupId
+              ? g.map(p => ({ ...p, time: p.time + offsetMs }))
+              : g
+          ),
+        };
+        setGenerationResults(prevResults => ({
+          ...prevResults,
+          [difficulty]: newResult,
+        }));
+        return newResult;
+      });
+    },
+    [difficulty]
+  );
+
+  const deleteSelectedGroup = useCallback(() => {
+    if (selectedGroupIndex === null || !generationResult) return;
+    const group = generationResult.groups[selectedGroupIndex];
+    if (!group?.length) return;
+    const groupId = group[0].groupId;
+
+    setGenerationResult(prev => {
+      if (!prev) return null;
+      const newPoints = prev.points.filter(p => p.groupId !== groupId);
+      const newGroups = prev.groups.filter((_, i) => i !== selectedGroupIndex);
+      const newResult = { ...prev, points: newPoints, groups: newGroups };
+
+      setGenerationResults(prevResults => ({
+        ...prevResults,
+        [difficulty]: newResult,
+      }));
+      return newResult;
+    });
+    setSelectedGroupIndex(null);
+    setViewMode('all');
+  }, [generationResult, selectedGroupIndex, difficulty]);
 
   const improveLayout = useCallback(() => {
     if (!generationResult) return;
@@ -516,17 +635,177 @@ export function useStudioState(
     }));
   }, [generationResult, difficulty]);
 
-  const recordTimestamp = useCallback(() => {
-    // This will be handled by the component that has access to audioRef
-    // For now, just return a placeholder function
-    return () => {};
+  const recordTimestamp = useCallback(
+    (audioRef: React.RefObject<HTMLAudioElement | null>) => {
+      const audio = audioRef.current;
+      if (!audio) {
+        console.warn('⚠️ Cannot record timestamp: no audio element');
+        return;
+      }
+
+      if (!audio.duration || audio.duration === 0) {
+        console.warn('⚠️ Cannot record timestamp: audio not loaded');
+        return;
+      }
+
+      const currentTime = audio.currentTime;
+      let finalTime = currentTime;
+
+      // Auto-Snap logic: Find closest peak in rawOnsetData if available
+      if (
+        settings.autoSnapManualNotes &&
+        rawOnsetData &&
+        rawOnsetData.length > 0
+      ) {
+        const SNAP_WINDOW = 0.15; // 150ms window
+        let closestPeak = -1;
+        let minDiff = Infinity;
+
+        for (const onset of rawOnsetData) {
+          const diff = Math.abs(onset.time - currentTime);
+          if (diff < SNAP_WINDOW && diff < minDiff) {
+            minDiff = diff;
+            closestPeak = onset.time;
+          }
+        }
+
+        if (closestPeak !== -1) {
+          console.log(
+            `🎯 Auto-snapped ${currentTime.toFixed(3)}s to peak ${closestPeak.toFixed(
+              3
+            )}s (diff: ${(minDiff * 1000).toFixed(1)}ms)`
+          );
+          finalTime = closestPeak;
+        }
+      }
+
+      const DUPLICATE_THRESHOLD = 0.1;
+
+      const isDuplicate = timestamps.some(
+        t => Math.abs(t - finalTime) < DUPLICATE_THRESHOLD
+      );
+
+      if (isDuplicate) {
+        console.log('⏭️ Skipping duplicate timestamp:', finalTime);
+        return;
+      }
+
+      setTimestamps(prev => [...prev, finalTime].sort((a, b) => a - b));
+      console.log('✅ Recorded timestamp:', finalTime);
+    },
+    [timestamps, settings.autoSnapManualNotes, rawOnsetData]
+  );
+
+  const removeTimestamp = useCallback((index: number) => {
+    setTimestamps(prev => prev.filter((_, i) => i !== index));
   }, []);
+
+  const regenerateFromSettings = useCallback(
+    (newSettings: GenerationSettings) => {
+      if (!rawOnsetData) {
+        console.warn('⚠️ No onset data available for regeneration');
+        return;
+      }
+
+      setIsRegenerating(true);
+      try {
+        const gameState = new GameState(
+          rawOnsetData,
+          isMobile,
+          difficulty,
+          newSettings
+        );
+        const newResult = {
+          points: gameState.getPoints(),
+          groups: gameState.getGroups(),
+          settings: newSettings,
+        };
+
+        setGenerationResult(newResult);
+        setGenerationResults(prev => ({
+          ...prev,
+          [difficulty]: newResult,
+        }));
+        setSettings(newSettings);
+      } finally {
+        setIsRegenerating(false);
+      }
+    },
+    [rawOnsetData, isMobile, difficulty]
+  );
+
+  const regenerateAudioAnalysis = useCallback(
+    async (newSettings: GenerationSettings) => {
+      if (!currentFileRef.current || !audioProcessorRef.current) return;
+
+      setIsRegenerating(true);
+      try {
+        const { onsets: onsetData, stats } =
+          await audioProcessorRef.current.processAudio(
+            currentFileRef.current,
+            () => {},
+            difficulty,
+            newSettings
+          );
+
+        const newTimestamps = onsetData.map((onset: any) => onset.time);
+        setTimestamps(newTimestamps);
+        setRawOnsetData(onsetData);
+
+        const difficultySettings = applyDifficultyToSettings(
+          newSettings,
+          difficulty
+        );
+        const gameState = new GameState(
+          onsetData,
+          isMobile,
+          difficulty,
+          difficultySettings
+        );
+
+        const newResult = {
+          points: gameState.getPoints(),
+          groups: gameState.getGroups(),
+          settings: newSettings,
+          audioStats: stats,
+        };
+
+        setGenerationResult(newResult);
+        setGenerationResults(prev => ({
+          ...prev,
+          [difficulty]: newResult,
+        }));
+      } catch (error) {
+        console.error('Audio re-analysis error:', error);
+      } finally {
+        setIsRegenerating(false);
+      }
+    },
+    [audioProcessorRef, difficulty, isMobile]
+  );
+
+  const debouncedRegenerate = useMemo(
+    () => debounce(regenerateFromSettings, 300),
+    [regenerateFromSettings]
+  );
+
+  const debouncedAudioRegenerate = useMemo(
+    () => debounce(regenerateAudioAnalysis, 500),
+    [regenerateAudioAnalysis]
+  );
 
   const handleSettingsChange = useCallback(
     (key: keyof GenerationSettings, value: number) => {
-      setSettings(prev => ({ ...prev, [key]: value }));
+      const newSettings = { ...settings, [key]: value };
+      setSettings(newSettings);
+
+      if (AUDIO_ANALYSIS_KEYS.has(key)) {
+        debouncedAudioRegenerate(newSettings);
+      } else {
+        debouncedRegenerate(newSettings);
+      }
     },
-    []
+    [settings, debouncedRegenerate, debouncedAudioRegenerate]
   );
 
   const handleFileChange = useCallback(
@@ -703,6 +982,7 @@ export function useStudioState(
     fileName,
     currentFileRef,
     timestamps,
+    rawOnsetData,
     generationResult,
     generationResults,
     isMobile,
@@ -710,6 +990,7 @@ export function useStudioState(
     showGrid,
     isProcessing,
     processingProgress,
+    isRegenerating,
     editMode,
     selectedGroupIndex,
     selectedPointId,
@@ -722,6 +1003,7 @@ export function useStudioState(
     // Actions
     handleFileChange,
     recordTimestamp,
+    removeTimestamp,
     autoGeneratePoints,
     generateGroups,
     clearAll,
@@ -737,6 +1019,8 @@ export function useStudioState(
     navigateGroup,
     playGroup,
     handleSettingsChange,
+    shiftGroupTime,
+    deleteSelectedGroup,
     downloadJson,
     loadExistingMusic,
     setEditMode,

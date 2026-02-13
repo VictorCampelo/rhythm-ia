@@ -1,6 +1,7 @@
 {
   "shareYourResult": "分享您的结果",
-  "showFriendsScore": "向朋友展示您惊人的分数！",
+  "showFriendsScore": "向朋友们展示您惊人的分数！",
   "shareOnTwitter": "在Twitter上分享",
-  "shareOnWhatsApp": "在WhatsApp上分享"
+  "shareOnWhatsApp": "在WhatsApp上分享",
+  "shareText": "我在{songName}中获得了{score}分，准确率{accuracy}%！你能超过我吗？#Rhyffy"
 }

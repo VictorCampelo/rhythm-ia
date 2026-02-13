@@ -1,5 +1,11 @@
 import { MousePosition } from './types';
 
+// Cache DPI consistently with event handlers
+let cachedDpr = 1;
+if (typeof window !== 'undefined') {
+  cachedDpr = Math.min(window.devicePixelRatio || 1, 2);
+}
+
 /**
  * Converts client coordinates (screen position) to canvas coordinates.
  * With DPI scaling, we return coordinates in CSS pixels (display dimensions)
@@ -15,11 +21,13 @@ export const getCanvasCoordinates = (
   const rect = canvas.getBoundingClientRect();
   if (rect.width === 0 || rect.height === 0) return null;
 
-  // With DPI scaling, the canvas context is pre-scaled.
-  // We return coordinates in CSS pixels (display dimensions), not canvas pixels.
-  // This matches how drawing functions now use displayWidth/displayHeight.
-  const x = clientX - rect.left;
-  const y = clientY - rect.top;
+  // Calculate scale factor between actual canvas size and CSS size
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+
+  // Get coordinates relative to canvas CSS bounds
+  const x = ((clientX - rect.left) * scaleX) / cachedDpr;
+  const y = ((clientY - rect.top) * scaleY) / cachedDpr;
 
   return { x, y };
 };

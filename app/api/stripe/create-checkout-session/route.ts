@@ -62,7 +62,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { type, amount, packageId, planId, stripePriceId, interval } = requestData;
+    const { type, amount, packageId, planId, stripePriceId, interval } =
+      requestData;
 
     if (!type || !['points', 'subscription'].includes(type)) {
       return NextResponse.json(
@@ -94,7 +95,10 @@ export async function POST(request: NextRequest) {
 
     if (!checkoutSession) {
       return NextResponse.json(
-        createErrorResponse('INTERNAL_ERROR', 'Failed to create checkout session'),
+        createErrorResponse(
+          'INTERNAL_ERROR',
+          'Failed to create checkout session'
+        ),
         { status: 500 }
       );
     }
@@ -102,7 +106,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       createSuccessResponse({
         sessionId: checkoutSession.id,
-        url: checkoutSession.url
+        url: checkoutSession.url,
       })
     );
   } catch (error) {
@@ -155,8 +159,8 @@ async function createPointsCheckoutSession({
       },
     ],
     mode: 'payment',
-    success_url: `${process.env.NEXTAUTH_URL}/store?success=true&type=points&amount=${pointsToGive}`,
-    cancel_url: `${process.env.NEXTAUTH_URL}/store?canceled=true`,
+    success_url: `${process.env.NEXTAUTH_URL}/store/points?success=true&type=points&amount=${pointsToGive}`,
+    cancel_url: `${process.env.NEXTAUTH_URL}/store/points?canceled=true`,
     metadata: {
       userId,
       userEmail,
@@ -225,8 +229,8 @@ async function createSubscriptionCheckoutSession({
       },
     ],
     mode: 'subscription',
-    success_url: `${process.env.NEXTAUTH_URL}/store?success=true&type=subscription&plan=${planId}`,
-    cancel_url: `${process.env.NEXTAUTH_URL}/store?canceled=true`,
+    success_url: `${process.env.NEXTAUTH_URL}/store/subscription?success=true&type=subscription&plan=${planId}`,
+    cancel_url: `${process.env.NEXTAUTH_URL}/store/subscription?canceled=true`,
     subscription_data: {
       metadata: {
         userId,

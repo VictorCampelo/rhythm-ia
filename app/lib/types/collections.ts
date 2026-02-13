@@ -1,4 +1,5 @@
 import { ObjectId } from 'mongodb';
+import { UserPreferences } from './game-theme';
 
 export interface User {
   id: string;
@@ -25,6 +26,8 @@ export interface User {
   // Daily rewards
   lastClaimedAt?: Date;
   loginStreak?: number;
+  // Game preferences
+  preferences?: UserPreferences;
 }
 
 export interface Season {
@@ -71,6 +74,7 @@ export interface GameResult {
   duration: number;
   seasonId?: string;
   deviceInfo?: GameResultDevice;
+  clicks?: number[]; // Added for backend verification [time, x, y, ...]
   createdAt: Date;
 }
 

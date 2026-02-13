@@ -46,6 +46,9 @@
   "insufficientPointsError": "このアイテムを購入するのに十分なポイントがありません",
   "alreadyOwned": "このアイテムは既に所有しています",
   "purchasedSuccessfully": "{itemName}の購入が完了しました！",
+  "pointsRemaining": "残りポイント",
+  "themeAvailableInSettings": "テーマが設定で利用可能になりました！",
+  "goToSettingsToApply": "設定に移動して新しいテーマを適用してください",
   "errorPurchasingItem": "アイテムの購入でエラーが発生しました",
   "errorProcessingPurchase": "購入の処理でエラーが発生しました",
   "categories": {
@@ -211,6 +214,26 @@
     "visualizerSpectrum": {
       "name": "スペクトラムビジュアライザー",
       "description": "フル周波数スペクトラム"
+    },
+    "Neon Colors": {
+      "name": "ネオンカラー",
+      "description": "鮮やかなネオンノートカラー"
+    },
+    "Sunset Colors": {
+      "name": "サンセットカラー",
+      "description": "温かい夕暮れノートカラー"
+    },
+    "Cyber Colors": {
+      "name": "サイバーカラー",
+      "description": "未来的なサイバーノートカラー"
+    },
+    "Ocean Colors": {
+      "name": "オーシャンカラー",
+      "description": "深い海のノートカラー"
+    },
+    "Royal Gold Colors": {
+      "name": "ロイヤルゴールドカラー",
+      "description": "豪華なゴールドノートカラー"
     }
   }
 }

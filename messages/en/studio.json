@@ -80,9 +80,11 @@
     "tagsPlaceholder": "Enter tags (comma separated)",
     "backgroundLabel": "Background Image",
     "uploadImage": "Upload background image",
+    "difficultyLabel": "Difficulty",
     "publicationInfo": "To publish your music to the community gallery, save it to your collection first, then use the 'Request Publication' feature from your collection.",
     "cancel": "Cancel",
     "saving": "Saving...",
     "save": "Save"
-  }
+  },
+  "preview": "Preview"
 }

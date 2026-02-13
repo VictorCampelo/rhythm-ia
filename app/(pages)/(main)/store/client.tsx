@@ -92,19 +92,33 @@ export function StoreClient() {
       });
 
       if (response.ok) {
+        const itemName =
+          t(`storeItems.${item.name}.name`, 'store') || item.name;
+
         toast.success(
-          t('purchasedSuccessfully', 'store').replace(
-            '{itemName}',
-            t(`storeItems.${item.name}.name`, 'store')
-          )
+          t('purchasedSuccessfully', 'store').replace('{itemName}', itemName),
+          {
+            description: `${t('pointsRemaining', 'store')}: ${userPoints.points - item.cost}`,
+            duration: 4000,
+          }
         );
+
+        if (item.id.startsWith('COLOR_')) {
+          setTimeout(() => {
+            toast.success(t('themeAvailableInSettings', 'store'), {
+              description: t('goToSettingsToApply', 'store'),
+              duration: 3000,
+            });
+          }, 1500);
+        }
+
         fetchUserPoints();
       } else {
         const errorData = await response.json();
         toast.error(
           errorData.error?.message ||
-          errorData.error ||
-          t('errorPurchasingItem', 'store')
+            errorData.error ||
+            t('errorPurchasingItem', 'store')
         );
       }
     } catch {
@@ -174,62 +188,62 @@ export function StoreClient() {
       <div className='relative z-10 flex-1 flex flex-col min-h-0'>
         {/* Fixed Dashboard Header */}
         <div className='shrink-0 p-4 sm:p-6 pb-2 space-y-4 bg-slate-950/40 backdrop-blur-md border-b border-white/5'>
-          <div className='max-w-[1800px] mx-auto w-full flex flex-col lg:flex-row items-center justify-between gap-6'>
+          <div className='max-w-[1800px] mx-auto w-full flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6'>
             {/* Store Branding */}
-            <div className='flex items-center gap-4'>
-              <div className='p-3 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 border border-purple-500/20 shadow-lg shadow-purple-500/10'>
-                <ShoppingBag className='w-6 h-6 text-purple-400' />
+            <div className='flex items-center gap-3 sm:gap-4'>
+              <div className='p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 border border-purple-500/20 shadow-lg shadow-purple-500/10'>
+                <ShoppingBag className='w-5 h-5 sm:w-6 sm:h-6 text-purple-400' />
               </div>
               <div>
-                <h1 className='text-xl sm:text-2xl font-black tracking-tightest uppercase text-white flex items-center gap-2'>
+                <h1 className='text-lg sm:text-xl lg:text-2xl font-black tracking-tightest uppercase text-white flex items-center gap-2'>
                   {t('title', 'store')}
-                  <div className='px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20 text-[10px] font-black text-purple-400 animate-pulse'>
+                  <div className='px-1.5 sm:px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20 text-[8px] sm:text-[10px] font-black text-purple-400 animate-pulse'>
                     LIVE
                   </div>
                 </h1>
-                <div className='flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest'>
-                  <Crown className='w-3 h-3 text-yellow-500' />
+                <div className='flex items-center gap-1.5 sm:gap-2 text-[8px] sm:text-[10px] font-black text-slate-500 uppercase tracking-widest'>
+                  <Crown className='w-2.5 h-2.5 sm:w-3 sm:h-3 text-yellow-500' />
                   {t('subtitle', 'store')}
                 </div>
               </div>
             </div>
 
             {/* Points & Balance Widget */}
-            <div className='flex items-center gap-4 bg-white/5 border border-white/10 rounded-2xl px-4 py-2backdrop-blur-xl group hover:bg-white/10 transition-colors cursor-default'>
-              <div className='flex items-center gap-3 pr-4 border-r border-white/10'>
-                <div className='p-2 rounded-xl bg-yellow-500/10 border border-yellow-500/20 group-hover:scale-110 transition-transform'>
-                  <Coins className='w-5 h-5 text-yellow-400' />
+            <div className='flex items-center gap-2 sm:gap-4 bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 sm:py-3 backdrop-blur-xl group hover:bg-white/10 transition-colors cursor-default w-full lg:w-auto justify-center lg:justify-start'>
+              <div className='flex items-center gap-2 sm:gap-3 pr-2 sm:pr-4 border-r border-white/10'>
+                <div className='p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-yellow-500/10 border border-yellow-500/20 group-hover:scale-110 transition-transform'>
+                  <Coins className='w-4 h-4 sm:w-5 sm:h-5 text-yellow-400' />
                 </div>
                 <div className='flex flex-col'>
-                  <span className='text-xl font-black text-white leading-none tabular-nums'>
+                  <span className='text-base sm:text-xl font-black text-white leading-none tabular-nums'>
                     {userPoints.points.toLocaleString()}
                   </span>
-                  <span className='text-[8px] font-black text-slate-500 uppercase tracking-widest'>
+                  <span className='text-[7px] sm:text-[8px] font-black text-slate-500 uppercase tracking-widest'>
                     {t('pointsBalance', 'store')}
                   </span>
                 </div>
               </div>
 
               <Link href='/store/points'>
-                <button className='flex flex-col items-center gap-1 group/btn'>
-                  <div className='p-2 rounded-xl bg-green-500/10 border border-green-500/20 group-hover/btn:bg-green-500/20 transition-colors'>
-                    <Sparkles className='w-4 h-4 text-green-400' />
+                <button className='flex flex-col items-center gap-0.5 sm:gap-1 group/btn'>
+                  <div className='p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-green-500/10 border border-green-500/20 group-hover/btn:bg-green-500/20 transition-colors'>
+                    <Sparkles className='w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-400' />
                   </div>
-                  <span className='text-[7px] font-black text-green-400 uppercase tracking-widest leading-none'>
+                  <span className='text-[6px] sm:text-[7px] font-black text-green-400 uppercase tracking-widest leading-none'>
                     COMPRAR
                   </span>
                 </button>
               </Link>
 
-              <div className='flex items-center gap-3 pl-4 border-l border-white/10'>
-                <div className='p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20'>
-                  <TrendingUp className='w-5 h-5 text-indigo-400' />
+              <div className='flex items-center gap-2 sm:gap-3 pl-2 sm:pl-4 border-l border-white/10'>
+                <div className='p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-indigo-500/10 border border-indigo-500/20'>
+                  <TrendingUp className='w-4 h-4 sm:w-5 sm:h-5 text-indigo-400' />
                 </div>
                 <div className='flex flex-col'>
-                  <span className='text-xs font-black text-white uppercase'>
+                  <span className='text-[10px] sm:text-xs font-black text-white uppercase'>
                     {userPoints.hasActiveSubscription ? 'PREMIUM' : 'BÁSICO'}
                   </span>
-                  <span className='text-[8px] font-black text-slate-500 uppercase tracking-widest'>
+                  <span className='text-[7px] sm:text-[8px] font-black text-slate-500 uppercase tracking-widest'>
                     STATUS
                   </span>
                 </div>

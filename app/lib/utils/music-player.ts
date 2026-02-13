@@ -66,9 +66,26 @@ export class MusicPlayer {
     this.audioElement.currentTime = time;
   }
 
+  getAudioElement(): HTMLAudioElement {
+    return this.audioElement;
+  }
+
   dispose() {
+    // Remove event listeners
     this.audioElement.removeEventListener('ended', this._handleEnded);
-    this.stop();
+    this.audioElement.removeEventListener('loadeddata', () => {});
+    this.audioElement.removeEventListener('error', () => {});
+
+    // Stop playback if playing
+    if (this.isPlaying) {
+      this.pause();
+    }
+
+    // Reset current time
+    this.audioElement.currentTime = 0;
+
+    // Clear references
     this.audioElement.src = '';
+    this.audioElement.load();
   }
 }

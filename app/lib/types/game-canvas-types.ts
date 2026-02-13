@@ -19,6 +19,7 @@ export interface OnsetData {
   subOnsets?: OnsetData[];
   endTime?: number;
   duration?: number;
+  isGem?: boolean;
 }
 
 export interface ClickablePoint {
@@ -45,6 +46,7 @@ export interface ClickablePoint {
   clickTime?: number;
   isClickable: boolean;
   isNextInSequence: boolean;
+  isGem?: boolean;
 }
 
 export interface ClickResult {
@@ -56,6 +58,8 @@ export interface ClickResult {
   isGroupComplete?: boolean;
   wasOutOfSequence?: boolean;
   skippedNotes?: number;
+  color?: string;
+  groupNumber?: number;
 }
 
 export interface GenerationSettings {
@@ -77,10 +81,51 @@ export interface GenerationSettings {
   flowStrength: number;
   flowDamping: number;
   groupAngleCosineThreshold: number;
+
+  // Audio Analysis Settings
+  onsetSensitivity: number;
+  bassThreshold: number;
+  midThreshold: number;
+  trebleThreshold: number;
+  minOnsetInterval: number;
+
+  // Classification Weights
+  energyWeight: number;
+  centroidWeight: number;
+  fluxBoost: number;
+
+  // Frequency Bands (End ratios)
+  bassEnd: number;
+  midEnd: number;
+  trebleEnd: number;
+
+  // Technical Analysis
+  hopSize: number;
+  fluxWindow: number;
+  smoothFactor: number;
+  peakWeight: number;
+  autoSnapManualNotes: boolean;
+}
+
+export interface AudioStats {
+  flux: { mean: number; median: number; std: number; max: number; min: number };
+  rms: { mean: number; median: number; std: number; max: number; min: number };
+  bass: { mean: number; median: number; max: number; min: number };
+  mid: { mean: number; median: number; max: number; min: number };
+  treble: { mean: number; median: number; max: number; min: number };
+  frameCount: number;
+  history: {
+    flux: number[];
+    rms: number[];
+    bass: number[];
+    mid: number[];
+    treble: number[];
+  };
 }
 
 export interface GenerationResult {
   points: ClickablePoint[];
   groups: ClickablePoint[][];
   settings: GenerationSettings;
+  audioStats?: AudioStats;
 }

@@ -27,5 +27,9 @@
     "highQuality": "高品質なMP3ファイルを使用",
     "maxSize": "最大サイズ：15MB",
     "avoidShort": "非常に短い曲は避ける"
+  },
+  "labels": {
+    "noFileSelected": "ファイルが選択されていません",
+    "uploadToStart": "ファイルをアップロードしてプレイを開始"
   }
 }

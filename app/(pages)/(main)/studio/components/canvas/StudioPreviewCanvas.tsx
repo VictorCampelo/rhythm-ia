@@ -13,14 +13,12 @@ interface Props {
   editMode?: 'view' | 'add' | 'remove';
   viewMode?: 'all' | 'group';
   selectedGroupIndex?: number | null;
-  selectedPointId?: string | null;
   onPointPositionChange: (pointId: string, x: number, y: number) => void;
-  onPointDurationChange: (pointId: string, duration: number) => void;
-  onPointIntensityChange: (pointId: string, intensity: number) => void;
   onPointSelect?: (pointId: string | null) => void;
   onPointAdd?: (x: number, y: number, time: number) => void;
   onPointRemove?: (pointId: string) => void;
   backgroundImageUrl?: string;
+  isRegenerating?: boolean;
 }
 
 export default function StudioPreviewCanvas({
@@ -31,14 +29,12 @@ export default function StudioPreviewCanvas({
   editMode = 'view',
   viewMode = 'all',
   selectedGroupIndex = null,
-  selectedPointId = null,
   onPointPositionChange,
-  onPointDurationChange,
-  onPointIntensityChange,
   onPointSelect,
   onPointAdd,
   onPointRemove,
   backgroundImageUrl,
+  isRegenerating = false,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [canvasDimensions, setCanvasDimensions] = useState({
@@ -105,30 +101,32 @@ export default function StudioPreviewCanvas({
       {backgroundImageUrl && (
         <div className='absolute inset-0 bg-black/40 backdrop-blur-sm' />
       )}
-      <div
-        className='relative z-10 flex items-center justify-center'
-        style={{
-          width: canvasDimensions.width,
-          height: canvasDimensions.height,
-          margin: '0 auto',
-        }}
-      >
-        <StudioCanvas
-          generationResult={generationResult}
-          audioRef={audioRef}
-          isMobile={isMobile}
-          showGrid={showGrid}
-          editMode={editMode}
-          viewMode={viewMode}
-          selectedGroupIndex={selectedGroupIndex}
-          selectedPointId={selectedPointId}
-          onPointPositionChange={onPointPositionChange}
-          onPointDurationChange={onPointDurationChange}
-          onPointIntensityChange={onPointIntensityChange}
-          onPointSelect={onPointSelect}
-          onPointAdd={onPointAdd}
-          onPointRemove={onPointRemove}
-        />
+      <div className='relative z-10 flex items-center justify-center flex-1 w-full h-full p-2 sm:p-3 md:p-4'>
+        <div
+          className='w-full h-full max-w-full max-h-full'
+          style={{
+            width: canvasDimensions.width > 0 ? canvasDimensions.width : '100%',
+            height:
+              canvasDimensions.height > 0 ? canvasDimensions.height : '100%',
+            maxWidth: '100%',
+            maxHeight: '100%',
+          }}
+        >
+          <StudioCanvas
+            generationResult={generationResult}
+            audioRef={audioRef}
+            isMobile={isMobile}
+            showGrid={showGrid}
+            editMode={editMode}
+            viewMode={viewMode}
+            selectedGroupIndex={selectedGroupIndex}
+            onPointPositionChange={onPointPositionChange}
+            onPointSelect={onPointSelect}
+            onPointAdd={onPointAdd}
+            onPointRemove={onPointRemove}
+            isRegenerating={isRegenerating}
+          />
+        </div>
       </div>
     </div>
   );

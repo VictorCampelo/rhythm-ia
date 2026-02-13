@@ -13,6 +13,15 @@
     "copy": "Copy",
     "copied": "Copied!",
     "unknownSong": "Unknown Song",
-    "rankingUnavailable": "Ranking unavailable for uploaded songs."
+    "rankingUnavailable": "Ranking unavailable for uploaded songs.",
+    "openShare": "Open Share Menu",
+    "summaryExcellent": "Excellent Performance!",
+    "summaryGreat": "Great Job!",
+    "summaryGood": "Good Effort!",
+    "perfect": "Perfect",
+    "good": "Good",
+    "miss": "Miss",
+    "watchReplay": "Watch Replay",
+    "interrupted": "Match Interrupted"
   }
 }

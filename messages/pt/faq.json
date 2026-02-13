@@ -1,0 +1,30 @@
+{
+  "title": "BASE DE CONHECIMENTO",
+  "subtitle": "Respostas para frequências frequentes. Tudo o que você precisa saber sobre o ecossistema Rhyffy.",
+  "faqs": [
+    {
+      "question": "O que exatamente é o Rhyffy?",
+      "answer": "O Rhyffy é uma plataforma de ritmo de última geração que usa análise de áudio neural para traduzir música em experiências visuais interativas. Diferente dos jogos de ritmo tradicionais, o Rhyffy foca na precisão, fluidez e na relação matemática entre os transientes de som e o feedback visual."
+    },
+    {
+      "question": "Como funciona a Análise Neural?",
+      "answer": "Nosso mecanismo proprietário usa a Transformada Rápida de Fourier (FFT) e modelos de aprendizado profundo para analisar frequências de áudio em tempo real. Ele identifica pontos de 'ataque' (onset) – momentos em que a energia aumenta – e os mapeia para as mecânicas de jogo, garantindo que cada nota que você atinge esteja perfeitamente sincronizada com a música."
+    },
+    {
+      "question": "É gratuito para jogar?",
+      "answer": "Sim! O Rhyffy oferece uma biblioteca abrangente de faixas gratuitas e recursos principais como o Studio. Também oferecemos uma assinatura Premium para usuários que desejam acessar armazenamento em nuvem ilimitado para suas criações, faixas exclusivas em alta fidelidade e análises avançadas de desempenho."
+    },
+    {
+      "question": "Posso usar minha própria música?",
+      "answer": "Com certeza. O Rhyffy Studio permite que você faça upload de qualquer arquivo de áudio (MP3, WAV, etc.) e gere automaticamente um mapa de ritmo jogável. Você pode então ajustar esses mapas para criar seus próprios 'Níveis de Maestria' exclusivos e compartilhá-los com a comunidade."
+    },
+    {
+      "question": "Meus dados estão seguros?",
+      "answer": "Privacidade é um protocolo central no Rhyffy. Criptografamos todos os dados de desempenho e informações pessoais mínimas usando protocolos padrão da indústria. Nunca armazenamos arquivos de áudio brutos por mais tempo do que o necessário para a análise durante a sessão. Para mais detalhes, consulte nossa página de Protocolo de Privacidade."
+    }
+  ],
+  "support": {
+    "text": "Não encontrou a frequência que estava procurando?",
+    "button": "Contatar Suporte do Sistema"
+  }
+}

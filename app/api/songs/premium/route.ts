@@ -13,16 +13,17 @@ export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     const { db } = await connectToDatabase();
-    const musicCollection = db.collection<Music>('music');
+    const musicCollection = db.collection<Music>('musics');
 
+    // Query for premium/exclusive music
     const premiumSongs = await musicCollection
       .find({
         $or: [
           { accessLevel: 'premium' },
           { accessLevel: 'premium_plus' },
           { isPremium: true },
+          { isExclusive: true },
         ],
-        isProcessed: true,
       })
       .sort({ createdAt: -1 })
       .toArray();
@@ -36,11 +37,37 @@ export async function GET() {
       userPurchasedSongIds = userPurchases.map(p => p.musicId);
     }
 
-    const songsWithPurchaseStatus = premiumSongs.map(song => ({
-      ...song,
-      _id: song._id?.toString(),
-      isPurchased: userPurchasedSongIds.includes(song.songId),
-    }));
+    const songsWithPurchaseStatus = premiumSongs.map(song => {
+      const songId = song._id?.toString();
+
+      // Determine the best available image URL
+      let imageUrl = '/placeholder.jpg';
+      if (song.imageUrl) {
+        imageUrl = song.imageUrl;
+      } else if (song.coverArt) {
+        // If coverArt is a relative path, it won't work - use placeholder
+        if (song.coverArt.startsWith('http')) {
+          imageUrl = song.coverArt;
+        }
+      }
+
+      return {
+        _id: songId,
+        songId: song.songId || songId,
+        title: song.title,
+        artist: song.artist,
+        genre: song.genre,
+        difficulty: song.difficulty,
+        imageUrl,
+        musicUrl: song.musicUrl || (song as any).audioUrl || '',
+        duration: song.duration,
+        bpm: song.bpm,
+        price: song.price || 0,
+        pointPrice: song.price || 0,
+        accessLevel: song.accessLevel,
+        isPurchased: userPurchasedSongIds.includes(songId),
+      };
+    });
 
     return NextResponse.json(
       createSuccessResponse({
@@ -78,11 +105,11 @@ export async function POST(request: NextRequest) {
     }
 
     const { db } = await connectToDatabase();
-    const musicCollection = db.collection<Music>('music');
+    const musicCollection = db.collection<Music>('musics');
     const usersCollection = db.collection('users');
     const userMusicCollection = db.collection('userMusicCollection');
 
-    const song = await musicCollection.findOne({ songId });
+    const song = await musicCollection.findOne({ _id: songId });
 
     if (!song) {
       return NextResponse.json(

@@ -139,7 +139,7 @@ export class SimplePositionManager {
       radius,
       totalNotes,
       this.rng,
-      this.settings.minDist
+      this.settings
     );
 
     // Clamp all positions to valid bounds

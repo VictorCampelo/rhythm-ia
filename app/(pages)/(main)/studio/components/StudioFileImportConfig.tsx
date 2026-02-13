@@ -14,7 +14,7 @@ export default function StudioFileConfig(props: {
   editMusicId: string | null;
   editingMusicData: any | null;
   audioRef: React.RefObject<HTMLAudioElement | null>;
-  setIsSettingsModalOpen: (value: boolean) => void;
+  autoGeneratePoints: () => Promise<void>;
   audioSrc: string | null;
   generationResult: any | null;
   isProcessing: boolean;
@@ -99,17 +99,17 @@ export default function StudioFileConfig(props: {
         </CardContent>
       </Card>
 
-      {/* Generation Section */}
+      {/* Preview Options */}
       {props.audioSrc && (
         <Card className='bg-slate-900/40 border-slate-800 backdrop-blur-sm overflow-hidden'>
           <div className='p-4 border-b border-slate-800 bg-slate-800/20 flex items-center gap-2'>
             <Settings2 className='w-4 h-4 text-indigo-400' />
             <h3 className='text-sm font-bold text-white uppercase tracking-wider'>
-              {props.t('generation', 'studio')}
+              {props.t('preview', 'studio')}
             </h3>
           </div>
           <CardContent className='p-4 space-y-4'>
-            <div className='space-y-3'>
+            <div className='space-y-2'>
               <Label className='text-[10px] text-slate-500 uppercase font-black tracking-tighter'>
                 {props.t('difficulty', 'studio')}
               </Label>
@@ -137,14 +137,27 @@ export default function StudioFileConfig(props: {
                 ))}
               </RadioGroup>
             </div>
+          </CardContent>
+        </Card>
+      )}
 
+      {/* Generation Section */}
+      {props.audioSrc && (
+        <Card className='bg-slate-900/40 border-slate-800 backdrop-blur-sm overflow-hidden'>
+          <div className='p-4 border-b border-slate-800 bg-slate-800/20 flex items-center gap-2'>
+            <Settings2 className='w-4 h-4 text-indigo-400' />
+            <h3 className='text-sm font-bold text-white uppercase tracking-wider'>
+              {props.t('generation', 'studio')}
+            </h3>
+          </div>
+          <CardContent className='p-4 space-y-4'>
             <div className='space-y-3'>
               <div className='grid grid-cols-1 gap-2'>
                 <div className='space-y-2'>
                   <Button
-                    onClick={() => props.setIsSettingsModalOpen(true)}
+                    onClick={props.autoGeneratePoints}
                     disabled={!props.audioSrc || props.isProcessing}
-                    className='w-full h-10 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white border-0 shadow-lg shadow-indigo-500/20 transition-all'
+                    className='w-full h-10 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white border-0 shadow-lg shadow-indigo-500/20 transition-all font-bold uppercase tracking-widest text-[10px]'
                   >
                     <Wand2 className='h-4 w-4 mr-2' />
                     {props.isProcessing

@@ -1,42 +1,17 @@
-import { Difficulty, OnsetData } from '@/lib/types/game-canvas-types';
+import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { useGameResults } from '../../../hooks/use-gam-results';
-import CoreAudioProcessor from '../../../lib/processing/audio-processing';
-import { GameState } from '../../../lib/processing/game-processing/game-state';
-import { getDeviceInfo } from '../../../lib/utils/device-detection';
-import { MusicPlayer } from '../../../lib/utils/music-player';
 
-// Helper to convert R2 URLs to proxy URLs for CORS
-const getProxyUrl = (url: string, format: 'json' | 'audio'): string => {
-  if (url && url.includes('data.rhyffy.com')) {
-    return `/api/r2-proxy?url=${encodeURIComponent(url)}&format=${format}`;
-  }
-  return url;
-};
+import { gameSession } from '../utils/game-session';
+import { useGameActions } from './use-game-actions';
+import { useGameEngineRefs } from './use-game-engine-refs';
+import { useGameLoaders } from './use-game-loaders';
+import { useGameStateVars } from './use-game-state-vars';
+import { useGameTimer } from './use-game-timer';
 
-interface GameSession {
-  file: File | null;
-  noteData: OnsetData[] | null;
-  artworkUrl: string | null;
-}
-
-export const gameSession: GameSession = {
-  file: null,
-  noteData: null,
-  artworkUrl: null,
-};
-
-export type GameStatus =
-  | 'waiting'
-  | 'loading'
-  | 'countdown'
-  | 'playing'
-  | 'paused'
-  | 'finished';
-
-interface useGameLogicProps {
+interface UseGameLogicProps {
   isMobile: boolean;
   canStartLoading?: boolean;
 }
@@ -50,7 +25,7 @@ interface useGameLogicProps {
 export function useGameLogic({
   isMobile,
   canStartLoading = true,
-}: useGameLogicProps) {
+}: UseGameLogicProps) {
   const router = useRouter();
   const params = useSearchParams();
   const { saveGameResult } = useGameResults();
@@ -64,75 +39,53 @@ export function useGameLogic({
   const uploadedUrl = params.get('uploadedUrl');
   const fileName = params.get('fileName');
   const difficulty = (params.get('difficulty') as Difficulty) || 'medium';
-  const seasonId = params.get('seasonId');
+  const replayId = params.get('replayId');
 
-  const [state, setState] = useState<GameStatus>('waiting');
-  const [performanceMode, setPerformanceMode] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [score, setScore] = useState(0);
-  const [combo, setCombo] = useState(0);
-  const [maxCombo, setMaxCombo] = useState(0);
-  const [accuracy, setAccuracy] = useState(100);
-  const [countdown, setCountdown] = useState(3);
-  const [analysis, setAnalysis] = useState('');
-  const lastFileName = useRef<string | null>(null);
+  // 1. Initialize Sub-hooks
+  const stateVars = useGameStateVars();
+  const gameRefs = useGameEngineRefs();
+  const timer = useGameTimer();
 
-  // Track actual play time for accurate time-based challenges
-  const gameStartTimeRef = useRef<number | null>(null);
-  const pausedTimeRef = useRef<number>(0); // Total time spent paused
-  const pauseStartRef = useRef<number | null>(null); // When the current pause started
+  // 2. Initialize Actions (needs refs and state)
+  const actions = useGameActions({
+    stateVars,
+    gameRefs: { ...gameRefs, ...timer }, // Merge for convenience
+    timer,
+    isMobile,
+    difficulty,
+    saveGameResult,
+    params,
+  });
 
-  const audioProc = useRef<CoreAudioProcessor | null>(null);
-  const game = useRef<GameState | null>(null);
-  const player = useRef<MusicPlayer | null>(null);
-  const countdownTimer = useRef<number | null>(null);
+  // Attach handleSongEnd to gameRefs for loaders to use
+  (gameRefs as any).handleSongEnd = actions.handleSongEnd;
+  (gameRefs as any).gameStartTimeRef = timer.gameStartTimeRef; // Sync refs
 
-  // Defer score/combo/accuracy state updates to next frame to avoid click stutter:
-  // hit effects and audio run immediately; React re-render happens after the next paint.
-  const scheduleScoreUpdate = useCallback((s: number, c: number, a: number) => {
-    requestAnimationFrame(() => {
-      setScore(s);
-      setCombo(c);
-      setMaxCombo(m => Math.max(m, c));
-      setAccuracy(a);
-    });
-  }, []);
+  // 3. Initialize Loaders (needs everything else)
+  const loaders = useGameLoaders({
+    isMobile,
+    difficulty,
+    t,
+    gameRefs: { ...gameRefs, ...timer },
+    stateVars,
+    timer,
+  });
 
-  useEffect(() => {
-    // This effect ensures the music player is properly disposed of when the game is over or the user navigates away.
-    return () => {
-      player.current?.dispose();
-    };
-  }, []);
-
-  useEffect(() => {
-    // Cleanup function to cancel animation frame when the component unmounts
-    return () => {
-      if (countdownTimer.current) {
-        cancelAnimationFrame(countdownTimer.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    audioProc.current = new CoreAudioProcessor();
-    return () => {
-      audioProc.current?.dispose();
-    };
-  }, []);
-
+  // 4. Effects for Game Initialization
   useEffect(() => {
     if (!canStartLoading) {
-      setAnalysis(t('gameLogic.waitingForAd', 'rhythmGame'));
+      stateVars.setAnalysis(t('gameLogic.waitingForAd', 'rhythmGame'));
       return;
     }
 
-    if (songId && musicUrl && jsonUrl) {
-      startPreloaded(songId, musicUrl, jsonUrl, artworkUrl);
+    if (replayId) {
+      loaders.startReplay(replayId);
+    } else if (songId && musicUrl && jsonUrl) {
+      loaders.startPreloaded(songId, musicUrl, jsonUrl, artworkUrl, songTitle);
     } else if (uploadedUrl && fileName) {
-      startUploaded(uploadedUrl, fileName);
+      loaders.startUploaded(uploadedUrl, fileName);
     } else if (gameSession.file && gameSession.noteData) {
-      startFromSession();
+      loaders.startFromSession();
     } else {
       router.push('/songs');
     }
@@ -144,401 +97,15 @@ export function useGameLogic({
     artworkUrl,
     uploadedUrl,
     fileName,
+    replayId,
     canStartLoading,
   ]);
 
-  useEffect(() => {
-    if (state === 'finished') {
-      const gameStats = game.current?.getHitStats() || {
-        perfect: 0,
-        good: 0,
-        miss: 0,
-      };
-      const params = new URLSearchParams({
-        score: score.toString(),
-        combo: combo.toString(),
-        maxCombo: maxCombo.toString(),
-        accuracy: accuracy.toFixed(1),
-        perfect: gameStats.perfect.toString(),
-        good: gameStats.good.toString(),
-        miss: gameStats.miss.toString(),
-      });
-
-      if (songTitle) {
-        params.set('songName', songTitle);
-      } else if (lastFileName.current) {
-        params.set('uploaded', 'true');
-      }
-
-      router.push(`/results?${params.toString()}`);
-    }
-  }, [state, score, combo, maxCombo, accuracy, router, songTitle]);
-
-  const startFromSession = async () => {
-    setState('loading');
-    setProgress(0);
-    if (!gameSession.file || !gameSession.noteData) {
-      router.push('/songs?error=No session data found. Please select a song.');
-      return;
-    }
-
-    try {
-      setAnalysis(t('gameLogic.reloading', 'rhythmGame'));
-      await new Promise(resolve => setTimeout(resolve, 100));
-      setProgress(20);
-      setAnalysis(t('gameLogic.preparingData', 'rhythmGame'));
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      lastFileName.current = gameSession.file.name;
-
-      setProgress(40);
-      setAnalysis(t('gameLogic.preparingGame', 'rhythmGame'));
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      game.current = new GameState(gameSession.noteData, isMobile, difficulty);
-      game.current.onScoreUpdate = scheduleScoreUpdate;
-
-      setProgress(70);
-      setAnalysis(t('gameLogic.loadingAudio', 'rhythmGame'));
-      const url = URL.createObjectURL(gameSession.file);
-      player.current = new MusicPlayer(url, handleSongEnd);
-      await player.current.load();
-
-      setProgress(100);
-      setAnalysis(t('gameLogic.ready', 'rhythmGame'));
-      await new Promise(resolve => setTimeout(resolve, 200));
-
-      startCountdown();
-    } catch (e) {
-      console.error('Error processing from session:', e);
-      const errorMessage = e instanceof Error ? e.message : String(e);
-      router.push(`/songs?error=${encodeURIComponent(errorMessage)}`);
-    }
-  };
-
-  const startUploaded = async (url: string, name: string) => {
-    setState('loading');
-    setProgress(0);
-    try {
-      setAnalysis(t('gameLogic.downloading', 'rhythmGame'));
-      lastFileName.current = name;
-
-      // Use proxy for R2 URLs to avoid CORS issues
-      const audioFetchUrl = getProxyUrl(url, 'audio');
-      const response = await fetch(audioFetchUrl);
-      const blob = await response.blob();
-      const file = new File([blob], name, { type: blob.type });
-
-      setProgress(15);
-      setAnalysis(t('gameLogic.analyzingAudio', 'rhythmGame'));
-
-      const noteData = await audioProc.current!.processAudio(
-        file,
-        (p: number) => {
-          const adjustedProgress = Math.round(15 + p * 0.6);
-          setProgress(adjustedProgress);
-          if (p < 30) {
-            setAnalysis(t('gameLogic.decodingAudio', 'rhythmGame'));
-          } else if (p < 70) {
-            setAnalysis(t('gameLogic.detectingBeats', 'rhythmGame'));
-          } else if (p < 95) {
-            setAnalysis(t('gameLogic.processingData', 'rhythmGame'));
-          } else {
-            setAnalysis(t('gameLogic.finishing', 'rhythmGame'));
-          }
-        },
-        difficulty
-      );
-
-      // Save to session
-      gameSession.file = file;
-      gameSession.noteData = noteData;
-
-      setProgress(80);
-      setAnalysis(t('gameLogic.preparingGame', 'rhythmGame'));
-
-      game.current = new GameState(noteData, isMobile, difficulty);
-      game.current.onScoreUpdate = scheduleScoreUpdate;
-
-      setProgress(90);
-      setAnalysis(t('gameLogic.loadingAudio', 'rhythmGame'));
-
-      // Use blob URL from the fetched file instead of original URL
-      const blobUrl = URL.createObjectURL(file);
-      player.current = new MusicPlayer(blobUrl, handleSongEnd);
-      await player.current.load();
-
-      setProgress(100);
-      setAnalysis(t('gameLogic.ready', 'rhythmGame'));
-      await new Promise(resolve => setTimeout(resolve, 200));
-
-      startCountdown();
-    } catch (e) {
-      console.error('Error processing uploaded file:', e);
-      const errorMessage = e instanceof Error ? e.message : String(e);
-      router.push(`/songs?error=${encodeURIComponent(errorMessage)}`);
-    }
-  };
-
-  const handleSongEnd = async () => {
-    if (!game.current || !player.current) {
-      router.push('/songs?error=Game state not found.');
-      setState('finished');
-      return;
-    }
-
-    try {
-      const gameStats = game.current.getHitStats();
-
-      // Calculate actual play time in seconds, accounting for pause time
-      let actualPlayTime = 0;
-      if (gameStartTimeRef.current) {
-        const endTime = Date.now();
-        const totalTime = endTime - gameStartTimeRef.current;
-        // Subtract the time spent paused
-        const actualPlayTimeMs = totalTime - pausedTimeRef.current;
-        actualPlayTime = Math.round(Math.max(0, actualPlayTimeMs) / 1000);
-      }
-
-      // Use the song duration as fallback if we couldn't calculate actual play time
-      const songDuration = player.current.getDuration();
-      const duration =
-        actualPlayTime > 0 ? actualPlayTime : Math.round(songDuration);
-
-      const deviceInfo = getDeviceInfo();
-      const {
-        score: finalScore,
-        accuracy: finalAccuracy,
-        maxCombo: finalMaxCombo,
-      } = game.current.getFinalStats();
-      const currentSongName =
-        songTitle || lastFileName.current || 'Unknown Song';
-
-      const gameResultData = {
-        songId: songId || `uploaded-${Date.now()}`,
-        songName: currentSongName,
-        score: finalScore,
-        accuracy: finalAccuracy,
-        perfect: gameStats.perfect,
-        great: 0, // Not tracked separately in game state yet
-        good: gameStats.good,
-        miss: gameStats.miss,
-        maxCombo: finalMaxCombo,
-        notes: {
-          total: game.current.getTotalNotes(),
-          perfect: gameStats.perfect,
-          good: gameStats.good,
-          miss: gameStats.miss,
-          ok: (gameStats as any).ok || 0,
-          early: (gameStats as any).early || 0,
-        },
-        duration: duration, // This is now the actual play time in seconds
-        difficulty: difficulty,
-        seasonId: seasonId || undefined,
-        playedAt: new Date().toISOString(),
-        deviceInfo: {
-          ...deviceInfo,
-          isMobile: isMobile,
-        },
-      };
-
-      const savedResult = await saveGameResult(gameResultData);
-
-      if (savedResult && savedResult.id) {
-        router.push(`/results?resultId=${savedResult.id}`);
-      } else {
-        const params = new URLSearchParams({
-          score: finalScore.toString(),
-          combo: game.current.getCombo.toString(),
-          maxCombo: finalMaxCombo.toString(),
-          accuracy: finalAccuracy.toFixed(1),
-          perfect: gameStats.perfect.toString(),
-          good: gameStats.good.toString(),
-          miss: gameStats.miss.toString(),
-        });
-
-        if (songTitle) {
-          params.set('songName', songTitle);
-        } else if (lastFileName.current) {
-          params.set('uploaded', 'true');
-        }
-        router.push(`/results?${params.toString()}`);
-      }
-    } catch (error) {
-      console.error('Error saving game result:', error);
-      const params = new URLSearchParams({
-        score: score.toString(),
-        combo: combo.toString(),
-        maxCombo: maxCombo.toString(),
-        accuracy: accuracy.toFixed(1),
-      });
-      if (songTitle) params.set('songName', songTitle);
-      router.push(`/results?${params.toString()}&error=true`);
-    } finally {
-      setState('finished');
-      // Reset the game timer tracking when game is finished
-      gameStartTimeRef.current = null;
-      pausedTimeRef.current = 0;
-      pauseStartRef.current = null;
-    }
-  };
-
-  const startPreloaded = async (
-    songId: string,
-    musicUrl: string,
-    jsonUrl: string,
-    artworkUrl: string | null
-  ) => {
-    setState('loading');
-    setProgress(0);
-    try {
-      setAnalysis(t('gameLogic.loading', 'rhythmGame'));
-      await new Promise(resolve => setTimeout(resolve, 200));
-      setProgress(15);
-
-      setAnalysis(t('gameLogic.downloadingData', 'rhythmGame'));
-      // Use proxy for R2 URLs to avoid CORS issues
-      const jsonFetchUrl = getProxyUrl(jsonUrl, 'json');
-      const res = await fetch(jsonFetchUrl);
-      if (!res.ok) {
-        throw new Error(
-          `Failed to load song data: ${res.status} ${res.statusText}`
-        );
-      }
-      setProgress(35);
-      const responseData = await res.json();
-      // The proxy wraps the response in { success: true, data: ... }
-      const data = responseData.data || responseData;
-      setProgress(50);
-      setAnalysis(t('gameLogic.processingData', 'rhythmGame'));
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      const noteData = isMobile ? data.mobile : data.desktop;
-
-      if (!noteData || !Array.isArray(noteData) || noteData.length === 0) {
-        throw new Error(
-          `No valid note data found for ${
-            isMobile ? 'mobile' : 'desktop'
-          } in ${songTitle}.json`
-        );
-      }
-
-      gameSession.file = null;
-      gameSession.noteData = noteData;
-      gameSession.artworkUrl = artworkUrl;
-
-      setProgress(70);
-      setAnalysis(t('gameLogic.preparingGame', 'rhythmGame'));
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      game.current = new GameState(noteData, isMobile, difficulty);
-      game.current.onScoreUpdate = scheduleScoreUpdate;
-      setProgress(85);
-      setAnalysis(t('gameLogic.loadingAudio', 'rhythmGame'));
-      // Use proxy for R2 audio URLs to avoid CORS issues
-      const audioFetchUrl = getProxyUrl(musicUrl, 'audio');
-      player.current = new MusicPlayer(audioFetchUrl, handleSongEnd);
-      await player.current.load();
-      setProgress(100);
-      setAnalysis(t('gameLogic.ready', 'rhythmGame'));
-      await new Promise(resolve => setTimeout(resolve, 200));
-      startCountdown();
-    } catch (e) {
-      console.error('Error processing preloaded file:', e);
-      const errorMessage = e instanceof Error ? e.message : String(e);
-      router.push(`/songs?error=${encodeURIComponent(errorMessage)}`);
-    }
-  };
-
-  const startCountdown = () => {
-    setState('countdown');
-    setCountdown(3);
-    const startTime = performance.now();
-
-    const tick = () => {
-      const elapsedTime = performance.now() - startTime;
-      const secondsRemaining = 3 - Math.floor(elapsedTime / 1000);
-      const newCountdown = Math.max(0, secondsRemaining);
-
-      setCountdown(newCountdown);
-
-      if (newCountdown > 0) {
-        countdownTimer.current = requestAnimationFrame(tick);
-      } else {
-        (async () => {
-          await player.current?.play();
-          // Record the actual game start time when the music begins playing
-          gameStartTimeRef.current = Date.now();
-          // Reset pause tracking for the new game
-          pausedTimeRef.current = 0;
-          pauseStartRef.current = null;
-          setState('playing');
-        })();
-      }
-    };
-
-    countdownTimer.current = requestAnimationFrame(tick);
-  };
-
-  const togglePause = () => {
-    if (!player.current || !game.current || state === 'finished') return;
-    if (state === 'playing') {
-      player.current.pause();
-      game.current.pause();
-      // Record when the pause started
-      pauseStartRef.current = Date.now();
-      setState('paused');
-    } else if (state === 'paused') {
-      player.current.play();
-      game.current.resume();
-      // Calculate how long we were paused and add it to the total paused time
-      if (pauseStartRef.current) {
-        const pauseDuration = Date.now() - pauseStartRef.current;
-        pausedTimeRef.current += pauseDuration;
-        pauseStartRef.current = null;
-      }
-      setState('playing');
-    }
-  };
-
-  const handleRestart = () => {
-    if (!player.current || !game.current) return;
-    game.current.reset();
-    player.current.seek(0);
-    player.current.play();
-    setScore(0);
-    setCombo(0);
-    setAccuracy(100);
-    setState('playing');
-  };
-
-  const resetGame = () => {
-    player.current?.dispose();
-    player.current?.stop();
-    game.current?.reset();
-    router.push('/songs');
-    setScore(0);
-    setCombo(0);
-    setMaxCombo(0);
-    setAccuracy(100);
-  };
-
   return {
-    state,
-    performanceMode,
-    progress,
-    score,
-    combo,
-    maxCombo,
-    accuracy,
-    countdown,
-    analysis,
-    game,
-    player,
-    setPerformanceMode,
-    togglePause,
-    handleRestart,
-    resetGame,
+    ...stateVars,
+    game: gameRefs.game,
+    player: gameRefs.player,
+    ...actions,
     artworkUrl,
   };
 }

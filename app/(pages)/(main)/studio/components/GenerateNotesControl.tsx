@@ -27,26 +27,49 @@ export function GenerateNotesControl(props: GenerateNotesControlProps) {
         <CardTitle>{props.t('generation', 'studio')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className='flex flex-col gap-4'>
-          <div className='flex flex-col gap-2'>
-            <Label>{props.t('difficulty', 'studio')}</Label>
-            <RadioGroup
-              value={props.difficulty}
-              onValueChange={value => props.setDifficulty(value as Difficulty)}
-            >
-              <div className='flex items-center gap-2'>
-                <RadioGroupItem value='easy' id='easy' />
-                <Label htmlFor='easy'>{props.t('easy', 'studio')}</Label>
-              </div>
-              <div className='flex items-center gap-2'>
-                <RadioGroupItem value='medium' id='medium' />
-                <Label htmlFor='medium'>{props.t('medium', 'studio')}</Label>
-              </div>
-              <div className='flex items-center gap-2'>
-                <RadioGroupItem value='hard' id='hard' />
-                <Label htmlFor='hard'>{props.t('hard', 'studio')}</Label>
-              </div>
-            </RadioGroup>
+        <div className='flex flex-col gap-6'>
+          <div className='space-y-3'>
+            <Label className='text-xs font-semibold text-slate-400'>
+              {props.t('preview', 'studio')}
+            </Label>
+            <div className='flex flex-col gap-2'>
+              <Label>{props.t('difficulty', 'studio')}</Label>
+              <RadioGroup
+                value={props.difficulty}
+                onValueChange={value =>
+                  props.setDifficulty(value as Difficulty)
+                }
+              >
+                <div className='flex items-center gap-2'>
+                  <RadioGroupItem value='easy' id='easy' />
+                  <Label htmlFor='easy'>{props.t('easy', 'studio')}</Label>
+                </div>
+                <div className='flex items-center gap-2'>
+                  <RadioGroupItem value='medium' id='medium' />
+                  <Label htmlFor='medium'>{props.t('medium', 'studio')}</Label>
+                </div>
+                <div className='flex items-center gap-2'>
+                  <RadioGroupItem value='hard' id='hard' />
+                  <Label htmlFor='hard'>{props.t('hard', 'studio')}</Label>
+                </div>
+              </RadioGroup>
+            </div>
+
+            <div className='flex items-center gap-2'>
+              <Switch
+                checked={props.highQualityPreview}
+                onCheckedChange={props.setHighQualityPreview}
+              />
+              <Label>{props.t('highQuality', 'studio')}</Label>
+            </div>
+
+            <div className='flex items-center gap-2'>
+              <Switch
+                checked={props.showGrid}
+                onCheckedChange={props.setShowGrid}
+              />
+              <Label>{props.t('showGrid', 'studio')}</Label>
+            </div>
           </div>
 
           <Button

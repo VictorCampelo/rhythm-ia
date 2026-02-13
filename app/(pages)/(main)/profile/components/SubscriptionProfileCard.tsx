@@ -1,7 +1,7 @@
 'use client';
 
 import { useIntl } from '@/providers/IntlProvider';
-import { CheckCircle, Crown, Sparkles, Star } from 'lucide-react';
+import { CheckCircle, Crown, Settings, Sparkles, Star } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 
@@ -20,6 +20,7 @@ export function SubscriptionProfileCard() {
     null
   );
   const [loading, setLoading] = useState(true);
+  const [portalLoading, setPortalLoading] = useState(false);
 
   useEffect(() => {
     if (session?.user?.email) {
@@ -29,7 +30,9 @@ export function SubscriptionProfileCard() {
 
   const fetchSubscriptionInfo = async () => {
     try {
-      const response = await fetch('/api/user-points');
+      const response = await fetch('/api/user-points', {
+        credentials: 'include',
+      });
       if (response.ok) {
         const { success, data } = await response.json();
         if (success && data) {
@@ -46,6 +49,36 @@ export function SubscriptionProfileCard() {
       console.error('Error fetching subscription info:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleManageSubscription = async () => {
+    try {
+      setPortalLoading(true);
+      const response = await fetch('/api/stripe/create-portal-session', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to create portal session');
+      }
+
+      const { success, data } = await response.json();
+      if (success && data?.url) {
+        window.location.href = data.url;
+      } else {
+        throw new Error('Invalid portal session response');
+      }
+    } catch (error) {
+      console.error('Error opening billing portal:', error);
+      // You could add a toast notification here
+      alert('Erro ao abrir portal de gerenciamento. Tente novamente.');
+    } finally {
+      setPortalLoading(false);
     }
   };
 
@@ -103,6 +136,15 @@ export function SubscriptionProfileCard() {
           )}
         </p>
       )}
+
+      <button
+        onClick={handleManageSubscription}
+        disabled={portalLoading}
+        className='mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-widest text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+      >
+        <Settings className='w-3.5 h-3.5' />
+        {portalLoading ? 'Carregando...' : 'Gerenciar Assinatura'}
+      </button>
     </div>
   );
 }

@@ -42,6 +42,9 @@
     "date": "Data",
     "ago": "atrás",
     "userNotFound": "Usuário não encontrado",
+    "actions": "Ações",
+    "recentActivity": "Atividade Recente",
+    "noRecentGames": "Nenhuma partida encontrada ainda",
     "badges": "Distintivos",
     "total": "Total",
     "subscription": "Assinatura",
@@ -53,6 +56,8 @@
     "legacy": "LEGADO",
     "elite": "Elite",
     "collectionShort": "Coleção",
+    "achievementsUnlocked": "Conquistas Desbloqueadas",
+    "legendaryAchievements": "Conquistas Lendárias",
     "collection": {
       "empty": "Ainda não há música na sua coleção",
       "emptyDescription": "Crie sua primeira música no estúdio para vê-la aqui",

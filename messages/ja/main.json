@@ -1,7 +1,60 @@
 {
-  "main": {
-    "title": "Rhyffy",
-    "subtitle": "ビートを感じ、リズムをマスターしましょう。新しいリズムゲーム体験があなたを待っています。",
-    "buttonText": "ゲームを始める"
+  "hero": {
+    "badge": "リズムの未来",
+    "title1": "RHYTHM",
+    "title2": "REDEFINED",
+    "description": "精密なオーディオ分析と圧倒的なビジュアル幾何学の超越的な融合。純粋。没入。キネティック。",
+    "playNow": "今すぐプレイ",
+    "studio": "スタジオ"
+  },
+  "stats": {
+    "livePulse": "ライブ・パルス分析",
+    "fullMeta": "全メタデータ",
+    "activeNow": {
+      "label": "現在のプレイヤー",
+      "description": "同期されたリズミスト"
+    },
+    "globalBeats": {
+      "label": "グローバル・ビート",
+      "description": "ピーク時のパフォーマンスノート"
+    },
+    "library": {
+      "label": "ライブラリ",
+      "description": "分析された周波数"
+    },
+    "mastery": {
+      "label": "マスタリー",
+      "description": "世界平均の精度"
+    }
+  },
+  "featured": {
+    "badge": "ソニック・セレクション",
+    "title": "ホットリスト",
+    "description": "現在コミュニティを席巻している、厳選された周波数。精密にキュレートされた、純粋な運動エネルギー。",
+    "exploreAll": "すべてのトラックを探索",
+    "difficulty": "難易度",
+    "bpm": "BPM",
+    "initialize": "セッションを開始",
+    "trending": "トレンド周波数"
+  },
+  "premium": {
+    "title": "あなたの",
+    "highlight": "レゾナンスを拡大",
+    "description": "無制限のアップロード、職人レベルのワークツール、独占的な超高忠実度オーディオトラックをアンロック。",
+    "button": "プレミアムになる",
+    "stats": "コミュニティ統計"
+  },
+  "experience": {
+    "badge": "Technical Specifications",
+    "title": "THE RHYFFY ARCHITECTURE",
+    "p1": "At the heart of Rhyffy is a sophisticated neural analysis engine designed to decompose complex audio signals into playable rhythmic data. Unlike traditional rhythm games that rely on manual mapping, our system uses frequency transient detection and pattern recognition to ensure absolute synchronization between audio and gameplay.",
+    "p2": "Each session is an interplay between high-fidelity audio streams and dynamic interactive elements. Our Kinetic Feedback System provides sub-millisecond response times, allowing for a level of mastery that transcends standard rhythm mechanics. Whether you're navigating dense polymetric patterns or slow melodic flows, the engine adapts to provide a pure, immersive experience.",
+    "p3": "Rhyffy is built on a custom engineering stack that prioritizes low-latency audio processing and GPU-accelerated visual rendering. This technical foundation allows us to maintain stable performance even during the most intense high-BPM sequences, ensuring that your mastery is never limited by hardware constraints."
+  },
+  "footer": {
+    "description": "精密なエンジニアリングとリズムのキネティック・アートの交差点。インタラクティブ・オーディオの次なる次元を構築する。",
+    "protocol": "プロトコル",
+    "connect": "接続",
+    "copyright": "Rhyffy Interactive System © 2026 / すべてのベクトルが収束。"
   }
 }

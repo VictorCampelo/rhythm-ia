@@ -1,9 +1,10 @@
 'use client';
 
-import { createContext, useContext, ReactNode } from 'react';
-import { useUserPoints } from '@/hooks/use-user-points';
+import { UserPointsData, useUserPoints } from '@/hooks/use-user-points';
+import { createContext, ReactNode, useContext } from 'react';
 
 interface UserDataContextType {
+  data: UserPointsData | null;
   points: number;
   premiumFeatures: string[];
   hasActiveSubscription: boolean;

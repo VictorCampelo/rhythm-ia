@@ -43,7 +43,7 @@ export function StudioToolbar({
 }: StudioToolbarProps) {
   return (
     <TooltipProvider>
-      <div className='absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 p-1.5 bg-slate-900/80 backdrop-blur-md border border-slate-700/50 rounded-full shadow-2xl z-50'>
+      <div className='flex items-center gap-2 p-1.5 bg-slate-900/80 backdrop-blur-md border border-slate-700/50 rounded-full shadow-2xl z-50 pointer-events-auto'>
         {/* Edit Modes */}
         <div className='flex items-center gap-1 px-1 border-r border-slate-700/50 mr-1'>
           <Tooltip>
@@ -122,7 +122,7 @@ export function StudioToolbar({
 
         {/* Group Navigation (Contextual) */}
         {viewMode === 'group' && totalGroups > 0 && (
-          <div className='flex items-center gap-2 px-1'>
+          <div className='flex items-center gap-2 px-1 border-r border-slate-700/50 mr-1'>
             <Button
               variant='ghost'
               size='icon'
@@ -161,6 +161,15 @@ export function StudioToolbar({
             </Tooltip>
           </div>
         )}
+
+        {/* Mode Description */}
+        <div className='px-4 py-1'>
+          <span className='text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em] whitespace-nowrap'>
+            {editMode === 'view' && 'View Mode - Drag to move points'}
+            {editMode === 'add' && 'Add Mode - Click to add points'}
+            {editMode === 'remove' && 'Remove Mode - Click to delete points'}
+          </span>
+        </div>
       </div>
     </TooltipProvider>
   );

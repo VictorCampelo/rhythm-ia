@@ -1,6 +1,7 @@
 import { SubscriptionGuard } from '@/components/auth/SubscriptionGuard';
 import { DailyRewardModal } from '@/components/engagement/DailyRewardModal';
-import Navbar from '@/components/layout/Navbar';
+import { GameAccessProvider } from '@/contexts/GameAccessContext';
+import Navbar from '../../components/layout/Navbar';
 
 export default function MainLayout({
   children,
@@ -8,12 +9,10 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className='flex min-h-screen flex-col'>
+    <GameAccessProvider>
       <Navbar />
       <DailyRewardModal />
-      <main className='relative z-10 flex-1 overflow-y-auto pt-14'>
-        <SubscriptionGuard>{children}</SubscriptionGuard>
-      </main>
-    </div>
+      <SubscriptionGuard>{children}</SubscriptionGuard>
+    </GameAccessProvider>
   );
 }

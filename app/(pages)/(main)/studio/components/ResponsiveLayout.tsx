@@ -83,7 +83,7 @@ export function ResponsiveLayout({
       className='h-[calc(100vh-80px)] flex gap-4 p-4 overflow-hidden'
     >
       {/* Sidebar */}
-      <div className='w-80 flex-shrink-0 space-y-4 flex flex-col overflow-y-auto pr-2 custom-scrollbar'>
+      <div className='w-85 flex-shrink-0 space-y-4 flex flex-col overflow-y-auto pr-2 custom-scrollbar'>
         {controlPanel}
       </div>
 

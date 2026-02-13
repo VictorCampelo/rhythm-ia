@@ -275,11 +275,15 @@ export function PremiumSongsTab() {
       if (response.ok && data.success) {
         toast.success(data.data.message);
 
-        setAllSongs(prev =>
-          prev.map(song =>
-            song.songId === songId ? { ...song, isPurchased: true } : song
-          )
-        );
+        // Update the song item in the list - optimized to prevent all cards re-rendering
+        const songIndex = allSongs.findIndex(s => s.songId === songId);
+        if (songIndex !== -1) {
+          setAllSongs(prev => {
+            const newSongs = [...prev];
+            newSongs[songIndex] = { ...newSongs[songIndex], isPurchased: true };
+            return newSongs;
+          });
+        }
 
         if (selectedSong?.songId === songId) {
           setSelectedSong(prev =>
@@ -330,7 +334,11 @@ export function PremiumSongsTab() {
       <TabLayout
         showBackground
         header={
-          <TabFilterHeader title={t('tabs.premium.label', 'songs')}>
+          <div className='space-y-4'>
+            <TabFilterHeader
+              title={t('tabs.premium.label', 'songs')}
+              subtitle={t('tabs.premium.subtitle', 'songs')}
+            />
             <SearchFilter
               searchTerm={searchQuery}
               setSearchTerm={value => {
@@ -339,7 +347,7 @@ export function PremiumSongsTab() {
               }}
               filters={[
                 {
-                  name: 'genre',
+                  name: t('tabs.premium.genre', 'songs'),
                   value: genreFilter,
                   options: [
                     {
@@ -364,20 +372,9 @@ export function PremiumSongsTab() {
               hasActiveFilters={!!(searchQuery || genreFilter !== 'all')}
               filteredCount={filteredSongs.length}
             />
-          </TabFilterHeader>
+          </div>
         }
       >
-        <div className='text-sm text-slate-400 mb-2'>
-          {t('tabs.premium.showingResults', 'songs')
-            .replace('{start}', String(songs.length > 0 ? startIndex + 1 : 0))
-            .replace(
-              '{end}',
-              String(
-                Math.min(startIndex + ITEMS_PER_PAGE, filteredSongs.length)
-              )
-            )
-            .replace('{total}', String(filteredSongs.length))}
-        </div>
         <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-10 pt-2'>
           {songs.map((song, index) => {
             const songPrice = song.price || song.pointPrice || 0;

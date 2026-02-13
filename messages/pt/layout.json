@@ -8,7 +8,9 @@
     "profile": "Perfil",
     "achievements": "Conquistas",
     "menu": "Menu",
-    "toggleMenu": "Alternar menu"
+    "toggleMenu": "Alternar menu",
+    "settings": "Temas",
+    "challenges": "Objetivos"
   },
   "hero": {
     "pulseIndicator": "Indicador de pulso"
@@ -31,5 +33,15 @@
     "readyForAnalysis": "Pronto para análise",
     "analyzeAndPlay": "Analisar e Jogar",
     "support": "Suporte: MP3, WAV, OGG, FLAC"
+  },
+  "common": {
+    "footer": {
+      "about": "Sobre",
+      "privacy": "Privacidade",
+      "legal": "Legal",
+      "donate": "Doar",
+      "contact": "Contato",
+      "faq": "FAQ"
+    }
   }
 }

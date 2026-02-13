@@ -1,0 +1,13 @@
+{
+  "title": "Colores de las Notas",
+  "selectTheme": "Elige tu Tema de Colores",
+  "selectThemeDesc": "Personaliza los colores de las notas del juego",
+  "currentTheme": "Tema Actual",
+  "currentThemeDesc": "Vista previa de colores actuales",
+  "circle": "Círculo",
+  "diamond": "Diamante",
+  "hexagon": "Hexágono",
+  "themeChanged": "Tema cambiado exitosamente",
+  "themeChangeFailed": "Error al guardar configuraciones",
+  "notOwned": "No posees este tema"
+}

@@ -13,6 +13,15 @@
     "copy": "Copiar",
     "copied": "Copiado!",
     "unknownSong": "Música Desconhecida",
-    "rankingUnavailable": "Ranking indisponível para músicas enviadas."
+    "rankingUnavailable": "Ranking indisponível para músicas enviadas.",
+    "openShare": "Abrir Menu de Compartilhamento",
+    "summaryExcellent": "Excelente Desempenho!",
+    "summaryGreat": "Ótimo Trabalho!",
+    "summaryGood": "Bom Esforço!",
+    "perfect": "Perfeitas",
+    "good": "Boas",
+    "miss": "Erros",
+    "watchReplay": "Assistir Replay",
+    "interrupted": "Partida Interrompida"
   }
 }

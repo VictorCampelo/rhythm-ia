@@ -18,7 +18,8 @@ export async function POST() {
         price: 250,
         requiredFeature: 'exclusive_music_access',
         previewUrl: '/previews/cyber-dreams.mp3',
-        coverArt: '/covers/cyber-dreams.jpg',
+        imageUrl:
+          'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&h=400&fit=crop',
         notes: {
           easy: [],
           medium: [],
@@ -44,7 +45,8 @@ export async function POST() {
         price: 180,
         requiredFeature: 'exclusive_music_access',
         previewUrl: '/previews/neon-nights.mp3',
-        coverArt: '/covers/neon-nights.jpg',
+        imageUrl:
+          'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=400&fit=crop',
         notes: {
           easy: [],
           medium: [
@@ -70,7 +72,8 @@ export async function POST() {
         price: 300,
         requiredFeature: 'exclusive_music_access',
         previewUrl: '/previews/quantum-leap.mp3',
-        coverArt: '/covers/quantum-leap.jpg',
+        imageUrl:
+          'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&h=400&fit=crop',
         notes: {
           easy: [],
           medium: [],
@@ -97,7 +100,8 @@ export async function POST() {
         price: 120,
         requiredFeature: 'exclusive_music_access',
         previewUrl: '/previews/starlight-serenade.mp3',
-        coverArt: '/covers/starlight-serenade.jpg',
+        imageUrl:
+          'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=400&h=400&fit=crop',
         notes: {
           easy: [
             { time: 2000, position: 0, type: 'tap' },
@@ -123,7 +127,8 @@ export async function POST() {
         price: 280,
         requiredFeature: 'exclusive_music_access',
         previewUrl: '/previews/bass-revolution.mp3',
-        coverArt: '/covers/bass-revolution.jpg',
+        imageUrl:
+          'https://images.unsplash.com/photo-1487180144351-b8472da7d491?w=400&h=400&fit=crop',
         notes: {
           easy: [],
           medium: [],
@@ -150,7 +155,8 @@ export async function POST() {
         price: 200,
         requiredFeature: 'exclusive_music_access',
         previewUrl: '/previews/retro-fusion.mp3',
-        coverArt: '/covers/retro-fusion.jpg',
+        imageUrl:
+          'https://images.unsplash.com/photo-1511379938547-c1f69b13d835?w=400&h=400&fit=crop',
         notes: {
           easy: [],
           medium: [

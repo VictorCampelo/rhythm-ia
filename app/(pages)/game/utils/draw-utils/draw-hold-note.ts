@@ -75,14 +75,11 @@ export const drawHoldNote = (
 
   // 2. Desenhar brilho se estiver segurando
   if (isHolding) {
-    ctx.shadowBlur = 20;
-    ctx.shadowColor = '#FFFFFF';
     ctx.beginPath();
     ctx.arc(startX, startY, baseRadius * 1.1, 0, PI2);
     ctx.strokeStyle = '#FFFFFF';
     ctx.lineWidth = 3;
     ctx.stroke();
-    ctx.shadowBlur = 0;
   }
 
   ctx.restore();

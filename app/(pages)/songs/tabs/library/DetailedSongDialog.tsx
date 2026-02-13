@@ -18,6 +18,7 @@ import { DEBUG_MODE } from '@/constants/debug';
 import type { GameResultWithUser } from '@/lib/types/collections';
 import { Music as MusicType } from '@/lib/types/collections';
 import { Difficulty } from '@/lib/types/game-canvas-types';
+import { slugify } from '@/lib/utils/slugify';
 import { useIntl } from '@/providers/IntlProvider';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BarChart3, Play, Star, Trophy, User, X } from 'lucide-react';
@@ -87,9 +88,11 @@ export function DetailedSongDialog({
     if (detailedSong?.songId) {
       setShowLeaderboard(false);
       onClose();
-      router.push(`/songs/${detailedSong.songId}/results`);
+      // Usamos o slugify para garantir que o redirecionamento bata com a URL canônica
+      const targetSlug = slugify(detailedSong.title || detailedSong.songId);
+      router.push(`/songs/${targetSlug}/results`);
     }
-  }, [detailedSong?.songId, onClose, router]);
+  }, [detailedSong?.songId, detailedSong?.title, onClose, router]);
 
   if (!detailedSong) return null;
 

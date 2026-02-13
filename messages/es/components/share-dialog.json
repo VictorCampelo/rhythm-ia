@@ -2,5 +2,6 @@
   "shareYourResult": "Comparte tu Resultado",
   "showFriendsScore": "¡Muestra a tus amigos tu increíble puntuación!",
   "shareOnTwitter": "Compartir en Twitter",
-  "shareOnWhatsApp": "Compartir en WhatsApp"
+  "shareOnWhatsApp": "Compartir en WhatsApp",
+  "shareText": "¡Hice {score} puntos con {accuracy}% de precisión en {songName}! ¿Puedes superarme? #Rhyffy"
 }

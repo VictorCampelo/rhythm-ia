@@ -14,7 +14,7 @@ export function UserPointsProgress(props: {
         <CardHeader>
           <CardTitle className='flex items-center gap-3 text-xl'>
             <Coins className='w-6 h-6 text-yellow-500' />
-            {props.t('profile.points', 'profile')}
+            {props.t('profile.points')}
           </CardTitle>
         </CardHeader>
         <CardContent className='p-6'>
@@ -22,7 +22,7 @@ export function UserPointsProgress(props: {
             {props.userPoints?.totalPoints.toLocaleString() ?? 0}
           </p>
           <p className='text-xs font-bold uppercase tracking-wider text-muted-foreground mt-1'>
-            {props.t('profile.totalAccumulated', 'profile')}
+            {props.t('profile.totalAccumulated')}
           </p>
         </CardContent>
       </Card>
@@ -30,7 +30,7 @@ export function UserPointsProgress(props: {
         <CardHeader>
           <CardTitle className='flex items-center gap-2'>
             <Star className='w-4 h-4 text-yellow-500' />
-            {props.t('profile.progress', 'profile')}
+            {props.t('profile.progress')}
           </CardTitle>
         </CardHeader>
         <CardContent className='p-6'>
@@ -41,7 +41,7 @@ export function UserPointsProgress(props: {
             %
           </p>
           <p className='text-xs font-bold uppercase tracking-wider text-muted-foreground mt-1'>
-            {props.t('profile.achievementsCompleted', 'profile')}
+            {props.t('profile.achievementsCompleted')}
           </p>
         </CardContent>
       </Card>

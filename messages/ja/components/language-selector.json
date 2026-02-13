@@ -1,3 +1,8 @@
 {
-  "selectLanguage": "言語を選択"
+  "selectLanguage": "言語を選択",
+  "portuguese": "ポルトガル語",
+  "english": "英語",
+  "spanish": "スペイン語",
+  "japanese": "日本語",
+  "chinese": "中国語"
 }

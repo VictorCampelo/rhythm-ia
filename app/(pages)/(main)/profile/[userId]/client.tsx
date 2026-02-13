@@ -90,9 +90,7 @@ export function UserProfileClient({ userId }: UserProfileClientProps) {
 
   if (!user) {
     return (
-      <div className='text-center p-6 sm:p-8'>
-        {t('profile.userNotFound', 'profile')}
-      </div>
+      <div className='text-center p-6 sm:p-8'>{t('profile.userNotFound')}</div>
     );
   }
 

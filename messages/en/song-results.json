@@ -9,6 +9,7 @@
   },
   "userScore": {
     "title": "Your Best Score",
+    "subtitle": "Your personal best performance",
     "share": "Share",
     "score": "Score",
     "rank": "Rank",
@@ -24,7 +25,7 @@
   "stats": {
     "combo": "x",
     "accuracy": "%",
-    "goodNotes": "",
-    "missNotes": ""
+    "goodNotes": "Good Notes",
+    "missNotes": "Miss Notes"
   }
 }

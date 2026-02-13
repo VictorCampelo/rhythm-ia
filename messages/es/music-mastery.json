@@ -1,0 +1,26 @@
+{
+  "musicMastery": "Dominio Musical",
+  "yourMastery": "Tu Dominio",
+  "level": "Nivel",
+  "masteryLevels": {
+    "0": "Principiante",
+    "1": "Novato",
+    "2": "Aprendiz",
+    "3": "Experto",
+    "4": "Maestro",
+    "5": "Maestro",
+    "6": "Gran Maestro",
+    "7": "Leyenda",
+    "8": "Mitico",
+    "9": "Eterno",
+    "10": "Transcendente"
+  },
+  "bestScore": "Mejor Puntuación",
+  "bestAccuracy": "Mejor Precisión",
+  "bestCombo": "Mejor Combo",
+  "perfectPlays": "Jugadas Perfectas",
+  "nextLevelProgress": "Progreso Siguiente Nivel",
+  "totalPlays": "Total de Jugadas",
+  "lastPlayed": "Última Jugada",
+  "topPlayers": "Mejores Jugadores"
+}

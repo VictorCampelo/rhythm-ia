@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { itemId, musicId, cost: clientCost } = body;
+    const { itemId, musicId } = body;
 
     if (itemId) {
       const cost = STORE_ITEM_COST_BY_ID[itemId];
@@ -48,12 +48,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(createSuccessResponse({ success: true }));
     }
 
-    if (musicId != null && clientCost != null) {
-      const result = await purchaseMusic(
-        session.user.email,
-        musicId,
-        Number(clientCost)
-      );
+    if (musicId != null) {
+      const result = await purchaseMusic(session.user.email, musicId);
       if (!result.success) {
         return NextResponse.json(
           createErrorResponse('BAD_REQUEST', result.error || 'Purchase failed'),

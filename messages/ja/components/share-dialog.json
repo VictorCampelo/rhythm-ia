@@ -1,6 +1,7 @@
 {
-  "shareYourResult": "結果を共有",
-  "showFriendsScore": "友達に素晴らしいスコアを見せよう！",
-  "shareOnTwitter": "Twitterで共有",
-  "shareOnWhatsApp": "WhatsAppで共有"
+  "shareYourResult": "結果をシェア",
+  "showFriendsScore": "友達にあなたの素晴らしいスコアを見せよう！",
+  "shareOnTwitter": "Twitterでシェア",
+  "shareOnWhatsApp": "WhatsAppでシェア",
+  "shareText": "{songName}で{score}ポイント、精度{accuracy}%を達成しました！私を超えられますか？#Rhyffy"
 }

@@ -27,5 +27,9 @@
     "highQuality": "使用高质量MP3文件",
     "maxSize": "最大大小：15MB",
     "avoidShort": "避免非常短的歌曲"
+  },
+  "labels": {
+    "noFileSelected": "未选择文件",
+    "uploadToStart": "上传文件以开始游戏"
   }
 }

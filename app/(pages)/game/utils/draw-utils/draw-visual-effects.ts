@@ -7,7 +7,8 @@ const TEXT_MOVE_SPEED = 1.2;
 const SHOCKWAVE_LIFE_BASE = 15;
 const SHOCKWAVE_EXPANSION_RATE = 0.12;
 const SHOCKWAVE_OPACITY_BASE = 0.3;
-const FLASH_LIFE_BASE = 2;
+const MAX_SHOCKWAVES = 5;
+const MAX_PARTICLES = 20;
 
 // Simplified object pools for better performance
 class ObjectPool<T> {
@@ -108,19 +109,6 @@ interface ParticleEffect {
 //   color: string;
 //   size: number;
 // }
-
-const getTextFromPool = (): TextEffect => {
-  return textPool.get(() => ({
-    id: 0,
-    text: '',
-    x: 0,
-    y: 0,
-    color: '#FFFFFF',
-    size: 16,
-    opacity: 1,
-    life: TEXT_LIFE_BASE,
-  }));
-};
 
 const getShockwaveFromPool = (): ShockwaveEffect => {
   return shockwavePool.get(() => ({
@@ -227,8 +215,7 @@ export const showHitEffect = (
   nextEffectId: MutableRefObject<number>,
   _isMobile: boolean,
   performanceMode: boolean,
-  canvas: HTMLCanvasElement,
-  t: (key: string, namespace?: string) => string
+  canvas: HTMLCanvasElement
 ) => {
   const { shockwaves, particles } = visualEffectsRef.current;
 
@@ -248,7 +235,7 @@ export const showHitEffect = (
   */
 
   if (!performanceMode) {
-    // Shockwave effect
+    // Smaller, lighter shockwave effect
     const shockwave = getShockwaveFromPool();
     shockwave.id = nextEffectId.current;
     shockwave.x = hitEffect.x;
@@ -256,40 +243,38 @@ export const showHitEffect = (
     shockwave.radius = 0;
     shockwave.maxRadius =
       Math.min(canvas.width, canvas.height) *
-      (hitEffect.isPerfect ? 0.15 : 0.1);
+      (hitEffect.isPerfect ? 0.08 : 0.05); // Reduced size
     shockwave.color = hitEffect.color;
-    shockwave.life = SHOCKWAVE_LIFE_BASE;
+    shockwave.life = SHOCKWAVE_LIFE_BASE * 0.7; // Shorter life
 
+    if (shockwaves.length >= MAX_SHOCKWAVES) {
+      returnShockwaveToPool(shockwaves.shift()!);
+    }
     shockwaves.push(shockwave);
 
-    // Particles for hit feedback
-    const particleCount = hitEffect.isPerfect ? 8 : 5;
+    // Fewer, smaller particles
+    const particleCount = hitEffect.isPerfect ? 2 : 1; // Reduced count
     for (let i = 0; i < particleCount; i++) {
       const particle = getParticleFromPool();
       particle.x = hitEffect.x;
       particle.y = hitEffect.y;
       const angle =
         (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.2;
-      const speed = 2 + Math.random() * 2.5;
+      const speed = 1.5 + Math.random() * 1.5; // Slower speed
       particle.vx = Math.cos(angle) * speed;
       particle.vy = Math.sin(angle) * speed;
-      particle.life = 25;
-      particle.maxLife = 25;
+      particle.life = 18; // Shorter life
+      particle.maxLife = 18;
       particle.color = hitEffect.color;
-      particle.size = 1.5 + Math.random();
+      particle.size = 1.2 + Math.random() * 0.6; // Smaller size
 
+      if (particles.length >= MAX_PARTICLES) {
+        returnParticleToPool(particles.shift()!);
+      }
       particles.push(particle);
     }
 
-    // Flash for perfect hits
-    if (hitEffect.isPerfect) {
-      visualEffectsRef.current.flash = {
-        life: FLASH_LIFE_BASE,
-        maxLife: FLASH_LIFE_BASE,
-        opacity: 0.06,
-        color: hitEffect.color,
-      };
-    }
+    // Flash effect disabled for perfect hits
   }
 
   nextEffectId.current++;
@@ -298,7 +283,7 @@ export const showHitEffect = (
 // Cache DPI for performance
 let cachedDpr = 1;
 if (typeof globalThis.window !== 'undefined') {
-  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 2);
 }
 
 export const updateVisualEffects = (
@@ -372,8 +357,6 @@ export const updateVisualEffects = (
       ctx.globalAlpha = shockOpacity;
       ctx.strokeStyle = s.color;
       ctx.lineWidth = 1.5 + lifeRatio;
-      ctx.shadowColor = s.color;
-      ctx.shadowBlur = 4;
       ctx.beginPath();
       ctx.arc(s.x | 0, s.y | 0, s.radius | 0, 0, Math.PI * 2);
       ctx.stroke();

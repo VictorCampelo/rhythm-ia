@@ -1,7 +1,4 @@
 import GameCanvas from '@/(pages)/game/components/GameCanvas';
-import GameModeSelector, {
-  CompactGameModeSelector,
-} from '@/(pages)/game/components/GameModeSelector';
 import GameOverModal from '@/(pages)/game/components/GameOverModal';
 import HealthBar from '@/(pages)/game/components/HealthBar';
 import { useHealthSystem } from '@/(pages)/game/hooks/use-health-system';
@@ -29,7 +26,6 @@ interface MobileLayoutProps {
   resetGame: () => void;
   artworkUrl: string | null;
   gameMode: GameMode;
-  onGameModeChange: (mode: GameMode) => void;
 }
 
 export default function GameLayout({
@@ -47,7 +43,6 @@ export default function GameLayout({
   resetGame,
   artworkUrl,
   gameMode,
-  onGameModeChange,
 }: MobileLayoutProps) {
   const { t } = useIntl();
   const router = useRouter();
@@ -197,37 +192,20 @@ export default function GameLayout({
           )}
         </div>
 
-        {isMobile ? (
-          <div className='flex-1 min-h-0 relative m-2 sm:m-3 md:m-4 flex flex-col'>
-            <div className='absolute inset-0 w-full min-h-0 overflow-hidden shadow-lg bg-black/35 backdrop-blur-sm rounded-lg border border-white/10'>
-              <GameCanvas
-                gameState={gameState}
-                musicPlayer={musicPlayer}
-                isPlaying={state === 'playing'}
-                isMobile={isMobile}
-                combo={combo}
-                performanceMode={performanceMode}
-                artworkUrl={artworkUrl}
-                onHit={handleHitWithHealth}
-              />
-            </div>
+        <div className='flex-1 min-h-0 flex items-center justify-center p-2 sm:p-3'>
+          <div className='w-full max-w-[min(95vw,1024px)] h-full min-h-[360px] relative rounded-lg overflow-hidden shadow-lg bg-black/35 backdrop-blur-sm border border-white/10'>
+            <GameCanvas
+              gameState={gameState}
+              musicPlayer={musicPlayer}
+              isPlaying={state === 'playing'}
+              isMobile={isMobile}
+              combo={combo}
+              performanceMode={performanceMode}
+              artworkUrl={artworkUrl}
+              onHit={handleHitWithHealth}
+            />
           </div>
-        ) : (
-          <div className='flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4'>
-            <div className='w-full max-w-[min(80vw,1024px)] h-full min-h-0 relative rounded-lg overflow-hidden shadow-lg bg-black/35 backdrop-blur-sm border border-white/10'>
-              <GameCanvas
-                gameState={gameState}
-                musicPlayer={musicPlayer}
-                isPlaying={state === 'playing'}
-                isMobile={isMobile}
-                combo={combo}
-                performanceMode={performanceMode}
-                artworkUrl={artworkUrl}
-                onHit={handleHitWithHealth}
-              />
-            </div>
-          </div>
-        )}
+        </div>
 
         <div className='shrink-0 px-2 py-2 sm:py-3 bg-gradient-to-r from-black/70 via-purple-900/20 to-black/70 backdrop-blur-xl border-t border-purple-500/30 shadow-inner'>
           <div className='flex flex-wrap justify-center items-center gap-2 sm:gap-3 max-w-2xl sm:max-w-xl mx-auto'>
@@ -271,46 +249,6 @@ export default function GameLayout({
                 </span>
               </div>
             </Button>
-            {isMobile ? (
-              <CompactGameModeSelector
-                selectedMode={gameMode}
-                onModeChange={onGameModeChange}
-                disabled={state === 'playing'}
-              />
-            ) : (
-              <GameModeSelector
-                selectedMode={gameMode}
-                onModeChange={onGameModeChange}
-                disabled={state === 'playing'}
-              />
-            )}
-            {/* <Button
-              onClick={() => setPerformanceMode(!performanceMode)}
-              className='flex-1 bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 border-0 rounded-xl h-14 shadow-lg hover:shadow-amber-700/30 transition-all hover:scale-105'
-              title={
-                performanceMode
-                  ? t('gameLayout.performanceModeOn', 'rhythmGame')
-                  : t('gameLayout.performanceModeOff', 'rhythmGame')
-              }
-            >
-              <div className='flex items-center justify-center gap-2'>
-                {performanceMode ? (
-                  <>
-                    <ZapOff className='h-6 w-6' />
-                    <span className='hidden sm:inline font-medium'>
-                      {t('gameLayout.quality', 'rhythmGame')}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Zap className='h-6 w-6' />
-                    <span className='hidden sm:inline font-medium'>
-                      {t('gameLayout.performance', 'rhythmGame')}
-                    </span>
-                  </>
-                )}
-              </div>
-            </Button> */}
           </div>
         </div>
       </div>

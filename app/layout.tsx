@@ -1,6 +1,7 @@
+import { AdSense } from '@/components/ads/AdSense';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import { ImagePreloader } from '@/components/common/ImagePreloader';
-import { Toaster } from '@/components/ui/toaster';
+import { Toaster } from '@/components/ui/sonner';
 import { UserDataProvider } from '@/contexts/UserDataContext';
 import '@/globals.css';
 import { cn } from '@/lib/utils/tw-merge';
@@ -102,11 +103,7 @@ export default function RootLayout({
           content='black-translucent'
         />
         <meta name='mobile-web-app-capable' content='yes' />
-        <script
-          async
-          src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2896676192948976'
-          crossOrigin='anonymous'
-        />
+        <AdSense />
       </head>
       <body
         className={cn(
@@ -125,7 +122,7 @@ export default function RootLayout({
                 <ImagePreloader />
                 <div className='fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent pointer-events-none' />
                 <div className='fixed inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-pink-900/20 via-transparent to-transparent pointer-events-none' />
-                {children}
+                <main>{children}</main>
                 <Toaster />
               </UserDataProvider>
             </AuthProvider>

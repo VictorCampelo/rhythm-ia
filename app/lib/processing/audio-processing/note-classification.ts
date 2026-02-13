@@ -17,6 +17,9 @@ export interface NoteClassificationThresholds {
   CENTROID_TREBLE_THRESHOLD: number;
   CENTROID_MID_LOW_THRESHOLD: number;
   CENTROID_MID_HIGH_THRESHOLD: number;
+  energyWeight?: number;
+  centroidWeight?: number;
+  fluxBoost?: number;
 }
 
 // Pesos para classificação por energia dominante
@@ -26,9 +29,6 @@ const ENERGY_WEIGHTS = {
   treble: { bass: 0.1, mid: 0.3, treble: 1.2 },
 } as const;
 
-// Constantes para ajuste fino
-const FLUX_BOOST_THRESHOLD = 0.5;
-const FLUX_BOOST_FACTOR = 1.15;
 const CENTROID_WEIGHT = 0.4;
 const ENERGY_WEIGHT = 0.6;
 const MIN_DOMINANCE_RATIO = 1.2;
@@ -42,8 +42,10 @@ function calculateNoteScores(
   mr: number,
   tr: number,
   centroidNorm: number,
-  fluxFactor: number
+  fluxFactor: number,
+  weights: { energy: number; centroid: number }
 ): Record<NoteType, number> {
+  const { energy: ENERGY_WEIGHT, centroid: CENTROID_WEIGHT } = weights;
   // Score baseado em energia com pesos
   const bassEnergy =
     br * ENERGY_WEIGHTS.bass.bass +
@@ -159,6 +161,8 @@ export function decideNoteType(
   );
 
   // Fator de flux com boost para transientes fortes
+  const FLUX_BOOST_THRESHOLD = 0.5;
+  const FLUX_BOOST_FACTOR = thresholds.fluxBoost || 1.15;
   const fluxFactor = Math.min(
     MAX_FLUX_FACTOR,
     1 +
@@ -182,7 +186,10 @@ export function decideNoteType(
   }
 
   // Fallback: scoring ponderado
-  const scores = calculateNoteScores(br, mr, tr, centroidNorm, fluxFactor);
+  const scores = calculateNoteScores(br, mr, tr, centroidNorm, fluxFactor, {
+    energy: thresholds.energyWeight ?? ENERGY_WEIGHT,
+    centroid: thresholds.centroidWeight ?? CENTROID_WEIGHT,
+  });
 
   // Encontrar o tipo com maior score
   let maxScore = -Infinity;

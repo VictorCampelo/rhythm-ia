@@ -106,22 +106,22 @@ async function logAuditEntry(db: Db, entry: AuditLogEntry): Promise<void> {
   }
 }
 
-// Deduct points within transaction
 async function deductPoints(
   db: Db,
   userId: string,
-  currentPoints: number,
-  cost: number
+  cost: number,
+  session?: any
 ): Promise<void> {
   await db.collection('userPoints').updateOne(
     { userId },
     {
-      $set: {
-        totalPoints: currentPoints - cost,
-        updatedAt: new Date(),
+      $inc: {
+        totalPoints: -cost,
+        totalSpent: cost,
       },
-      $inc: { totalSpent: cost },
-    }
+      $set: { updatedAt: new Date() },
+    },
+    { session }
   );
 }
 
@@ -201,8 +201,19 @@ export async function purchasePremiumFeature(
 
   try {
     await session.withTransaction(async () => {
+      // Re-validate points INSIDE transaction (Double Spending Fix)
+      const pointsTransactionValidation = await validateUserPoints(
+        userId,
+        cost
+      );
+      if (!pointsTransactionValidation.valid) {
+        throw new Error(
+          pointsTransactionValidation.error || 'Insufficient points'
+        );
+      }
+
       // Deduct points using consolidated function
-      await deductPoints(db, userId, previousBalance, cost);
+      await deductPoints(db, userId, cost, session);
 
       if (featureMetadata?.isConsumable) {
         // Increment usage count for consumable features in userPremiumFeatures collection
@@ -220,7 +231,7 @@ export async function purchasePremiumFeature(
               totalUsed: 0,
             },
           },
-          { upsert: true }
+          { upsert: true, session }
         );
 
         // Also ensure it's in the users.premiumFeatures array for backward compatibility checks
@@ -231,7 +242,7 @@ export async function purchasePremiumFeature(
             $addToSet: { premiumFeatures: itemId },
             $set: { updatedAt: new Date() },
           },
-          { upsert: true }
+          { upsert: true, session }
         );
       } else {
         // Standard permanent unlock
@@ -241,20 +252,23 @@ export async function purchasePremiumFeature(
             $addToSet: { premiumFeatures: itemId },
             $set: { updatedAt: new Date() },
           },
-          { upsert: true }
+          { upsert: true, session }
         );
       }
 
       // Log purchase
-      await db.collection('purchases').insertOne({
-        userEmail,
-        itemId,
-        cost,
-        purchasedAt: new Date(),
-        type: 'premium_feature',
-        transactionId,
-        isConsumable: !!featureMetadata?.isConsumable,
-      });
+      await db.collection('purchases').insertOne(
+        {
+          userEmail,
+          itemId,
+          cost,
+          purchasedAt: new Date(),
+          type: 'premium_feature',
+          transactionId,
+          isConsumable: !!featureMetadata?.isConsumable,
+        },
+        { session }
+      );
 
       // Apply feature using handler if available (non-consumable only or immediate effect)
       if (featureHandler && !featureMetadata?.isConsumable) {
@@ -516,8 +530,19 @@ export async function purchaseSubscription(
 
   try {
     await session.withTransaction(async () => {
+      // Re-validate points INSIDE transaction (Double Spending Fix)
+      const pointsTransactionValidation = await validateUserPoints(
+        userId,
+        cost
+      );
+      if (!pointsTransactionValidation.valid) {
+        throw new Error(
+          pointsTransactionValidation.error || 'Insufficient points'
+        );
+      }
+
       // Deduct points using consolidated function
-      await deductPoints(db, userId, previousBalance, cost);
+      await deductPoints(db, userId, cost, session);
 
       // Set subscription details
       const subscriptionExpiry = new Date();
@@ -535,20 +560,23 @@ export async function purchaseSubscription(
             updatedAt: new Date(),
           },
         },
-        { upsert: true }
+        { upsert: true, session }
       );
 
       // Log subscription purchase
-      await db.collection('purchases').insertOne({
-        userEmail,
-        itemId: planId,
-        cost,
-        purchasedAt: new Date(),
-        type: 'subscription',
-        subscriptionDuration: duration,
-        isYearly,
-        transactionId,
-      });
+      await db.collection('purchases').insertOne(
+        {
+          userEmail,
+          itemId: planId,
+          cost,
+          purchasedAt: new Date(),
+          type: 'subscription',
+          subscriptionDuration: duration,
+          isYearly,
+          transactionId,
+        },
+        { session }
+      );
 
       // Apply subscription features using feature handlers
       await applySubscriptionFeatures(userEmail, planId, db);
@@ -596,13 +624,31 @@ export async function purchaseSubscription(
   }
 }
 
-// Individual Music Purchase
 export async function purchaseMusic(
   userEmail: string,
-  musicId: string,
-  cost: number
+  musicId: string
 ): Promise<PurchaseResult> {
   const { db } = await connectToDatabase();
+
+  // 1. Fetch authoritative price from database (Pricing Injection Fix)
+  const musicMetadata = await db
+    .collection('musics')
+    .findOne({ songId: musicId });
+  if (!musicMetadata) {
+    // Check userMusics if not in main collection
+    const userMusicMetadata = await db
+      .collection('userMusics')
+      .findOne({ songId: musicId });
+    if (!userMusicMetadata) {
+      return {
+        success: false,
+        error: 'Music not found',
+        errorCode: 'INVALID_FEATURE',
+      };
+    }
+  }
+
+  const cost = musicMetadata?.price ?? 100; // Default or fetched price
 
   // Consolidated validation
   const userValidation = await validateUser(userEmail);
@@ -653,8 +699,19 @@ export async function purchaseMusic(
 
   try {
     await session.withTransaction(async () => {
+      // Re-validate points INSIDE transaction (Double Spending Fix)
+      const pointsTransactionValidation = await validateUserPoints(
+        userId,
+        cost
+      );
+      if (!pointsTransactionValidation.valid) {
+        throw new Error(
+          pointsTransactionValidation.error || 'Insufficient points'
+        );
+      }
+
       // Deduct points using consolidated function
-      await deductPoints(db, userId, previousBalance, cost);
+      await deductPoints(db, userId, cost, session);
 
       // Add music to owned list
       await db.collection('users').updateOne(
@@ -663,19 +720,22 @@ export async function purchaseMusic(
           $addToSet: { ownedMusic: musicId },
           $set: { updatedAt: new Date() },
         },
-        { upsert: true }
+        { upsert: true, session }
       );
 
       // Log music purchase
-      await db.collection('purchases').insertOne({
-        userEmail,
-        itemId: `music_${musicId}`,
-        musicId,
-        cost,
-        purchasedAt: new Date(),
-        type: 'individual_music',
-        transactionId,
-      });
+      await db.collection('purchases').insertOne(
+        {
+          userEmail,
+          itemId: `music_${musicId}`,
+          musicId,
+          cost,
+          purchasedAt: new Date(),
+          type: 'individual_music',
+          transactionId,
+        },
+        { session }
+      );
 
       // Log audit entry
       await logAuditEntry(db, {

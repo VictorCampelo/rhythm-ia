@@ -9,6 +9,7 @@
     "claim": "Claim Reward",
     "startStreak": "Start your streak today! Log in tomorrow to earn a 50% bonus.",
     "maintainStreak": "You've maintained a {count}-day streak! Keep it up for even better rewards.",
-    "success": "You claimed {amount} points!"
+    "success": "You claimed {amount} points!",
+    "streakProgress": "Streak Progress"
   }
 }

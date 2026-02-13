@@ -21,9 +21,9 @@ export function UserPointsDisplay() {
   }
 
   return (
-    <Badge className='flex items-center gap-1 px-2.5 py-1 bg-gradient-to-r from-yellow-500/15 to-orange-500/15 text-yellow-200 border border-yellow-500/25 hover:from-yellow-500/25 hover:to-orange-500/25 transition-all duration-200'>
-      <Coins className='w-3 h-3' />
-      <span className='font-semibold text-xs leading-none'>
+    <Badge className='flex items-center gap-1 h-9 px-3 py-0 rounded-full bg-gradient-to-r from-yellow-500/15 to-orange-500/15 text-yellow-200 border border-yellow-500/25 hover:from-yellow-500/25 hover:to-orange-500/25 transition-all duration-200'>
+      <Coins className='w-3.5 h-3.5' />
+      <span className='font-bold text-[11px] leading-none uppercase tracking-tight'>
         {points?.toLocaleString() || 0}
       </span>
     </Badge>

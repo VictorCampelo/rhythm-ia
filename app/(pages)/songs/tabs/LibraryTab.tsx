@@ -6,18 +6,21 @@ import { Difficulty } from '@/lib/types/game-canvas-types';
 import { useIntl } from '@/providers/IntlProvider';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { SearchFilter } from '../../../components/ui/search-filter';
 import {
-  backdropVariants,
-  containerVariants,
-} from './shared/tab-motion-variants';
-import { TabFilterHeader } from './shared/TabFilterHeader';
-import { TabLayout } from './shared/TabLayout';
-import { TabLoadingGrid } from './shared/TabLoadingGrid';
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from 'react';
+import { SearchFilter } from '../../../components/ui/search-filter';
 import { DetailedSongDialog } from './library/DetailedSongDialog';
 import { PremiumNotice } from './library/PremiumNotice';
 import { SongCard } from './library/SongCard';
+import { TabFilterHeader } from './shared/TabFilterHeader';
+import { TabLayout } from './shared/TabLayout';
+import { TabLoadingGrid } from './shared/TabLoadingGrid';
+import { containerVariants } from './shared/tab-motion-variants';
 
 interface LibraryTabProps {
   onStartPreloaded: (music: MusicType, difficulty: Difficulty) => void;
@@ -43,6 +46,7 @@ export default function LibraryTab({
   const [musics, setMusics] = useState<MusicType[]>([]);
   const [loading, setLoading] = useState(true);
   const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
+  const [, startTransition] = useTransition();
 
   useEffect(() => {
     const fetchMusic = async () => {
@@ -97,9 +101,9 @@ export default function LibraryTab({
     fetchMusic();
   }, [isLoggedIn]);
 
-  const handleImageError = (songId: string) => {
+  const handleImageError = useCallback((songId: string) => {
     setImageErrors(prev => new Set(prev).add(songId));
-  };
+  }, []);
 
   const canAccessSong = useCallback(
     (song: MusicType): boolean => {
@@ -173,129 +177,113 @@ export default function LibraryTab({
     setDetailedSong(song);
   }, []);
 
+  const handleHoverSong = useCallback(
+    (song: MusicType | null) => {
+      startTransition(() => {
+        setHoveredSong(song);
+      });
+    },
+    [startTransition]
+  );
+
+  const musicDifficulty = [
+    {
+      value: 'all',
+      label: t('tabs.library.filters.allDifficulties', 'songs'),
+    },
+    {
+      value: 'easy',
+      label: t('tabs.library.difficulty.easy', 'songs'),
+    },
+    {
+      value: 'normal',
+      label: t('tabs.library.difficulty.normal', 'songs'),
+    },
+    {
+      value: 'hard',
+      label: t('tabs.library.difficulty.hard', 'songs'),
+    },
+    {
+      value: 'expert',
+      label: t('tabs.library.difficulty.expert', 'songs'),
+    },
+    {
+      value: 'master',
+      label: t('tabs.library.difficulty.master', 'songs'),
+    },
+  ];
+
+  const hasActiveFilters = !!(
+    searchTerm ||
+    selectedGenre !== 'all' ||
+    selectedDifficulty !== 'all' ||
+    selectedSeason !== 'all'
+  );
+
   return (
-    <div className='relative h-full flex flex-col'>
-      <AnimatePresence mode='wait'>
-        {detailedSong && (
-          <motion.div
-            key='backdrop'
-            variants={backdropVariants}
-            initial='hidden'
-            animate='visible'
-            exit='exit'
-            className='absolute inset-0 w-full h-full -z-10 will-change-transform'
-          >
-            {detailedSong.imageUrl && (
-              <Image
-                src={detailedSong.imageUrl}
-                alt='Song artwork background'
-                fill
-                className='object-cover scale-110'
-                loading='lazy'
-                onError={() =>
-                  handleImageError(
-                    detailedSong.songId || detailedSong._id?.toString() || ''
-                  )
-                }
-              />
-            )}
-            <div className='absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/90 to-slate-900/60' />
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div className='relative h-full flex flex-col rounded-xl'>
       <TabLayout
         showBackground
         header={
-          <motion.div
-            initial={{ opacity: 0, y: -15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: shouldReduceMotion ? 0.1 : 0.4,
-              ease: 'easeOut',
-            }}
-          >
-            <TabFilterHeader title={t('tabs.library.label', 'songs')}>
-              <SearchFilter
-                searchTerm={searchTerm}
-                setSearchTerm={setSearchTerm}
-                filters={[
-                  {
-                    name: 'genre',
-                    value: selectedGenre,
-                    options: genres.map(genre => ({
-                      value: genre,
-                      label:
-                        genre === 'all'
-                          ? t('tabs.library.filters.allGenres', 'songs')
-                          : genre,
-                    })),
-                    onChange: value => setSelectedGenre(value),
-                  },
-                  {
-                    name: 'difficulty',
-                    value: selectedDifficulty,
-                    options: [
-                      {
-                        value: 'all',
-                        label: t(
-                          'tabs.library.filters.allDifficulties',
-                          'songs'
-                        ),
-                      },
-                      {
-                        value: 'easy',
-                        label: t('tabs.library.difficulty.easy', 'songs'),
-                      },
-                      {
-                        value: 'normal',
-                        label: t('tabs.library.difficulty.normal', 'songs'),
-                      },
-                      {
-                        value: 'hard',
-                        label: t('tabs.library.difficulty.hard', 'songs'),
-                      },
-                      {
-                        value: 'expert',
-                        label: t('tabs.library.difficulty.expert', 'songs'),
-                      },
-                      {
-                        value: 'master',
-                        label: t('tabs.library.difficulty.master', 'songs'),
-                      },
-                    ],
-                    onChange: value => setSelectedDifficulty(value),
-                  },
-                  {
-                    name: 'season',
-                    value: selectedSeason,
-                    options: seasons.map(season => ({
-                      value: season,
-                      label:
-                        season === 'all'
-                          ? t('tabs.library.filters.allSeasons', 'songs')
-                          : season,
-                    })),
-                    onChange: value => setSelectedSeason(value),
-                  },
-                ]}
-                clearFilters={() => {
-                  setSearchTerm('');
-                  setSelectedGenre('all');
-                  setSelectedDifficulty('all');
-                  setSelectedSeason('all');
-                }}
-                hasActiveFilters={
-                  !!(
-                    searchTerm ||
-                    selectedGenre !== 'all' ||
-                    selectedDifficulty !== 'all' ||
-                    selectedSeason !== 'all'
-                  )
-                }
-                filteredCount={filteredSongs.length}
+          <div className='space-y-4'>
+            <motion.div
+              initial={{ opacity: 0, y: -15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: shouldReduceMotion ? 0.1 : 0.4,
+                ease: 'easeOut',
+              }}
+            >
+              <TabFilterHeader
+                title={t('tabs.library.label', 'songs')}
+                subtitle={t('tabs.library.subtitle', 'songs')}
               />
-            </TabFilterHeader>
-          </motion.div>
+            </motion.div>
+            <SearchFilter
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              filters={[
+                {
+                  name: t('tabs.library.filters.genre', 'songs'),
+                  value: selectedGenre,
+                  options: genres.map(genre => ({
+                    value: genre,
+                    label:
+                      genre === 'all'
+                        ? t('tabs.library.filters.allGenres', 'songs')
+                        : genre,
+                  })),
+                  onChange: value => setSelectedGenre(value),
+                },
+                {
+                  name: t('tabs.library.filters.difficulty', 'songs'),
+                  value: selectedDifficulty,
+                  options: musicDifficulty,
+                  onChange: value => setSelectedDifficulty(value),
+                },
+                {
+                  name: t('tabs.library.filters.season', 'songs'),
+                  value: selectedSeason,
+                  options: seasons.map(season => ({
+                    value: season,
+                    label:
+                      season === 'all'
+                        ? t('tabs.library.filters.allSeasons', 'songs')
+                        : season,
+                  })),
+                  onChange: value => setSelectedSeason(value),
+                },
+              ]}
+              clearFilters={() => {
+                setSearchTerm('');
+                setSelectedGenre('all');
+                setSelectedDifficulty('all');
+                setSelectedSeason('all');
+              }}
+              hasActiveFilters={hasActiveFilters}
+              filteredCount={filteredSongs.length}
+            />
+          </div>
         }
         footer={<PremiumNotice isLoggedIn={isLoggedIn} />}
       >
@@ -320,7 +308,7 @@ export default function LibraryTab({
                 shouldReduceMotion={!!shouldReduceMotion}
                 handleImageError={handleImageError}
                 imageErrors={imageErrors}
-                onHover={setHoveredSong}
+                onHover={handleHoverSong}
               />
             ))
           ) : null}
@@ -336,30 +324,49 @@ export default function LibraryTab({
         setSelectedGameDifficulty={setSelectedGameDifficulty}
         onStartPreloaded={onStartPreloaded}
         handleImageError={handleImageError}
-        imageErrors={imageErrors}
       />
 
-      <AnimatePresence>
-        {hoveredSong && hoveredSong.imageUrl && (
-          <motion.div
-            key={
-              hoveredSong.songId ||
-              hoveredSong._id?.toString() ||
-              hoveredSong.title
+      {detailedSong && detailedSong.imageUrl && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          className='absolute inset-0 w-full h-full -z-10 will-change-transform rounded-xl overflow-hidden'
+        >
+          <Image
+            src={detailedSong.imageUrl}
+            alt='Song artwork background'
+            fill
+            className='object-cover scale-110 rounded-xl'
+            loading='lazy'
+            onError={() =>
+              handleImageError(
+                detailedSong.songId || detailedSong._id?.toString() || ''
+              )
             }
-            initial={{ opacity: 0, scale: 1.02 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.02 }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
-            className='pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-2xl'
+          />
+          <div className='absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/90 to-slate-900/60 rounded-xl' />
+        </motion.div>
+      )}
+
+      <AnimatePresence mode='wait'>
+        {!detailedSong && hoveredSong && hoveredSong.imageUrl && (
+          <motion.div
+            key={hoveredSong.songId || hoveredSong._id?.toString()}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className='pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-xl'
           >
             <Image
               src={hoveredSong.imageUrl}
               alt={hoveredSong.title}
               fill
-              className='object-cover scale-110 blur-md opacity-75'
+              className='object-cover scale-110 blur-md opacity-75 rounded-xl'
             />
-            <div className='absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/60 to-slate-900/45' />
+            <div className='absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/60 to-slate-900/45 rounded-xl' />
           </motion.div>
         )}
       </AnimatePresence>

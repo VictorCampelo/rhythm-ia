@@ -1,5 +1,12 @@
 import { GameState } from '../../../lib/processing/game-processing/game-state';
 import { MusicPlayer } from '../../../lib/utils/music-player';
+export type GameStatus =
+  | 'waiting'
+  | 'loading'
+  | 'countdown'
+  | 'playing'
+  | 'paused'
+  | 'finished';
 
 export interface GameCanvasProps {
   gameState: GameState | null;
@@ -90,4 +97,5 @@ export interface CursorTrailPoint {
   y: number;
   life: number;
   maxLife: number;
+  color?: string;
 }

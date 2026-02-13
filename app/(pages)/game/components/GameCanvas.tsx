@@ -5,9 +5,9 @@ import {
   getBaseRadiusForPoint,
   getResponsiveScale,
 } from '@/(pages)/game/utils/draw-utils/draw-circle';
+import { addCursorTrailPoint } from '@/(pages)/game/utils/draw-utils/draw-cursor-trail';
 import {
   handleClick,
-  handleMouseMove,
   handleMouseMoveCoords,
   handleTouch,
   handleTouchMove,
@@ -18,9 +18,11 @@ import {
   MousePosition,
   VisualEffects,
 } from '@/(pages)/game/utils/types';
+import { useGameAccess } from '@/contexts/GameAccessContext';
 import { useIntl } from '@/providers/IntlProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGameLoop } from '../hooks/use-game-loop';
+import AudioBarsBackground from './AudioBarsBackground';
 
 export default function GameCanvas({
   gameState,
@@ -34,6 +36,7 @@ export default function GameCanvas({
   onHit,
 }: GameCanvasProps) {
   const { t } = useIntl();
+  const { theme } = useGameAccess();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number | undefined>(undefined);
   const mousePosRef = useRef<MousePosition>({ x: 0, y: 0 });
@@ -49,6 +52,8 @@ export default function GameCanvas({
     cursorTrail: [],
   });
   const nextEffectId = useRef(0);
+  const lastTrailPointTime = useRef(0);
+  const TRAIL_THROTTLE_MS = 16;
 
   const [autoPerformanceMode] = useState(false);
   const effectivePerformanceMode = performanceMode || autoPerformanceMode;
@@ -160,10 +165,11 @@ export default function GameCanvas({
         isMobile,
         effectivePerformanceModeRef.current,
         t,
-        onHit
+        onHit,
+        theme
       );
     },
-    [gameState, musicPlayer, isMobile, t, onHit]
+    [gameState, musicPlayer, isMobile, t, onHit, theme]
   );
 
   const handleStudioMouseUp = useCallback(
@@ -188,7 +194,7 @@ export default function GameCanvas({
 
       // Get device pixel ratio for high-DPI displays (Retina, mobile screens, etc.)
       // Cap at 3 to avoid excessive memory usage on ultra-high DPI devices
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       // Set the actual canvas resolution (internal pixels)
       // This creates a higher resolution canvas for crisp rendering
@@ -226,7 +232,7 @@ export default function GameCanvas({
     if (!canvas || isMobile) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
+      if (e.code === 'Space' || e.code === 'KeyA' || e.code === 'KeyS') {
         e.preventDefault();
         // Prevent multiple clicks from key repeat
         if (e.repeat) return;
@@ -244,7 +250,8 @@ export default function GameCanvas({
             isMobile,
             effectivePerformanceMode,
             t,
-            onHit
+            onHit,
+            theme
           );
         });
       }
@@ -299,6 +306,7 @@ export default function GameCanvas({
     isStudioMode,
     onHit,
     t,
+    theme,
   ]);
 
   useGameLoop(
@@ -329,10 +337,11 @@ export default function GameCanvas({
         isMobile,
         effectivePerformanceModeRef.current,
         t,
-        onHit
+        onHit,
+        theme
       );
     },
-    [gameState, musicPlayer, isMobile, t, onHit]
+    [gameState, musicPlayer, isMobile, t, onHit, theme]
   );
 
   const handleTouchMoveEvent = useCallback(
@@ -349,6 +358,37 @@ export default function GameCanvas({
     [gameState, musicPlayer]
   );
 
+  const mouseHandlers = useMemo(() => {
+    if (isMobile || isStudioMode) return {};
+
+    return {
+      onMouseDown: handleClickEvent,
+      onMouseMove: (e: any) => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const coords = getCanvasCoordinates(
+          e.nativeEvent.clientX,
+          e.nativeEvent.clientY,
+          canvas
+        );
+        if (coords) {
+          mousePosRef.current = coords;
+
+          const now = performance.now();
+          if (now - lastTrailPointTime.current >= TRAIL_THROTTLE_MS) {
+            if (visualEffectsRef?.current) {
+              if (!visualEffectsRef.current.cursorTrail) {
+                visualEffectsRef.current.cursorTrail = [];
+              }
+              addCursorTrailPoint(visualEffectsRef, coords.x, coords.y);
+              lastTrailPointTime.current = now;
+            }
+          }
+        }
+      },
+    };
+  }, [isMobile, isStudioMode, handleClickEvent, visualEffectsRef]);
+
   const eventHandlers = useMemo(() => {
     if (isMobile) {
       return {
@@ -364,11 +404,7 @@ export default function GameCanvas({
         onMouseLeave: handleStudioMouseUp,
       };
     }
-    return {
-      onMouseDown: handleClickEvent,
-      onMouseMove: (e: any) =>
-        handleMouseMove(e.nativeEvent, canvasRef, mousePosRef),
-    };
+    return mouseHandlers;
   }, [
     isMobile,
     isStudioMode,
@@ -378,10 +414,27 @@ export default function GameCanvas({
     handleStudioMouseMove,
     handleStudioMouseUp,
     handleClickEvent,
+    visualEffectsRef,
   ]);
+
+  const audioRef = useRef<HTMLAudioElement>(
+    musicPlayer?.getAudioElement() || ({} as HTMLAudioElement)
+  );
 
   return (
     <div className='relative w-full h-full rounded-2xl overflow-hidden'>
+      <AudioBarsBackground
+        isPlaying={isPlaying}
+        peaks={
+          gameState?.getPoints().map(p => ({
+            time: p.time / 1000,
+            strength: Math.min(1, p.intensity || 0.5),
+          })) || []
+        }
+        currentTime={musicPlayer?.getCurrentTime() || 0}
+        performanceMode={effectivePerformanceMode}
+        audioRef={audioRef}
+      />
       <canvas
         ref={canvasRef}
         className='w-full h-full cursor-pointer touch-none relative z-10'

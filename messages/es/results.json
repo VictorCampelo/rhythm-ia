@@ -12,6 +12,14 @@
     "copyLink": "Copiar Enlace",
     "copy": "Copiar",
     "copied": "¡Copiado!",
-    "unknownSong": "Canción Desconocida"
+    "unknownSong": "Canción Desconocida",
+    "rankingUnavailable": "Clasificación no disponible para canciones subidas.",
+    "openShare": "Abrir Menú de Compartir",
+    "summaryExcellent": "¡Excelente Desempeño!",
+    "summaryGreat": "¡Buen Trabajo!",
+    "summaryGood": "¡Buen Esfuerzo!",
+    "perfect": "Perfectas",
+    "good": "Buenas",
+    "miss": "Fallas"
   }
 }

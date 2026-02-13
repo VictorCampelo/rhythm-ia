@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 // Import all messages synchronously at the top
+import aboutMessages from '../../messages/pt/about.json';
 import adsMessages from '../../messages/pt/ads.json';
 import authMessages from '../../messages/pt/auth.json';
 import commonMessages from '../../messages/pt/common.json';
@@ -18,7 +19,6 @@ import loginButtonMessages from '../../messages/pt/components/auth/login-button.
 import imagePreloaderMessages from '../../messages/pt/components/image-preloader.json';
 import languageSelectorMessages from '../../messages/pt/components/language-selector.json';
 import loadingScreenMessages from '../../messages/pt/components/loading-screen.json';
-import musicMasteryDisplayMessages from '../../messages/pt/components/music-mastery/music-mastery-display.json';
 import musicUploadMessages from '../../messages/pt/components/music-upload.json';
 import resultsStatsMessages from '../../messages/pt/components/results-stats.json';
 import shareCardMessages from '../../messages/pt/components/share-card.json';
@@ -26,11 +26,13 @@ import shareDialogMessages from '../../messages/pt/components/share-dialog.json'
 import dailyChallengesMessages from '../../messages/pt/daily-challenges.json';
 import engagementMessages from '../../messages/pt/engagement.json';
 import exclusiveMusicMessages from '../../messages/pt/exclusive-music.json';
+import faqMessages from '../../messages/pt/faq.json';
 import gameCanvasMessages from '../../messages/pt/game-canvas.json';
 import gameMessages from '../../messages/pt/game.json';
 import layoutMessages from '../../messages/pt/layout.json';
 import leaderboardsMessages from '../../messages/pt/leaderboards.json';
 import mainMessages from '../../messages/pt/main.json';
+import musicMasteryDisplayMessages from '../../messages/pt/music-mastery.json';
 import pointsMessages from '../../messages/pt/points.json';
 import premiumMessages from '../../messages/pt/premium.json';
 import profileMessages from '../../messages/pt/profile.json';
@@ -100,6 +102,8 @@ const getDefaultMessages = () => ({
   musicMasteryDisplay: musicMasteryDisplayMessages,
   layout: layoutMessages,
   engagement: engagementMessages,
+  faq: faqMessages,
+  about: aboutMessages,
 });
 
 export function IntlProvider({
@@ -110,11 +114,11 @@ export function IntlProvider({
   const [messages, setMessages] = useState<any>(getDefaultMessages());
 
   const loadMessagesSync = async (newLocale: Locale) => {
-    if (messageCache.has(newLocale)) {
-      return messageCache.get(newLocale);
-    }
+    // Always clear cache to ensure fresh load
+    messageCache.delete(newLocale);
 
     try {
+      console.log(`[Intl] Loading messages for locale: ${newLocale}`);
       // Load all messages for the new locale
       const [
         common,
@@ -152,6 +156,8 @@ export function IntlProvider({
         musicMasteryDisplay,
         layout,
         engagement,
+        faq,
+        about,
       ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
@@ -185,11 +191,11 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/components/share-dialog.json`),
         import(`../../messages/${newLocale}/components/auth/game-history.json`),
         import(`../../messages/${newLocale}/components/auth/login-button.json`),
-        import(
-          `../../messages/${newLocale}/components/music-mastery/music-mastery-display.json`
-        ),
+        import(`../../messages/${newLocale}/music-mastery.json`),
         import(`../../messages/${newLocale}/layout.json`),
         import(`../../messages/${newLocale}/engagement.json`),
+        import(`../../messages/${newLocale}/faq.json`),
+        import(`../../messages/${newLocale}/about.json`),
       ]);
 
       const combinedMessages = {
@@ -228,7 +234,29 @@ export function IntlProvider({
         musicMasteryDisplay: musicMasteryDisplay.default,
         layout: layout.default,
         engagement: engagement.default,
+        faq: faq.default,
+        about: about.default,
       };
+
+      // Verify community messages loaded correctly
+      if (
+        !combinedMessages.community ||
+        !combinedMessages.community.community
+      ) {
+        console.error(
+          'Community messages not loaded correctly for locale:',
+          newLocale
+        );
+      }
+
+      // Verify profile messages loaded correctly
+      if (!combinedMessages.profile || !combinedMessages.profile.profile) {
+        console.error(
+          'Profile messages not loaded correctly for locale:',
+          newLocale,
+          combinedMessages.profile
+        );
+      }
 
       messageCache.set(newLocale, combinedMessages);
       return combinedMessages;
@@ -239,6 +267,9 @@ export function IntlProvider({
   };
 
   const setLocale = async (newLocale: Locale) => {
+    // Clear cache to force fresh load
+    messageCache.delete(newLocale);
+
     const newMessages = await loadMessagesSync(newLocale);
     setMessages(newMessages);
     setLocaleState(newLocale);
@@ -249,16 +280,33 @@ export function IntlProvider({
   };
 
   const t = (key: string, namespace?: string): string => {
-    if (!messages) return key;
+    if (!messages) {
+      console.warn('Messages not loaded yet for key:', key);
+      return key;
+    }
 
-    const fullKey = namespace ? `${namespace}.${key}` : key;
+    // If namespace is provided, prepend it to the key
+    let fullKey = key;
+    if (namespace) {
+      fullKey = `${namespace}.${key}`;
+    }
+
     const keys = fullKey.split('.');
-
     let value = messages;
-    for (const k of keys) {
+
+    // Navigate through the nested object
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
       if (value && typeof value === 'object' && k in value) {
         value = value[k];
       } else {
+        const availableKeys =
+          value && typeof value === 'object' ? Object.keys(value) : [];
+        console.warn(
+          `Translation key not found: ${fullKey}. ` +
+            `Current path: ${keys.slice(0, i).join('.')}. ` +
+            `Available keys: ${availableKeys.join(', ')}`
+        );
         return key;
       }
     }
@@ -267,13 +315,25 @@ export function IntlProvider({
   };
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedLocale = localStorage.getItem('preferred-locale') as Locale;
-      if (savedLocale && savedLocale !== locale) {
-        setLocale(savedLocale);
+    const initializeLocale = async () => {
+      if (typeof window !== 'undefined') {
+        const savedLocale = localStorage.getItem('preferred-locale') as Locale;
+        if (savedLocale && savedLocale !== locale) {
+          // Clear cache and load the saved locale
+          messageCache.delete(savedLocale);
+          const newMessages = await loadMessagesSync(savedLocale);
+          setMessages(newMessages);
+          setLocaleState(savedLocale);
+        } else if (!savedLocale) {
+          // Load initial locale
+          const initialMessages = await loadMessagesSync(locale);
+          setMessages(initialMessages);
+        }
       }
-    }
-  }, []);
+    };
+
+    initializeLocale();
+  }, [locale]);
 
   const value: IntlContextType = {
     locale,

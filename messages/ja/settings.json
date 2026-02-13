@@ -1,0 +1,13 @@
+{
+  "title": "ノートの色",
+  "selectTheme": "カラーテーマを選択",
+  "selectThemeDesc": "ゲームのノートの色をカスタマイズ",
+  "currentTheme": "現在のテーマ",
+  "currentThemeDesc": "現在の色のプレビュー",
+  "circle": "円",
+  "diamond": "ダイヤモンド",
+  "hexagon": "六角形",
+  "themeChanged": "テーマの変更が完了しました",
+  "themeChangeFailed": "設定の保存に失敗しました",
+  "notOwned": "このテーマは所有していません"
+}

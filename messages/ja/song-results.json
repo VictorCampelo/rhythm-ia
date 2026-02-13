@@ -9,6 +9,7 @@
   },
   "userScore": {
     "title": "あなたの最高スコア",
+    "subtitle": "あなたの個人的なベストパフォーマンス",
     "share": "シェア",
     "score": "スコア",
     "rank": "ランク",
@@ -24,7 +25,7 @@
   "stats": {
     "combo": "x",
     "accuracy": "%",
-    "goodNotes": "",
-    "missNotes": ""
+    "goodNotes": "良いノート",
+    "missNotes": "ミスノート"
   }
 }

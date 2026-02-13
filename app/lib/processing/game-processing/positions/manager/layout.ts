@@ -1,3 +1,5 @@
+import { GenerationSettings } from '@/lib/types/game-canvas-types';
+
 // Layout pattern constants
 const BOUNDS = {
   MIN: 0.08,
@@ -27,9 +29,6 @@ const DOUBLE_CIRCLE = {
   INNER_COUNT_RATIO: 0.4, // Ratio of notes placed in inner circle
 } as const;
 
-// Triangle geometry: sin(60°) ≈ 0.866 for equilateral triangle
-const TRIANGLE_SIN_60 = 0.866;
-
 /**
  * Generates positions for notes based on a geometric pattern.
  *
@@ -49,9 +48,13 @@ export function generatePatternPositions(
   radius: number,
   totalNotes: number,
   rng: () => number,
-  minDist: number = 0.08
+  settings: GenerationSettings
 ): { x: number; y: number }[] {
   const positions: { x: number; y: number }[] = [];
+  const minDist = settings.minDist || 0.08;
+  const flowStrength = settings.flowStrength ?? 0.15;
+  const flowDamping = settings.flowDamping ?? 0.9;
+  const angleMin = (settings.angleMinDegrees || 30) * (Math.PI / 180);
 
   // Calculate base radius, scaling up slightly for larger groups
   let baseRadius = Math.min(radius * RADIUS.BASE_MULTIPLIER, RADIUS.MAX_BASE);
@@ -62,12 +65,36 @@ export function generatePatternPositions(
     );
   }
 
+  const internalJitter = flowStrength * 0.05;
+
   switch (pattern) {
+    case 'flow':
+      let curX = centerX;
+      let curY = centerY;
+      let curAngle = rng() * Math.PI * 2;
+
+      for (let i = 0; i < totalNotes; i++) {
+        positions.push({ x: curX, y: curY });
+        const stepDist = baseRadius * (0.8 + rng() * 0.4);
+        curX += Math.cos(curAngle) * stepDist;
+        curY += Math.sin(curAngle) * stepDist;
+
+        const turn = (rng() - 0.5) * Math.PI * (1.5 - flowDamping);
+        curAngle +=
+          Math.abs(turn) < angleMin ? Math.sign(turn || 1) * angleMin : turn;
+      }
+      break;
+
     // Circular arrangement: notes evenly distributed around a circle
     case 'circle':
+      const circleStartAngle = rng() * Math.PI * 2;
       for (let i = 0; i < totalNotes; i++) {
-        // Start from top (-π/2) and go clockwise
-        const angle = (i / totalNotes) * Math.PI * 2 - Math.PI / 2;
+        const flowShift = (rng() - 0.5) * flowStrength * 0.3;
+        const angle =
+          (i / totalNotes) * Math.PI * 2 -
+          Math.PI / 2 +
+          circleStartAngle +
+          flowShift;
         positions.push({
           x: centerX + Math.cos(angle) * baseRadius,
           y: centerY + Math.sin(angle) * baseRadius,
@@ -77,21 +104,24 @@ export function generatePatternPositions(
 
     // Linear arrangement: notes in a straight line at random angle
     case 'line':
-      const lineAngle = rng() * Math.PI * 2; // Random direction
+      const lineAngle = rng() * Math.PI * 2;
       const dx = Math.cos(lineAngle);
       const dy = Math.sin(lineAngle);
-      const totalLength = (totalNotes - 1) * LINE_PATTERN.SPACING;
+      const spacing =
+        LINE_PATTERN.SPACING * (1 + (rng() - 0.5) * flowStrength * 0.5);
+      const totalLength = (totalNotes - 1) * spacing;
       const halfLength = totalLength / 2;
-      // Start position: center minus half the total length
+
       const startX = centerX - dx * halfLength;
       const startY = centerY - dy * halfLength;
 
       for (let i = 0; i < totalNotes; i++) {
-        const x = startX + i * LINE_PATTERN.SPACING * dx;
-        const y = startY + i * LINE_PATTERN.SPACING * dy;
+        const x = startX + i * spacing * dx;
+        const y = startY + i * spacing * dy;
+        const jitter = (rng() - 0.5) * flowStrength * 0.08;
         positions.push({
-          x: Math.max(BOUNDS.MIN, Math.min(BOUNDS.MAX, x)),
-          y: Math.max(BOUNDS.MIN, Math.min(BOUNDS.MAX, y)),
+          x: x + dy * jitter,
+          y: y - dx * jitter,
         });
       }
       fixOverlaps(positions, minDist);
@@ -99,78 +129,44 @@ export function generatePatternPositions(
 
     // Equilateral triangle: 3 points at 120° intervals
     case 'triangle':
-      const triRadius = baseRadius;
-      positions.push(
-        { x: centerX, y: centerY - triRadius }, // Top vertex
-        {
-          x: centerX - triRadius * TRIANGLE_SIN_60,
-          y: centerY + triRadius * 0.5,
-        }, // Bottom-left
-        {
-          x: centerX + triRadius * TRIANGLE_SIN_60,
-          y: centerY + triRadius * 0.5,
-        } // Bottom-right
-      );
+      const triRotation = rng() * Math.PI * 2;
+      for (let i = 0; i < 3; i++) {
+        const angle = triRotation + (i * Math.PI * 2) / 3;
+        positions.push({
+          x: centerX + Math.cos(angle) * baseRadius,
+          y: centerY + Math.sin(angle) * baseRadius,
+        });
+      }
       break;
 
     // Square or diamond: 4 points, randomly oriented
     case 'square':
       const sqSize = baseRadius * RADIUS.SQUARE_RATIO;
-      const isDiamond = rng() > 0.5; // 50% chance for diamond orientation
-
-      if (isDiamond) {
-        // Diamond: points at cardinal directions
-        positions.push(
-          { x: centerX, y: centerY - sqSize }, // Top
-          { x: centerX + sqSize, y: centerY }, // Right
-          { x: centerX, y: centerY + sqSize }, // Bottom
-          { x: centerX - sqSize, y: centerY } // Left
-        );
-      } else {
-        // Square: corners at 45° angles
-        positions.push(
-          { x: centerX + sqSize, y: centerY - sqSize }, // Top-right
-          { x: centerX + sqSize, y: centerY + sqSize }, // Bottom-right
-          { x: centerX - sqSize, y: centerY + sqSize }, // Bottom-left
-          { x: centerX - sqSize, y: centerY - sqSize } // Top-left
-        );
+      const sqRotation = rng() * Math.PI * 2;
+      for (let i = 0; i < 4; i++) {
+        const angle = sqRotation + (i * Math.PI) / 2 + Math.PI / 4;
+        positions.push({
+          x: centerX + Math.cos(angle) * sqSize * 1.414,
+          y: centerY + Math.sin(angle) * sqSize * 1.414,
+        });
       }
       break;
 
-    // Regular polygons: 5-8 vertices evenly distributed
     case 'pentagon':
-      for (let i = 0; i < 5; i++) {
-        const angle = (i / 5) * Math.PI * 2 - Math.PI / 2;
-        positions.push({
-          x: centerX + Math.cos(angle) * baseRadius,
-          y: centerY + Math.sin(angle) * baseRadius,
-        });
-      }
-      break;
-
     case 'hexagon':
-      for (let i = 0; i < 6; i++) {
-        const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
-        positions.push({
-          x: centerX + Math.cos(angle) * baseRadius,
-          y: centerY + Math.sin(angle) * baseRadius,
-        });
-      }
-      break;
-
     case 'heptagon':
-      for (let i = 0; i < 7; i++) {
-        const angle = (i / 7) * Math.PI * 2 - Math.PI / 2;
-        positions.push({
-          x: centerX + Math.cos(angle) * baseRadius,
-          y: centerY + Math.sin(angle) * baseRadius,
-        });
-      }
-      break;
-
     case 'octagon':
-      for (let i = 0; i < 8; i++) {
-        const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+      const sides =
+        pattern === 'pentagon'
+          ? 5
+          : pattern === 'hexagon'
+            ? 6
+            : pattern === 'heptagon'
+              ? 7
+              : 8;
+      const polyStart = rng() * Math.PI * 2;
+      for (let i = 0; i < sides; i++) {
+        const angle = (i / sides) * Math.PI * 2 - Math.PI / 2 + polyStart;
         positions.push({
           x: centerX + Math.cos(angle) * baseRadius,
           y: centerY + Math.sin(angle) * baseRadius,
@@ -186,19 +182,19 @@ export function generatePatternPositions(
         totalNotes * DOUBLE_CIRCLE.INNER_COUNT_RATIO
       );
       const outerCount = totalNotes - innerCount;
+      const doubleStart = rng() * Math.PI * 2;
 
-      // Place inner circle notes
       for (let i = 0; i < innerCount; i++) {
-        const angle = (i / innerCount) * Math.PI * 2;
+        const angle = (i / innerCount) * Math.PI * 2 + doubleStart;
         positions.push({
           x: centerX + Math.cos(angle) * innerRadius,
           y: centerY + Math.sin(angle) * innerRadius,
         });
       }
 
-      // Place outer circle notes
       for (let i = 0; i < outerCount; i++) {
-        const angle = (i / outerCount) * Math.PI * 2;
+        const angle =
+          (i / outerCount) * Math.PI * 2 + doubleStart + Math.PI / outerCount;
         positions.push({
           x: centerX + Math.cos(angle) * outerRadius,
           y: centerY + Math.sin(angle) * outerRadius,
@@ -211,10 +207,15 @@ export function generatePatternPositions(
       positions.push({ x: centerX, y: centerY });
   }
 
-  // Clamp all positions to valid bounds and handle NaN/Infinity
+  // Jitter and Clamp
   return positions.map(pos => {
-    const x = isFinite(pos.x) ? pos.x : 0.5;
-    const y = isFinite(pos.y) ? pos.y : 0.5;
+    let x = isFinite(pos.x) ? pos.x : 0.5;
+    let y = isFinite(pos.y) ? pos.y : 0.5;
+
+    if (flowStrength > 0) {
+      x += (rng() - 0.5) * internalJitter;
+      y += (rng() - 0.5) * internalJitter;
+    }
 
     return {
       x: Math.max(BOUNDS.MIN, Math.min(BOUNDS.MAX, x)),

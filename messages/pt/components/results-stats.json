@@ -4,7 +4,7 @@
   "perfect": "Perfeito",
   "good": "Bom",
   "missed": "Perdido",
-  "maxCombo": "Max Combo",
+  "maxCombo": "Combo Máximo",
   "shareResult": "Compartilhar Resultado",
   "share": "Compartilhar",
   "shareResultVia": "Compartilhe este resultado via",
@@ -13,13 +13,13 @@
   "copy": "Copiar",
   "rankMessages": {
     "sPlus": "Perfeição Absoluta!",
-    "s": "Desempenho Estelar!",
+    "s": "Performance Estelar!",
     "a": "Incrível!",
     "b": "Muito Bom!",
     "c": "Bom Trabalho!",
     "d": "Continue Praticando!",
-    "e": "Quase lá!"
+    "e": "Quase Lá!"
   },
   "shareText": "Eu fiz {score} pontos com {accuracy}% de precisão em {songName}!",
-  "socialShare": "Você consegue me superar? #Rhyffy"
+  "socialShare": "Consegue me superar? #Rhyffy"
 }

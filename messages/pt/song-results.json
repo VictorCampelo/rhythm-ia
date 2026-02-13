@@ -9,6 +9,7 @@
   },
   "userScore": {
     "title": "Sua Melhor Pontuação",
+    "subtitle": "Sua melhor performance pessoal",
     "share": "Compartilhar",
     "score": "Score",
     "rank": "Rank",
@@ -24,7 +25,7 @@
   "stats": {
     "combo": "x",
     "accuracy": "%",
-    "goodNotes": "",
-    "missNotes": ""
+    "goodNotes": "Notas Boas",
+    "missNotes": "Notas Perdidas"
   }
 }

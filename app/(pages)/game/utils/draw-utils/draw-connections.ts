@@ -13,8 +13,8 @@ const BURNT_FUSE_OPACITY = 0.7;
 
 // Cache DPI for performance
 let cachedDpr = 1;
-if (typeof globalThis.window !== 'undefined') {
-  cachedDpr = Math.min(globalThis.window.devicePixelRatio || 1, 3);
+if (typeof window !== 'undefined') {
+  cachedDpr = Math.min(window.devicePixelRatio || 1, 2);
 }
 
 const getResponsiveValues = (canvas: HTMLCanvasElement, isMobile: boolean) => {
@@ -26,7 +26,6 @@ const getResponsiveValues = (canvas: HTMLCanvasElement, isMobile: boolean) => {
   const scaleFactor = Math.sqrt(canvasArea / baseArea);
 
   return {
-    shadowBlur: Math.max(5, Math.min(12, 10 * scaleFactor)),
     lineWidthNext: isMobile
       ? Math.max(2, 3 * scaleFactor)
       : Math.max(3, 3.5 * scaleFactor),
@@ -71,22 +70,9 @@ const drawFuseSpark = (
   intensity: number = 1,
   _color: string = '#ffd700'
 ) => {
-  // Outer glow
-  ctx.fillStyle = `rgba(255, 200, 80, ${Math.min(0.4, intensity * 0.3)})`;
-  ctx.beginPath();
-  ctx.arc(x, y, radius * 1.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Main spark
   ctx.fillStyle = `rgba(255, 230, 120, ${Math.min(1, intensity * 0.85)})`;
   ctx.beginPath();
   ctx.arc(x, y, radius * 0.7, 0, Math.PI * 2);
-  ctx.fill();
-
-  // White core
-  ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, intensity * 0.7)})`;
-  ctx.beginPath();
-  ctx.arc(x, y, radius * 0.35, 0, Math.PI * 2);
   ctx.fill();
 };
 
@@ -129,6 +115,7 @@ export const drawGroupConnections = (
   performanceMode: boolean,
   _nextEffectId: MutableRefObject<number>,
   _visualEffectsRef: MutableRefObject<VisualEffects>,
+  theme: any,
   isEditing?: boolean
 ) => {
   if (points.length < 2) return;
@@ -163,13 +150,12 @@ export const drawGroupConnections = (
     if (group.length < 2) continue;
 
     const sortedGroup = group.sort((a, b) => a.number - b.number);
-    const groupColor = sortedGroup[0].color;
+    const firstPoint = sortedGroup[0];
+    const groupColor = firstPoint.color || theme.colors.circle;
     const isNextGroup = sortedGroup.some(p => p.isNextInSequence);
 
     if (isHighQuality && isNextGroup) {
-      ctx.shadowColor = groupColor;
-      ctx.shadowBlur = responsive.shadowBlur;
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = 'source-over';
     }
 
     for (let i = 0; i < sortedGroup.length - 1; i++) {
@@ -287,7 +273,6 @@ export const drawGroupConnections = (
 
     if (isHighQuality) {
       ctx.globalCompositeOperation = 'source-over';
-      ctx.shadowBlur = 0;
     }
   }
 

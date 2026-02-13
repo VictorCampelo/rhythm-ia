@@ -11,9 +11,7 @@ export function ProfileInfo() {
 
   if (!session?.user) {
     return (
-      <p className='text-xs text-slate-400'>
-        {t('profile.signInToView', 'profile')}
-      </p>
+      <p className='text-xs text-slate-400'>{t('profile.signInToView')}</p>
     );
   }
 

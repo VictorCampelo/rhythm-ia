@@ -191,8 +191,8 @@ function calculateRMS(signal: Float32Array): number {
   if (signal.length === 0) return 0;
 
   let sum = 0;
-  for (let i = 0; i < signal.length; i++) {
-    sum += signal[i] * signal[i];
+  for (const element of signal) {
+    sum += element * element;
   }
 
   return Math.sqrt(sum / signal.length);

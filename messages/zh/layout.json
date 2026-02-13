@@ -8,7 +8,9 @@
     "profile": "个人资料",
     "achievements": "成就",
     "menu": "菜单",
-    "toggleMenu": "切换菜单"
+    "toggleMenu": "切换菜单",
+    "settings": "主题",
+    "challenges": "挑战"
   },
   "hero": {
     "pulseIndicator": "脉冲指示器"
@@ -31,5 +33,14 @@
     "readyForAnalysis": "准备分析",
     "analyzeAndPlay": "分析并游戏",
     "support": "支持: MP3, WAV, OGG, FLAC"
+  },
+  "common": {
+    "footer": {
+      "about": "关于",
+      "privacy": "隐私",
+      "legal": "法律",
+      "donate": "捐赠",
+      "contact": "联系我们"
+    }
   }
 }

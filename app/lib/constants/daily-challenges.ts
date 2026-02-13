@@ -8,7 +8,7 @@ export const DAILY_CHALLENGE_TEMPLATES = {
   },
   ACCURACY: {
     titles: ['Precisão Perfeita', 'Mira Certeira', 'Acerto Total'],
-    targets: [85, 90, 95, 98],
+    targets: [80, 85, 90, 95],
     rewards: [...DAILY_CHALLENGE_REWARD_TIERS.ACCURACY],
   },
   COMBO: {
@@ -18,12 +18,12 @@ export const DAILY_CHALLENGE_TEMPLATES = {
   },
   PERFECT_SONGS: {
     titles: ['Perfeição Musical', 'Mestre da Perfeição', 'Sem Erros'],
-    targets: [1, 3, 5, 10],
+    targets: [1, 2, 3, 5],
     rewards: [...DAILY_CHALLENGE_REWARD_TIERS.PERFECT_SONGS],
   },
   PLAY_TIME: {
     titles: ['Maratonista', 'Dedicação Total', 'Jogador Incansável'],
-    targets: [1800, 3600, 7200, 14400],
+    targets: [600, 1200, 1800, 3600],
     rewards: [...DAILY_CHALLENGE_REWARD_TIERS.PLAY_TIME],
   },
 } as const;
