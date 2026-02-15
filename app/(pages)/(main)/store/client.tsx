@@ -117,8 +117,8 @@ export function StoreClient() {
         const errorData = await response.json();
         toast.error(
           errorData.error?.message ||
-            errorData.error ||
-            t('errorPurchasingItem', 'store')
+          errorData.error ||
+          t('errorPurchasingItem', 'store')
         );
       }
     } catch {
@@ -264,16 +264,16 @@ export function StoreClient() {
               >
                 <div className='absolute inset-0 bg-gradient-to-r from-indigo-600 to-purple-700 opacity-90 group-hover:opacity-100 transition-opacity' />
                 <div className='absolute -right-20 -top-20 w-80 h-80 bg-white/10 rounded-full blur-3xl group-hover:scale-110 transition-transform duration-700' />
-                <div className='relative z-10 p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8'>
-                  <div className='space-y-4 text-center md:text-left'>
-                    <div className='inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/10 text-[10px] font-black text-white uppercase tracking-widest'>
-                      <Sparkles className='w-3 h-3' />
+                <div className='relative z-10 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6'>
+                  <div className='space-y-3 text-center md:text-left'>
+                    <div className='inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/20 border border-white/10 text-[9px] font-black text-white uppercase tracking-widest'>
+                      <Sparkles className='w-2.5 h-2.5' />
                       OFERTA LIMITADA
                     </div>
-                    <h2 className='text-3xl sm:text-4xl font-black text-white leading-none uppercase tracking-tighter'>
+                    <h2 className='text-xl sm:text-2xl font-black text-white leading-tight uppercase tracking-tighter'>
                       SEJA UM MEMBRO PREMIUM
                     </h2>
-                    <p className='text-white/70 font-bold max-w-md'>
+                    <p className='text-white/70 font-bold max-w-md text-xs sm:text-sm'>
                       Desbloqueie acesso instantâneo a todas as músicas
                       exclusivas, ganhe o dobro de pontos e remova todos os
                       anúncios hoje mesmo.
@@ -281,7 +281,7 @@ export function StoreClient() {
                   </div>
                   <button
                     onClick={() => router.push('/store/subscription')}
-                    className='h-14 px-10 rounded-2xl bg-white text-indigo-600 font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-xl shadow-white/10'
+                    className='h-10 px-6 rounded-xl bg-white text-indigo-600 font-black text-xs uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-lg shadow-white/10'
                   >
                     QUERO SER PREMIUM
                   </button>
