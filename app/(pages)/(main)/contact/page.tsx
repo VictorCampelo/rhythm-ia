@@ -1,10 +1,13 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { useIntl } from '@/providers/IntlProvider';
 import { motion } from 'framer-motion';
 import { Github, Mail, MessageSquare, Send, Twitter } from 'lucide-react';
 
 export default function ContactPage() {
+  const { t } = useIntl();
+
   return (
     <div className='min-h-screen bg-slate-950 text-white selection:bg-primary/30 pt-24 pb-32 px-6'>
       <div className='max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-start'>
@@ -21,10 +24,12 @@ export default function ContactPage() {
             <motion.h1
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              className='text-6xl md:text-8xl font-black tracking-tighter'
+              className='text-6xl md:text-8xl font-black tracking-tighter uppercase'
             >
-              SEND A <br />
-              <span className='text-primary italic'>SIGNAL</span>
+              {t('titlePart1', 'contact')} <br />
+              <span className='text-primary italic'>
+                {t('titlePart2', 'contact')}
+              </span>
             </motion.h1>
             <motion.p
               initial={{ y: 20, opacity: 0 }}
@@ -32,8 +37,7 @@ export default function ContactPage() {
               transition={{ delay: 0.2 }}
               className='text-white/40 text-xl font-medium tracking-tight max-w-md'
             >
-              Found a bug in the matrix? Have a partnership proposal? Our team
-              is active across all frequencies.
+              {t('subtitle', 'contact')}
             </motion.p>
           </div>
 
@@ -52,7 +56,7 @@ export default function ContactPage() {
 
             <div className='p-8 rounded-[2.5rem] bg-white/[0.01] border border-white/5 space-y-4'>
               <h4 className='text-[10px] font-black uppercase tracking-[0.4em] text-white/20'>
-                Direct Protocol
+                {t('protocol', 'contact')}
               </h4>
               <div className='text-xl font-black text-white hover:text-primary transition-colors cursor-pointer'>
                 resonance@rhyffy.com
@@ -74,12 +78,12 @@ export default function ContactPage() {
                   htmlFor='identity-input'
                   className='text-[10px] font-black uppercase tracking-widest text-white/30 ml-2 cursor-pointer'
                 >
-                  Identity
+                  {t('identityLabel', 'contact')}
                 </label>
                 <input
                   id='identity-input'
                   type='text'
-                  placeholder='Your Name'
+                  placeholder={t('identityPlaceholder', 'contact')}
                   className='w-full h-14 bg-white/[0.03] border border-white/10 rounded-2xl px-6 text-sm font-bold focus:border-primary outline-none transition-all'
                 />
               </div>
@@ -88,12 +92,12 @@ export default function ContactPage() {
                   htmlFor='email-input'
                   className='text-[10px] font-black uppercase tracking-widest text-white/30 ml-2 cursor-pointer'
                 >
-                  Digital Address
+                  {t('emailLabel', 'contact')}
                 </label>
                 <input
                   id='email-input'
                   type='email'
-                  placeholder='Email'
+                  placeholder={t('emailPlaceholder', 'contact')}
                   className='w-full h-14 bg-white/[0.03] border border-white/10 rounded-2xl px-6 text-sm font-bold focus:border-primary outline-none transition-all'
                 />
               </div>
@@ -104,18 +108,18 @@ export default function ContactPage() {
                 htmlFor='signal-input'
                 className='text-[10px] font-black uppercase tracking-widest text-white/30 ml-2 cursor-pointer'
               >
-                The Signal
+                {t('messageLabel', 'contact')}
               </label>
               <textarea
                 id='signal-input'
                 rows={6}
-                placeholder='Your message...'
+                placeholder={t('messagePlaceholder', 'contact')}
                 className='w-full bg-white/[0.03] border border-white/10 rounded-[2rem] p-6 text-sm font-bold focus:border-primary outline-none transition-all resize-none'
               />
             </div>
 
             <Button className='w-full h-16 rounded-3xl bg-primary text-white hover:bg-primary/90 font-black text-lg transition-all group'>
-              TRANSMIT SIGNAL
+              {t('submitButton', 'contact')}
               <Send
                 size={20}
                 className='ml-3 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform'
@@ -124,7 +128,7 @@ export default function ContactPage() {
           </div>
 
           <p className='text-center text-[9px] font-bold text-white/10 uppercase tracking-[0.2em]'>
-            Your messages are processed via our secure frequency channel.
+            {t('footerNote', 'contact')}
           </p>
         </motion.div>
       </div>

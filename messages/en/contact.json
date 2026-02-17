@@ -1,0 +1,14 @@
+{
+  "titlePart1": "SEND A",
+  "titlePart2": "SIGNAL",
+  "subtitle": "Found a bug in the matrix? Have a partnership proposal? Our team is active across all frequencies.",
+  "protocol": "Direct Protocol",
+  "identityLabel": "Identity",
+  "identityPlaceholder": "Your Name",
+  "emailLabel": "Digital Address",
+  "emailPlaceholder": "Email",
+  "messageLabel": "The Signal",
+  "messagePlaceholder": "Your message...",
+  "submitButton": "TRANSMIT SIGNAL",
+  "footerNote": "Your messages are processed via our secure frequency channel."
+}

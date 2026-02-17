@@ -1,0 +1,14 @@
+{
+  "titlePart1": "シグナルを",
+  "titlePart2": "送信",
+  "subtitle": "マトリックスにバグを見つけましたか？提携の提案がありますか？私たちのチームはすべての周波数で活動しています。",
+  "protocol": "ダイレクトプロトコル",
+  "identityLabel": "アイデンティティ",
+  "identityPlaceholder": "お名前",
+  "emailLabel": "デジタルアドレス",
+  "emailPlaceholder": "メールアドレス",
+  "messageLabel": "シグナル",
+  "messagePlaceholder": "メッセージを入力してください...",
+  "submitButton": "シグナルを送信",
+  "footerNote": "あなたのメッセージは、当社の安全な周波数チャネルを介して処理されます。"
+}

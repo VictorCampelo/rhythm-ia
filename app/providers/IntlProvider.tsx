@@ -23,6 +23,7 @@ import musicUploadMessages from '../../messages/pt/components/music-upload.json'
 import resultsStatsMessages from '../../messages/pt/components/results-stats.json';
 import shareCardMessages from '../../messages/pt/components/share-card.json';
 import shareDialogMessages from '../../messages/pt/components/share-dialog.json';
+import contactMessages from '../../messages/pt/contact.json';
 import dailyChallengesMessages from '../../messages/pt/daily-challenges.json';
 import engagementMessages from '../../messages/pt/engagement.json';
 import exclusiveMusicMessages from '../../messages/pt/exclusive-music.json';
@@ -104,6 +105,7 @@ const getDefaultMessages = () => ({
   engagement: engagementMessages,
   faq: faqMessages,
   about: aboutMessages,
+  contact: contactMessages,
 });
 
 export function IntlProvider({
@@ -158,6 +160,7 @@ export function IntlProvider({
         engagement,
         faq,
         about,
+        contact,
       ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
@@ -196,6 +199,7 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/engagement.json`),
         import(`../../messages/${newLocale}/faq.json`),
         import(`../../messages/${newLocale}/about.json`),
+        import(`../../messages/${newLocale}/contact.json`),
       ]);
 
       const combinedMessages = {
@@ -236,6 +240,7 @@ export function IntlProvider({
         engagement: engagement.default,
         faq: faq.default,
         about: about.default,
+        contact: contact.default,
       };
 
       // Verify community messages loaded correctly
@@ -304,8 +309,8 @@ export function IntlProvider({
           value && typeof value === 'object' ? Object.keys(value) : [];
         console.warn(
           `Translation key not found: ${fullKey}. ` +
-            `Current path: ${keys.slice(0, i).join('.')}. ` +
-            `Available keys: ${availableKeys.join(', ')}`
+          `Current path: ${keys.slice(0, i).join('.')}. ` +
+          `Available keys: ${availableKeys.join(', ')}`
         );
         return key;
       }
