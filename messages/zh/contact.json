@@ -1,0 +1,14 @@
+{
+  "titlePart1": "发送",
+  "titlePart2": "信号",
+  "subtitle": "在矩阵中发现了错误？有合作伙伴提议？我们的团队在所有频率上都很活跃。",
+  "protocol": "直接协议",
+  "identityLabel": "身份",
+  "identityPlaceholder": "您的姓名",
+  "emailLabel": "数字地址",
+  "emailPlaceholder": "电子邮件",
+  "messageLabel": "信号",
+  "messagePlaceholder": "您的留言...",
+  "submitButton": "传送信号",
+  "footerNote": "您的信息通过我们的安全频率通道处理。"
+}
