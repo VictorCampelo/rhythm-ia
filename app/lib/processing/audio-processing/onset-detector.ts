@@ -17,13 +17,8 @@ import {
 } from './constants';
 
 import {
-  getBandRatios,
-  getRMS,
-  getSpectralCentroid,
-  getSpectralFlux,
+  analyzeFrame,
 } from './features';
-
-import { analyzeAudioStats } from './statistics';
 
 import {
   NoteClassificationThresholds,
@@ -32,6 +27,7 @@ import {
 
 import { mergeCloseOnsets } from './onset-merger';
 
+import { analyzeAudioStats, type AudioStats } from './statistics';
 import { calculateFluxThreshold } from './thresholds';
 
 const difficultyMultipliers: Record<Difficulty, { onsetSensitivity: number }> =
@@ -41,18 +37,19 @@ const difficultyMultipliers: Record<Difficulty, { onsetSensitivity: number }> =
     hard: { onsetSensitivity: 1.8 },
   };
 
-// Algoritmo principal com auto-ajuste
+// Algoritmo principal com auto-ajuste. Se precomputedStats for passado, usa análise global (evita re-análise).
 export const detectOnsets = (
   audio: Float32Array,
   sr: number,
   difficulty: Difficulty = 'medium',
-  settings?: GenerationSettings
+  settings?: GenerationSettings,
+  precomputedStats?: AudioStats
 ): OnsetData[] => {
   if (!audio || audio.length < FRAME_SIZE || sr <= 0) return [];
 
   const baseSensitivity = difficultyMultipliers[difficulty].onsetSensitivity;
   const onsetSensitivity = settings?.onsetSensitivity || baseSensitivity;
-  const stats = analyzeAudioStats(audio, sr, settings);
+  const stats = precomputedStats ?? analyzeAudioStats(audio, sr, settings);
 
   // Aplicar multiplicadores de dificuldade nas constantes
   // Thresholds: dividir = menor threshold = mais notas detectadas
@@ -116,7 +113,13 @@ export const detectOnsets = (
 
   const dynamicFluxWindow = settings?.fluxWindow || FLUX_WINDOW;
 
-  // Ajustar densidade baseado na dificuldade
+  // Janela local ~1.5s para adaptar threshold a trechos altos/baixos
+  const LOCAL_WINDOW_SEC = 1.5;
+  const hopSec = HOP_SIZE / sr;
+  const localAlpha = Math.exp(-hopSec / LOCAL_WINDOW_SEC);
+  let localFluxEMA = stats.flux.median;
+  let localRmsEMA = stats.rms.median;
+
   const onsets: OnsetData[] = [];
   const fluxHist = new Float32Array(dynamicFluxWindow);
   const frameHist: {
@@ -130,19 +133,20 @@ export const detectOnsets = (
   }[] = new Array(dynamicFluxWindow);
   let histLen = 0;
   let histIdx = 0;
-  const prevFrame = new Float32Array(FRAME_SIZE);
+  let previousSpectrum: Float32Array | undefined;
   let lastOnsetTime = -1;
+  const noiseFloorGlobal = Math.max(0.003, stats.rms.median * 0.75);
+  const prominenceFloorGlobal = Math.max(0.002, stats.flux.std * 0.2);
+  const fluxMedianRef = Math.max(1e-8, stats.flux.median);
+  const rmsMedianRef = Math.max(1e-8, stats.rms.median);
 
-  for (
-    let i = 0, frameIdx = 0;
-    i + FRAME_SIZE <= audio.length;
-    i += HOP_SIZE, ++frameIdx
-  ) {
+  for (let i = 0; i + FRAME_SIZE <= audio.length; i += HOP_SIZE) {
     const frame = audio.subarray(i, i + FRAME_SIZE);
-    const rms = getRMS(frame);
-    const flux = getSpectralFlux(frame, prevFrame);
     const peakWeightSetting = settings?.peakWeight ?? 0.25;
     const smoothFactor = settings?.smoothFactor ?? 0.15;
+    const analysis = analyzeFrame(frame, previousSpectrum, settings, sr);
+    const rms = analysis.rms;
+    const flux = analysis.flux;
 
     // Apply smoothing only to the history for a more stable noise floor
     // but keep raw flux for peak detection
@@ -153,14 +157,13 @@ export const detectOnsets = (
     const currentSmoothedFlux =
       lastFlux * smoothFactor + flux * (1 - smoothFactor);
 
-    const centroid = getSpectralCentroid(frame);
-    const {
-      bass: br,
-      mid: mr,
-      treble: tr,
-    } = getBandRatios(frame, settings, sr);
+    const centroid = analysis.centroid;
+    const { bass: br, mid: mr, treble: tr } = analysis;
     const time = (i + (FRAME_SIZE >> 1)) / sr;
-    prevFrame.set(frame);
+    previousSpectrum = analysis.spectrum;
+
+    localFluxEMA = localAlpha * localFluxEMA + (1 - localAlpha) * currentSmoothedFlux;
+    localRmsEMA = localAlpha * localRmsEMA + (1 - localAlpha) * rms;
 
     fluxHist[histIdx] = currentSmoothedFlux; // Store smoothed flux for threshold history
     frameHist[histIdx] = { flux, time, rms, br, mr, tr, centroid };
@@ -183,13 +186,35 @@ export const detectOnsets = (
           DEFAULT_FLUX_THRESHOLD
         );
 
-        // Map peakWeightSetting so that 0.25 is neutral.
-        // We use a more subtle multiplier than before to avoid killing all onsets.
+        // Threshold local: trechos mais altos exigem pico maior; trechos mais baixos aceitam mais
+        const localThresholdScale = Math.max(
+          0.6,
+          Math.min(1.5, localFluxEMA / fluxMedianRef)
+        );
         const thresholdMultiplier = 1.0 + (peakWeightSetting - 0.25) * 0.8;
-        const threshold = baseThreshold * Math.max(0.1, thresholdMultiplier);
+        const threshold =
+          baseThreshold *
+          Math.max(0.1, thresholdMultiplier) *
+          localThresholdScale;
+
+        const peakProminence = p1.flux - Math.max(p0.flux, flux);
+        const prominenceFloor = Math.max(
+          prominenceFloorGlobal * 0.5,
+          prominenceFloorGlobal * (localRmsEMA / rmsMedianRef)
+        );
+        const noiseFloor = Math.max(
+          noiseFloorGlobal * 0.4,
+          Math.min(noiseFloorGlobal * 1.5, noiseFloorGlobal * (localRmsEMA / rmsMedianRef))
+        );
+
+        // Riffs pesados: baixo muito dominante → aceitar com threshold mais relaxado
+        const isBassHeavy = p1.br > 0.45;
+        const effectiveThreshold = isBassHeavy ? threshold * 0.72 : threshold;
 
         if (
-          p1.flux > threshold &&
+          p1.flux > effectiveThreshold &&
+          peakProminence > prominenceFloor &&
+          p1.rms > noiseFloor &&
           p1.time - lastOnsetTime > Math.min(1.0, MIN_ONSET_INTERVAL_SEC)
         ) {
           const type = decideNoteType(
@@ -206,6 +231,10 @@ export const detectOnsets = (
           if (type === 'bass' && p1.br < BASS_THRESHOLD) shouldKeep = false;
           if (type === 'mid' && p1.mr < MID_THRESHOLD) shouldKeep = false;
           if (type === 'treble' && p1.tr < TREBLE_THRESHOLD) shouldKeep = false;
+
+          // Suprimir onsets que parecem voz: mid dominante com pouco grave/agudo (sílabas, contagem)
+          const vocalLike = type === 'mid' && p1.br < 0.22 && p1.tr < 0.28;
+          if (vocalLike && peakProminence < prominenceFloor * 1.55) shouldKeep = false;
 
           if (shouldKeep) {
             const strength = Math.min(

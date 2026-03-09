@@ -4,8 +4,11 @@ import {
   GenerationSettings,
   OnsetData,
 } from '@/lib/types/game-canvas-types';
+import { normalizeAudio } from './audio-normalizer';
+import { computeDynamicSettings } from './dynamic-settings';
 import { detectOnsets } from './onset-detector';
 import { analyzeAudioStats } from './statistics';
+import type { AudioStats } from './statistics';
 import { refineTimingPrecision } from './timing-refinement';
 
 export type {
@@ -187,7 +190,8 @@ export default class CoreAudioProcessor {
     sampleRate: number,
     difficulty: Difficulty,
     settings?: GenerationSettings,
-    onProgress?: ProgressCallback
+    onProgress?: ProgressCallback,
+    globalStats?: AudioStats
   ): Promise<OnsetData[]> {
     const chunkSamples = AUDIO_CONFIG.CHUNK_DURATION_SECONDS * sampleRate;
     const totalChunks = Math.ceil(audioData.length / chunkSamples);
@@ -200,7 +204,8 @@ export default class CoreAudioProcessor {
         difficulty,
         i,
         chunkSamples,
-        settings
+        settings,
+        globalStats
       );
       allOnsets.push(...chunkOnsets);
 
@@ -220,14 +225,15 @@ export default class CoreAudioProcessor {
     difficulty: Difficulty,
     chunkIndex: number,
     chunkSamples: number,
-    settings?: GenerationSettings
+    settings?: GenerationSettings,
+    globalStats?: AudioStats
   ): OnsetData[] {
     const start = chunkIndex * chunkSamples;
     const end = Math.min(start + chunkSamples, audioData.length);
     const chunk = audioData.slice(start, end);
     const timeOffset = start / sampleRate;
 
-    return detectOnsets(chunk, sampleRate, difficulty, settings).map(onset => ({
+    return detectOnsets(chunk, sampleRate, difficulty, settings, globalStats).map(onset => ({
       ...onset,
       time: onset.time + timeOffset,
     }));
@@ -275,7 +281,8 @@ export default class CoreAudioProcessor {
     duration: number,
     difficulty: Difficulty,
     settings?: GenerationSettings,
-    onProgress?: ProgressCallback
+    onProgress?: ProgressCallback,
+    precomputedStats?: AudioStats
   ): Promise<OnsetData[]> {
     const useChunkedProcessing = duration > 60;
 
@@ -285,11 +292,18 @@ export default class CoreAudioProcessor {
         sampleRate,
         difficulty,
         settings,
-        onProgress
+        onProgress,
+        precomputedStats
       );
     }
 
-    const onsets = detectOnsets(audioData, sampleRate, difficulty, settings);
+    const onsets = detectOnsets(
+      audioData,
+      sampleRate,
+      difficulty,
+      settings,
+      precomputedStats
+    );
 
     onProgress?.(PROGRESS.REFINE);
 
@@ -321,23 +335,35 @@ export default class CoreAudioProcessor {
 
     const audioData = audioBuffer.getChannelData(0);
     const sampleRate = audioBuffer.sampleRate;
+    const duration = audioBuffer.duration;
 
     onProgress?.(PROGRESS.PROCESS_START);
+    normalizeAudio(audioData, { targetPeak: 0.95, inPlace: true });
     const stats = analyzeAudioStats(audioData, sampleRate, settings);
+    const dynamicSettings = computeDynamicSettings(
+      stats,
+      duration,
+      difficulty,
+      settings ?? undefined
+    );
+    const mergedSettings: GenerationSettings | undefined = settings
+      ? { ...settings, ...dynamicSettings }
+      : (dynamicSettings as GenerationSettings);
+
     let onsets = await this.detectOnsets(
       audioData,
       sampleRate,
-      audioBuffer.duration,
+      duration,
       difficulty,
-      settings,
-      onProgress
+      mergedSettings,
+      onProgress,
+      stats
     );
 
-    // Fallback logic
     if (onsets.length === 0) {
       const fallbackSettings = {
-        ...settings,
-        onsetSensitivity: (settings?.onsetSensitivity || 1.0) * 2.5,
+        ...mergedSettings,
+        onsetSensitivity: (mergedSettings?.onsetSensitivity ?? 1.0) * 2.5,
         bassThreshold: 0.1,
         midThreshold: 0.1,
         trebleThreshold: 0.1,
@@ -346,10 +372,11 @@ export default class CoreAudioProcessor {
       onsets = await this.detectOnsets(
         audioData,
         sampleRate,
-        audioBuffer.duration,
+        duration,
         difficulty,
         fallbackSettings,
-        onProgress
+        onProgress,
+        stats
       );
     }
 

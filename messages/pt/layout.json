@@ -10,7 +10,8 @@
     "menu": "Menu",
     "toggleMenu": "Alternar menu",
     "settings": "Temas",
-    "challenges": "Objetivos"
+    "challenges": "Objetivos",
+    "admin": "Admin"
   },
   "hero": {
     "pulseIndicator": "Indicador de pulso"

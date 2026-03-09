@@ -32,38 +32,49 @@ export function mergeCloseOnsets(
     if (groupEnd - groupStart === 1) {
       merged.push(onsets[groupStart]);
     } else {
-      // Média e máximo sem reduce
-      let sumTime = 0,
-        maxStrength = 0,
-        sumFlux = 0,
-        sumBass = 0,
-        sumMid = 0,
-        sumTreble = 0,
-        sumEnergy = 0;
+      let maxStrength = 0,
+        maxFlux = 0,
+        weightedBass = 0,
+        weightedMid = 0,
+        weightedTreble = 0,
+        weightedEnergy = 0,
+        totalWeight = 0;
       const types: NoteType[] = [];
+      let representative = onsets[groupStart];
+      let bestRepresentativeScore = -Infinity;
+
       for (let i = groupStart; i < groupEnd; ++i) {
         const o = onsets[i];
-        sumTime += o.time;
+        const weight = Math.max(0.001, o.strength + (o.flux || 0) * 0.75);
+        const representativeScore = o.strength + (o.flux || 0) * 1.5;
+
+        if (representativeScore > bestRepresentativeScore) {
+          representative = o;
+          bestRepresentativeScore = representativeScore;
+        }
+
         maxStrength = Math.max(maxStrength, o.strength);
-        sumFlux += o.flux || 0;
-        sumBass += o.frequency?.bass || 0;
-        sumMid += o.frequency?.mid || 0;
-        sumTreble += o.frequency?.treble || 0;
-        sumEnergy += o.frequency?.energy || 0;
+        maxFlux = Math.max(maxFlux, o.flux || 0);
+        weightedBass += (o.frequency?.bass || 0) * weight;
+        weightedMid += (o.frequency?.mid || 0) * weight;
+        weightedTreble += (o.frequency?.treble || 0) * weight;
+        weightedEnergy += (o.frequency?.energy || 0) * weight;
+        totalWeight += weight;
         types.push(o.type);
       }
-      const len = groupEnd - groupStart;
+
+      const safeWeight = totalWeight || 1;
       merged.push({
-        time: sumTime / len,
+        time: representative.time,
         frequency: {
-          bass: sumBass / len,
-          mid: sumMid / len,
-          treble: sumTreble / len,
-          energy: sumEnergy / len,
+          bass: weightedBass / safeWeight,
+          mid: weightedMid / safeWeight,
+          treble: weightedTreble / safeWeight,
+          energy: weightedEnergy / safeWeight,
         },
         strength: maxStrength,
         type: getDominantType(types),
-        flux: sumFlux / len,
+        flux: maxFlux,
       });
     }
     groupStart = groupEnd;

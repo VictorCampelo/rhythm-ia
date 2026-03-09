@@ -1,7 +1,27 @@
-import { GenerationSettings, OnsetData } from '@/lib/types/game-canvas-types';
+import {
+  GenerationSettings,
+  NoteType,
+  OnsetData,
+} from '@/lib/types/game-canvas-types';
 import { SimplePositionManager } from './manager';
 
 type Point = { x: number; y: number };
+
+const getDominantTypeForGroup = (group: OnsetData[]): NoteType => {
+  const score: Record<NoteType, number> = {
+    bass: 0,
+    mid: 0,
+    treble: 0,
+    full: 0,
+  };
+
+  for (const onset of group) {
+    score[onset.type] += onset.strength + (onset.flux || 0) * 0.5;
+  }
+
+  return (Object.entries(score).sort((a, b) => b[1] - a[1])[0]?.[0] ??
+    'mid') as NoteType;
+};
 
 const isValidPosition = (
   pos: Point,
@@ -79,14 +99,19 @@ export const generateSimplePositions = (
   settings: GenerationSettings,
   groupIndex: number = 0
 ): Point[] => {
+  void margin;
+  void isMobile;
   const { radius } = settings;
   const positions: Point[] = [];
   const allPlacedPositions: Point[] = [];
 
   if (group.length === 0) return positions;
+  const dominantType = getDominantTypeForGroup(group);
 
   const center = positionManager.findGroupCenter(
     groupIndex,
+    group.length,
+    dominantType,
     group[0].time * 1000
   );
 
@@ -101,13 +126,25 @@ export const generateSimplePositions = (
   for (let i = 0; i < group.length; i++) {
     const time = group[i].time * 1000;
     const preferredPos = allGroupPositions[i];
+    const intraGroupSpacing = Math.max(
+      settings.minSpacing,
+      Math.min(settings.minDist, settings.minSpacing * 1.2)
+    );
 
     // Find a non-overlapping position using settings.minSpacing
-    const finalPos = findNonOverlappingPosition(
+    const withinGroupPos = findNonOverlappingPosition(
       preferredPos,
       allPlacedPositions,
-      settings.minSpacing,
+      intraGroupSpacing,
       rng
+    );
+
+    const finalPos = positionManager.adjustForOverlap(
+      withinGroupPos.x,
+      withinGroupPos.y,
+      groupIndex,
+      time,
+      Math.max(settings.groupSpacing, settings.minSpacing, settings.minDist)
     );
 
     positions.push(finalPos);

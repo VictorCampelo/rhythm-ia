@@ -8,6 +8,7 @@ import {
 import { normalizeIntensity } from './intensity-normalizer';
 import { generatePositionedGroups } from './positions/';
 const AUDIO_SYNC_OFFSET_MS = 0;
+const DEFAULT_NOTE_COLOR = '';
 
 export const defaultSettings: GenerationSettings = {
   minGroupSize: 2,
@@ -251,7 +252,7 @@ export class GameState {
           noteStyle: onset.noteStyle || 'single',
           requiredHits: isStream ? onset.subOnsets?.length : undefined,
           hits: isStream ? 0 : undefined,
-          color: '',
+          color: DEFAULT_NOTE_COLOR,
           intensity: normalizeIntensity(Math.min(1, onset.strength * 2)),
           spawnTime: performance.now(),
           isGroupComplete: false,

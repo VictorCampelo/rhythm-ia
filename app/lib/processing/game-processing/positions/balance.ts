@@ -1,8 +1,40 @@
-import { OnsetData } from '@/lib/types/game-canvas-types';
+import { NoteType, OnsetData } from '@/lib/types/game-canvas-types';
 import { calculateDistance } from './distance';
 import { MAX_GROUP_SIZE_LIMIT } from './shapes';
 
 export const GROUP_MERGE_THRESHOLD = 1.1;
+const TYPE_SPLIT_TIME_THRESHOLD_MS = 45;
+
+function getDominantTypeForGroup(group: OnsetData[]): NoteType {
+  const score: Record<NoteType, number> = {
+    bass: 0,
+    mid: 0,
+    treble: 0,
+    full: 0,
+  };
+
+  for (const onset of group) {
+    score[onset.type] += onset.strength + (onset.flux || 0) * 0.5;
+  }
+
+  return (Object.entries(score).sort((a, b) => b[1] - a[1])[0]?.[0] ??
+    'mid') as NoteType;
+}
+
+function canMergeGroups(a: OnsetData[], b: OnsetData[]): boolean {
+  if (a.length === 0 || b.length === 0) return true;
+
+  const typeA = getDominantTypeForGroup(a);
+  const typeB = getDominantTypeForGroup(b);
+  const timeDiff = (b[0].time - a[a.length - 1].time) * 1000;
+
+  if (typeA === typeB) return true;
+  if (typeA === 'full' || typeB === 'full') {
+    return timeDiff <= TYPE_SPLIT_TIME_THRESHOLD_MS;
+  }
+
+  return timeDiff <= TYPE_SPLIT_TIME_THRESHOLD_MS;
+}
 
 function tryMergeWithPrevious(
   currentGroup: OnsetData[],
@@ -13,6 +45,7 @@ function tryMergeWithPrevious(
 ): boolean {
   if (!prevGroup) return false;
   if (prevGroup.length + currentGroup.length > effectiveMaxSize) return false;
+  if (!canMergeGroups(prevGroup, currentGroup)) return false;
   if (mergeWithPrevCost >= mergeWithNextCost) return false;
   if (mergeWithPrevCost >= GROUP_MERGE_THRESHOLD) return false;
 
@@ -28,6 +61,7 @@ function tryMergeWithNext(
 ): boolean {
   if (!nextGroup) return false;
   if (currentGroup.length + nextGroup.length > effectiveMaxSize) return false;
+  if (!canMergeGroups(currentGroup, nextGroup)) return false;
   if (mergeWithNextCost >= GROUP_MERGE_THRESHOLD) return false;
 
   currentGroup.push(...nextGroup);

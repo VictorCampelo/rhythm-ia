@@ -33,6 +33,14 @@ const CENTROID_WEIGHT = 0.4;
 const ENERGY_WEIGHT = 0.6;
 const MIN_DOMINANCE_RATIO = 1.2;
 const FULL_NOTE_VARIANCE_THRESHOLD = 0.15;
+const DOMINANT_ENERGY_MIN = 0.4;
+const DOMINANT_LEAD_MIN = 0.08;
+
+function getDominantBandType(br: number, mr: number, tr: number): Exclude<NoteType, 'full'> {
+  if (br >= mr && br >= tr) return 'bass';
+  if (tr >= br && tr >= mr) return 'treble';
+  return 'mid';
+}
 
 /**
  * Calcula o score ponderado para cada tipo de nota
@@ -154,6 +162,11 @@ export function decideNoteType(
   flux: number,
   thresholds: NoteClassificationThresholds
 ): NoteType {
+  const dominantBandType = getDominantBandType(br, mr, tr);
+  const sortedBands = [br, mr, tr].sort((a, b) => b - a);
+  const dominantBand = sortedBands[0];
+  const secondBand = sortedBands[1] ?? 0;
+
   // Normalização do centroid
   const centroidNorm = Math.min(
     1,
@@ -204,11 +217,19 @@ export function decideNoteType(
 
   // Se os scores estão muito próximos, retorna full
   const sortedScores = Object.values(scores).sort((a, b) => b - a);
+  const shouldPreferDominantBand =
+    dominantBand >= DOMINANT_ENERGY_MIN &&
+    dominantBand - secondBand >= DOMINANT_LEAD_MIN;
+
   if (
     sortedScores[0] - sortedScores[1] < 0.1 &&
     sortedScores[1] - sortedScores[2] < 0.1
   ) {
-    return 'full';
+    return shouldPreferDominantBand ? dominantBandType : 'full';
+  }
+
+  if (bestType === 'full' && shouldPreferDominantBand) {
+    return dominantBandType;
   }
 
   return bestType;

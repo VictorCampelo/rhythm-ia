@@ -9,25 +9,41 @@ const BOUNDS = {
 } as const;
 
 const RADIUS = {
-  BASE_MULTIPLIER: 1.0,
-  LARGE_GROUP_MULTIPLIER: 1.2, // Used when totalNotes > 4
-  MAX_BASE: 0.22,
-  MAX_LARGE: 0.25,
-  INNER_RATIO: 0.6, // Inner circle ratio for double-circle pattern
+  BASE_MULTIPLIER: 1.15,
+  LARGE_GROUP_MULTIPLIER: 1.4, // Used when totalNotes > 4
+  MAX_BASE: 0.28,
+  MAX_LARGE: 0.34,
+  INNER_RATIO: 0.68, // Inner circle ratio for double-circle pattern
   SQUARE_RATIO: 0.85, // Square size relative to base radius
 } as const;
 
 const LINE_PATTERN = {
-  SPACING: 0.35, // Distance between notes in a line
+  SPACING_MULTIPLIER: 1.2,
 } as const;
 
 const OVERLAP = {
-  MIN_DISTANCE_MULTIPLIER: 3.75, // Multiplier for minDist to get actual minimum distance
+  MAX_PASSES: 6,
 } as const;
 
 const DOUBLE_CIRCLE = {
   INNER_COUNT_RATIO: 0.4, // Ratio of notes placed in inner circle
 } as const;
+
+function calculateAvailableRadius(centerX: number, centerY: number): number {
+  return Math.max(
+    0.06,
+    Math.min(
+      centerX - BOUNDS.MIN,
+      BOUNDS.MAX - centerX,
+      centerY - BOUNDS.MIN,
+      BOUNDS.MAX - centerY
+    )
+  );
+}
+
+function getTargetSeparation(baseRadius: number, minDist: number): number {
+  return Math.max(minDist * 1.05, Math.min(baseRadius * 0.95, minDist * 1.45));
+}
 
 /**
  * Generates positions for notes based on a geometric pattern.
@@ -51,19 +67,30 @@ export function generatePatternPositions(
   settings: GenerationSettings
 ): { x: number; y: number }[] {
   const positions: { x: number; y: number }[] = [];
-  const minDist = settings.minDist || 0.08;
+  const minDist = Math.max(settings.minDist || 0.08, settings.minSpacing || 0.08);
   const flowStrength = settings.flowStrength ?? 0.15;
   const flowDamping = settings.flowDamping ?? 0.9;
   const angleMin = (settings.angleMinDegrees || 30) * (Math.PI / 180);
+  const availableRadius = calculateAvailableRadius(centerX, centerY);
+  const groupExpansion = 1 + Math.max(0, totalNotes - 2) * 0.12;
 
   // Calculate base radius, scaling up slightly for larger groups
-  let baseRadius = Math.min(radius * RADIUS.BASE_MULTIPLIER, RADIUS.MAX_BASE);
+  let baseRadius = Math.max(
+    radius * RADIUS.BASE_MULTIPLIER * groupExpansion,
+    minDist * (totalNotes <= 2 ? 0.85 : totalNotes <= 4 ? 1.3 : 1.7)
+  );
   if (totalNotes > 4) {
-    baseRadius = Math.min(
+    baseRadius = Math.max(
+      baseRadius,
       radius * RADIUS.LARGE_GROUP_MULTIPLIER,
-      RADIUS.MAX_LARGE
+      minDist * 1.8
     );
   }
+  baseRadius = Math.min(
+    baseRadius,
+    totalNotes > 4 ? RADIUS.MAX_LARGE : RADIUS.MAX_BASE,
+    availableRadius * 0.9
+  );
 
   const internalJitter = flowStrength * 0.05;
 
@@ -75,7 +102,8 @@ export function generatePatternPositions(
 
       for (let i = 0; i < totalNotes; i++) {
         positions.push({ x: curX, y: curY });
-        const stepDist = baseRadius * (0.8 + rng() * 0.4);
+        const stepDist =
+          Math.max(baseRadius * 0.7, minDist * 1.05) * (0.9 + rng() * 0.25);
         curX += Math.cos(curAngle) * stepDist;
         curY += Math.sin(curAngle) * stepDist;
 
@@ -107,8 +135,16 @@ export function generatePatternPositions(
       const lineAngle = rng() * Math.PI * 2;
       const dx = Math.cos(lineAngle);
       const dy = Math.sin(lineAngle);
-      const spacing =
-        LINE_PATTERN.SPACING * (1 + (rng() - 0.5) * flowStrength * 0.5);
+      const maxSpacing =
+        totalNotes > 1 ? (availableRadius * 1.8) / (totalNotes - 1) : baseRadius;
+      const spacing = Math.min(
+        Math.max(
+          minDist * LINE_PATTERN.SPACING_MULTIPLIER,
+          baseRadius * 0.8
+        ) *
+          (1 + (rng() - 0.5) * flowStrength * 0.2),
+        maxSpacing
+      );
       const totalLength = (totalNotes - 1) * spacing;
       const halfLength = totalLength / 2;
 
@@ -124,7 +160,6 @@ export function generatePatternPositions(
           y: y - dx * jitter,
         });
       }
-      fixOverlaps(positions, minDist);
       break;
 
     // Equilateral triangle: 3 points at 120° intervals
@@ -207,6 +242,10 @@ export function generatePatternPositions(
       positions.push({ x: centerX, y: centerY });
   }
 
+  if (positions.length > 1) {
+    fixOverlaps(positions, getTargetSeparation(baseRadius, minDist), rng);
+  }
+
   // Jitter and Clamp
   return positions.map(pos => {
     let x = isFinite(pos.x) ? pos.x : 0.5;
@@ -229,64 +268,74 @@ export function generatePatternPositions(
  * Uses iterative collision resolution to ensure minimum distance between notes.
  *
  * @param positions - Array of positions to modify in-place
- * @param minDist - Base minimum distance (will be scaled by OVERLAP.MIN_DISTANCE_MULTIPLIER)
+ * @param minDistance - Minimum allowed distance between notes
  */
 function fixOverlaps(
   positions: { x: number; y: number }[],
-  minDist: number = 0.08
+  minDistance: number,
+  rng: () => number
 ): void {
-  // Scale minDist to get actual minimum distance between notes
-  const minDistance = minDist * OVERLAP.MIN_DISTANCE_MULTIPLIER;
+  for (let pass = 0; pass < OVERLAP.MAX_PASSES; pass++) {
+    let moved = false;
 
-  for (let i = 0; i < positions.length; i++) {
-    // Handle invalid positions by resetting to center
-    if (!isFinite(positions[i].x) || !isFinite(positions[i].y)) {
-      positions[i].x = 0.5;
-      positions[i].y = 0.5;
-      continue;
-    }
-
-    for (let j = i + 1; j < positions.length; j++) {
-      if (!isFinite(positions[j].x) || !isFinite(positions[j].y)) {
-        positions[j].x = 0.5;
-        positions[j].y = 0.5;
+    for (let i = 0; i < positions.length; i++) {
+      if (!isFinite(positions[i].x) || !isFinite(positions[i].y)) {
+        positions[i].x = 0.5;
+        positions[i].y = 0.5;
         continue;
       }
 
-      const dx = positions[i].x - positions[j].x;
-      const dy = positions[i].y - positions[j].y;
-      const distance = Math.sqrt(dx * dx + dy * dy);
+      for (let j = i + 1; j < positions.length; j++) {
+        if (!isFinite(positions[j].x) || !isFinite(positions[j].y)) {
+          positions[j].x = 0.5;
+          positions[j].y = 0.5;
+          continue;
+        }
 
-      // If notes are too close, push them apart equally
-      if (distance < minDistance && distance > 0) {
-        const pushDistance = (minDistance - distance) / 2;
-        const pushX = (dx / distance) * pushDistance;
-        const pushY = (dy / distance) * pushDistance;
+        let dx = positions[i].x - positions[j].x;
+        let dy = positions[i].y - positions[j].y;
+        let distance = Math.sqrt(dx * dx + dy * dy);
 
-        // Push both notes in opposite directions
-        positions[i].x += pushX;
-        positions[i].y += pushY;
-        positions[j].x -= pushX;
-        positions[j].y -= pushY;
+        if (distance === 0) {
+          const angle = rng() * Math.PI * 2;
+          dx = Math.cos(angle) * 0.001;
+          dy = Math.sin(angle) * 0.001;
+          distance = Math.sqrt(dx * dx + dy * dy);
+        }
 
-        // Clamp to bounds after pushing
-        positions[i].x = Math.max(
-          BOUNDS.CLAMP_MIN,
-          Math.min(BOUNDS.CLAMP_MAX, positions[i].x)
-        );
-        positions[i].y = Math.max(
-          BOUNDS.CLAMP_MIN,
-          Math.min(BOUNDS.CLAMP_MAX, positions[i].y)
-        );
-        positions[j].x = Math.max(
-          BOUNDS.CLAMP_MIN,
-          Math.min(BOUNDS.CLAMP_MAX, positions[j].x)
-        );
-        positions[j].y = Math.max(
-          BOUNDS.CLAMP_MIN,
-          Math.min(BOUNDS.CLAMP_MAX, positions[j].y)
-        );
+        if (distance < minDistance) {
+          const pushDistance = (minDistance - distance) / 2;
+          const pushX = (dx / distance) * pushDistance;
+          const pushY = (dy / distance) * pushDistance;
+
+          positions[i].x += pushX;
+          positions[i].y += pushY;
+          positions[j].x -= pushX;
+          positions[j].y -= pushY;
+          moved = true;
+
+          positions[i].x = Math.max(
+            BOUNDS.CLAMP_MIN,
+            Math.min(BOUNDS.CLAMP_MAX, positions[i].x)
+          );
+          positions[i].y = Math.max(
+            BOUNDS.CLAMP_MIN,
+            Math.min(BOUNDS.CLAMP_MAX, positions[i].y)
+          );
+          positions[j].x = Math.max(
+            BOUNDS.CLAMP_MIN,
+            Math.min(BOUNDS.CLAMP_MAX, positions[j].x)
+          );
+          positions[j].y = Math.max(
+            BOUNDS.CLAMP_MIN,
+            Math.min(BOUNDS.CLAMP_MAX, positions[j].y)
+          );
+        }
       }
+    }
+
+    if (!moved) {
+      break;
     }
   }
 }

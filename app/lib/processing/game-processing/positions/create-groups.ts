@@ -1,4 +1,8 @@
-import { GenerationSettings, OnsetData } from '@/lib/types/game-canvas-types';
+import {
+  GenerationSettings,
+  NoteType,
+  OnsetData,
+} from '@/lib/types/game-canvas-types';
 import { balanceGroups } from './balance';
 import { calculateAdaptiveGap } from './gap';
 import { MAX_GROUP_SIZE_LIMIT, optimizeForGeometricShapes } from './shapes';
@@ -75,6 +79,35 @@ const SIZE_THRESHOLD_INCREMENT = 0.05;
 
 // Multiplier for adaptive gap when merging small adjacent groups (higher = more lenient merging)
 const MERGE_GAP_MULTIPLIER = 2.0;
+const TYPE_SPLIT_TIME_THRESHOLD_MS = 45;
+const MIXED_GROUP_PENALTY = -0.25;
+const DIFFERENT_TYPE_THRESHOLD_BONUS = 0.18;
+
+const getDominantTypeForGroup = (group: OnsetData[]): NoteType => {
+  const score: Record<NoteType, number> = {
+    bass: 0,
+    mid: 0,
+    treble: 0,
+    full: 0,
+  };
+
+  for (const onset of group) {
+    score[onset.type] += onset.strength + (onset.flux || 0) * 0.5;
+  }
+
+  return (Object.entries(score).sort((a, b) => b[1] - a[1])[0]?.[0] ??
+    'mid') as NoteType;
+};
+
+const areTypesCompatible = (
+  a: NoteType,
+  b: NoteType,
+  timeDiffMs: number
+): boolean => {
+  if (a === b) return true;
+  if (a === 'full' || b === 'full') return timeDiffMs <= TYPE_SPLIT_TIME_THRESHOLD_MS;
+  return timeDiffMs <= TYPE_SPLIT_TIME_THRESHOLD_MS;
+};
 
 /**
  * Calculates frequency similarity between two onset data points.
@@ -136,6 +169,8 @@ const calculateGroupingScore = (
 
   // Type consistency bonus
   const typeBonus = onset.type === lastOnset.type ? TYPE_CONSISTENCY_BONUS : 0;
+  const mixedTypePenalty =
+    onset.type !== lastOnset.type ? MIXED_GROUP_PENALTY : 0;
 
   // Group momentum penalty for larger groups - discourage big groups
   const groupSizePenalty =
@@ -157,6 +192,7 @@ const calculateGroupingScore = (
     frequencyScore * FREQUENCY_SCORE_WEIGHT +
     patternBonus +
     typeBonus +
+    mixedTypePenalty +
     groupSizePenalty +
     streamBonus
   );
@@ -179,6 +215,9 @@ const shouldStartNewGroup = (
 
   const lastOnset = currentGroup[currentGroup.length - 1];
   const timeDiff = (onset.time - lastOnset.time) * 1000;
+  const dominantGroupType = getDominantTypeForGroup(currentGroup);
+
+  if (!areTypesCompatible(onset.type, dominantGroupType, timeDiff)) return true;
 
   // Hard cutoff for time gaps
   if (timeDiff > effectiveGap * TIME_GAP_CUTOFF_MULTIPLIER) return true;
@@ -202,7 +241,9 @@ const shouldStartNewGroup = (
 
   // Additional split chance based on group size
   const sizeAdjustedThreshold =
-    dynamicThreshold + currentGroup.length * SIZE_THRESHOLD_INCREMENT;
+    dynamicThreshold +
+    currentGroup.length * SIZE_THRESHOLD_INCREMENT +
+    (onset.type !== dominantGroupType ? DIFFERENT_TYPE_THRESHOLD_BONUS : 0);
 
   return groupingScore < sizeAdjustedThreshold;
 };
@@ -342,9 +383,14 @@ const mergeSmallAdjacentGroups = (
       const lastOfCurrent = current[current.length - 1];
       const firstOfNext = next[0];
       const timeDiff = (firstOfNext.time - lastOfCurrent.time) * 1000;
+      const currentType = getDominantTypeForGroup(current);
+      const nextType = getDominantTypeForGroup(next);
 
       // More lenient merging for small groups
-      if (timeDiff < adaptiveGap * MERGE_GAP_MULTIPLIER) {
+      if (
+        timeDiff < adaptiveGap * MERGE_GAP_MULTIPLIER &&
+        areTypesCompatible(currentType, nextType, timeDiff)
+      ) {
         current = [...current, ...next];
         i++;
       } else {

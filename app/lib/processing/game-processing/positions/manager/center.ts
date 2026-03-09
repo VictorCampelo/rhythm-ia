@@ -1,4 +1,4 @@
-import { GenerationSettings } from '@/lib/types/game-canvas-types';
+import { GenerationSettings, NoteType } from '@/lib/types/game-canvas-types';
 
 export const SECTORS = [
   { x: 0.2, y: 0.2 },
@@ -13,9 +13,17 @@ export const SECTORS = [
 ];
 
 export const SECTOR_VARIATION = 0.06;
+const TYPE_TO_SECTORS: Record<NoteType, number[]> = {
+  bass: [6, 3, 7, 0],
+  mid: [4, 1, 7, 3, 5],
+  treble: [2, 5, 1, 8],
+  full: [4, 3, 5, 1, 7],
+};
 
 interface FindGroupCenterParams {
   groupId: number;
+  groupSize: number;
+  dominantType: NoteType;
   currentSector: number;
   usedPositions: { x: number; y: number; groupId: number; time: number }[];
   rng: () => number;
@@ -24,6 +32,8 @@ interface FindGroupCenterParams {
 
 export function findGroupCenter({
   groupId,
+  groupSize,
+  dominantType,
   currentSector,
   usedPositions,
   rng,
@@ -32,9 +42,25 @@ export function findGroupCenter({
   center: { x: number; y: number };
   nextSector: number;
 } {
-  const minDistanceBetweenGroups = settings.groupSpacing;
-  for (let attempt = 0; attempt < SECTORS.length; attempt++) {
-    const sectorIndex = (currentSector + attempt) % SECTORS.length;
+  const footprintPadding = Math.min(
+    0.18,
+    Math.max(
+      settings.minSpacing * (1 + Math.max(0, groupSize - 1) * 0.18),
+      settings.minDist * 0.6
+    )
+  );
+  const minDistanceBetweenGroups = settings.groupSpacing + footprintPadding;
+  const preferredSectors = TYPE_TO_SECTORS[dominantType];
+  const sectorOrder = [
+    ...preferredSectors,
+    ...SECTORS.map((_, index) => index).filter(
+      index => !preferredSectors.includes(index)
+    ),
+  ];
+
+  for (let attempt = 0; attempt < sectorOrder.length; attempt++) {
+    const preferredIndex = (currentSector + attempt) % sectorOrder.length;
+    const sectorIndex = sectorOrder[preferredIndex];
     const sector = SECTORS[sectorIndex];
 
     const angle = rng() * Math.PI * 2;
@@ -63,7 +89,7 @@ export function findGroupCenter({
     if (validPosition) {
       return {
         center: { x, y },
-        nextSector: (sectorIndex + 1) % SECTORS.length,
+        nextSector: (preferredIndex + 1) % sectorOrder.length,
       };
     }
   }

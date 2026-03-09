@@ -15,7 +15,7 @@ export function useAdminPermissions(): AdminPermissions {
     isAdmin: false,
     role: null,
     permissions: [],
-    isLoading: status === 'loading',
+    isLoading: true,
     error: null,
   });
 
@@ -36,12 +36,24 @@ export function useAdminPermissions(): AdminPermissions {
       return;
     }
 
+    setPermissions(prev => ({
+      ...prev,
+      isLoading: true,
+      error: null,
+    }));
+
+    let isMounted = true;
+
     const fetchPermissions = async () => {
       try {
         const response = await fetch(
           `/api/admin/check-permission?email=${encodeURIComponent(session.user.email)}`
         );
         const data = await response.json();
+
+        if (!isMounted) {
+          return;
+        }
 
         if (data.success) {
           setPermissions({
@@ -61,6 +73,10 @@ export function useAdminPermissions(): AdminPermissions {
           });
         }
       } catch (error) {
+        if (!isMounted) {
+          return;
+        }
+
         setPermissions({
           isAdmin: false,
           role: null,
@@ -72,6 +88,10 @@ export function useAdminPermissions(): AdminPermissions {
     };
 
     fetchPermissions();
+
+    return () => {
+      isMounted = false;
+    };
   }, [session, status]);
 
   return permissions;

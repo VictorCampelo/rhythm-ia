@@ -4,6 +4,7 @@ import { LoginButton } from '@/components/auth/LoginButton';
 import { LanguageSelector } from '@/components/common/LanguageSelector';
 import { UserPointsDisplay } from '@/components/layout/UserPointsDisplay';
 import { AccessGate } from '@/components/premium/AccessGate';
+import { useAdminPermissions } from '@/hooks/use-admin-permissions';
 import {
   Dialog,
   DialogContent,
@@ -14,6 +15,7 @@ import { useIntl } from '@/providers/IntlProvider';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Crown,
+  ShieldCheck,
   Menu,
   Music,
   Palette,
@@ -65,6 +67,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const { t } = useIntl();
   const pathname = usePathname();
+  const { isAdmin } = useAdminPermissions();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -157,6 +160,18 @@ export default function Navbar() {
               <div className='hidden md:flex items-center gap-1.5'>
                 <UserPointsDisplay />
                 <PremiumIndicator />
+                {isAdmin && (
+                  <Link
+                    href='/admin'
+                    className='relative group flex items-center justify-center w-9 h-9 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 hover:bg-cyan-500 hover:text-white transition-all duration-300'
+                    title={t('admin', 'layout.navbar')}
+                  >
+                    <ShieldCheck
+                      size={16}
+                      className='transition-transform group-hover:scale-110'
+                    />
+                  </Link>
+                )}
                 <LanguageSelector />
                 <button
                   onClick={() => setShowChallenges(true)}
@@ -238,6 +253,23 @@ export default function Navbar() {
                     </span>
                   </Link>
                 ))}
+
+                {isAdmin && (
+                  <Link
+                    href='/admin'
+                    onClick={() => setIsOpen(false)}
+                    className={`flex items-center gap-4 p-4 rounded-2xl transition-all ${
+                      pathname === '/admin'
+                        ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-xl shadow-cyan-500/30'
+                        : 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20'
+                    }`}
+                  >
+                    <ShieldCheck size={20} />
+                    <span className='font-bold uppercase tracking-[0.2em] text-[10px]'>
+                      {t('admin', 'layout.navbar')}
+                    </span>
+                  </Link>
+                )}
 
                 <button
                   onClick={() => {

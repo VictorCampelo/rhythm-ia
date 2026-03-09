@@ -148,13 +148,6 @@ function ResultsContentComponent() {
 
   const { score, maxCombo, accuracy, notes, songId } = result;
 
-  let accuracySummary = t('results.summaryGood', 'results');
-  if (accuracy >= 95) {
-    accuracySummary = t('results.summaryExcellent', 'results');
-  } else if (accuracy >= 85) {
-    accuracySummary = t('results.summaryGreat', 'results');
-  }
-
   const handleReplay = () => {
     router.push(`/game?songName=${encodeURIComponent(songId)}`);
   };
@@ -255,18 +248,6 @@ function ResultsContentComponent() {
                 missedHits={notes?.miss?.toString() || '0'}
                 songName={songName || ''}
               />
-
-              <div className='flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-900/80 border border-slate-700/80 px-3.5 py-2.5 text-[11px] sm:text-xs'>
-                <span className='flex items-center gap-1.5 text-slate-300'>
-                  <span className='inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse' />
-                  {accuracySummary}
-                </span>
-                <span className='text-slate-400'>
-                  {t('results.perfect', 'results')}: {notes?.perfect ?? 0} •{' '}
-                  {t('results.good', 'results')}: {notes?.good ?? 0} •{' '}
-                  {t('results.miss', 'results')}: {notes?.miss ?? 0}
-                </span>
-              </div>
             </div>
           </div>
 

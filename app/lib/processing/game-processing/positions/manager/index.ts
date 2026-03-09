@@ -1,6 +1,6 @@
-import { GenerationSettings } from '@/lib/types/game-canvas-types';
+import { GenerationSettings, NoteType } from '@/lib/types/game-canvas-types';
 import { findGroupCenter } from './center';
-import { generatePatternPositions } from './layout';
+import { generatePatternPositions } from './pattern-layout';
 import { selectPatternForGroup } from './patterns';
 import { isPositionValid } from './validation';
 
@@ -95,9 +95,16 @@ export class SimplePositionManager {
     return Math.max(this.getMinBound(), Math.min(this.getMaxBound(), value));
   }
 
-  findGroupCenter(groupId: number, _time: number): { x: number; y: number } {
+  findGroupCenter(
+    groupId: number,
+    groupSize: number,
+    dominantType: NoteType,
+    _time: number
+  ): { x: number; y: number } {
     const result = findGroupCenter({
       groupId,
+      groupSize,
+      dominantType,
       currentSector: this.currentSector,
       usedPositions: this.usedPositions,
       rng: this.rng,

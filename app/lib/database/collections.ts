@@ -20,6 +20,7 @@ import {
   UserPremiumFeature,
   UserStats,
 } from '../types/collections';
+import { EconomySetting } from '../types/economy-settings';
 import clientPromise from './mongodb';
 
 export const getUsersCollection = async () => {
@@ -173,6 +174,11 @@ export const getPurchasesCollection = async () => {
 export const getAdminUsersCollection = async () => {
   const client = await clientPromise;
   return client.db().collection('adminUsers');
+};
+
+export const getEconomySettingsCollection = async () => {
+  const client = await clientPromise;
+  return client.db().collection<EconomySetting>('economySettings');
 };
 
 // Community Gallery Collections

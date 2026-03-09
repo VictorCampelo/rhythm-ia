@@ -4,12 +4,7 @@ import {
   FRAME_SIZE,
   HOP_SIZE,
 } from './constants';
-import {
-  getBandRatios,
-  getRMS,
-  getSpectralCentroid,
-  getSpectralFlux,
-} from './features';
+import { analyzeFrame } from './features';
 
 /**
  * Estatísticas calculadas da análise do áudio
@@ -77,18 +72,13 @@ export function analyzeAudioStats(
   const midVals: number[] = [];
   const trebleVals: number[] = [];
 
-  const prevFrame = new Float32Array(FRAME_SIZE);
+  let previousSpectrum: Float32Array | undefined;
 
   for (let i = 0; i + FRAME_SIZE <= audio.length; i += stepSize) {
     const frame = audio.subarray(i, i + FRAME_SIZE);
-    const rms = getRMS(frame);
-    const flux = getSpectralFlux(frame, prevFrame);
-    const centroid = getSpectralCentroid(frame);
-    const {
-      bass: br,
-      mid: mr,
-      treble: tr,
-    } = getBandRatios(frame, settings, sr);
+    const analysis = analyzeFrame(frame, previousSpectrum, settings, sr);
+    const { rms, flux, centroid, bass: br, mid: mr, treble: tr, spectrum } =
+      analysis;
 
     rmsVals.push(rms);
     fluxes.push(flux);
@@ -97,7 +87,7 @@ export function analyzeAudioStats(
     midVals.push(mr);
     trebleVals.push(tr);
 
-    prevFrame.set(frame);
+    previousSpectrum = spectrum;
   }
 
   function median(arr: number[]) {

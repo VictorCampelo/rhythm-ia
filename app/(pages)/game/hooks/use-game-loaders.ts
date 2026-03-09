@@ -112,7 +112,23 @@ export function useGameLoaders({
       lastFileName.current = name;
 
       const audioFetchUrl = getProxyUrl(url, 'audio');
-      const response = await fetch(audioFetchUrl);
+      let response: Response;
+      try {
+        response = await fetch(audioFetchUrl);
+      } catch (fetchError) {
+        const msg =
+          fetchError instanceof Error ? fetchError.message : String(fetchError);
+        throw new Error(
+          msg === 'Failed to fetch'
+            ? 'Não foi possível baixar o áudio. Verifique a URL e a conexão.'
+            : msg
+        );
+      }
+      if (!response.ok) {
+        throw new Error(
+          `Erro ao baixar áudio (${response.status}). Verifique a URL.`
+        );
+      }
       const blob = await response.blob();
       const file = new File([blob], name, { type: blob.type });
 
