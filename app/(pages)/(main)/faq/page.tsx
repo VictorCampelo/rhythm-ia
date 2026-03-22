@@ -96,9 +96,9 @@ export default function FAQPage() {
               transition={{ delay: 0.1 }}
               className='text-6xl md:text-8xl font-black tracking-tighter leading-none uppercase'
             >
-              KNOWLEDGE <br />
+              {t('titlePart1', 'faq')} <br />
               <span className='bg-gradient-to-r from-primary via-white to-accent bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient-x italic'>
-                {t('title', 'faq').split(' ').pop()}
+                {t('titlePart2', 'faq')}
               </span>
             </motion.h1>
 

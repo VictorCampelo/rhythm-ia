@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
         });
       }
     } catch (e) {
-      // Continue if not a valid ObjectId
+      console.error('Error finding publication request:', e);
     }
 
     if (!publicationRequest) {

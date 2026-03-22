@@ -1,21 +1,21 @@
 {
   "page": {
-    "title": "楽曲",
-    "loading": "読み込み中...",
-    "loginRequired": "音楽をアップロードするにはログインしてください！",
-    "loginRequiredPlay": "カスタム音楽を再生するにはログインしてください！"
+    "title": "楽曲カタログ",
+    "loading": "同期中...",
+    "loginRequired": "トラックをアップロードするにはアカウントにサインインしてください。",
+    "loginRequiredPlay": "カスタムトラックを再生するにはアカウントにサインインしてください。"
   },
   "tabs": {
     "search": {
-      "placeholder": "周波数を検索...",
-      "reset": "パルスをリセット",
-      "results": "同期された信号"
+      "placeholder": "トラックを検索...",
+      "reset": "フィルタをリセット",
+      "results": "検索結果"
     },
     "library": {
       "label": "ライブラリ",
-      "subtitle": "周波数コレクションを閲覧し、すべてのパルスをマスターしましょう",
-      "description": "音楽ライブラリにアクセス",
-      "search": "楽曲、アーティストを検索...",
+      "subtitle": "公式カタログを探索し、リズムの精度を向上させましょう。",
+      "description": "すべての楽曲カタログにアクセス",
+      "search": "タイトル、アーティスト、ジャンルで検索...",
       "filters": {
         "genre": "ジャンル",
         "difficulty": "難易度",
@@ -23,149 +23,187 @@
         "allGenres": "すべてのジャンル",
         "allSeasons": "すべてのシーズン",
         "allDifficulties": "すべての難易度",
-        "clear": "クリア",
-        "activeFilters": "アクティブフィルター"
+        "clear": "フィルタをクリア",
+        "activeFilters": "有効なフィルタ"
       },
       "difficulty": {
-        "easy": "簡単",
-        "normal": "普通",
-        "medium": "中級",
-        "hard": "難しい",
-        "expert": "エキスパート",
+        "easy": "初心者",
+        "normal": "ノーマル",
+        "medium": "上級者",
+        "hard": "エキスパート",
+        "expert": "エリート",
         "master": "マスター"
       },
       "stats": {
-        "found": "見つかりました",
-        "foundPlural": "見つかりました",
+        "found": "件のトラックが見つかりました",
+        "foundPlural": "件のトラックが見つかりました",
         "music": "楽曲",
         "musicPlural": "楽曲",
-        "best": "ベスト",
-        "points": "ポイント",
-        "playToSee": "統計を見るにはプレイしてください",
-        "yourResults": "あなたの結果",
-        "neverPlayed": "未プレイ",
-        "accuracy": "正確性",
+        "best": "ベストスコア",
+        "points": "pts",
+        "playToSee": "統計を表示するにはトラックを再生してください",
+        "yourResults": "個人のパフォーマンス",
+        "neverPlayed": "実行記録なし",
+        "accuracy": "精度",
         "rank": "ランク",
-        "totalPlays": "総プレイ数",
-        "allDifficulties": "すべての難易度"
+        "totalPlays": "総再生数",
+        "allDifficulties": "難易度レベル"
       },
       "premium": {
-        "title": "完全ライブラリ",
-        "description": "すべての楽曲にアクセスするにはログインしてください",
-        "loginButton": "ログイン",
-        "locked": "プレミアム"
+        "title": "フルアクセス",
+        "description": "カタログ全体を表示するにはアカウントにサインインしてください。",
+        "loginButton": "サインイン",
+        "locked": "プレミアムコンテンツ"
       },
       "play": {
         "button": "プレイ",
         "difficulty": "難易度",
-        "loginRequired": "この楽曲をプレイするにはログインしてください"
+        "loginRequired": "このトラックを再生するにはアカウントにサインインしてください"
       },
-      "viewLeaderboard": "リーダーボードを見る",
-      "leaderboardTitle": "リーダーボード",
-      "viewFullResults": "完全な結果を見る",
-      "leaderboardPlayer": "プレイヤー"
-    },
-    "challenges": {
-      "label": "チャレンジ",
-      "description": "デイリー・ウィークリーチャレンジ"
-    },
-    "seasons": {
-      "label": "シーズン",
-      "description": "シーズン別に整理された音楽"
-    },
-    "weekly": {
-      "label": "ウィークリー",
-      "description": "今週の音楽"
+      "viewLeaderboard": "ランキングを表示",
+      "leaderboardTitle": "パフォーマンスランキング",
+      "viewFullResults": "パフォーマンスの詳細を表示",
+      "leaderboardPlayer": "競技者"
     },
     "uploads": {
       "label": "アップロード",
-      "description": "あなたのカスタム音楽"
+      "description": "カスタムトラックを管理"
     },
     "collection": {
       "label": "コレクション",
-      "subtitle": "あなたの個人用周波数アーカイブと実験的なパルスドラフト",
-      "description": "保存した音楽コレクション",
+      "subtitle": "トラックと技術ドラフトの個人的なリポジトリ。",
+      "description": "保存した楽曲のコレクション",
       "allGenres": "すべてのジャンル",
       "allStatus": "すべてのステータス",
       "draft": "下書き",
       "published": "公開済み",
-      "empty": "コレクションに音楽がまだありません",
-      "emptyDescription": "スタジオで最初の曲を作成するとここに表示されます",
-      "createFirst": "最初の曲を作成",
+      "empty": "コレクションにトラックはありません。",
+      "emptyDescription": "Studioで最初のトラックを作成するとここに表示されます。",
+      "createFirst": "新しいトラックを作成",
       "title": "あなたのコレクション",
       "play": "再生",
       "status": "ステータス",
       "difficulty": {
-        "easy": "簡単",
-        "medium": "普通",
-        "hard": "難しい"
+        "easy": "初心者",
+        "medium": "上級者",
+        "hard": "エキスパート"
       },
-      "editSongTitle": "曲を編集",
-      "editSongDescription": "曲の詳細を更新し、公開状況を管理します。",
-      "difficultyLabel": "難易度: {level}/5",
+      "editSongTitle": "詳細を編集",
+      "editSongDescription": "トラックのメタデータを調整し、公開ステータスを管理します。",
+      "difficultyLabel": "チャレンジレベル: {level}/5",
       "preview": "プレビュー",
-      "edit": "編集",
+      "edit": "調整",
       "publish": "公開",
       "remove": "削除",
-      "actionsLabel": "操作"
+      "actionsLabel": "管理アクション"
     },
     "communityGallery": {
-      "label": "コミュニティギャラリー",
-      "subtitle": "グローバルコミュニティによって作成された周波数パターンを探索する",
+      "label": "グローバルギャラリー",
+      "subtitle": "世界中のコミュニティによって作成されたリズムチャレンジを探索しましょう。",
       "genre": "ジャンル",
       "empty": {
-        "title": "コミュニティ音楽はありません",
-        "description": "コミュニティの新しい音楽をお楽しみに！"
+        "title": "利用可能なコミュニティトラックはありません",
+        "description": "新しいトラックは定期的に追加されます。またすぐに見に来てください！"
       },
       "addToCollectionFree": "コレクションに追加（無料）",
       "inCollection": "コレクションに追加済み",
-      "addForPoints": "{points}ポイントで追加",
+      "addForPoints": "{points}ポイントで取得",
       "allGenres": "すべてのジャンル",
       "showingResults": "{total}件中{start}-{end}件を表示",
-      "owned": "所持済み",
-      "freeToAdd": "無料で追加",
+      "owned": "取得済み",
+      "freeToAdd": "無料で利用可能",
       "points": "ポイント",
-      "unknownGenre": "不明",
+      "unknownGenre": "未定義のジャンル",
+      "createdBy": "{email} によって作成",
+      "messages": {
+        "addSuccess": "トラックがコレクションに正常に追加されました。"
+      },
       "errors": {
-        "loadFailed": "コミュニティギャラリーの音楽の読み込みに失敗しました",
-        "addFailed": "コレクションに音楽を追加できませんでした"
+        "loadFailed": "コミュニティギャラリーの同期に失敗しました。",
+        "addFailed": "コレクションへのトラック追加中にエラーが発生しました。"
       }
     },
     "premium": {
-      "label": "プレミアム",
-      "subtitle": "独占的な周波数シグネチャと拡張された音響体験をアンロック",
+      "label": "限定",
+      "subtitle": "ハイファイなトラックと高度なパフォーマンスコンテンツにアクセス。",
       "genre": "ジャンル",
       "empty": {
-        "title": "プレミアムミュージックはありません",
-        "description": "プレミアムの新しい音楽をお楽しみに！"
+        "title": "プレミアムコンテンツは利用できません",
+        "description": "新しい限定コンテンツを表示するにはプランをアップグレードしてください。"
       },
-      "purchase": "{points}ポイントで購入",
-      "owned": "所持済み",
+      "purchase": "{points}ポイントで取得",
+      "owned": "取得済み",
       "allGenres": "すべてのジャンル",
       "showingResults": "{total}件中{start}-{end}件を表示",
       "points": "ポイント",
-      "unknownGenre": "不明",
+      "unknownGenre": "未定義のジャンル",
+      "messages": {
+        "purchaseSuccess": "プレミアム取得が正常に処理されました。"
+      },
       "errors": {
-        "loadFailed": "プレミアムミュージックの読み込みに失敗しました",
-        "purchaseFailed": "楽曲の購入に失敗しました"
+        "loadFailed": "限定カタログの読み込み中にエラーが発生しました。",
+        "purchaseFailed": "取得処理に失敗しました。"
+      }
+    },
+    "publication": {
+      "form": {
+        "title": "公開をリクエスト",
+        "description": "「{musicTitle}」を審査に提出し、グローバルギャラリーへの掲載を依頼します。",
+        "success": {
+          "title": "リクエストが正常に送信されました！",
+          "requestId": "リクエストID: {id}",
+          "adminNote": "チームがまもなくトラックのメタデータと同期を審査します。"
+        },
+        "fields": {
+          "description": {
+            "label": "ソースと処理過程 *",
+            "placeholder": "作成プロセスを説明してください（例：Studio、使用したツール、リズム分析）。",
+            "characters": "{current}/{max} 文字",
+            "minRequired": "最低10文字必要です"
+          },
+          "additionalInfo": {
+            "label": "追加の技術情報",
+            "placeholder": "トラック構造に関する補足詳細（任意）。",
+            "characters": "{current}/{max} 文字"
+          },
+          "pointPrice": {
+            "label": "ポイントコスト (0-100) *",
+            "placeholder": "取得価格を設定",
+            "unit": "pts",
+            "free": "✓ このトラックは誰でも無料で利用できるようになります。",
+            "paid": "✓ このトラックを追加するためのコストは {points} ポイントになります。",
+            "capped": "⚠ 上限は100ポイントです。値は自動的に調整されます。",
+            "hint": "無料コンテンツの場合は0、有料コンテンツの場合は100まで設定してください。"
+          }
+        },
+        "errors": {
+          "formInvalid": "すべての必須項目を正しく入力してください。",
+          "submitFailed": "公開リクエストの処理中にエラーが発生しました。",
+          "generic": "リクエストの送信中に予期しないエラーが発生しました。"
+        },
+        "actions": {
+          "cancel": "キャンセル",
+          "submit": "リクエストを送信",
+          "submitting": "処理中..."
+        }
       }
     }
   },
-  "difficulty": "\u96e3\u6613\u5ea6",
-  "easy": "\u6613\u3057\u3044",
-  "medium": "\u666e\u901a",
-  "hard": "\u96e3\u3057\u3044",
+  "difficulty": "チャレンジ",
+  "easy": "初心者",
+  "medium": "上級者",
+  "hard": "エキスパート",
   "access": {
-    "noAccess": "アクセス不可",
-    "premiumRequired": "プレミアムが必要"
+    "noAccess": "アクセス制限あり",
+    "premiumRequired": "アドバンスプランが必要"
   },
   "collection": {
-    "loginRequired": "コレクションにアクセスするにはログインしてください。",
-    "subscriptionRequired": "コレクションにアクセスするにはサブスクリプションが必要です。",
-    "upgrade": "アップグレード",
+    "loginRequired": "コレクションを表示するにはアカウントにサインインしてください。",
+    "subscriptionRequired": "コレクションを管理するには有効なプランが必要です。",
+    "upgrade": "プランを更新",
     "showing": "表示中",
     "of": "/",
-    "loading": "読み込み中...",
+    "loading": "同期中...",
     "loadMore": "さらに読み込む"
   }
 }

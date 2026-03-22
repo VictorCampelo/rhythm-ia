@@ -6,13 +6,13 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { useIntl } from '@/providers/IntlProvider';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -48,6 +48,7 @@ interface PublicationRequest {
 }
 
 export default function MusicCurationPage() {
+  const { t } = useIntl();
   const [musics, setMusics] = useState<UserMusic[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedMusic, setSelectedMusic] = useState<UserMusic | null>(null);
@@ -66,10 +67,63 @@ export default function MusicCurationPage() {
   const [rejectionReason, setRejectionReason] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
 
+  // Validation options state
+  const [pentestObjective, setPentestObjective] = useState('');
+  const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
+  const [fileTree, setFileTree] = useState<any[]>([]);
+  const [treeLoading, setTreeLoading] = useState(false);
+
   useEffect(() => {
     fetchMusics();
     fetchPublicationRequests();
+    fetchFileTree();
   }, []);
+
+  const fetchFileTree = async () => {
+    setTreeLoading(true);
+    try {
+      const response = await fetch('/api/admin/file-tree');
+      const data = await response.json();
+      if (data.success) {
+        setFileTree(data.data.fileTree || []);
+      }
+    } catch (error) {
+      console.error('Error fetching file tree:', error);
+    } finally {
+      setTreeLoading(false);
+    }
+  };
+
+  const toggleFileSelection = (path: string) => {
+    setSelectedFiles(prev =>
+      prev.includes(path) ? prev.filter(p => p !== path) : [...prev, path]
+    );
+  };
+
+  const renderTree = (nodes: any[]) => {
+    return nodes.map((node, index) => (
+      <div key={`${node.path}-${index}`} className='ml-4 mt-1'>
+        {node.type === 'directory' ? (
+          <div>
+            <span className='font-semibold text-primary/80'>
+              📁 {node.name}
+            </span>
+            {node.children && renderTree(node.children)}
+          </div>
+        ) : (
+          <div className='flex items-center gap-2'>
+            <input
+              type='checkbox'
+              checked={selectedFiles.includes(node.path)}
+              onChange={() => toggleFileSelection(node.path)}
+              className='cursor-pointer'
+            />
+            <span className='text-muted-foreground'>📄 {node.name}</span>
+          </div>
+        )}
+      </div>
+    ));
+  };
 
   const fetchMusics = async () => {
     setLoading(true);
@@ -80,11 +134,14 @@ export default function MusicCurationPage() {
       if (data.success) {
         setMusics(data.data.musics || []);
       } else {
-        toast.error(data.error?.message || 'Failed to fetch musics');
+        toast.error(
+          data.error?.message ||
+            t('musicCuration.messages.fetchMusicError', 'admin')
+        );
       }
     } catch (error) {
       console.error('Error:', error);
-      toast.error('Error fetching musics');
+      toast.error(t('musicCuration.messages.fetchMusicError', 'admin'));
     } finally {
       setLoading(false);
     }
@@ -102,12 +159,13 @@ export default function MusicCurationPage() {
         setPublicationRequests(data.data.requests || []);
       } else {
         toast.error(
-          data.error?.message || 'Failed to fetch publication requests'
+          data.error?.message ||
+            t('musicCuration.messages.fetchRequestsError', 'admin')
         );
       }
     } catch (error) {
       console.error('Error:', error);
-      toast.error('Error fetching publication requests');
+      toast.error(t('musicCuration.messages.fetchRequestsError', 'admin'));
     } finally {
       setRequestsLoading(false);
     }
@@ -124,20 +182,28 @@ export default function MusicCurationPage() {
         body: JSON.stringify({
           songId: selectedMusic.songId,
           conversionReason: 'admin_approval',
+          pentestObjective: pentestObjective.trim() || undefined,
+          selectedFiles: selectedFiles.length > 0 ? selectedFiles : undefined,
         }),
       });
 
       const data = await response.json();
 
       if (data.success) {
-        toast.success('Music converted!');
+        toast.success(t('musicCuration.messages.convertSuccess', 'admin'));
         fetchMusics();
         setSelectedMusic(null);
+        setPentestObjective('');
+        setSelectedFiles([]);
       } else {
-        toast.error(data.error?.message || 'Failed to convert');
+        toast.error(
+          data.error?.message ||
+            t('musicCuration.messages.convertError', 'admin')
+        );
       }
     } catch (error) {
-      toast.error('Error converting music');
+      console.error('Error:', error);
+      toast.error(t('musicCuration.messages.convertError', 'admin'));
     } finally {
       setConverting(false);
     }
@@ -163,16 +229,20 @@ export default function MusicCurationPage() {
       const data = await response.json();
 
       if (data.success) {
-        toast.success('Publication approved!');
+        toast.success(t('musicCuration.messages.approveSuccess', 'admin'));
         setApproveDialogOpen(false);
         setApprovedPrice(undefined);
         fetchPublicationRequests();
         setSelectedRequest(null);
       } else {
-        toast.error(data.error?.message || 'Failed to approve publication');
+        toast.error(
+          data.error?.message ||
+            t('musicCuration.messages.approveError', 'admin')
+        );
       }
     } catch (error) {
-      toast.error('Error approving publication');
+      console.error('Error:', error);
+      toast.error(t('musicCuration.messages.approveError', 'admin'));
     } finally {
       setActionLoading(false);
     }
@@ -180,7 +250,7 @@ export default function MusicCurationPage() {
 
   const handleRejectRequest = async () => {
     if (!selectedRequest || !rejectionReason.trim()) {
-      toast.error('Please provide a rejection reason');
+      toast.error(t('musicCuration.messages.reasonRequired', 'admin'));
       return;
     }
 
@@ -198,16 +268,20 @@ export default function MusicCurationPage() {
       const data = await response.json();
 
       if (data.success) {
-        toast.success('Publication rejected!');
+        toast.success(t('musicCuration.messages.rejectSuccess', 'admin'));
         setRejectDialogOpen(false);
         setRejectionReason('');
         fetchPublicationRequests();
         setSelectedRequest(null);
       } else {
-        toast.error(data.error?.message || 'Failed to reject publication');
+        toast.error(
+          data.error?.message ||
+            t('musicCuration.messages.rejectError', 'admin')
+        );
       }
     } catch (error) {
-      toast.error('Error rejecting publication');
+      console.error('Error:', error);
+      toast.error(t('musicCuration.messages.rejectError', 'admin'));
     } finally {
       setActionLoading(false);
     }
@@ -216,35 +290,51 @@ export default function MusicCurationPage() {
   return (
     <div className='container mx-auto p-6 space-y-6'>
       <div className='flex justify-between items-center'>
-        <h1 className='text-3xl font-bold'>Music Curation</h1>
+        <h1 className='text-3xl font-bold uppercase tracking-tighter'>
+          {t('musicCuration.title', 'admin')}
+        </h1>
       </div>
 
       <Tabs defaultValue='public-music' className='w-full'>
         <TabsList className='grid w-full grid-cols-2'>
-          <TabsTrigger value='public-music'>Public Music</TabsTrigger>
+          <TabsTrigger value='public-music'>
+            {t('musicCuration.tabs.publicMusic', 'admin')}
+          </TabsTrigger>
           <TabsTrigger value='publication-requests'>
-            Publication Requests ({publicationRequests.length})
+            {t('musicCuration.tabs.requests', 'admin', {
+              count: publicationRequests.length.toString(),
+            })}
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value='public-music' className='space-y-6'>
           <div className='flex justify-between items-center'>
-            <h2 className='text-xl font-semibold'>Convert Public Music</h2>
-            <Button onClick={fetchMusics}>Refresh</Button>
+            <h2 className='text-xl font-semibold'>
+              {t('musicCuration.public.title', 'admin')}
+            </h2>
+            <Button onClick={fetchMusics}>
+              {t('conversionAudit.refresh', 'admin')}
+            </Button>
           </div>
 
           <div className='grid grid-cols-1 lg:grid-cols-3 gap-6'>
             <div className='lg:col-span-2'>
               <Card>
                 <CardHeader>
-                  <CardTitle>Public Music ({musics.length})</CardTitle>
+                  <CardTitle>
+                    {t('musicCuration.public.listTitle', 'admin', {
+                      count: musics.length.toString(),
+                    })}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   {loading ? (
-                    <div className='text-center py-8'>Loading...</div>
+                    <div className='text-center py-8'>
+                      {t('loading', 'common')}
+                    </div>
                   ) : musics.length === 0 ? (
                     <div className='text-center py-8 text-muted-foreground'>
-                      No public music found
+                      {t('musicCuration.public.noResults', 'admin')}
                     </div>
                   ) : (
                     <div className='space-y-2 max-h-[600px] overflow-y-auto'>
@@ -276,7 +366,9 @@ export default function MusicCurationPage() {
             <div>
               <Card>
                 <CardHeader>
-                  <CardTitle>Details</CardTitle>
+                  <CardTitle>
+                    {t('musicCuration.public.details', 'admin')}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   {selectedMusic ? (
@@ -289,13 +381,60 @@ export default function MusicCurationPage() {
                           {selectedMusic.artist}
                         </div>
                         <div className='text-xs text-muted-foreground mt-2'>
-                          Creator: {selectedMusic.creatorEmail}
+                          {t('musicCuration.public.creator', 'admin')}:{' '}
+                          {selectedMusic.creatorEmail}
                         </div>
                         <div className='text-xs text-muted-foreground'>
-                          Created:{' '}
+                          {t('musicCuration.public.created', 'admin')}:{' '}
                           {new Date(
                             selectedMusic.createdAt
                           ).toLocaleDateString()}
+                        </div>
+                      </div>
+
+                      <div className='border-t pt-4'>
+                        <div className='text-sm font-semibold mb-2'>
+                          {t('musicCuration.public.options.title', 'admin') ||
+                            'Validation & Conversion Options'}
+                        </div>
+                        <div className='space-y-4'>
+                          <div>
+                            <label className='text-xs font-semibold'>
+                              {t(
+                                'musicCuration.public.options.pentest',
+                                'admin'
+                              ) || 'Pentest Objective'}
+                            </label>
+                            <Input
+                              placeholder='e.g., Check for strict copyright'
+                              value={pentestObjective}
+                              onChange={e =>
+                                setPentestObjective(e.target.value)
+                              }
+                              className='mt-1 text-sm'
+                            />
+                          </div>
+                          <div>
+                            <label className='text-xs font-semibold'>
+                              {t(
+                                'musicCuration.public.options.files',
+                                'admin'
+                              ) || 'Reference Files'}
+                            </label>
+                            <div className='border rounded p-2 text-sm max-h-40 overflow-y-auto mt-1 bg-muted/30'>
+                              {treeLoading ? (
+                                <span className='text-muted-foreground'>
+                                  Loading files...
+                                </span>
+                              ) : fileTree.length > 0 ? (
+                                renderTree(fileTree)
+                              ) : (
+                                <span className='text-muted-foreground'>
+                                  No files available
+                                </span>
+                              )}
+                            </div>
+                          </div>
                         </div>
                       </div>
 
@@ -305,13 +444,16 @@ export default function MusicCurationPage() {
                         className='w-full'
                       >
                         {converting
-                          ? 'Converting...'
-                          : 'Convert to System Music'}
+                          ? t(
+                              'musicCuration.public.actions.converting',
+                              'admin'
+                            )
+                          : t('musicCuration.public.actions.convert', 'admin')}
                       </Button>
                     </div>
                   ) : (
                     <div className='text-center py-8 text-muted-foreground'>
-                      Select a music
+                      {t('musicCuration.public.actions.select', 'admin')}
                     </div>
                   )}
                 </CardContent>
@@ -323,9 +465,11 @@ export default function MusicCurationPage() {
         <TabsContent value='publication-requests' className='space-y-6'>
           <div className='flex justify-between items-center'>
             <h2 className='text-xl font-semibold'>
-              Review Publication Requests
+              {t('musicCuration.requests.title', 'admin')}
             </h2>
-            <Button onClick={fetchPublicationRequests}>Refresh</Button>
+            <Button onClick={fetchPublicationRequests}>
+              {t('conversionAudit.refresh', 'admin')}
+            </Button>
           </div>
 
           <div className='grid grid-cols-1 lg:grid-cols-3 gap-6'>
@@ -333,15 +477,19 @@ export default function MusicCurationPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>
-                    Pending Requests ({publicationRequests.length})
+                    {t('musicCuration.requests.listTitle', 'admin', {
+                      count: publicationRequests.length.toString(),
+                    })}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   {requestsLoading ? (
-                    <div className='text-center py-8'>Loading...</div>
+                    <div className='text-center py-8'>
+                      {t('loading', 'common')}
+                    </div>
                   ) : publicationRequests.length === 0 ? (
                     <div className='text-center py-8 text-muted-foreground'>
-                      No pending publication requests
+                      {t('musicCuration.requests.noResults', 'admin')}
                     </div>
                   ) : (
                     <div className='space-y-2 max-h-[600px] overflow-y-auto'>
@@ -360,14 +508,16 @@ export default function MusicCurationPage() {
                             {request.artist}
                           </div>
                           <div className='text-xs text-muted-foreground mt-1'>
-                            Requested by:{' '}
+                            {t('musicCuration.requests.requester', 'admin')}:{' '}
                             {request.user?.name || request.userEmail}
                           </div>
                           <div className='text-xs text-muted-foreground'>
-                            Price: {request.requestedPointPrice} points
+                            {t('musicCuration.requests.price', 'admin', {
+                              points: request.requestedPointPrice.toString(),
+                            })}
                           </div>
                           <div className='text-xs text-muted-foreground'>
-                            Requested:{' '}
+                            {t('musicCuration.requests.date', 'admin')}:{' '}
                             {new Date(request.requestedAt).toLocaleDateString()}
                           </div>
                         </div>
@@ -381,7 +531,9 @@ export default function MusicCurationPage() {
             <div>
               <Card>
                 <CardHeader>
-                  <CardTitle>Request Details</CardTitle>
+                  <CardTitle>
+                    {t('musicCuration.requests.details', 'admin')}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   {selectedRequest ? (
@@ -394,7 +546,7 @@ export default function MusicCurationPage() {
                           {selectedRequest.artist}
                         </div>
                         <div className='text-xs text-muted-foreground mt-2'>
-                          Creator:{' '}
+                          {t('musicCuration.public.creator', 'admin')}:{' '}
                           {selectedRequest.user?.name ||
                             selectedRequest.userEmail}
                         </div>
@@ -405,7 +557,7 @@ export default function MusicCurationPage() {
 
                       <div className='border-t pt-4'>
                         <div className='text-sm font-semibold mb-2'>
-                          Description
+                          {t('musicCuration.requests.description', 'admin')}
                         </div>
                         <div className='text-xs text-muted-foreground bg-muted p-2 rounded max-h-24 overflow-y-auto'>
                           {selectedRequest.description}
@@ -415,7 +567,10 @@ export default function MusicCurationPage() {
                       {selectedRequest.additionalInfo && (
                         <div className='border-t pt-4'>
                           <div className='text-sm font-semibold mb-2'>
-                            Additional Info
+                            {t(
+                              'musicCuration.requests.additionalInfo',
+                              'admin'
+                            )}
                           </div>
                           <div className='text-xs text-muted-foreground bg-muted p-2 rounded max-h-24 overflow-y-auto'>
                             {selectedRequest.additionalInfo}
@@ -425,8 +580,10 @@ export default function MusicCurationPage() {
 
                       <div className='border-t pt-4'>
                         <div className='text-sm font-semibold mb-2'>
-                          Requested Price: {selectedRequest.requestedPointPrice}{' '}
-                          points
+                          {t('musicCuration.requests.requestedPrice', 'admin', {
+                            points:
+                              selectedRequest.requestedPointPrice.toString(),
+                          })}
                         </div>
                       </div>
 
@@ -441,20 +598,20 @@ export default function MusicCurationPage() {
                           className='flex-1'
                           variant='default'
                         >
-                          Approve
+                          {t('musicCuration.requests.actions.approve', 'admin')}
                         </Button>
                         <Button
                           onClick={() => setRejectDialogOpen(true)}
                           className='flex-1'
                           variant='destructive'
                         >
-                          Reject
+                          {t('musicCuration.requests.actions.reject', 'admin')}
                         </Button>
                       </div>
                     </div>
                   ) : (
                     <div className='text-center py-8 text-muted-foreground'>
-                      Select a request
+                      {t('musicCuration.requests.actions.select', 'admin')}
                     </div>
                   )}
                 </CardContent>
@@ -468,17 +625,20 @@ export default function MusicCurationPage() {
       <Dialog open={approveDialogOpen} onOpenChange={setApproveDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Approve Publication Request</DialogTitle>
+            <DialogTitle>
+              {t('musicCuration.dialogs.approve.title', 'admin')}
+            </DialogTitle>
             <DialogDescription>
-              Review and approve the publication request for "
-              {selectedRequest?.title}"
+              {t('musicCuration.dialogs.approve.description', 'admin', {
+                title: selectedRequest?.title || '',
+              })}
             </DialogDescription>
           </DialogHeader>
 
           <div className='space-y-4'>
             <div>
               <label className='text-sm font-semibold'>
-                Point Price (0-100)
+                {t('musicCuration.dialogs.approve.priceLabel', 'admin')}
               </label>
               <Input
                 type='number'
@@ -491,27 +651,31 @@ export default function MusicCurationPage() {
                 className='mt-1'
               />
               <p className='text-xs text-muted-foreground mt-1'>
-                Original requested price: {selectedRequest?.requestedPointPrice}{' '}
-                points
+                {t('musicCuration.dialogs.approve.originalPrice', 'admin', {
+                  points:
+                    selectedRequest?.requestedPointPrice.toString() || '0',
+                })}
               </p>
             </div>
           </div>
 
-          <DialogFooter>
+          <div className='flex justify-end gap-2 pt-4'>
             <Button
               variant='outline'
               onClick={() => setApproveDialogOpen(false)}
               disabled={actionLoading}
             >
-              Cancel
+              {t('musicCuration.dialogs.approve.cancel', 'admin')}
             </Button>
             <Button
               onClick={handleApproveRequest}
               disabled={actionLoading || approvedPrice === undefined}
             >
-              {actionLoading ? 'Approving...' : 'Approve'}
+              {actionLoading
+                ? t('musicCuration.dialogs.approve.loading', 'admin')
+                : t('musicCuration.dialogs.approve.confirm', 'admin')}
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -519,46 +683,56 @@ export default function MusicCurationPage() {
       <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Reject Publication Request</DialogTitle>
+            <DialogTitle>
+              {t('musicCuration.dialogs.reject.title', 'admin')}
+            </DialogTitle>
             <DialogDescription>
-              Provide a reason for rejecting the publication request for "
-              {selectedRequest?.title}"
+              {t('musicCuration.dialogs.reject.description', 'admin', {
+                title: selectedRequest?.title || '',
+              })}
             </DialogDescription>
           </DialogHeader>
 
           <div className='space-y-4'>
             <div>
-              <label className='text-sm font-semibold'>Rejection Reason</label>
+              <label className='text-sm font-semibold'>
+                {t('musicCuration.dialogs.reject.reasonLabel', 'admin')}
+              </label>
               <Textarea
                 value={rejectionReason}
                 onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                   setRejectionReason(e.target.value)
                 }
-                placeholder='Explain why this publication request is being rejected...'
+                placeholder={t(
+                  'musicCuration.dialogs.reject.reasonPlaceholder',
+                  'admin'
+                )}
                 className='mt-1 min-h-24'
               />
               <p className='text-xs text-muted-foreground mt-1'>
-                This reason will be sent to the user
+                {t('musicCuration.dialogs.reject.hint', 'admin')}
               </p>
             </div>
           </div>
 
-          <DialogFooter>
+          <div className='flex justify-end gap-2 pt-4'>
             <Button
               variant='outline'
               onClick={() => setRejectDialogOpen(false)}
               disabled={actionLoading}
             >
-              Cancel
+              {t('musicCuration.dialogs.reject.cancel', 'admin')}
             </Button>
             <Button
               onClick={handleRejectRequest}
               disabled={actionLoading || !rejectionReason.trim()}
               variant='destructive'
             >
-              {actionLoading ? 'Rejecting...' : 'Reject'}
+              {actionLoading
+                ? t('musicCuration.dialogs.reject.loading', 'admin')
+                : t('musicCuration.dialogs.reject.confirm', 'admin')}
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

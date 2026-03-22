@@ -1,60 +1,60 @@
 {
   "hero": {
-    "badge": "节奏的未来",
-    "title1": "RHYTHM",
-    "title2": "REDEFINED",
-    "description": "精密音频分析与震撼视觉几何的超凡融合。纯粹。沉浸。动能。",
-    "playNow": "立即体验",
-    "studio": "工作室"
+    "badge": "极致节奏游戏",
+    "title1": "掌控",
+    "title2": "节奏",
+    "description": "通过精确且沉浸式的视觉体验感受音乐。播放您最喜爱的曲目或创建您自己的地图。",
+    "playNow": "立即开始",
+    "studio": "地图编辑器"
   },
   "stats": {
-    "livePulse": "实时脉冲分析",
-    "fullMeta": "完整元数据",
+    "livePulse": "实时节拍",
+    "fullMeta": "统计数据",
     "activeNow": {
-      "label": "当前活跃",
-      "description": "同步中的节奏师"
+      "label": "在线玩家",
+      "description": "音浪炸裂中"
     },
     "globalBeats": {
-      "label": "全球节拍",
-      "description": "峰值性能音符"
+      "label": "总命中音符",
+      "description": "全球记录"
     },
     "library": {
       "label": "曲库",
-      "description": "已分析的频率"
+      "description": "可用歌曲"
     },
     "mastery": {
-      "label": "精通",
-      "description": "全球平均精度"
+      "label": "平均熟练度",
+      "description": "社区准确率"
     }
   },
   "featured": {
-    "badge": "声波精选",
-    "title": "热门榜单",
-    "description": "当前统治社区的精选频率。为精准而策划的纯粹动能。",
-    "exploreAll": "探索所有轨道",
+    "badge": "精选",
+    "title": "趋势",
+    "description": "本周播放量最高的曲目。在这些专为极致肾上腺素打造的精选集锦中挑战您的极限。",
+    "exploreAll": "浏览所有歌曲",
     "difficulty": "难度",
     "bpm": "BPM",
-    "initialize": "初始化会话",
-    "trending": "趋势频率"
+    "initialize": "开始挑战",
+    "trending": "热门歌曲"
   },
   "premium": {
-    "title": "扩展您的",
-    "highlight": "共鸣",
-    "description": "解锁无限上传、专业工作站工具以及独家超高保真音频轨道。",
-    "button": "开启高级版",
-    "stats": "社区统计"
+    "title": "释放您的",
+    "highlight": "潜力",
+    "description": "获取独家歌曲、无限上传以及专业的地图创建工具。",
+    "button": "成为高级会员",
+    "stats": "社区数据"
   },
   "experience": {
-    "badge": "Technical Specifications",
-    "title": "THE RHYFFY ARCHITECTURE",
-    "p1": "At the heart of Rhyffy is a sophisticated neural analysis engine designed to decompose complex audio signals into playable rhythmic data. Unlike traditional rhythm games that rely on manual mapping, our system uses frequency transient detection and pattern recognition to ensure absolute synchronization between audio and gameplay.",
-    "p2": "Each session is an interplay between high-fidelity audio streams and dynamic interactive elements. Our Kinetic Feedback System provides sub-millisecond response times, allowing for a level of mastery that transcends standard rhythm mechanics. Whether you're navigating dense polymetric patterns or slow melodic flows, the engine adapts to provide a pure, immersive experience.",
-    "p3": "Rhyffy is built on a custom engineering stack that prioritizes low-latency audio processing and GPU-accelerated visual rendering. This technical foundation allows us to maintain stable performance even during the most intense high-BPM sequences, ensuring that your mastery is never limited by hardware constraints."
+    "badge": "为什么选择 Rhyffy？",
+    "title": "最佳体验",
+    "p1": "Rhyffy 的构建完全专注于节奏精度。我们的系统分析每一个音频细节，确保音符与您听到的声音完美对齐，提供流畅且令人满意的游戏体验。",
+    "p2": "这不仅仅是按下按钮，更是感受音乐的震动。凭借低延迟和动态视觉效果，每一次游戏都是一场以您为主角的独特表演。",
+    "p3": "无论您是休闲玩家还是节奏大师，Rhyffy 都为您提供了进化的工具。探索社区曲库，或使用我们的 Studio 将任何曲目转化为新的挑战。"
   },
   "footer": {
-    "description": "精密工程与节奏动能艺术的交汇点。构建互动音频的下一个维度。",
+    "description": "技术与节奏的交汇点。音乐游戏的下一次进化。",
     "protocol": "协议",
-    "connect": "联系方式",
-    "copyright": "Rhyffy Interactive System © 2026 / 所有矢量均已收敛。"
+    "connect": "社交",
+    "copyright": "Rhyffy © 2026 / 保留所有权利。"
   }
 }

@@ -1,17 +1,36 @@
 {
   "results": {
-    "title": "结果",
-    "errorLoading": "加载结果时出错:",
-    "backToSongs": "返回歌曲",
-    "noResults": "没有结果可显示。",
-    "replay": "重玩",
-    "board": "排行榜",
-    "songs": "歌曲",
-    "socialShare": "社交分享",
-    "shareLinkVia": "通过以下方式分享此链接",
-    "copyLink": "复制链接",
-    "copy": "复制",
-    "copied": "已复制！",
-    "unknownSong": "未知歌曲"
+    "title": "技术表现",
+    "errorLoading": "数据同步失败：",
+    "backToSongs": "返回目录",
+    "noResults": "未识别到表现记录。",
+    "replay": "重新开始",
+    "board": "排名",
+    "songs": "目录",
+    "socialShare": "分享结果",
+    "shareLinkVia": "分享通过：",
+    "copyLink": "表现链接",
+    "copy": "复制链接",
+    "copied": "链接已复制！",
+    "unknownSong": "未识别曲目",
+    "rankingUnavailable": "未核准内容的排名不可用。",
+    "openShare": "分享选项",
+    "summaryExcellent": "卓越表现！",
+    "summaryGreat": "高保真度！",
+    "summaryGood": "稳定同步！",
+    "perfect": "关键得分",
+    "good": "同步得分",
+    "miss": "不一致性",
+    "watchReplay": "分析执行情况",
+    "interrupted": "执行中断",
+    "shareMessage": "我在曲目 {songName} 中达到了 {accuracy}% 的准确率和 {score} 分。来 Rhyffy 挑战我的纪录吧！",
+    "meta": {
+      "title": "Rhyffy: {score} 分！",
+      "description": "我在 Rhyffy 达到了 {accuracy}% 的准确率和 {score} 分。你能超越这个表现吗？",
+      "alt": "Rhyffy 表现结果"
+    },
+    "errors": {
+      "fetchFailed": "获取比赛数据时出现技术错误。"
+    }
   }
 }

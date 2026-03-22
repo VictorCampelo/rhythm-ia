@@ -1,3 +1,4 @@
+import { sanitizeUser } from '../utils/security-utils';
 import {
   getGameResultLikesCollection,
   getGameResultCommentsCollection,
@@ -131,17 +132,7 @@ export class CommunityInteractionService {
       success: true,
       comment: {
         ...newComment,
-        user: user
-          ? {
-              id: user.id,
-              name: user.name,
-              email: user.email,
-              image: user.image,
-              provider: user.provider,
-              createdAt: user.createdAt,
-              updatedAt: user.updatedAt,
-            }
-          : undefined,
+        user: sanitizeUser(user) as any,
       },
     };
   }

@@ -1,0 +1,50 @@
+{
+  "badge": "PRIVACY PROTOCOL",
+  "title": "PRIVACY",
+  "highlight": "PROTOCOL",
+  "description": "Transparency is the foundation of our frequency. Here is how Rhyffy handles your digital and audio presence.",
+  "sections": [
+    {
+      "title": "Neural Audio Processing",
+      "content": "Rhyffy uses advanced AI to analyze the frequencies, transients, and emotional metadata of your audio. We do not store raw audio files longer than necessary for the session analysis unless explicitly saved by you in the Studio. Audio processing occurs in real-time using our proprietary algorithms that extract rhythmic patterns without retaining copies of your original tracks."
+    },
+    {
+      "title": "Data Collection & Encryption",
+      "content": "Your performance data (accuracy, timing, mastery) is encrypted and synced across your devices. We use industry-standard SSL encryption (AES-256) and modern OAuth 2.0 protocols to ensure your rhythmic identity remains secure. All data transmission occurs over HTTPS, and sensitive information is stored using salted hashing techniques."
+    },
+    {
+      "title": "Behavioral Metadata",
+      "content": "We analyze your playstyles to improve the AI generation of note patterns. This data is anonymized and used exclusively to refine the 'Kinetic Feedback System' for all users. Behavioral data includes timing accuracy, speed progression, difficulty preferences, and interaction patterns with the interface."
+    },
+    {
+      "title": "Cloud Infrastructure",
+      "content": "Our servers are globally distributed to ensure the lowest possible latency. Data is stored in secure data centers with strictly controlled physical and digital access. We partner with leading cloud providers that comply with SOC 2 Type II, ISO 27001, and GDPR standards."
+    },
+    {
+      "title": "Personal Information",
+      "content": "We collect minimal personal information necessary for account creation and authentication. This includes email address, username, and profile picture. We never sell or rent your personal information to third parties. Personal data is processed solely for providing and improving our services."
+    },
+    {
+      "title": "Data Retention",
+      "content": "Audio files are automatically deleted from our servers within 24 hours of processing unless explicitly saved by you in your Studio account. Performance data is retained for 2 years to maintain your progress history. You may request deletion of your account and all associated data at any time through your profile settings."
+    },
+    {
+      "title": "Third-Party Services",
+      "content": "We integrate with trusted third-party services for authentication (Google, Apple, Discord), analytics (Google Analytics), and payment processing (Stripe). These services have their own privacy policies, and we encourage you to review them. We only share data with third parties as necessary to provide our services."
+    }
+  ],
+  "cookiePolicy": {
+    "title": "Cookie Policy",
+    "content": "Rhyffy uses cookies and similar tracking technologies to enhance your experience and analyze our services. We use both session cookies (temporary) and persistent cookies (longer-term) for authentication, preference storage, and analytics purposes.",
+    "essential": "Essential cookies: Required for core functionality",
+    "performance": "Performance cookies: Help us understand how users interact with our service",
+    "functionality": "Functionality cookies: Remember your preferences and settings",
+    "targeting": "Targeting cookies: Used to deliver relevant content and advertising"
+  },
+  "footer": {
+    "quote": "Your rhythm is yours. We just provide the canvas.",
+    "author": "Rhyffy Team",
+    "lastUpdated": "Last updated: February 5, 2026",
+    "contact": "Contact: privacy@rhyffy.com"
+  }
+}

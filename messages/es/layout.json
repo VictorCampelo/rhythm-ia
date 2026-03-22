@@ -10,7 +10,11 @@
     "menu": "Menú",
     "toggleMenu": "Alternar menú",
     "settings": "Temas",
-    "challenges": "Desafíos"
+    "challenges": "Desafíos",
+    "admin": "Admin",
+    "premium": "Premium",
+    "premiumPlus": "Premium+",
+    "challengesDescription": "Completa misiones diarias para ganar puntos"
   },
   "hero": {
     "pulseIndicator": "Indicador de pulso"
@@ -40,7 +44,8 @@
       "privacy": "Privacidad",
       "legal": "Legal",
       "donate": "Donar",
-      "contact": "Contacto"
+      "contact": "Contacto",
+      "faq": "FAQ"
     }
   }
 }

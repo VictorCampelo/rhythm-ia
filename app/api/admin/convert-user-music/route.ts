@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { songId, addToSeasonId, moderationNotes, conversionReason } =
+    const { songId, addToSeasonId, moderationNotes, pentestObjective } =
       await request.json();
 
     if (!songId) {
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
       songId,
       addToSeasonId,
       moderationNotes,
-      conversionReason || 'admin_approval'
+      pentestObjective
     );
 
     if (result.success) {
@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions);
 

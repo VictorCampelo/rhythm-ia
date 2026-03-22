@@ -77,8 +77,15 @@ export function analyzeAudioStats(
   for (let i = 0; i + FRAME_SIZE <= audio.length; i += stepSize) {
     const frame = audio.subarray(i, i + FRAME_SIZE);
     const analysis = analyzeFrame(frame, previousSpectrum, settings, sr);
-    const { rms, flux, centroid, bass: br, mid: mr, treble: tr, spectrum } =
-      analysis;
+    const {
+      rms,
+      flux,
+      centroid,
+      bass: br,
+      mid: mr,
+      treble: tr,
+      spectrum,
+    } = analysis;
 
     rmsVals.push(rms);
     fluxes.push(flux);

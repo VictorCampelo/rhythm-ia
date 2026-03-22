@@ -58,7 +58,9 @@ function TrophyCase(props: {
           <RefreshCw
             className={`w-3 h-3 sm:w-4 sm:h-4 ${props.isValidating ? 'animate-spin' : ''}`}
           />
-          {props.isValidating ? 'Sincronizando...' : 'Sincronizar Conquistas'}
+          {props.isValidating
+            ? props.t('profile.messages.syncing', 'profile')
+            : props.t('profile.messages.syncAction', 'profile')}
         </Button>
       </div>
 
@@ -274,15 +276,19 @@ export function AchievementsDisplay() {
 
       if (result.success) {
         if (result.data.count > 0) {
-          toast.success(`${result.data.count} novas conquistas desbloqueadas!`);
+          toast.success(
+            t('profile.messages.newUnlocked', 'profile', {
+              count: result.data.count.toString(),
+            })
+          );
           await refreshAchievements();
         } else {
-          toast.info('Suas conquistas já estão atualizadas.');
+          toast.info(t('profile.messages.alreadyUpdated', 'profile'));
         }
       }
     } catch (error) {
       console.error('Error validating achievements:', error);
-      toast.error('Erro ao validar conquistas.');
+      toast.error(t('profile.messages.validationError', 'profile'));
     } finally {
       setIsValidating(false);
     }
@@ -316,8 +322,7 @@ export function AchievementsDisplay() {
             {t('profile.signInToView', 'profile')}
           </h3>
           <p className='text-slate-400'>
-            Faça login para começar a colecionar conquistas e ganhar recompensas
-            exclusivas!
+            {t('profile.messages.loginRequiredDesc', 'profile')}
           </p>
         </CardContent>
       </Card>

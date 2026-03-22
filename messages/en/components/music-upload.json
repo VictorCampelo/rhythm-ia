@@ -52,5 +52,6 @@
     "processing": "Processing",
     "ready": "Ready",
     "failed": "Failed"
-  }
+  },
+  "by": "by"
 }

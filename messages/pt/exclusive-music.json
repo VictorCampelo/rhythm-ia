@@ -17,8 +17,13 @@
     "preview": "Prévia",
     "playing": "Reproduzindo...",
     "play": "Jogar",
-    "individualPurchase": "Compra Individual",
-    "failedToLoad": "Falha ao carregar músicas exclusivas",
-    "previewNotAvailable": "Prévia não disponível"
+    "individualPurchase": "Aquisição Individual",
+    "failedToLoad": "Falha ao sincronizar catálogo exclusivo.",
+    "previewNotAvailable": "Prévia de áudio indisponível.",
+    "messages": {
+      "syncing": "Sincronizando acervo...",
+      "playing": "Executando prévia...",
+      "ready": "Módulo pronto para execução."
+    }
   }
 }

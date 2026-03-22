@@ -1,25 +1,25 @@
 {
   "score": "分数",
   "accuracy": "准确度",
-  "perfect": "完美",
-  "good": "好",
-  "missed": "错过",
+  "perfect": "关键",
+  "good": "稳定",
+  "missed": "失误",
   "maxCombo": "最大连击",
-  "shareResult": "分享结果",
+  "shareResult": "性能报告",
   "share": "分享",
-  "shareResultVia": "通过以下方式分享此结果",
-  "copyLink": "复制链接",
-  "copied": "已复制！",
+  "shareResultVia": "分享报告通过",
+  "copyLink": "性能链接",
+  "copied": "链接已复制！",
   "copy": "复制",
   "rankMessages": {
-    "sPlus": "绝对完美！",
-    "s": "出色表现！",
-    "a": "令人难以置信！",
-    "b": "非常好！",
-    "c": "做得好！",
-    "d": "继续练习！",
-    "e": "就快了！"
+    "sPlus": "绝对同步",
+    "s": "高保真",
+    "a": "高性能",
+    "b": "技术稳定",
+    "c": "运行良好",
+    "d": "节奏偏差",
+    "e": "处理失败"
   },
-  "shareText": "我在{songName}中获得了{score}分，准确率{accuracy}%！",
-  "socialShare": "你能超过我吗？#Rhyffy"
+  "shareText": "结果：{score} PTS | {accuracy}% 准确率 | {songName}",
+  "socialShare": "在 RHYFFY 上挑战我的成绩 #Rhyffy"
 }

@@ -1,20 +1,23 @@
 'use client';
 
+import { useIntl } from '@/providers/IntlProvider';
 import { Suspense, useEffect, useState } from 'react';
 import StudioClient from './client';
 
 function MobileWarning() {
+  const { t } = useIntl();
   return (
     <div className='min-h-screen flex flex-col items-center justify-center p-6 bg-slate-900 text-white'>
       <div className='text-center max-w-md'>
-        <div className='text-6xl mb-4'>🖥️</div>
-        <h1 className='text-2xl font-bold mb-4'>Desktop Required</h1>
+        <div className='text-6xl mb-4'>{t('mobileWarning.icon', 'studio')}</div>
+        <h1 className='text-2xl font-bold mb-4'>
+          {t('mobileWarning.title', 'studio')}
+        </h1>
         <p className='text-slate-400 mb-6'>
-          The Studio is optimized for desktop use. Please access this page from
-          a computer for the best experience.
+          {t('mobileWarning.description', 'studio')}
         </p>
         <p className='text-sm text-slate-500'>
-          Minimum recommended screen width: 1024px
+          {t('mobileWarning.resolution', 'studio')}
         </p>
       </div>
     </div>
@@ -22,6 +25,7 @@ function MobileWarning() {
 }
 
 export default function StudioPage() {
+  const { t } = useIntl();
   const [isMobile, setIsMobile] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -38,7 +42,11 @@ export default function StudioPage() {
   }, []);
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return (
+      <div className='min-h-screen flex items-center justify-center bg-slate-900 text-white'>
+        {t('loadingMusic', 'studio')}
+      </div>
+    );
   }
 
   if (isMobile) {
@@ -46,7 +54,13 @@ export default function StudioPage() {
   }
 
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className='min-h-screen flex items-center justify-center bg-slate-900 text-white'>
+          {t('loadingMusic', 'studio')}
+        </div>
+      }
+    >
       <StudioClient />
     </Suspense>
   );

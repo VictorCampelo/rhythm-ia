@@ -1,30 +1,33 @@
 {
-  "title": "KNOWLEDGE BASE",
-  "subtitle": "Answers to frequently asked frequencies. Everything you need to know about the Rhyffy ecosystem.",
+  "badge": "知识库",
+  "title": "常见问题",
+  "titlePart1": "知识",
+  "titlePart2": "库",
+  "subtitle": "常见问题解答。关于 Rhyffy 生态系统您需要了解的一切。",
   "faqs": [
     {
-      "question": "What exactly is Rhyffy?",
-      "answer": "Rhyffy is a next-generation rhythm platform that uses neural audio analysis to translate music into interactive visual experiences. Unlike traditional rhythm games, Rhyffy focuses on precision, flow, and the mathematical relationship between sound transients and visual feedback."
+      "question": "Rhyffy 究竟是什么？",
+      "answer": "Rhyffy 是一个下一代节奏平台，它使用神经音频分析将音乐转化为交互式视觉体验。与传统的节奏游戏不同，Rhyffy 专注于精度、流程以及声音瞬态与视觉反馈之间的数学关系。"
     },
     {
-      "question": "How does the Neural Analysis work?",
-      "answer": "Our proprietary engine uses Fast Fourier Transform (FFT) and deep learning models to analyze audio frequencies in real-time. It identifies 'onset' points—moments where energy increases—and maps them to gameplay mechanics, ensuring that every note you hit is perfectly synchronized with the music."
+      "question": "神经分析是如何工作的？",
+      "answer": "我们的专有引擎使用快速傅里叶变换 (FFT) 和深度学习模型来实时分析音频频率。它识别“起奏”点（能量增加的时刻），并将它们映射到游戏机制中，确保您击打的每个音符都与音乐完美同步。"
     },
     {
-      "question": "Is it free to play?",
-      "answer": "Yes! Rhyffy offers a comprehensive library of free tracks and core features like the Studio. We also offer a Premium subscription for users who want to access unlimited cloud storage for their creations, exclusive high-fidelity tracks, and advanced performance analytics."
+      "question": "它是免费玩的吗？",
+      "answer": "是的！Rhyffy 提供丰富的免费曲目库和 Studio 等核心功能。我们还为希望访问无限云存储、独家高保真曲目和高级性能分析的用户提供高级会员订阅。"
     },
     {
-      "question": "Can I use my own music?",
-      "answer": "Absolutely. The Rhyffy Studio allows you to upload any audio file (MP3, WAV, etc.) and generate a playable rhythm map automatically. You can then fine-tune these maps to create your own unique 'Mastery Levels' and share them with the community."
+      "question": "我可以使用自己的音乐吗？",
+      "answer": "当然可以。Rhyffy Studio 允许您上传任何音频文件（MP3、WAV 等）并自动生成可播放的节奏图。然后，您可以微调这些地图，创建自己独特的“精通等级”并与社区分享。"
     },
     {
-      "question": "Is my data secure?",
-      "answer": "Privacy is a core protocol at Rhyffy. We encrypt all performance data and minimal personal information using industry-standard protocols. We never store raw audio files longer than necessary for analysis during the session. For more details, see our Privacy Protocol page."
+      "question": "我的数据安全吗？",
+      "answer": "隐私是 Rhyffy 的核心协议。我们使用行业标准协议加密所有性能数据和最少的个人信息。我们绝不会存储原始音频文件超过会话期间分析所需的时间。有关更多详细信息，请参阅我们的隐私协议页面。"
     }
   ],
   "support": {
-    "text": "Can't find the frequency you're looking for?",
-    "button": "Contact System Support"
+    "text": "找不到您要找的频率？",
+    "button": "联络系统支持"
   }
 }

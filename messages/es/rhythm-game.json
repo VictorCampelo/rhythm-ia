@@ -36,7 +36,10 @@
     "loadingAudio": "Cargando audio...",
     "ready": "¡Listo!",
     "downloadingData": "Descargando datos...",
-    "waitingForAd": "Esperando anuncio..."
+    "waitingForAd": "Esperando anuncio...",
+    "loadingReplay": "Cargando repetición...",
+    "fetchingSongData": "Buscando datos de la música...",
+    "replayReady": "¡Repetición lista!"
   },
   "healthBar": {
     "danger": "¡PELIGRO!",

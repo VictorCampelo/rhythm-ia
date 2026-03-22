@@ -19,7 +19,7 @@ export async function GET() {
 
     // Convert MongoDB _id to string and remove it from response
     const formattedPlans = plans.map(plan => {
-      const { _id, ...planWithoutId } = plan;
+      const { ...planWithoutId } = plan;
       return planWithoutId;
     });
 

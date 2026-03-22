@@ -1,21 +1,21 @@
 {
   "page": {
-    "title": "Songs",
-    "loading": "Loading...",
-    "loginRequired": "Please login to upload music!",
-    "loginRequiredPlay": "Please login to play custom music!"
+    "title": "Song Catalog",
+    "loading": "Synchronizing...",
+    "loginRequired": "Sign in to your account to upload tracks.",
+    "loginRequiredPlay": "Sign in to your account to play custom tracks."
   },
   "tabs": {
     "search": {
-      "placeholder": "Search frequencies...",
-      "reset": "Reset Pulse",
-      "results": "Synchronized Signals"
+      "placeholder": "Search tracks...",
+      "reset": "Reset Filters",
+      "results": "Results Found"
     },
     "library": {
       "label": "Library",
-      "subtitle": "Browse your frequency collection and master every pulse",
-      "description": "Access your music library",
-      "search": "Search songs, artists...",
+      "subtitle": "Explore the official catalog and improve your rhythmic accuracy.",
+      "description": "Access the complete collection of songs",
+      "search": "Search by title, artist or genre...",
       "filters": {
         "genre": "Genre",
         "difficulty": "Difficulty",
@@ -23,149 +23,187 @@
         "allGenres": "All Genres",
         "allSeasons": "All Seasons",
         "allDifficulties": "All Difficulties",
-        "clear": "Clear",
-        "activeFilters": "Active filters"
+        "clear": "Clear Filters",
+        "activeFilters": "Active Filters"
       },
       "difficulty": {
-        "easy": "Easy",
+        "easy": "Beginner",
         "normal": "Normal",
-        "medium": "Medium",
-        "hard": "Hard",
-        "expert": "Expert",
+        "medium": "Advanced",
+        "hard": "Expert",
+        "expert": "Elite",
         "master": "Master"
       },
       "stats": {
-        "found": "found",
-        "foundPlural": "found",
+        "found": "track found",
+        "foundPlural": "tracks found",
         "music": "song",
         "musicPlural": "songs",
         "best": "Best",
         "points": "pts",
-        "playToSee": "Play to see statistics",
-        "yourResults": "Your Results",
-        "neverPlayed": "Never played",
+        "playToSee": "Play the track to view statistics",
+        "yourResults": "Personal Performance",
+        "neverPlayed": "No execution records",
         "accuracy": "Accuracy",
         "rank": "Rank",
-        "totalPlays": "Total plays",
-        "allDifficulties": "All difficulties"
+        "totalPlays": "Total Plays",
+        "allDifficulties": "Difficulty Levels"
       },
       "premium": {
-        "title": "Complete Library",
-        "description": "Login to access all songs",
-        "loginButton": "Login",
-        "locked": "Premium"
+        "title": "Full Access",
+        "description": "Sign in to your account to view the full catalog.",
+        "loginButton": "Sign In",
+        "locked": "Premium Content"
       },
       "play": {
         "button": "PLAY",
         "difficulty": "Difficulty",
-        "loginRequired": "Please login to play this song"
+        "loginRequired": "Sign in to your account to play this track"
       },
-      "viewLeaderboard": "View leaderboard",
-      "leaderboardTitle": "Leaderboard",
-      "viewFullResults": "View full results",
-      "leaderboardPlayer": "Player"
-    },
-    "challenges": {
-      "label": "Challenges",
-      "description": "Daily and weekly challenges"
-    },
-    "seasons": {
-      "label": "Seasons",
-      "description": "Music organized by seasons"
-    },
-    "weekly": {
-      "label": "Weekly",
-      "description": "Weekly music"
+      "viewLeaderboard": "View Leaderboards",
+      "leaderboardTitle": "Performance Ranking",
+      "viewFullResults": "View Performance Details",
+      "leaderboardPlayer": "Competitor"
     },
     "uploads": {
       "label": "Uploads",
-      "description": "Your custom music"
+      "description": "Manage your custom tracks"
     },
     "collection": {
       "label": "Collection",
-      "subtitle": "Your personal frequency archive and experimental pulse drafts",
-      "description": "Your saved music collection",
+      "subtitle": "Your personal repository of tracks and technical drafts.",
+      "description": "Your collection of saved songs",
       "allGenres": "All Genres",
       "allStatus": "All Status",
       "draft": "Draft",
       "published": "Published",
-      "empty": "No music in your collection yet",
-      "emptyDescription": "Create your first song in the studio to see it here",
-      "createFirst": "Create your first song",
+      "empty": "No tracks in your collection.",
+      "emptyDescription": "Create your first track in the Studio to view it here.",
+      "createFirst": "Create New Track",
       "title": "Your Collection",
       "play": "Play",
       "status": "Status",
       "difficulty": {
-        "easy": "easy",
-        "medium": "medium",
-        "hard": "hard"
+        "easy": "beginner",
+        "medium": "advanced",
+        "hard": "expert"
       },
-      "editSongTitle": "Edit Song",
-      "editSongDescription": "Update your song details and manage publication status.",
-      "difficultyLabel": "Difficulty: {level}/5",
+      "editSongTitle": "Edit Details",
+      "editSongDescription": "Adjust track metadata and manage publication status.",
+      "difficultyLabel": "Challenge Level: {level}/5",
       "preview": "Preview",
-      "edit": "Edit",
+      "edit": "Adjust",
       "publish": "Publish",
-      "remove": "Remove",
-      "actionsLabel": "Actions"
+      "remove": "Delete",
+      "actionsLabel": "Management Actions"
     },
     "communityGallery": {
-      "label": "Community Gallery",
-      "subtitle": "Explore frequency patterns created by the global community",
+      "label": "Global Gallery",
+      "subtitle": "Explore rhythmic challenges created by the world community.",
       "genre": "Genre",
       "empty": {
-        "title": "No Community Music Available",
-        "description": "Check back later for new community music!"
+        "title": "No Community Tracks Available",
+        "description": "New tracks are added regularly. Check back soon!"
       },
       "addToCollectionFree": "Add to Collection (Free)",
-      "inCollection": "In Collection",
-      "addForPoints": "Add for {points} points",
+      "inCollection": "Already in Collection",
+      "addForPoints": "Acquire for {points} points",
       "allGenres": "All Genres",
-      "showingResults": "Showing {start}-{end} of {total} results",
-      "owned": "Owned",
-      "freeToAdd": "Free to add",
+      "showingResults": "Displaying {start}-{end} of {total} tracks",
+      "owned": "Acquired",
+      "freeToAdd": "Available for free",
       "points": "points",
-      "unknownGenre": "Unknown",
+      "unknownGenre": "Undefined Genre",
+      "createdBy": "Created by {email}",
+      "messages": {
+        "addSuccess": "Track successfully added to your collection."
+      },
       "errors": {
-        "loadFailed": "Failed to load community gallery music",
-        "addFailed": "Failed to add music to collection"
+        "loadFailed": "Failed to synchronize community gallery.",
+        "addFailed": "Error adding track to collection."
       }
     },
     "premium": {
-      "label": "Premium",
-      "subtitle": "Unlock exclusive frequency signatures and expanded sonic experiences",
+      "label": "Exclusive",
+      "subtitle": "Access high-fidelity tracks and advanced performance content.",
       "genre": "Genre",
       "empty": {
-        "title": "No Premium Music Available",
-        "description": "Check back later for new premium music!"
+        "title": "Premium Content Unavailable",
+        "description": "Upgrade your plan to view new exclusive content."
       },
-      "purchase": "Purchase for {points} points",
-      "owned": "Owned",
+      "purchase": "Acquire for {points} points",
+      "owned": "Acquired",
       "allGenres": "All Genres",
-      "showingResults": "Showing {start}-{end} of {total} results",
+      "showingResults": "Displaying {start}-{end} of {total} tracks",
       "points": "points",
-      "unknownGenre": "Unknown",
+      "unknownGenre": "Undefined Genre",
+      "messages": {
+        "purchaseSuccess": "Premium acquisition processed successfully."
+      },
       "errors": {
-        "loadFailed": "Failed to load premium music",
-        "purchaseFailed": "Failed to purchase music"
+        "loadFailed": "Error loading exclusive catalog.",
+        "purchaseFailed": "Acquisition processing failure."
+      }
+    },
+    "publication": {
+      "form": {
+        "title": "Request Publication",
+        "description": "Submit \"{musicTitle}\" for review and inclusion in the Global Gallery.",
+        "success": {
+          "title": "Request sent successfully!",
+          "requestId": "Request ID: {id}",
+          "adminNote": "Our team will review track metadata and synchronization soon."
+        },
+        "fields": {
+          "description": {
+            "label": "Source and Processing *",
+            "placeholder": "Describe the creation process (e.g., Studio, tools used, rhythmic analysis).",
+            "characters": "{current}/{max} characters",
+            "minRequired": "Minimum 10 characters required"
+          },
+          "additionalInfo": {
+            "label": "Additional Technical Information",
+            "placeholder": "Supplementary details about the track structure (optional).",
+            "characters": "{current}/{max} characters"
+          },
+          "pointPrice": {
+            "label": "Point Cost (0-100) *",
+            "placeholder": "Set the acquisition value",
+            "unit": "pts",
+            "free": "✓ This track will be available for free to everyone.",
+            "paid": "✓ The cost to add this track will be {points} points.",
+            "capped": "⚠ The maximum limit is 100 points. The value will be automatically adjusted.",
+            "hint": "Set 0 for free content or up to 100 for paid content."
+          }
+        },
+        "errors": {
+          "formInvalid": "Please fill in all required fields correctly.",
+          "submitFailed": "Error processing the publication request.",
+          "generic": "An unexpected error occurred while sending your request."
+        },
+        "actions": {
+          "cancel": "Cancel",
+          "submit": "Send Request",
+          "submitting": "Processing..."
+        }
       }
     }
   },
-  "difficulty": "Difficulty",
-  "easy": "Easy",
-  "medium": "Medium",
-  "hard": "Hard",
+  "difficulty": "Challenge",
+  "easy": "Beginner",
+  "medium": "Advanced",
+  "hard": "Expert",
   "access": {
-    "noAccess": "No access",
-    "premiumRequired": "Premium required"
+    "noAccess": "Restricted Access",
+    "premiumRequired": "Advanced Plan Required"
   },
   "collection": {
-    "loginRequired": "Please login to access your collection.",
-    "subscriptionRequired": "A subscription is required to access your collection.",
-    "upgrade": "Upgrade",
-    "showing": "Showing",
+    "loginRequired": "Sign in to your account to view your collection.",
+    "subscriptionRequired": "An active plan is required to manage your collection.",
+    "upgrade": "Update Plan",
+    "showing": "Displaying",
     "of": "of",
-    "loading": "Loading...",
-    "loadMore": "Load more"
+    "loading": "Synchronizing...",
+    "loadMore": "Load More"
   }
 }

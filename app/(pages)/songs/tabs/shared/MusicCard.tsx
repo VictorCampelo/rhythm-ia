@@ -66,7 +66,6 @@ export const MusicCard = memo(function MusicCard({
   badgesLeft,
   badgesRight,
   overlayCenter,
-  subtitle,
   shouldReduceMotion = false,
   imageError = false,
   onImageError,

@@ -85,5 +85,11 @@
     "saving": "Guardando...",
     "save": "Guardar"
   },
-  "preview": "Vista Previa"
+  "preview": "Vista Previa",
+  "mobileWarning": {
+    "title": "AMBIENTE DE ESCRITORIO RECOMENDADO",
+    "description": "Rhyffy Studio es una herramienta de alta precisión optimizada para interfaces de escritorio. Para garantizar la mejor experiencia en la creación y edición de mapas, utiliza una computadora.",
+    "resolution": "Ancho de pantalla mínimo recomendado: 1024px",
+    "icon": "🖥️"
+  }
 }

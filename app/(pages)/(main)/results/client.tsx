@@ -69,7 +69,7 @@ function ResultsContentComponent() {
             throw new Error(
               errorData.error?.message ||
                 errorData.error ||
-                'Failed to fetch results'
+                t('results.errors.fetchFailed', 'results')
             );
           }
           const { success, data } = await response.json();
@@ -157,7 +157,11 @@ function ResultsContentComponent() {
   };
 
   const getShareText = () => {
-    return `I scored ${score} points with ${accuracy.toFixed(1)}% accuracy on ${songName}!`;
+    return t('results.shareMessage', 'results', {
+      score: score.toString(),
+      accuracy: accuracy.toFixed(1),
+      songName: songName || '',
+    });
   };
 
   const handleCopyLink = async () => {

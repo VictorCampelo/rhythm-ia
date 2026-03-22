@@ -148,14 +148,14 @@ export default function AboutPage() {
               <div className='flex flex-col gap-2'>
                 <span className='text-3xl font-black text-white'>2026</span>
                 <span className='text-[10px] uppercase font-bold tracking-widest text-primary'>
-                  Founding
+                  {t('experience.founding', 'about')}
                 </span>
               </div>
               <div className='w-px h-12 bg-white/10' />
               <div className='flex flex-col gap-2'>
                 <span className='text-3xl font-black text-white'>∞</span>
                 <span className='text-[10px] uppercase font-bold tracking-widest text-primary'>
-                  Potential
+                  {t('experience.potential', 'about')}
                 </span>
               </div>
             </div>
@@ -172,7 +172,7 @@ export default function AboutPage() {
               className='inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-accent/10 border border-accent/20 text-[10px] font-black tracking-[0.4em] text-accent uppercase mb-4'
             >
               <Laptop size={12} />
-              The Core Engine
+              {t('technicalEdge.engineBadge', 'about')}
             </motion.div>
             <h2 className='text-5xl md:text-7xl font-black tracking-tighter uppercase italic'>
               {t('technicalEdge.title', 'about')}
@@ -275,7 +275,8 @@ export default function AboutPage() {
 
           <div className='pt-8 relative z-10'>
             <button className='px-12 py-5 rounded-2xl bg-white text-black font-black hover:bg-primary hover:text-white transition-all duration-500 uppercase tracking-[0.3em] text-sm shadow-2xl hover:scale-105 active:scale-95'>
-              Join Now <Rocket className='inline-block ml-2 mb-1' size={18} />
+              {t('join.button', 'about')}{' '}
+              <Rocket className='inline-block ml-2 mb-1' size={18} />
             </button>
           </div>
 

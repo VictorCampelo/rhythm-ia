@@ -5,14 +5,16 @@ import {
   createSuccessResponse,
 } from '@/lib/types/api-response';
 import { handleServiceError } from '@/lib/utils/error-handler';
+import { rateLimit } from '@/lib/utils/rate-limiter';
 import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
+import { withSecurity } from '@/lib/utils/api-utils';
 
 /**
  * GET /api/engagement/daily-reward
  * Checks if the user can claim a daily reward.
  */
-export async function GET(_request: NextRequest) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions);
 
@@ -38,7 +40,11 @@ export async function GET(_request: NextRequest) {
  * POST /api/engagement/daily-reward
  * Claims the daily reward.
  */
-export async function POST(_request: NextRequest) {
+export const POST = withSecurity(async (request: NextRequest) => {
+  // Rate limit: 3 claims per minute per IP (should be once a day, but allow some retries)
+  const rateLimitResponse = await rateLimit(request, 3, 60000);
+  if (rateLimitResponse) return rateLimitResponse;
+
   try {
     const session = await getServerSession(authOptions);
 
@@ -69,4 +75,4 @@ export async function POST(_request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

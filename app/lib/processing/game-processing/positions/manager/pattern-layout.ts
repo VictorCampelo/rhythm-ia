@@ -67,7 +67,10 @@ export function generatePatternPositions(
   settings: GenerationSettings
 ): { x: number; y: number }[] {
   const positions: { x: number; y: number }[] = [];
-  const minDist = Math.max(settings.minDist || 0.08, settings.minSpacing || 0.08);
+  const minDist = Math.max(
+    settings.minDist || 0.08,
+    settings.minSpacing || 0.08
+  );
   const flowStrength = settings.flowStrength ?? 0.15;
   const flowDamping = settings.flowDamping ?? 0.9;
   const angleMin = (settings.angleMinDegrees || 30) * (Math.PI / 180);
@@ -136,12 +139,11 @@ export function generatePatternPositions(
       const dx = Math.cos(lineAngle);
       const dy = Math.sin(lineAngle);
       const maxSpacing =
-        totalNotes > 1 ? (availableRadius * 1.8) / (totalNotes - 1) : baseRadius;
+        totalNotes > 1
+          ? (availableRadius * 1.8) / (totalNotes - 1)
+          : baseRadius;
       const spacing = Math.min(
-        Math.max(
-          minDist * LINE_PATTERN.SPACING_MULTIPLIER,
-          baseRadius * 0.8
-        ) *
+        Math.max(minDist * LINE_PATTERN.SPACING_MULTIPLIER, baseRadius * 0.8) *
           (1 + (rng() - 0.5) * flowStrength * 0.2),
         maxSpacing
       );

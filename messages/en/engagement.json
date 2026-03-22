@@ -1,15 +1,19 @@
 {
   "dailyReward": {
-    "title": "Daily Reward!",
-    "description": "Welcome back! Claim your daily points.",
+    "title": "DAILY REWARD",
+    "description": "Your persistence is rewarded. Claim your performance points.",
     "points": "Points",
-    "streak": "Streak",
+    "streak": "Sync Streak",
     "days": "{count} Days",
-    "claiming": "Claiming...",
+    "claiming": "Processing...",
     "claim": "Claim Reward",
-    "startStreak": "Start your streak today! Log in tomorrow to earn a 50% bonus.",
-    "maintainStreak": "You've maintained a {count}-day streak! Keep it up for even better rewards.",
-    "success": "You claimed {amount} points!",
-    "streakProgress": "Streak Progress"
+    "startStreak": "Start your streak today. Log in tomorrow to earn a 50% performance bonus.",
+    "maintainStreak": "{count}-day streak maintained. Keep operating at high frequency for superior rewards.",
+    "success": "Reward of {amount} points successfully credited.",
+    "streakProgress": "Sync Progress",
+    "errors": {
+      "claimFailed": "Technical failure while claiming reward.",
+      "generic": "An unexpected error occurred during processing."
+    }
   }
 }

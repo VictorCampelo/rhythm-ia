@@ -1,13 +1,6 @@
 'use client';
-import {
-  Flame,
-  CheckCircle,
-  XCircle,
-  ThumbsUp,
-  Share2,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { useIntl } from '@/providers/IntlProvider';
+import { CheckCircle, Flame, ThumbsUp, XCircle } from 'lucide-react';
 
 interface ResultsStatsProps {
   score: string | null;
@@ -78,7 +71,6 @@ export default function ResultsStats({
   perfectHits,
   goodHits,
   missedHits,
-  songName,
 }: ResultsStatsProps) {
   const { t } = useIntl();
 

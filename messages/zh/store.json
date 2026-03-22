@@ -36,6 +36,17 @@
   "purchasedSuccessfully": "{itemName}购买成功！",
   "errorPurchasingItem": "购买物品时出错",
   "errorProcessingPurchase": "处理购买时出错",
+  "messages": {
+    "loginRequired": "登录您的账户以进行购买。",
+    "insufficientPoints": "该交易余额不足。",
+    "alreadyOwned": "您已拥有此物品。",
+    "purchaseSuccess": "{itemName} 购买成功。",
+    "pointsRemaining": "剩余余额：{points}",
+    "themeNotification": "视觉模块已在设置中可用。",
+    "themeApplyHint": "前往设置以应用新模块。",
+    "purchaseError": "处理物品购买失败。",
+    "processingError": "交易处理中出现技术错误。"
+  },
   "categories": {
     "gameplay": "游戏玩法",
     "cosmetic": "装饰",
@@ -44,45 +55,170 @@
     "creator": "创作者"
   },
   "storeItems": {
-    "exclusiveMusicAccess": {
-      "name": "独家音乐访问",
-      "description": "访问独家音乐库和高级曲目"
-    },
-    "doublePoints": {
-      "name": "双倍积分",
-      "description": "在所有游戏会话中获得双倍积分"
-    },
-    "practiceMode": {
-      "name": "练习模式",
-      "description": "练习歌曲而不影响您的分数"
-    },
-    "replaySystem": {
-      "name": "回放系统",
-      "description": "观看您最佳表现的回放"
-    },
-    "advancedStats": {
-      "name": "高级统计",
-      "description": "详细分析和性能跟踪"
-    },
     "customTheme": {
       "name": "自定义主题",
       "description": "独家视觉自定义选项"
     },
-    "exclusiveMusic": {
-      "name": "独家音乐",
-      "description": "访问高级和独家音乐曲目"
+    "customBackground": {
+      "name": "自定义背景",
+      "description": "使用独家图片个性化游戏背景"
     },
-    "earlyAccess": {
-      "name": "抢先体验",
-      "description": "在向所有人发布之前播放新歌曲"
+    "customColors": {
+      "name": "自定义颜色",
+      "description": "为界面选择您自己的颜色"
     },
-    "musicUpload": {
-      "name": "音乐上传",
-      "description": "将您自己的音乐曲目上传到游戏"
+    "customNoteImages": {
+      "name": "提示音图片",
+      "description": "用自定义图片替换音符"
     },
-    "studioAccess": {
-      "name": "工作室访问",
-      "description": "创建并提交您自己的音乐作品"
+    "visualizerEditor": {
+      "name": "可视化编辑器",
+      "description": "为您的游戏创建自定义可视化效果"
+    },
+    "customEffects": {
+      "name": "视觉效果",
+      "description": "为您的游戏添加特殊效果"
+    },
+    "customTrails": {
+      "name": "自定义轨迹",
+      "description": "个性化音符轨迹"
+    },
+    "customSounds": {
+      "name": "自定义声音",
+      "description": "更改游戏的反馈声音"
+    },
+    "themeDarkNeon": {
+      "name": "暗黑霓虹主题",
+      "description": "带有活力霓虹效果的暗黑主题"
+    },
+    "themeLightMinimal": {
+      "name": "浅色极简主题",
+      "description": "带有浅色的干净极简设计"
+    },
+    "themeCyberpunk": {
+      "name": "赛博朋克主题",
+      "description": "未来主义赛博朋克风格"
+    },
+    "themeRetroWave": {
+      "name": "复古浪潮主题",
+      "description": "带有活力色彩的80年代美学"
+    },
+    "bgGalaxy": {
+      "name": "银河背景",
+      "description": "带有银河和星星的太空背景"
+    },
+    "bgAbstract": {
+      "name": "抽象背景",
+      "description": "抽象和几何图案"
+    },
+    "bgNature": {
+      "name": "自然背景",
+      "description": "放松的自然景观"
+    },
+    "bgCity": { "name": "城市背景", "description": "现代城市街景" },
+    "colorRainbow": {
+      "name": "彩虹色",
+      "description": "充满活力的彩色调色板"
+    },
+    "colorFire": {
+      "name": "火焰色",
+      "description": "温暖的红橙色调"
+    },
+    "colorOcean": {
+      "name": "海洋色",
+      "description": "清凉的蓝绿色调"
+    },
+    "colorSunset": {
+      "name": "日落色",
+      "description": "粉色、橙色和紫色的渐变"
+    },
+    "noteHearts": { "name": "爱心音符", "description": "爱心形状的音符" },
+    "noteStars": { "name": "星星音符", "description": "星星形状的音符" },
+    "noteGems": { "name": "宝石音符", "description": "宝石形状的音符" },
+    "noteMusical": {
+      "name": "音乐符号音符",
+      "description": "经典音乐符号音符"
+    },
+    "effectParticles": {
+      "name": "粒子效果",
+      "description": "击中音符时的漂浮粒子"
+    },
+    "effectExplosions": {
+      "name": "爆炸效果",
+      "description": "击中音符时的多彩爆炸"
+    },
+    "effectLightning": {
+      "name": "闪电效果",
+      "description": "击中音符时的电光闪动"
+    },
+    "effectSparkles": {
+      "name": "闪烁效果",
+      "description": "击中音符时的闪耀光芒"
+    },
+    "trailNeon": { "name": "霓虹轨迹", "description": "亮丽的霓虹轨迹" },
+    "trailFire": {
+      "name": "火焰轨迹",
+      "description": "带有火焰效果的轨迹"
+    },
+    "trailRainbow": {
+      "name": "彩虹轨迹",
+      "description": "多色轨迹"
+    },
+    "trailSmoke": {
+      "name": "烟雾轨迹",
+      "description": "带有烟雾效果的轨迹"
+    },
+    "soundSynth": {
+      "name": "合成器声音",
+      "description": "电子合成器声音"
+    },
+    "soundPiano": {
+      "name": "钢琴声音",
+      "description": "经典钢琴声音"
+    },
+    "soundDrums": {
+      "name": "鼓声",
+      "description": "打击乐鼓声"
+    },
+    "sound8bit": {
+      "name": "8位声音",
+      "description": "复古电子游戏声音"
+    },
+    "visualizerBars": {
+      "name": "条形可视化器",
+      "description": "经典音頻条"
+    },
+    "visualizerWave": {
+      "name": "波形可视化器",
+      "description": "流体波形"
+    },
+    "visualizerCircle": {
+      "name": "圆形可视化器",
+      "description": "圆形可视化"
+    },
+    "visualizerSpectrum": {
+      "name": "频谱可视化器",
+      "description": "全频频谱"
+    },
+    "Neon Colors": {
+      "name": "霓虹色",
+      "description": "充满活力的霓虹音符颜色"
+    },
+    "Sunset Colors": {
+      "name": "日落色",
+      "description": "温暖的日落音符颜色"
+    },
+    "Cyber Colors": {
+      "name": "赛博色",
+      "description": "未来主义赛博音符颜色"
+    },
+    "Ocean Colors": {
+      "name": "海洋色",
+      "description": "深海音符颜色"
+    },
+    "Royal Gold Colors": {
+      "name": "御金颜色",
+      "description": "奢华的金色音符颜色"
     }
   }
 }

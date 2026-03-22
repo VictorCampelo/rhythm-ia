@@ -7,9 +7,9 @@ import {
 } from '@/lib/types/api-response';
 import { handleServiceError } from '@/lib/utils/error-handler';
 import { getServerSession } from 'next-auth';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
     const session = await getServerSession(authOptions);
 

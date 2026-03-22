@@ -2,6 +2,7 @@ import {
   getMusicsCollection,
   getUserMusicsCollection,
   getUsersCollection,
+  getConversionAuditsCollection,
 } from '../database/collections';
 import { UserMusic } from '../types/collections';
 
@@ -25,11 +26,14 @@ export class SecurityValidationService {
    * Valida a segurança de uma música antes da conversão
    */
   static async validateMusicForConversion(
-    songId: string
+    songId: string,
+    pentestObjective?: string
   ): Promise<SecurityValidationResult> {
     try {
       const userMusicsCollection = await getUserMusicsCollection();
-      const music = await userMusicsCollection.findOne({ songId });
+      const music = (await userMusicsCollection.findOne({
+        songId,
+      })) as UserMusic | null;
 
       if (!music) {
         return {
@@ -82,6 +86,22 @@ export class SecurityValidationService {
         riskLevel = 'high';
       } else if (totalErrors > 0 || totalWarnings > 3) {
         riskLevel = 'medium';
+      }
+
+      // Incorporar o objetivo do pentest na validação se fornecido
+      if (pentestObjective) {
+        warnings.push(
+          `Validation performed with objective: ${pentestObjective}`
+        );
+        // Aqui poderiam ser adicionadas verificações específicas baseadas no objetivo
+        if (pentestObjective.toLowerCase().includes('copyright')) {
+          const copyrightCheck = await this.checkCopyrightIssues(music);
+          if (!copyrightCheck.compliant) {
+            errors.push(
+              'CRITICAL: Pentest objective failed: Copyright violations found.'
+            );
+          }
+        }
       }
 
       return {
@@ -354,30 +374,22 @@ export class SecurityValidationService {
     originalSongId: string,
     newSongId: string,
     conversionReason: string,
-    validationResult: SecurityValidationResult
+    validationResult: SecurityValidationResult,
+    pentestObjective?: string
   ) {
     try {
-      // Em produção, isso seria registrado em uma coleção de auditoria
-      console.log('Conversion audit:', {
-        timestamp: new Date(),
+      const auditCollection = await getConversionAuditsCollection();
+      await auditCollection.insertOne({
         adminEmail,
         originalSongId,
-        newSongId,
+        systemMusicId: newSongId,
         conversionReason,
+        pentestObjective,
         validationResult,
+        timestamp: new Date(),
       });
 
-      // Simular gravação em banco de dados de auditoria
-      // const auditCollection = await getAuditCollection();
-      // await auditCollection.insertOne({
-      //   action: 'music_conversion',
-      //   adminEmail,
-      //   originalSongId,
-      //   newSongId,
-      //   conversionReason,
-      //   validationResult,
-      //   timestamp: new Date(),
-      // });
+      console.log('Conversion audit logged successfully');
     } catch (error) {
       console.error('Error logging conversion audit:', error);
     }
@@ -411,12 +423,20 @@ export class SecurityValidationService {
     timeWindowHours: number = 24
   ): Promise<boolean> {
     try {
-      // Em produção, isso seria verificado contra uma coleção de auditoria
-      // Por enquanto, simulamos a verificação
-      return true;
+      const auditCollection = await getConversionAuditsCollection();
+      const startTime = new Date();
+      startTime.setHours(startTime.getHours() - timeWindowHours);
+
+      // Limite de 50 conversões por 24 horas para cada administrador
+      const recentConversions = await auditCollection.countDocuments({
+        adminEmail,
+        timestamp: { $gte: startTime },
+      });
+
+      return recentConversions < 50;
     } catch (error) {
       console.error('Error checking conversion rate limits:', error);
-      return false;
+      return false; // Falha segura: bloqueia se houver erro
     }
   }
 }

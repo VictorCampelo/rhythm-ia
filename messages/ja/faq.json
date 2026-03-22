@@ -1,30 +1,33 @@
 {
-  "title": "KNOWLEDGE BASE",
-  "subtitle": "Answers to frequently asked frequencies. Everything you need to know about the Rhyffy ecosystem.",
+  "badge": "ナレッジベース",
+  "title": "よくある質問",
+  "titlePart1": "ナレッジ",
+  "titlePart2": "ベース",
+  "subtitle": "よくある質問への回答。Rhyffyエコシステムについて知っておくべきことのすべて。",
   "faqs": [
     {
-      "question": "What exactly is Rhyffy?",
-      "answer": "Rhyffy is a next-generation rhythm platform that uses neural audio analysis to translate music into interactive visual experiences. Unlike traditional rhythm games, Rhyffy focuses on precision, flow, and the mathematical relationship between sound transients and visual feedback."
+      "question": "Rhyffyとは一体何ですか？",
+      "answer": "Rhyffyは、ニューラルオーディオ分析を使用して音楽をインタラクティブなビジュアル体験に変換する次世代のリズムプラットフォームです。従来のリズムゲームとは異なり、Rhyffyは精度、フロー、およびサウンドの過渡現象とビジュアルフィードバックの間の数学的関係に焦点を当てています。"
     },
     {
-      "question": "How does the Neural Analysis work?",
-      "answer": "Our proprietary engine uses Fast Fourier Transform (FFT) and deep learning models to analyze audio frequencies in real-time. It identifies 'onset' points—moments where energy increases—and maps them to gameplay mechanics, ensuring that every note you hit is perfectly synchronized with the music."
+      "question": "ニューラル分析はどのように機能しますか？",
+      "answer": "当社の独自エンジンは、高速フーリエ変換（FFT）とディープラーニングモデルを使用して、オーディオ周波数をリアルタイムで分析します。エネルギーが増加する瞬間である「オンセット」ポイントを特定し、それをゲームプレイの仕組みにマッピングすることで、ヒットするすべてのノートが音楽と完全に同期するようにします。"
     },
     {
-      "question": "Is it free to play?",
-      "answer": "Yes! Rhyffy offers a comprehensive library of free tracks and core features like the Studio. We also offer a Premium subscription for users who want to access unlimited cloud storage for their creations, exclusive high-fidelity tracks, and advanced performance analytics."
+      "question": "無料でプレイできますか？",
+      "answer": "はい！Rhyffyは、無料トラックの包括的なライブラリとStudioなどのコア機能を提供しています。また、作成した作品の無制限のクラウドストレージ、独占的な高忠実度トラック、および高度なパフォーマンス分析にアクセスしたいユーザー向けにプレミアムサブスクリプションも提供しています。"
     },
     {
-      "question": "Can I use my own music?",
-      "answer": "Absolutely. The Rhyffy Studio allows you to upload any audio file (MP3, WAV, etc.) and generate a playable rhythm map automatically. You can then fine-tune these maps to create your own unique 'Mastery Levels' and share them with the community."
+      "question": "自分の音楽を使用できますか？",
+      "answer": "もちろんです。Rhyffy Studioを使用すると、任意のオーディオファイル（MP3、WAVなど）をアップロードして、プレイ可能なリズムマップを自動的に生成できます。その後、これらのマップを微調整して、独自の「マスタリーレベル」を作成し、コミュニティと共有できます。"
     },
     {
-      "question": "Is my data secure?",
-      "answer": "Privacy is a core protocol at Rhyffy. We encrypt all performance data and minimal personal information using industry-standard protocols. We never store raw audio files longer than necessary for analysis during the session. For more details, see our Privacy Protocol page."
+      "question": "データは安全ですか？",
+      "answer": "プライバシーはRhyffyのコアプロトコルです。業界標準のプロトコルを使用して、すべてのパフォーマンスデータと最小限の個人情報を暗号化します。セッション中の分析に必要な期間を超えて、生のオーディオファイルを保存することはありません。詳細については、プライバシープロトコルのページをご覧ください。"
     }
   ],
   "support": {
-    "text": "Can't find the frequency you're looking for?",
-    "button": "Contact System Support"
+    "text": "探している周波数が見つかりませんか？",
+    "button": "システムサポートに連絡"
   }
 }

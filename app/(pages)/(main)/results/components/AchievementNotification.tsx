@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Trophy, X } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Achievement } from '@/lib/types/collections';
+import { useIntl } from '@/providers/IntlProvider';
+import { Trophy, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 interface AchievementNotificationProps {
   achievement: Achievement;
@@ -29,6 +30,7 @@ export function AchievementNotification({
   achievement,
   onClose,
 }: AchievementNotificationProps) {
+  const { t } = useIntl();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -55,8 +57,8 @@ export function AchievementNotification({
               <div className='flex-1'>
                 <div className='flex items-center gap-2 mb-1'>
                   <Trophy className='w-4 h-4 text-yellow-500' />
-                  <span className='font-bold text-sm'>
-                    Conquista Desbloqueada!
+                  <span className='font-bold text-sm text-yellow-500 uppercase tracking-wider'>
+                    {t('profile.messages.achievementUnlocked', 'profile')}
                   </span>
                 </div>
                 <h3 className='font-semibold text-sm mb-1'>

@@ -1,0 +1,52 @@
+{
+  "title": "TÉRMINOS DE USO",
+  "subtitle": "Directrices y normas de utilización de la plataforma Rhyffy.",
+  "sections": {
+    "efficacy": {
+      "title": "VALIDACIÓN DE DESEMPEÑO",
+      "content": "Al usar Rhyffy, aceptas que los resultados de desempeño son definitivos y validados por nuestro motor de sincronía. Intentos de manipulación de audio o datos de notas resultarán en baneo permanente de las clasificaciones. Las puntuaciones se basan en la precisión del tiempo, consistencia rítmica y finalización de patrones."
+    },
+    "ugc": {
+      "title": "CONTENIDO DEL USUARIO",
+      "content": "El envío de música a Rhyffy Studio requiere que poseas los derechos de autor o permiso explícito del titular. Rhyffy es una herramienta de análisis; no distribuimos tus archivos, pero no nos responsabilizamos por infracciones de derechos de autor si se comparten externamente. Reconoces que no subirás material protegido sin autorización."
+    },
+    "subscription": {
+      "title": "TÉRMINOS DE SUSCRIPCIÓN",
+      "content": "Las funciones premium (Studio Pro, Sincronización en la Nube, Análisis Avanzados) se proporcionan según disponibilidad. Las suscripciones pueden gestionarse en la Tienda. Ofrecemos garantía de satisfacción de 14 días para el primer upgrade premium. Los reembolsos se procesan según las políticas de la operadora de pago."
+    },
+    "ai": {
+      "title": "RESPONSABILIDAD DEL ALGORITMO",
+      "content": "Rhyffy genera patrones de notas algorítmicamente. Aunque buscamos la sincronía absoluta, pueden ocurrir variaciones matemáticas. Aceptas usar los patrones generados como traducciones rítmicas para gameplay, y no como partituras directas. El contenido generado es para fines de entretenimiento y desafío técnico."
+    },
+    "conduct": {
+      "title": "CONDUCTA DEL USUARIO",
+      "content": "Aceptas usar Rhyffy de forma lícita, sin interferir en la experiencia de otros usuarios. Actividades prohibidas incluyen: trampas, acoso, envío de contenido malicioso o interrupción de las operaciones del servidor. Las violaciones pueden resultar en la suspensión o cierre de la cuenta."
+    },
+    "data": {
+      "title": "PROTECCIÓN DE DATOS",
+      "content": "Implementamos medidas de seguridad estándar, pero reconoces que ningún método de almacenamiento electrónico es 100% seguro. No seremos responsables por acceso no autorizado debido a circunstancias fuera de nuestro control. Eres responsable de mantener la confidencialidad de tus credenciales."
+    },
+    "service": {
+      "title": "MODIFICACIONES EN EL SERVICIO",
+      "content": "Rhyffy se reserva el derecho de modificar o discontinuar cualquier aspecto del servicio en cualquier momento. No nos responsabilizamos por pérdida de datos o interrupción durante el mantenimiento. Haremos esfuerzos razonables para minimizar el impacto en los usuarios."
+    },
+    "liability": {
+      "title": "LIMITACIÓN DE RESPONSABILIDAD",
+      "content": "Rhyffy no será responsable por daños indirectos, incidentales o consecuentes resultantes del uso de nuestros servicios. Nuestra responsabilidad total no excederá el monto pagado por ti en los 12 meses anteriores a la reclamación."
+    },
+    "ip": {
+      "title": "PROPIEDAD INTELECTUAL",
+      "p1": "Todo el contenido, características y funcionalidades de Rhyffy (incluyendo software, textos, gráficos y audio) son propiedad exclusiva de Rhyffy y sus licenciantes. El nombre Rhyffy, logo y marcas relacionadas están protegidos por ley.",
+      "p2": "La reproducción, distribución o modificación de cualquier contenido sin permiso expreso está prohibida, excepto según lo permita la ley o esté autorizado en estos términos.",
+      "p3": "Los patrones de notas y análisis rítmicos generados están licenciados para uso personal y no comercial. Licencias comerciales están disponibles a través de nuestras soluciones corporativas."
+    },
+    "dispute": {
+      "title": "RESOLUCIÓN DE CONFLICTOS",
+      "content": "Las disputas que surjan del uso de Rhyffy se resolverán mediante arbitraje vinculante. Renuncias al derecho de participar en acciones colectivas. Estos términos se rigen por las leyes vigentes, sin considerar conflictos de principios legales."
+    },
+    "footer": {
+      "version": "Versión del Protocolo {version} / Verificado Criptográficamente",
+      "lastUpdated": "Última actualización: {date} | Contacto: {email}"
+    }
+  }
+}

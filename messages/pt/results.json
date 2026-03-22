@@ -1,27 +1,36 @@
 {
   "results": {
-    "title": "Resultados",
-    "errorLoading": "Erro ao carregar resultados:",
-    "backToSongs": "Voltar para Músicas",
-    "noResults": "Nenhum resultado para exibir.",
-    "replay": "Rejogar",
+    "title": "DESEMPENHO TÉCNICO",
+    "errorLoading": "Falha na sincronização de dados:",
+    "backToSongs": "Retornar ao Catálogo",
+    "noResults": "Nenhum registro de performance identificado.",
+    "replay": "Reiniciar",
     "board": "Ranking",
-    "songs": "Músicas",
-    "socialShare": "Compartilhar",
-    "shareLinkVia": "Compartilhe este link via",
-    "copyLink": "Copiar Link",
-    "copy": "Copiar",
-    "copied": "Copiado!",
-    "unknownSong": "Música Desconhecida",
-    "rankingUnavailable": "Ranking indisponível para músicas enviadas.",
-    "openShare": "Abrir Menu de Compartilhamento",
-    "summaryExcellent": "Excelente Desempenho!",
-    "summaryGreat": "Ótimo Trabalho!",
-    "summaryGood": "Bom Esforço!",
-    "perfect": "Perfeitas",
-    "good": "Boas",
-    "miss": "Erros",
-    "watchReplay": "Assistir Replay",
-    "interrupted": "Partida Interrompida"
+    "songs": "Catálogo",
+    "socialShare": "Divulgar Resultados",
+    "shareLinkVia": "Compartilhar via:",
+    "copyLink": "Link de Performance",
+    "copy": "Copiar Link",
+    "copied": "Link Copiado!",
+    "unknownSong": "Faixa Não Identificada",
+    "rankingUnavailable": "Ranking indisponível para conteúdos não homologados.",
+    "openShare": "Opções de Compartilhamento",
+    "summaryExcellent": "Performance Excepcional!",
+    "summaryGreat": "Alta Fidelidade!",
+    "summaryGood": "Sincronia Estável!",
+    "perfect": "Críticos",
+    "good": "Sincronizados",
+    "miss": "Inconsistências",
+    "watchReplay": "Analisar Execução",
+    "interrupted": "Execução Interrompida",
+    "shareMessage": "Alcancei {score} pontos com {accuracy}% de precisão na faixa {songName}. Desafie meu recorde no Rhyffy!",
+    "meta": {
+      "title": "Rhyffy: {score} pontos!",
+      "description": "Alcancei {score} pontos com {accuracy}% de precisão no Rhyffy. Você consegue superar este desempenho?",
+      "alt": "Resultados de Performance Rhyffy"
+    },
+    "errors": {
+      "fetchFailed": "Erro técnico ao recuperar dados da partida."
+    }
   }
 }

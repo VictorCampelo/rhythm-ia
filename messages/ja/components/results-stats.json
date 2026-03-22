@@ -1,25 +1,25 @@
 {
   "score": "スコア",
   "accuracy": "精度",
-  "perfect": "パーフェクト",
-  "good": "良い",
+  "perfect": "クリティカル",
+  "good": "安定",
   "missed": "ミス",
   "maxCombo": "最大コンボ",
-  "shareResult": "結果をシェア",
+  "shareResult": "パフォーマンスレポート",
   "share": "シェア",
-  "shareResultVia": "この結果をシェア",
-  "copyLink": "リンクをコピー",
+  "shareResultVia": "レポートをシェア",
+  "copyLink": "パフォーマンスリンク",
   "copied": "コピーしました！",
   "copy": "コピー",
   "rankMessages": {
-    "sPlus": "絶対的完璧！",
-    "s": "素晴らしい演技！",
-    "a": "信じられない！",
-    "b": "とても良い！",
-    "c": "良い仕事！",
-    "d": "練習を続けて！",
-    "e": "もうすぐ！"
+    "sPlus": "絶対的同期",
+    "s": "高忠実度",
+    "a": "高性能",
+    "b": "技術的安定",
+    "c": "運用的",
+    "d": "リズムの乖離",
+    "e": "処理の失敗"
   },
-  "shareText": "{songName}で{score}ポイント、精度{accuracy}%を達成しました！",
-  "socialShare": "私を超えられますか？#Rhyffy"
+  "shareText": "結果: {score} PTS | {accuracy}% 精度 | {songName}",
+  "socialShare": "RHYFFYで私のマークに挑戦してください #Rhyffy"
 }

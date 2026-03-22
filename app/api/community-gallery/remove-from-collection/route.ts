@@ -8,6 +8,7 @@ import { handleServiceError, logError } from '@/lib/utils/error-handler';
 import { validateMusicId } from '@/lib/utils/validation';
 import { getServerSession } from 'next-auth/next';
 import { NextRequest, NextResponse } from 'next/server';
+import { withSecurity } from '@/lib/utils/api-utils';
 
 interface RemoveFromCollectionRequest {
   musicId: string;
@@ -16,10 +17,8 @@ interface RemoveFromCollectionRequest {
 /**
  * POST /api/community-gallery/remove-from-collection
  * Removes music from user's collection.
- * - Deletes UserMusicCollection record
- * - Returns success response
  */
-export async function POST(request: NextRequest) {
+export const POST = withSecurity(async (request: NextRequest) => {
   try {
     const session = await getServerSession(authOptions);
 
@@ -106,4 +105,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

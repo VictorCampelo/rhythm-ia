@@ -1,0 +1,29 @@
+{
+  "badge": "ASEGURA EL FUTURO",
+  "title": "ASEGURA EL",
+  "highlight": "FUTURO",
+  "description": "Rhyffy es un proyecto independiente. Sus contribuciones nos ayudan a mantener los servidores, refinar los modelos de IA e mantener la frecuencia pura y libre de anuncios.",
+  "tiers": [
+    {
+      "name": "Seguidor de Pulso",
+      "amount": "5 $",
+      "desc": "Alimenta a nuestros desarrolladores con cafeína y buenas vibras."
+    },
+    {
+      "name": "Patrón de Resonancia",
+      "popularLabel": "Mayor Impacto",
+      "amount": "15 $",
+      "desc": "Financia directamente la investigación del motor de audio neural."
+    },
+    {
+      "name": "Arquitecto del Sistema",
+      "amount": "50 $+",
+      "desc": "Conviértete en un pilar de la fundación Rhyffy."
+    }
+  ],
+  "perks": {
+    "title": "ESTADO HONORARIO",
+    "description": "Todos los colaboradores reciben una insignia única de 'Resonante' en su perfil y acceso anticipado a herramientas de trabajo experimentales en el Studio."
+  },
+  "footer": "Cifrado / Anónimo / Seguro"
+}

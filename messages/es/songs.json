@@ -1,21 +1,21 @@
 {
   "page": {
-    "title": "Canciones",
-    "loading": "Cargando...",
-    "loginRequired": "¡Por favor inicia sesión para subir música!",
-    "loginRequiredPlay": "¡Por favor inicia sesión para reproducir música personalizada!"
+    "title": "Catálogo de Canciones",
+    "loading": "Sincronizando...",
+    "loginRequired": "Inicia sesión en tu cuenta para subir pistas.",
+    "loginRequiredPlay": "Inicia sesión en tu cuenta para reproducir pistas personalizadas."
   },
   "tabs": {
     "search": {
-      "placeholder": "Buscar frecuencias...",
-      "reset": "Reiniciar Pulso",
-      "results": "Señales Sincronizadas"
+      "placeholder": "Buscar pistas...",
+      "reset": "Restablecer Filtros",
+      "results": "Resultados Encontrados"
     },
     "library": {
       "label": "Biblioteca",
-      "subtitle": "Explora tu colección de frecuencias e domina cada pulso",
-      "description": "Accede a tu biblioteca de música",
-      "search": "Buscar canciones, artistas...",
+      "subtitle": "Explora el catálogo oficial y mejora tu precisión rítmica.",
+      "description": "Accede al catálogo completo de canciones",
+      "search": "Buscar por título, artista o género...",
       "filters": {
         "genre": "Género",
         "difficulty": "Dificultad",
@@ -23,149 +23,187 @@
         "allGenres": "Todos los Géneros",
         "allSeasons": "Todas las Temporadas",
         "allDifficulties": "Todas las Dificultades",
-        "clear": "Limpiar",
-        "activeFilters": "Filtros activos"
+        "clear": "Limpiar Filtros",
+        "activeFilters": "Filtros Activos"
       },
       "difficulty": {
-        "easy": "Fácil",
+        "easy": "Principiante",
         "normal": "Normal",
-        "medium": "Medio",
-        "hard": "Difícil",
-        "expert": "Experto",
+        "medium": "Avanzado",
+        "hard": "Experto",
+        "expert": "Elite",
         "master": "Maestro"
       },
       "stats": {
-        "found": "encontrada",
-        "foundPlural": "encontradas",
+        "found": "pista encontrada",
+        "foundPlural": "pistas encontradas",
         "music": "canción",
         "musicPlural": "canciones",
-        "best": "Mejor",
+        "best": "Récord",
         "points": "pts",
-        "playToSee": "Juega para ver estadísticas",
-        "yourResults": "Tus Resultados",
-        "neverPlayed": "Nunca jugado",
+        "playToSee": "Reproduce la pista para ver las estadísticas",
+        "yourResults": "Desempeño Personal",
+        "neverPlayed": "Sin registros de ejecución",
         "accuracy": "Precisión",
-        "rank": "Rango",
-        "totalPlays": "Total de jugadas",
-        "allDifficulties": "Todas las dificultades"
+        "rank": "Clasificación",
+        "totalPlays": "Ejecuciones Totales",
+        "allDifficulties": "Niveles de Dificultad"
       },
       "premium": {
-        "title": "Biblioteca Completa",
-        "description": "Inicia sesión para acceder a todas las canciones",
+        "title": "Acceso Completo",
+        "description": "Inicia sesión en tu cuenta para ver el catálogo íntegramente.",
         "loginButton": "Iniciar Sesión",
-        "locked": "Premium"
+        "locked": "Contenido Premium"
       },
       "play": {
-        "button": "JUGAR",
+        "button": "EJECUTAR",
         "difficulty": "Dificultad",
-        "loginRequired": "Por favor inicia sesión para jugar esta canción"
+        "loginRequired": "Inicia sesión en tu cuenta para ejecutar esta pista"
       },
-      "viewLeaderboard": "Ver clasificación",
-      "leaderboardTitle": "Clasificación",
-      "viewFullResults": "Ver resultados completos",
-      "leaderboardPlayer": "Jugador"
-    },
-    "challenges": {
-      "label": "Desafíos",
-      "description": "Desafíos diarios y semanales"
-    },
-    "seasons": {
-      "label": "Temporadas",
-      "description": "Música organizada por temporadas"
-    },
-    "weekly": {
-      "label": "Semanal",
-      "description": "Música de la semana"
+      "viewLeaderboard": "Ver Clasificaciones",
+      "leaderboardTitle": "Ranking de Desempeño",
+      "viewFullResults": "Ver Detalles de Desempeño",
+      "leaderboardPlayer": "Competidor"
     },
     "uploads": {
       "label": "Subidas",
-      "description": "Tu música personalizada"
+      "description": "Gestiona tus pistas personalizadas"
     },
     "collection": {
       "label": "Colección",
-      "subtitle": "Tu archivo personal de frecuencias y borradores experimentales de pulso",
+      "subtitle": "Tu repositorio personal de pistas y borradores técnicos.",
       "description": "Tu colección de música guardada",
       "allGenres": "Todos los Géneros",
       "allStatus": "Todos los Estados",
       "draft": "Borrador",
       "published": "Publicado",
-      "empty": "Aún no hay música en tu colección",
-      "emptyDescription": "Crea tu primera canción en el estudio para verla aquí",
-      "createFirst": "Crea tu primera canción",
+      "empty": "No hay pistas en tu colección.",
+      "emptyDescription": "Crea tu primera pista en el Studio para verla aquí.",
+      "createFirst": "Crear Nueva Pista",
       "title": "Tu Colección",
-      "play": "Reproducir",
+      "play": "Ejecutar",
       "status": "Estado",
       "difficulty": {
-        "easy": "fácil",
-        "medium": "medio",
-        "hard": "difícil"
+        "easy": "principiante",
+        "medium": "avanzado",
+        "hard": "experto"
       },
-      "editSongTitle": "Editar Canción",
-      "editSongDescription": "Actualiza los detalles de la canción y gestiona el estado de publicación.",
-      "difficultyLabel": "Dificultad: {level}/5",
-      "preview": "Vista previa",
-      "edit": "Editar",
+      "editSongTitle": "Editar Detalles",
+      "editSongDescription": "Ajusta los metadatos de la pista y gestiona el estado de publicación.",
+      "difficultyLabel": "Nivel de Desafío: {level}/5",
+      "preview": "Previsualización",
+      "edit": "Ajustar",
       "publish": "Publicar",
       "remove": "Eliminar",
-      "actionsLabel": "Acciones"
+      "actionsLabel": "Acciones de Gestión"
     },
     "communityGallery": {
-      "label": "Galería de la Comunidad",
-      "subtitle": "Explora patrones de frecuencia creados por la comunidad global",
+      "label": "Galería Global",
+      "subtitle": "Explora desafíos rítmicos creados por la comunidad mundial.",
       "genre": "Género",
       "empty": {
-        "title": "No hay música de la comunidad disponible",
-        "description": "¡Vuelve más tarde para nueva música de la comunidad!"
+        "title": "No hay pistas de la comunidad disponibles",
+        "description": "Se añaden nuevas pistas regularmente. ¡Vuelve pronto!"
       },
-      "addToCollectionFree": "Añadir a la colección (Gratis)",
-      "inCollection": "En la colección",
-      "addForPoints": "Añadir por {points} puntos",
+      "addToCollectionFree": "Añadir a la Colección (Gratis)",
+      "inCollection": "Ya en la Colección",
+      "addForPoints": "Adquirir por {points} puntos",
       "allGenres": "Todos los Géneros",
-      "showingResults": "Mostrando {start}-{end} de {total} resultados",
+      "showingResults": "Mostrando {start}-{end} de {total} pistas",
       "owned": "Adquirido",
-      "freeToAdd": "Gratis para añadir",
+      "freeToAdd": "Disponible gratuitamente",
       "points": "puntos",
-      "unknownGenre": "Desconocido",
+      "unknownGenre": "Género Indefinido",
+      "createdBy": "Creado por {email}",
+      "messages": {
+        "addSuccess": "Pista añadida a tu colección con éxito."
+      },
       "errors": {
-        "loadFailed": "Error al cargar la música de la galería de la comunidad",
-        "addFailed": "Error al añadir música a la colección"
+        "loadFailed": "Error al sincronizar la galería de la comunidad.",
+        "addFailed": "Error al añadir pista a la colección."
       }
     },
     "premium": {
-      "label": "Premium",
-      "subtitle": "Desbloquea firmas de frecuencia exclusivas y experiencias sonoras expandidas",
+      "label": "Exclusivo",
+      "subtitle": "Accede a pistas de alta fidelidad y contenidos de desempeño avanzado.",
       "genre": "Género",
       "empty": {
-        "title": "No hay música premium disponible",
-        "description": "¡Vuelve más tarde para nueva música premium!"
+        "title": "Contenido Premium No Disponible",
+        "description": "Actualiza tu plan para ver nuevos contenidos exclusivos."
       },
-      "purchase": "Comprar por {points} puntos",
+      "purchase": "Adquirir por {points} puntos",
       "owned": "Adquirido",
       "allGenres": "Todos los Géneros",
-      "showingResults": "Mostrando {start}-{end} de {total} resultados",
+      "showingResults": "Mostrando {start}-{end} de {total} pistas",
       "points": "puntos",
-      "unknownGenre": "Desconocido",
+      "unknownGenre": "Género Indefinido",
+      "messages": {
+        "purchaseSuccess": "Adquisición premium procesada con éxito."
+      },
       "errors": {
-        "loadFailed": "Error al cargar la música premium",
-        "purchaseFailed": "Error al comprar música"
+        "loadFailed": "Error al cargar catálogo exclusivo.",
+        "purchaseFailed": "Fallo en el procesamiento de la adquisición."
+      }
+    },
+    "publication": {
+      "form": {
+        "title": "Solicitar Publicación",
+        "description": "Envía \"{musicTitle}\" para revisión e inclusión en la Galería Global.",
+        "success": {
+          "title": "¡Solicitud enviada con éxito!",
+          "requestId": "ID de la Solicitud: {id}",
+          "adminNote": "Nuestro equipo revisará los metadatos y la sincronía de la pista pronto."
+        },
+        "fields": {
+          "description": {
+            "label": "Origen y Procesamiento *",
+            "placeholder": "Describe el proceso de creación (ej: Studio, herramientas utilizadas, análisis rítmico).",
+            "characters": "{current}/{max} caracteres",
+            "minRequired": "Mínimo de 10 caracteres necesario"
+          },
+          "additionalInfo": {
+            "label": "Información Técnica Adicional",
+            "placeholder": "Detalles suplementarios sobre la estructura de la pista (opcional).",
+            "characters": "{current}/{max} caracteres"
+          },
+          "pointPrice": {
+            "label": "Costo en Puntos (0-100) *",
+            "placeholder": "Define el valor para la adquisición",
+            "unit": "pts",
+            "free": "✓ Esta pista estará disponible gratuitamente para todos.",
+            "paid": "✓ El costo para añadir esta pista será de {points} puntos.",
+            "capped": "⚠ El límite máximo es de 100 puntos. El valor se ajustará automáticamente.",
+            "hint": "Define 0 para contenido gratuito o hasta 100 para contenido de pago."
+          }
+        },
+        "errors": {
+          "formInvalid": "Por favor, completa todos los campos obligatorios correctamente.",
+          "submitFailed": "Error al procesar la solicitud de publicación.",
+          "generic": "Ocurrió un error inesperado al enviar tu solicitud."
+        },
+        "actions": {
+          "cancel": "Cancelar",
+          "submit": "Enviar Solicitud",
+          "submitting": "Procesando..."
+        }
       }
     }
   },
-  "difficulty": "Dificultad",
-  "easy": "Fácil",
-  "medium": "Medio",
-  "hard": "Difícil",
+  "difficulty": "Desafío",
+  "easy": "Principiante",
+  "medium": "Avanzado",
+  "hard": "Experto",
   "access": {
-    "noAccess": "Sin acceso",
-    "premiumRequired": "Premium requerido"
+    "noAccess": "Acceso Restringido",
+    "premiumRequired": "Requiere Plan Avanzado"
   },
   "collection": {
-    "loginRequired": "Inicia sesión para acceder a tu colección.",
-    "subscriptionRequired": "Se requiere suscripción para acceder a tu colección.",
-    "upgrade": "Suscribirse",
+    "loginRequired": "Inicia sesión en tu cuenta para ver tu colección.",
+    "subscriptionRequired": "Es necesario un plan activo para gestionar tu colección.",
+    "upgrade": "Actualizar Plan",
     "showing": "Mostrando",
     "of": "de",
-    "loading": "Cargando...",
-    "loadMore": "Cargar más"
+    "loading": "Sincronizando...",
+    "loadMore": "Cargar Más"
   }
 }

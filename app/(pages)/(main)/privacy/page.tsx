@@ -1,5 +1,6 @@
 'use client';
 
+import { useIntl } from '@/providers/IntlProvider';
 import { motion } from 'framer-motion';
 import {
   Clock,
@@ -15,48 +16,43 @@ import {
 } from 'lucide-react';
 
 export default function PrivacyPage() {
+  const { t } = useIntl();
+
   const sections = [
     {
-      title: 'Neural Audio Processing',
+      title: t('sections.0.title', 'privacy'),
       icon: Music,
-      content:
-        'Rhyffy uses advanced AI to analyze the frequencies, transients, and emotional metadata of your audio. We do not store raw audio files longer than necessary for the session analysis unless explicitly saved by you in the Studio. Audio processing occurs in real-time using our proprietary algorithms that extract rhythmic patterns without retaining copies of your original tracks.',
+      content: t('sections.0.content', 'privacy'),
     },
     {
-      title: 'Data Collection & Encryption',
+      title: t('sections.1.title', 'privacy'),
       icon: Lock,
-      content:
-        'Your performance data (accuracy, timing, mastery) is encrypted and synced across your devices. We use industry-standard SSL encryption (AES-256) and modern OAuth 2.0 protocols to ensure your rhythmic identity remains secure. All data transmission occurs over HTTPS, and sensitive information is stored using salted hashing techniques.',
+      content: t('sections.1.content', 'privacy'),
     },
     {
-      title: 'Behavioral Metadata',
+      title: t('sections.2.title', 'privacy'),
       icon: Eye,
-      content:
-        'We analyze your playstyles to improve the AI generation of note patterns. This data is anonymized and used exclusively to refine the "Kinetic Feedback System" for all users. Behavioral data includes timing accuracy, speed progression, difficulty preferences, and interaction patterns with the interface.',
+      content: t('sections.2.content', 'privacy'),
     },
     {
-      title: 'Cloud Infrastructure',
+      title: t('sections.3.title', 'privacy'),
       icon: Server,
-      content:
-        'Our servers are globally distributed to ensure the lowest possible latency. Data is stored in secure data centers with strictly controlled physical and digital access. We partner with leading cloud providers that comply with SOC 2 Type II, ISO 27001, and GDPR standards.',
+      content: t('sections.3.content', 'privacy'),
     },
     {
-      title: 'Personal Information',
+      title: t('sections.4.title', 'privacy'),
       icon: User,
-      content:
-        'We collect minimal personal information necessary for account creation and authentication. This includes email address, username, and profile picture. We never sell or rent your personal information to third parties. Personal data is processed solely for providing and improving our services.',
+      content: t('sections.4.content', 'privacy'),
     },
     {
-      title: 'Data Retention',
+      title: t('sections.5.title', 'privacy'),
       icon: Clock,
-      content:
-        'Audio files are automatically deleted from our servers within 24 hours of processing unless explicitly saved by you in your Studio account. Performance data is retained for 2 years to maintain your progress history. You may request deletion of your account and all associated data at any time through your profile settings.',
+      content: t('sections.5.content', 'privacy'),
     },
     {
-      title: 'Third-Party Services',
+      title: t('sections.6.title', 'privacy'),
       icon: Zap,
-      content:
-        'We integrate with trusted third-party services for authentication (Google, Apple, Discord), analytics (Google Analytics), and payment processing (Stripe). These services have their own privacy policies, and we encourage you to review them. We only share data with third parties as necessary to provide our services.',
+      content: t('sections.6.content', 'privacy'),
     },
   ];
 
@@ -75,9 +71,12 @@ export default function PrivacyPage() {
           <motion.h1
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className='text-5xl md:text-7xl font-black tracking-tight'
+            className='text-5xl md:text-7xl font-black tracking-tight uppercase'
           >
-            PRIVACY <span className='text-primary italic'>PROTOCOL</span>
+            {t('title', 'privacy')}{' '}
+            <span className='text-primary italic'>
+              {t('highlight', 'privacy')}
+            </span>
           </motion.h1>
           <motion.p
             initial={{ y: 20, opacity: 0 }}
@@ -85,8 +84,7 @@ export default function PrivacyPage() {
             transition={{ delay: 0.1 }}
             className='text-white/40 text-xl font-medium tracking-tight max-w-2xl mx-auto'
           >
-            Transparency is the foundation of our frequency. Here is how Rhyffy
-            handles your digital and audio presence.
+            {t('description', 'privacy')}
           </motion.p>
         </div>
 
@@ -125,30 +123,27 @@ export default function PrivacyPage() {
             <Cookie className='text-primary mt-1 flex-shrink-0' size={24} />
             <div>
               <h3 className='text-xl font-bold mb-3 tracking-tight'>
-                Cookie Policy
+                {t('cookiePolicy.title', 'privacy')}
               </h3>
               <p className='text-white/40 leading-relaxed text-sm mb-4'>
-                Rhyffy uses cookies and similar tracking technologies to enhance
-                your experience and analyze our services. We use both session
-                cookies (temporary) and persistent cookies (longer-term) for
-                authentication, preference storage, and analytics purposes.
+                {t('cookiePolicy.content', 'privacy')}
               </p>
               <ul className='text-white/40 leading-relaxed text-sm space-y-2'>
                 <li className='flex items-start gap-2'>
-                  <span className='text-primary'>•</span> Essential cookies:
-                  Required for core functionality
+                  <span className='text-primary'>•</span>{' '}
+                  {t('cookiePolicy.essential', 'privacy')}
                 </li>
                 <li className='flex items-start gap-2'>
-                  <span className='text-primary'>•</span> Performance cookies:
-                  Help us understand how users interact with our service
+                  <span className='text-primary'>•</span>{' '}
+                  {t('cookiePolicy.performance', 'privacy')}
                 </li>
                 <li className='flex items-start gap-2'>
-                  <span className='text-primary'>•</span> Functionality cookies:
-                  Remember your preferences and settings
+                  <span className='text-primary'>•</span>{' '}
+                  {t('cookiePolicy.functionality', 'privacy')}
                 </li>
                 <li className='flex items-start gap-2'>
-                  <span className='text-primary'>•</span> Targeting cookies:
-                  Used to deliver relevant content and advertising
+                  <span className='text-primary'>•</span>{' '}
+                  {t('cookiePolicy.targeting', 'privacy')}
                 </li>
               </ul>
             </div>
@@ -163,10 +158,12 @@ export default function PrivacyPage() {
         >
           <Fingerprint className='mx-auto text-primary/30 mb-6' size={40} />
           <p className='text-white/30 text-sm italic'>
-            "Your rhythm is yours. We just provide the canvas." — Rhyffy Team
+            &quot;{t('footer.quote', 'privacy')}&quot; —{' '}
+            {t('footer.author', 'privacy')}
           </p>
           <p className='text-white/20 text-xs mt-4'>
-            Last updated: February 5, 2026 | Contact: privacy@rhyffy.com
+            {t('footer.lastUpdated', 'privacy')} |{' '}
+            {t('footer.contact', 'privacy')}
           </p>
         </motion.div>
       </div>

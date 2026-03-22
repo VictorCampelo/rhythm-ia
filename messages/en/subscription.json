@@ -16,19 +16,19 @@
   "alreadySubscribed": "Already Subscribed",
   "subscribeNow": "Subscribe Now",
   "plans": {
-    "premiumMonthly": {
+    "premium_monthly": {
       "name": "Premium Monthly",
       "description": "Unlock all premium features monthly"
     },
-    "premiumYearly": {
+    "premium_yearly": {
       "name": "Premium Yearly",
       "description": "Unlock all premium features yearly (Save 20%)"
     },
-    "premiumPlusMonthly": {
+    "premium_plus_monthly": {
       "name": "Premium Plus Monthly",
       "description": "Everything + Creator tools monthly"
     },
-    "premiumPlusYearly": {
+    "premium_plus_yearly": {
       "name": "Premium Plus Yearly",
       "description": "Everything + Creator tools yearly (Save 25%)"
     }
@@ -84,6 +84,38 @@
     "popular": "Popular",
     "bestValue": "Best Value",
     "save": "Save {discount}%"
+  },
+  "trust": {
+    "instantAccess": {
+      "title": "Instant Access",
+      "text": "Start playing premium content immediately after checkout."
+    },
+    "keepProgress": {
+      "title": "Keep Your Progress",
+      "text": "All your stats and scores are preserved when you upgrade."
+    },
+    "cancelAnytime": {
+      "title": "Cancel Anytime",
+      "text": "No loyalty contracts. You decide how long you stay."
+    }
+  },
+  "checkout": {
+    "success": {
+      "points": "Purchase complete. {amount} points credited to your account.",
+      "subscription": "Subscription activated. Access to Premium features granted.",
+      "generic": "Payment processed successfully."
+    },
+    "canceled": "Transaction canceled by the user.",
+    "errors": {
+      "sessionFailed": "Failed to initialize checkout session.",
+      "invalidResponse": "Invalid payment response.",
+      "processingFailed": "Error processing the transaction."
+    }
+  },
+  "messages": {
+    "loginRequired": "Log in to your account to subscribe.",
+    "alreadySubscribed": "You already have an active subscription.",
+    "loadPlansError": "Failed to load subscription plans."
   },
   "buttons": {
     "subscribeNow": "Subscribe Now",

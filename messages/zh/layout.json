@@ -10,7 +10,11 @@
     "menu": "菜单",
     "toggleMenu": "切换菜单",
     "settings": "主题",
-    "challenges": "挑战"
+    "challenges": "挑战",
+    "admin": "管理员",
+    "premium": "高级版",
+    "premiumPlus": "高级版+",
+    "challengesDescription": "完成每日任务以赚取积分"
   },
   "hero": {
     "pulseIndicator": "脉冲指示器"
@@ -40,7 +44,8 @@
       "privacy": "隐私",
       "legal": "法律",
       "donate": "捐赠",
-      "contact": "联系我们"
+      "contact": "联系我们",
+      "faq": "FAQ"
     }
   }
 }

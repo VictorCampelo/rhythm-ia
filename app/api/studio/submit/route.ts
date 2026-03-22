@@ -6,6 +6,8 @@ import {
   createSuccessResponse,
 } from '@/lib/types/api-response';
 import { handleServiceError } from '@/lib/utils/error-handler';
+import { isRateLimited, rateLimitResponse } from '@/lib/utils/rate-limiter';
+import { withSecurity } from '@/lib/utils/api-utils';
 import { getServerSession } from 'next-auth/next';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -26,8 +28,14 @@ interface StudioSubmission {
   coverArt?: string;
 }
 
-export async function POST(request: NextRequest) {
+export const POST = withSecurity(async (request: NextRequest) => {
   try {
+    const ip = request.headers.get('x-forwarded-for') || '127.0.0.1';
+    const ratelimit = isRateLimited(ip, 5, 60000); // 5 submissions per minute
+    if (!ratelimit.success) {
+      return rateLimitResponse(ratelimit.retryAfter);
+    }
+
     const session = await getServerSession(authOptions);
 
     if (!session?.user?.email) {
@@ -127,7 +135,7 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});
 
 export async function GET() {
   try {

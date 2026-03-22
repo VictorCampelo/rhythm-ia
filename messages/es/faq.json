@@ -1,30 +1,32 @@
 {
-  "title": "KNOWLEDGE BASE",
-  "subtitle": "Answers to frequently asked frequencies. Everything you need to know about the Rhyffy ecosystem.",
+  "title": "PREGUNTAS FRECUENTES",
+  "titlePart1": "BASE DE",
+  "titlePart2": "CONOCIMIENTO",
+  "subtitle": "Respuestas a frecuencias frecuentes. Todo lo que necesitas saber sobre el ecosistema Rhyffy.",
   "faqs": [
     {
-      "question": "What exactly is Rhyffy?",
-      "answer": "Rhyffy is a next-generation rhythm platform that uses neural audio analysis to translate music into interactive visual experiences. Unlike traditional rhythm games, Rhyffy focuses on precision, flow, and the mathematical relationship between sound transients and visual feedback."
+      "question": "¿Qué es exactamente Rhyffy?",
+      "answer": "Rhyffy es una plataforma de ritmo de próxima generación que utiliza el análisis de audio neural para traducir la música en experiencias visuales interactivas. A diferencia de los juegos de ritmo tradicionales, Rhyffy se centra en la precisión, el flujo y la relación matemática entre los transitorios del sonido y la retroalimentación visual."
     },
     {
-      "question": "How does the Neural Analysis work?",
-      "answer": "Our proprietary engine uses Fast Fourier Transform (FFT) and deep learning models to analyze audio frequencies in real-time. It identifies 'onset' points—moments where energy increases—and maps them to gameplay mechanics, ensuring that every note you hit is perfectly synchronized with the music."
+      "question": "¿Cómo funciona el Análisis Neural?",
+      "answer": "Nuestro motor patentado utiliza la Transformada Rápida de Fourier (FFT) y modelos de aprendizaje profundo para analizar las frecuencias de audio en tiempo real. Identifica los puntos de 'ataque' (onset), momentos en los que la energía aumenta, y los mapea con las mecánicas del juego, asegurando que cada nota que toques esté perfectamente sincronizada con la música."
     },
     {
-      "question": "Is it free to play?",
-      "answer": "Yes! Rhyffy offers a comprehensive library of free tracks and core features like the Studio. We also offer a Premium subscription for users who want to access unlimited cloud storage for their creations, exclusive high-fidelity tracks, and advanced performance analytics."
+      "question": "¿Es gratis jugar?",
+      "answer": "¡Sí! Rhyffy ofrece una amplia biblioteca de pistas gratuitas y funciones principales como el Studio. También ofrecemos una suscripción Premium para usuarios que deseen acceder a almacenamiento en la nube ilimitado para sus creaciones, pistas exclusivas de alta fidelidad y análisis de rendimiento avanzados."
     },
     {
-      "question": "Can I use my own music?",
-      "answer": "Absolutely. The Rhyffy Studio allows you to upload any audio file (MP3, WAV, etc.) and generate a playable rhythm map automatically. You can then fine-tune these maps to create your own unique 'Mastery Levels' and share them with the community."
+      "question": "¿Puedo usar mi propia música?",
+      "answer": "Absolutamente. El Rhyffy Studio te permite subir cualquier archivo de audio (MP3, WAV, etc.) y generar automáticamente un mapa de ritmo jugable. Luego puedes ajustar estos mapas para crear tus propios 'Niveles de Maestría' únicos y compartirlos con la comunidad."
     },
     {
-      "question": "Is my data secure?",
-      "answer": "Privacy is a core protocol at Rhyffy. We encrypt all performance data and minimal personal information using industry-standard protocols. We never store raw audio files longer than necessary for analysis during the session. For more details, see our Privacy Protocol page."
+      "question": "¿Están seguros mis datos?",
+      "answer": "La privacidad es un protocolo central en Rhyffy. Ciframos todos los datos de rendimiento y la información personal mínima utilizando protocolos estándar de la industria. Nunca almacenamos archivos de audio sin procesar más tiempo del necesario para el análisis durante la sesión. Para más detalles, consulta nuestra página de Protocolo de Privacidad."
     }
   ],
   "support": {
-    "text": "Can't find the frequency you're looking for?",
-    "button": "Contact System Support"
+    "text": "¿No encuentras la frecuencia que buscas?",
+    "button": "Contactar Soporte del Sistema"
   }
 }

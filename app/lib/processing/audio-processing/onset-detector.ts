@@ -16,9 +16,7 @@ import {
   STRENGTH_FLUX_MULTIPLIER,
 } from './constants';
 
-import {
-  analyzeFrame,
-} from './features';
+import { analyzeFrame } from './features';
 
 import {
   NoteClassificationThresholds,
@@ -162,7 +160,8 @@ export const detectOnsets = (
     const time = (i + (FRAME_SIZE >> 1)) / sr;
     previousSpectrum = analysis.spectrum;
 
-    localFluxEMA = localAlpha * localFluxEMA + (1 - localAlpha) * currentSmoothedFlux;
+    localFluxEMA =
+      localAlpha * localFluxEMA + (1 - localAlpha) * currentSmoothedFlux;
     localRmsEMA = localAlpha * localRmsEMA + (1 - localAlpha) * rms;
 
     fluxHist[histIdx] = currentSmoothedFlux; // Store smoothed flux for threshold history
@@ -204,7 +203,10 @@ export const detectOnsets = (
         );
         const noiseFloor = Math.max(
           noiseFloorGlobal * 0.4,
-          Math.min(noiseFloorGlobal * 1.5, noiseFloorGlobal * (localRmsEMA / rmsMedianRef))
+          Math.min(
+            noiseFloorGlobal * 1.5,
+            noiseFloorGlobal * (localRmsEMA / rmsMedianRef)
+          )
         );
 
         // Riffs pesados: baixo muito dominante → aceitar com threshold mais relaxado
@@ -234,7 +236,8 @@ export const detectOnsets = (
 
           // Suprimir onsets que parecem voz: mid dominante com pouco grave/agudo (sílabas, contagem)
           const vocalLike = type === 'mid' && p1.br < 0.22 && p1.tr < 0.28;
-          if (vocalLike && peakProminence < prominenceFloor * 1.55) shouldKeep = false;
+          if (vocalLike && peakProminence < prominenceFloor * 1.55)
+            shouldKeep = false;
 
           if (shouldKeep) {
             const strength = Math.min(

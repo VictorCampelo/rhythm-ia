@@ -1,0 +1,29 @@
+{
+  "badge": "SECURE THE FUTURE",
+  "title": "SECURE THE",
+  "highlight": "FUTURE",
+  "description": "Rhyffy is an independent project. Your contributions help us maintain servers, refine AI models, and keep the frequency pure and ad-free.",
+  "tiers": [
+    {
+      "name": "Pulse Supporter",
+      "amount": "$5",
+      "desc": "Fuel our developers with caffeine and good vibes."
+    },
+    {
+      "name": "Resonance Patron",
+      "popularLabel": "Most Impact",
+      "amount": "$15",
+      "desc": "Directly fund neural audio engine research."
+    },
+    {
+      "name": "System Architect",
+      "amount": "$50+",
+      "desc": "Become a pillar of the Rhyffy foundation."
+    }
+  ],
+  "perks": {
+    "title": "HONORARY STATUS",
+    "description": "All supporters receive a unique 'Resonant' badge on their profile and early access to experimental workstation tools in the Studio."
+  },
+  "footer": "Encrypted / Anonymous / Secure"
+}

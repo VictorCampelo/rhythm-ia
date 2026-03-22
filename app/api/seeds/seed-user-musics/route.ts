@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getUserMusicsCollection } from '@/lib/database/collections';
+import { withSeedAuth, withSecurity } from '@/lib/utils/api-utils';
 
 const sampleUserMusics = [
   {
@@ -124,38 +125,40 @@ const sampleUserMusics = [
   },
 ];
 
-export async function GET() {
-  try {
-    const userMusicsCollection = await getUserMusicsCollection();
+export const POST = withSecurity(
+  withSeedAuth(async () => {
+    try {
+      const userMusicsCollection = await getUserMusicsCollection();
 
-    // Clear existing test data first
-    await userMusicsCollection.deleteMany({
-      userId: 'test-user-id',
-      title: 'teste', // Remove old test data
-    });
+      // Clear existing test data first
+      await userMusicsCollection.deleteMany({
+        userId: 'test-user-id',
+        title: 'teste', // Remove old test data
+      });
 
-    // Insert sample user music data
-    const operations = sampleUserMusics.map(music => ({
-      updateOne: {
-        filter: { songId: music.songId },
-        update: { $set: music },
-        upsert: true,
-      },
-    }));
+      // Insert sample user music data
+      const operations = sampleUserMusics.map(music => ({
+        updateOne: {
+          filter: { songId: music.songId },
+          update: { $set: music },
+          upsert: true,
+        },
+      }));
 
-    if (operations.length > 0) {
-      await userMusicsCollection.bulkWrite(operations);
+      if (operations.length > 0) {
+        await userMusicsCollection.bulkWrite(operations);
+      }
+
+      return NextResponse.json({
+        message: 'User music collection seeded successfully!',
+        seededCount: sampleUserMusics.length,
+      });
+    } catch (error) {
+      console.error('Seeding failed:', error);
+      return NextResponse.json(
+        { message: 'Failed to seed user music collection.' },
+        { status: 500 }
+      );
     }
-
-    return NextResponse.json({
-      message: 'User music collection seeded successfully!',
-      seededCount: sampleUserMusics.length,
-    });
-  } catch (error) {
-    console.error('Seeding failed:', error);
-    return NextResponse.json(
-      { message: 'Failed to seed user music collection.' },
-      { status: 500 }
-    );
-  }
-}
+  })
+);

@@ -105,7 +105,8 @@ const areTypesCompatible = (
   timeDiffMs: number
 ): boolean => {
   if (a === b) return true;
-  if (a === 'full' || b === 'full') return timeDiffMs <= TYPE_SPLIT_TIME_THRESHOLD_MS;
+  if (a === 'full' || b === 'full')
+    return timeDiffMs <= TYPE_SPLIT_TIME_THRESHOLD_MS;
   return timeDiffMs <= TYPE_SPLIT_TIME_THRESHOLD_MS;
 };
 

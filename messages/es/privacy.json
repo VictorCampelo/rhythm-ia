@@ -1,0 +1,50 @@
+{
+  "badge": "PROTOCOLO DE PRIVACIDAD",
+  "title": "PRIVACIDAD",
+  "highlight": "PROTOCOLO",
+  "description": "La transparencia es la base de nuestra frecuencia. Así es como Rhyffy maneja su presencia digital y de audio.",
+  "sections": [
+    {
+      "title": "Procesamiento de Audio Neural",
+      "content": "Rhyffy utiliza IA avanzada para analizar las frecuencias, transitorios y metadados emocionales de su audio. No almacenamos archivos de audio sin procesar más tiempo del necesario para el análisis de la sesión, a menos que usted los guarde explícitamente en el Studio. El procesamiento de audio ocurre en tiempo real utilizando nuestros algoritmos patentados que extraen patrones rítmicos sin conservar copias de sus pistas originales."
+    },
+    {
+      "title": "Recopilación de Datos y Cifrado",
+      "content": "Sus datos de rendimiento (precisión, sincronización, maestría) se cifran y sincronizan en sus dispositivos. Utilizamos el cifrado SSL estándar de la industria (AES-256) y los protocolos modernos OAuth 2.0 para garantizar que su identidad rítmica permanezca segura. Toda la transmisión de datos ocurre a través de HTTPS, y la información confidencial se almacena utilizando técnicas de hashing con sal."
+    },
+    {
+      "title": "Metadados de Comportamiento",
+      "content": "Analizamos sus estilos de juego para mejorar la generación de patrones de notas por IA. Estos datos son anónimos y se utilizan exclusivamente para refinar el 'Sistema de Feedback Cinético' para todos los usuarios. Los datos de comportamiento incluyen la precisión de la sincronización, la progresión de la velocidad, las preferencias de dificultad y los patrones de interacción con la interfaz."
+    },
+    {
+      "title": "Infraestructura en la Nube",
+      "content": "Nuestros servidores están distribuidos globalmente para garantizar la menor latencia posible. Los datos se almacenan en centros de datos seguros con acceso físico y digital estrictamente controlado. Nos asociamos con proveedores líderes de la nube que cumplen con los estándares SOC 2 Tipo II, ISO 27001 y GDPR."
+    },
+    {
+      "title": "Información Personal",
+      "content": "Recopilamos la información personal mínima necesaria para la creación de la cuenta y la autenticación. Esto incluye el correo electrónico, el nombre de usuario y la foto de perfil. Nunca vendemos ni alquilamos su información personal a terceros. Los datos personales se procesan únicamente para proporcionar y mejorar nuestros servicios."
+    },
+    {
+      "title": "Retención de Datos",
+      "content": "Los archivos de audio se eliminan automáticamente de nuestros servidores dentro de las 24 horas posteriores al procesamiento, a menos que usted los guarde explícitamente en su cuenta de Studio. Los datos de rendimiento se conservan durante 2 años para mantener su historial de progreso. Puede solicitar la eliminación de su cuenta y todos los datos asociados en cualquier momento a través de la configuración de su perfil."
+    },
+    {
+      "title": "Servicios de Terceros",
+      "content": "Nos integramos con servicios de terceros de confianza para la autenticación (Google, Apple, Discord), el análisis (Google Analytics) y el procesamiento de pagos (Stripe). Estos servicios tienen sus propias políticas de privacidad y le animamos a que las revise. Solo compartimos datos con terceros según sea necesario para proporcionar nuestros servicios."
+    }
+  ],
+  "cookiePolicy": {
+    "title": "Política de Cookies",
+    "content": "Rhyffy utiliza cookies y tecnologías de seguimiento similares para mejorar su experiencia y analizar nuestros servicios. Utilizamos tanto cookies de sesión (temporales) como cookies persistentes (a largo plazo) para fines de autenticación, almacenamiento de preferencias y análisis.",
+    "essential": "Cookies esenciales: requeridas para la funcionalidad principal",
+    "performance": "Cookies de rendimiento: nos ayudan a comprender cómo interactúan los usuarios con nuestro servicio",
+    "functionality": "Cookies de funcionalidad: recuerdan sus preferencias y ajustes",
+    "targeting": "Cookies de segmentación: se utilizan para ofrecer contenido y publicidad relevantes"
+  },
+  "footer": {
+    "quote": "Tu ritmo es tuyo. Nosotros solo proporcionamos el lienzo.",
+    "author": "Equipo Rhyffy",
+    "lastUpdated": "Última actualización: 5 de febrero de 2026",
+    "contact": "Contacto: privacy@rhyffy.com"
+  }
+}

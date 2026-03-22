@@ -1,3 +1,7 @@
+import fs from 'fs';
+import path from 'path';
+
+import clientPromise from '../database/mongodb';
 import {
   getMusicsCollection,
   getUserMusicsCollection,
@@ -30,6 +34,8 @@ export interface ConversionCriteria {
   isPublic?: boolean;
   hasQualityScore?: boolean;
   dateRange?: { start: Date; end: Date };
+  pentestObjective?: string;
+  selectedFiles?: string[];
 }
 
 export class MusicConversionService {
@@ -41,7 +47,7 @@ export class MusicConversionService {
     songId: string,
     addToSeasonId?: string,
     conversionReason?: string,
-    p0?: any
+    pentestObjective?: string
   ): Promise<ConversionResult> {
     try {
       // 1. Validar permissões de admin
@@ -105,7 +111,10 @@ export class MusicConversionService {
 
       // 6. Validar segurança da música
       const securityValidation =
-        await SecurityValidationService.validateMusicForConversion(songId);
+        await SecurityValidationService.validateMusicForConversion(
+          songId,
+          pentestObjective
+        );
       if (!securityValidation.isValid) {
         return {
           success: false,
@@ -155,7 +164,7 @@ export class MusicConversionService {
         updatedAt: new Date(),
 
         // Dados específicos para funcionar no sistema principal
-        notes: {
+        notes: originalMusic.notes || {
           easy: [],
           medium: [],
           hard: [],
@@ -169,7 +178,7 @@ export class MusicConversionService {
       };
 
       // 8. Inserir na coleção principal dentro de uma transação
-      const client = require('../database/mongodb').default;
+      const client = await clientPromise;
       const session = client.startSession();
 
       let result: ConversionResult;
@@ -217,13 +226,13 @@ export class MusicConversionService {
           }
         });
 
-        // 9. Registrar auditoria de segurança
         await SecurityValidationService.logConversionAudit(
           adminEmail,
           songId,
           systemMusicId,
           conversionReason || 'admin_conversion',
-          securityValidation
+          securityValidation,
+          pentestObjective
         );
 
         result = {
@@ -329,38 +338,30 @@ export class MusicConversionService {
   ): Promise<UserMusic[]> {
     try {
       const userMusicsCollection = await getUserMusicsCollection();
-
-      // Debug: contar total de documentos
-      const totalDocs = await userMusicsCollection.countDocuments({});
-      console.log('Total documents in userMusics:', totalDocs);
-
-      // Debug: buscar um documento para ver a estrutura
-      const sampleDoc = await userMusicsCollection.findOne({});
-      console.log('Sample document:', sampleDoc);
-
       const query: any = {
-        isPublic: true,
+        isPublic: criteria.isPublic !== undefined ? criteria.isPublic : true,
       };
+
+      if (criteria.minPlays) {
+        query.playCount = { $gte: criteria.minPlays };
+      }
+
+      if (criteria.minRating) {
+        query.averageScore = { $gte: criteria.minRating };
+      }
+
+      if (criteria.dateRange) {
+        query.createdAt = {
+          $gte: criteria.dateRange.start,
+          $lte: criteria.dateRange.end,
+        };
+      }
 
       const musics = (await userMusicsCollection
         .find(query)
         .sort({ createdAt: -1 })
         .limit(50)
         .toArray()) as UserMusic[];
-
-      console.log('Query:', query);
-      console.log('Found musics with isPublic=true:', musics.length);
-
-      // Se não encontrou com isPublic, tenta sem filtro
-      if (musics.length === 0) {
-        const allMusics = (await userMusicsCollection
-          .find({})
-          .sort({ createdAt: -1 })
-          .limit(50)
-          .toArray()) as UserMusic[];
-        console.log('All musics (no filter):', allMusics.length);
-        return allMusics;
-      }
 
       return musics;
     } catch (error) {
@@ -493,5 +494,43 @@ export class MusicConversionService {
       console.error('Error getting creator conversion stats:', error);
       return null;
     }
+  }
+
+  /**
+   * Obtém a árvore de arquivos para seleção
+   */
+  static async getFileTree(basePath: string = 'preprocessor/musics') {
+    const absolutePath = path.resolve(process.cwd(), basePath);
+
+    if (!fs.existsSync(absolutePath)) {
+      return [];
+    }
+
+    const buildTree = (dir: string): any[] => {
+      const files = fs.readdirSync(dir);
+      return files.map((file: string) => {
+        const fullPath = path.join(dir, file);
+        const stats = fs.statSync(fullPath);
+        const relativePath = path.relative(absolutePath, fullPath);
+
+        if (stats.isDirectory()) {
+          return {
+            name: file,
+            path: relativePath,
+            type: 'directory',
+            children: buildTree(fullPath),
+          };
+        } else {
+          return {
+            name: file,
+            path: relativePath,
+            type: 'file',
+            size: stats.size,
+          };
+        }
+      });
+    };
+
+    return buildTree(absolutePath);
   }
 }

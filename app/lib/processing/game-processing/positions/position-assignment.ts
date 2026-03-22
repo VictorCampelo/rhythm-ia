@@ -111,8 +111,7 @@ export const generateSimplePositions = (
   const center = positionManager.findGroupCenter(
     groupIndex,
     group.length,
-    dominantType,
-    group[0].time * 1000
+    dominantType
   );
 
   const allGroupPositions = positionManager.generateGroupPositions(

@@ -69,17 +69,17 @@ export function StoreClient() {
 
   const purchaseItem = async (item: StoreItem) => {
     if (!session?.user?.email) {
-      toast.error(t('pleaseLoginToPurchase', 'store'));
+      toast.error(t('messages.loginRequired', 'store'));
       return;
     }
 
     if (userPoints.points < item.cost) {
-      toast.error(t('insufficientPointsError', 'store'));
+      toast.error(t('messages.insufficientPoints', 'store'));
       return;
     }
 
     if (userPoints.premiumFeatures.includes(item.id)) {
-      toast.error(t('alreadyOwned', 'store'));
+      toast.error(t('messages.alreadyOwned', 'store'));
       return;
     }
 
@@ -95,18 +95,17 @@ export function StoreClient() {
         const itemName =
           t(`storeItems.${item.name}.name`, 'store') || item.name;
 
-        toast.success(
-          t('purchasedSuccessfully', 'store').replace('{itemName}', itemName),
-          {
-            description: `${t('pointsRemaining', 'store')}: ${userPoints.points - item.cost}`,
-            duration: 4000,
-          }
-        );
+        toast.success(t('messages.purchaseSuccess', 'store', { itemName }), {
+          description: t('messages.pointsRemaining', 'store', {
+            points: (userPoints.points - item.cost).toString(),
+          }),
+          duration: 4000,
+        });
 
         if (item.id.startsWith('COLOR_')) {
           setTimeout(() => {
-            toast.success(t('themeAvailableInSettings', 'store'), {
-              description: t('goToSettingsToApply', 'store'),
+            toast.success(t('messages.themeNotification', 'store'), {
+              description: t('messages.themeApplyHint', 'store'),
               duration: 3000,
             });
           }, 1500);
@@ -118,11 +117,11 @@ export function StoreClient() {
         toast.error(
           errorData.error?.message ||
             errorData.error ||
-            t('errorPurchasingItem', 'store')
+            t('messages.purchaseError', 'store')
         );
       }
     } catch {
-      toast.error(t('errorProcessingPurchase', 'store'));
+      toast.error(t('messages.processingError', 'store'));
     } finally {
       setPurchasing(null);
     }

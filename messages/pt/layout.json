@@ -11,7 +11,10 @@
     "toggleMenu": "Alternar menu",
     "settings": "Temas",
     "challenges": "Objetivos",
-    "admin": "Admin"
+    "admin": "Admin",
+    "premium": "Premium",
+    "premiumPlus": "Premium+",
+    "challengesDescription": "Complete missões diárias para ganhar pontos"
   },
   "hero": {
     "pulseIndicator": "Indicador de pulso"

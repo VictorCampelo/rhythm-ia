@@ -66,7 +66,9 @@ export class InMemoryCollection<T extends AnyDocument> {
   }
 
   async findOne(filter: Filter = {}) {
-    return this.documents.find(document => matchesFilter(document, filter)) ?? null;
+    return (
+      this.documents.find(document => matchesFilter(document, filter)) ?? null
+    );
   }
 
   async insertOne(document: T) {

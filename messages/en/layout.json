@@ -10,7 +10,11 @@
     "menu": "Menu",
     "toggleMenu": "Toggle menu",
     "settings": "Themes",
-    "challenges": "Challenges"
+    "challenges": "Challenges",
+    "admin": "Admin",
+    "premium": "Premium",
+    "premiumPlus": "Premium+",
+    "challengesDescription": "Complete daily missions to earn points"
   },
   "hero": {
     "pulseIndicator": "Pulse indicator"
@@ -40,7 +44,8 @@
       "privacy": "Privacy",
       "legal": "Legal",
       "donate": "Donate",
-      "contact": "Contact"
+      "contact": "Contact",
+      "faq": "FAQ"
     }
   }
 }

@@ -5,13 +5,13 @@ import {
   createSuccessResponse,
 } from '@/lib/types/api-response';
 import { getServerSession } from 'next-auth/next';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
 /**
  * Check webhook events and subscription status
  * Admin only endpoint for debugging
  */
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions);
 

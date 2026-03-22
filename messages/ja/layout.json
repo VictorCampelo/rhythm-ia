@@ -10,7 +10,11 @@
     "menu": "メニュー",
     "toggleMenu": "メニューを切り替え",
     "settings": "テーマ",
-    "challenges": "チャレンジ"
+    "challenges": "チャレンジ",
+    "admin": "管理者",
+    "premium": "プレミアム",
+    "premiumPlus": "プレミアム+",
+    "challengesDescription": "デイリーミッションを完了してポイントを獲得"
   },
   "hero": {
     "pulseIndicator": "パルスインジケーター"
@@ -40,7 +44,8 @@
       "privacy": "プライバシー",
       "legal": "規約",
       "donate": "寄付",
-      "contact": "お問い合わせ"
+      "contact": "お問い合わせ",
+      "faq": "FAQ"
     }
   }
 }

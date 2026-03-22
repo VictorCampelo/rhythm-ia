@@ -77,9 +77,7 @@ function calculateSpectralFluxFromSpectrum(
   return flux / length;
 }
 
-function calculateSpectralCentroidFromSpectrum(
-  spectrum: Float32Array
-): number {
+function calculateSpectralCentroidFromSpectrum(spectrum: Float32Array): number {
   let weightedSum = 0;
   let magnitudeSum = 0;
 

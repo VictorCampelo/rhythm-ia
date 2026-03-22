@@ -6,9 +6,9 @@ import {
 } from '@/lib/database/collections';
 import { checkAdminPermission } from '@/lib/utils/admin-permission';
 import { getServerSession } from 'next-auth';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions);
 
@@ -33,10 +33,9 @@ export async function GET(request: NextRequest) {
         getUserMusicsCollection(),
       ]);
 
-    const [totalUsers, totalMusic, userMusicCount] = await Promise.all([
+    const [totalUsers, totalMusic] = await Promise.all([
       usersCollection.countDocuments({}),
       musicsCollection.countDocuments({}),
-      userMusicsCollection.countDocuments({}),
     ]);
 
     // Count active conversions (user music that is being processed or converted)

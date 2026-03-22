@@ -1,40 +1,44 @@
 {
-  "badge": "The Rhyffy Protocol",
-  "title": "BEYOND THE",
-  "highlight": "MEASURE",
-  "heroDescription": "Founded in 2026, Rhyffy was born from a simple obsession: making rhythm tangible.",
+  "badge": "El Protocolo Rhyffy",
+  "title": "MÁS ALLÁ DE LA",
+  "highlight": "MEDIDA",
+  "heroDescription": "Fundado en 2026, Rhyffy nació de una simple obsesión: hacer que el ritmo sea tangible.",
   "experience": {
-    "title": "OUR FREQUENCY",
-    "p1": "We believe that music is more than just sound—it is a geometric experience. Rhyffy uses proprietary neural analysis to 'see' the music, translating every transient and overtone into interactive kinetics. Our mission is to bridge the gap between passive listening and active performance through precision engineering.",
-    "p2": "What started as a small experimental lab project has evolved into a global ecosystem for rhythmists, performers, and audio engineers. By leveraging advanced signal processing and low-latency rendering, we provide a platform where rhythm is not just heard, but felt and mastered."
+    "title": "NUESTRA FRECUENCIA",
+    "p1": "Creemos que la música es más que solo sonido: es una experiencia geométrica. Rhyffy utiliza el análisis neural patentado para 'ver' la música, traduciendo cada transitorio y sobretono en cinética interactiva. Nuestra misión es cerrar la brecha entre la escucha pasiva y el rendimiento activo a través de la ingeniería de precisión.",
+    "p2": "Lo que comenzó como un pequeño proyecto de laboratorio experimental ha evolucionado hasta convertirse en un ecosistema global para ritmistas, intérpretes e ingenieros de audio. Al aprovechar el procesamiento de señales avanzado y el renderizado de baja latencia, proporcionamos una plataforma donde el ritmo no solo se escucha, sino que se siente y se domina.",
+    "founding": "Fundación",
+    "potential": "Potencial"
   },
   "technicalEdge": {
-    "title": "THE TECHNICAL EDGE",
+    "title": "LA VENTAJA TÉCNICA",
+    "engineBadge": "El Motor Principal",
     "decomposition": {
-      "title": "SIGNAL DECOMPOSITION",
-      "content": "Our engine utilizes Short-Time Fourier Transform (STFT) combined with recursive neural networks to isolate rhythmic components from complex audio. This allows for the generation of note patterns that are mathematically aligned with the source audio's transients, ensuring that every interaction feels naturally synchronized."
+      "title": "DESCOMPOSICIÓN DE SEÑALES",
+      "content": "Nuestro motor utiliza la Transformada de Fourier de Tiempo Corto (STFT) combinada con redes neuronales recursivas para aislar los componentes rítmicos del audio complejo. Esto permite la generación de patrones de notas que están alineados matemáticamente con los transitorios del audio de origen, lo que garantiza que cada interacción se sienta naturalmente sincronizada."
     },
     "feedback": {
-      "title": "KINETIC FEEDBACK",
-      "content": "The Rhyffy 'Kinetic Feedback System' is designed to minimize input lag to sub-millisecond ranges. By bypassing traditional browser-level event queuing and utilizing high-precision timing APIs, we ensure that your performance is measured with the accuracy required by professional rhythmists."
+      "title": "RETROALIMENTACIÓN CINÉTICA",
+      "content": "El 'Sistema de Retroalimentación Cinética' de Rhyffy está diseñado para minimizar el retraso de entrada a rangos de submilisegundos. Al omitir las colas de eventos tradicionales a nivel de navegador y utilizar API de temporización de alta precisión, nos aseguramos de que tu rendimiento se mida con la precisión requerida por los ritmistas profesionales."
     }
   },
   "values": {
     "fidelity": {
-      "title": "Neural Fidelity",
-      "content": "We push the boundaries of audio analysis using neural networks to ensure every note feels mathematically perfect yet artistically soul-stirring."
+      "title": "Fidelidad Neural",
+      "content": "Superamos los límites del análisis de audio utilizando redes neuronales para garantizar que cada nota se sienta matemáticamente perfecta pero artísticamente conmovedora."
     },
     "freedom": {
-      "title": "Creative Freedom",
-      "content": "The Rhyffy Studio is built for creators. We provide the tools to translate any frequency into a playable visual masterpiece."
+      "title": "Libertad Creativa",
+      "content": "El Rhyffy Studio está diseñado para creadores. Proporcionamos las herramientas para traducir cualquier frecuencia en una obra maestra visual jugable."
     },
     "community": {
-      "title": "Community First",
-      "content": "Rhythm is a universal language. Our platform is designed to connect players and creators across the globe through shared resonance."
+      "title": "La Comunidad Primero",
+      "content": "El ritmo es un lenguaje universal. Nuestra plataforma está diseñada para conectar a jugadores y creadores de todo el mundo a través de la resonancia compartida."
     }
   },
   "join": {
-    "title": "JOIN THE RESONANCE",
-    "description": "Whether you are a casual listener or a professional mapper, there is a pulse waiting for you."
+    "title": "ÚNETE A LA RESONANCIA",
+    "description": "Ya seas un oyente casual o un mapeador profesional, hay un pulso esperándote.",
+    "button": "Únete Ahora"
   }
 }

@@ -1,0 +1,29 @@
+{
+  "badge": "守护未来",
+  "title": "守护",
+  "highlight": "未来",
+  "description": "Rhyffy 是一个独立项目。您的贡献可以帮助我们维护服务器、优化 AI 模型，并保持频率纯净且无广告。",
+  "tiers": [
+    {
+      "name": "脉冲支持者",
+      "amount": "¥35",
+      "desc": "用咖啡和正能量为我们的开发者加油。"
+    },
+    {
+      "name": "共鸣赞助人",
+      "popularLabel": "最大影响力",
+      "amount": "¥100",
+      "desc": "直接资助神经音频引擎的研究。"
+    },
+    {
+      "name": "系统架构师",
+      "amount": "¥350+",
+      "desc": "成为 Rhyffy 基金会的支柱。"
+    }
+  ],
+  "perks": {
+    "title": "荣誉身份",
+    "description": "所有支持者都将在个人资料中获得独特的“Resonant”徽章，并抢先体验 Studio 中的实验性工作站工具。"
+  },
+  "footer": "加密 / 匿名 / 安全"
+}

@@ -92,7 +92,7 @@ export function drawCircle(
   ctx.save();
 
   if (!isVeryLowOpacity || hasHitAnimation) {
-    drawApproach(ctx, state, { appearTime });
+    drawApproach(ctx, state);
   }
 
   drawBody(ctx, state);

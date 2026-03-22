@@ -1,0 +1,196 @@
+{
+  "dashboard": {
+    "title": "ADMINISTRATIVE DASHBOARD",
+    "welcome": "Rhyffy Systems Management",
+    "sections": {
+      "manageAdmins": {
+        "title": "Admin Management",
+        "description": "Control of permissions and access levels."
+      },
+      "musicCuration": {
+        "title": "Track Curation",
+        "description": "Technical review and content approval."
+      },
+      "conversionAudit": {
+        "title": "Conversion Audit",
+        "description": "System integrity monitoring and logs."
+      },
+      "userManagement": {
+        "title": "User Management",
+        "description": "Account administration and compliance."
+      }
+    },
+    "stats": {
+      "totalUsers": "Total Users",
+      "totalMusic": "Global Collection",
+      "activeConversions": "Active Conversions",
+      "pendingModeration": "Pending Moderation"
+    }
+  },
+  "manageAdmins": {
+    "title": "Admin Management",
+    "subtitle": "Administration of privileges and system operators.",
+    "addAdmin": "Add Operator",
+    "form": {
+      "title": "New Operator",
+      "description": "Define credentials and access level.",
+      "email": "Institutional Email",
+      "name": "Identifier Name",
+      "role": "Access Level",
+      "roles": {
+        "admin": "Administrator",
+        "moderator": "Moderator",
+        "curator": "Curator"
+      },
+      "actions": {
+        "cancel": "Cancel",
+        "submit": "Register Operator"
+      }
+    },
+    "filters": {
+      "title": "Search Filters",
+      "description": "Refine operator listing.",
+      "search": "Search by email, name or level...",
+      "role": "Access Level",
+      "status": "State",
+      "allRoles": "All Levels",
+      "allStatus": "All States",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "table": {
+      "title": "Registered Operators ({count})",
+      "description": "Complete list of active privileges.",
+      "email": "Email",
+      "name": "Identifier",
+      "role": "Level",
+      "status": "State",
+      "created": "Registration",
+      "actions": "Actions",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "remove": "Remove",
+      "confirmDelete": "Confirm the removal of operator {email}? This action is irreversible.",
+      "noResults": "No operators found with the current criteria."
+    },
+    "messages": {
+      "fetchError": "Error synchronizing operator list.",
+      "addSuccess": "Operator registered successfully.",
+      "addError": "Failed to register new operator.",
+      "updateSuccess": "Operator state updated.",
+      "updateError": "Error modifying privileges.",
+      "removeSuccess": "Operator removed from the system.",
+      "removeError": "Failure in record deletion."
+    }
+  },
+  "conversionAudit": {
+    "title": "Conversion Audit",
+    "subtitle": "Integrity monitoring and security validations.",
+    "refresh": "Refresh Logs",
+    "filters": {
+      "title": "Search Parameters",
+      "description": "Filter records by technical criteria.",
+      "search": "Search by operator, ID or reason...",
+      "risk": "Risk Level",
+      "allRisks": "All Risks",
+      "low": "Low Risk",
+      "medium": "Medium Risk",
+      "high": "High Risk"
+    },
+    "table": {
+      "title": "Conversion Logs ({count})",
+      "description": "Detailed history of track processing.",
+      "date": "Date/Time",
+      "admin": "Operator",
+      "original": "Original ID",
+      "new": "System ID",
+      "reason": "Reason",
+      "status": "Integrity",
+      "risk": "Risk",
+      "valid": "Valid",
+      "invalid": "Irregular",
+      "noResults": "No audit logs found."
+    },
+    "summary": {
+      "total": "Total Conversions",
+      "success": "Integrity Confirmed",
+      "flagged": "Irregularities",
+      "highRisk": "Elevated Risk"
+    },
+    "messages": {
+      "fetchError": "Error loading audit logs."
+    }
+  },
+  "musicCuration": {
+    "title": "Technical Curation",
+    "tabs": {
+      "publicMusic": "Public Collection",
+      "requests": "Requests ({count})"
+    },
+    "public": {
+      "title": "Collection Conversion",
+      "subtitle": "Migration of public tracks to the system core.",
+      "listTitle": "Public Tracks ({count})",
+      "details": "Technical Specifications",
+      "creator": "Creator",
+      "created": "Creation Date",
+      "actions": {
+        "convert": "Convert to System",
+        "converting": "Processing...",
+        "select": "Select a track for analysis"
+      },
+      "noResults": "No public tracks identified."
+    },
+    "requests": {
+      "title": "Publication Review",
+      "listTitle": "Pending Requests ({count})",
+      "details": "Request Data",
+      "requester": "Requester",
+      "price": "Price: {points} points",
+      "date": "Request Date",
+      "description": "Technical Description",
+      "additionalInfo": "Supplementary Data",
+      "requestedPrice": "Requested Price: {points} points",
+      "actions": {
+        "approve": "Approve",
+        "reject": "Reject",
+        "select": "Select a request for review"
+      },
+      "noResults": "No pending publication requests."
+    },
+    "dialogs": {
+      "approve": {
+        "title": "Publication Approval",
+        "description": "Validate and set price parameters for \"{title}\".",
+        "priceLabel": "Final Price (0-100)",
+        "originalPrice": "Original requested price: {points} points",
+        "cancel": "Cancel",
+        "confirm": "Confirm Approval",
+        "loading": "Approving..."
+      },
+      "reject": {
+        "title": "Publication Rejection",
+        "description": "Define the technical reason for the refusal of \"{title}\".",
+        "reasonLabel": "Rejection Justification",
+        "reasonPlaceholder": "Explain the non-compliance criteria...",
+        "hint": "This justification will be sent to the requester.",
+        "cancel": "Cancel",
+        "confirm": "Confirm Rejection",
+        "loading": "Rejecting..."
+      }
+    },
+    "messages": {
+      "fetchMusicError": "Error synchronizing public collection.",
+      "fetchRequestsError": "Failed to load publication requests.",
+      "convertSuccess": "Track converted successfully.",
+      "convertError": "Technical failure in track conversion.",
+      "approveSuccess": "Publication approved.",
+      "approveError": "Error processing approval.",
+      "rejectSuccess": "Request rejected.",
+      "rejectError": "Failure to process rejection.",
+      "reasonRequired": "Technical justification is mandatory."
+    }
+  }
+}

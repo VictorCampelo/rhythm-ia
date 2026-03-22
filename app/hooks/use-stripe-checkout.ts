@@ -1,6 +1,7 @@
 'use client';
 
 import { getStripe } from '@/lib/utils/stripe';
+import { useIntl } from '@/providers/IntlProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -18,6 +19,7 @@ interface UseStripeCheckoutReturn {
 
 export function useStripeCheckout(): UseStripeCheckoutReturn {
   const [isLoading, setIsLoading] = useState(false);
+  const { t } = useIntl();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -34,14 +36,15 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(
-          errorData.error?.message || 'Failed to create checkout session'
+          errorData.error?.message ||
+            t('checkout.errors.sessionFailed', 'subscription')
         );
       }
 
       const { success, data: sessionData } = await response.json();
 
       if (!success || !sessionData?.sessionId) {
-        throw new Error('Invalid checkout session response');
+        throw new Error(t('checkout.errors.invalidResponse', 'subscription'));
       }
 
       const { sessionId, url } = sessionData as CheckoutSessionData;
@@ -67,7 +70,9 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
     } catch (error) {
       console.error('Checkout error:', error);
       toast.error(
-        error instanceof Error ? error.message : 'Payment processing failed'
+        error instanceof Error
+          ? error.message
+          : t('checkout.errors.processingFailed', 'subscription')
       );
     } finally {
       setIsLoading(false);
@@ -83,15 +88,13 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
 
     if (success === 'true') {
       if (type === 'points' && amount) {
-        toast.success(
-          `Compra realizada com sucesso! Você recebeu ${amount} pontos.`
-        );
+        toast.success(t('checkout.success.points', 'subscription', { amount }));
       } else if (type === 'subscription' && plan) {
-        toast.success('Assinatura ativada com sucesso! Bem-vindo ao Premium!');
+        toast.success(t('checkout.success.subscription', 'subscription'));
         // Trigger subscription activation endpoint
         activateSubscription();
       } else {
-        toast.success('Pagamento processado com sucesso!');
+        toast.success(t('checkout.success.generic', 'subscription'));
       }
 
       // Clean up URL parameters
@@ -104,9 +107,7 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
 
       router.replace(newUrl.pathname + newUrl.search);
     } else if (canceled === 'true') {
-      toast.error(
-        'Pagamento cancelado. Você pode tentar novamente a qualquer momento.'
-      );
+      toast.error(t('checkout.canceled', 'subscription'));
 
       // Clean up URL parameters
       const newUrl = new URL(window.location.href);

@@ -1,5 +1,6 @@
 'use client';
 
+import { useIntl } from '@/providers/IntlProvider';
 import { Clock, Music, ShieldCheck, Users } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
@@ -14,6 +15,7 @@ interface AdminStats {
 }
 
 export default function AdminDashboardPage() {
+  const { t } = useIntl();
   const { data: session, status } = useSession();
   const router = useRouter();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -69,7 +71,7 @@ export default function AdminDashboardPage() {
   if (loading || status === 'loading') {
     return (
       <div className='min-h-screen bg-black flex items-center justify-center'>
-        <div className='text-white'>Loading...</div>
+        <div className='text-white'>{t('loading', 'common')}</div>
       </div>
     );
   }
@@ -80,29 +82,29 @@ export default function AdminDashboardPage() {
 
   const adminSections = [
     {
-      title: 'Manage Admins',
-      description: 'Add, remove, and manage admin users',
+      title: t('dashboard.sections.manageAdmins.title', 'admin'),
+      description: t('dashboard.sections.manageAdmins.description', 'admin'),
       icon: ShieldCheck,
       href: '/admin/manage-admins',
       color: 'from-purple-500 to-pink-500',
     },
     {
-      title: 'Music Curation',
-      description: 'Review and curate user-created music',
+      title: t('dashboard.sections.musicCuration.title', 'admin'),
+      description: t('dashboard.sections.musicCuration.description', 'admin'),
       icon: Music,
       href: '/admin/music-curation',
       color: 'from-blue-500 to-cyan-500',
     },
     {
-      title: 'Conversion Audit',
-      description: 'View music conversion history and logs',
+      title: t('dashboard.sections.conversionAudit.title', 'admin'),
+      description: t('dashboard.sections.conversionAudit.description', 'admin'),
       icon: Clock,
       href: '/admin/conversion-audit',
       color: 'from-green-500 to-teal-500',
     },
     {
-      title: 'User Management',
-      description: 'Manage user accounts and permissions',
+      title: t('dashboard.sections.userManagement.title', 'admin'),
+      description: t('dashboard.sections.userManagement.description', 'admin'),
       icon: Users,
       href: '/admin/users',
       color: 'from-yellow-500 to-orange-500',
@@ -113,42 +115,44 @@ export default function AdminDashboardPage() {
     <div className='min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900'>
       <div className='container mx-auto px-4 py-8'>
         <div className='mb-8'>
-          <h1 className='text-3xl font-bold text-white mb-2'>
-            Admin Dashboard
+          <h1 className='text-3xl font-bold text-white mb-2 uppercase tracking-tighter'>
+            {t('dashboard.title', 'admin')}
           </h1>
           <p className='text-gray-400'>
-            Welcome, {session?.user?.name || 'Admin'}
+            {t('dashboard.welcome', 'admin')}, {session?.user?.name || 'Admin'}
           </p>
         </div>
 
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8'>
           <StatCard
-            title='Total Users'
+            title={t('dashboard.stats.totalUsers', 'admin')}
             value={stats.totalUsers}
             icon={Users}
             color='from-blue-500 to-blue-600'
           />
           <StatCard
-            title='Total Music'
+            title={t('dashboard.stats.totalMusic', 'admin')}
             value={stats.totalMusic}
             icon={Music}
             color='from-purple-500 to-purple-600'
           />
           <StatCard
-            title='Active Conversions'
+            title={t('dashboard.stats.activeConversions', 'admin')}
             value={stats.activeConversions}
             icon={Clock}
             color='from-green-500 to-green-600'
           />
           <StatCard
-            title='Pending Moderation'
+            title={t('dashboard.stats.pendingModeration', 'admin')}
             value={stats.pendingModeration}
             icon={ShieldCheck}
             color='from-yellow-500 to-yellow-600'
           />
         </div>
 
-        <h2 className='text-2xl font-bold text-white mb-6'>Admin Sections</h2>
+        <h2 className='text-2xl font-bold text-white mb-6 uppercase tracking-tighter'>
+          {t('dashboard.title', 'admin')}
+        </h2>
 
         <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
           {adminSections.map(section => (

@@ -301,70 +301,70 @@ export default function Home() {
           <div className='grid grid-cols-1 md:grid-cols-3 gap-10'>
             {featuredSongs.length > 0
               ? featuredSongs.map((song, i) => (
-                <motion.div
-                  key={song.songId || song._id?.toString()}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.15 }}
-                  whileHover={{ y: -15 }}
-                  className='group relative aspect-[3/4] rounded-[2rem] sm:rounded-[3rem] overflow-hidden bg-slate-900 border border-white/5 shadow-2xl transition-all duration-700'
-                >
-                  <div className='absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/20 opacity-0 group-hover:opacity-100 transition-opacity duration-1000' />
+                  <motion.div
+                    key={song.songId || song._id?.toString()}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.15 }}
+                    whileHover={{ y: -15 }}
+                    className='group relative aspect-[3/4] rounded-[2rem] sm:rounded-[3rem] overflow-hidden bg-slate-900 border border-white/5 shadow-2xl transition-all duration-700'
+                  >
+                    <div className='absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/20 opacity-0 group-hover:opacity-100 transition-opacity duration-1000' />
 
-                  {song.imageUrl || song.coverArt ? (
-                    <Image
-                      src={song.imageUrl || song.coverArt || ''}
-                      alt={song.title}
-                      fill
-                      className='object-cover opacity-60 transition-all duration-1000 group-hover:scale-125 group-hover:opacity-90 group-hover:rotate-3'
-                    />
-                  ) : (
-                    <div className='absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950' />
-                  )}
+                    {song.imageUrl || song.coverArt ? (
+                      <Image
+                        src={song.imageUrl || song.coverArt || ''}
+                        alt={song.title}
+                        fill
+                        className='object-cover opacity-60 transition-all duration-1000 group-hover:scale-125 group-hover:opacity-90 group-hover:rotate-3'
+                      />
+                    ) : (
+                      <div className='absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950' />
+                    )}
 
-                  <div className='absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-90' />
+                    <div className='absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-90' />
 
-                  <div className='absolute inset-x-0 bottom-0 p-6 sm:p-10 space-y-4 sm:space-y-6 translate-y-4 group-hover:translate-y-0 transition-transform duration-500'>
-                    <div className='space-y-2 sm:space-y-3'>
-                      <div className='flex items-center gap-3'>
-                        <span className='px-3 py-1 rounded-full bg-white/10 backdrop-blur-xl text-[9px] font-black tracking-[0.2em] text-white border border-white/10 uppercase'>
-                          {song.difficulty}
-                        </span>
-                        <div className='w-1 h-1 rounded-full bg-white/20' />
-                        <span className='text-[10px] font-black text-white/40 uppercase tracking-widest'>
-                          {song.bpm} {t('featured.bpm', 'main')}
-                        </span>
+                    <div className='absolute inset-x-0 bottom-0 p-6 sm:p-10 space-y-4 sm:space-y-6 translate-y-4 group-hover:translate-y-0 transition-transform duration-500'>
+                      <div className='space-y-2 sm:space-y-3'>
+                        <div className='flex items-center gap-3'>
+                          <span className='px-3 py-1 rounded-full bg-white/10 backdrop-blur-xl text-[9px] font-black tracking-[0.2em] text-white border border-white/10 uppercase'>
+                            {song.difficulty}
+                          </span>
+                          <div className='w-1 h-1 rounded-full bg-white/20' />
+                          <span className='text-[10px] font-black text-white/40 uppercase tracking-widest'>
+                            {song.bpm} {t('featured.bpm', 'main')}
+                          </span>
+                        </div>
+                        <div>
+                          <h3 className='text-2xl sm:text-3xl font-black leading-tight tracking-tight text-white group-hover:text-primary transition-colors duration-500'>
+                            {song.title}
+                          </h3>
+                          <p className='text-sm sm:text-base text-white/50 font-bold uppercase tracking-widest mt-1'>
+                            {song.artist}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className='text-2xl sm:text-3xl font-black leading-tight tracking-tight text-white group-hover:text-primary transition-colors duration-500'>
-                          {song.title}
-                        </h3>
-                        <p className='text-sm sm:text-base text-white/50 font-bold uppercase tracking-widest mt-1'>
-                          {song.artist}
-                        </p>
-                      </div>
+
+                      <Link href={`/game/${song.songId}`} className='block'>
+                        <Button className='w-full rounded-xl sm:rounded-2xl bg-white text-black hover:bg-primary hover:text-white font-black h-12 sm:h-14 backdrop-blur-xl border border-white/10 transition-all duration-500 text-xs sm:text-sm tracking-[0.1em] text-center'>
+                          {t('featured.initialize', 'main')}
+                        </Button>
+                      </Link>
                     </div>
 
-                    <Link href={`/game/${song.songId}`} className='block'>
-                      <Button className='w-full rounded-xl sm:rounded-2xl bg-white text-black hover:bg-primary hover:text-white font-black h-12 sm:h-14 backdrop-blur-xl border border-white/10 transition-all duration-500 text-xs sm:text-sm tracking-[0.1em] text-center'>
-                        {t('featured.initialize', 'main')}
-                      </Button>
-                    </Link>
-                  </div>
-
-                  {/* Top Badge Overlay */}
-                  <div className='absolute top-6 right-6 px-3 py-1 rounded-full bg-black/40 backdrop-blur-xl border border-white/5 text-[9px] font-black tracking-widest text-primary uppercase opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-[-10px] group-hover:translate-y-0'>
-                    {t('featured.trending', 'main')}
-                  </div>
-                </motion.div>
-              ))
+                    {/* Top Badge Overlay */}
+                    <div className='absolute top-6 right-6 px-3 py-1 rounded-full bg-black/40 backdrop-blur-xl border border-white/5 text-[9px] font-black tracking-widest text-primary uppercase opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-[-10px] group-hover:translate-y-0'>
+                      {t('featured.trending', 'main')}
+                    </div>
+                  </motion.div>
+                ))
               : Array.from({ length: 3 }).map((_, i) => (
-                <div
-                  key={`skeleton-${i}`}
-                  className='aspect-[3/4] rounded-[2rem] sm:rounded-[3rem] bg-white/[0.02] border border-white/5 animate-pulse'
-                />
-              ))}
+                  <div
+                    key={`skeleton-${i}`}
+                    className='aspect-[3/4] rounded-[2rem] sm:rounded-[3rem] bg-white/[0.02] border border-white/5 animate-pulse'
+                  />
+                ))}
           </div>
         </section>
 

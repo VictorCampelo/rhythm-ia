@@ -1,0 +1,196 @@
+{
+  "dashboard": {
+    "title": "管理面板",
+    "welcome": "Rhyffy 系统管理",
+    "sections": {
+      "manageAdmins": {
+        "title": "管理员管理",
+        "description": "控制权限和访问级别。"
+      },
+      "musicCuration": {
+        "title": "曲目策展",
+        "description": "技术审核和内容批准。"
+      },
+      "conversionAudit": {
+        "title": "转换审计",
+        "description": "系统完整性监控和日志。"
+      },
+      "userManagement": {
+        "title": "用户管理",
+        "description": "账户管理和合规性。"
+      }
+    },
+    "stats": {
+      "totalUsers": "总用户数",
+      "totalMusic": "全球馆藏",
+      "activeConversions": "激活中的转换",
+      "pendingModeration": "待审核内容"
+    }
+  },
+  "manageAdmins": {
+    "title": "管理员管理",
+    "subtitle": "特权和系统操作员的管理。",
+    "addAdmin": "添加操作员",
+    "form": {
+      "title": "新操作员",
+      "description": "定义凭据和访问级别。",
+      "email": "机构邮箱",
+      "name": "标识名称",
+      "role": "访问级别",
+      "roles": {
+        "admin": "管理员",
+        "moderator": "审核员",
+        "curator": "策展员"
+      },
+      "actions": {
+        "cancel": "取消",
+        "submit": "注册操作员"
+      }
+    },
+    "filters": {
+      "title": "搜索筛选",
+      "description": "完善操作员列表。",
+      "search": "按邮箱、名称或级别搜索...",
+      "role": "访问级别",
+      "status": "状态",
+      "allRoles": "所有级别",
+      "allStatus": "所有状态",
+      "active": "激活",
+      "inactive": "未激活"
+    },
+    "table": {
+      "title": "已注册操作员 ({count})",
+      "description": "当前激活权限的完整列表。",
+      "email": "邮箱",
+      "name": "标识符",
+      "role": "级别",
+      "status": "状态",
+      "created": "注册日期",
+      "actions": "操作",
+      "active": "激活",
+      "inactive": "未激活",
+      "activate": "激活",
+      "deactivate": "禁用",
+      "remove": "移除",
+      "confirmDelete": "确认移除操作员 {email}？此操作无法撤销。",
+      "noResults": "未找到符合当前条件的操作员。"
+    },
+    "messages": {
+      "fetchError": "同步操作员列表时出错。",
+      "addSuccess": "操作员注册成功。",
+      "addError": "注册新操作员失败。",
+      "updateSuccess": "操作员状态已更新。",
+      "updateError": "修改权限时出错。",
+      "removeSuccess": "操作员已从系统中移除。",
+      "removeError": "删除记录失败。"
+    }
+  },
+  "conversionAudit": {
+    "title": "转换审计",
+    "subtitle": "完整性监控和安全验证。",
+    "refresh": "刷新日志",
+    "filters": {
+      "title": "搜索参数",
+      "description": "按技术标准筛选记录。",
+      "search": "按操作员、ID 或原因搜索...",
+      "risk": "风险级别",
+      "allRisks": "所有风险",
+      "low": "低风险",
+      "medium": "中风险",
+      "high": "高风险"
+    },
+    "table": {
+      "title": "转换日志 ({count})",
+      "description": "曲目处理的详细历史记录。",
+      "date": "日期/时间",
+      "admin": "操作员",
+      "original": "原始 ID",
+      "new": "系统 ID",
+      "reason": "原因",
+      "status": "完整性",
+      "risk": "风险",
+      "valid": "有效",
+      "invalid": "不规则",
+      "noResults": "未找到审计日志。"
+    },
+    "summary": {
+      "total": "总转换数",
+      "success": "完整性确认",
+      "flagged": "不规则项",
+      "highRisk": "高风险"
+    },
+    "messages": {
+      "fetchError": "加载审计日志时出错。"
+    }
+  },
+  "musicCuration": {
+    "title": "技术策展",
+    "tabs": {
+      "publicMusic": "公共馆藏",
+      "requests": "申请 ({count})"
+    },
+    "public": {
+      "title": "馆藏转换",
+      "subtitle": "将公共曲目迁移到系统核心。",
+      "listTitle": "公共曲目 ({count})",
+      "details": "技术规范",
+      "creator": "创建者",
+      "created": "创建日期",
+      "actions": {
+        "convert": "转换为系统曲目",
+        "converting": "正在处理...",
+        "select": "选择一个曲目进行分析"
+      },
+      "noResults": "未找到公共曲目。"
+    },
+    "requests": {
+      "title": "发布审核",
+      "listTitle": "待处理申请 ({count})",
+      "details": "申请数据",
+      "requester": "申请人",
+      "price": "价格: {points} 积分",
+      "date": "申请日期",
+      "description": "技术说明",
+      "additionalInfo": "补充数据",
+      "requestedPrice": "申请价格: {points} 积分",
+      "actions": {
+        "approve": "通过",
+        "reject": "拒绝",
+        "select": "选择一个申请进行审核"
+      },
+      "noResults": "暂无待审核的发布申请。"
+    },
+    "dialogs": {
+      "approve": {
+        "title": "发布批准",
+        "description": "验证并为“{title}”设置价格参数。",
+        "priceLabel": "最终价格 (0-100)",
+        "originalPrice": "原始申请价格: {points} 积分",
+        "cancel": "取消",
+        "confirm": "确认批准",
+        "loading": "正在通过..."
+      },
+      "reject": {
+        "title": "发布拒绝",
+        "description": "定义拒绝“{title}”的技术原因。",
+        "reasonLabel": "拒绝理由",
+        "reasonPlaceholder": "解释不符合标准的标准...",
+        "hint": "此理由将发送给申请人。",
+        "cancel": "取消",
+        "confirm": "确认拒绝",
+        "loading": "正在拒绝..."
+      }
+    },
+    "messages": {
+      "fetchMusicError": "同步公共馆藏时出错。",
+      "fetchRequestsError": "加载发布申请失败。",
+      "convertSuccess": "曲目转换成功。",
+      "convertError": "曲目转换时出现技术故障。",
+      "approveSuccess": "发布申请已批准。",
+      "approveError": "处理批准时出错。",
+      "rejectSuccess": "申请已拒绝。",
+      "rejectError": "处理拒绝失败。",
+      "reasonRequired": "必须填写技术理由。"
+    }
+  }
+}

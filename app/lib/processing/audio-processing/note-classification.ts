@@ -36,7 +36,11 @@ const FULL_NOTE_VARIANCE_THRESHOLD = 0.15;
 const DOMINANT_ENERGY_MIN = 0.4;
 const DOMINANT_LEAD_MIN = 0.08;
 
-function getDominantBandType(br: number, mr: number, tr: number): Exclude<NoteType, 'full'> {
+function getDominantBandType(
+  br: number,
+  mr: number,
+  tr: number
+): Exclude<NoteType, 'full'> {
   if (br >= mr && br >= tr) return 'bass';
   if (tr >= br && tr >= mr) return 'treble';
   return 'mid';

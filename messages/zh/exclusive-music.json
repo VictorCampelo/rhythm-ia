@@ -8,17 +8,22 @@
     "accessRequiredDesc": "购买独家音乐访问功能以解锁顶级艺术家的高级歌曲。",
     "purchaseAccess": "购买访问权限（750积分）",
     "exclusiveMusicLibrary": "独家音乐库",
-    "premiumTracksDesc": "仅订阅者可用的高级曲目",
+    "premiumTracksDesc": "仅对订阅者开放的高级曲目",
     "premiumAccess": "高级访问",
     "noMusicAvailable": "暂无独家音乐可用",
-    "noMusicDesc": "新的独家曲目会定期添加。请稍后再来查看！",
+    "noMusicDesc": "新的独家曲目会定期添加。请稍后再来！",
     "duration": "时长",
     "genre": "流派",
     "preview": "预览",
     "playing": "播放中...",
-    "play": "播放",
-    "individualPurchase": "单独购买",
-    "failedToLoad": "加载独家音乐失败",
-    "previewNotAvailable": "预览不可用"
+    "play": "开始游戏",
+    "individualPurchase": "个人购买",
+    "failedToLoad": "同步独家目录失败。",
+    "previewNotAvailable": "音频预览不可用。",
+    "messages": {
+      "syncing": "正在同步馆藏...",
+      "playing": "正在播放预览...",
+      "ready": "模块已准备就绪。"
+    }
   }
 }

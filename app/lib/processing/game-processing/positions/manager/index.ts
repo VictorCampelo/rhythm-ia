@@ -98,8 +98,7 @@ export class SimplePositionManager {
   findGroupCenter(
     groupId: number,
     groupSize: number,
-    dominantType: NoteType,
-    _time: number
+    dominantType: NoteType
   ): { x: number; y: number } {
     const result = findGroupCenter({
       groupId,

@@ -61,7 +61,14 @@ export async function GET() {
     const result = galleryMusic.map(gallery => {
       const music = musicMap.get(gallery.musicId);
       return {
-        ...gallery,
+        musicId: gallery.musicId,
+        title: gallery.title,
+        artist: gallery.artist,
+        pointPrice: gallery.pointPrice,
+        publishedAt: gallery.publishedAt,
+        totalPurchases: gallery.totalPurchases,
+        totalEarnings: gallery.totalEarnings,
+        status: gallery.status,
         music: music
           ? {
               songId: music.songId,

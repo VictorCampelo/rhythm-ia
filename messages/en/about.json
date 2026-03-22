@@ -6,10 +6,13 @@
   "experience": {
     "title": "OUR FREQUENCY",
     "p1": "We believe that music is more than just sound—it is a geometric experience. Rhyffy uses proprietary neural analysis to 'see' the music, translating every transient and overtone into interactive kinetics. Our mission is to bridge the gap between passive listening and active performance through precision engineering.",
-    "p2": "What started as a small experimental lab project has evolved into a global ecosystem for rhythmists, performers, and audio engineers. By leveraging advanced signal processing and low-latency rendering, we provide a platform where rhythm is not just heard, but felt and mastered."
+    "p2": "What started as a small experimental lab project has evolved into a global ecosystem for rhythmists, performers, and audio engineers. By leveraging advanced signal processing and low-latency rendering, we provide a platform where rhythm is not just heard, but felt and mastered.",
+    "founding": "Founding",
+    "potential": "Potential"
   },
   "technicalEdge": {
     "title": "THE TECHNICAL EDGE",
+    "engineBadge": "The Core Engine",
     "decomposition": {
       "title": "SIGNAL DECOMPOSITION",
       "content": "Our engine utilizes Short-Time Fourier Transform (STFT) combined with recursive neural networks to isolate rhythmic components from complex audio. This allows for the generation of note patterns that are mathematically aligned with the source audio's transients, ensuring that every interaction feels naturally synchronized."
@@ -35,6 +38,7 @@
   },
   "join": {
     "title": "JOIN THE RESONANCE",
-    "description": "Whether you are a casual listener or a professional mapper, there is a pulse waiting for you."
+    "description": "Whether you are a casual listener or a professional mapper, there is a pulse waiting for you.",
+    "button": "Join Now"
   }
 }

@@ -86,5 +86,11 @@
     "saving": "Saving...",
     "save": "Save"
   },
-  "preview": "Preview"
+  "preview": "Preview",
+  "mobileWarning": {
+    "title": "DESKTOP ENVIRONMENT RECOMMENDED",
+    "description": "Rhyffy Studio is a high-precision tool optimized for desktop interfaces. To ensure the best experience in creating and editing maps, please use a computer.",
+    "resolution": "Minimum recommended screen width: 1024px",
+    "icon": "🖥️"
+  }
 }

@@ -1,0 +1,196 @@
+{
+  "dashboard": {
+    "title": "管理ダッシュボード",
+    "welcome": "Rhyffy システム管理",
+    "sections": {
+      "manageAdmins": {
+        "title": "管理者管理",
+        "description": "権限とアクセスレベルの制御。"
+      },
+      "musicCuration": {
+        "title": "トラックキュレーション",
+        "description": "技術的なレビューとコンテンツ承認。"
+      },
+      "conversionAudit": {
+        "title": "変換監査",
+        "description": "システム整合性の監視とログ。"
+      },
+      "userManagement": {
+        "title": "ユーザー管理",
+        "description": "アカウント管理とコンプライアンス。"
+      }
+    },
+    "stats": {
+      "totalUsers": "全ユーザー数",
+      "totalMusic": "グローバルコレクション",
+      "activeConversions": "アクティブな変換",
+      "pendingModeration": "保留中のモデレーション"
+    }
+  },
+  "manageAdmins": {
+    "title": "管理者管理",
+    "subtitle": "権限とシステムオペレーターの管理。",
+    "addAdmin": "オペレーターを追加",
+    "form": {
+      "title": "新規オペレーター",
+      "description": "資格情報とアクセスレベルを定義します。",
+      "email": "機関用メールアドレス",
+      "name": "識別名",
+      "role": "アクセスレベル",
+      "roles": {
+        "admin": "管理者",
+        "moderator": "モデレーター",
+        "curator": "キュレーター"
+      },
+      "actions": {
+        "cancel": "キャンセル",
+        "submit": "オペレーターを登録"
+      }
+    },
+    "filters": {
+      "title": "検索フィルタ",
+      "description": "オペレーターリストを絞り込みます。",
+      "search": "メール、名前、またはレベルで検索...",
+      "role": "アクセスレベル",
+      "status": "状態",
+      "allRoles": "すべてのレベル",
+      "allStatus": "すべての状態",
+      "active": "アクティブ",
+      "inactive": "非アクティブ"
+    },
+    "table": {
+      "title": "登録済みオペレーター ({count})",
+      "description": "稼働中の権限の全リスト。",
+      "email": "メール",
+      "name": "識別子",
+      "role": "レベル",
+      "status": "状態",
+      "created": "登録日",
+      "actions": "アクション",
+      "active": "アクティブ",
+      "inactive": "非アクティブ",
+      "activate": "有効化",
+      "deactivate": "無効化",
+      "remove": "削除",
+      "confirmDelete": "オペレーター {email} を削除しますか？この操作は取り消せません。",
+      "noResults": "現在の条件に一致するオペレーターは見つかりませんでした。"
+    },
+    "messages": {
+      "fetchError": "オペレーターリストの同期中にエラーが発生しました。",
+      "addSuccess": "オペレーターが正常に登録されました。",
+      "addError": "新規オペレーターの登録に失敗しました。",
+      "updateSuccess": "オペレーターの状態が更新されました。",
+      "updateError": "権限の変更中にエラーが発生しました。",
+      "removeSuccess": "オペレーターがシステムから削除されました。",
+      "removeError": "記録の削除に失敗しました。"
+    }
+  },
+  "conversionAudit": {
+    "title": "変換監査",
+    "subtitle": "整合性の監視とセキュリティ検証。",
+    "refresh": "ログを更新",
+    "filters": {
+      "title": "検索パラメータ",
+      "description": "技術的な基準で記録をフィルタリングします。",
+      "search": "オペレーター、ID、または理由で検索...",
+      "risk": "リスクレベル",
+      "allRisks": "すべてのリスク",
+      "low": "低リスク",
+      "medium": "中リスク",
+      "high": "高リスク"
+    },
+    "table": {
+      "title": "変換ログ ({count})",
+      "description": "トラック処理の詳細履歴。",
+      "date": "日時",
+      "admin": "オペレーター",
+      "original": "オリジナルID",
+      "new": "システムID",
+      "reason": "理由",
+      "status": "整合性",
+      "risk": "リスク",
+      "valid": "有効",
+      "invalid": "不正規",
+      "noResults": "監査ログが見つかりませんでした。"
+    },
+    "summary": {
+      "total": "総変換数",
+      "success": "整合性確認済み",
+      "flagged": "不正規事項",
+      "highRisk": "高リスク"
+    },
+    "messages": {
+      "fetchError": "監査ログの読み込み中にエラーが発生しました。"
+    }
+  },
+  "musicCuration": {
+    "title": "技術キュレーション",
+    "tabs": {
+      "publicMusic": "公開コレクション",
+      "requests": "リクエスト ({count})"
+    },
+    "public": {
+      "title": "コレクション変換",
+      "subtitle": "公開トラックをシステムコアへ移行します。",
+      "listTitle": "公開トラック ({count})",
+      "details": "技術仕様",
+      "creator": "クリエイター",
+      "created": "作成日",
+      "actions": {
+        "convert": "システムに変換",
+        "converting": "処理中...",
+        "select": "分析対象のトラックを選択してください"
+      },
+      "noResults": "公開トラックが見つかりませんでした。"
+    },
+    "requests": {
+      "title": "公開リクエストのレビュー",
+      "listTitle": "保留中のリクエスト ({count})",
+      "details": "リクエストデータ",
+      "requester": "申請者",
+      "price": "価格: {points} ポイント",
+      "date": "申請日",
+      "description": "技術説明",
+      "additionalInfo": "補足データ",
+      "requestedPrice": "申請価格: {points} ポイント",
+      "actions": {
+        "approve": "承認",
+        "reject": "却下",
+        "select": "レビュー対象のリクエストを選択してください"
+      },
+      "noResults": "審査待ちの公開リクエストはありません。"
+    },
+    "dialogs": {
+      "approve": {
+        "title": "公開承認",
+        "description": "「{title}」の価格パラメータを検証し設定します。",
+        "priceLabel": "最終価格 (0-100)",
+        "originalPrice": "元の申請価格: {points} ポイント",
+        "cancel": "キャンセル",
+        "confirm": "承認を確定",
+        "loading": "承認中..."
+      },
+      "reject": {
+        "title": "公開却下",
+        "description": "「{title}」の拒否理由（技術的）を定義してください。",
+        "reasonLabel": "却下理由",
+        "reasonPlaceholder": "不適合基準を説明してください...",
+        "hint": "この説明は申請者に送信されます。",
+        "cancel": "キャンセル",
+        "confirm": "却下を確定",
+        "loading": "却下中..."
+      }
+    },
+    "messages": {
+      "fetchMusicError": "公開コレクションの同期中にエラーが発生しました。",
+      "fetchRequestsError": "公開リクエストの読み込みに失敗しました。",
+      "convertSuccess": "トラックが正常に変換されました。",
+      "convertError": "トラック変換中に技術的な失敗が発生しました。",
+      "approveSuccess": "公開が承認されました。",
+      "approveError": "承認処理中にエラーが発生しました。",
+      "rejectSuccess": "リクエストが却下されました。",
+      "rejectError": "却下処理に失敗しました。",
+      "reasonRequired": "技術的な却下理由が必要です。"
+    }
+  }
+}

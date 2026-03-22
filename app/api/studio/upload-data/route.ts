@@ -5,10 +5,16 @@ import {
 } from '@/lib/types/api-response';
 import { handleServiceError } from '@/lib/utils/error-handler';
 import { uploadBufferToR2 } from '@/lib/utils/r2-upload';
+import { rateLimit } from '@/lib/utils/rate-limiter';
+import { withSecurity } from '@/lib/utils/api-utils';
 import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
 
-export async function POST(request: NextRequest) {
+export const POST = withSecurity(async (request: NextRequest) => {
+  // Rate limit: 5 uploads per minute per IP
+  const rateLimitResponse = await rateLimit(request, 5, 60000);
+  if (rateLimitResponse) return rateLimitResponse;
+
   try {
     const session = await getServerSession(authOptions);
 
@@ -64,4 +70,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

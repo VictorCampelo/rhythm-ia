@@ -19,5 +19,6 @@
   "profile": "Profile",
   "logout": "Logout",
   "login": "Login",
-  "register": "Register"
+  "register": "Register",
+  "done": "Done"
 }

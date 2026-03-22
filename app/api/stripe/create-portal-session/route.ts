@@ -7,9 +7,9 @@ import {
 import { handleServiceError } from '@/lib/utils/error-handler';
 import { stripe } from '@/lib/utils/stripe-server';
 import { getServerSession } from 'next-auth/next';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
-export async function POST(_request: NextRequest) {
+export async function POST() {
   try {
     console.log('Portal session creation started');
 

@@ -16,19 +16,19 @@
   "alreadySubscribed": "Ya Suscrito",
   "subscribeNow": "Suscribirse Ahora",
   "plans": {
-    "premiumMonthly": {
-      "name": "Premium Mensual",
+    "premium_monthly": {
+      "name": "Premium Mensal",
       "description": "Desbloquea todas las funciones premium mensualmente"
     },
-    "premiumYearly": {
+    "premium_yearly": {
       "name": "Premium Anual",
       "description": "Desbloquea todas las funciones premium anualmente (Ahorra 20%)"
     },
-    "premiumPlusMonthly": {
-      "name": "Premium Plus Mensual",
+    "premium_plus_monthly": {
+      "name": "Premium Plus Mensal",
       "description": "Todo + Herramientas de creador mensualmente"
     },
-    "premiumPlusYearly": {
+    "premium_plus_yearly": {
       "name": "Premium Plus Anual",
       "description": "Todo + Herramientas de creador anualmente (Ahorra 25%)"
     }
@@ -84,6 +84,38 @@
     "popular": "Popular",
     "bestValue": "Mejor Valor",
     "save": "Ahorra {discount}%"
+  },
+  "trust": {
+    "instantAccess": {
+      "title": "Acceso Inmediato",
+      "text": "Comienza a jugar contenido premium inmediatamente después del pago."
+    },
+    "keepProgress": {
+      "title": "Mantén tu Progreso",
+      "text": "Todas sus estadísticas y puntajes se conservan al actualizar."
+    },
+    "cancelAnytime": {
+      "title": "Cancela en cualquier momento",
+      "text": "Sin contratos de fidelidad. Tú decides cuánto tiempo te quedas."
+    }
+  },
+  "checkout": {
+    "success": {
+      "points": "Compra completada. {amount} puntos acreditados en su cuenta.",
+      "subscription": "Suscripción activada. Acceso a las funciones Premium otorgado.",
+      "generic": "Pago procesado con éxito."
+    },
+    "canceled": "Transacción cancelada por el usuario.",
+    "errors": {
+      "sessionFailed": "Error al inicializar la sesión de pago.",
+      "invalidResponse": "Respuesta de pago no válida.",
+      "processingFailed": "Error al procesar la transacción."
+    }
+  },
+  "messages": {
+    "loginRequired": "Inicie sesión en su cuenta para suscribirse.",
+    "alreadySubscribed": "Ya tienes una suscripción activa.",
+    "loadPlansError": "Error al cargar los planes de suscripción."
   },
   "buttons": {
     "subscribeNow": "Suscribirse Ahora",

@@ -1,15 +1,19 @@
 {
   "dailyReward": {
-    "title": "每日奖励！",
-    "description": "欢迎回来！领取你的每日积分。",
+    "title": "每日奖励",
+    "description": "您的坚持得到了回报。领取您的表现积分。",
     "points": "积分",
-    "streak": "连胜",
+    "streak": "同步连胜",
     "days": "{count} 天",
-    "claiming": "领取中...",
+    "claiming": "处理中...",
     "claim": "领取奖励",
-    "startStreak": "今天就开始你的连胜！明天登录即可获得 50% 的红利。",
-    "maintainStreak": "你已经保持了 {count} 天的连胜！继续加油，获得更好的奖励。",
-    "success": "你领取了 {amount} 积分！",
-    "streakProgress": "连胜进度"
+    "startStreak": "今天就开始您的连胜。明天登录即可获得 50% 的表现红利。",
+    "maintainStreak": "已保持 {count} 天连胜。继续保持高频率操作以获得更高奖励。",
+    "success": "{amount} 积分奖励已成功发放。",
+    "streakProgress": "同步进度",
+    "errors": {
+      "claimFailed": "领取奖励时出现技术故障。",
+      "generic": "处理过程中发生意外错误。"
+    }
   }
 }

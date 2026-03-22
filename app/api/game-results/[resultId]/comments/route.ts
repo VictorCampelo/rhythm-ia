@@ -6,6 +6,7 @@ import {
   createSuccessResponse,
 } from '@/lib/types/api-response';
 import { handleServiceError } from '@/lib/utils/error-handler';
+import { isRateLimited, rateLimitResponse } from '@/lib/utils/rate-limiter';
 import { getServerSession } from 'next-auth/next';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -51,6 +52,12 @@ export async function POST(
   { params }: { params: Promise<{ resultId: string }> }
 ) {
   try {
+    const ip = request.headers.get('x-forwarded-for') || '127.0.0.1';
+    const ratelimit = isRateLimited(ip, 5, 60000); // 5 comments per minute
+    if (!ratelimit.success) {
+      return rateLimitResponse(ratelimit.retryAfter);
+    }
+
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

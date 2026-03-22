@@ -61,7 +61,7 @@ export function ExclusiveMusicClient() {
       }
     } catch (error) {
       console.error('Error fetching exclusive music:', error);
-      toast.error(t('failedToLoad', 'exclusiveMusic'));
+      toast.error(t('exclusiveMusic.failedToLoad', 'exclusiveMusic'));
     }
   }, [t]);
 
@@ -94,7 +94,7 @@ export function ExclusiveMusicClient() {
 
   const playPreview = (musicId: string, previewUrl?: string) => {
     if (!previewUrl) {
-      toast.error(t('previewNotAvailable', 'exclusiveMusic'));
+      toast.error(t('exclusiveMusic.previewNotAvailable', 'exclusiveMusic'));
       return;
     }
 

@@ -36,7 +36,10 @@
     "loadingAudio": "正在加载音频...",
     "ready": "准备就绪！",
     "downloadingData": "正在下载数据...",
-    "waitingForAd": "等待广告..."
+    "waitingForAd": "等待广告...",
+    "loadingReplay": "正在加载回放...",
+    "fetchingSongData": "正在获取曲目数据...",
+    "replayReady": "回放已就绪！"
   },
   "healthBar": {
     "danger": "危险！",

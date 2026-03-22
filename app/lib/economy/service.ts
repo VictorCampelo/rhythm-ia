@@ -171,12 +171,16 @@ export async function updatePointSetting(input: UpdatePointSettingInput) {
   if (input.type !== undefined) updateData.type = input.type;
   if (input.identifier !== undefined) updateData.identifier = input.identifier;
   if (input.value !== undefined) updateData.value = input.value;
-  if (input.description !== undefined) updateData.description = input.description;
+  if (input.description !== undefined)
+    updateData.description = input.description;
   if (input.isActive !== undefined) updateData.isActive = input.isActive;
   if (input.source !== undefined) updateData.source = input.source;
   if (input.metadata !== undefined) updateData.metadata = input.metadata;
 
-  await collection.updateOne({ kind: 'points', id: input.id }, { $set: updateData });
+  await collection.updateOne(
+    { kind: 'points', id: input.id },
+    { $set: updateData }
+  );
 
   const updatedSetting = await collection.findOne<PointEconomySetting>({
     kind: 'points',
@@ -205,6 +209,8 @@ export async function deletePointSetting(id: string) {
   return serializePointSetting(existingSetting);
 }
 
-export function isEconomySettingsError(error: unknown): error is EconomySettingsError {
+export function isEconomySettingsError(
+  error: unknown
+): error is EconomySettingsError {
   return error instanceof EconomySettingsError;
 }

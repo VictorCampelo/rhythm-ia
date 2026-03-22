@@ -1,0 +1,14 @@
+{
+  "titlePart1": "ENVÍA UNA",
+  "titlePart2": "SEÑAL",
+  "subtitle": "¿Encontraste un error en la matriz? ¿Tienes una propuesta de asociación? Nuestro equipo está activo en todas las frecuencias.",
+  "protocol": "Protocolo Direto",
+  "identityLabel": "Identidad",
+  "identityPlaceholder": "Tu Nombre",
+  "emailLabel": "Dirección Digital",
+  "emailPlaceholder": "Correo electrónico",
+  "messageLabel": "La Señal",
+  "messagePlaceholder": "Tu mensaje...",
+  "submitButton": "TRANSMITIR SEÑAL",
+  "footerNote": "Tus mensajes son procesados a través de nuestro canal de frecuencia seguro."
+}

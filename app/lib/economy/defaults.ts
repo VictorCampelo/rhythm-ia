@@ -24,7 +24,9 @@ function buildPointSettingId(type: string, identifier: string) {
   return `point:${type}:${identifier}`;
 }
 
-async function buildAchievementRewardDefaults(): Promise<PointEconomySetting[]> {
+async function buildAchievementRewardDefaults(): Promise<
+  PointEconomySetting[]
+> {
   try {
     const achievementsCollection = await getAchievementsCollection();
     const achievements = await achievementsCollection
@@ -84,13 +86,11 @@ function buildDailyChallengeRewardDefaults(): PointEconomySetting[] {
       target,
       reward: DAILY_CHALLENGE_TEMPLATES.COMBO.rewards[index],
     })),
-    ...DAILY_CHALLENGE_TEMPLATES.PERFECT_SONGS.targets.map(
-      (target, index) => ({
-        challengeType: CHALLENGE_TYPES.PERFECT_SONGS,
-        target,
-        reward: DAILY_CHALLENGE_TEMPLATES.PERFECT_SONGS.rewards[index],
-      })
-    ),
+    ...DAILY_CHALLENGE_TEMPLATES.PERFECT_SONGS.targets.map((target, index) => ({
+      challengeType: CHALLENGE_TYPES.PERFECT_SONGS,
+      target,
+      reward: DAILY_CHALLENGE_TEMPLATES.PERFECT_SONGS.rewards[index],
+    })),
     ...DAILY_CHALLENGE_TEMPLATES.PLAY_TIME.targets.map((target, index) => ({
       challengeType: CHALLENGE_TYPES.PLAY_TIME,
       target,
@@ -176,7 +176,8 @@ function buildStaticPointDefaults(): PointEconomySetting[] {
       type: 'creator_royalty',
       identifier: 'community_play',
       value: CREATOR_ROYALTY_POINTS,
-      description: 'Points paid to a creator when another player plays a community song',
+      description:
+        'Points paid to a creator when another player plays a community song',
       isActive: true,
       source: DEFAULT_SOURCE_MAP.points,
       createdAt: new Date(),
@@ -224,7 +225,8 @@ function buildStaticPointDefaults(): PointEconomySetting[] {
       type: 'music_price_default',
       identifier: 'exclusive_music_default',
       value: DEFAULT_EXCLUSIVE_MUSIC_PRICE,
-      description: 'Default points price for exclusive music when a song does not define one',
+      description:
+        'Default points price for exclusive music when a song does not define one',
       isActive: true,
       source: DEFAULT_SOURCE_MAP.points,
       createdAt: new Date(),
@@ -255,7 +257,9 @@ function buildStaticPointDefaults(): PointEconomySetting[] {
   return staticDefaults;
 }
 
-export async function buildDefaultPointSettings(): Promise<PointEconomySetting[]> {
+export async function buildDefaultPointSettings(): Promise<
+  PointEconomySetting[]
+> {
   const defaults = [
     ...buildStaticPointDefaults(),
     ...(await buildAchievementRewardDefaults()),

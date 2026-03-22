@@ -51,6 +51,17 @@
   "goToSettingsToApply": "Go to Settings to apply your new theme",
   "errorPurchasingItem": "Error purchasing item",
   "errorProcessingPurchase": "Error processing purchase",
+  "messages": {
+    "loginRequired": "Sign in to your account to make purchases.",
+    "insufficientPoints": "Insufficient balance for this transaction.",
+    "alreadyOwned": "You already own this item.",
+    "purchaseSuccess": "{itemName} purchased successfully.",
+    "pointsRemaining": "Remaining balance: {points}",
+    "themeNotification": "Visual module available in Settings.",
+    "themeApplyHint": "Go to Settings to apply the new module.",
+    "purchaseError": "Failed to process item purchase.",
+    "processingError": "Technical error in transaction processing."
+  },
   "categories": {
     "gameplay": "Gameplay",
     "cosmetic": "Cosmetic",
@@ -59,6 +70,38 @@
     "creator": "Creator"
   },
   "storeItems": {
+    "customTheme": {
+      "name": "Custom Theme",
+      "description": "Exclusive visual customization options"
+    },
+    "customBackground": {
+      "name": "Custom Backgrounds",
+      "description": "Personalize the game background with exclusive images"
+    },
+    "customColors": {
+      "name": "Custom Colors",
+      "description": "Choose your own colors for the interface"
+    },
+    "customNoteImages": {
+      "name": "Note Images",
+      "description": "Replace notes with custom images"
+    },
+    "visualizerEditor": {
+      "name": "Visualizer Editor",
+      "description": "Create custom visualizers for your gameplay"
+    },
+    "customEffects": {
+      "name": "Visual Effects",
+      "description": "Add special effects to your gameplay"
+    },
+    "customTrails": {
+      "name": "Custom Trails",
+      "description": "Personalize note trails"
+    },
+    "customSounds": {
+      "name": "Custom Sounds",
+      "description": "Change the game's feedback sounds"
+    },
     "themeDarkNeon": {
       "name": "Dark Neon Theme",
       "description": "Dark theme with vibrant neon effects"

@@ -128,32 +128,28 @@ export default function SettingsPage() {
   const clickSoundOptions = [
     {
       value: 'theme' as ClickSoundType,
-      label: t('themeSound', 'settings') || 'Theme Sound',
-      description:
-        t('themeSoundDesc', 'settings') ||
-        'Uses theme-based synthesized sounds',
+      label: t('themeSound', 'settings'),
+      description: t('themeSoundDesc', 'settings'),
     },
     {
       value: 'soft' as ClickSoundType,
-      label: t('softClick', 'settings') || 'Soft Click',
-      description:
-        t('softClickDesc', 'settings') || 'Gentle, subtle click sound',
+      label: t('softClick', 'settings'),
+      description: t('softClickDesc', 'settings'),
     },
     {
       value: 'hard' as ClickSoundType,
-      label: t('hardClick', 'settings') || 'Hard Click',
-      description:
-        t('hardClickDesc', 'settings') || 'Strong, crisp click sound',
+      label: t('hardClick', 'settings'),
+      description: t('hardClickDesc', 'settings'),
     },
     {
       value: 'electronic' as ClickSoundType,
-      label: t('electronicBeep', 'settings') || 'Electronic',
-      description: t('electronicBeepDesc', 'settings') || 'Digital beep sound',
+      label: t('electronicBeep', 'settings'),
+      description: t('electronicBeepDesc', 'settings'),
     },
     {
       value: 'drum' as ClickSoundType,
-      label: t('drumHit', 'settings') || 'Drum Hit',
-      description: t('drumHitDesc', 'settings') || 'Percussive drum-like sound',
+      label: t('drumHit', 'settings'),
+      description: t('drumHitDesc', 'settings'),
     },
   ];
 
@@ -178,6 +174,7 @@ export default function SettingsPage() {
         toast.error(t('themeChangeFailed', 'settings'));
       }
     } catch (error) {
+      console.error('Error changing theme:', error);
       toast.error(t('themeChangeFailed', 'settings'));
     } finally {
       setIsSaving(false);
@@ -205,6 +202,7 @@ export default function SettingsPage() {
         toast.error(t('shapeChangeFailed', 'settings'));
       }
     } catch (error) {
+      console.error('Error changing shape:', error);
       toast.error(t('shapeChangeFailed', 'settings'));
     } finally {
       setIsSaving(false);
@@ -407,11 +405,10 @@ export default function SettingsPage() {
         <Card className='bg-slate-900/60 backdrop-blur-xl border-purple-400/30'>
           <CardHeader>
             <CardTitle className='text-2xl'>
-              {t('audioSettings', 'settings') || 'Audio Settings'}
+              {t('audioSettings', 'settings')}
             </CardTitle>
             <CardDescription>
-              {t('audioSettingsDesc', 'settings') ||
-                'Customize click sounds and volume'}
+              {t('audioSettingsDesc', 'settings')}
             </CardDescription>
           </CardHeader>
           <CardContent className='space-y-6'>
@@ -420,7 +417,7 @@ export default function SettingsPage() {
               <div className='flex items-center gap-2'>
                 <Volume2 className='w-5 h-5 text-purple-400' />
                 <label className='text-lg font-medium'>
-                  {t('clickVolume', 'settings') || 'Click Volume'}
+                  {t('clickVolume', 'settings')}
                 </label>
                 <span className='text-sm text-slate-400 ml-auto'>
                   {Math.round(clickVolume * 100)}%
@@ -442,7 +439,7 @@ export default function SettingsPage() {
             {/* Click Sound Type */}
             <div className='space-y-3'>
               <label className='text-lg font-medium'>
-                {t('clickSound', 'settings') || 'Click Sound'}
+                {t('clickSound', 'settings')}
               </label>
               <div className='grid grid-cols-1 md:grid-cols-2 gap-3'>
                 {clickSoundOptions.map(option => (

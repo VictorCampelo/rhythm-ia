@@ -1,60 +1,60 @@
 {
   "hero": {
-    "badge": "O FUTURO DO RITMO",
-    "title1": "RITMO",
-    "title2": "REDEFINIDO",
-    "description": "Uma fusão transcendente de análise de áudio precisa e geometria visual deslumbrante. Puro. Imersivo. Cinético.",
+    "badge": "O JOGO DE RITMO DEFINITIVO",
+    "title1": "DOMINE O",
+    "title2": "BEAT",
+    "description": "Sinta a música através de uma experiência visual imersiva e precisa. Jogue suas faixas favoritas ou crie seus próprios mapas.",
     "playNow": "JOGAR AGORA",
-    "studio": "STUDIO"
+    "studio": "CRIAR MAPA"
   },
   "stats": {
-    "livePulse": "Análise de Pulsação em Tempo Real",
-    "fullMeta": "Meta Completo",
+    "livePulse": "Batidas em Tempo Real",
+    "fullMeta": "Estatísticas",
     "activeNow": {
-      "label": "Ativos Agora",
-      "description": "Ritmistas sincronizados"
+      "label": "Jogadores Online",
+      "description": "Explodindo o som"
     },
     "globalBeats": {
-      "label": "Batidas Globais",
-      "description": "Notas de performance de pico"
+      "label": "Notas Acertadas",
+      "description": "Recordes mundiais"
     },
     "library": {
       "label": "Biblioteca",
-      "description": "Frequências analisadas"
+      "description": "Músicas disponíveis"
     },
     "mastery": {
-      "label": "Maestria",
-      "description": "Precisão global média"
+      "label": "Nível Médio",
+      "description": "Precisão da comunidade"
     }
   },
   "featured": {
-    "badge": "Seleção Sonora",
-    "title": "LISTA QUENTE",
-    "description": "Frequências selecionadas a dedo dominando a comunidade agora. Pura energia cinética, curada para precisão.",
-    "exploreAll": "Explorar Todas as faixas",
+    "badge": "Em Destaque",
+    "title": "TENDÊNCIAS",
+    "description": "As tracks mais jogadas da semana. Desafie seus limites com estas seleções curadas para máxima adrenalina.",
+    "exploreAll": "Ver todas as músicas",
     "difficulty": "Dificuldade",
     "bpm": "BPM",
-    "initialize": "INICIALIZAR SESSÃO",
-    "trending": "Frequência Tendência"
+    "initialize": "COMEÇAR DESAFIO",
+    "trending": "Música em Alta"
   },
   "premium": {
-    "title": "EXPANDA SUA",
-    "highlight": "RESSONÂNCIA",
-    "description": "Desbloqueie uploads ilimitados, ferramentas de estação de trabalho artesanais e faixas de áudio exclusivas de ultra-alta fidelidade.",
-    "button": "SER PREMIUM",
-    "stats": "Estatísticas da Comunidade"
+    "title": "DESBLOQUEIE O",
+    "highlight": "POTENCIAL",
+    "description": "Acesso a músicas exclusivas, uploads ilimitados e ferramentas completas para criação de mapas profissionais.",
+    "button": "SEJA PREMIUM",
+    "stats": "Dados da Comunidade"
   },
   "experience": {
-    "badge": "Especificações Técnicas",
-    "title": "A ARQUITETURA RHYFFY",
-    "p1": "No coração do Rhyffy está um sofisticado mecanismo de análise neural projetado para decompor sinais de áudio complexos em dados rítmicos jogáveis. Ao contrário dos jogos de ritmo tradicionais que dependem de mapeamento manual, nosso sistema usa detecção de transientes de frequência e reconhecimento de padrões para garantir a sincronização absoluta entre o áudio e a jogabilidade.",
-    "p2": "Cada sessão é uma interação entre fluxos de áudio de alta fidelidade e elementos interativos dinâmicos. Nosso Sistema de Feedback Cinético fornece tempos de resposta precisos em milissegundos, permitindo um nível de maestria que transcende as mecânicas de ritmo padrão. Esteja você navegando por padrões polimétricos densos ou fluxos melódicos lentos, o mecanismo se adapta para fornecer uma experienciap pura e imersiva.",
-    "p3": "O Rhyffy é construído sobre uma pilha de engenharia personalizada que prioriza o processamento de áudio de baixa latência e a renderização visual acelerada por GPU. Essa base técnica nos permite manter um desempenho estável mesmo durante as sequências mais intensas de alto BPM, garantindo que sua maestria nunca seja limitada por restrições de hardware."
+    "badge": "Por que o Rhyffy?",
+    "title": "A MELHOR EXPERIÊNCIA",
+    "p1": "O Rhyffy foi construído com foco total na precisão rítmica. Nosso sistema analisa cada detalhe do áudio para garantir que as notas estejam perfeitamente alinhadas com o que você ouve, proporcionando um gameplay fluido e satisfatório.",
+    "p2": "Não se trata apenas de apertar botões. É sobre sentir a vibração da música. Com baixa latência e visuais dinâmicos, cada sessão é uma performance única onde você é a estrela.",
+    "p3": "Seja você um jogador casual ou um mestre do ritmo, o Rhyffy oferece as ferramentas para você evoluir. Explore a biblioteca da comunidade ou use o nosso Studio para transformar qualquer track em um novo desafio."
   },
   "footer": {
-    "description": "A intersecção entre engenharia de precisão e arte cinética rítmica. Construindo a próxima dimensão de áudio interativo.",
+    "description": "Onde a tecnologia encontra o ritmo. A próxima evolução dos jogos musicais.",
     "protocol": "Protocolo",
-    "connect": "Conectar",
-    "copyright": "Rhyffy Interactive System © 2026 / Todos os Vetores Convergiram."
+    "connect": "Social",
+    "copyright": "Rhyffy © 2026 / Todos os direitos reservados."
   }
 }

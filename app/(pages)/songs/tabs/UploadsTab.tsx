@@ -9,7 +9,6 @@ import { UPLOADS_TEST_MODE } from '@/constants/feature-flags';
 import { useIntl } from '@/providers/IntlProvider';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, Play, UploadCloud } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { containerVariants, itemVariants } from './shared/tab-motion-variants';
 import { TabFilterHeader } from './shared/TabFilterHeader';
@@ -30,7 +29,6 @@ export function UploadsTab({
   audioFile,
   startUploaded,
 }: UploadsTabProps) {
-  const router = useRouter();
   const [difficulty, setDifficulty] = useState('medium');
   const { t } = useIntl();
   const shouldReduceMotion = useReducedMotion();

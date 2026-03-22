@@ -51,10 +51,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(settings));
   } catch (error) {
     if (isEconomySettingsError(error)) {
-      return NextResponse.json(
-        createErrorResponse(error.code, error.message),
-        { status: error.status }
-      );
+      return NextResponse.json(createErrorResponse(error.code, error.message), {
+        status: error.status,
+      });
     }
 
     handleServiceError(error, 'GET /api/admin/economy-settings/points');
@@ -85,10 +84,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(setting), { status: 201 });
   } catch (error) {
     if (isEconomySettingsError(error)) {
-      return NextResponse.json(
-        createErrorResponse(error.code, error.message),
-        { status: error.status }
-      );
+      return NextResponse.json(createErrorResponse(error.code, error.message), {
+        status: error.status,
+      });
     }
 
     handleServiceError(error, 'POST /api/admin/economy-settings/points');
@@ -119,10 +117,9 @@ async function updateHandler(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(setting));
   } catch (error) {
     if (isEconomySettingsError(error)) {
-      return NextResponse.json(
-        createErrorResponse(error.code, error.message),
-        { status: error.status }
-      );
+      return NextResponse.json(createErrorResponse(error.code, error.message), {
+        status: error.status,
+      });
     }
 
     handleServiceError(error, 'PUT /api/admin/economy-settings/points');
@@ -161,10 +158,9 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(deletedSetting));
   } catch (error) {
     if (isEconomySettingsError(error)) {
-      return NextResponse.json(
-        createErrorResponse(error.code, error.message),
-        { status: error.status }
-      );
+      return NextResponse.json(createErrorResponse(error.code, error.message), {
+        status: error.status,
+      });
     }
 
     handleServiceError(error, 'DELETE /api/admin/economy-settings/points');

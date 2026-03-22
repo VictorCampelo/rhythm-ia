@@ -15,19 +15,19 @@
   "alreadySubscribed": "すでにサブスクライブ済み",
   "subscribeNow": "今すぐサブスクライブ",
   "plans": {
-    "premiumMonthly": {
+    "premium_monthly": {
       "name": "プレミアム月間",
       "description": "すべてのプレミアム機能を月額でアンロック"
     },
-    "premiumYearly": {
+    "premium_yearly": {
       "name": "プレミアム年間",
       "description": "すべてのプレミアム機能を年額でアンロック（20%割引）"
     },
-    "premiumPlusMonthly": {
+    "premium_plus_monthly": {
       "name": "プレミアムプラス月間",
       "description": "すべて + クリエイターツール月額"
     },
-    "premiumPlusYearly": {
+    "premium_plus_yearly": {
       "name": "プレミアムプラス年間",
       "description": "すべて + クリエイターツール年額（25%割引）"
     }
@@ -83,6 +83,38 @@
     "popular": "人気",
     "bestValue": "最高の価値",
     "save": "{discount}%割引"
+  },
+  "trust": {
+    "instantAccess": {
+      "title": "即時アクセス",
+      "text": "決済後すぐにプレミアムコンテンツをプレイできます。"
+    },
+    "keepProgress": {
+      "title": "進捗を維持",
+      "text": "アップグレードしても統計やスコアはすべて保持されます。"
+    },
+    "cancelAnytime": {
+      "title": "いつでもキャンセル可能",
+      "text": "縛り契約はありません。期間は自由です。"
+    }
+  },
+  "checkout": {
+    "success": {
+      "points": "購入が完了しました。{amount}ポイントがアカウントに付与されました。",
+      "subscription": "サブスクリプションが有効になりました。プレミアム機能が利用可能です。",
+      "generic": "支払いが正常に処理されました。"
+    },
+    "canceled": "ユーザーにより取引がキャンセルされました。",
+    "errors": {
+      "sessionFailed": "チェックアウトセッションの初期化に失敗しました。",
+      "invalidResponse": "無効な支払いレスポンスです。",
+      "processingFailed": "取引の処理中にエラーが発生しました。"
+    }
+  },
+  "messages": {
+    "loginRequired": "購読するにはアカウントにログインしてください。",
+    "alreadySubscribed": "すでに有効なサブスクリプションをお持ちです。",
+    "loadPlansError": "サブスクリプションプランの読み込みに失敗しました。"
   },
   "buttons": {
     "subscribeNow": "今すぐサブスクライブ",

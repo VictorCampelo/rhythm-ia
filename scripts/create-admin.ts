@@ -1,5 +1,5 @@
-import { connectToDatabase } from './app/lib/database/connection';
-import { getAdminUsersCollection } from './app/lib/database/collections';
+import { connectToDatabase } from '../app/lib/database/connection';
+import { getAdminUsersCollection } from '../app/lib/database/collections';
 
 async function createAdminUser(
   email: string,

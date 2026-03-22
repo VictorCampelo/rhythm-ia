@@ -1,15 +1,19 @@
 {
   "dailyReward": {
-    "title": "Recompensa Diária!",
-    "description": "Bem-vindo de volta! Resgate seus pontos diários.",
+    "title": "RECOMPENSA DIÁRIA",
+    "description": "Sua persistência é recompensada. Resgate seus pontos de performance.",
     "points": "Pontos",
-    "streak": "Sequência",
+    "streak": "Sincronia",
     "days": "{count} Dias",
-    "claiming": "Resgatando...",
+    "claiming": "Processando...",
     "claim": "Resgatar Recompensa",
-    "startStreak": "Comece sua sequência hoje! Entre amanhã para ganhar um bônus de 50%.",
-    "maintainStreak": "Você manteve uma sequência de {count} dias! Continue assim para recompensas ainda melhores.",
-    "success": "Você resgatou {amount} pontos!",
-    "streakProgress": "Progresso da Sequência"
+    "startStreak": "Inicie sua sequência hoje. Acesse amanhã para obter um bônus de performance de 50%.",
+    "maintainStreak": "Sequência de {count} dias mantida. Continue operando em alta frequência para recompensas superiores.",
+    "success": "Recompensa de {amount} pontos creditada com sucesso.",
+    "streakProgress": "Progresso de Sincronia",
+    "errors": {
+      "claimFailed": "Falha técnica ao resgatar recompensa.",
+      "generic": "Ocorreu um erro inesperado no processamento."
+    }
   }
 }

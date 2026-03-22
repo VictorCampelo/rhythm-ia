@@ -44,17 +44,23 @@ const navLinks = [
 ];
 
 function PremiumIndicator() {
+  const { t } = useIntl();
   const { hasActiveSubscription, subscriptionType } = useUserData();
   if (!hasActiveSubscription) return null;
   const isPremiumPlus = subscriptionType?.includes('plus');
 
   return (
     <div
-      className={`flex items-center justify-center w-9 h-9 rounded-full ${isPremiumPlus
-        ? 'bg-purple-500/20 text-purple-400 border-purple-500/30'
-        : 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
-        } border backdrop-blur-md shadow-lg shadow-black/20`}
-      title={isPremiumPlus ? 'Premium+' : 'Premium'}
+      className={`flex items-center justify-center w-9 h-9 rounded-full ${
+        isPremiumPlus
+          ? 'bg-purple-500/20 text-purple-400 border-purple-500/30'
+          : 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+      } border backdrop-blur-md shadow-lg shadow-black/20`}
+      title={
+        isPremiumPlus
+          ? t('premiumPlus', 'layout.navbar')
+          : t('premium', 'layout.navbar')
+      }
     >
       <Crown className='w-4 h-4' />
     </div>
@@ -84,10 +90,11 @@ export default function Navbar() {
           className='w-full max-w-5xl'
         >
           <div
-            className={`relative flex items-center justify-between px-6 py-1.5 rounded-full border transition-all duration-500 overflow-hidden ${scrolled
-              ? 'bg-black/60 backdrop-blur-3xl border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
-              : 'bg-white/[0.03] backdrop-blur-2xl border-white/[0.08]'
-              }`}
+            className={`relative flex items-center justify-between px-6 py-1.5 rounded-full border transition-all duration-500 overflow-hidden ${
+              scrolled
+                ? 'bg-black/60 backdrop-blur-3xl border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
+                : 'bg-white/[0.03] backdrop-blur-2xl border-white/[0.08]'
+            }`}
           >
             {/* Animated Glow Border (Beam) */}
             <div className='absolute inset-0 bg-gradient-to-r from-transparent via-primary/20 to-transparent translate-x-[-100%] animate-[shimmer_3s_infinite] pointer-events-none' />
@@ -120,8 +127,9 @@ export default function Navbar() {
                   <Link
                     key={href}
                     href={href}
-                    className={`relative group/item flex items-center justify-center h-9 transition-all duration-500 ${isActive ? 'px-3' : 'px-2 hover:px-3'
-                      }`}
+                    className={`relative group/item flex items-center justify-center h-9 transition-all duration-500 ${
+                      isActive ? 'px-3' : 'px-2 hover:px-3'
+                    }`}
                   >
                     {isActive && (
                       <motion.div
@@ -135,17 +143,19 @@ export default function Navbar() {
                       />
                     )}
                     <div
-                      className={`relative z-10 flex items-center gap-2 transition-colors duration-400 ${isActive
-                        ? 'text-black font-bold'
-                        : 'text-white/40 group-hover/item:text-white'
-                        }`}
+                      className={`relative z-10 flex items-center gap-2 transition-colors duration-400 ${
+                        isActive
+                          ? 'text-black font-bold'
+                          : 'text-white/40 group-hover/item:text-white'
+                      }`}
                     >
                       <Icon size={14} />
                       <span
-                        className={`text-[9px] font-black uppercase tracking-[0.2em] transition-all duration-500 overflow-hidden whitespace-nowrap ${isActive
-                          ? 'max-w-24 ml-2 opacity-100'
-                          : 'max-w-0 ml-0 opacity-0 group-hover/item:max-w-24 group-hover/item:ml-2 group-hover/item:opacity-100'
-                          }`}
+                        className={`text-[9px] font-black uppercase tracking-[0.2em] transition-all duration-500 overflow-hidden whitespace-nowrap ${
+                          isActive
+                            ? 'max-w-24 ml-2 opacity-100'
+                            : 'max-w-0 ml-0 opacity-0 group-hover/item:max-w-24 group-hover/item:ml-2 group-hover/item:opacity-100'
+                        }`}
                       >
                         {t(labelKey, 'layout.navbar')}
                       </span>
@@ -178,7 +188,10 @@ export default function Navbar() {
                   className='relative group flex items-center justify-center w-9 h-9 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 hover:bg-orange-500 hover:text-white transition-all duration-300'
                   title={t('challenges', 'layout.navbar')}
                 >
-                  <Target size={16} className='transition-transform group-hover:scale-110' />
+                  <Target
+                    size={16}
+                    className='transition-transform group-hover:scale-110'
+                  />
                   <div className='absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-slate-950 animate-pulse' />
                 </button>
               </div>
@@ -225,7 +238,7 @@ export default function Navbar() {
                     height={36}
                   />
                   <span className='font-display font-black text-2xl tracking-tighter'>
-                    MENU
+                    {t('menu', 'layout.navbar')}
                   </span>
                 </div>
                 <button
@@ -242,10 +255,11 @@ export default function Navbar() {
                     key={href}
                     href={href}
                     onClick={() => setIsOpen(false)}
-                    className={`flex items-center gap-4 p-4 rounded-2xl transition-all ${pathname === href
-                      ? 'bg-gradient-to-r from-primary to-accent text-white shadow-xl shadow-primary/30'
-                      : 'bg-white/5 text-white/60 hover:bg-white/10'
-                      }`}
+                    className={`flex items-center gap-4 p-4 rounded-2xl transition-all ${
+                      pathname === href
+                        ? 'bg-gradient-to-r from-primary to-accent text-white shadow-xl shadow-primary/30'
+                        : 'bg-white/5 text-white/60 hover:bg-white/10'
+                    }`}
                   >
                     <Icon size={20} />
                     <span className='font-bold uppercase tracking-[0.2em] text-[10px]'>
@@ -317,7 +331,7 @@ export default function Navbar() {
                   {t('challenges', 'layout.navbar')}
                 </DialogTitle>
                 <p className='text-xs text-slate-400 font-medium'>
-                  Complete missões diárias para ganhar pontos
+                  {t('challengesDescription', 'layout.navbar')}
                 </p>
               </div>
             </div>

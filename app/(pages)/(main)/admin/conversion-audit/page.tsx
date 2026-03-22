@@ -19,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useIntl } from '@/providers/IntlProvider';
 import {
   AlertTriangle,
   CheckCircle,
@@ -28,7 +29,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { useIntl } from '../../../../providers/IntlProvider';
 
 interface ConversionAuditEntry {
   id: string;
@@ -111,7 +111,8 @@ export default function ConversionAuditPage() {
 
       setAudits(mockAudits);
     } catch (error) {
-      toast.error('Error fetching audit logs');
+      console.error('Error:', error);
+      toast.error(t('conversionAudit.messages.fetchError', 'admin'));
     } finally {
       setLoading(false);
     }
@@ -166,32 +167,34 @@ export default function ConversionAuditPage() {
     <div className='container mx-auto p-6 space-y-6'>
       <div className='flex items-center justify-between'>
         <div>
-          <h1 className='text-3xl font-bold'>Conversion Audit Logs</h1>
+          <h1 className='text-3xl font-bold uppercase tracking-tighter'>
+            {t('conversionAudit.title', 'admin')}
+          </h1>
           <p className='text-muted-foreground'>
-            Track all music conversion activities and security validations
+            {t('conversionAudit.subtitle', 'admin')}
           </p>
         </div>
         <Button onClick={fetchAuditLogs}>
           <Clock className='w-4 h-4 mr-2' />
-          Refresh Logs
+          {t('conversionAudit.refresh', 'admin')}
         </Button>
       </div>
 
       {/* Filters */}
       <Card>
         <CardHeader>
-          <CardTitle>Filters</CardTitle>
+          <CardTitle>{t('conversionAudit.filters.title', 'admin')}</CardTitle>
           <CardDescription>
-            Filter audit logs by various criteria
+            {t('conversionAudit.filters.description', 'admin')}
           </CardDescription>
         </CardHeader>
         <CardContent className='flex flex-col sm:flex-row gap-4'>
           <div className='flex-1'>
-            <Label>Search</Label>
+            <Label>{t('conversionAudit.filters.search', 'admin')}</Label>
             <div className='relative'>
               <Search className='absolute left-2 top-2.5 h-4 w-4 text-muted-foreground' />
               <Input
-                placeholder='Search by admin, song ID, reason...'
+                placeholder={t('conversionAudit.filters.search', 'admin')}
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 className='pl-8'
@@ -199,16 +202,24 @@ export default function ConversionAuditPage() {
             </div>
           </div>
           <div>
-            <Label>Risk Level</Label>
+            <Label>{t('conversionAudit.filters.risk', 'admin')}</Label>
             <select
               value={filterRisk}
               onChange={e => setFilterRisk(e.target.value as any)}
               className='w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
             >
-              <option value='all'>All Risk Levels</option>
-              <option value='low'>Low Risk</option>
-              <option value='medium'>Medium Risk</option>
-              <option value='high'>High Risk</option>
+              <option value='all'>
+                {t('conversionAudit.filters.allRisks', 'admin')}
+              </option>
+              <option value='low'>
+                {t('conversionAudit.filters.low', 'admin')}
+              </option>
+              <option value='medium'>
+                {t('conversionAudit.filters.medium', 'admin')}
+              </option>
+              <option value='high'>
+                {t('conversionAudit.filters.high', 'admin')}
+              </option>
             </select>
           </div>
         </CardContent>
@@ -217,9 +228,13 @@ export default function ConversionAuditPage() {
       {/* Audit Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Conversion Logs ({filteredAudits.length})</CardTitle>
+          <CardTitle>
+            {t('conversionAudit.table.title', 'admin', {
+              count: filteredAudits.length.toString(),
+            })}
+          </CardTitle>
           <CardDescription>
-            Detailed logs of all music conversion activities
+            {t('conversionAudit.table.description', 'admin')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -230,20 +245,34 @@ export default function ConversionAuditPage() {
           ) : filteredAudits.length === 0 ? (
             <div className='text-center py-8 text-muted-foreground'>
               <Shield className='w-12 h-12 mx-auto mb-4' />
-              <p>No audit logs found with current filters</p>
+              <p>{t('conversionAudit.table.noResults', 'admin')}</p>
             </div>
           ) : (
             <div className='rounded-md border overflow-hidden'>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Admin</TableHead>
-                    <TableHead>Original Song</TableHead>
-                    <TableHead>New Song</TableHead>
-                    <TableHead>Reason</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Risk</TableHead>
+                    <TableHead>
+                      {t('conversionAudit.table.date', 'admin')}
+                    </TableHead>
+                    <TableHead>
+                      {t('conversionAudit.table.admin', 'admin')}
+                    </TableHead>
+                    <TableHead>
+                      {t('conversionAudit.table.original', 'admin')}
+                    </TableHead>
+                    <TableHead>
+                      {t('conversionAudit.table.new', 'admin')}
+                    </TableHead>
+                    <TableHead>
+                      {t('conversionAudit.table.reason', 'admin')}
+                    </TableHead>
+                    <TableHead>
+                      {t('conversionAudit.table.status', 'admin')}
+                    </TableHead>
+                    <TableHead>
+                      {t('conversionAudit.table.risk', 'admin')}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -277,13 +306,20 @@ export default function ConversionAuditPage() {
                         <div className='flex items-center gap-2'>
                           {getStatusIcon(audit.isValid)}
                           <span className='capitalize'>
-                            {audit.isValid ? 'Valid' : 'Invalid'}
+                            {audit.isValid
+                              ? t('conversionAudit.table.valid', 'admin')
+                              : t('conversionAudit.table.invalid', 'admin')}
                           </span>
                         </div>
                       </TableCell>
                       <TableCell>
                         <Badge className={getRiskColor(audit.riskLevel)}>
-                          <span className='capitalize'>{audit.riskLevel}</span>
+                          <span className='capitalize'>
+                            {t(
+                              `conversionAudit.filters.${audit.riskLevel}`,
+                              'admin'
+                            )}
+                          </span>
                         </Badge>
                       </TableCell>
                     </TableRow>
@@ -300,7 +336,7 @@ export default function ConversionAuditPage() {
         <Card>
           <CardHeader className='pb-2'>
             <CardTitle className='text-sm font-medium'>
-              Total Conversions
+              {t('conversionAudit.summary.total', 'admin')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -310,7 +346,9 @@ export default function ConversionAuditPage() {
 
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium'>Successful</CardTitle>
+            <CardTitle className='text-sm font-medium'>
+              {t('conversionAudit.summary.success', 'admin')}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold text-green-600'>
@@ -321,7 +359,9 @@ export default function ConversionAuditPage() {
 
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium'>Flagged</CardTitle>
+            <CardTitle className='text-sm font-medium'>
+              {t('conversionAudit.summary.flagged', 'admin')}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold text-red-600'>
@@ -332,7 +372,9 @@ export default function ConversionAuditPage() {
 
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium'>High Risk</CardTitle>
+            <CardTitle className='text-sm font-medium'>
+              {t('conversionAudit.summary.highRisk', 'admin')}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold text-yellow-600'>

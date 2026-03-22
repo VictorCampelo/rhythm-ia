@@ -1,0 +1,196 @@
+{
+  "dashboard": {
+    "title": "PANEL ADMINISTRATIVO",
+    "welcome": "Gestión de Sistemas Rhyffy",
+    "sections": {
+      "manageAdmins": {
+        "title": "Gestión de Administradores",
+        "description": "Control de permisos y niveles de acceso."
+      },
+      "musicCuration": {
+        "title": "Curaduría de Pistas",
+        "description": "Revisión técnica y aprobación de contenidos."
+      },
+      "conversionAudit": {
+        "title": "Auditoría de Conversión",
+        "description": "Monitoreo de integridad y registros del sistema."
+      },
+      "userManagement": {
+        "title": "Gestión de Usuarios",
+        "description": "Administración de cuentas y cumplimiento."
+      }
+    },
+    "stats": {
+      "totalUsers": "Usuarios Totales",
+      "totalMusic": "Acervo Global",
+      "activeConversions": "Conversiones Activas",
+      "pendingModeration": "Moderación Pendiente"
+    }
+  },
+  "manageAdmins": {
+    "title": "Gestión de Administradores",
+    "subtitle": "Administración de privilegios y operadores del sistema.",
+    "addAdmin": "Añadir Operador",
+    "form": {
+      "title": "Nuevo Operador",
+      "description": "Define las credenciales y el nivel de acceso.",
+      "email": "Correo Institucional",
+      "name": "Nombre Identificador",
+      "role": "Nivel de Acceso",
+      "roles": {
+        "admin": "Administrador",
+        "moderator": "Moderador",
+        "curator": "Curador"
+      },
+      "actions": {
+        "cancel": "Cancelar",
+        "submit": "Registrar Operador"
+      }
+    },
+    "filters": {
+      "title": "Filtros de Búsqueda",
+      "description": "Refinar listado de operadores.",
+      "search": "Buscar por correo, nombre o nivel...",
+      "role": "Nivel de Acceso",
+      "status": "Estado",
+      "allRoles": "Todos los Niveles",
+      "allStatus": "Todos los Estados",
+      "active": "Ativo",
+      "inactive": "Inactivo"
+    },
+    "table": {
+      "title": "Operadores Registrados ({count})",
+      "description": "Listado completo de privilegios activos.",
+      "email": "Correo",
+      "name": "Identificador",
+      "role": "Nivel",
+      "status": "Estado",
+      "created": "Registro",
+      "actions": "Acciones",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "activate": "Ativar",
+      "deactivate": "Desactivar",
+      "remove": "Remover",
+      "confirmDelete": "¿Confirmar la eliminación del operador {email}? Esta acción es irreversible.",
+      "noResults": "No se encontraron operadores con los criterios actuales."
+    },
+    "messages": {
+      "fetchError": "Error al sincronizar lista de operadores.",
+      "addSuccess": "Operador registrado con éxito.",
+      "addError": "Fallo al registrar nuevo operador.",
+      "updateSuccess": "Estado del operador actualizado.",
+      "updateError": "Error al modificar privilegios.",
+      "removeSuccess": "Operador eliminado del sistema.",
+      "removeError": "Fallo en la eliminación del registro."
+    }
+  },
+  "conversionAudit": {
+    "title": "Auditoría de Conversión",
+    "subtitle": "Monitoreo de integridad y validaciones de seguridad.",
+    "refresh": "Actualizar Registros",
+    "filters": {
+      "title": "Parámetros de Búsqueda",
+      "description": "Filtrar registros por criterios técnicos.",
+      "search": "Buscar por operador, ID o motivo...",
+      "risk": "Nivel de Riesgo",
+      "allRisks": "Todos los Riesgos",
+      "low": "Riesgo Bajo",
+      "medium": "Riesgo Medio",
+      "high": "Riesgo Alto"
+    },
+    "table": {
+      "title": "Registros de Conversión ({count})",
+      "description": "Historial detallado de procesamiento de pistas.",
+      "date": "Fecha/Hora",
+      "admin": "Operador",
+      "original": "ID Original",
+      "new": "ID Sistema",
+      "reason": "Motivo",
+      "status": "Integridad",
+      "risk": "Riesgo",
+      "valid": "Válido",
+      "invalid": "Irregular",
+      "noResults": "No se encontraron registros de auditoría."
+    },
+    "summary": {
+      "total": "Conversiones Totales",
+      "success": "Integridad Confirmada",
+      "flagged": "Irregularidades",
+      "highRisk": "Riesgo Elevado"
+    },
+    "messages": {
+      "fetchError": "Error al cargar registros de auditoría."
+    }
+  },
+  "musicCuration": {
+    "title": "Curaduría Técnica",
+    "tabs": {
+      "publicMusic": "Acervo Público",
+      "requests": "Solicitudes ({count})"
+    },
+    "public": {
+      "title": "Conversión de Acervo",
+      "subtitle": "Migración de pistas públicas al núcleo del sistema.",
+      "listTitle": "Pistas Públicas ({count})",
+      "details": "Especificaciones Técnicas",
+      "creator": "Criador",
+      "created": "Fecha de Creación",
+      "actions": {
+        "convert": "Convertir al Sistema",
+        "converting": "Processando...",
+        "select": "Selecciona una pista para análisis"
+      },
+      "noResults": "No se identificaron pistas públicas."
+    },
+    "requests": {
+      "title": "Revisión de Publicación",
+      "listTitle": "Solicitudes Pendientes ({count})",
+      "details": "Datos de la Solicitud",
+      "requester": "Solicitante",
+      "price": "Precio: {points} puntos",
+      "date": "Fecha de la Solicitud",
+      "description": "Descripción Técnica",
+      "additionalInfo": "Datos Suplementares",
+      "requestedPrice": "Precio Solicitado: {points} puntos",
+      "actions": {
+        "approve": "Aprobar",
+        "reject": "Rechazar",
+        "select": "Selecciona una solicitud para revisión"
+      },
+      "noResults": "Sin solicitudes pendientes de revisión."
+    },
+    "dialogs": {
+      "approve": {
+        "title": "Aprobación de Publicación",
+        "description": "Validar y definir parámetros de precio para \"{title}\".",
+        "priceLabel": "Precio Final (0-100)",
+        "originalPrice": "Precio original solicitado: {points} puntos",
+        "cancel": "Cancelar",
+        "confirm": "Confirmar Aprovação",
+        "loading": "Aprobando..."
+      },
+      "reject": {
+        "title": "Rechazo de Publicación",
+        "description": "Define el motivo técnico para el rechazo de \"{title}\".",
+        "reasonLabel": "Justificación del Rechazo",
+        "reasonPlaceholder": "Explica los criterios de no conformidad...",
+        "hint": "Esta justificación será enviada al solicitante.",
+        "cancel": "Cancelar",
+        "confirm": "Confirmar Rejeição",
+        "loading": "Rechazando..."
+      }
+    },
+    "messages": {
+      "fetchMusicError": "Error al sincronizar acervo público.",
+      "fetchRequestsError": "Fallo al cargar solicitudes de publicación.",
+      "convertSuccess": "Faixa convertida com sucesso.",
+      "convertError": "Fallo técnico en la conversión de la pista.",
+      "approveSuccess": "Publicação aprovada.",
+      "approveError": "Error al procesar aprobación.",
+      "rejectSuccess": "Solicitud rechazada.",
+      "rejectError": "Fallo al procesar rechazo.",
+      "reasonRequired": "La justificación técnica es obligatoria."
+    }
+  }
+}

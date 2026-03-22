@@ -90,7 +90,6 @@ export async function GET() {
         galleryInfo: gallery
           ? {
               pointPrice: gallery.pointPrice,
-              creatorEmail: gallery.creatorEmail,
               publishedAt: gallery.publishedAt,
             }
           : null,

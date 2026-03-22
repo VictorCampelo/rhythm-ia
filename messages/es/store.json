@@ -50,7 +50,18 @@
   "themeAvailableInSettings": "¡Tema disponible en Configuración!",
   "goToSettingsToApply": "Ve a Configuración para aplicar tu nuevo tema",
   "errorPurchasingItem": "Error al comprar artículo",
-  "errorProcessingPurchase": "Error al procesar la compra",
+  "errorProcessingPurchase": "Error en el procesamiento de la compra.",
+  "messages": {
+    "loginRequired": "Inicia sesión en su cuenta para realizar adquisiciones.",
+    "insufficientPoints": "Saldo insuficiente para esta transacción.",
+    "alreadyOwned": "Ya posees este artículo.",
+    "purchaseSuccess": "{itemName} adquirido con éxito.",
+    "pointsRemaining": "Saldo restante: {points}",
+    "themeNotification": "Módulo visual disponible en Configuración.",
+    "themeApplyHint": "Accede a Configuración para aplicar el nuevo módulo.",
+    "purchaseError": "Error al procesar la adquisición del artículo.",
+    "processingError": "Error técnico en el procesamiento de la transacción."
+  },
   "categories": {
     "gameplay": "Jugabilidad",
     "cosmetic": "Cosmético",
@@ -144,7 +155,7 @@
       "description": "Notas en forma de corazón"
     },
     "noteStars": {
-      "name": "Notas de Estrella",
+      "name": "Notas de Estrela",
       "description": "Notas en forma de estrella"
     },
     "noteGems": {

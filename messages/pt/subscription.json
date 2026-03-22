@@ -99,6 +99,24 @@
       "text": "Sem contratos de fidelidade. Você decide quanto tempo fica."
     }
   },
+  "checkout": {
+    "success": {
+      "points": "Aquisição concluída. {amount} pontos creditados em sua conta.",
+      "subscription": "Assinatura ativada. Acesso aos recursos Premium liberado.",
+      "generic": "Pagamento processado com sucesso."
+    },
+    "canceled": "Transação cancelada pelo usuário.",
+    "errors": {
+      "sessionFailed": "Falha ao inicializar sessão de checkout.",
+      "invalidResponse": "Resposta de pagamento inválida.",
+      "processingFailed": "Erro no processamento da transação."
+    }
+  },
+  "messages": {
+    "loginRequired": "Acesse sua conta para realizar a assinatura.",
+    "alreadySubscribed": "Você já possui uma assinatura ativa.",
+    "loadPlansError": "Falha ao carregar os planos de assinatura."
+  },
   "buttons": {
     "subscribeNow": "Assinar Agora",
     "processing": "Processando..."

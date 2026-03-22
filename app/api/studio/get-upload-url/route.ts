@@ -5,8 +5,10 @@ import {
 } from '@/lib/types/api-response';
 import { handleServiceError } from '@/lib/utils/error-handler';
 import { createPresignedPutUrl } from '@/lib/utils/r2-presign';
+import { rateLimit } from '@/lib/utils/rate-limiter';
 import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
+import { withSecurity } from '@/lib/utils/api-utils';
 
 // Map content types to file extensions
 function getExtensionForContentType(contentType: string): string {
@@ -34,7 +36,11 @@ function getFolderForContentType(contentType: string): string {
   return 'studio-data';
 }
 
-export async function POST(request: NextRequest) {
+export const POST = withSecurity(async (request: NextRequest) => {
+  // Rate limit: 5 requests per minute per IP for generating upload URLs
+  const rateLimitResponse = await rateLimit(request, 5, 60000);
+  if (rateLimitResponse) return rateLimitResponse;
+
   try {
     const session = await getServerSession(authOptions);
 
@@ -103,4 +109,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

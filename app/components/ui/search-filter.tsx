@@ -120,7 +120,7 @@ export function SearchFilter({
                 onClick={() => setShowFilters(false)}
                 className='flex-1 bg-primary hover:bg-primary/90 text-white font-bold'
               >
-                {t('common.done', 'common') || 'FECHAR'}
+                {t('done', 'common') || 'FECHAR'}
               </Button>
             </div>
           </div>

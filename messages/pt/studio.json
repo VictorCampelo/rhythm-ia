@@ -85,5 +85,11 @@
     "saving": "Salvando...",
     "save": "Salvar"
   },
-  "preview": "Pré-visualização"
+  "preview": "Pré-visualização",
+  "mobileWarning": {
+    "title": "AMBIENTE DESKTOP RECOMENDADO",
+    "description": "O Rhyffy Studio é uma ferramenta de alta precisão otimizada para interfaces desktop. Para garantir a melhor experiência na criação e edição de mapas, utilize um computador.",
+    "resolution": "Largura de tela mínima recomendada: 1024px",
+    "icon": "🖥️"
+  }
 }

@@ -5,14 +5,12 @@ import {
   getAchievementsCollection,
   getEconomySettingsCollection,
 } from '@/lib/database/collections';
+import { DELETE, GET, PATCH, POST, PUT } from '../points/route';
 import {
-  DELETE,
-  GET,
-  PATCH,
-  POST,
-  PUT,
-} from '../points/route';
-import { createRequest, InMemoryCollection, readJsonResponse } from './test-helpers';
+  createRequest,
+  InMemoryCollection,
+  readJsonResponse,
+} from './test-helpers';
 
 const economyCollection = new InMemoryCollection<any>();
 const achievementsCollection = {
@@ -48,7 +46,9 @@ vi.mock('@/lib/utils/error-handler', () => ({
 
 const getServerSessionMock = vi.mocked(getServerSession);
 const checkAdminPermissionMock = vi.mocked(checkAdminPermission);
-const getEconomySettingsCollectionMock = vi.mocked(getEconomySettingsCollection);
+const getEconomySettingsCollectionMock = vi.mocked(
+  getEconomySettingsCollection
+);
 const getAchievementsCollectionMock = vi.mocked(getAchievementsCollection);
 
 describe('Admin economy points route', () => {
@@ -56,8 +56,12 @@ describe('Admin economy points route', () => {
     economyCollection.reset();
     getServerSessionMock.mockReset();
     checkAdminPermissionMock.mockReset();
-    getEconomySettingsCollectionMock.mockResolvedValue(economyCollection as never);
-    getAchievementsCollectionMock.mockResolvedValue(achievementsCollection as never);
+    getEconomySettingsCollectionMock.mockResolvedValue(
+      economyCollection as never
+    );
+    getAchievementsCollectionMock.mockResolvedValue(
+      achievementsCollection as never
+    );
   });
 
   afterEach(() => {
@@ -315,7 +319,9 @@ describe('Admin economy points route', () => {
         { method: 'DELETE' }
       )
     ))!;
-    const repeatedDeletePayload = await readJsonResponse(repeatedDeleteResponse);
+    const repeatedDeletePayload = await readJsonResponse(
+      repeatedDeleteResponse
+    );
 
     expect(repeatedDeleteResponse.status).toBe(404);
     expect(repeatedDeletePayload.success).toBe(false);

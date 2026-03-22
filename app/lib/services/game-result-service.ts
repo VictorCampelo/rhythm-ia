@@ -38,7 +38,11 @@ export class GameResultService {
     const gameResultsCollection = await getGameResultsCollection();
     const query = { userId };
     const results = await gameResultsCollection
-      .find(query)
+      .find(query, {
+        projection: {
+          'deviceInfo.userAgent': 0,
+        },
+      })
       .sort({ playedAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
@@ -57,6 +61,11 @@ export class GameResultService {
         { $sort: { score: -1 } },
         { $group: { _id: '$songId', bestScore: { $first: '$$ROOT' } } },
         { $replaceRoot: { newRoot: '$bestScore' } },
+        {
+          $project: {
+            'deviceInfo.userAgent': 0,
+          },
+        },
         { $sort: { score: -1 } },
         { $limit: 10 },
       ])
@@ -181,7 +190,13 @@ export class GameResultService {
             playedAt: 1,
             difficulty: 1,
             duration: 1,
-            deviceInfo: 1,
+            deviceInfo: {
+              isMobile: 1,
+              platform: 1,
+              deviceType: 1,
+              screenResolution: 1,
+              viewportSize: 1,
+            },
             createdAt: 1,
             userId: '$user.id',
             user: {
@@ -265,7 +280,13 @@ export class GameResultService {
           playedAt: 1,
           difficulty: 1,
           duration: 1,
-          deviceInfo: 1,
+          deviceInfo: {
+            isMobile: 1,
+            platform: 1,
+            deviceType: 1,
+            screenResolution: 1,
+            viewportSize: 1,
+          },
           createdAt: 1,
           userId: '$user.id',
           user: {

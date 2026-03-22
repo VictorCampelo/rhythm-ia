@@ -1,0 +1,52 @@
+{
+  "title": "TERMOS DE USO",
+  "subtitle": "Diretrizes e normas de utilização da plataforma Rhyffy.",
+  "sections": {
+    "efficacy": {
+      "title": "VALIDAÇÃO DE PERFORMANCE",
+      "content": "Ao utilizar o Rhyffy, você aceita que os resultados de performance são finais e validados pelo nosso motor de sincronia. Tentativas de manipulação de áudio ou dados de notas resultarão em banimento permanente das classificações. As pontuações baseiam-se na precisão do tempo, consistência rítmica e conclusão de padrões."
+    },
+    "ugc": {
+      "title": "CONTEÚDO DO USUÁRIO",
+      "content": "O envio de músicas ao Rhyffy Studio exige que você possua os direitos autorais ou permissão explícita do titular. O Rhyffy é uma ferramenta de análise; não distribuímos seus arquivos, mas não nos responsabilizamos por infrações de direitos autorais se compartilhados externamente. Você reconhece que não enviará material protegido sem autorização."
+    },
+    "subscription": {
+      "title": "TERMOS DE ASSINATURA",
+      "content": "Recursos premium (Studio Pro, Sincronização em Nuvem, Análises Avançadas) são fornecidos conforme disponibilidade. As assinaturas podem ser gerenciadas na Loja. Oferecemos garantia de satisfação de 14 dias para o primeiro upgrade premium. Reembolsos são processados conforme as políticas da operadora de pagamento."
+    },
+    "ai": {
+      "title": "RESPONSABILIDADE DO ALGORITMO",
+      "content": "O Rhyffy gera padrões de notas algoritmicamente. Embora busquemos a sincronia absoluta, variações matemáticas podem ocorrer. Você concorda em usar os padrões gerados como traduções rítmicas para gameplay, e não como partituras diretas. O conteúdo gerado é para fins de entretenimento e desafio técnico."
+    },
+    "conduct": {
+      "title": "CONDUTA DO USUÁRIO",
+      "content": "Você concorda em usar o Rhyffy de forma lícita, sem interferir na experiência de outros usuários. Atividades proibidas incluem: trapaça, assédio, envio de conteúdo malicioso ou interrupção das operações do servidor. Violações podem resultar na suspensão ou encerramento da conta."
+    },
+    "data": {
+      "title": "PROTEÇÃO DE DADOS",
+      "content": "Implementamos medidas de segurança padrão, mas você reconhece que nenhum método de armazenamento eletrônico é 100% seguro. Não seremos responsáveis por acesso não autorizado devido a circunstâncias fora de nosso controle. Você é responsável por manter a confidencialidade de suas credenciais."
+    },
+    "service": {
+      "title": "MODIFICAÇÕES NO SERVIÇO",
+      "content": "O Rhyffy reserva-se o direito de modificar ou descontinuar qualquer aspecto do serviço a qualquer momento. Não nos responsabilizamos por perda de dados ou interrupção durante manutenções. Faremos esforços razoáveis para minimizar o impacto aos usuários."
+    },
+    "liability": {
+      "title": "LIMITAÇÃO DE RESPONSABILIDADE",
+      "content": "O Rhyffy não será responsável por danos indiretos, incidentais ou consequentes resultantes do uso dos nossos serviços. Nossa responsabilidade total não excederá o valor pago por você nos últimos 12 meses anteriores à reivindicação."
+    },
+    "ip": {
+      "title": "PROPRIEDADE INTELECTUAL",
+      "p1": "Todo o conteúdo, recursos e funcionalidades do Rhyffy (incluindo software, textos, gráficos e áudio) são de propriedade exclusiva do Rhyffy e seus licenciadores. O nome Rhyffy, logo e marcas relacionadas são protegidos por lei.",
+      "p2": "É proibida a reprodução, distribuição ou modificação de qualquer conteúdo sem permissão expressa, exceto conforme permitido por lei ou autorizado nestes termos.",
+      "p3": "Os padrões de notas e análises rítmicas gerados são licenciados para uso pessoal e não comercial. Licenciamento comercial está disponível através de nossas soluções corporativas."
+    },
+    "dispute": {
+      "title": "RESOLUÇÃO DE CONFLITOS",
+      "content": "Eventuais disputas decorrentes do uso do Rhyffy serão resolvidas através de arbitragem vinculativa. Você renuncia ao direito de participar de ações coletivas. Estes termos são regidos pelas leis vigentes, sem considerar conflitos de princípios legais."
+    },
+    "footer": {
+      "version": "Versão do Protocolo {version} / Verificado Criptograficamente",
+      "lastUpdated": "Última atualização: {date} | Contato: {email}"
+    }
+  }
+}

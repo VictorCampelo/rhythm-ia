@@ -1,15 +1,19 @@
 {
   "dailyReward": {
-    "title": "¡Recompensa Diaria!",
-    "description": "¡Bienvenido de nuevo! Reclama tus puntos diarios.",
+    "title": "RECOMPENSA DIARIA",
+    "description": "Tu persistencia es recompensada. Reclama tus puntos de desempeño.",
     "points": "Puntos",
-    "streak": "Racha",
+    "streak": "Sincronía",
     "days": "{count} Días",
-    "claiming": "Reclamando...",
+    "claiming": "Procesando...",
     "claim": "Reclamar Recompensa",
-    "startStreak": "¡Comienza tu racha hoy! Inicia sesión mañana para ganar un bono del 50%.",
-    "maintainStreak": "¡Has mantenido una racha de {count} días! Sigue así para obtener mejores recompensas.",
-    "success": "¡Has reclamado {amount} puntos!",
-    "streakProgress": "Progreso de la Racha"
+    "startStreak": "Comienza tu racha hoy. Inicia sesión mañana para obtener un bono de desempeño del 50%.",
+    "maintainStreak": "Racha de {count} días mantenida. Continúa operando en alta frecuencia para recompensas superiores.",
+    "success": "Recompensa de {amount} puntos acreditada con éxito.",
+    "streakProgress": "Progreso de Sincronía",
+    "errors": {
+      "claimFailed": "Fallo técnico al reclamar recompensa.",
+      "generic": "Ocurrió un error inesperado en el procesamiento."
+    }
   }
 }

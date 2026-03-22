@@ -8,6 +8,7 @@ import {
   createSuccessResponse,
 } from '@/lib/types/api-response';
 import { PublicationRequest } from '@/lib/types/collections';
+import { withSecurity } from '@/lib/utils/api-utils';
 import { handleServiceError, logError } from '@/lib/utils/error-handler';
 import {
   validateAdditionalInfo,
@@ -18,7 +19,7 @@ import {
 import { getServerSession } from 'next-auth/next';
 import { NextRequest, NextResponse } from 'next/server';
 
-export async function POST(request: NextRequest) {
+export const POST = withSecurity(async (request: NextRequest) => {
   try {
     const session = await getServerSession(authOptions);
 
@@ -102,11 +103,9 @@ export async function POST(request: NextRequest) {
 
     // Get music details to validate it exists and belongs to user
     const userMusicsCollection = await getUserMusicsCollection();
-    // Try to find by songId first, then by _id
     let music = await userMusicsCollection.findOne({ songId: musicId });
 
     if (!music) {
-      // Try to find by _id in case the musicId is actually the MongoDB _id
       try {
         const { ObjectId } = await import('mongodb');
         if (ObjectId.isValid(musicId)) {
@@ -115,11 +114,10 @@ export async function POST(request: NextRequest) {
           });
         }
       } catch (e) {
-        // Continue if not a valid ObjectId
+        console.error('Error finding publication request:', e);
       }
     }
 
-    // If still not found, try searching by any field that might contain the musicId
     if (!music) {
       music = await userMusicsCollection.findOne({
         $or: [{ songId: musicId }, { _id: musicId }, { id: musicId }],
@@ -210,10 +208,8 @@ export async function POST(request: NextRequest) {
       await publicationRequestsCollection.insertOne(publicationRequest);
 
     console.log(
-      `[PUBLICATION_REQUEST] New request from ${session.user.email} for music ${musicId} (${requestedPointPrice} points)`
+      `[PUBLICATION_REQUEST] New request from ${session.user.email} for music ${musicId}`
     );
-
-    // TODO: Notify admins of new request (implement notification system)
 
     return NextResponse.json(
       createSuccessResponse({
@@ -235,4 +231,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

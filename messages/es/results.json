@@ -1,25 +1,36 @@
 {
   "results": {
-    "title": "Resultados",
-    "errorLoading": "Error al cargar resultados:",
-    "backToSongs": "Volver a Canciones",
-    "noResults": "No hay resultados para mostrar.",
-    "replay": "Reproducir",
-    "board": "Tabla",
-    "songs": "Canciones",
-    "socialShare": "Compartir",
-    "shareLinkVia": "Comparte este enlace via",
-    "copyLink": "Copiar Enlace",
-    "copy": "Copiar",
-    "copied": "¡Copiado!",
-    "unknownSong": "Canción Desconocida",
-    "rankingUnavailable": "Clasificación no disponible para canciones subidas.",
-    "openShare": "Abrir Menú de Compartir",
-    "summaryExcellent": "¡Excelente Desempeño!",
-    "summaryGreat": "¡Buen Trabajo!",
-    "summaryGood": "¡Buen Esfuerzo!",
-    "perfect": "Perfectas",
-    "good": "Buenas",
-    "miss": "Fallas"
+    "title": "DESEMPEÑO TÉCNICO",
+    "errorLoading": "Fallo en la sincronización de datos:",
+    "backToSongs": "Volver al Catálogo",
+    "noResults": "No se identificaron registros de desempeño.",
+    "replay": "Reiniciar",
+    "board": "Ranking",
+    "songs": "Catálogo",
+    "socialShare": "Compartir Resultados",
+    "shareLinkVia": "Compartir vía:",
+    "copyLink": "Enlace de Desempeño",
+    "copy": "Copiar Enlace",
+    "copied": "¡Enlace Copiado!",
+    "unknownSong": "Pista No Identificada",
+    "rankingUnavailable": "Ranking no disponible para contenidos no homologados.",
+    "openShare": "Opciones de Compartir",
+    "summaryExcellent": "¡Desempeño Excepcional!",
+    "summaryGreat": "¡Alta Fidelidad!",
+    "summaryGood": "¡Sincronía Estable!",
+    "perfect": "Críticos",
+    "good": "Sincronizados",
+    "miss": "Inconsistencias",
+    "watchReplay": "Analizar Ejecución",
+    "interrupted": "Ejecución Interrumpida",
+    "shareMessage": "¡Logré {score} puntos con {accuracy}% de precisión en la pista {songName}. ¡Desafía mi récord en Rhyffy!",
+    "meta": {
+      "title": "Rhyffy: ¡{score} puntos!",
+      "description": "Logré {score} puntos con {accuracy}% de precisión en Rhyffy. ¿Puedes superar este desempeño?",
+      "alt": "Resultados de Desempeño Rhyffy"
+    },
+    "errors": {
+      "fetchFailed": "Error técnico al recuperar datos de la partida."
+    }
   }
 }

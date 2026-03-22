@@ -1,0 +1,50 @@
+{
+  "badge": "PROTOCOLO DE PRIVACIDADE",
+  "title": "PRIVACIDADE",
+  "highlight": "PROTOCOLO",
+  "description": "A transparência é a base da nossa frequência. Saiba como o Rhyffy lida com sua presença digital e de áudio.",
+  "sections": [
+    {
+      "title": "Processamento Neural de Áudio",
+      "content": "O Rhyffy usa IA avançada para analisar as frequências, transientes e metadados emocionais do seu áudio. Não armazenamos arquivos de áudio brutos por mais tempo que o necessário para a análise da sessão, a menos que explicitamente salvos por você no Studio. O processamento ocorre em tempo real usando nossos algoritmos proprietários que extraem padrões rítmicos sem reter cópias de suas tracks originais."
+    },
+    {
+      "title": "Coleta de Dados e Criptografia",
+      "content": "Seus dados de desempenho (precisão, tempo, maestria) são criptografados e sincronizados em seus dispositivos. Usamos criptografia SSL padrão da indústria (AES-256) e protocolos OAuth 2.0 modernos para garantir que sua identidade rítmica permaneça segura. Toda a transmissão de dados ocorre via HTTPS e informações sensíveis são armazenadas usando técnicas de hashing salteado."
+    },
+    {
+      "title": "Metadados Comportamentais",
+      "content": "Analisamos seus estilos de jogo para melhorar a geração de padrões de notas por IA. Esses dados são anonimizados e usados exclusivamente para refinar o 'Sistema de Feedback Cinético' para todos os usuários. Dados comportamentais incluem precisão de tempo, progressão de velocidade, preferências de dificuldade e padrões de interação com a interface."
+    },
+    {
+      "title": "Infraestrutura em Nuvem",
+      "content": "Nossos servidores são distribuídos globalmente para garantir a menor latência possível. Os dados são armazenados em centros de dados seguros com acesso físico e digital estritamente controlado. Fazemos parcerias com provedores de nuvem líderes que cumprem os padrões SOC 2 Type II, ISO 27001 e GDPR."
+    },
+    {
+      "title": "Informações Pessoais",
+      "content": "Coletamos o mínimo de informações pessoais necessárias para a criação da conta e autenticação. Isso inclui endereço de e-mail, nome de usuário e foto de perfil. Nunca vendemos ou alugamos suas informações pessoais para terceiros. Os dados pessoais são processados apenas para fornecer e melhorar nossos serviços."
+    },
+    {
+      "title": "Retenção de Dados",
+      "content": "Arquivos de áudio são excluídos automaticamente de nossos servidores dentro de 24 horas após o processamento, a menos que explicitamente salvos por você em sua conta no Studio. Dados de desempenho são retidos por 2 anos para manter seu histórico de progresso. Você pode solicitar a exclusão de sua conta e todos os dados associados a qualquer momento através das configurações do seu perfil."
+    },
+    {
+      "title": "Serviços de Terceiros",
+      "content": "Integramos com serviços de terceiros confiáveis para autenticação (Google, Apple, Discord), análises (Google Analytics) e processamento de pagamentos (Stripe). Esses serviços têm suas próprias políticas de privacidade e encorajamos você a revisá-las. Só compartilhamos dados com terceiros conforme necessário para fornecer nossos serviços."
+    }
+  ],
+  "cookiePolicy": {
+    "title": "Política de Cookies",
+    "content": "O Rhyffy utiliza cookies e tecnologias de rastreamento semelhantes para melhorar sua experiência e analisar nossos serviços. Usamos cookies de sessão (temporários) e cookies persistentes (longo prazo) para fins de autenticação, armazenamento de preferências e análises.",
+    "essential": "Cookies Essenciais: Necessários para a funcionalidade principal",
+    "performance": "Cookies de Desempenho: Nos ajudam a entender como os usuários interagem com nosso serviço",
+    "functionality": "Cookies de Funcionalidade: Lembram suas preferências e configurações",
+    "targeting": "Cookies de Segmentação: Usados para fornecer conteúdo e publicidade relevantes"
+  },
+  "footer": {
+    "quote": "O seu ritmo é seu. Nós apenas fornecemos a tela.",
+    "author": "Equipe Rhyffy",
+    "lastUpdated": "Última atualização: 5 de fevereiro de 2026",
+    "contact": "Contato: privacy@rhyffy.com"
+  }
+}

@@ -1,25 +1,36 @@
 {
   "results": {
-    "title": "結果",
-    "errorLoading": "結果の読み込みエラー:",
-    "backToSongs": "曲に戻る",
-    "noResults": "表示する結果がありません。",
-    "replay": "リプレイ",
-    "board": "ボード",
-    "songs": "曲",
-    "socialShare": "ソーシャルシェア",
-    "shareLinkVia": "このリンクを以下でシェア",
-    "copyLink": "リンクをコピー",
-    "copy": "コピー",
-    "copied": "コピーしました！",
-    "unknownSong": "不明な曲",
-    "rankingUnavailable": "アップロードされた曲のランキングは利用できません。",
-    "openShare": "シェアメニューを開く",
-    "summaryExcellent": "素晴らしいパフォーマンス！",
-    "summaryGreat": "素晴らしい仕事！",
-    "summaryGood": "良い努力！",
-    "perfect": "パーフェクト",
-    "good": "グッド",
-    "miss": "ミス"
+    "title": "テクニカルパフォーマンス",
+    "errorLoading": "データの同期に失敗しました:",
+    "backToSongs": "カタログに戻る",
+    "noResults": "パフォーマンス記録が見つかりませんでした。",
+    "replay": "リスタート",
+    "board": "ランキング",
+    "songs": "カタログ",
+    "socialShare": "結果を共有",
+    "shareLinkVia": "共有方法:",
+    "copyLink": "パフォーマンスリンク",
+    "copy": "リンクをコピー",
+    "copied": "リンクをコピーしました！",
+    "unknownSong": "未定義のトラック",
+    "rankingUnavailable": "未承認コンテンツのランキングは利用できません。",
+    "openShare": "共有オプション",
+    "summaryExcellent": "卓越したパフォーマンス！",
+    "summaryGreat": "高い忠実度！",
+    "summaryGood": "安定した同期！",
+    "perfect": "クリティカル",
+    "good": "シンクロナイズド",
+    "miss": "インコンシステンシー",
+    "watchReplay": "実行を分析",
+    "interrupted": "実行が中断されました",
+    "shareMessage": "トラック {songName} で {accuracy}% の精度、{score} ポイントを達成しました。Rhyffyで私の記録に挑戦してみてください！",
+    "meta": {
+      "title": "Rhyffy: {score} ポイント！",
+      "description": "Rhyffyで {accuracy}% の精度、{score} ポイントを達成しました。このパフォーマンスを超えることができますか？",
+      "alt": "Rhyffy パフォーマンス結果"
+    },
+    "errors": {
+      "fetchFailed": "マッチデータの取得中に技術的なエラーが発生しました。"
+    }
   }
 }

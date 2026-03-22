@@ -13,8 +13,7 @@ import { SubscriptionPlan, UserPoints, iconMap } from './components/UserPoints';
 export function SubscriptionClient() {
   const { t } = useIntl();
   const { data: session } = useSession();
-  const { createCheckoutSession, isLoading: stripeLoading } =
-    useStripeCheckout();
+  const { createCheckoutSession } = useStripeCheckout();
   const [userPoints, setUserPoints] = useState<UserPoints>({
     points: 0,
     premiumFeatures: [],
@@ -46,7 +45,7 @@ export function SubscriptionClient() {
       }
     } catch (error) {
       console.error('Error fetching subscription plans:', error);
-      toast.error('Failed to load subscription plans');
+      toast.error(t('messages.loadPlansError', 'subscription'));
     } finally {
       setPlansLoading(false);
     }
@@ -68,9 +67,14 @@ export function SubscriptionClient() {
   };
 
   const subscribeToPlan = async (plan: SubscriptionPlan) => {
-    if (!session?.user?.email) return toast.error('Please login to subscribe');
-    if (userPoints.hasActiveSubscription)
-      return toast.error('You already have an active subscription');
+    if (!session?.user?.email) {
+      toast.error(t('messages.loginRequired', 'subscription'));
+      return;
+    }
+    if (userPoints.hasActiveSubscription) {
+      toast.error(t('messages.alreadySubscribed', 'subscription'));
+      return;
+    }
 
     setCurrentSubscribing(plan.id);
 

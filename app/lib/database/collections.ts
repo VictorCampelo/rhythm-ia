@@ -209,3 +209,20 @@ export const getUserMusicUploadsCollection = async () => {
   const client = await clientPromise;
   return client.db().collection('userMusicUploads');
 };
+
+// Conversion audits collection
+export interface ConversionAudit {
+  _id?: string;
+  adminEmail: string;
+  originalSongId: string;
+  systemMusicId: string;
+  conversionReason: string;
+  pentestObjective?: string;
+  validationResult: any;
+  timestamp: Date;
+}
+
+export const getConversionAuditsCollection = async () => {
+  const client = await clientPromise;
+  return client.db().collection<ConversionAudit>('conversion_audits');
+};

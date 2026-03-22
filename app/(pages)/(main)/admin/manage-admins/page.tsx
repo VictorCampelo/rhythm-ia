@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -26,9 +26,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
+import { useIntl } from '@/providers/IntlProvider';
+import { CheckCircle, Plus, Search, Trash2, XCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Search, Plus, Trash2, CheckCircle, XCircle } from 'lucide-react';
 
 interface AdminUser {
   email: string;
@@ -41,6 +42,7 @@ interface AdminUser {
 }
 
 export default function ManageAdminsPage() {
+  const { t } = useIntl();
   const [admins, setAdmins] = useState<AdminUser[]>([]);
   const [filteredAdmins, setFilteredAdmins] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -73,10 +75,13 @@ export default function ManageAdminsPage() {
       if (data.success) {
         setAdmins(data.data.users);
       } else {
-        toast.error(data.error?.message || 'Failed to fetch admins');
+        toast.error(
+          data.error?.message || t('manageAdmins.messages.fetchError', 'admin')
+        );
       }
     } catch (error) {
-      toast.error('Error fetching admins');
+      console.error('Error fetching admins:', error);
+      toast.error(t('manageAdmins.messages.fetchError', 'admin'));
     } finally {
       setLoading(false);
     }
@@ -114,7 +119,7 @@ export default function ManageAdminsPage() {
 
   const handleAddAdmin = async () => {
     if (!newAdminEmail || !newAdminRole) {
-      toast.error('Email and role are required');
+      toast.error(t('manageAdmins.messages.addError', 'admin'));
       return;
     }
 
@@ -134,17 +139,20 @@ export default function ManageAdminsPage() {
       const data = await response.json();
 
       if (data.success) {
-        toast.success('Admin added successfully');
+        toast.success(t('manageAdmins.messages.addSuccess', 'admin'));
         setNewAdminEmail('');
         setNewAdminName('');
         setNewAdminRole('moderator');
         setShowAddForm(false);
         fetchAdmins(); // Refresh the list
       } else {
-        toast.error(data.error?.message || 'Failed to add admin');
+        toast.error(
+          data.error?.message || t('manageAdmins.messages.addError', 'admin')
+        );
       }
     } catch (error) {
-      toast.error('Error adding admin');
+      console.error('Error adding admin:', error);
+      toast.error(t('manageAdmins.messages.addError', 'admin'));
     }
   };
 
@@ -166,24 +174,21 @@ export default function ManageAdminsPage() {
       const data = await response.json();
 
       if (data.success) {
-        toast.success(
-          `Admin ${!currentStatus ? 'activated' : 'deactivated'} successfully`
-        );
+        toast.success(t('manageAdmins.messages.updateSuccess', 'admin'));
         fetchAdmins(); // Refresh the list
       } else {
-        toast.error(data.error?.message || 'Failed to update admin status');
+        toast.error(
+          data.error?.message || t('manageAdmins.messages.updateError', 'admin')
+        );
       }
     } catch (error) {
-      toast.error('Error updating admin status');
+      console.error('Error:', error);
+      toast.error(t('manageAdmins.messages.updateError', 'admin'));
     }
   };
 
   const handleDeleteAdmin = async (email: string) => {
-    if (
-      !confirm(
-        `Are you sure you want to remove ${email} from admin list? This action cannot be undone.`
-      )
-    ) {
+    if (!confirm(t('manageAdmins.table.confirmDelete', 'admin', { email }))) {
       return;
     }
 
@@ -198,13 +203,16 @@ export default function ManageAdminsPage() {
       const data = await response.json();
 
       if (data.success) {
-        toast.success('Admin removed successfully');
+        toast.success(t('manageAdmins.messages.removeSuccess', 'admin'));
         fetchAdmins(); // Refresh the list
       } else {
-        toast.error(data.error?.message || 'Failed to remove admin');
+        toast.error(
+          data.error?.message || t('manageAdmins.messages.removeError', 'admin')
+        );
       }
     } catch (error) {
-      toast.error('Error removing admin');
+      console.error('Error:', error);
+      toast.error(t('manageAdmins.messages.removeError', 'admin'));
     }
   };
 
@@ -225,14 +233,16 @@ export default function ManageAdminsPage() {
     <div className='container mx-auto p-6 space-y-6'>
       <div className='flex items-center justify-between'>
         <div>
-          <h1 className='text-3xl font-bold'>Manage Admins</h1>
+          <h1 className='text-3xl font-bold uppercase tracking-tighter'>
+            {t('manageAdmins.title', 'admin')}
+          </h1>
           <p className='text-muted-foreground'>
-            Add, remove, and manage administrators for the platform
+            {t('manageAdmins.subtitle', 'admin')}
           </p>
         </div>
         <Button onClick={() => setShowAddForm(!showAddForm)}>
           <Plus className='w-4 h-4 mr-2' />
-          Add Admin
+          {t('manageAdmins.addAdmin', 'admin')}
         </Button>
       </div>
 
@@ -240,15 +250,17 @@ export default function ManageAdminsPage() {
       {showAddForm && (
         <Card>
           <CardHeader>
-            <CardTitle>Add New Admin</CardTitle>
+            <CardTitle>{t('manageAdmins.form.title', 'admin')}</CardTitle>
             <CardDescription>
-              Add a new administrator to the system
+              {t('manageAdmins.form.description', 'admin')}
             </CardDescription>
           </CardHeader>
           <CardContent className='space-y-4'>
             <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
               <div className='space-y-2'>
-                <Label htmlFor='email'>Email *</Label>
+                <Label htmlFor='email'>
+                  {t('manageAdmins.form.email', 'admin')} *
+                </Label>
                 <Input
                   id='email'
                   type='email'
@@ -258,7 +270,9 @@ export default function ManageAdminsPage() {
                 />
               </div>
               <div className='space-y-2'>
-                <Label htmlFor='name'>Name</Label>
+                <Label htmlFor='name'>
+                  {t('manageAdmins.form.name', 'admin')}
+                </Label>
                 <Input
                   id='name'
                   type='text'
@@ -268,7 +282,9 @@ export default function ManageAdminsPage() {
                 />
               </div>
               <div className='space-y-2'>
-                <Label htmlFor='role'>Role *</Label>
+                <Label htmlFor='role'>
+                  {t('manageAdmins.form.role', 'admin')} *
+                </Label>
                 <Select
                   value={newAdminRole}
                   onValueChange={value => setNewAdminRole(value as any)}
@@ -277,18 +293,26 @@ export default function ManageAdminsPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value='admin'>Admin</SelectItem>
-                    <SelectItem value='moderator'>Moderator</SelectItem>
-                    <SelectItem value='curator'>Curator</SelectItem>
+                    <SelectItem value='admin'>
+                      {t('manageAdmins.form.roles.admin', 'admin')}
+                    </SelectItem>
+                    <SelectItem value='moderator'>
+                      {t('manageAdmins.form.roles.moderator', 'admin')}
+                    </SelectItem>
+                    <SelectItem value='curator'>
+                      {t('manageAdmins.form.roles.curator', 'admin')}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div className='flex justify-end gap-2'>
               <Button variant='outline' onClick={() => setShowAddForm(false)}>
-                Cancel
+                {t('manageAdmins.form.actions.cancel', 'admin')}
               </Button>
-              <Button onClick={handleAddAdmin}>Add Admin</Button>
+              <Button onClick={handleAddAdmin}>
+                {t('manageAdmins.form.actions.submit', 'admin')}
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -297,18 +321,18 @@ export default function ManageAdminsPage() {
       {/* Filters */}
       <Card>
         <CardHeader>
-          <CardTitle>Filters</CardTitle>
+          <CardTitle>{t('manageAdmins.filters.title', 'admin')}</CardTitle>
           <CardDescription>
-            Filter admin list by various criteria
+            {t('manageAdmins.filters.description', 'admin')}
           </CardDescription>
         </CardHeader>
         <CardContent className='flex flex-col sm:flex-row gap-4'>
           <div className='flex-1'>
-            <Label>Search</Label>
+            <Label>{t('manageAdmins.filters.search', 'admin')}</Label>
             <div className='relative'>
               <Search className='absolute left-2 top-2.5 h-4 w-4 text-muted-foreground' />
               <Input
-                placeholder='Search by email, name, or role...'
+                placeholder={t('manageAdmins.filters.search', 'admin')}
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 className='pl-8'
@@ -316,28 +340,42 @@ export default function ManageAdminsPage() {
             </div>
           </div>
           <div>
-            <Label>Role</Label>
+            <Label>{t('manageAdmins.filters.role', 'admin')}</Label>
             <select
               value={roleFilter}
               onChange={e => setRoleFilter(e.target.value)}
               className='w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
             >
-              <option value='all'>All Roles</option>
-              <option value='admin'>Admin</option>
-              <option value='moderator'>Moderator</option>
-              <option value='curator'>Curator</option>
+              <option value='all'>
+                {t('manageAdmins.filters.allRoles', 'admin')}
+              </option>
+              <option value='admin'>
+                {t('manageAdmins.form.roles.admin', 'admin')}
+              </option>
+              <option value='moderator'>
+                {t('manageAdmins.form.roles.moderator', 'admin')}
+              </option>
+              <option value='curator'>
+                {t('manageAdmins.form.roles.curator', 'admin')}
+              </option>
             </select>
           </div>
           <div>
-            <Label>Status</Label>
+            <Label>{t('manageAdmins.filters.status', 'admin')}</Label>
             <select
               value={activeFilter}
               onChange={e => setActiveFilter(e.target.value)}
               className='w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
             >
-              <option value='all'>All Status</option>
-              <option value='true'>Active</option>
-              <option value='false'>Inactive</option>
+              <option value='all'>
+                {t('manageAdmins.filters.allStatus', 'admin')}
+              </option>
+              <option value='true'>
+                {t('manageAdmins.filters.active', 'admin')}
+              </option>
+              <option value='false'>
+                {t('manageAdmins.filters.inactive', 'admin')}
+              </option>
             </select>
           </div>
         </CardContent>
@@ -346,9 +384,13 @@ export default function ManageAdminsPage() {
       {/* Admin Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Admin Users ({filteredAdmins.length})</CardTitle>
+          <CardTitle>
+            {t('manageAdmins.table.title', 'admin', {
+              count: filteredAdmins.length.toString(),
+            })}
+          </CardTitle>
           <CardDescription>
-            List of all administrators in the system
+            {t('manageAdmins.table.description', 'admin')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -358,19 +400,31 @@ export default function ManageAdminsPage() {
             </div>
           ) : filteredAdmins.length === 0 ? (
             <div className='text-center py-8 text-muted-foreground'>
-              <p>No admins found with current filters</p>
+              <p>{t('manageAdmins.table.noResults', 'admin')}</p>
             </div>
           ) : (
             <div className='rounded-md border overflow-hidden'>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Created</TableHead>
-                    <TableHead>Actions</TableHead>
+                    <TableHead>
+                      {t('manageAdmins.table.email', 'admin')}
+                    </TableHead>
+                    <TableHead>
+                      {t('manageAdmins.table.name', 'admin')}
+                    </TableHead>
+                    <TableHead>
+                      {t('manageAdmins.table.role', 'admin')}
+                    </TableHead>
+                    <TableHead>
+                      {t('manageAdmins.table.status', 'admin')}
+                    </TableHead>
+                    <TableHead>
+                      {t('manageAdmins.table.created', 'admin')}
+                    </TableHead>
+                    <TableHead>
+                      {t('manageAdmins.table.actions', 'admin')}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -382,8 +436,7 @@ export default function ManageAdminsPage() {
                       <TableCell>{admin.name || '-'}</TableCell>
                       <TableCell>
                         <Badge className={getRoleColor(admin.role)}>
-                          {admin.role.charAt(0).toUpperCase() +
-                            admin.role.slice(1)}
+                          {t(`manageAdmins.form.roles.${admin.role}`, 'admin')}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -391,12 +444,16 @@ export default function ManageAdminsPage() {
                           {admin.isActive ? (
                             <>
                               <CheckCircle className='w-4 h-4 text-green-500' />
-                              <span>Active</span>
+                              <span>
+                                {t('manageAdmins.table.active', 'admin')}
+                              </span>
                             </>
                           ) : (
                             <>
                               <XCircle className='w-4 h-4 text-red-500' />
-                              <span>Inactive</span>
+                              <span>
+                                {t('manageAdmins.table.inactive', 'admin')}
+                              </span>
                             </>
                           )}
                         </div>
@@ -413,7 +470,9 @@ export default function ManageAdminsPage() {
                               handleToggleActive(admin.email, admin.isActive)
                             }
                           >
-                            {admin.isActive ? 'Deactivate' : 'Activate'}
+                            {admin.isActive
+                              ? t('manageAdmins.table.deactivate', 'admin')
+                              : t('manageAdmins.table.activate', 'admin')}
                           </Button>
                           <Button
                             variant='outline'

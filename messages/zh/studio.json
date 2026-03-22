@@ -85,5 +85,10 @@
     "save": "保存"
   },
   "preview": "预览",
-  "download": "下载"
+  "mobileWarning": {
+    "title": "推荐使桌面端环境",
+    "description": "Rhyffy Studio 是针对桌面端界面优化的精密度工具。为了确保在创作和编辑地图时获得最佳体验，请使用电脑进行操作。",
+    "resolution": "推荐最小屏幕宽度：1024px",
+    "icon": "🖥️"
+  }
 }

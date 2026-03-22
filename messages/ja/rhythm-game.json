@@ -36,7 +36,10 @@
     "loadingAudio": "オーディオを読み込み中...",
     "ready": "準備完了！",
     "downloadingData": "データをダウンロード中...",
-    "waitingForAd": "広告を待機中..."
+    "waitingForAd": "広告を待機中...",
+    "loadingReplay": "リプレイを読み込み中...",
+    "fetchingSongData": "曲のデータを取得中...",
+    "replayReady": "リプレイの準備が完了しました！"
   },
   "healthBar": {
     "danger": "危険！",

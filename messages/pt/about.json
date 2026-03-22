@@ -1,40 +1,44 @@
 {
-  "badge": "O Protocolo Rhyffy",
-  "title": "ALÉM DA",
-  "highlight": "MEDIDA",
-  "heroDescription": "Fundado em 2026, o Rhyffy nasceu de uma obsessão simples: tornar o ritmo tangível.",
+  "badge": "Sistema Rhyffy",
+  "title": "DOMINE O",
+  "highlight": "RITMO",
+  "heroDescription": "Desenvolvido para entusiastas, o Rhyffy transforma áudio em desafios rítmicos de alta precisão.",
   "experience": {
-    "title": "NOSSA FREQUÊNCIA",
-    "p1": "Acreditamos que a música é mais do que apenas som — é uma experiência geométrica. O Rhyffy usa análise neural proprietária para 'ver' a música, traduzindo cada transiente e sobretom em cinética interativa. Nossa missão é preencher a lacuna entre a audição passiva e a performance ativa por meio da engenharia de precisão.",
-    "p2": "O que começou como um pequeno projeto experimental de laboratório evoluiu para um ecossistema global para ritmistas, performers e engenheiros de áudio. Ao aproveitar o processamento de sinal avançado e a renderização de baixa latência, fornecemos uma plataforma onde o ritmo não é apenas ouvido, mas sentido e dominado."
+    "title": "NOSSA MISSÃO",
+    "p1": "Acreditamos que o ritmo exige precisão absoluta. O Rhyffy utiliza processamento avançado para analisar faixas musicais, identificando padrões rítmicos e transientes para criar uma experiência de gameplay síncrona e desafiadora.",
+    "p2": "Nossa plataforma oferece ferramentas para que jogadores e criadores alcancem a performance máxima. Com foco em baixa latência e resposta imediata, o ritmo é o centro de cada interação.",
+    "founding": "Fundação",
+    "potential": "Potencial"
   },
   "technicalEdge": {
-    "title": "A VANTAGEM TÉCNICA",
+    "title": "TECNOLOGIA E PERFORMANCE",
+    "engineBadge": "O Motor Principal",
     "decomposition": {
-      "title": "DECOMPOSIÇÃO DE SINAL",
-      "content": "Nosso mecanismo utiliza a Transformada de Fourier de Tempo Curto (STFT) combinada com redes neurais recursivas para isolar componentes rítmicos de áudios complexos. Isso permite a geração de mapas de notas que estão matematicamente alinhados com os transientes do áudio de origem, garantindo que cada interação pareça naturalmente sincronizada."
+      "title": "ANÁLISE DE ÁUDIO",
+      "content": "Utilizamos algoritmos de processamento de sinal para extrair componentes rítmicos com precisão. Isso permite a criação de mapas de notas perfeitamente alinhados ao tempo da música."
     },
     "feedback": {
-      "title": "FEEDBACK CINÉTICO",
-      "content": "O 'Sistema de Feedback Cinético' do Rhyffy foi projetado para minimizar o atraso de entrada para faixas sub-milissegundos. Ao ignorar o enfileiramento de eventos tradicional do navegador e utilizar APIs de temporização de alta precisão, garantimos que seu desempenho seja medido com a precisão exigida por ritmistas profissionais."
+      "title": "RESPOSTA INSTANTÂNEA",
+      "content": "O motor de jogo foi otimizado para latência mínima. Ao priorizar o processamento de entrada, garantimos que cada ação seja registrada com a exatidão necessária para o cenário competitivo."
     }
   },
   "values": {
     "fidelity": {
-      "title": "Fidelidade Neural",
-      "content": "Ultrapassamos os limites da análise de áudio usando redes neurais para garantir que cada nota pareça matematicamente perfeita, mas artisticamente emocionante."
+      "title": "Sincronia Perfeita",
+      "content": "Garantimos que cada nota esteja alinhada ao tempo real da música, proporcionando um desafio justo e recompensador."
     },
     "freedom": {
-      "title": "Liberdade Criativa",
-      "content": "O Rhyffy Studio foi construído para criadores. Fornecemos as ferramentas para traduzir qualquer frequência em uma obra-prima visual jogável."
+      "title": "Criação de Mapas",
+      "content": "Ferramentas profissionais para transformar qualquer faixa em um desafio jogável, permitindo total controle sobre a estrutura rítmica."
     },
     "community": {
-      "title": "Comunidade Primeiro",
-      "content": "O ritmo é uma linguagem universal. Nossa plataforma foi projetada para conectar jogadores e criadores em todo o mundo por meio da ressonância compartilhada."
+      "title": "Comunidade Global",
+      "content": "Conectamos jogadores e criadores em uma plataforma dedicada à evolução constante da cena de jogos de ritmo."
     }
   },
   "join": {
-    "title": "JUNTE-SE À RESSONÂNCIA",
-    "description": "Seja você um ouvinte casual ou um mapeador profissional, há um pulso esperando por você."
+    "title": "COMECE SUA JORNADA",
+    "description": "Participe da comunidade, supere desafios e domine as paradas de sucesso.",
+    "button": "Jogar Agora"
   }
 }

@@ -15,19 +15,19 @@
   "alreadySubscribed": "已订阅",
   "subscribeNow": "立即订阅",
   "plans": {
-    "premiumMonthly": {
+    "premium_monthly": {
       "name": "高级月度",
       "description": "月度解锁所有高级功能"
     },
-    "premiumYearly": {
+    "premium_yearly": {
       "name": "高级年度",
       "description": "年度解锁所有高级功能（节省20%）"
     },
-    "premiumPlusMonthly": {
+    "premium_plus_monthly": {
       "name": "高级加月度",
       "description": "所有功能 + 创作者工具月度"
     },
-    "premiumPlusYearly": {
+    "premium_plus_yearly": {
       "name": "高级加年度",
       "description": "所有功能 + 创作者工具年度（节省25%）"
     }
@@ -83,6 +83,38 @@
     "popular": "热门",
     "bestValue": "最佳价值",
     "save": "节省{discount}%"
+  },
+  "trust": {
+    "instantAccess": {
+      "title": "即时访问",
+      "text": "付款后立即开始畅玩高级内容。"
+    },
+    "keepProgress": {
+      "title": "保留进度",
+      "text": "升级后您的所有统计数据和分数都将保留。"
+    },
+    "cancelAnytime": {
+      "title": "随时取消",
+      "text": "无合约限制。您决定停留多久。"
+    }
+  },
+  "checkout": {
+    "success": {
+      "points": "购买完成。{amount} 点数已存入您的账户。",
+      "subscription": "订阅已激活。高级功能已解锁。",
+      "generic": "付款处理成功。"
+    },
+    "canceled": "用户取消了交易。",
+    "errors": {
+      "sessionFailed": "初始化结账会话失败。",
+      "invalidResponse": "无效的付款响应。",
+      "processingFailed": "处理交易时出错。"
+    }
+  },
+  "messages": {
+    "loginRequired": "请登录您的账户以订阅。",
+    "alreadySubscribed": "您已经拥有有效的订阅。",
+    "loadPlansError": "加载订阅计划失败。"
   },
   "buttons": {
     "subscribeNow": "立即订阅",

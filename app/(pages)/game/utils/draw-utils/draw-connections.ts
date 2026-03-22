@@ -67,8 +67,7 @@ const drawFuseSpark = (
   x: number,
   y: number,
   radius: number,
-  intensity: number = 1,
-  _color: string = '#ffd700'
+  intensity: number = 1
 ) => {
   ctx.fillStyle = `rgba(255, 230, 120, ${Math.min(1, intensity * 0.85)})`;
   ctx.beginPath();
@@ -253,8 +252,7 @@ export const drawGroupConnections = (
             fuseHead.x,
             fuseHead.y,
             sparkRadius,
-            sparkIntensity,
-            groupColor
+            sparkIntensity
           );
         }
       } else {

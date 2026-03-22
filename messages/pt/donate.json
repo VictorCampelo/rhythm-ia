@@ -1,0 +1,29 @@
+{
+  "badge": "GARANTA O FUTURO",
+  "title": "GARANTA O",
+  "highlight": "FUTURO",
+  "description": "O Rhyffy é um projeto independente. Suas contribuições nos ajudam a manter os servidores, refinar os modelos de IA e manter a frequência pura e livre de anúncios.",
+  "tiers": [
+    {
+      "name": "Apoiador de Pulso",
+      "amount": "R$ 25",
+      "desc": "Abasteça nossos desenvolvedores com café e boas vibrações."
+    },
+    {
+      "name": "Patrono da Ressonância",
+      "popularLabel": "Maior Impacto",
+      "amount": "R$ 75",
+      "desc": "Financie diretamente a pesquisa de processamento de áudio neural."
+    },
+    {
+      "name": "Arquiteto do Sistema",
+      "amount": "R$ 250+",
+      "desc": "Torne-se um pilar fundamental da base do Rhyffy."
+    }
+  ],
+  "perks": {
+    "title": "STATUS HONORÁRIO",
+    "description": "Todos os apoiadores recebem uma insígnia única de 'Ressonante' em seu perfil e acesso antecipado a ferramentas experimentais no Studio."
+  },
+  "footer": "Criptografado / Anônimo / Seguro"
+}

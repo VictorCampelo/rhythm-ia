@@ -233,7 +233,13 @@ export default class CoreAudioProcessor {
     const chunk = audioData.slice(start, end);
     const timeOffset = start / sampleRate;
 
-    return detectOnsets(chunk, sampleRate, difficulty, settings, globalStats).map(onset => ({
+    return detectOnsets(
+      chunk,
+      sampleRate,
+      difficulty,
+      settings,
+      globalStats
+    ).map(onset => ({
       ...onset,
       time: onset.time + timeOffset,
     }));

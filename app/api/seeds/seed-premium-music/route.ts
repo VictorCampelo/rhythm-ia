@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/database/connection';
+import { withSeedAuth, withSecurity } from '@/lib/utils/api-utils';
 
 const premiumMusic = [
   {
@@ -106,56 +107,58 @@ const premiumMusic = [
   },
 ];
 
-export async function POST() {
-  try {
-    const { db } = await connectToDatabase();
+export const POST = withSecurity(
+  withSeedAuth(async () => {
+    try {
+      const { db } = await connectToDatabase();
 
-    // Add exclusive music to the musics collection
-    const musicDocuments = premiumMusic.map(music => ({
-      ...music,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      notes: {
-        easy: [],
-        medium: [],
-        hard: [],
-      },
-      playCount: 0,
-      averageScore: 0,
-      isProcessed: false, // Will need to be processed by the audio pipeline
-    }));
+      // Add exclusive music to the musics collection
+      const musicDocuments = premiumMusic.map(music => ({
+        ...music,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        notes: {
+          easy: [],
+          medium: [],
+          hard: [],
+        },
+        playCount: 0,
+        averageScore: 0,
+        isProcessed: false, // Will need to be processed by the audio pipeline
+      }));
 
-    // Check if exclusive music already exists
-    const existingMusic = await db
-      .collection('musics')
-      .find({ isExclusive: true })
-      .toArray();
+      // Check if exclusive music already exists
+      const existingMusic = await db
+        .collection('musics')
+        .find({ isExclusive: true })
+        .toArray();
 
-    if (existingMusic.length > 0) {
-      // Update existing exclusive music
-      for (const music of musicDocuments) {
-        await db
-          .collection('musics')
-          .updateOne(
-            { title: music.title, artist: music.artist },
-            { $set: { ...music, updatedAt: new Date() } },
-            { upsert: true }
-          );
+      if (existingMusic.length > 0) {
+        // Update existing exclusive music
+        for (const music of musicDocuments) {
+          await db
+            .collection('musics')
+            .updateOne(
+              { title: music.title, artist: music.artist },
+              { $set: { ...music, updatedAt: new Date() } },
+              { upsert: true }
+            );
+        }
+      } else {
+        // Insert new exclusive music
+        await db.collection('musics').insertMany(musicDocuments);
       }
-    } else {
-      // Insert new exclusive music
-      await db.collection('musics').insertMany(musicDocuments);
-    }
 
-    return NextResponse.json({
-      message: 'Premium music seeded successfully',
-      musicCount: premiumMusic.length,
-    });
-  } catch (error) {
-    console.error('Error seeding premium music:', error);
-    return NextResponse.json(
-      { error: 'Failed to seed premium music' },
-      { status: 500 }
-    );
-  }
-}
+      return NextResponse.json({
+        message: 'Premium music seeded successfully',
+        musicCount: premiumMusic.length,
+      });
+    } catch (error) {
+      console.error('Error seeding premium music:', error);
+      return NextResponse.json(
+        { error: 'Failed to seed premium music' },
+        { status: 500 }
+      );
+    }
+  })
+);

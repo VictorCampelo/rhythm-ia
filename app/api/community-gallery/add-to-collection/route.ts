@@ -16,6 +16,7 @@ import { handleServiceError, logError } from '@/lib/utils/error-handler';
 import { validateMusicId } from '@/lib/utils/validation';
 import { getServerSession } from 'next-auth/next';
 import { NextRequest, NextResponse } from 'next/server';
+import { withSecurity } from '@/lib/utils/api-utils';
 
 interface AddToCollectionRequest {
   musicId: string;
@@ -24,13 +25,8 @@ interface AddToCollectionRequest {
 /**
  * POST /api/community-gallery/add-to-collection
  * Adds music to user's collection.
- * - Validates user has sufficient points for paid music
- * - Deducts points from user account
- * - Creates UserMusicCollection record
- * - Credits creator with points if applicable
- * - Prevents duplicate collection additions
  */
-export async function POST(request: NextRequest) {
+export const POST = withSecurity(async (request: NextRequest) => {
   try {
     const session = await getServerSession(authOptions);
 
@@ -151,7 +147,6 @@ export async function POST(request: NextRequest) {
             'POST /api/community-gallery/add-to-collection',
             `Failed to credit creator ${creatorEmail}: ${creditResult.error}`
           );
-          // Continue anyway - buyer's points were deducted
         }
       }
 
@@ -169,7 +164,6 @@ export async function POST(request: NextRequest) {
           'POST /api/community-gallery/add-to-collection',
           `Failed to create purchase transaction: ${transactionResult.error}`
         );
-        // Continue anyway - points were already deducted and credited
       }
     }
 
@@ -206,4 +200,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

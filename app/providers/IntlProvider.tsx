@@ -10,6 +10,7 @@ import {
 
 // Import all messages synchronously at the top
 import aboutMessages from '../../messages/pt/about.json';
+import adminMessages from '../../messages/pt/admin.json';
 import adsMessages from '../../messages/pt/ads.json';
 import authMessages from '../../messages/pt/auth.json';
 import commonMessages from '../../messages/pt/common.json';
@@ -31,6 +32,7 @@ import gameCanvasMessages from '../../messages/pt/game-canvas.json';
 import gameMessages from '../../messages/pt/game.json';
 import layoutMessages from '../../messages/pt/layout.json';
 import leaderboardsMessages from '../../messages/pt/leaderboards.json';
+import legalMessages from '../../messages/pt/legal.json';
 import mainMessages from '../../messages/pt/main.json';
 import musicMasteryDisplayMessages from '../../messages/pt/music-mastery.json';
 import pointsMessages from '../../messages/pt/points.json';
@@ -46,13 +48,20 @@ import studioMessages from '../../messages/pt/studio.json';
 import subscriptionMessages from '../../messages/pt/subscription.json';
 import uploadsMessages from '../../messages/pt/uploads.json';
 import weeklyMessages from '../../messages/pt/weekly.json';
+import contactMessages from '../../messages/pt/contact.json';
+import privacyMessages from '../../messages/pt/privacy.json';
+import donateMessages from '../../messages/pt/donate.json';
 
 type Locale = 'pt' | 'en' | 'es' | 'ja' | 'zh';
 
 interface IntlContextType {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  t: (key: string, namespace?: string) => string;
+  t: (
+    key: string,
+    namespace?: string,
+    variables?: Record<string, string>
+  ) => string;
 }
 
 const IntlContext = createContext<IntlContextType | undefined>(undefined);
@@ -104,6 +113,11 @@ const getDefaultMessages = () => ({
   engagement: engagementMessages,
   faq: faqMessages,
   about: aboutMessages,
+  legal: legalMessages,
+  admin: adminMessages,
+  contact: contactMessages,
+  privacy: privacyMessages,
+  donate: donateMessages,
 });
 
 export function IntlProvider({
@@ -158,6 +172,11 @@ export function IntlProvider({
         engagement,
         faq,
         about,
+        legal,
+        admin,
+        contact,
+        privacy,
+        donate,
       ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
@@ -196,6 +215,11 @@ export function IntlProvider({
         import(`../../messages/${newLocale}/engagement.json`),
         import(`../../messages/${newLocale}/faq.json`),
         import(`../../messages/${newLocale}/about.json`),
+        import(`../../messages/${newLocale}/legal.json`),
+        import(`../../messages/${newLocale}/admin.json`),
+        import(`../../messages/${newLocale}/contact.json`),
+        import(`../../messages/${newLocale}/privacy.json`),
+        import(`../../messages/${newLocale}/donate.json`),
       ]);
 
       const combinedMessages = {
@@ -236,6 +260,11 @@ export function IntlProvider({
         engagement: engagement.default,
         faq: faq.default,
         about: about.default,
+        legal: legal.default,
+        admin: admin.default,
+        contact: contact.default,
+        privacy: privacy.default,
+        donate: donate.default,
       };
 
       // Verify community messages loaded correctly
@@ -279,7 +308,11 @@ export function IntlProvider({
     }
   };
 
-  const t = (key: string, namespace?: string): string => {
+  const t = (
+    key: string,
+    namespace?: string,
+    variables?: Record<string, string>
+  ): string => {
     if (!messages) {
       console.warn('Messages not loaded yet for key:', key);
       return key;
@@ -311,7 +344,19 @@ export function IntlProvider({
       }
     }
 
-    return typeof value === 'string' ? value : key;
+    if (typeof value !== 'string') {
+      return key;
+    }
+
+    // Replace variables in the translation string
+    let result = value;
+    if (variables) {
+      Object.entries(variables).forEach(([k, v]) => {
+        result = result.replace(new RegExp(`\\{${k}\\}`, 'g'), v);
+      });
+    }
+
+    return result;
   };
 
   useEffect(() => {

@@ -51,6 +51,17 @@
   "goToSettingsToApply": "設定に移動して新しいテーマを適用してください",
   "errorPurchasingItem": "アイテムの購入でエラーが発生しました",
   "errorProcessingPurchase": "購入の処理でエラーが発生しました",
+  "messages": {
+    "loginRequired": "購入するにはアカウントにログインしてください。",
+    "insufficientPoints": "この取引には残高が不足しています。",
+    "alreadyOwned": "このアイテムは既に所有しています。",
+    "purchaseSuccess": "{itemName}の購入が完了しました。",
+    "pointsRemaining": "残り残高: {points}",
+    "themeNotification": "ビジュアルモジュールが設定で利用可能になりました。",
+    "themeApplyHint": "設定に移動して新しいモジュールを適用してください。",
+    "purchaseError": "アイテムの購入処理に失敗しました。",
+    "processingError": "取引処理中に技術的なエラーが発生しました。"
+  },
   "categories": {
     "gameplay": "ゲームプレイ",
     "cosmetic": "コスメティック",
@@ -59,45 +70,37 @@
     "creator": "クリエイター"
   },
   "storeItems": {
-    "exclusiveMusicAccess": {
-      "name": "エクスクルーシブ音楽アクセス",
-      "description": "エクスクルーシブ音楽ライブラリとプレミアムトラックへのアクセス"
-    },
-    "doublePoints": {
-      "name": "ダブルポイント",
-      "description": "すべてのゲームプレイセッションでダブルポイントを獲得"
-    },
-    "practiceMode": {
-      "name": "練習モード",
-      "description": "スコアに影響を与えずに曲を練習"
-    },
-    "replaySystem": {
-      "name": "リプレイシステム",
-      "description": "最高のパフォーマンスのリプレイを視聴"
-    },
-    "advancedStats": {
-      "name": "高度な統計",
-      "description": "詳細な分析とパフォーマンス追跡"
-    },
     "customTheme": {
       "name": "カスタムテーマ",
       "description": "エクスクルーシブな視覚的カスタマイズオプション"
     },
-    "exclusiveMusic": {
-      "name": "エクスクルーシブ音楽",
-      "description": "プレミアムでエクスクルーシブな音楽トラックへのアクセス"
+    "customBackground": {
+      "name": "カスタム背景",
+      "description": "限定画像でゲームの背景をパーソナライズ"
     },
-    "earlyAccess": {
-      "name": "早期アクセス",
-      "description": "全員にリリースされる前に新しい曲をプレイ"
+    "customColors": {
+      "name": "カスタムカラー",
+      "description": "インターフェース用に独自の色を選択"
     },
-    "musicUpload": {
-      "name": "音楽アップロード",
-      "description": "ゲームに独自の音楽トラックをアップロード"
+    "customNoteImages": {
+      "name": "ノート画像",
+      "description": "ノートをカスタム画像に置き換え"
     },
-    "studioAccess": {
-      "name": "スタジオアクセス",
-      "description": "独自の音楽作品を作成して提出"
+    "visualizerEditor": {
+      "name": "ビジュアライザーエディター",
+      "description": "プレイ用にカスタムビジュアライザーを作成"
+    },
+    "customEffects": {
+      "name": "視覚効果",
+      "description": "プレイに特殊効果を追加"
+    },
+    "customTrails": {
+      "name": "カスタムトレイル",
+      "description": "ノートのトレイルをパーソナライズ"
+    },
+    "customSounds": {
+      "name": "カスタムサウンド",
+      "description": "ゲームのフィードバック音を変更"
     },
     "themeDarkNeon": {
       "name": "ダークネオンテーマ",

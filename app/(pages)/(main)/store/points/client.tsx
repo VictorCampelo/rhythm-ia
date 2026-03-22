@@ -15,8 +15,7 @@ import { PointsPackage, UserPoints } from './components/UserPoints';
 export function PointsClient() {
   const { t } = useIntl();
   const { data: session, status } = useSession();
-  const { createCheckoutSession, isLoading: stripeLoading } =
-    useStripeCheckout();
+  const { createCheckoutSession } = useStripeCheckout();
   const [userPoints, setUserPoints] = useState<UserPoints>({
     points: 0,
     premiumFeatures: [],
@@ -53,7 +52,7 @@ export function PointsClient() {
 
   const purchasePoints = async (package_: PointsPackage) => {
     if (!session?.user?.email) {
-      toast.error('Please login to purchase points');
+      toast.error(t('messages.loginRequired', 'store'));
       return;
     }
 

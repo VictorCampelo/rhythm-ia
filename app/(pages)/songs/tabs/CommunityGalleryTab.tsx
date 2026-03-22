@@ -124,7 +124,9 @@ function MusicPreviewDialog({
             {music.music.artist}
           </DialogDescription>
           <p className='text-xs text-slate-400'>
-            Created by {music.creatorEmail}
+            {t('tabs.communityGallery.createdBy', 'songs', {
+              email: music.creatorEmail,
+            })}
           </p>
         </div>
 
@@ -283,7 +285,7 @@ export function CommunityGalleryTab() {
       const data = await response.json();
 
       if (response.ok && data.success) {
-        toast.success(data.data.message);
+        toast.success(t('tabs.communityGallery.messages.addSuccess', 'songs'));
 
         // Update the music item in the list - optimized to prevent all cards re-rendering
         const musicIndex = allMusics.findIndex(m => m.musicId === musicId);

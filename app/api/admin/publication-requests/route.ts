@@ -9,10 +9,11 @@ import {
 } from '@/lib/types/api-response';
 import { checkAdminPermission } from '@/lib/utils/admin-permission';
 import { handleServiceError } from '@/lib/utils/error-handler';
+import { withSecurity } from '@/lib/utils/api-utils';
 import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
 
-export async function GET(request: NextRequest) {
+export const GET = withSecurity(async (request: NextRequest) => {
   try {
     const session = await getServerSession(authOptions);
 
@@ -76,7 +77,6 @@ export async function GET(request: NextRequest) {
               ? {
                   id: user.id,
                   name: user.name,
-                  email: user.email,
                   image: user.image,
                 }
               : null,
@@ -116,4 +116,4 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

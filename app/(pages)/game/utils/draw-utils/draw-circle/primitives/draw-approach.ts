@@ -3,8 +3,7 @@ import { DrawState } from '../types';
 
 export function drawApproach(
   ctx: CanvasRenderingContext2D,
-  state: DrawState,
-  _params: { appearTime: number }
+  state: DrawState
 ): void {
   const {
     x,

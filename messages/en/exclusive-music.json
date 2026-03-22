@@ -18,7 +18,12 @@
     "playing": "Playing...",
     "play": "Play",
     "individualPurchase": "Individual Purchase",
-    "failedToLoad": "Failed to load exclusive music",
-    "previewNotAvailable": "Preview not available"
+    "failedToLoad": "Failed to synchronize exclusive catalog.",
+    "previewNotAvailable": "Audio preview not available.",
+    "messages": {
+      "syncing": "Synchronizing collection...",
+      "playing": "Executing preview...",
+      "ready": "Module ready for execution."
+    }
   }
 }

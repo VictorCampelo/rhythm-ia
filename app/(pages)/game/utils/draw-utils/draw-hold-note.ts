@@ -10,7 +10,7 @@ export const drawHoldNote = (
   isMobile: boolean,
   responsiveScale: number
 ) => {
-  const { x, y, endTime, color, holdProgress, isHolding, wasClicked } = point;
+  const { x, y, endTime, color, isHolding } = point;
   if (!endTime) return;
 
   const canvas = ctx.canvas;
@@ -20,10 +20,6 @@ export const drawHoldNote = (
 
   const startX = x * displayWidth;
   const startY = y * displayHeight;
-
-  // Para simplificar agora, a hold note fica no mesmo lugar, mas poderíamos ter um endX/endY
-  const endX = startX;
-  const endY = startY;
 
   const baseRadius = getBaseRadiusForPoint(point, isMobile, responsiveScale);
   const timeDiff = point.time - currentTime;

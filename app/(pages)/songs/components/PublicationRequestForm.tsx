@@ -11,6 +11,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useIntl } from '@/providers/IntlProvider';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
@@ -29,6 +30,7 @@ export function PublicationRequestForm({
   musicTitle,
   onSuccess,
 }: PublicationRequestFormProps) {
+  const { t } = useIntl();
   const [description, setDescription] = useState('');
   const [additionalInfo, setAdditionalInfo] = useState('');
   const [pointPrice, setPointPrice] = useState(0);
@@ -54,7 +56,7 @@ export function PublicationRequestForm({
       e.preventDefault();
 
       if (!isFormValid) {
-        setError('Please fill in all fields correctly');
+        setError(t('publication.form.errors.formInvalid', 'songs'));
         return;
       }
 
@@ -82,7 +84,8 @@ export function PublicationRequestForm({
 
         if (!response.ok) {
           setError(
-            data.error?.message || 'Failed to submit publication request'
+            data.error?.message ||
+              t('publication.form.errors.submitFailed', 'songs')
           );
           return;
         }
@@ -105,7 +108,7 @@ export function PublicationRequestForm({
           handleClose();
         }, 2000);
       } catch (err) {
-        setError('An error occurred while submitting your request');
+        setError(t('publication.form.errors.generic', 'songs'));
         console.error('Publication request error:', err);
       } finally {
         setIsSubmitting(false);
@@ -128,9 +131,9 @@ export function PublicationRequestForm({
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className='sm:max-w-md'>
         <DialogHeader>
-          <DialogTitle>Request Publication</DialogTitle>
+          <DialogTitle>{t('publication.form.title', 'songs')}</DialogTitle>
           <DialogDescription>
-            Submit "{musicTitle}" to the community gallery for review
+            {t('publication.form.description', 'songs', { musicTitle })}
           </DialogDescription>
         </DialogHeader>
 
@@ -138,16 +141,18 @@ export function PublicationRequestForm({
           <div className='space-y-4 py-4'>
             <div className='rounded-lg bg-green-50 p-4 text-center'>
               <p className='text-sm font-medium text-green-900'>
-                ✓ Publication request submitted successfully!
+                {t('publication.form.success.title', 'songs')}
               </p>
               {requestId && (
                 <p className='text-xs text-green-700 mt-2'>
-                  Request ID: {requestId}
+                  {t('publication.form.success.requestId', 'songs', {
+                    id: requestId,
+                  })}
                 </p>
               )}
             </div>
             <p className='text-sm text-muted-foreground text-center'>
-              Admins will review your request and notify you of the decision.
+              {t('publication.form.success.adminNote', 'songs')}
             </p>
           </div>
         ) : (
@@ -155,11 +160,14 @@ export function PublicationRequestForm({
             {/* Description Field */}
             <div className='space-y-2'>
               <Label htmlFor='description'>
-                How was this music generated? *
+                {t('publication.form.fields.description.label', 'songs')}
               </Label>
               <Textarea
                 id='description'
-                placeholder='Describe how you created this music (e.g., using the studio, AI generation, etc.)'
+                placeholder={t(
+                  'publication.form.fields.description.placeholder',
+                  'songs'
+                )}
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 disabled={isSubmitting}
@@ -167,11 +175,21 @@ export function PublicationRequestForm({
               />
               <div className='flex justify-between text-xs text-muted-foreground'>
                 <span>
-                  {descriptionLength}/{maxDescriptionLength} characters
+                  {t(
+                    'publication.form.fields.description.characters',
+                    'songs',
+                    {
+                      current: descriptionLength.toString(),
+                      max: maxDescriptionLength.toString(),
+                    }
+                  )}
                 </span>
                 {description.length < 10 && description.length > 0 && (
                   <span className='text-amber-600'>
-                    Minimum 10 characters required
+                    {t(
+                      'publication.form.fields.description.minRequired',
+                      'songs'
+                    )}
                   </span>
                 )}
               </div>
@@ -179,23 +197,37 @@ export function PublicationRequestForm({
 
             {/* Additional Info Field */}
             <div className='space-y-2'>
-              <Label htmlFor='additionalInfo'>Additional Information</Label>
+              <Label htmlFor='additionalInfo'>
+                {t('publication.form.fields.additionalInfo.label', 'songs')}
+              </Label>
               <Textarea
                 id='additionalInfo'
-                placeholder='Any additional details about the music (optional)'
+                placeholder={t(
+                  'publication.form.fields.additionalInfo.placeholder',
+                  'songs'
+                )}
                 value={additionalInfo}
                 onChange={e => setAdditionalInfo(e.target.value)}
                 disabled={isSubmitting}
                 className='min-h-16 resize-none'
               />
               <div className='text-xs text-muted-foreground'>
-                {additionalInfoLength}/{maxAdditionalInfoLength} characters
+                {t(
+                  'publication.form.fields.additionalInfo.characters',
+                  'songs',
+                  {
+                    current: additionalInfoLength.toString(),
+                    max: maxAdditionalInfoLength.toString(),
+                  }
+                )}
               </div>
             </div>
 
             {/* Point Price Field */}
             <div className='space-y-2'>
-              <Label htmlFor='pointPrice'>Point Price (0-100) *</Label>
+              <Label htmlFor='pointPrice'>
+                {t('publication.form.fields.pointPrice.label', 'songs')}
+              </Label>
               <div className='flex items-center gap-2'>
                 <Input
                   id='pointPrice'
@@ -212,7 +244,7 @@ export function PublicationRequestForm({
                   className='flex-1'
                 />
                 <span className='text-sm font-medium text-muted-foreground'>
-                  pts
+                  {t('publication.form.fields.pointPrice.unit', 'songs')}
                 </span>
               </div>
 
@@ -220,22 +252,23 @@ export function PublicationRequestForm({
               <div className='space-y-1'>
                 {pointPrice === 0 && (
                   <p className='text-xs text-blue-600 dark:text-blue-400'>
-                    ✓ This music will be free for all users
+                    {t('publication.form.fields.pointPrice.free', 'songs')}
                   </p>
                 )}
                 {pointPrice > 0 && pointPrice <= 100 && (
                   <p className='text-xs text-green-600 dark:text-green-400'>
-                    ✓ Users will pay {pointPrice} point
-                    {pointPrice !== 1 ? 's' : ''} to add this music
+                    {t('publication.form.fields.pointPrice.paid', 'songs', {
+                      points: pointPrice.toString(),
+                    })}
                   </p>
                 )}
                 {pointPrice > 100 && (
                   <p className='text-xs text-amber-600 dark:text-amber-400'>
-                    ⚠ Maximum 100 points allowed. Price will be capped at 100.
+                    {t('publication.form.fields.pointPrice.capped', 'songs')}
                   </p>
                 )}
                 <p className='text-xs text-muted-foreground'>
-                  Set to 0 for free music, or 1-100 points for paid music
+                  {t('publication.form.fields.pointPrice.hint', 'songs')}
                 </p>
               </div>
             </div>
@@ -257,7 +290,7 @@ export function PublicationRequestForm({
                 disabled={isSubmitting}
                 className='flex-1'
               >
-                Cancel
+                {t('publication.form.actions.cancel', 'songs')}
               </Button>
               <Button
                 type='submit'
@@ -267,10 +300,10 @@ export function PublicationRequestForm({
                 {isSubmitting ? (
                   <>
                     <Loader2 className='w-4 h-4 mr-2 animate-spin' />
-                    Submitting...
+                    {t('publication.form.actions.submitting', 'songs')}
                   </>
                 ) : (
-                  'Submit Request'
+                  t('publication.form.actions.submit', 'songs')
                 )}
               </Button>
             </div>

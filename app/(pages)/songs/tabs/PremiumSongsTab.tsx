@@ -211,7 +211,7 @@ export function PremiumSongsTab() {
 
   useEffect(() => {
     fetchPremiumSongs();
-  }, []);
+  }, [isAuthenticated]);
 
   const fetchPremiumSongs = async () => {
     setIsLoading(true);
@@ -273,7 +273,7 @@ export function PremiumSongsTab() {
       const data = await response.json();
 
       if (response.ok && data.success) {
-        toast.success(data.data.message);
+        toast.success(t('tabs.premium.messages.purchaseSuccess', 'songs'));
 
         // Update the song item in the list - optimized to prevent all cards re-rendering
         const songIndex = allSongs.findIndex(s => s.songId === songId);

@@ -1,60 +1,60 @@
 {
   "hero": {
-    "badge": "リズムの未来",
-    "title1": "RHYTHM",
-    "title2": "REDEFINED",
-    "description": "精密なオーディオ分析と圧倒的なビジュアル幾何学の超越的な融合。純粋。没入。キネティック。",
+    "badge": "究極のリズムゲーム",
+    "title1": "ビートを",
+    "title2": "支配せよ",
+    "description": "正確で没入感のある視覚体験を通じて音楽を感じてください。お気に入りのトラックをプレイしたり、独自のマップを作成したりできます。",
     "playNow": "今すぐプレイ",
-    "studio": "スタジオ"
+    "studio": "マップ作成"
   },
   "stats": {
-    "livePulse": "ライブ・パルス分析",
-    "fullMeta": "全メタデータ",
+    "livePulse": "リアルタイムビート",
+    "fullMeta": "統計データ",
     "activeNow": {
-      "label": "現在のプレイヤー",
-      "description": "同期されたリズミスト"
+      "label": "オンラインプレイヤー",
+      "description": "サウンドを爆発中"
     },
     "globalBeats": {
-      "label": "グローバル・ビート",
-      "description": "ピーク時のパフォーマンスノート"
+      "label": "総ヒットノート",
+      "description": "グローバル記録"
     },
     "library": {
       "label": "ライブラリ",
-      "description": "分析された周波数"
+      "description": "利用可能な楽曲"
     },
     "mastery": {
-      "label": "マスタリー",
-      "description": "世界平均の精度"
+      "label": "平均習熟度",
+      "description": "コミュニティ精度"
     }
   },
   "featured": {
-    "badge": "ソニック・セレクション",
-    "title": "ホットリスト",
-    "description": "現在コミュニティを席巻している、厳選された周波数。精密にキュレートされた、純粋な運動エネルギー。",
-    "exploreAll": "すべてのトラックを探索",
+    "badge": "注目",
+    "title": "トレンド",
+    "description": "今週最もプレイされたトラック。最高の興奮を味わえるよう厳選されたセレクションで、自分の限界に挑戦しましょう。",
+    "exploreAll": "すべての楽曲を見る",
     "difficulty": "難易度",
     "bpm": "BPM",
-    "initialize": "セッションを開始",
-    "trending": "トレンド周波数"
+    "initialize": "チャレンジ開始",
+    "trending": "急上昇中の楽曲"
   },
   "premium": {
-    "title": "あなたの",
-    "highlight": "レゾナンスを拡大",
-    "description": "無制限のアップロード、職人レベルのワークツール、独占的な超高忠実度オーディオトラックをアンロック。",
+    "title": "可能性を",
+    "highlight": "解き放て",
+    "description": "限定楽曲へのアクセス、無制限のアップロード、プロフェッショナルなマップ作成ツールをご利用いただけます。",
     "button": "プレミアムになる",
     "stats": "コミュニティ統計"
   },
   "experience": {
-    "badge": "Technical Specifications",
-    "title": "THE RHYFFY ARCHITECTURE",
-    "p1": "At the heart of Rhyffy is a sophisticated neural analysis engine designed to decompose complex audio signals into playable rhythmic data. Unlike traditional rhythm games that rely on manual mapping, our system uses frequency transient detection and pattern recognition to ensure absolute synchronization between audio and gameplay.",
-    "p2": "Each session is an interplay between high-fidelity audio streams and dynamic interactive elements. Our Kinetic Feedback System provides sub-millisecond response times, allowing for a level of mastery that transcends standard rhythm mechanics. Whether you're navigating dense polymetric patterns or slow melodic flows, the engine adapts to provide a pure, immersive experience.",
-    "p3": "Rhyffy is built on a custom engineering stack that prioritizes low-latency audio processing and GPU-accelerated visual rendering. This technical foundation allows us to maintain stable performance even during the most intense high-BPM sequences, ensuring that your mastery is never limited by hardware constraints."
+    "badge": "なぜRhyffyなのか？",
+    "title": "最高の体験を",
+    "p1": "Rhyffyはリズムの正確さに徹底的にこだわって構築されました。当社のシステムはオーディオの細部まで分析し、ノートが聞こえる音と完璧に一致するように設計されており、スムーズで満足感のあるゲームプレイを提供します。",
+    "p2": "単にボタンを押すだけではありません。音楽の振動を感じることです。低レイテンシとダイナミックなビジュアルにより、各セッションはあなたが主役となる唯一無二のパフォーマンスになります。",
+    "p3": "カジュアルプレイヤーでもリズムマスターでも、Rhyffyはあなたが進化するためのツールを提供します。コミュニティライブラリを探索したり、Studioを使用して任意のトラックを新しいチャレンジに変えたりしましょう。"
   },
   "footer": {
-    "description": "精密なエンジニアリングとリズムのキネティック・アートの交差点。インタラクティブ・オーディオの次なる次元を構築する。",
+    "description": "テクノロジーがリズムと出会う場所。ミュージックゲームの次なる進化。",
     "protocol": "プロトコル",
-    "connect": "接続",
-    "copyright": "Rhyffy Interactive System © 2026 / すべてのベクトルが収束。"
+    "connect": "ソーシャル",
+    "copyright": "Rhyffy © 2026 / All rights reserved."
   }
 }
