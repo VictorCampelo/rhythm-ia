@@ -4,6 +4,28 @@ import {
 } from '../database/collections';
 import { uploadBufferToR2 } from '../utils/r2-upload';
 
+// SSRF Protection: only fetch studio data from trusted origins
+const ALLOWED_STUDIO_DOMAINS = [
+  'data.rhyffy.com',
+  'pub-rhyffy.r2.dev',
+  'storage.rhyffy.com',
+];
+
+function validateStudioDataUrl(url: string): void {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error('INVALID_STUDIO_DATA_URL');
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error('INSECURE_STUDIO_DATA_URL');
+  }
+  if (!ALLOWED_STUDIO_DOMAINS.includes(parsed.hostname)) {
+    throw new Error(`STUDIO_URL_DOMAIN_NOT_ALLOWED: ${parsed.hostname}`);
+  }
+}
+
 export interface StudioSaveParams {
   userId: string;
   userEmail: string;
@@ -40,7 +62,8 @@ export class StudioService {
       throw new Error('MISSING_AUDIO_FILE');
     }
 
-    // 2. Fetch studio data
+    // 2. Fetch studio data — SSRF guard: only allow trusted domains
+    validateStudioDataUrl(studioDataUrl);
     const response = await fetch(studioDataUrl);
     if (!response.ok) {
       throw new Error('FAILED_TO_FETCH_STUDIO_DATA');
@@ -155,7 +178,14 @@ export class StudioService {
     };
 
     if (isUpdate) {
-      await userMusics.updateOne({ songId }, { $set: musicData });
+      // IDOR guard: ensure only the owner can update their song
+      const result = await userMusics.updateOne(
+        { songId, creatorEmail: userEmail },
+        { $set: musicData }
+      );
+      if (result.matchedCount === 0) {
+        throw new Error('SONG_NOT_FOUND_OR_UNAUTHORIZED');
+      }
     } else {
       await userMusics.insertOne({
         ...musicData,

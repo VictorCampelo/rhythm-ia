@@ -17,12 +17,10 @@ export async function GET() {
     const premiumFeatures = await getUserPremiumFeatures(userEmail);
 
     const hasSubscription = premiumFeatures.includes('premium_subscription');
-    const hasAdFree = premiumFeatures.includes('ad_free');
 
     return NextResponse.json({
       features: premiumFeatures,
       hasSubscription,
-      hasAdFree: hasAdFree || hasSubscription,
     });
   } catch (error) {
     handleServiceError(error, 'Error fetching premium status');

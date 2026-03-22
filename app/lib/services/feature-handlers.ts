@@ -142,20 +142,6 @@ class ExclusiveMusicHandler extends BaseFeatureHandler {
   }
 }
 
-// Ad Free Handler
-class AdFreeHandler extends BaseFeatureHandler {
-  getConfig(): FeatureConfig {
-    return {
-      id: 'ad_free',
-      name: 'Ad Free',
-      description: 'Remove all advertisements',
-      fields: {
-        hasAdFree: true,
-        adFreeUnlockedAt: new Date(),
-      },
-    };
-  }
-}
 
 // Custom Theme Handler
 class CustomThemeHandler extends BaseFeatureHandler {
@@ -278,7 +264,6 @@ export const featureHandlers: Record<string, FeatureHandler> = {
   studio_access: new StudioAccessHandler(),
   practice_mode: new PracticeModeHandler(),
   exclusive_music: new ExclusiveMusicHandler(),
-  ad_free: new AdFreeHandler(),
   custom_theme: new CustomThemeHandler(),
   early_access: new EarlyAccessHandler(),
   verified_creator_badge: new VerifiedCreatorBadgeHandler(),
@@ -308,14 +293,12 @@ export const SUBSCRIPTION_FEATURE_SETS = {
     'practice_mode',
     'custom_theme',
     'early_access',
-    'ad_free',
   ],
   premium_plus: [
     'exclusive_music',
     'practice_mode',
     'custom_theme',
     'early_access',
-    'ad_free',
     'music_upload',
     'studio_access',
     'verified_creator_badge',
@@ -357,7 +340,6 @@ export async function applySubscriptionFeatures(
   updateFields.uploadLimit = -1; // Unlimited
   updateFields.hasPracticeMode = true;
   updateFields.hasExclusiveMusicAccess = true;
-  updateFields.hasAdFree = true;
 
   await db.collection('users').updateOne(
     { email: userEmail },
@@ -392,7 +374,6 @@ export async function revokeSubscriptionFeatures(
         uploadLimit: 0,
         hasPracticeMode: false,
         hasExclusiveMusicAccess: false,
-        hasAdFree: false,
         hasCustomTheme: false,
         hasEarlyAccess: false,
         hasVerifiedCreatorBadge: false,

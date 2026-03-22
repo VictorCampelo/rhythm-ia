@@ -4,10 +4,29 @@ import {
   createSuccessResponse,
   createErrorResponse,
 } from '@/lib/types/api-response';
+import { authOptions } from '@/lib/auth';
+import { checkAdminPermission } from '@/lib/utils/admin-permission';
+import { getServerSession } from 'next-auth';
 import { handleServiceError } from '@/lib/utils/error-handler';
 
 export async function POST() {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        createErrorResponse('UNAUTHORIZED', 'Please sign in to access this feature'), 
+        { status: 401 }
+      );
+    }
+
+    const isAdmin = await checkAdminPermission(session.user.email);
+    if (!isAdmin) {
+      return NextResponse.json(
+        createErrorResponse('FORBIDDEN', 'Insufficient privileges'), 
+        { status: 403 }
+      );
+    }
+
     const client = await clientPromise;
     const db = client.db();
 

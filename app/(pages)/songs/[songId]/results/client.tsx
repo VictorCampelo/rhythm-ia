@@ -4,6 +4,7 @@ import { ShareDialog } from '@/(pages)/songs/[songId]/results/components/ShareDi
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { GameResultWithUser, Music } from '@/lib/types/collections';
+import { getRank } from '@/lib/utils/rank-utils';
 import { useIntl } from '@/providers/IntlProvider';
 import {
   ChevronUp,
@@ -19,20 +20,6 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
-const getRank = (
-  score: number,
-  accuracy: number
-): { rank: string; color: string } => {
-  if (accuracy === 100 && score > 100000)
-    return { rank: 'S+', color: 'text-yellow-400' };
-  if (accuracy > 98 && score > 90000)
-    return { rank: 'S', color: 'text-yellow-400' };
-  if (accuracy > 95 && score > 75000)
-    return { rank: 'A', color: 'text-green-400' };
-  if (accuracy > 90 && score > 50000)
-    return { rank: 'B', color: 'text-blue-400' };
-  return { rank: 'C', color: 'text-orange-400' };
-};
 
 const Leaderboard = ({
   leaderboard,

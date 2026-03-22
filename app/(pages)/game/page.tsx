@@ -3,21 +3,15 @@ import CountdownScreen from '@/(pages)/game/components/CountdownScreen';
 import GameLoadingScreen from '@/(pages)/game/components/GameLoadingScreen';
 import GameModeSelectionScreen from '@/(pages)/game/components/GameModeSelectionScreen';
 import RhythmGameLayout from '@/(pages)/game/components/RhythmGameLayout';
-import { PreGameAd } from '@/(pages)/game/components/ads/PreGameAd';
 import { useGameLogic } from '@/(pages)/game/hooks/use-game-logic';
 import { GameMode } from '@/(pages)/game/utils/health-system';
 import { useIntl } from '@/providers/IntlProvider';
-import { useSession } from 'next-auth/react';
 import { Suspense, useEffect, useState } from 'react';
 
 function GamePageContent() {
   const [isMobile, setIsMobile] = useState(false);
-  const [showAd, setShowAd] = useState(true);
-  const [hasAdFree, setHasAdFree] = useState(false);
-  const [adCompleted, setAdCompleted] = useState(false);
   const [gameMode, setGameMode] = useState<GameMode | null>(null);
   const [showModeSelection, setShowModeSelection] = useState(true);
-  const { data: session } = useSession();
 
   useEffect(() => {
     const checkIsMobile = () =>
@@ -26,29 +20,6 @@ function GamePageContent() {
     window.addEventListener('resize', checkIsMobile);
     return () => window.removeEventListener('resize', checkIsMobile);
   }, []);
-
-  useEffect(() => {
-    const checkPremiumStatus = async () => {
-      if (session?.user?.email) {
-        try {
-          const response = await fetch('/api/premium-status');
-          if (response.ok) {
-            const { success, data } = await response.json();
-            if (success && data) {
-              setHasAdFree(data.hasAdFree);
-              if (data.hasAdFree) {
-                setShowAd(false);
-                setAdCompleted(true);
-              }
-            }
-          }
-        } catch (error) {
-          console.error('Error checking premium status:', error);
-        }
-      }
-    };
-    checkPremiumStatus();
-  }, [session]);
 
   const {
     state,
@@ -68,7 +39,7 @@ function GamePageContent() {
     artworkUrl,
   } = useGameLogic({
     isMobile,
-    canStartLoading: adCompleted && gameMode !== null,
+    canStartLoading: gameMode !== null,
   });
 
   const handleModeSelected = (mode: GameMode) => {
@@ -87,23 +58,6 @@ function GamePageContent() {
       <GameModeSelectionScreen
         onModeSelected={handleModeSelected}
         artworkUrl={artworkUrl}
-      />
-    );
-  }
-
-  if (showAd && !hasAdFree) {
-    return (
-      <PreGameAd
-        onAdComplete={() => {
-          setShowAd(false);
-          setAdCompleted(true);
-        }}
-        onSkip={() => {
-          setShowAd(false);
-          setAdCompleted(true);
-        }}
-        canSkip={true}
-        skipDelay={5}
       />
     );
   }

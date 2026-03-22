@@ -66,53 +66,14 @@ export default function ConversionAuditPage() {
   const fetchAuditLogs = async () => {
     setLoading(true);
     try {
-      // Em produção, isso seria uma chamada para uma API de auditoria
-      // Por enquanto, vamos simular dados de auditoria
-      const mockAudits: ConversionAuditEntry[] = [
-        {
-          id: 'audit_1',
-          timestamp: new Date(Date.now() - 86400000), // 1 dia atrás
-          adminEmail: 'admin@example.com',
-          originalSongId: 'user_music_123',
-          newSongId: 'sys_music_456',
-          conversionReason: 'community_popular',
-          isValid: true,
-          errors: [],
-          warnings: ['Low play count'],
-          riskLevel: 'low',
-        },
-        {
-          id: 'audit_2',
-          timestamp: new Date(Date.now() - 172800000), // 2 dias atrás
-          adminEmail: 'moderator@example.com',
-          originalSongId: 'user_music_456',
-          newSongId: 'sys_music_789',
-          conversionReason: 'editorial_choice',
-          isValid: false,
-          errors: [
-            'Potential copyright issue: Artist name matches known copyrighted artist',
-          ],
-          warnings: [],
-          riskLevel: 'high',
-        },
-        {
-          id: 'audit_3',
-          timestamp: new Date(Date.now() - 259200000), // 3 dias atrás
-          adminEmail: 'curator@example.com',
-          originalSongId: 'user_music_789',
-          newSongId: 'sys_music_012',
-          conversionReason: 'quality_content',
-          isValid: true,
-          errors: [],
-          warnings: [],
-          riskLevel: 'low',
-        },
-      ];
-
-      setAudits(mockAudits);
+      const response = await fetch('/api/admin/conversion-audits');
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      setAudits(Array.isArray(data.data) ? data.data : []);
     } catch (error) {
-      console.error('Error:', error);
+      console.error('Error fetching audit logs:', error);
       toast.error(t('conversionAudit.messages.fetchError', 'admin'));
+      setAudits([]);
     } finally {
       setLoading(false);
     }

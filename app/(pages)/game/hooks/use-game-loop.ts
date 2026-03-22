@@ -22,6 +22,8 @@ const getOptimalFPS = (): number => {
 
 const TARGET_FPS = getOptimalFPS();
 const FRAME_TIME = 1000 / TARGET_FPS;
+/** How often (ms) to run draw-cache cleanup — outside the hot path. */
+const CACHE_CLEANUP_INTERVAL_MS = 10_000;
 let lastFrameTime = 0;
 
 // Cache DPI value for performance
@@ -54,6 +56,9 @@ export const useGameLoop = (
     });
     if (!canvas || !ctx || !gameState || !musicPlayer) return;
 
+    // Cache cleanup runs every 10s — not on every animation frame (P4-QA-006)
+    const cleanupIntervalId = setInterval(cleanupDrawCaches, CACHE_CLEANUP_INTERVAL_MS);
+
     const dpr = cachedDpr;
     const displayWidth = canvas.width / dpr;
     const displayHeight = canvas.height / dpr;
@@ -78,7 +83,6 @@ export const useGameLoop = (
 
       ctx.clearRect(0, 0, displayWidth, displayHeight);
 
-      cleanupDrawCaches();
       gameState.update(adjustedCurrentTime);
 
       const pointsToDraw = gameState.getActivePoints(adjustedCurrentTime);
@@ -204,6 +208,7 @@ export const useGameLoop = (
     animationFrameRef.current = requestAnimationFrame(gameLoop);
 
     return () => {
+      clearInterval(cleanupIntervalId);
       if (animationFrameRef.current !== undefined) {
         cancelAnimationFrame(animationFrameRef.current);
         animationFrameRef.current = undefined;

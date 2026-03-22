@@ -3,36 +3,63 @@ const FEVER_PULSE_FREQUENCY = 0.0015;
 const FEVER_BASE_ALPHA = 0.02;
 const FEVER_PULSE_AMOUNT = 0.025;
 
-let backgroundImage: HTMLImageElement | null = null;
-let lastSuccessfulUrl: string | null = null;
-let loadingUrl: string | null = null;
-let imageLoadPromise: Promise<HTMLImageElement | null> | null = null;
+// P4-QA-004: Use a per-key cache map instead of bare module-level variables.
+// This prevents stale image state from bleeding across client-side navigations
+// or between multiple simultaneous game sessions.
+interface BackgroundCache {
+  image: HTMLImageElement | null;
+  lastUrl: string | null;
+  loadingUrl: string | null;
+  loadPromise: Promise<HTMLImageElement | null> | null;
+}
+
+const bgCacheMap = new Map<string, BackgroundCache>();
+
+function getCache(key = 'default'): BackgroundCache {
+  if (!bgCacheMap.has(key)) {
+    bgCacheMap.set(key, {
+      image: null,
+      lastUrl: null,
+      loadingUrl: null,
+      loadPromise: null,
+    });
+  }
+  return bgCacheMap.get(key)!;
+}
+
+/** Call this when the game session ends to free image memory. */
+export const clearBackgroundCache = (key = 'default') => {
+  bgCacheMap.delete(key);
+};
 
 // Versão assíncrona que retorna uma Promise para permitir preload
 export const preloadBackgroundImage = (
-  url: string | null
+  url: string | null,
+  cacheKey = 'default'
 ): Promise<HTMLImageElement | null> => {
+  const cache = getCache(cacheKey);
+
   if (!url) {
-    backgroundImage = null;
-    lastSuccessfulUrl = null;
-    loadingUrl = null;
-    imageLoadPromise = null;
+    cache.image = null;
+    cache.lastUrl = null;
+    cache.loadingUrl = null;
+    cache.loadPromise = null;
     return Promise.resolve(null);
   }
 
-  if (lastSuccessfulUrl === url && backgroundImage) {
+  if (cache.lastUrl === url && cache.image) {
     // Já está carregada, retorna imediatamente
-    return Promise.resolve(backgroundImage);
+    return Promise.resolve(cache.image);
   }
 
-  if (loadingUrl === url && imageLoadPromise) {
+  if (cache.loadingUrl === url && cache.loadPromise) {
     // Já está carregando, retorna a promise existente
-    return imageLoadPromise;
+    return cache.loadPromise;
   }
 
-  loadingUrl = url;
+  cache.loadingUrl = url;
 
-  imageLoadPromise = new Promise(resolve => {
+  cache.loadPromise = new Promise(resolve => {
     const img = new Image();
     img.crossOrigin = 'Anonymous';
 
@@ -41,20 +68,20 @@ export const preloadBackgroundImage = (
       if (process.env.NODE_ENV === 'development') {
         console.warn(`[draw-background] Image load timeout for: ${url}`);
       }
-      if (loadingUrl === url) {
-        loadingUrl = null;
-        imageLoadPromise = null;
+      if (cache.loadingUrl === url) {
+        cache.loadingUrl = null;
+        cache.loadPromise = null;
       }
       resolve(null); // Resolve com null em caso de timeout
     }, 8000); // 8 segundos de timeout
 
     img.onload = () => {
       clearTimeout(timeoutId);
-      if (loadingUrl === url) {
-        backgroundImage = img;
-        lastSuccessfulUrl = url;
-        loadingUrl = null;
-        imageLoadPromise = null;
+      if (cache.loadingUrl === url) {
+        cache.image = img;
+        cache.lastUrl = url;
+        cache.loadingUrl = null;
+        cache.loadPromise = null;
         if (process.env.NODE_ENV === 'development') {
           console.log(`[draw-background] Successfully loaded image: ${url}`);
         }
@@ -64,14 +91,13 @@ export const preloadBackgroundImage = (
 
     img.onerror = () => {
       clearTimeout(timeoutId);
-      if (loadingUrl === url) {
-        loadingUrl = null;
-        imageLoadPromise = null;
+      if (cache.loadingUrl === url) {
+        cache.loadingUrl = null;
+        cache.loadPromise = null;
         if (process.env.NODE_ENV === 'development') {
           console.warn(`[draw-background] Failed to load image: ${url}`);
         }
         // Em caso de erro, resolve com null em vez de rejeitar
-        // Isso permite que o jogo continue mesmo se a imagem falhar
         resolve(null);
       }
     };
@@ -87,29 +113,26 @@ export const preloadBackgroundImage = (
           error
         );
       }
-      if (loadingUrl === url) {
-        loadingUrl = null;
-        imageLoadPromise = null;
+      if (cache.loadingUrl === url) {
+        cache.loadingUrl = null;
+        cache.loadPromise = null;
       }
       resolve(null);
     }
   });
 
-  return imageLoadPromise;
+  return cache.loadPromise;
 };
 
-export const drawBackground = (artworkUrl?: string | null) => {
+export const drawBackground = (artworkUrl?: string | null, cacheKey = 'default') => {
   // Canvas completamente transparente - não desenha nenhum elemento visual
   // Todo o background agora é gerenciado exclusivamente pelo MobileLayout
-
-  // Mantendo apenas para limpar referências antigas se necessário
+  const cache = getCache(cacheKey);
   if (!artworkUrl) {
-    backgroundImage = null;
-    lastSuccessfulUrl = null;
-    loadingUrl = null;
+    cache.image = null;
+    cache.lastUrl = null;
+    cache.loadingUrl = null;
   }
-
-  // Não faz mais nenhum desenho no canvas
   return;
 };
 

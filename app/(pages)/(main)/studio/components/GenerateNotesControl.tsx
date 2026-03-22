@@ -111,21 +111,6 @@ export function GenerateNotesControl(props: GenerateNotesControlProps) {
             </Button>
           </div>
 
-          <div className='flex items-center gap-2'>
-            <Switch
-              checked={props.highQualityPreview}
-              onCheckedChange={props.setHighQualityPreview}
-            />
-            <Label>{props.t('highQuality', 'studio')}</Label>
-          </div>
-
-          <div className='flex items-center gap-2'>
-            <Switch
-              checked={props.showGrid}
-              onCheckedChange={props.setShowGrid}
-            />
-            <Label>{props.t('showGrid', 'studio')}</Label>
-          </div>
         </div>
       </CardContent>
     </Card>

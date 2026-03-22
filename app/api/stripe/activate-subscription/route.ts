@@ -34,7 +34,8 @@ export async function POST() {
 
     // Find subscription for this user
     const userSubscription = subscriptions.data.find(
-      sub => sub.metadata?.userEmail === session.user.email
+      sub => sub.metadata?.userEmail === session.user.email && 
+             (sub.status === 'active' || sub.status === 'trialing')
     );
 
     if (!userSubscription) {

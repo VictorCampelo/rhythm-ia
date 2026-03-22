@@ -60,7 +60,11 @@ export const GET = withAuth(
       const status = searchParams.get('status');
       const isPublic = searchParams.get('isPublic');
       const tag = searchParams.get('tag');
-      const search = searchParams.get('search')?.trim();
+      // Sanitize search to prevent ReDoS: escape all regex special characters
+      const rawSearch = searchParams.get('search')?.trim();
+      const search = rawSearch
+        ? rawSearch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').slice(0, 100)
+        : undefined;
       const genre = searchParams.get('genre');
       const page = Number.parseInt(searchParams.get('page') || '1');
       const limit = Number.parseInt(searchParams.get('limit') || '12');

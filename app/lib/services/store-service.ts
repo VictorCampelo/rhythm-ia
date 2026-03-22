@@ -128,7 +128,7 @@ async function deductPoints(
 export async function purchasePremiumFeature(
   userEmail: string,
   itemId: string,
-  cost: number
+  _clientCost: number
 ): Promise<PurchaseResult> {
   const { db } = await connectToDatabase();
 
@@ -143,6 +143,29 @@ export async function purchasePremiumFeature(
   }
   const userId = userValidation.userId!;
 
+  // 1. Fetch authoritative price from database (Pricing Injection Fix)
+  const featureMetadata = await db
+    .collection('premiumFeatures')
+    .findOne({ id: itemId });
+
+  if (!featureMetadata) {
+    return {
+      success: false,
+      error: 'Feature not found',
+      errorCode: 'INVALID_FEATURE',
+    };
+  }
+
+  if (featureMetadata.isComingSoon) {
+    return {
+      success: false,
+      error: 'This feature is coming soon',
+      errorCode: 'FEATURE_COMING_SOON',
+    };
+  }
+
+  const cost = featureMetadata.price ?? 0;
+
   const pointsValidation = await validateUserPoints(userId, cost);
   if (!pointsValidation.valid) {
     return {
@@ -152,19 +175,6 @@ export async function purchasePremiumFeature(
     };
   }
   const previousBalance = pointsValidation.userPoints!.points;
-
-  // Check if feature allows purchase
-  const featureMetadata = await db
-    .collection('premiumFeatures')
-    .findOne({ id: itemId });
-
-  if (featureMetadata?.isComingSoon) {
-    return {
-      success: false,
-      error: 'This feature is coming soon',
-      errorCode: 'FEATURE_COMING_SOON',
-    };
-  }
 
   // Check if user already has this feature (only if NOT consumable)
   // Consumable features can be purchased multiple times
@@ -383,18 +393,7 @@ async function handleSpecialFeature(
       );
       break;
 
-    case 'ad_free':
-      // Grant ad-free experience
-      await db.collection('users').updateOne(
-        { email: userEmail },
-        {
-          $set: {
-            hasAdFree: true,
-            adFreeUnlockedAt: new Date(),
-          },
-        }
-      );
-      break;
+
 
     // Handle individual music purchases
     default:
@@ -482,7 +481,7 @@ export async function canUploadMusic(userEmail: string): Promise<boolean> {
 export async function purchaseSubscription(
   userEmail: string,
   planId: string,
-  cost: number,
+  _clientCost: number,
   isYearly: boolean = false,
   duration: number = 30
 ): Promise<PurchaseResult> {
@@ -498,6 +497,23 @@ export async function purchaseSubscription(
     };
   }
   const userId = userValidation.userId!;
+
+  // 1. Fetch authoritative price from database (Pricing Injection Fix)
+  const subscriptionPlan = await db
+    .collection('subscriptionPlans')
+    .findOne({ id: planId });
+
+  if (!subscriptionPlan) {
+    return {
+      success: false,
+      error: 'Subscription plan not found',
+      errorCode: 'INVALID_FEATURE',
+    };
+  }
+
+  const cost = isYearly 
+    ? (subscriptionPlan.yearlyPrice ?? 0) 
+    : (subscriptionPlan.monthlyPrice ?? 0);
 
   const pointsValidation = await validateUserPoints(userId, cost);
   if (!pointsValidation.valid) {

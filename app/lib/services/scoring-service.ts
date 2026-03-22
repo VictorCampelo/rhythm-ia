@@ -2,6 +2,24 @@ import { GameState } from '../processing/game-processing/game-state';
 import { Difficulty } from '../types/game-canvas-types';
 import { MusicService } from './music-service';
 
+// SSRF Protection: allowlist of trusted domains for chart data fetching
+const ALLOWED_CHART_DOMAINS = ['data.rhyffy.com'];
+
+function validateChartUrl(url: string): void {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error('INVALID_CHART_URL');
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error('INSECURE_CHART_URL');
+  }
+  if (!ALLOWED_CHART_DOMAINS.includes(parsed.hostname)) {
+    throw new Error(`CHART_URL_DOMAIN_NOT_ALLOWED: ${parsed.hostname}`);
+  }
+}
+
 export class ScoringService {
   /**
    * Re-calculates and verifies the game result on the server.
@@ -41,6 +59,8 @@ export class ScoringService {
       }
     }
 
+    // SSRF guard: only allow trusted domains
+    validateChartUrl(chartUrl);
     const response = await fetch(chartUrl);
     if (!response.ok) {
       throw new Error(`Failed to fetch song chart from ${chartUrl}`);

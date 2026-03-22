@@ -5,6 +5,7 @@ import {
   createSuccessResponse,
 } from '@/lib/types/api-response';
 import { handleServiceError } from '@/lib/utils/error-handler';
+import { checkAdminPermission } from '@/lib/utils/admin-permission';
 import { getServerSession } from 'next-auth/next';
 import { NextResponse } from 'next/server';
 
@@ -16,8 +17,9 @@ export async function POST() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Check if user is admin
-    if (session.user.email !== 'toptoolshunter@gmail.com') {
+    // Check if user is admin (using RBAC instead of hardcoded email)
+    const isAdmin = await checkAdminPermission(session.user.email);
+    if (!isAdmin) {
       return NextResponse.json(
         { error: 'Admin access required' },
         { status: 403 }
