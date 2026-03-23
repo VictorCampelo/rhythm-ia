@@ -24,6 +24,9 @@ export interface ClickSoundSettings {
   filterType?: BiquadFilterType;
   filterFrequency?: number;
   filterQ?: number;
+
+  // Impact settings
+  noiseAmount?: number; // Amount of white noise to mix in (0-1)
 }
 
 export type ClickSoundType =
@@ -32,6 +35,14 @@ export type ClickSoundType =
   | 'hard'
   | 'electronic'
   | 'drum'
+  | 'wood'
+  | 'glass'
+  | 'metal'
+  | 'sci-fi'
+  | 'snare'
+  | 'cowbell'
+  | 'laser'
+  | 'bubble'
   | 'theme';
 
 export interface NoteColorTheme {

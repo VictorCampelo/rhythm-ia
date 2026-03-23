@@ -24,7 +24,9 @@ import musicUploadMessages from '../../messages/pt/components/music-upload.json'
 import resultsStatsMessages from '../../messages/pt/components/results-stats.json';
 import shareCardMessages from '../../messages/pt/components/share-card.json';
 import shareDialogMessages from '../../messages/pt/components/share-dialog.json';
+import contactMessages from '../../messages/pt/contact.json';
 import dailyChallengesMessages from '../../messages/pt/daily-challenges.json';
+import donateMessages from '../../messages/pt/donate.json';
 import engagementMessages from '../../messages/pt/engagement.json';
 import exclusiveMusicMessages from '../../messages/pt/exclusive-music.json';
 import faqMessages from '../../messages/pt/faq.json';
@@ -37,10 +39,12 @@ import mainMessages from '../../messages/pt/main.json';
 import musicMasteryDisplayMessages from '../../messages/pt/music-mastery.json';
 import pointsMessages from '../../messages/pt/points.json';
 import premiumMessages from '../../messages/pt/premium.json';
+import privacyMessages from '../../messages/pt/privacy.json';
 import profileMessages from '../../messages/pt/profile.json';
 import resultsMessages from '../../messages/pt/results.json';
 import rhythmGameMessages from '../../messages/pt/rhythm-game.json';
 import seasonsMessages from '../../messages/pt/seasons.json';
+import settingsMessages from '../../messages/pt/settings.json';
 import songResultsMessages from '../../messages/pt/song-results.json';
 import songsMessages from '../../messages/pt/songs.json';
 import storeMessages from '../../messages/pt/store.json';
@@ -48,9 +52,6 @@ import studioMessages from '../../messages/pt/studio.json';
 import subscriptionMessages from '../../messages/pt/subscription.json';
 import uploadsMessages from '../../messages/pt/uploads.json';
 import weeklyMessages from '../../messages/pt/weekly.json';
-import contactMessages from '../../messages/pt/contact.json';
-import privacyMessages from '../../messages/pt/privacy.json';
-import donateMessages from '../../messages/pt/donate.json';
 
 type Locale = 'pt' | 'en' | 'es' | 'ja' | 'zh';
 
@@ -78,6 +79,7 @@ const messageCache = new Map<Locale, any>();
 const getDefaultMessages = () => ({
   common: commonMessages,
   songs: songsMessages,
+  settings: settingsMessages,
   dailyChallenges: dailyChallengesMessages,
   seasons: seasonsMessages,
   uploads: uploadsMessages,
@@ -137,6 +139,7 @@ export function IntlProvider({
       const [
         common,
         songs,
+        settings,
         dailyChallenges,
         seasons,
         uploads,
@@ -180,6 +183,7 @@ export function IntlProvider({
       ] = await Promise.all([
         import(`../../messages/${newLocale}/common.json`),
         import(`../../messages/${newLocale}/songs.json`),
+        import(`../../messages/${newLocale}/settings.json`),
         import(`../../messages/${newLocale}/daily-challenges.json`),
         import(`../../messages/${newLocale}/seasons.json`),
         import(`../../messages/${newLocale}/uploads.json`),
@@ -225,6 +229,7 @@ export function IntlProvider({
       const combinedMessages = {
         common: common.default,
         songs: songs.default,
+        settings: settings.default,
         dailyChallenges: dailyChallenges.default,
         seasons: seasons.default,
         uploads: uploads.default,
